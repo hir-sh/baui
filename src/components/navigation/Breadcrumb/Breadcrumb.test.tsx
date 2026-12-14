@@ -13,7 +13,7 @@ test("a labeled trail groups ancestors in an ordered list", () => {
 		</Breadcrumb>,
 	);
 	const path = screen.getByRole("navigation", { name: "Path" });
-	expect(path).toHaveClass("aui-breadcrumb", "trail");
+	expect(path).toHaveClass("baui-breadcrumb", "trail");
 	const list = within(path).getByRole("list");
 	expect(list).toBeInstanceOf(HTMLOListElement);
 	expect(

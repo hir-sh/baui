@@ -12,7 +12,7 @@ type MetricProps = Omit<ComponentPropsWithRef<"dl">, "children"> & {
 
 /** Pass formatted values, a decorative image URL and a trend label including direction and period. */
 const Metric = ({ className, image, label, tone, trend, value, ...props }: MetricProps) => (
-	<dl {...props} className={classes("aui-metric", className)} data-tone={tone}>
+	<dl {...props} className={classes("baui-metric", className)} data-tone={tone}>
 		<div>
 			<dt>{label}</dt>
 			<dd>
@@ -21,7 +21,7 @@ const Metric = ({ className, image, label, tone, trend, value, ...props }: Metri
 			</dd>
 			{trend !== undefined && (
 				<dd data-trend={trend.direction}>
-					<span className="aui-sr">{trend.label}</span>
+					<span className="baui-sr">{trend.label}</span>
 					<span aria-hidden="true">
 						<svg
 							fill="none"

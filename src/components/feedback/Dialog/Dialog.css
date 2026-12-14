@@ -1,40 +1,40 @@
-.aui-dialog,
-.aui-popover,
-.aui-toast:not(:empty, [hidden]) {
-	color: var(--aui-ink);
-	background: var(--aui-panel);
-	border: 1px solid var(--aui-line);
-	corner-shape: var(--aui-card-shape);
-	box-shadow: var(--aui-floating-shadow);
+.baui-dialog,
+.baui-popover,
+.baui-toast:not(:empty, [hidden]) {
+	color: var(--baui-ink);
+	background: var(--baui-panel);
+	border: 1px solid var(--baui-line);
+	corner-shape: var(--baui-card-shape);
+	box-shadow: var(--baui-floating-shadow);
 }
 
-.aui-dialog,
-.aui-popover {
+.baui-dialog,
+.baui-popover {
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--aui-gap);
+	gap: var(--baui-gap);
 	inline-size: 30rem;
-	max-inline-size: calc(100% - 2 * var(--aui-space-16));
-	max-block-size: calc(100dvh - 2 * var(--aui-space-16));
-	padding: var(--aui-pad);
+	max-inline-size: calc(100% - 2 * var(--baui-space-16));
+	max-block-size: calc(100dvh - 2 * var(--baui-space-16));
+	padding: var(--baui-pad);
 	overflow: auto;
 	overscroll-behavior: contain;
-	border-radius: var(--aui-panel-radius);
+	border-radius: var(--baui-panel-radius);
 }
 
-.aui-dialog::backdrop {
-	background: var(--aui-backdrop);
+.baui-dialog::backdrop {
+	background: var(--baui-backdrop);
 }
 
-.aui-dialog {
+.baui-dialog {
 	container-type: inline-size;
 
 	& > p {
-		color: var(--aui-mute);
+		color: var(--baui-mute);
 		text-wrap: pretty;
 	}
 
 	@container (inline-size < 17rem) {
-		& > form:where([method="dialog"]) > .aui-cluster > .aui-action:where(:not(.aui-icon-button)) {
+		& > form:where([method="dialog"]) > .baui-cluster > .baui-action:where(:not(.baui-icon-button)) {
 			inline-size: 100%;
 		}
 	}

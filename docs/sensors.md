@@ -13,4 +13,4 @@
 - Run one component, mutation or verification job at a time per checkout. Use separate worktrees for independent writers. If a checked input changes, rerun the affected job. A focused result can miss runtime imports, shared CSS and consumers outside the import graph.
 - For a scoped task, list allowed paths or globs in `reports/sensors/scope.txt`, one per line. Status flags other changes for review. Include pre-existing work and remove the list at handoff. Three identical failure summaries trigger a stop reminder. Apply the repair limit even if logs differ.
 - Use a known failing case first. Use `npm run test:browser -- --last-failed` only for diagnosis. For shared tokens, styles or fixtures, widen the scope. Keep the full result tied to the final tree.
-- Review [source boundaries](source-checks.md) before adding a module. For repair budgets and handoff, follow [delivery](../.agents/skills/agentic-ui-delivery/SKILL.md).
+- Review [source boundaries](source-checks.md) before adding a module. For repair budgets and handoff, follow [delivery](../.agents/skills/baui-delivery/SKILL.md).

@@ -1,120 +1,120 @@
 :root {
-	--aui-primary: light-dark(#8056e7, #b296ff);
-	--aui-secondary: light-dark(#be7713, #ffc561);
-	--aui-body-font: "DM Sans", system-ui, sans-serif;
-	--aui-display-font: var(--aui-body-font);
-	--aui-ink: light-dark(#19191f, #f6f6fa);
-	--aui-mute: light-dark(#61636e, #b8b9c6);
-	--aui-panel: light-dark(#ffffff, #21232c);
-	--aui-soft: light-dark(#f5f6f8, #30323e);
-	--aui-action: light-dark(#1b1b21, #fafaff);
-	--aui-inverse: light-dark(#ffffff, #16171d);
-	--aui-hover: light-dark(#ebedf1, #3c3f4d);
-	--aui-pressed: light-dark(#dfe2e9, #494d5e);
-	--aui-line: light-dark(#eaeaf0, #383a48);
-	--aui-edge: light-dark(#82848f, #9093a2);
-	--aui-focus: light-dark(#4936bb, #f9e191);
-	--aui-green: light-dark(#11653c, #8ff1bd);
-	--aui-red: light-dark(#9b382e, #ffafa2);
-	--aui-info: light-dark(#194f90, #b1d6ff);
-	--aui-warning: light-dark(#794603, #ffcf84);
-	--aui-white: #ffffff;
-	--aui-lavender: light-dark(#dfd4ff, #393254);
-	--aui-mint: light-dark(#c8efdf, #204639);
-	--aui-peach: light-dark(#ffe0c7, #533528);
-	--aui-blue: light-dark(#cee5ff, #233c5d);
-	--aui-canvas: linear-gradient(light-dark(#eeeffa, #1e1f2d), transparent 22rem) light-dark(#f5f6f9, #15161e);
-	--aui-shadow: 0 2px 5px #302e5203, 0 8px 28px #302e5204;
-	--aui-dock-shadow:
+	--baui-primary: light-dark(#8056e7, #b296ff);
+	--baui-secondary: light-dark(#be7713, #ffc561);
+	--baui-body-font: "DM Sans", system-ui, sans-serif;
+	--baui-display-font: var(--baui-body-font);
+	--baui-ink: light-dark(#19191f, #f6f6fa);
+	--baui-mute: light-dark(#61636e, #b8b9c6);
+	--baui-panel: light-dark(#ffffff, #21232c);
+	--baui-soft: light-dark(#f5f6f8, #30323e);
+	--baui-action: light-dark(#1b1b21, #fafaff);
+	--baui-inverse: light-dark(#ffffff, #16171d);
+	--baui-hover: light-dark(#ebedf1, #3c3f4d);
+	--baui-pressed: light-dark(#dfe2e9, #494d5e);
+	--baui-line: light-dark(#eaeaf0, #383a48);
+	--baui-edge: light-dark(#82848f, #9093a2);
+	--baui-focus: light-dark(#4936bb, #f9e191);
+	--baui-green: light-dark(#11653c, #8ff1bd);
+	--baui-red: light-dark(#9b382e, #ffafa2);
+	--baui-info: light-dark(#194f90, #b1d6ff);
+	--baui-warning: light-dark(#794603, #ffcf84);
+	--baui-white: #ffffff;
+	--baui-lavender: light-dark(#dfd4ff, #393254);
+	--baui-mint: light-dark(#c8efdf, #204639);
+	--baui-peach: light-dark(#ffe0c7, #533528);
+	--baui-blue: light-dark(#cee5ff, #233c5d);
+	--baui-canvas: linear-gradient(light-dark(#eeeffa, #1e1f2d), transparent 22rem) light-dark(#f5f6f9, #15161e);
+	--baui-shadow: 0 2px 5px #302e5203, 0 8px 28px #302e5204;
+	--baui-dock-shadow:
 		0 1px 3px -1px light-dark(#34346209, #08091b18), 0 4px 12px -4px light-dark(#3434620e, #08091b24),
 		0 10px 28px -10px light-dark(#34346210, #08091b28);
-	--aui-floating-shadow: 0 3px 8px #14133108, 0 14px 42px light-dark(#1717331a, #07070b66);
-	--aui-backdrop: light-dark(#17192645, #08091188);
-	--aui-tooltip-shadow: 0 3px 7px #18142014;
-	--aui-dock-glass: linear-gradient(
+	--baui-floating-shadow: 0 3px 8px #14133108, 0 14px 42px light-dark(#1717331a, #07070b66);
+	--baui-backdrop: light-dark(#17192645, #08091188);
+	--baui-tooltip-shadow: 0 3px 7px #18142014;
+	--baui-dock-glass: linear-gradient(
 		to bottom,
 		light-dark(#ffffff96, #414456a6),
 		light-dark(#f8f9ff99, #242637b3) 40%,
 		light-dark(#f0f3ffac, #191a29bf)
 	);
-	--aui-dock-ink: light-dark(#2d2e40, #f6f6ff);
-	--aui-space-1: 0.0625rem;
-	--aui-space-2: 0.125rem;
-	--aui-space-3: 0.1875rem;
-	--aui-space-4: 0.25rem;
-	--aui-space-5: 0.3125rem;
-	--aui-space-6: 0.375rem;
-	--aui-space-7: 0.4375rem;
-	--aui-space-8: 0.5rem;
-	--aui-space-10: 0.625rem;
-	--aui-space-12: 0.75rem;
-	--aui-space-14: 0.875rem;
-	--aui-space-16: 1rem;
-	--aui-space-18: 1.125rem;
-	--aui-space-20: 1.25rem;
-	--aui-space-22: 1.375rem;
-	--aui-space-24: 1.5rem;
-	--aui-space-28: 1.75rem;
-	--aui-space-32: 2rem;
-	--aui-space-36: 2.25rem;
-	--aui-space-40: 2.5rem;
-	--aui-space-44: 2.75rem;
-	--aui-space-48: 3rem;
-	--aui-item-gap: clamp(0.625rem, 2.7vw, 0.75rem);
-	--aui-gap: clamp(1rem, 1.45vw, 1.5rem);
-	--aui-pad: clamp(1.25rem, 6.4vw, 1.5rem);
-	--aui-inset: clamp(1rem, 5.2vw, 1.75rem);
-	--aui-target: 3rem;
-	--aui-corner-scale: 1;
-	--aui-inner-curve: 0.5rem;
-	--aui-card-shape: round;
-	--aui-pill: 100rem;
-	--aui-pill-shape: superellipse(1.14);
-	--aui-curve: calc(0.625rem * var(--aui-corner-scale));
-	--aui-radius: calc(0.875rem * var(--aui-corner-scale));
-	--aui-panel-radius: calc(min(2rem, var(--aui-pad) + var(--aui-inner-curve)) * var(--aui-corner-scale));
-	--aui-text-xs: 0.75rem;
-	--aui-text-sm: 0.8125rem;
-	--aui-text-md: 0.875rem;
-	--aui-text-lg: 0.9375rem;
-	--aui-text-body: 1rem;
-	--aui-text-heading: 1.22rem;
-	--aui-text-title: clamp(1.65rem, 7.5vw, 2rem);
-	--aui-weight-450: 450;
-	--aui-weight-500: 500;
-	--aui-weight-540: 540;
-	--aui-weight-560: 560;
-	--aui-weight-580: 580;
-	--aui-weight-600: 600;
-	--aui-weight-620: 620;
-	--aui-weight-640: 640;
-	--aui-weight-700: 700;
-	--aui-weight-title: 620;
-	--aui-leading: 1.45;
-	--aui-tight: 1.2;
-	--aui-tracking: -0.02em;
-	--aui-tracking-heading: -0.044em;
-	--aui-tracking-title: -0.055em;
-	--aui-fast: 140ms;
-	--aui-move: 160ms;
+	--baui-dock-ink: light-dark(#2d2e40, #f6f6ff);
+	--baui-space-1: 0.0625rem;
+	--baui-space-2: 0.125rem;
+	--baui-space-3: 0.1875rem;
+	--baui-space-4: 0.25rem;
+	--baui-space-5: 0.3125rem;
+	--baui-space-6: 0.375rem;
+	--baui-space-7: 0.4375rem;
+	--baui-space-8: 0.5rem;
+	--baui-space-10: 0.625rem;
+	--baui-space-12: 0.75rem;
+	--baui-space-14: 0.875rem;
+	--baui-space-16: 1rem;
+	--baui-space-18: 1.125rem;
+	--baui-space-20: 1.25rem;
+	--baui-space-22: 1.375rem;
+	--baui-space-24: 1.5rem;
+	--baui-space-28: 1.75rem;
+	--baui-space-32: 2rem;
+	--baui-space-36: 2.25rem;
+	--baui-space-40: 2.5rem;
+	--baui-space-44: 2.75rem;
+	--baui-space-48: 3rem;
+	--baui-item-gap: clamp(0.625rem, 2.7vw, 0.75rem);
+	--baui-gap: clamp(1rem, 1.45vw, 1.5rem);
+	--baui-pad: clamp(1.25rem, 6.4vw, 1.5rem);
+	--baui-inset: clamp(1rem, 5.2vw, 1.75rem);
+	--baui-target: 3rem;
+	--baui-corner-scale: 1;
+	--baui-inner-curve: 0.5rem;
+	--baui-card-shape: round;
+	--baui-pill: 100rem;
+	--baui-pill-shape: superellipse(1.14);
+	--baui-curve: calc(0.625rem * var(--baui-corner-scale));
+	--baui-radius: calc(0.875rem * var(--baui-corner-scale));
+	--baui-panel-radius: calc(min(2rem, var(--baui-pad) + var(--baui-inner-curve)) * var(--baui-corner-scale));
+	--baui-text-xs: 0.75rem;
+	--baui-text-sm: 0.8125rem;
+	--baui-text-md: 0.875rem;
+	--baui-text-lg: 0.9375rem;
+	--baui-text-body: 1rem;
+	--baui-text-heading: 1.22rem;
+	--baui-text-title: clamp(1.65rem, 7.5vw, 2rem);
+	--baui-weight-450: 450;
+	--baui-weight-500: 500;
+	--baui-weight-540: 540;
+	--baui-weight-560: 560;
+	--baui-weight-580: 580;
+	--baui-weight-600: 600;
+	--baui-weight-620: 620;
+	--baui-weight-640: 640;
+	--baui-weight-700: 700;
+	--baui-weight-title: 620;
+	--baui-leading: 1.45;
+	--baui-tight: 1.2;
+	--baui-tracking: -0.02em;
+	--baui-tracking-heading: -0.044em;
+	--baui-tracking-title: -0.055em;
+	--baui-fast: 140ms;
+	--baui-move: 160ms;
 }
 
 @supports (corner-shape: superellipse(1.4)) {
 	:root {
-		--aui-corner-scale: 1.268;
-		--aui-card-shape: superellipse(1.4);
+		--baui-corner-scale: 1.268;
+		--baui-card-shape: superellipse(1.4);
 	}
 }
 
 @media (width >= 39rem) {
 	:root {
-		--aui-target: 2.75rem;
-		--aui-pad: clamp(1.5rem, 2vw, 2rem);
-		--aui-inset: clamp(0.875rem, 3.7vw, 1.75rem);
-		--aui-text-title: clamp(1.875rem, 2.65vw, 2.75rem);
-		--aui-weight-title: 570;
-		--aui-text-heading: clamp(1.15rem, 1.48vw, 1.45rem);
-		--aui-canvas:
+		--baui-target: 2.75rem;
+		--baui-pad: clamp(1.5rem, 2vw, 2rem);
+		--baui-inset: clamp(0.875rem, 3.7vw, 1.75rem);
+		--baui-text-title: clamp(1.875rem, 2.65vw, 2.75rem);
+		--baui-weight-title: 570;
+		--baui-text-heading: clamp(1.15rem, 1.48vw, 1.45rem);
+		--baui-canvas:
 			radial-gradient(ellipse 58% 62% at 0% 0%, light-dark(#e0edf9, #1b2536), transparent),
 			radial-gradient(ellipse 62% 51% at 100% 0%, light-dark(#fbeee4, #29212b), transparent),
 			radial-gradient(ellipse 64% 50% at 45% 0%, light-dark(#eeebfd, #232139), transparent),
@@ -124,12 +124,12 @@
 
 @media (width >= 58rem) {
 	:root {
-		--aui-inset: 2.6vw;
+		--baui-inset: 2.6vw;
 	}
 }
 
 @media (width >= 69rem) {
 	:root {
-		--aui-inset: clamp(1rem, 4vw, 4.5rem);
+		--baui-inset: clamp(1rem, 4vw, 4.5rem);
 	}
 }

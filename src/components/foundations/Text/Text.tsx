@@ -12,7 +12,7 @@ type TextProps = ComponentPropsWithRef<"span"> & {
 const Text = ({ className, size, tabular, tone, ...props }: TextProps): ReactElement => (
 	<span
 		{...props}
-		className={classes("aui-text", className)}
+		className={classes("baui-text", className)}
 		data-size={size}
 		data-tabular={tabular}
 		data-tone={tone}

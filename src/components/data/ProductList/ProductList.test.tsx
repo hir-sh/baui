@@ -13,7 +13,7 @@ it("only adds a scroll stop to the preview and preserves ordered list attributes
 	);
 	const list = screen.getByRole("list", { name: "Trending" });
 	expect(list).toBe(ref.current);
-	expect(list).toHaveClass("aui-products", "ranked");
+	expect(list).toHaveClass("baui-products", "ranked");
 	expect(list).toHaveAttribute("start", "5");
 	expect(list).toHaveAttribute("data-bleed", "true");
 	expect(list).toHaveAttribute("tabindex", "0");

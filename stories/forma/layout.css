@@ -6,9 +6,9 @@
 }
 
 .store {
-	--aui-body-font: "Forma Sans", system-ui, sans-serif;
-	--aui-display-font: var(--aui-body-font);
-	font-family: var(--aui-body-font);
+	--baui-body-font: "Forma Sans", system-ui, sans-serif;
+	--baui-display-font: var(--baui-body-font);
+	font-family: var(--baui-body-font);
 }
 
 .store-bar {
@@ -55,7 +55,7 @@
 		aspect-ratio: 1;
 		content: "";
 		background: #fa7155;
-		border: 2px solid var(--aui-panel);
+		border: 2px solid var(--baui-panel);
 		border-radius: 50%;
 	}
 }
@@ -63,37 +63,37 @@
 .store-mode {
 	display: grid;
 	place-items: center;
-	inline-size: var(--aui-target);
-	block-size: var(--aui-target);
-	border-radius: var(--aui-pill);
-	corner-shape: var(--aui-pill-shape);
+	inline-size: var(--baui-target);
+	block-size: var(--baui-target);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
 
 	&:has(:focus-visible) {
-		outline: var(--aui-space-3) solid var(--aui-focus);
-		outline-offset: var(--aui-space-3);
+		outline: var(--baui-space-3) solid var(--baui-focus);
+		outline-offset: var(--baui-space-3);
 	}
 
 	@media (hover: hover) {
 		&:hover {
-			background: var(--aui-hover);
+			background: var(--baui-hover);
 		}
 	}
 
 	&:active {
-		background: var(--aui-pressed);
+		background: var(--baui-pressed);
 	}
 }
 
-.aui:has(.store-mode :checked) {
+.baui:has(.store-mode :checked) {
 	color-scheme: dark;
 }
 
-.aui[data-theme="dark"]:has(:where(.store-mode) :checked) {
+.baui[data-theme="dark"]:has(:where(.store-mode) :checked) {
 	color-scheme: light;
 }
 
-.aui:where([data-theme="light"]) .store-mode :where(input:not(:checked) + svg + svg, :checked + svg),
-.aui:where([data-theme="dark"]) .store-mode :where(input:not(:checked) + svg, :checked + svg + svg) {
+.baui:where([data-theme="light"]) .store-mode :where(input:not(:checked) + svg + svg, :checked + svg),
+.baui:where([data-theme="dark"]) .store-mode :where(input:not(:checked) + svg, :checked + svg + svg) {
 	display: none;
 }
 
@@ -113,14 +113,14 @@
 	gap: 0.25rem 1.25rem;
 	align-items: center;
 	padding: 0.9rem 0.5rem 0;
-	font-size: var(--aui-text-md);
-	color: var(--aui-mute);
+	font-size: var(--baui-text-md);
+	color: var(--baui-mute);
 
 	& span {
 		margin-inline-end: auto;
 	}
 
-	& .aui-action:where([data-variant="quiet"]) {
+	& .baui-action:where([data-variant="quiet"]) {
 		padding-inline: 0.6rem;
 		margin-inline: -0.6rem;
 		color: inherit;
@@ -133,7 +133,7 @@
 
 @media (width < 39rem) {
 	.store .desktop,
-	.store:where(:not(:has(.aui-dashboard > :target))) footer [href="#builder"] {
+	.store:where(:not(:has(.baui-dashboard > :target))) footer [href="#builder"] {
 		display: none;
 	}
 
@@ -213,8 +213,8 @@
 	.store-mode {
 		inline-size: 2.8rem;
 		block-size: 2.8rem;
-		background: var(--aui-panel);
-		box-shadow: var(--aui-shadow);
+		background: var(--baui-panel);
+		box-shadow: var(--baui-shadow);
 	}
 
 	.store .store-title {

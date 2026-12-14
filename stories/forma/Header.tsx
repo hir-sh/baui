@@ -36,7 +36,7 @@ const Account = () => (
 			<Ui.Switch label="Show customer photos" name="portraits" defaultChecked />
 		</Ui.Popover>
 		<label className="store-mode">
-			<input aria-label="Reverse color scheme" className="aui-sr" type="checkbox" />
+			<input aria-label="Reverse color scheme" className="baui-sr" type="checkbox" />
 			{icon("moon")}
 			{icon("sun")}
 		</label>

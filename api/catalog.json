@@ -12898,8 +12898,8 @@
 				{
 					"name": "style",
 					"optional": true,
-					"type": "(CSSProperties & Partial<Record<\"--aui-action\" | \"--aui-action-hover\" | \"--aui-action-pressed\" | \"--aui-backdrop\" | \"--aui-badge-compact-pad\" | \"--aui-badge-compact-text\" | \"--aui-badge-gap\" | \"--aui-badge-info\" | \"--aui-badge-info-fill\" | \"--aui-badge-pad\" | \"--aui-badge-success-fill\" | \"--aui-badge-warning\" | \"--aui-badge-warning-fill\" | \"--aui-blue\" | \"--aui-body-font\" | \"--aui-button-gap\" | \"--aui-canvas\" | \"--aui-card-shape\" | \"--aui-chart-axis\" | \"--aui-chart-end\" | \"--aui-chart-overview-height\" | \"--aui-chart-overview-top\" | \"--aui-chart-peak-gap\" | \"--aui-chart-peak-leading\" | \"--aui-chart-peak-padding\" | \"--aui-chart-peak-radius\" | \"--aui-chart-peak-text\" | \"--aui-chart-text\" | \"--aui-chart-tick-gap\" | \"--aui-chart-tip-radius\" | \"--aui-chart-top\" | \"--aui-corner-scale\" | \"--aui-curve\" | \"--aui-display-font\" | \"--aui-dock-gap\" | \"--aui-dock-glass\" | \"--aui-dock-ink\" | \"--aui-dock-leading\" | \"--aui-dock-shadow\" | \"--aui-dock-space\" | \"--aui-edge\" | \"--aui-fast\" | \"--aui-field-gap\" | \"--aui-field-pad\" | \"--aui-field-tracking\" | \"--aui-filter-start\" | \"--aui-floating-shadow\" | \"--aui-focus\" | \"--aui-gap\" | \"--aui-green\" | \"--aui-hover\" | \"--aui-info\" | \"--aui-ink\" | \"--aui-inner-curve\" | \"--aui-inset\" | \"--aui-inverse\" | \"--aui-item-gap\" | \"--aui-lavender\" | \"--aui-leading\" | \"--aui-line\" | \"--aui-link-gap\" | \"--aui-link-pad\" | \"--aui-menu-text\" | \"--aui-menu-title\" | \"--aui-menu-tracking\" | \"--aui-metric-after\" | \"--aui-metric-before\" | \"--aui-metric-blue-shade\" | \"--aui-metric-compact-delta\" | \"--aui-metric-compact-label\" | \"--aui-metric-compact-margin\" | \"--aui-metric-compact-pad\" | \"--aui-metric-compact-size\" | \"--aui-metric-delta-gap\" | \"--aui-metric-delta-pad\" | \"--aui-metric-delta-tracking\" | \"--aui-metric-label\" | \"--aui-metric-label-tracking\" | \"--aui-metric-lavender-shade\" | \"--aui-metric-leading\" | \"--aui-metric-mint-shade\" | \"--aui-metric-pad\" | \"--aui-metric-peach-shade\" | \"--aui-metric-size\" | \"--aui-metric-track\" | \"--aui-metric-track-inset\" | \"--aui-metric-tracking\" | \"--aui-mint\" | \"--aui-move\" | \"--aui-mute\" | \"--aui-nav-pad\" | \"--aui-option-gap\" | \"--aui-pad\" | \"--aui-panel\" | \"--aui-panel-radius\" | \"--aui-peach\" | \"--aui-period-end\" | \"--aui-period-narrow-end\" | \"--aui-period-narrow-start\" | \"--aui-period-narrow-text\" | \"--aui-photo-blue\" | \"--aui-photo-lavender\" | \"--aui-photo-mint\" | \"--aui-photo-pad\" | \"--aui-photo-peach\" | \"--aui-photo-radius\" | \"--aui-pill\" | \"--aui-pill-shape\" | \"--aui-pressed\" | \"--aui-primary\" | \"--aui-product-detail-gap\" | \"--aui-product-detail-tracking\" | \"--aui-product-expanded-pad\" | \"--aui-product-expanded-pad-small\" | \"--aui-product-gap\" | \"--aui-product-gap-compact\" | \"--aui-product-tile-detail-gap\" | \"--aui-product-tile-photo-pad\" | \"--aui-product-tile-price\" | \"--aui-product-tile-text\" | \"--aui-product-tracking\" | \"--aui-radius\" | \"--aui-record-avatar-gap\" | \"--aui-record-avatar-gap-small\" | \"--aui-record-gap\" | \"--aui-record-gap-small\" | \"--aui-record-indent\" | \"--aui-record-pad\" | \"--aui-record-phone-gap\" | \"--aui-record-phone-label\" | \"--aui-record-phone-pad\" | \"--aui-record-primary-text\" | \"--aui-record-primary-weight\" | \"--aui-record-text\" | \"--aui-red\" | \"--aui-secondary\" | \"--aui-segment-gap\" | \"--aui-select-end\" | \"--aui-select-start\" | \"--aui-shadow\" | \"--aui-soft\" | \"--aui-space-1\" | \"--aui-space-10\" | \"--aui-space-12\" | \"--aui-space-14\" | \"--aui-space-16\" | \"--aui-space-18\" | \"--aui-space-2\" | \"--aui-space-20\" | \"--aui-space-22\" | \"--aui-space-24\" | \"--aui-space-28\" | \"--aui-space-3\" | \"--aui-space-32\" | \"--aui-space-36\" | \"--aui-space-4\" | \"--aui-space-40\" | \"--aui-space-44\" | \"--aui-space-48\" | \"--aui-space-5\" | \"--aui-space-6\" | \"--aui-space-7\" | \"--aui-space-8\" | \"--aui-switch-off\" | \"--aui-table-header-pad\" | \"--aui-table-header-radius\" | \"--aui-table-header-weight\" | \"--aui-table-label\" | \"--aui-table-pad\" | \"--aui-table-text\" | \"--aui-target\" | \"--aui-text-body\" | \"--aui-text-control\" | \"--aui-text-field\" | \"--aui-text-heading\" | \"--aui-text-lg\" | \"--aui-text-md\" | \"--aui-text-sm\" | \"--aui-text-title\" | \"--aui-text-xs\" | \"--aui-tight\" | \"--aui-tooltip-shadow\" | \"--aui-tracking\" | \"--aui-tracking-heading\" | \"--aui-tracking-title\" | \"--aui-warning\" | \"--aui-weight-450\" | \"--aui-weight-500\" | \"--aui-weight-540\" | \"--aui-weight-560\" | \"--aui-weight-580\" | \"--aui-weight-600\" | \"--aui-weight-620\" | \"--aui-weight-640\" | \"--aui-weight-700\" | \"--aui-weight-title\" | \"--aui-white\", string>>) | undefined",
-					"description": "Set custom properties here, e.g. { \"--aui-primary\": \"rebeccapurple\" }."
+					"type": "(CSSProperties & Partial<Record<\"--baui-action\" | \"--baui-action-hover\" | \"--baui-action-pressed\" | \"--baui-backdrop\" | \"--baui-badge-compact-pad\" | \"--baui-badge-compact-text\" | \"--baui-badge-gap\" | \"--baui-badge-info\" | \"--baui-badge-info-fill\" | \"--baui-badge-pad\" | \"--baui-badge-success-fill\" | \"--baui-badge-warning\" | \"--baui-badge-warning-fill\" | \"--baui-blue\" | \"--baui-body-font\" | \"--baui-button-gap\" | \"--baui-canvas\" | \"--baui-card-shape\" | \"--baui-chart-axis\" | \"--baui-chart-end\" | \"--baui-chart-overview-height\" | \"--baui-chart-overview-top\" | \"--baui-chart-peak-gap\" | \"--baui-chart-peak-leading\" | \"--baui-chart-peak-padding\" | \"--baui-chart-peak-radius\" | \"--baui-chart-peak-text\" | \"--baui-chart-text\" | \"--baui-chart-tick-gap\" | \"--baui-chart-tip-radius\" | \"--baui-chart-top\" | \"--baui-corner-scale\" | \"--baui-curve\" | \"--baui-display-font\" | \"--baui-dock-gap\" | \"--baui-dock-glass\" | \"--baui-dock-ink\" | \"--baui-dock-leading\" | \"--baui-dock-shadow\" | \"--baui-dock-space\" | \"--baui-edge\" | \"--baui-fast\" | \"--baui-field-gap\" | \"--baui-field-pad\" | \"--baui-field-tracking\" | \"--baui-filter-start\" | \"--baui-floating-shadow\" | \"--baui-focus\" | \"--baui-gap\" | \"--baui-green\" | \"--baui-hover\" | \"--baui-info\" | \"--baui-ink\" | \"--baui-inner-curve\" | \"--baui-inset\" | \"--baui-inverse\" | \"--baui-item-gap\" | \"--baui-lavender\" | \"--baui-leading\" | \"--baui-line\" | \"--baui-link-gap\" | \"--baui-link-pad\" | \"--baui-menu-text\" | \"--baui-menu-title\" | \"--baui-menu-tracking\" | \"--baui-metric-after\" | \"--baui-metric-before\" | \"--baui-metric-blue-shade\" | \"--baui-metric-compact-delta\" | \"--baui-metric-compact-label\" | \"--baui-metric-compact-margin\" | \"--baui-metric-compact-pad\" | \"--baui-metric-compact-size\" | \"--baui-metric-delta-gap\" | \"--baui-metric-delta-pad\" | \"--baui-metric-delta-tracking\" | \"--baui-metric-label\" | \"--baui-metric-label-tracking\" | \"--baui-metric-lavender-shade\" | \"--baui-metric-leading\" | \"--baui-metric-mint-shade\" | \"--baui-metric-pad\" | \"--baui-metric-peach-shade\" | \"--baui-metric-size\" | \"--baui-metric-track\" | \"--baui-metric-track-inset\" | \"--baui-metric-tracking\" | \"--baui-mint\" | \"--baui-move\" | \"--baui-mute\" | \"--baui-nav-pad\" | \"--baui-option-gap\" | \"--baui-pad\" | \"--baui-panel\" | \"--baui-panel-radius\" | \"--baui-peach\" | \"--baui-period-end\" | \"--baui-period-narrow-end\" | \"--baui-period-narrow-start\" | \"--baui-period-narrow-text\" | \"--baui-photo-blue\" | \"--baui-photo-lavender\" | \"--baui-photo-mint\" | \"--baui-photo-pad\" | \"--baui-photo-peach\" | \"--baui-photo-radius\" | \"--baui-pill\" | \"--baui-pill-shape\" | \"--baui-pressed\" | \"--baui-primary\" | \"--baui-product-detail-gap\" | \"--baui-product-detail-tracking\" | \"--baui-product-expanded-pad\" | \"--baui-product-expanded-pad-small\" | \"--baui-product-gap\" | \"--baui-product-gap-compact\" | \"--baui-product-tile-detail-gap\" | \"--baui-product-tile-photo-pad\" | \"--baui-product-tile-price\" | \"--baui-product-tile-text\" | \"--baui-product-tracking\" | \"--baui-radius\" | \"--baui-record-avatar-gap\" | \"--baui-record-avatar-gap-small\" | \"--baui-record-gap\" | \"--baui-record-gap-small\" | \"--baui-record-indent\" | \"--baui-record-pad\" | \"--baui-record-phone-gap\" | \"--baui-record-phone-label\" | \"--baui-record-phone-pad\" | \"--baui-record-primary-text\" | \"--baui-record-primary-weight\" | \"--baui-record-text\" | \"--baui-red\" | \"--baui-secondary\" | \"--baui-segment-gap\" | \"--baui-select-end\" | \"--baui-select-start\" | \"--baui-shadow\" | \"--baui-soft\" | \"--baui-space-1\" | \"--baui-space-10\" | \"--baui-space-12\" | \"--baui-space-14\" | \"--baui-space-16\" | \"--baui-space-18\" | \"--baui-space-2\" | \"--baui-space-20\" | \"--baui-space-22\" | \"--baui-space-24\" | \"--baui-space-28\" | \"--baui-space-3\" | \"--baui-space-32\" | \"--baui-space-36\" | \"--baui-space-4\" | \"--baui-space-40\" | \"--baui-space-44\" | \"--baui-space-48\" | \"--baui-space-5\" | \"--baui-space-6\" | \"--baui-space-7\" | \"--baui-space-8\" | \"--baui-switch-off\" | \"--baui-table-header-pad\" | \"--baui-table-header-radius\" | \"--baui-table-header-weight\" | \"--baui-table-label\" | \"--baui-table-pad\" | \"--baui-table-text\" | \"--baui-target\" | \"--baui-text-body\" | \"--baui-text-control\" | \"--baui-text-field\" | \"--baui-text-heading\" | \"--baui-text-lg\" | \"--baui-text-md\" | \"--baui-text-sm\" | \"--baui-text-title\" | \"--baui-text-xs\" | \"--baui-tight\" | \"--baui-tooltip-shadow\" | \"--baui-tracking\" | \"--baui-tracking-heading\" | \"--baui-tracking-title\" | \"--baui-warning\" | \"--baui-weight-450\" | \"--baui-weight-500\" | \"--baui-weight-540\" | \"--baui-weight-560\" | \"--baui-weight-580\" | \"--baui-weight-600\" | \"--baui-weight-620\" | \"--baui-weight-640\" | \"--baui-weight-700\" | \"--baui-weight-title\" | \"--baui-white\", string>>) | undefined",
+					"description": "Set custom properties here, e.g. { \"--baui-primary\": \"rebeccapurple\" }."
 				}
 			],
 			"native": [
@@ -12946,1188 +12946,1188 @@
 			"name": "tokens",
 			"runtime": true,
 			"description": "Generated by npm run tokens. These CSS references resolve in the current theme.",
-			"signature": "{ readonly \"--aui-action\": \"var(--aui-action)\"; readonly \"--aui-action-hover\": \"var(--aui-action-hover)\"; readonly \"--aui-action-pressed\": \"var(--aui-action-pressed)\"; readonly \"--aui-backdrop\": \"var(--aui-backdrop)\"; readonly \"--aui-badge-compact-pad\": \"var(--aui-badge-compact-pad)\"; readonly \"--aui-badge-compact-text\": \"var(--aui-badge-compact-text)\"; readonly \"--aui-badge-gap\": \"var(--aui-badge-gap)\"; readonly \"--aui-badge-info\": \"var(--aui-badge-info)\"; readonly \"--aui-badge-info-fill\": \"var(--aui-badge-info-fill)\"; readonly \"--aui-badge-pad\": \"var(--aui-badge-pad)\"; readonly \"--aui-badge-success-fill\": \"var(--aui-badge-success-fill)\"; readonly \"--aui-badge-warning\": \"var(--aui-badge-warning)\"; readonly \"--aui-badge-warning-fill\": \"var(--aui-badge-warning-fill)\"; readonly \"--aui-blue\": \"var(--aui-blue)\"; readonly \"--aui-body-font\": \"var(--aui-body-font)\"; readonly \"--aui-button-gap\": \"var(--aui-button-gap)\"; readonly \"--aui-canvas\": \"var(--aui-canvas)\"; readonly \"--aui-card-shape\": \"var(--aui-card-shape)\"; readonly \"--aui-chart-axis\": \"var(--aui-chart-axis)\"; readonly \"--aui-chart-end\": \"var(--aui-chart-end)\"; readonly \"--aui-chart-overview-height\": \"var(--aui-chart-overview-height)\"; readonly \"--aui-chart-overview-top\": \"var(--aui-chart-overview-top)\"; readonly \"--aui-chart-peak-gap\": \"var(--aui-chart-peak-gap)\"; readonly \"--aui-chart-peak-leading\": \"var(--aui-chart-peak-leading)\"; readonly \"--aui-chart-peak-padding\": \"var(--aui-chart-peak-padding)\"; readonly \"--aui-chart-peak-radius\": \"var(--aui-chart-peak-radius)\"; readonly \"--aui-chart-peak-text\": \"var(--aui-chart-peak-text)\"; readonly \"--aui-chart-text\": \"var(--aui-chart-text)\"; readonly \"--aui-chart-tick-gap\": \"var(--aui-chart-tick-gap)\"; readonly \"--aui-chart-tip-radius\": \"var(--aui-chart-tip-radius)\"; readonly \"--aui-chart-top\": \"var(--aui-chart-top)\"; readonly \"--aui-corner-scale\": \"var(--aui-corner-scale)\"; readonly \"--aui-curve\": \"var(--aui-curve)\"; readonly \"--aui-display-font\": \"var(--aui-display-font)\"; readonly \"--aui-dock-gap\": \"var(--aui-dock-gap)\"; readonly \"--aui-dock-glass\": \"var(--aui-dock-glass)\"; readonly \"--aui-dock-ink\": \"var(--aui-dock-ink)\"; readonly \"--aui-dock-leading\": \"var(--aui-dock-leading)\"; readonly \"--aui-dock-shadow\": \"var(--aui-dock-shadow)\"; readonly \"--aui-dock-space\": \"var(--aui-dock-space)\"; readonly \"--aui-edge\": \"var(--aui-edge)\"; readonly \"--aui-fast\": \"var(--aui-fast)\"; readonly \"--aui-field-gap\": \"var(--aui-field-gap)\"; readonly \"--aui-field-pad\": \"var(--aui-field-pad)\"; readonly \"--aui-field-tracking\": \"var(--aui-field-tracking)\"; readonly \"--aui-filter-start\": \"var(--aui-filter-start)\"; readonly \"--aui-floating-shadow\": \"var(--aui-floating-shadow)\"; readonly \"--aui-focus\": \"var(--aui-focus)\"; readonly \"--aui-gap\": \"var(--aui-gap)\"; readonly \"--aui-green\": \"var(--aui-green)\"; readonly \"--aui-hover\": \"var(--aui-hover)\"; readonly \"--aui-info\": \"var(--aui-info)\"; readonly \"--aui-ink\": \"var(--aui-ink)\"; readonly \"--aui-inner-curve\": \"var(--aui-inner-curve)\"; readonly \"--aui-inset\": \"var(--aui-inset)\"; readonly \"--aui-inverse\": \"var(--aui-inverse)\"; readonly \"--aui-item-gap\": \"var(--aui-item-gap)\"; readonly \"--aui-lavender\": \"var(--aui-lavender)\"; readonly \"--aui-leading\": \"var(--aui-leading)\"; readonly \"--aui-line\": \"var(--aui-line)\"; readonly \"--aui-link-gap\": \"var(--aui-link-gap)\"; readonly \"--aui-link-pad\": \"var(--aui-link-pad)\"; readonly \"--aui-menu-text\": \"var(--aui-menu-text)\"; readonly \"--aui-menu-title\": \"var(--aui-menu-title)\"; readonly \"--aui-menu-tracking\": \"var(--aui-menu-tracking)\"; readonly \"--aui-metric-after\": \"var(--aui-metric-after)\"; readonly \"--aui-metric-before\": \"var(--aui-metric-before)\"; readonly \"--aui-metric-blue-shade\": \"var(--aui-metric-blue-shade)\"; readonly \"--aui-metric-compact-delta\": \"var(--aui-metric-compact-delta)\"; readonly \"--aui-metric-compact-label\": \"var(--aui-metric-compact-label)\"; readonly \"--aui-metric-compact-margin\": \"var(--aui-metric-compact-margin)\"; readonly \"--aui-metric-compact-pad\": \"var(--aui-metric-compact-pad)\"; readonly \"--aui-metric-compact-size\": \"var(--aui-metric-compact-size)\"; readonly \"--aui-metric-delta-gap\": \"var(--aui-metric-delta-gap)\"; readonly \"--aui-metric-delta-pad\": \"var(--aui-metric-delta-pad)\"; readonly \"--aui-metric-delta-tracking\": \"var(--aui-metric-delta-tracking)\"; readonly \"--aui-metric-label\": \"var(--aui-metric-label)\"; readonly \"--aui-metric-label-tracking\": \"var(--aui-metric-label-tracking)\"; readonly \"--aui-metric-lavender-shade\": \"var(--aui-metric-lavender-shade)\"; readonly \"--aui-metric-leading\": \"var(--aui-metric-leading)\"; readonly \"--aui-metric-mint-shade\": \"var(--aui-metric-mint-shade)\"; readonly \"--aui-metric-pad\": \"var(--aui-metric-pad)\"; readonly \"--aui-metric-peach-shade\": \"var(--aui-metric-peach-shade)\"; readonly \"--aui-metric-size\": \"var(--aui-metric-size)\"; readonly \"--aui-metric-track\": \"var(--aui-metric-track)\"; readonly \"--aui-metric-track-inset\": \"var(--aui-metric-track-inset)\"; readonly \"--aui-metric-tracking\": \"var(--aui-metric-tracking)\"; readonly \"--aui-mint\": \"var(--aui-mint)\"; readonly \"--aui-move\": \"var(--aui-move)\"; readonly \"--aui-mute\": \"var(--aui-mute)\"; readonly \"--aui-nav-pad\": \"var(--aui-nav-pad)\"; readonly \"--aui-option-gap\": \"var(--aui-option-gap)\"; readonly \"--aui-pad\": \"var(--aui-pad)\"; readonly \"--aui-panel\": \"var(--aui-panel)\"; readonly \"--aui-panel-radius\": \"var(--aui-panel-radius)\"; readonly \"--aui-peach\": \"var(--aui-peach)\"; readonly \"--aui-period-end\": \"var(--aui-period-end)\"; readonly \"--aui-period-narrow-end\": \"var(--aui-period-narrow-end)\"; readonly \"--aui-period-narrow-start\": \"var(--aui-period-narrow-start)\"; readonly \"--aui-period-narrow-text\": \"var(--aui-period-narrow-text)\"; readonly \"--aui-photo-blue\": \"var(--aui-photo-blue)\"; readonly \"--aui-photo-lavender\": \"var(--aui-photo-lavender)\"; readonly \"--aui-photo-mint\": \"var(--aui-photo-mint)\"; readonly \"--aui-photo-pad\": \"var(--aui-photo-pad)\"; readonly \"--aui-photo-peach\": \"var(--aui-photo-peach)\"; readonly \"--aui-photo-radius\": \"var(--aui-photo-radius)\"; readonly \"--aui-pill\": \"var(--aui-pill)\"; readonly \"--aui-pill-shape\": \"var(--aui-pill-shape)\"; readonly \"--aui-pressed\": \"var(--aui-pressed)\"; readonly \"--aui-primary\": \"var(--aui-primary)\"; readonly \"--aui-product-detail-gap\": \"var(--aui-product-detail-gap)\"; readonly \"--aui-product-detail-tracking\": \"var(--aui-product-detail-tracking)\"; readonly \"--aui-product-expanded-pad\": \"var(--aui-product-expanded-pad)\"; readonly \"--aui-product-expanded-pad-small\": \"var(--aui-product-expanded-pad-small)\"; readonly \"--aui-product-gap\": \"var(--aui-product-gap)\"; readonly \"--aui-product-gap-compact\": \"var(--aui-product-gap-compact)\"; readonly \"--aui-product-tile-detail-gap\": \"var(--aui-product-tile-detail-gap)\"; readonly \"--aui-product-tile-photo-pad\": \"var(--aui-product-tile-photo-pad)\"; readonly \"--aui-product-tile-price\": \"var(--aui-product-tile-price)\"; readonly \"--aui-product-tile-text\": \"var(--aui-product-tile-text)\"; readonly \"--aui-product-tracking\": \"var(--aui-product-tracking)\"; readonly \"--aui-radius\": \"var(--aui-radius)\"; readonly \"--aui-record-avatar-gap\": \"var(--aui-record-avatar-gap)\"; readonly \"--aui-record-avatar-gap-small\": \"var(--aui-record-avatar-gap-small)\"; readonly \"--aui-record-gap\": \"var(--aui-record-gap)\"; readonly \"--aui-record-gap-small\": \"var(--aui-record-gap-small)\"; readonly \"--aui-record-indent\": \"var(--aui-record-indent)\"; readonly \"--aui-record-pad\": \"var(--aui-record-pad)\"; readonly \"--aui-record-phone-gap\": \"var(--aui-record-phone-gap)\"; readonly \"--aui-record-phone-label\": \"var(--aui-record-phone-label)\"; readonly \"--aui-record-phone-pad\": \"var(--aui-record-phone-pad)\"; readonly \"--aui-record-primary-text\": \"var(--aui-record-primary-text)\"; readonly \"--aui-record-primary-weight\": \"var(--aui-record-primary-weight)\"; readonly \"--aui-record-text\": \"var(--aui-record-text)\"; readonly \"--aui-red\": \"var(--aui-red)\"; readonly \"--aui-secondary\": \"var(--aui-secondary)\"; readonly \"--aui-segment-gap\": \"var(--aui-segment-gap)\"; readonly \"--aui-select-end\": \"var(--aui-select-end)\"; readonly \"--aui-select-start\": \"var(--aui-select-start)\"; readonly \"--aui-shadow\": \"var(--aui-shadow)\"; readonly \"--aui-soft\": \"var(--aui-soft)\"; readonly \"--aui-space-1\": \"var(--aui-space-1)\"; readonly \"--aui-space-10\": \"var(--aui-space-10)\"; readonly \"--aui-space-12\": \"var(--aui-space-12)\"; readonly \"--aui-space-14\": \"var(--aui-space-14)\"; readonly \"--aui-space-16\": \"var(--aui-space-16)\"; readonly \"--aui-space-18\": \"var(--aui-space-18)\"; readonly \"--aui-space-2\": \"var(--aui-space-2)\"; readonly \"--aui-space-20\": \"var(--aui-space-20)\"; readonly \"--aui-space-22\": \"var(--aui-space-22)\"; readonly \"--aui-space-24\": \"var(--aui-space-24)\"; readonly \"--aui-space-28\": \"var(--aui-space-28)\"; readonly \"--aui-space-3\": \"var(--aui-space-3)\"; readonly \"--aui-space-32\": \"var(--aui-space-32)\"; readonly \"--aui-space-36\": \"var(--aui-space-36)\"; readonly \"--aui-space-4\": \"var(--aui-space-4)\"; readonly \"--aui-space-40\": \"var(--aui-space-40)\"; readonly \"--aui-space-44\": \"var(--aui-space-44)\"; readonly \"--aui-space-48\": \"var(--aui-space-48)\"; readonly \"--aui-space-5\": \"var(--aui-space-5)\"; readonly \"--aui-space-6\": \"var(--aui-space-6)\"; readonly \"--aui-space-7\": \"var(--aui-space-7)\"; readonly \"--aui-space-8\": \"var(--aui-space-8)\"; readonly \"--aui-switch-off\": \"var(--aui-switch-off)\"; readonly \"--aui-table-header-pad\": \"var(--aui-table-header-pad)\"; readonly \"--aui-table-header-radius\": \"var(--aui-table-header-radius)\"; readonly \"--aui-table-header-weight\": \"var(--aui-table-header-weight)\"; readonly \"--aui-table-label\": \"var(--aui-table-label)\"; readonly \"--aui-table-pad\": \"var(--aui-table-pad)\"; readonly \"--aui-table-text\": \"var(--aui-table-text)\"; readonly \"--aui-target\": \"var(--aui-target)\"; readonly \"--aui-text-body\": \"var(--aui-text-body)\"; readonly \"--aui-text-control\": \"var(--aui-text-control)\"; readonly \"--aui-text-field\": \"var(--aui-text-field)\"; readonly \"--aui-text-heading\": \"var(--aui-text-heading)\"; readonly \"--aui-text-lg\": \"var(--aui-text-lg)\"; readonly \"--aui-text-md\": \"var(--aui-text-md)\"; readonly \"--aui-text-sm\": \"var(--aui-text-sm)\"; readonly \"--aui-text-title\": \"var(--aui-text-title)\"; readonly \"--aui-text-xs\": \"var(--aui-text-xs)\"; readonly \"--aui-tight\": \"var(--aui-tight)\"; readonly \"--aui-tooltip-shadow\": \"var(--aui-tooltip-shadow)\"; readonly \"--aui-tracking\": \"var(--aui-tracking)\"; readonly \"--aui-tracking-heading\": \"var(--aui-tracking-heading)\"; readonly \"--aui-tracking-title\": \"var(--aui-tracking-title)\"; readonly \"--aui-warning\": \"var(--aui-warning)\"; readonly \"--aui-weight-450\": \"var(--aui-weight-450)\"; readonly \"--aui-weight-500\": \"var(--aui-weight-500)\"; readonly \"--aui-weight-540\": \"var(--aui-weight-540)\"; readonly \"--aui-weight-560\": \"var(--aui-weight-560)\"; readonly \"--aui-weight-580\": \"var(--aui-weight-580)\"; readonly \"--aui-weight-600\": \"var(--aui-weight-600)\"; readonly \"--aui-weight-620\": \"var(--aui-weight-620)\"; readonly \"--aui-weight-640\": \"var(--aui-weight-640)\"; readonly \"--aui-weight-700\": \"var(--aui-weight-700)\"; readonly \"--aui-weight-title\": \"var(--aui-weight-title)\"; readonly \"--aui-white\": \"var(--aui-white)\"; }",
+			"signature": "{ readonly \"--baui-action\": \"var(--baui-action)\"; readonly \"--baui-action-hover\": \"var(--baui-action-hover)\"; readonly \"--baui-action-pressed\": \"var(--baui-action-pressed)\"; readonly \"--baui-backdrop\": \"var(--baui-backdrop)\"; readonly \"--baui-badge-compact-pad\": \"var(--baui-badge-compact-pad)\"; readonly \"--baui-badge-compact-text\": \"var(--baui-badge-compact-text)\"; readonly \"--baui-badge-gap\": \"var(--baui-badge-gap)\"; readonly \"--baui-badge-info\": \"var(--baui-badge-info)\"; readonly \"--baui-badge-info-fill\": \"var(--baui-badge-info-fill)\"; readonly \"--baui-badge-pad\": \"var(--baui-badge-pad)\"; readonly \"--baui-badge-success-fill\": \"var(--baui-badge-success-fill)\"; readonly \"--baui-badge-warning\": \"var(--baui-badge-warning)\"; readonly \"--baui-badge-warning-fill\": \"var(--baui-badge-warning-fill)\"; readonly \"--baui-blue\": \"var(--baui-blue)\"; readonly \"--baui-body-font\": \"var(--baui-body-font)\"; readonly \"--baui-button-gap\": \"var(--baui-button-gap)\"; readonly \"--baui-canvas\": \"var(--baui-canvas)\"; readonly \"--baui-card-shape\": \"var(--baui-card-shape)\"; readonly \"--baui-chart-axis\": \"var(--baui-chart-axis)\"; readonly \"--baui-chart-end\": \"var(--baui-chart-end)\"; readonly \"--baui-chart-overview-height\": \"var(--baui-chart-overview-height)\"; readonly \"--baui-chart-overview-top\": \"var(--baui-chart-overview-top)\"; readonly \"--baui-chart-peak-gap\": \"var(--baui-chart-peak-gap)\"; readonly \"--baui-chart-peak-leading\": \"var(--baui-chart-peak-leading)\"; readonly \"--baui-chart-peak-padding\": \"var(--baui-chart-peak-padding)\"; readonly \"--baui-chart-peak-radius\": \"var(--baui-chart-peak-radius)\"; readonly \"--baui-chart-peak-text\": \"var(--baui-chart-peak-text)\"; readonly \"--baui-chart-text\": \"var(--baui-chart-text)\"; readonly \"--baui-chart-tick-gap\": \"var(--baui-chart-tick-gap)\"; readonly \"--baui-chart-tip-radius\": \"var(--baui-chart-tip-radius)\"; readonly \"--baui-chart-top\": \"var(--baui-chart-top)\"; readonly \"--baui-corner-scale\": \"var(--baui-corner-scale)\"; readonly \"--baui-curve\": \"var(--baui-curve)\"; readonly \"--baui-display-font\": \"var(--baui-display-font)\"; readonly \"--baui-dock-gap\": \"var(--baui-dock-gap)\"; readonly \"--baui-dock-glass\": \"var(--baui-dock-glass)\"; readonly \"--baui-dock-ink\": \"var(--baui-dock-ink)\"; readonly \"--baui-dock-leading\": \"var(--baui-dock-leading)\"; readonly \"--baui-dock-shadow\": \"var(--baui-dock-shadow)\"; readonly \"--baui-dock-space\": \"var(--baui-dock-space)\"; readonly \"--baui-edge\": \"var(--baui-edge)\"; readonly \"--baui-fast\": \"var(--baui-fast)\"; readonly \"--baui-field-gap\": \"var(--baui-field-gap)\"; readonly \"--baui-field-pad\": \"var(--baui-field-pad)\"; readonly \"--baui-field-tracking\": \"var(--baui-field-tracking)\"; readonly \"--baui-filter-start\": \"var(--baui-filter-start)\"; readonly \"--baui-floating-shadow\": \"var(--baui-floating-shadow)\"; readonly \"--baui-focus\": \"var(--baui-focus)\"; readonly \"--baui-gap\": \"var(--baui-gap)\"; readonly \"--baui-green\": \"var(--baui-green)\"; readonly \"--baui-hover\": \"var(--baui-hover)\"; readonly \"--baui-info\": \"var(--baui-info)\"; readonly \"--baui-ink\": \"var(--baui-ink)\"; readonly \"--baui-inner-curve\": \"var(--baui-inner-curve)\"; readonly \"--baui-inset\": \"var(--baui-inset)\"; readonly \"--baui-inverse\": \"var(--baui-inverse)\"; readonly \"--baui-item-gap\": \"var(--baui-item-gap)\"; readonly \"--baui-lavender\": \"var(--baui-lavender)\"; readonly \"--baui-leading\": \"var(--baui-leading)\"; readonly \"--baui-line\": \"var(--baui-line)\"; readonly \"--baui-link-gap\": \"var(--baui-link-gap)\"; readonly \"--baui-link-pad\": \"var(--baui-link-pad)\"; readonly \"--baui-menu-text\": \"var(--baui-menu-text)\"; readonly \"--baui-menu-title\": \"var(--baui-menu-title)\"; readonly \"--baui-menu-tracking\": \"var(--baui-menu-tracking)\"; readonly \"--baui-metric-after\": \"var(--baui-metric-after)\"; readonly \"--baui-metric-before\": \"var(--baui-metric-before)\"; readonly \"--baui-metric-blue-shade\": \"var(--baui-metric-blue-shade)\"; readonly \"--baui-metric-compact-delta\": \"var(--baui-metric-compact-delta)\"; readonly \"--baui-metric-compact-label\": \"var(--baui-metric-compact-label)\"; readonly \"--baui-metric-compact-margin\": \"var(--baui-metric-compact-margin)\"; readonly \"--baui-metric-compact-pad\": \"var(--baui-metric-compact-pad)\"; readonly \"--baui-metric-compact-size\": \"var(--baui-metric-compact-size)\"; readonly \"--baui-metric-delta-gap\": \"var(--baui-metric-delta-gap)\"; readonly \"--baui-metric-delta-pad\": \"var(--baui-metric-delta-pad)\"; readonly \"--baui-metric-delta-tracking\": \"var(--baui-metric-delta-tracking)\"; readonly \"--baui-metric-label\": \"var(--baui-metric-label)\"; readonly \"--baui-metric-label-tracking\": \"var(--baui-metric-label-tracking)\"; readonly \"--baui-metric-lavender-shade\": \"var(--baui-metric-lavender-shade)\"; readonly \"--baui-metric-leading\": \"var(--baui-metric-leading)\"; readonly \"--baui-metric-mint-shade\": \"var(--baui-metric-mint-shade)\"; readonly \"--baui-metric-pad\": \"var(--baui-metric-pad)\"; readonly \"--baui-metric-peach-shade\": \"var(--baui-metric-peach-shade)\"; readonly \"--baui-metric-size\": \"var(--baui-metric-size)\"; readonly \"--baui-metric-track\": \"var(--baui-metric-track)\"; readonly \"--baui-metric-track-inset\": \"var(--baui-metric-track-inset)\"; readonly \"--baui-metric-tracking\": \"var(--baui-metric-tracking)\"; readonly \"--baui-mint\": \"var(--baui-mint)\"; readonly \"--baui-move\": \"var(--baui-move)\"; readonly \"--baui-mute\": \"var(--baui-mute)\"; readonly \"--baui-nav-pad\": \"var(--baui-nav-pad)\"; readonly \"--baui-option-gap\": \"var(--baui-option-gap)\"; readonly \"--baui-pad\": \"var(--baui-pad)\"; readonly \"--baui-panel\": \"var(--baui-panel)\"; readonly \"--baui-panel-radius\": \"var(--baui-panel-radius)\"; readonly \"--baui-peach\": \"var(--baui-peach)\"; readonly \"--baui-period-end\": \"var(--baui-period-end)\"; readonly \"--baui-period-narrow-end\": \"var(--baui-period-narrow-end)\"; readonly \"--baui-period-narrow-start\": \"var(--baui-period-narrow-start)\"; readonly \"--baui-period-narrow-text\": \"var(--baui-period-narrow-text)\"; readonly \"--baui-photo-blue\": \"var(--baui-photo-blue)\"; readonly \"--baui-photo-lavender\": \"var(--baui-photo-lavender)\"; readonly \"--baui-photo-mint\": \"var(--baui-photo-mint)\"; readonly \"--baui-photo-pad\": \"var(--baui-photo-pad)\"; readonly \"--baui-photo-peach\": \"var(--baui-photo-peach)\"; readonly \"--baui-photo-radius\": \"var(--baui-photo-radius)\"; readonly \"--baui-pill\": \"var(--baui-pill)\"; readonly \"--baui-pill-shape\": \"var(--baui-pill-shape)\"; readonly \"--baui-pressed\": \"var(--baui-pressed)\"; readonly \"--baui-primary\": \"var(--baui-primary)\"; readonly \"--baui-product-detail-gap\": \"var(--baui-product-detail-gap)\"; readonly \"--baui-product-detail-tracking\": \"var(--baui-product-detail-tracking)\"; readonly \"--baui-product-expanded-pad\": \"var(--baui-product-expanded-pad)\"; readonly \"--baui-product-expanded-pad-small\": \"var(--baui-product-expanded-pad-small)\"; readonly \"--baui-product-gap\": \"var(--baui-product-gap)\"; readonly \"--baui-product-gap-compact\": \"var(--baui-product-gap-compact)\"; readonly \"--baui-product-tile-detail-gap\": \"var(--baui-product-tile-detail-gap)\"; readonly \"--baui-product-tile-photo-pad\": \"var(--baui-product-tile-photo-pad)\"; readonly \"--baui-product-tile-price\": \"var(--baui-product-tile-price)\"; readonly \"--baui-product-tile-text\": \"var(--baui-product-tile-text)\"; readonly \"--baui-product-tracking\": \"var(--baui-product-tracking)\"; readonly \"--baui-radius\": \"var(--baui-radius)\"; readonly \"--baui-record-avatar-gap\": \"var(--baui-record-avatar-gap)\"; readonly \"--baui-record-avatar-gap-small\": \"var(--baui-record-avatar-gap-small)\"; readonly \"--baui-record-gap\": \"var(--baui-record-gap)\"; readonly \"--baui-record-gap-small\": \"var(--baui-record-gap-small)\"; readonly \"--baui-record-indent\": \"var(--baui-record-indent)\"; readonly \"--baui-record-pad\": \"var(--baui-record-pad)\"; readonly \"--baui-record-phone-gap\": \"var(--baui-record-phone-gap)\"; readonly \"--baui-record-phone-label\": \"var(--baui-record-phone-label)\"; readonly \"--baui-record-phone-pad\": \"var(--baui-record-phone-pad)\"; readonly \"--baui-record-primary-text\": \"var(--baui-record-primary-text)\"; readonly \"--baui-record-primary-weight\": \"var(--baui-record-primary-weight)\"; readonly \"--baui-record-text\": \"var(--baui-record-text)\"; readonly \"--baui-red\": \"var(--baui-red)\"; readonly \"--baui-secondary\": \"var(--baui-secondary)\"; readonly \"--baui-segment-gap\": \"var(--baui-segment-gap)\"; readonly \"--baui-select-end\": \"var(--baui-select-end)\"; readonly \"--baui-select-start\": \"var(--baui-select-start)\"; readonly \"--baui-shadow\": \"var(--baui-shadow)\"; readonly \"--baui-soft\": \"var(--baui-soft)\"; readonly \"--baui-space-1\": \"var(--baui-space-1)\"; readonly \"--baui-space-10\": \"var(--baui-space-10)\"; readonly \"--baui-space-12\": \"var(--baui-space-12)\"; readonly \"--baui-space-14\": \"var(--baui-space-14)\"; readonly \"--baui-space-16\": \"var(--baui-space-16)\"; readonly \"--baui-space-18\": \"var(--baui-space-18)\"; readonly \"--baui-space-2\": \"var(--baui-space-2)\"; readonly \"--baui-space-20\": \"var(--baui-space-20)\"; readonly \"--baui-space-22\": \"var(--baui-space-22)\"; readonly \"--baui-space-24\": \"var(--baui-space-24)\"; readonly \"--baui-space-28\": \"var(--baui-space-28)\"; readonly \"--baui-space-3\": \"var(--baui-space-3)\"; readonly \"--baui-space-32\": \"var(--baui-space-32)\"; readonly \"--baui-space-36\": \"var(--baui-space-36)\"; readonly \"--baui-space-4\": \"var(--baui-space-4)\"; readonly \"--baui-space-40\": \"var(--baui-space-40)\"; readonly \"--baui-space-44\": \"var(--baui-space-44)\"; readonly \"--baui-space-48\": \"var(--baui-space-48)\"; readonly \"--baui-space-5\": \"var(--baui-space-5)\"; readonly \"--baui-space-6\": \"var(--baui-space-6)\"; readonly \"--baui-space-7\": \"var(--baui-space-7)\"; readonly \"--baui-space-8\": \"var(--baui-space-8)\"; readonly \"--baui-switch-off\": \"var(--baui-switch-off)\"; readonly \"--baui-table-header-pad\": \"var(--baui-table-header-pad)\"; readonly \"--baui-table-header-radius\": \"var(--baui-table-header-radius)\"; readonly \"--baui-table-header-weight\": \"var(--baui-table-header-weight)\"; readonly \"--baui-table-label\": \"var(--baui-table-label)\"; readonly \"--baui-table-pad\": \"var(--baui-table-pad)\"; readonly \"--baui-table-text\": \"var(--baui-table-text)\"; readonly \"--baui-target\": \"var(--baui-target)\"; readonly \"--baui-text-body\": \"var(--baui-text-body)\"; readonly \"--baui-text-control\": \"var(--baui-text-control)\"; readonly \"--baui-text-field\": \"var(--baui-text-field)\"; readonly \"--baui-text-heading\": \"var(--baui-text-heading)\"; readonly \"--baui-text-lg\": \"var(--baui-text-lg)\"; readonly \"--baui-text-md\": \"var(--baui-text-md)\"; readonly \"--baui-text-sm\": \"var(--baui-text-sm)\"; readonly \"--baui-text-title\": \"var(--baui-text-title)\"; readonly \"--baui-text-xs\": \"var(--baui-text-xs)\"; readonly \"--baui-tight\": \"var(--baui-tight)\"; readonly \"--baui-tooltip-shadow\": \"var(--baui-tooltip-shadow)\"; readonly \"--baui-tracking\": \"var(--baui-tracking)\"; readonly \"--baui-tracking-heading\": \"var(--baui-tracking-heading)\"; readonly \"--baui-tracking-title\": \"var(--baui-tracking-title)\"; readonly \"--baui-warning\": \"var(--baui-warning)\"; readonly \"--baui-weight-450\": \"var(--baui-weight-450)\"; readonly \"--baui-weight-500\": \"var(--baui-weight-500)\"; readonly \"--baui-weight-540\": \"var(--baui-weight-540)\"; readonly \"--baui-weight-560\": \"var(--baui-weight-560)\"; readonly \"--baui-weight-580\": \"var(--baui-weight-580)\"; readonly \"--baui-weight-600\": \"var(--baui-weight-600)\"; readonly \"--baui-weight-620\": \"var(--baui-weight-620)\"; readonly \"--baui-weight-640\": \"var(--baui-weight-640)\"; readonly \"--baui-weight-700\": \"var(--baui-weight-700)\"; readonly \"--baui-weight-title\": \"var(--baui-weight-title)\"; readonly \"--baui-white\": \"var(--baui-white)\"; }",
 			"properties": [
 				{
-					"name": "--aui-action",
+					"name": "--baui-action",
 					"optional": false,
-					"type": "\"var(--aui-action)\"",
+					"type": "\"var(--baui-action)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-action-hover",
+					"name": "--baui-action-hover",
 					"optional": false,
-					"type": "\"var(--aui-action-hover)\"",
+					"type": "\"var(--baui-action-hover)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-action-pressed",
+					"name": "--baui-action-pressed",
 					"optional": false,
-					"type": "\"var(--aui-action-pressed)\"",
+					"type": "\"var(--baui-action-pressed)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-backdrop",
+					"name": "--baui-backdrop",
 					"optional": false,
-					"type": "\"var(--aui-backdrop)\"",
+					"type": "\"var(--baui-backdrop)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-badge-compact-pad",
+					"name": "--baui-badge-compact-pad",
 					"optional": false,
-					"type": "\"var(--aui-badge-compact-pad)\"",
+					"type": "\"var(--baui-badge-compact-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-badge-compact-text",
+					"name": "--baui-badge-compact-text",
 					"optional": false,
-					"type": "\"var(--aui-badge-compact-text)\"",
+					"type": "\"var(--baui-badge-compact-text)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-badge-gap",
+					"name": "--baui-badge-gap",
 					"optional": false,
-					"type": "\"var(--aui-badge-gap)\"",
+					"type": "\"var(--baui-badge-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-badge-info",
+					"name": "--baui-badge-info",
 					"optional": false,
-					"type": "\"var(--aui-badge-info)\"",
+					"type": "\"var(--baui-badge-info)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-badge-info-fill",
+					"name": "--baui-badge-info-fill",
 					"optional": false,
-					"type": "\"var(--aui-badge-info-fill)\"",
+					"type": "\"var(--baui-badge-info-fill)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-badge-pad",
+					"name": "--baui-badge-pad",
 					"optional": false,
-					"type": "\"var(--aui-badge-pad)\"",
+					"type": "\"var(--baui-badge-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-badge-success-fill",
+					"name": "--baui-badge-success-fill",
 					"optional": false,
-					"type": "\"var(--aui-badge-success-fill)\"",
+					"type": "\"var(--baui-badge-success-fill)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-badge-warning",
+					"name": "--baui-badge-warning",
 					"optional": false,
-					"type": "\"var(--aui-badge-warning)\"",
+					"type": "\"var(--baui-badge-warning)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-badge-warning-fill",
+					"name": "--baui-badge-warning-fill",
 					"optional": false,
-					"type": "\"var(--aui-badge-warning-fill)\"",
+					"type": "\"var(--baui-badge-warning-fill)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-blue",
+					"name": "--baui-blue",
 					"optional": false,
-					"type": "\"var(--aui-blue)\"",
+					"type": "\"var(--baui-blue)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-body-font",
+					"name": "--baui-body-font",
 					"optional": false,
-					"type": "\"var(--aui-body-font)\"",
+					"type": "\"var(--baui-body-font)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-button-gap",
+					"name": "--baui-button-gap",
 					"optional": false,
-					"type": "\"var(--aui-button-gap)\"",
+					"type": "\"var(--baui-button-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-canvas",
+					"name": "--baui-canvas",
 					"optional": false,
-					"type": "\"var(--aui-canvas)\"",
+					"type": "\"var(--baui-canvas)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-card-shape",
+					"name": "--baui-card-shape",
 					"optional": false,
-					"type": "\"var(--aui-card-shape)\"",
+					"type": "\"var(--baui-card-shape)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-axis",
+					"name": "--baui-chart-axis",
 					"optional": false,
-					"type": "\"var(--aui-chart-axis)\"",
+					"type": "\"var(--baui-chart-axis)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-end",
+					"name": "--baui-chart-end",
 					"optional": false,
-					"type": "\"var(--aui-chart-end)\"",
+					"type": "\"var(--baui-chart-end)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-overview-height",
+					"name": "--baui-chart-overview-height",
 					"optional": false,
-					"type": "\"var(--aui-chart-overview-height)\"",
+					"type": "\"var(--baui-chart-overview-height)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-overview-top",
+					"name": "--baui-chart-overview-top",
 					"optional": false,
-					"type": "\"var(--aui-chart-overview-top)\"",
+					"type": "\"var(--baui-chart-overview-top)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-peak-gap",
+					"name": "--baui-chart-peak-gap",
 					"optional": false,
-					"type": "\"var(--aui-chart-peak-gap)\"",
+					"type": "\"var(--baui-chart-peak-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-peak-leading",
+					"name": "--baui-chart-peak-leading",
 					"optional": false,
-					"type": "\"var(--aui-chart-peak-leading)\"",
+					"type": "\"var(--baui-chart-peak-leading)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-peak-padding",
+					"name": "--baui-chart-peak-padding",
 					"optional": false,
-					"type": "\"var(--aui-chart-peak-padding)\"",
+					"type": "\"var(--baui-chart-peak-padding)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-peak-radius",
+					"name": "--baui-chart-peak-radius",
 					"optional": false,
-					"type": "\"var(--aui-chart-peak-radius)\"",
+					"type": "\"var(--baui-chart-peak-radius)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-peak-text",
+					"name": "--baui-chart-peak-text",
 					"optional": false,
-					"type": "\"var(--aui-chart-peak-text)\"",
+					"type": "\"var(--baui-chart-peak-text)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-text",
+					"name": "--baui-chart-text",
 					"optional": false,
-					"type": "\"var(--aui-chart-text)\"",
+					"type": "\"var(--baui-chart-text)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-tick-gap",
+					"name": "--baui-chart-tick-gap",
 					"optional": false,
-					"type": "\"var(--aui-chart-tick-gap)\"",
+					"type": "\"var(--baui-chart-tick-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-tip-radius",
+					"name": "--baui-chart-tip-radius",
 					"optional": false,
-					"type": "\"var(--aui-chart-tip-radius)\"",
+					"type": "\"var(--baui-chart-tip-radius)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-chart-top",
+					"name": "--baui-chart-top",
 					"optional": false,
-					"type": "\"var(--aui-chart-top)\"",
+					"type": "\"var(--baui-chart-top)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-corner-scale",
+					"name": "--baui-corner-scale",
 					"optional": false,
-					"type": "\"var(--aui-corner-scale)\"",
+					"type": "\"var(--baui-corner-scale)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-curve",
+					"name": "--baui-curve",
 					"optional": false,
-					"type": "\"var(--aui-curve)\"",
+					"type": "\"var(--baui-curve)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-display-font",
+					"name": "--baui-display-font",
 					"optional": false,
-					"type": "\"var(--aui-display-font)\"",
+					"type": "\"var(--baui-display-font)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-dock-gap",
+					"name": "--baui-dock-gap",
 					"optional": false,
-					"type": "\"var(--aui-dock-gap)\"",
+					"type": "\"var(--baui-dock-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-dock-glass",
+					"name": "--baui-dock-glass",
 					"optional": false,
-					"type": "\"var(--aui-dock-glass)\"",
+					"type": "\"var(--baui-dock-glass)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-dock-ink",
+					"name": "--baui-dock-ink",
 					"optional": false,
-					"type": "\"var(--aui-dock-ink)\"",
+					"type": "\"var(--baui-dock-ink)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-dock-leading",
+					"name": "--baui-dock-leading",
 					"optional": false,
-					"type": "\"var(--aui-dock-leading)\"",
+					"type": "\"var(--baui-dock-leading)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-dock-shadow",
+					"name": "--baui-dock-shadow",
 					"optional": false,
-					"type": "\"var(--aui-dock-shadow)\"",
+					"type": "\"var(--baui-dock-shadow)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-dock-space",
+					"name": "--baui-dock-space",
 					"optional": false,
-					"type": "\"var(--aui-dock-space)\"",
+					"type": "\"var(--baui-dock-space)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-edge",
+					"name": "--baui-edge",
 					"optional": false,
-					"type": "\"var(--aui-edge)\"",
+					"type": "\"var(--baui-edge)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-fast",
+					"name": "--baui-fast",
 					"optional": false,
-					"type": "\"var(--aui-fast)\"",
+					"type": "\"var(--baui-fast)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-field-gap",
+					"name": "--baui-field-gap",
 					"optional": false,
-					"type": "\"var(--aui-field-gap)\"",
+					"type": "\"var(--baui-field-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-field-pad",
+					"name": "--baui-field-pad",
 					"optional": false,
-					"type": "\"var(--aui-field-pad)\"",
+					"type": "\"var(--baui-field-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-field-tracking",
+					"name": "--baui-field-tracking",
 					"optional": false,
-					"type": "\"var(--aui-field-tracking)\"",
+					"type": "\"var(--baui-field-tracking)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-filter-start",
+					"name": "--baui-filter-start",
 					"optional": false,
-					"type": "\"var(--aui-filter-start)\"",
+					"type": "\"var(--baui-filter-start)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-floating-shadow",
+					"name": "--baui-floating-shadow",
 					"optional": false,
-					"type": "\"var(--aui-floating-shadow)\"",
+					"type": "\"var(--baui-floating-shadow)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-focus",
+					"name": "--baui-focus",
 					"optional": false,
-					"type": "\"var(--aui-focus)\"",
+					"type": "\"var(--baui-focus)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-gap",
+					"name": "--baui-gap",
 					"optional": false,
-					"type": "\"var(--aui-gap)\"",
+					"type": "\"var(--baui-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-green",
+					"name": "--baui-green",
 					"optional": false,
-					"type": "\"var(--aui-green)\"",
+					"type": "\"var(--baui-green)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-hover",
+					"name": "--baui-hover",
 					"optional": false,
-					"type": "\"var(--aui-hover)\"",
+					"type": "\"var(--baui-hover)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-info",
+					"name": "--baui-info",
 					"optional": false,
-					"type": "\"var(--aui-info)\"",
+					"type": "\"var(--baui-info)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-ink",
+					"name": "--baui-ink",
 					"optional": false,
-					"type": "\"var(--aui-ink)\"",
+					"type": "\"var(--baui-ink)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-inner-curve",
+					"name": "--baui-inner-curve",
 					"optional": false,
-					"type": "\"var(--aui-inner-curve)\"",
+					"type": "\"var(--baui-inner-curve)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-inset",
+					"name": "--baui-inset",
 					"optional": false,
-					"type": "\"var(--aui-inset)\"",
+					"type": "\"var(--baui-inset)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-inverse",
+					"name": "--baui-inverse",
 					"optional": false,
-					"type": "\"var(--aui-inverse)\"",
+					"type": "\"var(--baui-inverse)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-item-gap",
+					"name": "--baui-item-gap",
 					"optional": false,
-					"type": "\"var(--aui-item-gap)\"",
+					"type": "\"var(--baui-item-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-lavender",
+					"name": "--baui-lavender",
 					"optional": false,
-					"type": "\"var(--aui-lavender)\"",
+					"type": "\"var(--baui-lavender)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-leading",
+					"name": "--baui-leading",
 					"optional": false,
-					"type": "\"var(--aui-leading)\"",
+					"type": "\"var(--baui-leading)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-line",
+					"name": "--baui-line",
 					"optional": false,
-					"type": "\"var(--aui-line)\"",
+					"type": "\"var(--baui-line)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-link-gap",
+					"name": "--baui-link-gap",
 					"optional": false,
-					"type": "\"var(--aui-link-gap)\"",
+					"type": "\"var(--baui-link-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-link-pad",
+					"name": "--baui-link-pad",
 					"optional": false,
-					"type": "\"var(--aui-link-pad)\"",
+					"type": "\"var(--baui-link-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-menu-text",
+					"name": "--baui-menu-text",
 					"optional": false,
-					"type": "\"var(--aui-menu-text)\"",
+					"type": "\"var(--baui-menu-text)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-menu-title",
+					"name": "--baui-menu-title",
 					"optional": false,
-					"type": "\"var(--aui-menu-title)\"",
+					"type": "\"var(--baui-menu-title)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-menu-tracking",
+					"name": "--baui-menu-tracking",
 					"optional": false,
-					"type": "\"var(--aui-menu-tracking)\"",
+					"type": "\"var(--baui-menu-tracking)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-after",
+					"name": "--baui-metric-after",
 					"optional": false,
-					"type": "\"var(--aui-metric-after)\"",
+					"type": "\"var(--baui-metric-after)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-before",
+					"name": "--baui-metric-before",
 					"optional": false,
-					"type": "\"var(--aui-metric-before)\"",
+					"type": "\"var(--baui-metric-before)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-blue-shade",
+					"name": "--baui-metric-blue-shade",
 					"optional": false,
-					"type": "\"var(--aui-metric-blue-shade)\"",
+					"type": "\"var(--baui-metric-blue-shade)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-compact-delta",
+					"name": "--baui-metric-compact-delta",
 					"optional": false,
-					"type": "\"var(--aui-metric-compact-delta)\"",
+					"type": "\"var(--baui-metric-compact-delta)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-compact-label",
+					"name": "--baui-metric-compact-label",
 					"optional": false,
-					"type": "\"var(--aui-metric-compact-label)\"",
+					"type": "\"var(--baui-metric-compact-label)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-compact-margin",
+					"name": "--baui-metric-compact-margin",
 					"optional": false,
-					"type": "\"var(--aui-metric-compact-margin)\"",
+					"type": "\"var(--baui-metric-compact-margin)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-compact-pad",
+					"name": "--baui-metric-compact-pad",
 					"optional": false,
-					"type": "\"var(--aui-metric-compact-pad)\"",
+					"type": "\"var(--baui-metric-compact-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-compact-size",
+					"name": "--baui-metric-compact-size",
 					"optional": false,
-					"type": "\"var(--aui-metric-compact-size)\"",
+					"type": "\"var(--baui-metric-compact-size)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-delta-gap",
+					"name": "--baui-metric-delta-gap",
 					"optional": false,
-					"type": "\"var(--aui-metric-delta-gap)\"",
+					"type": "\"var(--baui-metric-delta-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-delta-pad",
+					"name": "--baui-metric-delta-pad",
 					"optional": false,
-					"type": "\"var(--aui-metric-delta-pad)\"",
+					"type": "\"var(--baui-metric-delta-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-delta-tracking",
+					"name": "--baui-metric-delta-tracking",
 					"optional": false,
-					"type": "\"var(--aui-metric-delta-tracking)\"",
+					"type": "\"var(--baui-metric-delta-tracking)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-label",
+					"name": "--baui-metric-label",
 					"optional": false,
-					"type": "\"var(--aui-metric-label)\"",
+					"type": "\"var(--baui-metric-label)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-label-tracking",
+					"name": "--baui-metric-label-tracking",
 					"optional": false,
-					"type": "\"var(--aui-metric-label-tracking)\"",
+					"type": "\"var(--baui-metric-label-tracking)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-lavender-shade",
+					"name": "--baui-metric-lavender-shade",
 					"optional": false,
-					"type": "\"var(--aui-metric-lavender-shade)\"",
+					"type": "\"var(--baui-metric-lavender-shade)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-leading",
+					"name": "--baui-metric-leading",
 					"optional": false,
-					"type": "\"var(--aui-metric-leading)\"",
+					"type": "\"var(--baui-metric-leading)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-mint-shade",
+					"name": "--baui-metric-mint-shade",
 					"optional": false,
-					"type": "\"var(--aui-metric-mint-shade)\"",
+					"type": "\"var(--baui-metric-mint-shade)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-pad",
+					"name": "--baui-metric-pad",
 					"optional": false,
-					"type": "\"var(--aui-metric-pad)\"",
+					"type": "\"var(--baui-metric-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-peach-shade",
+					"name": "--baui-metric-peach-shade",
 					"optional": false,
-					"type": "\"var(--aui-metric-peach-shade)\"",
+					"type": "\"var(--baui-metric-peach-shade)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-size",
+					"name": "--baui-metric-size",
 					"optional": false,
-					"type": "\"var(--aui-metric-size)\"",
+					"type": "\"var(--baui-metric-size)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-track",
+					"name": "--baui-metric-track",
 					"optional": false,
-					"type": "\"var(--aui-metric-track)\"",
+					"type": "\"var(--baui-metric-track)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-track-inset",
+					"name": "--baui-metric-track-inset",
 					"optional": false,
-					"type": "\"var(--aui-metric-track-inset)\"",
+					"type": "\"var(--baui-metric-track-inset)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-metric-tracking",
+					"name": "--baui-metric-tracking",
 					"optional": false,
-					"type": "\"var(--aui-metric-tracking)\"",
+					"type": "\"var(--baui-metric-tracking)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-mint",
+					"name": "--baui-mint",
 					"optional": false,
-					"type": "\"var(--aui-mint)\"",
+					"type": "\"var(--baui-mint)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-move",
+					"name": "--baui-move",
 					"optional": false,
-					"type": "\"var(--aui-move)\"",
+					"type": "\"var(--baui-move)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-mute",
+					"name": "--baui-mute",
 					"optional": false,
-					"type": "\"var(--aui-mute)\"",
+					"type": "\"var(--baui-mute)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-nav-pad",
+					"name": "--baui-nav-pad",
 					"optional": false,
-					"type": "\"var(--aui-nav-pad)\"",
+					"type": "\"var(--baui-nav-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-option-gap",
+					"name": "--baui-option-gap",
 					"optional": false,
-					"type": "\"var(--aui-option-gap)\"",
+					"type": "\"var(--baui-option-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-pad",
+					"name": "--baui-pad",
 					"optional": false,
-					"type": "\"var(--aui-pad)\"",
+					"type": "\"var(--baui-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-panel",
+					"name": "--baui-panel",
 					"optional": false,
-					"type": "\"var(--aui-panel)\"",
+					"type": "\"var(--baui-panel)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-panel-radius",
+					"name": "--baui-panel-radius",
 					"optional": false,
-					"type": "\"var(--aui-panel-radius)\"",
+					"type": "\"var(--baui-panel-radius)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-peach",
+					"name": "--baui-peach",
 					"optional": false,
-					"type": "\"var(--aui-peach)\"",
+					"type": "\"var(--baui-peach)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-period-end",
+					"name": "--baui-period-end",
 					"optional": false,
-					"type": "\"var(--aui-period-end)\"",
+					"type": "\"var(--baui-period-end)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-period-narrow-end",
+					"name": "--baui-period-narrow-end",
 					"optional": false,
-					"type": "\"var(--aui-period-narrow-end)\"",
+					"type": "\"var(--baui-period-narrow-end)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-period-narrow-start",
+					"name": "--baui-period-narrow-start",
 					"optional": false,
-					"type": "\"var(--aui-period-narrow-start)\"",
+					"type": "\"var(--baui-period-narrow-start)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-period-narrow-text",
+					"name": "--baui-period-narrow-text",
 					"optional": false,
-					"type": "\"var(--aui-period-narrow-text)\"",
+					"type": "\"var(--baui-period-narrow-text)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-photo-blue",
+					"name": "--baui-photo-blue",
 					"optional": false,
-					"type": "\"var(--aui-photo-blue)\"",
+					"type": "\"var(--baui-photo-blue)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-photo-lavender",
+					"name": "--baui-photo-lavender",
 					"optional": false,
-					"type": "\"var(--aui-photo-lavender)\"",
+					"type": "\"var(--baui-photo-lavender)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-photo-mint",
+					"name": "--baui-photo-mint",
 					"optional": false,
-					"type": "\"var(--aui-photo-mint)\"",
+					"type": "\"var(--baui-photo-mint)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-photo-pad",
+					"name": "--baui-photo-pad",
 					"optional": false,
-					"type": "\"var(--aui-photo-pad)\"",
+					"type": "\"var(--baui-photo-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-photo-peach",
+					"name": "--baui-photo-peach",
 					"optional": false,
-					"type": "\"var(--aui-photo-peach)\"",
+					"type": "\"var(--baui-photo-peach)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-photo-radius",
+					"name": "--baui-photo-radius",
 					"optional": false,
-					"type": "\"var(--aui-photo-radius)\"",
+					"type": "\"var(--baui-photo-radius)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-pill",
+					"name": "--baui-pill",
 					"optional": false,
-					"type": "\"var(--aui-pill)\"",
+					"type": "\"var(--baui-pill)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-pill-shape",
+					"name": "--baui-pill-shape",
 					"optional": false,
-					"type": "\"var(--aui-pill-shape)\"",
+					"type": "\"var(--baui-pill-shape)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-pressed",
+					"name": "--baui-pressed",
 					"optional": false,
-					"type": "\"var(--aui-pressed)\"",
+					"type": "\"var(--baui-pressed)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-primary",
+					"name": "--baui-primary",
 					"optional": false,
-					"type": "\"var(--aui-primary)\"",
+					"type": "\"var(--baui-primary)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-product-detail-gap",
+					"name": "--baui-product-detail-gap",
 					"optional": false,
-					"type": "\"var(--aui-product-detail-gap)\"",
+					"type": "\"var(--baui-product-detail-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-product-detail-tracking",
+					"name": "--baui-product-detail-tracking",
 					"optional": false,
-					"type": "\"var(--aui-product-detail-tracking)\"",
+					"type": "\"var(--baui-product-detail-tracking)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-product-expanded-pad",
+					"name": "--baui-product-expanded-pad",
 					"optional": false,
-					"type": "\"var(--aui-product-expanded-pad)\"",
+					"type": "\"var(--baui-product-expanded-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-product-expanded-pad-small",
+					"name": "--baui-product-expanded-pad-small",
 					"optional": false,
-					"type": "\"var(--aui-product-expanded-pad-small)\"",
+					"type": "\"var(--baui-product-expanded-pad-small)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-product-gap",
+					"name": "--baui-product-gap",
 					"optional": false,
-					"type": "\"var(--aui-product-gap)\"",
+					"type": "\"var(--baui-product-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-product-gap-compact",
+					"name": "--baui-product-gap-compact",
 					"optional": false,
-					"type": "\"var(--aui-product-gap-compact)\"",
+					"type": "\"var(--baui-product-gap-compact)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-product-tile-detail-gap",
+					"name": "--baui-product-tile-detail-gap",
 					"optional": false,
-					"type": "\"var(--aui-product-tile-detail-gap)\"",
+					"type": "\"var(--baui-product-tile-detail-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-product-tile-photo-pad",
+					"name": "--baui-product-tile-photo-pad",
 					"optional": false,
-					"type": "\"var(--aui-product-tile-photo-pad)\"",
+					"type": "\"var(--baui-product-tile-photo-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-product-tile-price",
+					"name": "--baui-product-tile-price",
 					"optional": false,
-					"type": "\"var(--aui-product-tile-price)\"",
+					"type": "\"var(--baui-product-tile-price)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-product-tile-text",
+					"name": "--baui-product-tile-text",
 					"optional": false,
-					"type": "\"var(--aui-product-tile-text)\"",
+					"type": "\"var(--baui-product-tile-text)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-product-tracking",
+					"name": "--baui-product-tracking",
 					"optional": false,
-					"type": "\"var(--aui-product-tracking)\"",
+					"type": "\"var(--baui-product-tracking)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-radius",
+					"name": "--baui-radius",
 					"optional": false,
-					"type": "\"var(--aui-radius)\"",
+					"type": "\"var(--baui-radius)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-avatar-gap",
+					"name": "--baui-record-avatar-gap",
 					"optional": false,
-					"type": "\"var(--aui-record-avatar-gap)\"",
+					"type": "\"var(--baui-record-avatar-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-avatar-gap-small",
+					"name": "--baui-record-avatar-gap-small",
 					"optional": false,
-					"type": "\"var(--aui-record-avatar-gap-small)\"",
+					"type": "\"var(--baui-record-avatar-gap-small)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-gap",
+					"name": "--baui-record-gap",
 					"optional": false,
-					"type": "\"var(--aui-record-gap)\"",
+					"type": "\"var(--baui-record-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-gap-small",
+					"name": "--baui-record-gap-small",
 					"optional": false,
-					"type": "\"var(--aui-record-gap-small)\"",
+					"type": "\"var(--baui-record-gap-small)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-indent",
+					"name": "--baui-record-indent",
 					"optional": false,
-					"type": "\"var(--aui-record-indent)\"",
+					"type": "\"var(--baui-record-indent)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-pad",
+					"name": "--baui-record-pad",
 					"optional": false,
-					"type": "\"var(--aui-record-pad)\"",
+					"type": "\"var(--baui-record-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-phone-gap",
+					"name": "--baui-record-phone-gap",
 					"optional": false,
-					"type": "\"var(--aui-record-phone-gap)\"",
+					"type": "\"var(--baui-record-phone-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-phone-label",
+					"name": "--baui-record-phone-label",
 					"optional": false,
-					"type": "\"var(--aui-record-phone-label)\"",
+					"type": "\"var(--baui-record-phone-label)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-phone-pad",
+					"name": "--baui-record-phone-pad",
 					"optional": false,
-					"type": "\"var(--aui-record-phone-pad)\"",
+					"type": "\"var(--baui-record-phone-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-primary-text",
+					"name": "--baui-record-primary-text",
 					"optional": false,
-					"type": "\"var(--aui-record-primary-text)\"",
+					"type": "\"var(--baui-record-primary-text)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-primary-weight",
+					"name": "--baui-record-primary-weight",
 					"optional": false,
-					"type": "\"var(--aui-record-primary-weight)\"",
+					"type": "\"var(--baui-record-primary-weight)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-record-text",
+					"name": "--baui-record-text",
 					"optional": false,
-					"type": "\"var(--aui-record-text)\"",
+					"type": "\"var(--baui-record-text)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-red",
+					"name": "--baui-red",
 					"optional": false,
-					"type": "\"var(--aui-red)\"",
+					"type": "\"var(--baui-red)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-secondary",
+					"name": "--baui-secondary",
 					"optional": false,
-					"type": "\"var(--aui-secondary)\"",
+					"type": "\"var(--baui-secondary)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-segment-gap",
+					"name": "--baui-segment-gap",
 					"optional": false,
-					"type": "\"var(--aui-segment-gap)\"",
+					"type": "\"var(--baui-segment-gap)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-select-end",
+					"name": "--baui-select-end",
 					"optional": false,
-					"type": "\"var(--aui-select-end)\"",
+					"type": "\"var(--baui-select-end)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-select-start",
+					"name": "--baui-select-start",
 					"optional": false,
-					"type": "\"var(--aui-select-start)\"",
+					"type": "\"var(--baui-select-start)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-shadow",
+					"name": "--baui-shadow",
 					"optional": false,
-					"type": "\"var(--aui-shadow)\"",
+					"type": "\"var(--baui-shadow)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-soft",
+					"name": "--baui-soft",
 					"optional": false,
-					"type": "\"var(--aui-soft)\"",
+					"type": "\"var(--baui-soft)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-1",
+					"name": "--baui-space-1",
 					"optional": false,
-					"type": "\"var(--aui-space-1)\"",
+					"type": "\"var(--baui-space-1)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-10",
+					"name": "--baui-space-10",
 					"optional": false,
-					"type": "\"var(--aui-space-10)\"",
+					"type": "\"var(--baui-space-10)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-12",
+					"name": "--baui-space-12",
 					"optional": false,
-					"type": "\"var(--aui-space-12)\"",
+					"type": "\"var(--baui-space-12)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-14",
+					"name": "--baui-space-14",
 					"optional": false,
-					"type": "\"var(--aui-space-14)\"",
+					"type": "\"var(--baui-space-14)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-16",
+					"name": "--baui-space-16",
 					"optional": false,
-					"type": "\"var(--aui-space-16)\"",
+					"type": "\"var(--baui-space-16)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-18",
+					"name": "--baui-space-18",
 					"optional": false,
-					"type": "\"var(--aui-space-18)\"",
+					"type": "\"var(--baui-space-18)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-2",
+					"name": "--baui-space-2",
 					"optional": false,
-					"type": "\"var(--aui-space-2)\"",
+					"type": "\"var(--baui-space-2)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-20",
+					"name": "--baui-space-20",
 					"optional": false,
-					"type": "\"var(--aui-space-20)\"",
+					"type": "\"var(--baui-space-20)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-22",
+					"name": "--baui-space-22",
 					"optional": false,
-					"type": "\"var(--aui-space-22)\"",
+					"type": "\"var(--baui-space-22)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-24",
+					"name": "--baui-space-24",
 					"optional": false,
-					"type": "\"var(--aui-space-24)\"",
+					"type": "\"var(--baui-space-24)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-28",
+					"name": "--baui-space-28",
 					"optional": false,
-					"type": "\"var(--aui-space-28)\"",
+					"type": "\"var(--baui-space-28)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-3",
+					"name": "--baui-space-3",
 					"optional": false,
-					"type": "\"var(--aui-space-3)\"",
+					"type": "\"var(--baui-space-3)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-32",
+					"name": "--baui-space-32",
 					"optional": false,
-					"type": "\"var(--aui-space-32)\"",
+					"type": "\"var(--baui-space-32)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-36",
+					"name": "--baui-space-36",
 					"optional": false,
-					"type": "\"var(--aui-space-36)\"",
+					"type": "\"var(--baui-space-36)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-4",
+					"name": "--baui-space-4",
 					"optional": false,
-					"type": "\"var(--aui-space-4)\"",
+					"type": "\"var(--baui-space-4)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-40",
+					"name": "--baui-space-40",
 					"optional": false,
-					"type": "\"var(--aui-space-40)\"",
+					"type": "\"var(--baui-space-40)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-44",
+					"name": "--baui-space-44",
 					"optional": false,
-					"type": "\"var(--aui-space-44)\"",
+					"type": "\"var(--baui-space-44)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-48",
+					"name": "--baui-space-48",
 					"optional": false,
-					"type": "\"var(--aui-space-48)\"",
+					"type": "\"var(--baui-space-48)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-5",
+					"name": "--baui-space-5",
 					"optional": false,
-					"type": "\"var(--aui-space-5)\"",
+					"type": "\"var(--baui-space-5)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-6",
+					"name": "--baui-space-6",
 					"optional": false,
-					"type": "\"var(--aui-space-6)\"",
+					"type": "\"var(--baui-space-6)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-7",
+					"name": "--baui-space-7",
 					"optional": false,
-					"type": "\"var(--aui-space-7)\"",
+					"type": "\"var(--baui-space-7)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-space-8",
+					"name": "--baui-space-8",
 					"optional": false,
-					"type": "\"var(--aui-space-8)\"",
+					"type": "\"var(--baui-space-8)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-switch-off",
+					"name": "--baui-switch-off",
 					"optional": false,
-					"type": "\"var(--aui-switch-off)\"",
+					"type": "\"var(--baui-switch-off)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-table-header-pad",
+					"name": "--baui-table-header-pad",
 					"optional": false,
-					"type": "\"var(--aui-table-header-pad)\"",
+					"type": "\"var(--baui-table-header-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-table-header-radius",
+					"name": "--baui-table-header-radius",
 					"optional": false,
-					"type": "\"var(--aui-table-header-radius)\"",
+					"type": "\"var(--baui-table-header-radius)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-table-header-weight",
+					"name": "--baui-table-header-weight",
 					"optional": false,
-					"type": "\"var(--aui-table-header-weight)\"",
+					"type": "\"var(--baui-table-header-weight)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-table-label",
+					"name": "--baui-table-label",
 					"optional": false,
-					"type": "\"var(--aui-table-label)\"",
+					"type": "\"var(--baui-table-label)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-table-pad",
+					"name": "--baui-table-pad",
 					"optional": false,
-					"type": "\"var(--aui-table-pad)\"",
+					"type": "\"var(--baui-table-pad)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-table-text",
+					"name": "--baui-table-text",
 					"optional": false,
-					"type": "\"var(--aui-table-text)\"",
+					"type": "\"var(--baui-table-text)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-target",
+					"name": "--baui-target",
 					"optional": false,
-					"type": "\"var(--aui-target)\"",
+					"type": "\"var(--baui-target)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-text-body",
+					"name": "--baui-text-body",
 					"optional": false,
-					"type": "\"var(--aui-text-body)\"",
+					"type": "\"var(--baui-text-body)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-text-control",
+					"name": "--baui-text-control",
 					"optional": false,
-					"type": "\"var(--aui-text-control)\"",
+					"type": "\"var(--baui-text-control)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-text-field",
+					"name": "--baui-text-field",
 					"optional": false,
-					"type": "\"var(--aui-text-field)\"",
+					"type": "\"var(--baui-text-field)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-text-heading",
+					"name": "--baui-text-heading",
 					"optional": false,
-					"type": "\"var(--aui-text-heading)\"",
+					"type": "\"var(--baui-text-heading)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-text-lg",
+					"name": "--baui-text-lg",
 					"optional": false,
-					"type": "\"var(--aui-text-lg)\"",
+					"type": "\"var(--baui-text-lg)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-text-md",
+					"name": "--baui-text-md",
 					"optional": false,
-					"type": "\"var(--aui-text-md)\"",
+					"type": "\"var(--baui-text-md)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-text-sm",
+					"name": "--baui-text-sm",
 					"optional": false,
-					"type": "\"var(--aui-text-sm)\"",
+					"type": "\"var(--baui-text-sm)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-text-title",
+					"name": "--baui-text-title",
 					"optional": false,
-					"type": "\"var(--aui-text-title)\"",
+					"type": "\"var(--baui-text-title)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-text-xs",
+					"name": "--baui-text-xs",
 					"optional": false,
-					"type": "\"var(--aui-text-xs)\"",
+					"type": "\"var(--baui-text-xs)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-tight",
+					"name": "--baui-tight",
 					"optional": false,
-					"type": "\"var(--aui-tight)\"",
+					"type": "\"var(--baui-tight)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-tooltip-shadow",
+					"name": "--baui-tooltip-shadow",
 					"optional": false,
-					"type": "\"var(--aui-tooltip-shadow)\"",
+					"type": "\"var(--baui-tooltip-shadow)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-tracking",
+					"name": "--baui-tracking",
 					"optional": false,
-					"type": "\"var(--aui-tracking)\"",
+					"type": "\"var(--baui-tracking)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-tracking-heading",
+					"name": "--baui-tracking-heading",
 					"optional": false,
-					"type": "\"var(--aui-tracking-heading)\"",
+					"type": "\"var(--baui-tracking-heading)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-tracking-title",
+					"name": "--baui-tracking-title",
 					"optional": false,
-					"type": "\"var(--aui-tracking-title)\"",
+					"type": "\"var(--baui-tracking-title)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-warning",
+					"name": "--baui-warning",
 					"optional": false,
-					"type": "\"var(--aui-warning)\"",
+					"type": "\"var(--baui-warning)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-weight-450",
+					"name": "--baui-weight-450",
 					"optional": false,
-					"type": "\"var(--aui-weight-450)\"",
+					"type": "\"var(--baui-weight-450)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-weight-500",
+					"name": "--baui-weight-500",
 					"optional": false,
-					"type": "\"var(--aui-weight-500)\"",
+					"type": "\"var(--baui-weight-500)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-weight-540",
+					"name": "--baui-weight-540",
 					"optional": false,
-					"type": "\"var(--aui-weight-540)\"",
+					"type": "\"var(--baui-weight-540)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-weight-560",
+					"name": "--baui-weight-560",
 					"optional": false,
-					"type": "\"var(--aui-weight-560)\"",
+					"type": "\"var(--baui-weight-560)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-weight-580",
+					"name": "--baui-weight-580",
 					"optional": false,
-					"type": "\"var(--aui-weight-580)\"",
+					"type": "\"var(--baui-weight-580)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-weight-600",
+					"name": "--baui-weight-600",
 					"optional": false,
-					"type": "\"var(--aui-weight-600)\"",
+					"type": "\"var(--baui-weight-600)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-weight-620",
+					"name": "--baui-weight-620",
 					"optional": false,
-					"type": "\"var(--aui-weight-620)\"",
+					"type": "\"var(--baui-weight-620)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-weight-640",
+					"name": "--baui-weight-640",
 					"optional": false,
-					"type": "\"var(--aui-weight-640)\"",
+					"type": "\"var(--baui-weight-640)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-weight-700",
+					"name": "--baui-weight-700",
 					"optional": false,
-					"type": "\"var(--aui-weight-700)\"",
+					"type": "\"var(--baui-weight-700)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-weight-title",
+					"name": "--baui-weight-title",
 					"optional": false,
-					"type": "\"var(--aui-weight-title)\"",
+					"type": "\"var(--baui-weight-title)\"",
 					"description": ""
 				},
 				{
-					"name": "--aui-white",
+					"name": "--baui-white",
 					"optional": false,
-					"type": "\"var(--aui-white)\"",
+					"type": "\"var(--baui-white)\"",
 					"description": ""
 				}
 			],

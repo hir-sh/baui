@@ -20,16 +20,16 @@ const Lines = ({ baseline, data, height, overview }: Plot) => {
 		depth,
 	);
 	return (
-		<svg className="aui-chart-lines" preserveAspectRatio="none" viewBox={`0 0 ${String(width)} ${String(depth)}`}>
+		<svg className="baui-chart-lines" preserveAspectRatio="none" viewBox={`0 0 ${String(width)} ${String(depth)}`}>
 			<defs>
 				<linearGradient id={id} x2="0" y2="1">
-					<stop stopColor="var(--aui-primary)" stopOpacity=".24" />
-					<stop offset="1" stopColor="var(--aui-primary)" stopOpacity=".015" />
+					<stop stopColor="var(--baui-primary)" stopOpacity=".24" />
+					<stop offset="1" stopColor="var(--baui-primary)" stopOpacity=".015" />
 				</linearGradient>
 			</defs>
 			{data.length > 1 && <path d={`${path} V${String(zero)} H0Z`} fill={`url(#${id})`} />}
-			{comparison !== "" && <path className="aui-chart-comparison" d={comparison} />}
-			<path className="aui-chart-line" d={path} />
+			{comparison !== "" && <path className="baui-chart-comparison" d={comparison} />}
+			<path className="baui-chart-line" d={path} />
 		</svg>
 	);
 };

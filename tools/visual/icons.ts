@@ -46,11 +46,11 @@ export const checkIcons = (root: Element) => {
 			issues.push(`${label} ${String(ratio)}:1 (${color} on ${base})`);
 		}
 	};
-	const icons = Array.from(root.querySelectorAll("svg.aui-icon"));
+	const icons = Array.from(root.querySelectorAll("svg.baui-icon"));
 	for (const icon of icons.filter((element) => element.checkVisibility())) {
 		measure(icon, getComputedStyle(icon).stroke);
 	}
-	for (const notice of root.querySelectorAll(".aui-notice:not(:empty)")) {
+	for (const notice of root.querySelectorAll(".baui-notice:not(:empty)")) {
 		const marker = getComputedStyle(notice, "::before");
 		if (marker.maskImage === "none") {
 			issues.push("Missing notice icon");

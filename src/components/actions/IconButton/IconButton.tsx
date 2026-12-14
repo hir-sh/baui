@@ -10,7 +10,7 @@ const IconButton = ({
 	variant = "secondary",
 	...props
 }: ButtonProps & { "aria-label": string }): ReactElement => (
-	<Button {...props} className={classes("aui-icon-button", className)} variant={variant} />
+	<Button {...props} className={classes("baui-icon-button", className)} variant={variant} />
 );
 
 export default IconButton;

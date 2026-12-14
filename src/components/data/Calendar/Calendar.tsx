@@ -45,7 +45,7 @@ const Calendar = ({ caption, className, lang, month, renderDay, weekStartsOn = 1
 	const day = formatter({ day: "numeric" });
 	const label = formatter({ dateStyle: "full" });
 	return (
-		<table className={classes("aui-calendar", className)} lang={lang} {...props}>
+		<table className={classes("baui-calendar", className)} lang={lang} {...props}>
 			<caption>{caption ?? formatter({ month: "long", year: "numeric" }).format(first)}</caption>
 			<thead>
 				<tr>

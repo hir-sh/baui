@@ -29,7 +29,7 @@ it("isolates repeated lists and submits text outside the suggestions", async () 
 	const from = screen.getByLabelText<HTMLInputElement>("From");
 	const to = screen.getByLabelText<HTMLInputElement>("To");
 	expect(from).toBe(ref.current);
-	expect(from).toHaveClass("aui-input", "aui-suggestions", "origin");
+	expect(from).toHaveClass("baui-input", "baui-suggestions", "origin");
 	expect(from).toHaveAttribute("type", "text");
 	expect(from.list?.options[0]).toMatchObject({ label: "London", value: "LHR" });
 	expect(to.list).toBe(list.current);

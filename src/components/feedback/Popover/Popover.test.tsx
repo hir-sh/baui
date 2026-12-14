@@ -11,7 +11,7 @@ it("defaults to light dismissal and allows manual control", () => {
 	);
 	const panel = screen.getByLabelText("Notifications");
 	expect(panel).not.toBeVisible();
-	expect(panel).toHaveClass("aui-popover", "updates");
+	expect(panel).toHaveClass("baui-popover", "updates");
 	expect(panel).toHaveAttribute("id", "messages");
 	expect(panel).toHaveAttribute("popover", "auto");
 	expect(panel).toHaveTextContent("No messages");

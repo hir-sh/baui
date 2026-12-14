@@ -16,8 +16,8 @@ const order = (path: string) => {
 };
 const styles = [...themes, ...files("components/**/*.css").sort((a, b) => order(a).localeCompare(order(b), "en"))];
 
-export const libraryCSS = () => `@layer agentic-ui {\n${styles.map(read).join("\n")}\n}`;
-export const imports = styles.map((path) => `@import "./${path}" layer(agentic-ui);`).join("\n");
+export const libraryCSS = () => `@layer baui {\n${styles.map(read).join("\n")}\n}`;
+export const imports = styles.map((path) => `@import "./${path}" layer(baui);`).join("\n");
 
 export const tokenNames = () => {
 	const names = new Set<string>();

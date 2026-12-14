@@ -13,7 +13,7 @@ test("a result set can name the pager by its heading", () => {
 		</>,
 	);
 	const pages = screen.getByRole("navigation", { name: "Invoices" });
-	expect(pages).toHaveClass("aui-pagination", "pages");
+	expect(pages).toHaveClass("baui-pagination", "pages");
 	expect(pages).toHaveAttribute("dir", "rtl");
 	expect(within(pages).getByRole("link")).toHaveAccessibleName("2");
 });

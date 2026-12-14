@@ -1,31 +1,31 @@
-.aui-text {
+.baui-text {
 	&[data-size="sm"] {
-		font-size: var(--aui-text-sm);
-		font-weight: var(--aui-weight-450);
+		font-size: var(--baui-text-sm);
+		font-weight: var(--baui-weight-450);
 	}
 
 	&[data-size="md"] {
-		font-size: var(--aui-text-md);
+		font-size: var(--baui-text-md);
 	}
 
 	&[data-size="lg"] {
-		font-size: var(--aui-text-lg);
+		font-size: var(--baui-text-lg);
 	}
 
 	&[data-size="body"] {
-		font-size: var(--aui-text-body);
+		font-size: var(--baui-text-body);
 	}
 
 	&[data-tone="muted"] {
-		color: var(--aui-mute);
+		color: var(--baui-mute);
 	}
 
 	&[data-tone="positive"] {
-		color: var(--aui-green);
+		color: var(--baui-green);
 	}
 
 	&[data-tone="negative"] {
-		color: var(--aui-red);
+		color: var(--baui-red);
 	}
 
 	&[data-tabular="true"] {

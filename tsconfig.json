@@ -25,7 +25,7 @@
 		"allowUnreachableCode": false,
 		"allowUnusedLabels": false,
 		"paths": {
-			"agentic-ui": ["./src/index.ts"],
+			"baui": ["./src/index.ts"],
 			"@/*": ["./src/*"],
 			"@e2e/*": ["./e2e/*"],
 			"@stories/*": ["./stories/*"],

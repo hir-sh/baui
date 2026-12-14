@@ -1,19 +1,19 @@
-.aui-empty:not([hidden]) {
+.baui-empty:not([hidden]) {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--aui-space-8);
+	gap: var(--baui-space-8);
 	justify-items: center;
-	padding-block: var(--aui-pad);
+	padding-block: var(--baui-pad);
 	text-align: center;
 	text-wrap: balance;
 	overflow-wrap: anywhere;
 
-	& > :is(a, button, .aui-cluster) {
-		margin-block-start: var(--aui-space-8);
+	& > :is(a, button, .baui-cluster) {
+		margin-block-start: var(--baui-space-8);
 	}
 }
 
-.aui-empty > p {
+.baui-empty > p {
 	max-inline-size: 38ch;
-	color: var(--aui-mute);
+	color: var(--baui-mute);
 }

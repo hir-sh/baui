@@ -10,7 +10,7 @@ type ComposerProps = ComponentPropsWithRef<"form"> & {
 
 /** Pass a form action, a named textarea field and submit or attachment buttons as children. */
 const ChatComposer = ({ children, className, field, label, ...props }: ComposerProps) => (
-	<form className={classes("aui-chat-composer", className)} {...props}>
+	<form className={classes("baui-chat-composer", className)} {...props}>
 		<label>
 			{label}
 			<Textarea rows={2} {...field} />

@@ -5,7 +5,7 @@ import type { GroupProps } from "@/types/layout";
 
 /** Space items vertically. Use gap="xs" to pair a label and a hint. */
 const Stack = ({ className, gap, ...props }: GroupProps): ReactElement => (
-	<div {...props} className={classes("aui-stack", className)} data-gap={gap} />
+	<div {...props} className={classes("baui-stack", className)} data-gap={gap} />
 );
 
 export default Stack;

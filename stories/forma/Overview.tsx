@@ -58,7 +58,7 @@ export const Revenue = ({ detail = false }: { detail?: boolean }) => (
 					Details {icon("arrow")}
 				</Ui.Link>
 			)}
-			<div className="aui-chart-key">
+			<div className="baui-chart-key">
 				<span>Current period</span>
 				<span>Previous period</span>
 			</div>

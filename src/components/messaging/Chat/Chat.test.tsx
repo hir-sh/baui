@@ -16,7 +16,7 @@ it("associates a conversation region with the supplied heading and history", () 
 	);
 	const region = screen.getByRole("region", { name: "Abholung" });
 	expect(region).toBe(ref.current);
-	expect(region).toHaveClass("aui-chat", "conversation");
+	expect(region).toHaveClass("baui-chat", "conversation");
 	expect(region).toHaveAttribute("lang", "de");
 	expect(within(region).getByRole("log")).toHaveTextContent("Keine Nachrichten");
 });

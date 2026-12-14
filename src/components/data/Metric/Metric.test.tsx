@@ -18,13 +18,13 @@ it("pairs a formatted value with its term and a single spoken comparison", () =>
 			value="3.64%"
 		/>,
 	);
-	expect(ref.current).toHaveClass("aui-metric", "comparison");
+	expect(ref.current).toHaveClass("baui-metric", "comparison");
 	expect(ref.current).toHaveAttribute("data-tone", "blue");
 	expect(screen.getByRole("term")).toHaveTextContent("Conversion");
 	const [value, change] = screen.getAllByRole("definition");
 	expect(value).toHaveTextContent("3.64%");
 	expect(change).toHaveAttribute("data-trend", "down");
-	expect(screen.getByText(label)).toHaveClass("aui-sr");
+	expect(screen.getByText(label)).toHaveClass("baui-sr");
 	expect(screen.getByText("2.1%")).toHaveAttribute("aria-hidden", "true");
 	expect(screen.getByRole("presentation")).toHaveAttribute("src", "rate.webp");
 });

@@ -36,6 +36,7 @@ export const packageManifest = () => {
 	const { exports, name, peerDependencies, type } = manifest;
 	const pkg = {
 		name: `@${owner}/${name}`,
+		description: manifest.description,
 		bin: manifest.bin,
 		...revision(repo === undefined),
 		type,

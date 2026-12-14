@@ -1,9 +1,9 @@
 /* Keep native history, anchor navigation, form state and keyboard controls. */
-.store > .aui-skip-link {
+.store > .baui-skip-link {
 	display: none;
 }
 
-.store:where(:not(:has(.aui-dashboard > :target, .store-report:target))) > [href="#main"],
+.store:where(:not(:has(.baui-dashboard > :target, .store-report:target))) > [href="#main"],
 .store:where(:has([id="analytics"]:target)) > [href="#analytics"],
 .store:where(:has([id="orders"]:target)) > [href="#orders"],
 .store:where(:has([id="products"]:target)) > [href="#products"],
@@ -12,13 +12,13 @@
 }
 
 .store :is(.analytics-only, .products-only, .orders-only, .current),
-.store:has(.aui-dashboard > :target) :where(.home-only, .aui-dashboard > :not(:target)),
-.store .aui-dashboard > :where([id="analytics"], [id="products"]):not(:target),
+.store:has(.baui-dashboard > :target) :where(.home-only, .baui-dashboard > :not(:target)),
+.store .baui-dashboard > :where([id="analytics"], [id="products"]):not(:target),
 .store-orders:not(:target) .store-back,
 .store:where(:has([id="orders"]:target)) .store-range,
 .store:where(:has([id="products"]:target)) .export,
-.store:where(:has([name="illustrations"]:not(:checked))) .aui-metric img,
-.store:where(:has([name="portraits"]:not(:checked))) .aui-table img,
+.store:where(:has([name="illustrations"]:not(:checked))) .baui-metric img,
+.store:where(:has([name="portraits"]:not(:checked))) .baui-table img,
 .store:where(:has([value="week"]:checked)) .fortnight,
 .store:where(:not(:has([value="week"]:checked))) .week {
 	display: none;
@@ -30,12 +30,12 @@
 	display: inline;
 }
 
-.store:where(:not(:has(.aui-dashboard > :target))) nav [href="#overview"],
+.store:where(:not(:has(.baui-dashboard > :target))) nav [href="#overview"],
 .store:where(:has([id="analytics"]:target)) nav [href="#analytics"],
 .store:where(:has([id="orders"]:target)) nav [href="#orders"],
 .store:where(:has([id="products"]:target)) nav [href="#products"] {
-	color: var(--aui-inverse);
-	background: var(--aui-action);
+	color: var(--baui-inverse);
+	background: var(--baui-action);
 
 	& .current {
 		display: inline;
@@ -46,11 +46,11 @@
 	}
 }
 
-.store .aui-dashboard:has(> :target) {
+.store .baui-dashboard:has(> :target) {
 	grid-template-columns: minmax(0, 1fr);
 }
 
-.store .aui-panel {
+.store .baui-panel {
 	scroll-margin-block-start: 20rem;
 }
 
@@ -62,7 +62,7 @@
 	scale: -1 1;
 }
 
-.store .aui-chart-key {
+.store .baui-chart-key {
 	flex-basis: 100%;
 	gap: 1rem;
 	order: 3;
@@ -78,18 +78,18 @@
 	display: none;
 }
 
-.store-sales:where(:has([value="bar"]:checked)) .aui-chart-key :where(span)::before {
+.store-sales:where(:has([value="bar"]:checked)) .baui-chart-key :where(span)::before {
 	inline-size: 0.55rem;
-	border-block-start: 0.5rem solid var(--aui-primary);
+	border-block-start: 0.5rem solid var(--baui-primary);
 	border-radius: 0.125rem;
 }
 
-.store-sales:where(:has([value="bar"]:checked)) .aui-chart-key :where(span + span)::before {
-	border-color: var(--aui-secondary);
+.store-sales:where(:has([value="bar"]:checked)) .baui-chart-key :where(span + span)::before {
+	border-color: var(--baui-secondary);
 }
 
 @container (width >= 36rem) {
-	.store .aui-chart-key {
+	.store .baui-chart-key {
 		flex-basis: auto;
 		gap: 1.3rem;
 		order: 0;
@@ -123,14 +123,14 @@
 	}
 
 	@media (width >= 39rem) {
-		.store-orders .aui-panel-header {
+		.store-orders .baui-panel-header {
 			margin-block-end: 0.75rem;
 		}
 	}
 }
 
 @media (width < 39rem) {
-	.aui:has(> .store)::after {
+	.baui:has(> .store)::after {
 		position: fixed;
 		inset: auto 0 0;
 		z-index: 4;
@@ -141,8 +141,8 @@
 		mask-image: linear-gradient(transparent, black 82%);
 	}
 
-	.store-sales:not(:target) :is(.aui-chart-key, .aui-segmented),
-	.store-orders:where(:not(:target):has([value="all"]:checked)) .aui-picker,
+	.store-sales:not(:target) :is(.baui-chart-key, .baui-segmented),
+	.store-orders:where(:not(:target):has([value="all"]:checked)) .baui-picker,
 	.store-orders:where(:not(:target):has([value="all"]:checked)) tr:nth-child(n + 4) {
 		display: none;
 	}
@@ -156,17 +156,17 @@
 		gap: 0.5rem;
 	}
 
-	.store-orders .aui-picker {
+	.store-orders .baui-picker {
 		order: 1;
 	}
 
 	.store .store-sales .phone {
-		color: var(--aui-mute);
+		color: var(--baui-mute);
 	}
 }
 
 @media (width >= 58rem) {
-	.store .aui-panel {
+	.store .baui-panel {
 		scroll-margin-block-start: 15rem;
 	}
 }

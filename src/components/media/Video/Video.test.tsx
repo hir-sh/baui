@@ -18,7 +18,7 @@ it("supports inline playback with a poster, captions and an additional descripti
 		</Video>,
 	);
 	const video = screen.getByLabelText("Guide");
-	expect(video).toHaveClass("aui-video", "help");
+	expect(video).toHaveClass("baui-video", "help");
 	expect(video).toHaveAttribute("src", "guide.mp4");
 	expect(video).toHaveAttribute("poster", "guide.jpg");
 	expect(video).toHaveAttribute("controls");

@@ -13,7 +13,7 @@ it("keeps the named log focused as new messages arrive", async () => {
 	);
 	const { rerender } = render(history());
 	const log = screen.getByRole("log", { name: "Messages" });
-	expect(log).toHaveClass("aui-chat-log", "history");
+	expect(log).toHaveClass("baui-chat-log", "history");
 	expect(log.firstElementChild).toHaveTextContent(/^Hello$/u);
 	expect(log).toHaveAttribute("tabindex", "0");
 	await userEvent.tab();
@@ -33,7 +33,7 @@ it("preserves reading order, edits and focus when the reader stops following rep
 	);
 	const { rerender } = render(history(true));
 	const log = screen.getByRole("log");
-	expect(log.firstElementChild).toHaveClass("aui-chat-history");
+	expect(log.firstElementChild).toHaveClass("baui-chat-history");
 	expect(log).toHaveAttribute("data-follow", "true");
 	expect(log).toHaveTextContent("EarlierNow");
 	await userEvent.type(screen.getByRole("textbox"), "Revised");

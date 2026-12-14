@@ -9,5 +9,5 @@ it("forwards the ref and accessible name to a native separator", () => {
 	render(<Divider ref={line} aria-label="Archived orders" className="line" />);
 	expect(line.current).toBe(screen.getByRole("separator", { name: "Archived orders" }));
 	expect(line.current).toBeInstanceOf(HTMLHRElement);
-	expect(line.current).toHaveClass("aui-divider", "line");
+	expect(line.current).toHaveClass("baui-divider", "line");
 });

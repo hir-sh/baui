@@ -1,24 +1,24 @@
-.aui-chat-message {
+.baui-chat-message {
 	justify-self: start;
 	min-inline-size: 0;
 	max-inline-size: min(88%, 56ch);
-	padding: var(--aui-space-10) var(--aui-space-14);
-	font-size: var(--aui-text-lg);
-	background: var(--aui-soft);
-	border-radius: var(--aui-radius);
-	corner-shape: var(--aui-card-shape);
+	padding: var(--baui-space-10) var(--baui-space-14);
+	font-size: var(--baui-text-lg);
+	background: var(--baui-soft);
+	border-radius: var(--baui-radius);
+	corner-shape: var(--baui-card-shape);
 }
 
-.aui-chat-message > header {
-	font-size: var(--aui-text-sm);
-	color: var(--aui-mute);
+.baui-chat-message > header {
+	font-size: var(--baui-text-sm);
+	color: var(--baui-mute);
 }
 
-.aui-chat-message > div {
+.baui-chat-message > div {
 	white-space: pre-wrap;
 }
 
-.aui-chat-message[data-outgoing="true"] {
+.baui-chat-message[data-outgoing="true"] {
 	justify-self: end;
-	background: color-mix(in srgb, var(--aui-lavender) 57%, var(--aui-panel));
+	background: color-mix(in srgb, var(--baui-lavender) 57%, var(--baui-panel));
 }

@@ -12,7 +12,7 @@ test("the icon stays out of the name and current follows the destination", () =>
 		</NavbarLink>,
 	);
 	const shop = screen.getByRole("link", { name: "Shop", current: "page" });
-	expect(shop).toHaveClass("aui-navbar-link", "main");
+	expect(shop).toHaveClass("baui-navbar-link", "main");
 	expect(shop).toContainElement(screen.getByText("Shop icon"));
 	expect(ref.current).toBe(shop);
 	rerender(<NavbarLink href="/shop">Shop</NavbarLink>);

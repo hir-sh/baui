@@ -1,5 +1,5 @@
-.aui-meter {
+.baui-meter {
 	inline-size: 100%;
-	block-size: var(--aui-space-24);
+	block-size: var(--baui-space-24);
 	vertical-align: middle;
 }

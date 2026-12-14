@@ -1,51 +1,51 @@
-.aui-hint {
+.baui-hint {
 	display: inline-flex;
 	max-inline-size: 100%;
 }
 
-.aui-hint-trigger {
-	min-inline-size: var(--aui-target);
-	min-block-size: var(--aui-target);
-	padding: var(--aui-space-8) var(--aui-space-14);
-	font-size: var(--aui-text-md);
-	font-weight: var(--aui-weight-560);
-	background: var(--aui-soft);
+.baui-hint-trigger {
+	min-inline-size: var(--baui-target);
+	min-block-size: var(--baui-target);
+	padding: var(--baui-space-8) var(--baui-space-14);
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-560);
+	background: var(--baui-soft);
 	border: 0;
-	border-radius: var(--aui-pill);
-	corner-shape: var(--aui-pill-shape);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
 
 	&:disabled {
-		color: var(--aui-mute);
+		color: var(--baui-mute);
 	}
 
 	@media (hover: hover) {
 		&:enabled:hover {
-			background: var(--aui-hover);
+			background: var(--baui-hover);
 		}
 	}
 
 	&:enabled:active {
-		background: var(--aui-pressed);
+		background: var(--baui-pressed);
 	}
 }
 
-.aui-tooltip {
-	max-inline-size: min(20rem, 100% - 2 * var(--aui-space-12));
-	padding: var(--aui-space-8) 0;
-	font-size: var(--aui-text-sm);
-	font-weight: var(--aui-weight-600);
-	color: var(--aui-inverse);
+.baui-tooltip {
+	max-inline-size: min(20rem, 100% - 2 * var(--baui-space-12));
+	padding: var(--baui-space-8) 0;
+	font-size: var(--baui-text-sm);
+	font-weight: var(--baui-weight-600);
+	color: var(--baui-inverse);
 	background: transparent;
 	border: 0;
 }
 
 /* The transparent padding bridges the gap for pointers moving onto the tip. */
-.aui-tooltip > span {
+.baui-tooltip > span {
 	display: block;
-	padding: var(--aui-space-7) var(--aui-space-12);
-	background: var(--aui-action);
+	padding: var(--baui-space-7) var(--baui-space-12);
+	background: var(--baui-action);
 	border: 1px solid transparent;
-	border-radius: var(--aui-curve);
-	corner-shape: var(--aui-card-shape);
-	box-shadow: var(--aui-tooltip-shadow);
+	border-radius: var(--baui-curve);
+	corner-shape: var(--baui-card-shape);
+	box-shadow: var(--baui-tooltip-shadow);
 }

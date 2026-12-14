@@ -1,34 +1,34 @@
-.aui-popover {
+.baui-popover {
 	inline-size: 21rem;
-	padding: var(--aui-space-20);
-	font-size: var(--aui-menu-text);
-	border-radius: calc(var(--aui-space-20) * var(--aui-corner-scale));
+	padding: var(--baui-space-20);
+	font-size: var(--baui-menu-text);
+	border-radius: calc(var(--baui-space-20) * var(--baui-corner-scale));
 
 	& h2 {
-		font-size: var(--aui-menu-title);
-		letter-spacing: var(--aui-menu-tracking);
+		font-size: var(--baui-menu-title);
+		letter-spacing: var(--baui-menu-tracking);
 	}
 }
 
-.aui-dialog[open],
-.aui-popover:popover-open {
+.baui-dialog[open],
+.baui-popover:popover-open {
 	display: grid;
 }
 
 /* Keep native centering in RTL: some engines place an anchor outside the viewport. */
 @supports (position-area: bottom span-all) and (justify-self: anchor-center) {
-	.aui-popover:popover-open:dir(ltr),
-	.aui-tooltip:popover-open:dir(ltr) {
+	.baui-popover:popover-open:dir(ltr),
+	.baui-tooltip:popover-open:dir(ltr) {
 		inset: auto;
 		justify-self: anchor-center;
-		max-block-size: calc(100% - var(--aui-space-24));
-		margin: 0 var(--aui-space-12);
+		max-block-size: calc(100% - var(--baui-space-24));
+		margin: 0 var(--baui-space-12);
 		position-area: bottom span-all;
 		position-try-order: most-height;
 		position-try-fallbacks: flip-block;
 	}
 
-	.aui-popover:popover-open:dir(ltr) {
-		margin-block: var(--aui-space-10);
+	.baui-popover:popover-open:dir(ltr) {
+		margin-block: var(--baui-space-10);
 	}
 }

@@ -9,7 +9,7 @@ const ProductList = ({ bleed, className, expanded, ...props }: ListProps) => (
 	<ol
 		tabIndex={expanded === true ? undefined : 0}
 		{...props}
-		className={classes("aui-products", className)}
+		className={classes("baui-products", className)}
 		data-bleed={bleed}
 		data-expanded={expanded}
 	/>

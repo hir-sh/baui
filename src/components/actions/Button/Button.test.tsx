@@ -24,7 +24,7 @@ it("only submits on request and exposes the real submitter", async () => {
 	);
 	const inspect = screen.getByRole("button", { name: "Inspect" });
 	expect(inspect).toHaveAttribute("type", "button");
-	expect(inspect.className).toBe("aui-action custom");
+	expect(inspect.className).toBe("baui-action custom");
 	await user.click(inspect);
 	expect(submit).not.toHaveBeenCalled();
 	const save = screen.getByRole("button", { name: "Save" });

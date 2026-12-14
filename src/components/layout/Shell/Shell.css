@@ -1,35 +1,35 @@
-.aui-shell {
+.baui-shell {
 	max-inline-size: 96rem;
 
-	--aui-shell-bottom: 0px;
-	padding: var(--aui-space-14) var(--aui-inset) max(var(--aui-space-48), var(--aui-shell-bottom));
+	--baui-shell-bottom: 0px;
+	padding: var(--baui-space-14) var(--baui-inset) max(var(--baui-space-48), var(--baui-shell-bottom));
 	margin-inline: auto;
-	container: aui-shell / inline-size;
+	container: baui-shell / inline-size;
 
 	@media (width < 39rem) {
-		&:has(.aui-navbar:where([data-position="auto"]:not([hidden]))) {
-			--aui-shell-bottom: var(--aui-dock-space);
+		&:has(.baui-navbar:where([data-position="auto"]:not([hidden]))) {
+			--baui-shell-bottom: var(--baui-dock-space);
 		}
 	}
 
-	&:has(.aui-navbar:where([data-position="bottom"]:not([hidden]))) {
-		--aui-shell-bottom: var(--aui-dock-space);
+	&:has(.baui-navbar:where([data-position="bottom"]:not([hidden]))) {
+		--baui-shell-bottom: var(--baui-dock-space);
 	}
 
-	& :where(:focus, :target):not(:where(.aui-navbar *)) {
-		scroll-margin-block-end: var(--aui-shell-bottom);
+	& :where(:focus, :target):not(:where(.baui-navbar *)) {
+		scroll-margin-block-end: var(--baui-shell-bottom);
 	}
 
-	& .aui-toast:not(:empty, [hidden]) {
-		inset-block-end: max(var(--aui-shell-bottom), var(--aui-gap), env(safe-area-inset-bottom));
+	& .baui-toast:not(:empty, [hidden]) {
+		inset-block-end: max(var(--baui-shell-bottom), var(--baui-gap), env(safe-area-inset-bottom));
 	}
 
-	&:has(.aui-navbar:where([data-position="sticky"]:not([hidden])))
-		:where(:focus, :target):not(:where(.aui-navbar *)) {
+	&:has(.baui-navbar:where([data-position="sticky"]:not([hidden])))
+		:where(:focus, :target):not(:where(.baui-navbar *)) {
 		scroll-margin-block-start: calc(6rem + env(safe-area-inset-top));
 	}
 
 	@media (width >= 39rem) {
-		padding-block-start: clamp(var(--aui-space-16), 1.75vw, var(--aui-space-32));
+		padding-block-start: clamp(var(--baui-space-16), 1.75vw, var(--baui-space-32));
 	}
 }

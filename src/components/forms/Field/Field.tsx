@@ -24,7 +24,7 @@ const Field = ({ children, className, controlId, error, help, label, ...props }:
 	const errorId = hasError ? `${id}-error` : undefined;
 	const description = [helpId, errorId].filter(Boolean).join(" ");
 	return (
-		<div {...props} className={classes("aui-field", className)}>
+		<div {...props} className={classes("baui-field", className)}>
 			<label htmlFor={id}>{label}</label>
 			{children({ id, "aria-describedby": description || undefined, "aria-invalid": hasError || undefined })}
 			{hasHelp && <small id={helpId}>{help}</small>}

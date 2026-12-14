@@ -1,4 +1,4 @@
-.aui-chart-details {
+.baui-chart-details {
 	position: absolute;
 	align-self: center;
 
@@ -11,46 +11,46 @@
 	}
 }
 
-.aui-chart summary {
-	min-block-size: var(--aui-target);
-	padding: var(--aui-space-12);
-	font-size: var(--aui-text-md);
-	font-weight: var(--aui-weight-560);
-	border-radius: var(--aui-radius);
+.baui-chart summary {
+	min-block-size: var(--baui-target);
+	padding: var(--baui-space-12);
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-560);
+	border-radius: var(--baui-radius);
 
 	@media (hover: hover) {
 		&:hover {
-			background: var(--aui-hover);
+			background: var(--baui-hover);
 		}
 	}
 
 	&:active {
-		background: var(--aui-pressed);
+		background: var(--baui-pressed);
 	}
 }
 
-.aui-chart table {
+.baui-chart table {
 	inline-size: 100%;
-	font-size: var(--aui-text-md);
+	font-size: var(--baui-text-md);
 	text-align: end;
 	table-layout: fixed;
 	border-spacing: 0;
 }
 
-.aui-chart :is(td, th) {
-	padding: var(--aui-space-10) var(--aui-space-6);
+.baui-chart :is(td, th) {
+	padding: var(--baui-space-10) var(--baui-space-6);
 	text-align: end;
 	overflow-wrap: anywhere;
 }
 
-.aui-chart th {
-	font-weight: var(--aui-weight-580);
+.baui-chart th {
+	font-weight: var(--baui-weight-580);
 }
 
-.aui-chart th:first-child {
+.baui-chart th:first-child {
 	text-align: start;
 }
 
-.aui-chart thead {
-	background: var(--aui-soft);
+.baui-chart thead {
+	background: var(--baui-soft);
 }

@@ -22,7 +22,7 @@ it("runs form actions only for valid replies and keeps line breaks in the payloa
 			<button type="submit">Send</button>
 		</ChatComposer>,
 	);
-	expect(screen.getByRole("form", { name: "Respond" })).toHaveClass("aui-chat-composer", "reply");
+	expect(screen.getByRole("form", { name: "Respond" })).toHaveClass("baui-chat-composer", "reply");
 	const field = screen.getByRole("textbox", { name: "Message" });
 	expect(field).toBe(ref.current);
 	expect(field).toHaveAttribute("rows", "2");

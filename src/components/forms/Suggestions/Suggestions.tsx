@@ -16,7 +16,7 @@ const Suggestions = ({ className, listProps, options, type = "text", ...props }:
 	const id = listProps?.id ?? generatedId;
 	return (
 		<>
-			<Input {...props} className={classes("aui-suggestions", className)} list={id} type={type} />
+			<Input {...props} className={classes("baui-suggestions", className)} list={id} type={type} />
 			<datalist {...listProps} id={id}>
 				{options.map(({ label, value }) => (
 					<option key={value} value={value}>

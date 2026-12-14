@@ -21,7 +21,7 @@ it("keeps the product link, price and position in the same ranked item", () => {
 	);
 	const item = screen.getByRole("listitem");
 	expect(item).toBe(ref.current);
-	expect(item).toHaveClass("aui-product", "winner");
+	expect(item).toHaveClass("baui-product", "winner");
 	expect(item).toHaveAttribute("value", "2");
 	expect(screen.getByRole("presentation")).toHaveAttribute("src", "bag.webp");
 	expect(screen.getByRole("link", { name: "Travel bag" })).toHaveAttribute("href", "/bag");

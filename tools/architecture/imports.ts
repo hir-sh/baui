@@ -14,10 +14,10 @@ const targetPath = (file: string, specifier: string) => {
 	if (specifier.startsWith(".")) {
 		return posix.join(posix.dirname(file), specifier);
 	}
-	if (specifier === "agentic-ui") {
+	if (specifier === "baui") {
 		return "src/index";
 	}
-	return posix.normalize(specifier.replace(/^(?:@|agentic-ui)\//u, "src/"));
+	return posix.normalize(specifier.replace(/^(?:@|baui)\//u, "src/"));
 };
 
 const crossesComponent = (file: string, target: string) => {
@@ -50,7 +50,7 @@ const testDependency = (file: string, target: string) =>
 	(/^(?:@?tests|tools|@?e2e|ref)\//u.test(target) || /\.(?:test|spec)(?:\.|$)/u.test(target));
 
 const checkPath = (file: string, specifier: string, line: number, report: Report) => {
-	if (file.endsWith(".css") || !/^(?:\.|@(?:e2e|tests|stories)?|agentic-ui)\//u.test(specifier)) {
+	if (file.endsWith(".css") || !/^(?:\.|@(?:e2e|tests|stories)?|baui)\//u.test(specifier)) {
 		return;
 	}
 	const short = specifier

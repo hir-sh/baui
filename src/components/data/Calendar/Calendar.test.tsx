@@ -11,7 +11,7 @@ it("places every date of a leap February under localized Monday-first headers", 
 	render(<Calendar ref={ref} className="schedule" lang="de-DE" month="2024-02" />);
 	const table = screen.getByRole("table", { name: "Februar 2024" });
 	expect(table).toBe(ref.current);
-	expect(table).toHaveClass("aui-calendar", "schedule");
+	expect(table).toHaveClass("baui-calendar", "schedule");
 	expect(table).toHaveAttribute("lang", "de-DE");
 	const headers = screen.getAllByRole("columnheader");
 	expect(headers).toHaveLength(7);

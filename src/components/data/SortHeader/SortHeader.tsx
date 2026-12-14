@@ -12,7 +12,7 @@ type SortProps = Omit<ComponentPropsWithRef<"th">, "aria-sort"> & {
 
 /** Place in a DataTable header row. Use a visible column name. Keep sorting in the data source. */
 const SortHeader = ({ buttonProps, children, className, direction, scope = "col", ...props }: SortProps) => (
-	<th {...props} aria-sort={direction} className={classes("aui-sort-header", className)} scope={scope}>
+	<th {...props} aria-sort={direction} className={classes("baui-sort-header", className)} scope={scope}>
 		<Button {...buttonProps}>{children}</Button>
 	</th>
 );

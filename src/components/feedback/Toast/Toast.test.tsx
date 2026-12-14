@@ -6,7 +6,7 @@ import Toast from "./Toast";
 it("keeps the live region available between announcements", () => {
 	const { rerender } = render(<Toast aria-label="Updates" className="activity" />);
 	const live = screen.getByRole("status", { name: "Updates" });
-	expect(live).toHaveClass("aui-toast", "activity");
+	expect(live).toHaveClass("baui-toast", "activity");
 	rerender(<Toast>Saved report</Toast>);
 	expect(live).toHaveTextContent("Saved report");
 	rerender(<Toast />);

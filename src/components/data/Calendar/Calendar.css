@@ -1,27 +1,27 @@
-.aui-calendar {
+.baui-calendar {
 	inline-size: 100%;
 	max-inline-size: 32rem;
-	font-size: var(--aui-text-md);
+	font-size: var(--baui-text-md);
 	font-variant-numeric: tabular-nums;
 	text-align: center;
 	table-layout: fixed;
 	border-spacing: 0;
 }
 
-.aui-calendar caption {
-	padding-block-end: var(--aui-space-16);
-	font: var(--aui-weight-620) var(--aui-text-heading) / var(--aui-tight) var(--aui-display-font);
+.baui-calendar caption {
+	padding-block-end: var(--baui-space-16);
+	font: var(--baui-weight-620) var(--baui-text-heading) / var(--baui-tight) var(--baui-display-font);
 	text-align: start;
-	letter-spacing: var(--aui-tracking-heading);
+	letter-spacing: var(--baui-tracking-heading);
 }
 
-.aui-calendar th {
-	padding: var(--aui-space-8) 0;
-	font-size: var(--aui-text-xs);
-	font-weight: var(--aui-weight-560);
-	color: var(--aui-mute);
-	background: var(--aui-soft);
-	corner-shape: var(--aui-card-shape);
+.baui-calendar th {
+	padding: var(--baui-space-8) 0;
+	font-size: var(--baui-text-xs);
+	font-weight: var(--baui-weight-560);
+	color: var(--baui-mute);
+	background: var(--baui-soft);
+	corner-shape: var(--baui-card-shape);
 
 	@container (inline-size < 3.5em) {
 		& span:not(:last-child) {
@@ -36,71 +36,71 @@
 	}
 }
 
-.aui-calendar th:first-child {
-	border-start-start-radius: var(--aui-curve);
-	border-end-start-radius: var(--aui-curve);
+.baui-calendar th:first-child {
+	border-start-start-radius: var(--baui-curve);
+	border-end-start-radius: var(--baui-curve);
 }
 
-.aui-calendar th:last-child {
-	border-start-end-radius: var(--aui-curve);
-	border-end-end-radius: var(--aui-curve);
+.baui-calendar th:last-child {
+	border-start-end-radius: var(--baui-curve);
+	border-end-end-radius: var(--baui-curve);
 }
 
-.aui-calendar td {
-	padding: var(--aui-space-2) 0;
+.baui-calendar td {
+	padding: var(--baui-space-2) 0;
 }
 
-.aui-calendar :is(th, td) > div {
+.baui-calendar :is(th, td) > div {
 	container-type: inline-size;
 }
 
-.aui-calendar td > div > :where(a, button, time) {
+.baui-calendar td > div > :where(a, button, time) {
 	display: grid;
 	place-content: center;
 	inline-size: 100%;
 	min-inline-size: 0;
-	min-block-size: var(--aui-target);
+	min-block-size: var(--baui-target);
 	padding: 0;
-	font-size: min(var(--aui-text-md), 65cqi);
+	font-size: min(var(--baui-text-md), 65cqi);
 	color: inherit;
 	white-space: nowrap;
 	text-decoration: none;
 	background: transparent;
 	border: 0;
-	border-radius: var(--aui-radius);
-	corner-shape: var(--aui-card-shape);
+	border-radius: var(--baui-radius);
+	corner-shape: var(--baui-card-shape);
 }
 
-.aui-calendar :focus-visible {
+.baui-calendar :focus-visible {
 	position: relative;
 	z-index: 1;
-	outline-offset: calc(-1 * var(--aui-space-3));
+	outline-offset: calc(-1 * var(--baui-space-3));
 }
 
-.aui-calendar :disabled {
-	color: var(--aui-mute);
+.baui-calendar :disabled {
+	color: var(--baui-mute);
 	text-decoration: line-through;
 }
 
 @media (hover: hover) {
-	.aui-calendar :where(a, button:enabled):hover {
-		background: var(--aui-hover);
+	.baui-calendar :where(a, button:enabled):hover {
+		background: var(--baui-hover);
 	}
 }
 
-.aui-calendar :where(a, button:enabled):active {
-	background: var(--aui-pressed);
+.baui-calendar :where(a, button:enabled):active {
+	background: var(--baui-pressed);
 }
 
-.aui-calendar td :where([aria-current="date"]) {
-	font-weight: var(--aui-weight-700);
+.baui-calendar td :where([aria-current="date"]) {
+	font-weight: var(--baui-weight-700);
 	text-decoration: underline;
-	text-underline-offset: var(--aui-space-4);
+	text-underline-offset: var(--baui-space-4);
 }
 
-.aui-calendar td :is([aria-pressed="true"], [aria-current="page"]) {
-	font-weight: var(--aui-weight-620);
-	color: var(--aui-inverse);
-	background: var(--aui-action);
+.baui-calendar td :is([aria-pressed="true"], [aria-current="page"]) {
+	font-weight: var(--baui-weight-620);
+	color: var(--baui-inverse);
+	background: var(--baui-action);
 	border: 1px solid transparent;
 }

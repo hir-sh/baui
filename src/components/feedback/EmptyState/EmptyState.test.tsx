@@ -15,7 +15,7 @@ it("keeps the recovery action reachable by keyboard", async () => {
 			</button>
 		</EmptyState>,
 	);
-	expect(screen.getByRole("heading", { name: "No matches" }).parentElement).toHaveClass("aui-empty", "results");
+	expect(screen.getByRole("heading", { name: "No matches" }).parentElement).toHaveClass("baui-empty", "results");
 	await user.tab();
 	expect(screen.getByRole("button", { name: "Clear filters" })).toHaveFocus();
 	await user.keyboard("{Enter}");

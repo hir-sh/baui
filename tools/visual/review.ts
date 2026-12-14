@@ -56,7 +56,7 @@ const open = async (page: Page, url: string, name: string, profile: Profile) => 
 	const direction = rtl === true ? "rtl" : "ltr";
 	const args = name === "Theme" ? `;mode:${mode}` : "";
 	await page.goto(`${url}&globals=mode:${mode};direction:${direction}&args=className:story-probe${args}`);
-	await page.locator(`#storybook-root > .aui[data-theme="${mode}"][dir="${direction}"]`).waitFor();
+	await page.locator(`#storybook-root > .baui[data-theme="${mode}"][dir="${direction}"]`).waitFor();
 	await page.evaluate(async (zoom) => {
 		const font = new FontFace("DM Sans", 'url("/forma/dm-sans.woff2")', { weight: "100 1000" });
 		document.fonts.add(await font.load());
@@ -76,7 +76,7 @@ const open = async (page: Page, url: string, name: string, profile: Profile) => 
 
 const inspect = async (page: Page, mode: Profile["mode"]) => {
 	// A CSS transform can break light-dark() even with the right theme attribute.
-	const palette = await page.locator("#storybook-root > .aui").evaluate((root) => {
+	const palette = await page.locator("#storybook-root > .baui").evaluate((root) => {
 		const { backgroundColor, color, colorScheme } = getComputedStyle(root);
 		return { backgroundColor, color, colorScheme };
 	});

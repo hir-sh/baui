@@ -16,7 +16,7 @@ it("keeps message text direction independent of the sender and includes a timest
 		</ChatMessage>,
 	);
 	const reply = screen.getByRole("article", { name: "Reply" });
-	expect(reply).toHaveClass("aui-chat-message", "last");
+	expect(reply).toHaveClass("baui-chat-message", "last");
 	expect(reply).toHaveAttribute("data-outgoing", "true");
 	expect(reply).toHaveTextContent("Me");
 	expect(screen.getByText("11:15")).toHaveAttribute("datetime", "11:15");

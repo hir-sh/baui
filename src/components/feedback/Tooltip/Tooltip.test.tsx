@@ -19,12 +19,12 @@ it("links optional help to each invoker without losing an existing description",
 	const [hint] = screen.getAllByRole("tooltip", { hidden: true });
 	expect.assert(hint);
 	expect(hint).toHaveTextContent("Before tax.");
-	expect(hint).toHaveClass("aui-tooltip");
+	expect(hint).toHaveClass("baui-tooltip");
 	expect(hint).toHaveAttribute("popover", "hint");
-	expect(hint.parentElement).toHaveClass("aui-hint");
+	expect(hint.parentElement).toHaveClass("baui-hint");
 	expect(ref.current).toHaveAttribute("popovertarget", hint.id);
 	expect(ref.current).toHaveAttribute("type", "button");
-	expect(ref.current).toHaveClass("aui-hint-trigger", "metric");
+	expect(ref.current).toHaveClass("baui-hint-trigger", "metric");
 	expect(ref.current).toHaveAccessibleDescription("Orders. Before tax.");
 	expect(screen.getByRole("button", { name: "Net" })).toHaveAccessibleDescription("After tax.");
 });

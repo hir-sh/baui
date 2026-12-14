@@ -60,7 +60,7 @@ const tabTo = async (page: Page, target: Locator, limit: number) => {
 };
 
 const frame = (node: Element) => {
-	const owner = node.closest(".aui-segmented,.aui-toast") ?? node.closest("label") ?? node;
+	const owner = node.closest(".baui-segmented,.baui-toast") ?? node.closest("label") ?? node;
 	const boxes = [owner.getBoundingClientRect()];
 	if (node instanceof HTMLButtonElement && node.popoverTargetElement?.matches(":popover-open") === true) {
 		boxes.push(node.popoverTargetElement.getBoundingClientRect());
@@ -93,7 +93,7 @@ interface Checks {
 }
 
 const pointer = async (target: Locator) =>
-	(await target.evaluate((node) => node.matches(".aui-sr"))) ? target.locator("xpath=ancestor::label[1]") : target;
+	(await target.evaluate((node) => node.matches(".baui-sr"))) ? target.locator("xpath=ancestor::label[1]") : target;
 
 const focusCheck = async (target: Locator, hit: Locator, checks: Checks, base: string) => {
 	if (
@@ -138,7 +138,7 @@ const compare = async (target: Locator, base: string, limit: number, checks: Che
 	const page = target.page();
 	await park(page);
 	const hit = await pointer(target);
-	const hidden = await target.evaluate((node) => node.matches(".aui-skip-link,.aui-chart-details"));
+	const hidden = await target.evaluate((node) => node.matches(".baui-skip-link,.baui-chart-details"));
 	if (!hidden) {
 		await hit.scrollIntoViewIfNeeded();
 	}

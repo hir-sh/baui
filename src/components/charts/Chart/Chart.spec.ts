@@ -12,10 +12,10 @@ test("a narrow overview simplifies the plot and keeps every value in reach", asy
 		colorScheme,
 	);
 	const chart = page.getByRole("figure", { name: series.summary });
-	await expect(chart.locator(".aui-chart-line")).toBeVisible();
-	await expect(chart.locator(".aui-chart-comparison")).toBeHidden();
-	await expect(chart.locator(".aui-chart-peak b")).toBeHidden();
-	await expect(chart.locator(".aui-chart-ticks span:visible")).toHaveText(["Mon", "Fri"]);
+	await expect(chart.locator(".baui-chart-line")).toBeVisible();
+	await expect(chart.locator(".baui-chart-comparison")).toBeHidden();
+	await expect(chart.locator(".baui-chart-peak b")).toBeHidden();
+	await expect(chart.locator(".baui-chart-ticks span:visible")).toHaveText(["Mon", "Fri"]);
 	await chart.locator("summary").click();
 	await expect(chart.getByRole("rowheader")).toHaveCount(5);
 	await expect(chart.getByRole("cell", { name: "140 W", exact: true })).toBeVisible();
@@ -36,10 +36,10 @@ test("the legend follows the visible series in a narrow bar overview", async ({ 
 	);
 	const key = page.locator("figcaption");
 	await expect(key.getByText(series.comparisonLabel)).toBeVisible();
-	await expect(page.locator(".aui-chart-bars")).toBeVisible();
+	await expect(page.locator(".baui-chart-bars")).toBeVisible();
 	await page.setViewportSize({ width: 390, height: 844 });
 	await expect(key).toBeHidden();
-	await expect(page.locator(".aui-chart-bars")).toBeHidden();
+	await expect(page.locator(".baui-chart-bars")).toBeHidden();
 });
 
 test("a wide phone still shows one trend and exposes the details link on focus", async ({ colorScheme, page }) => {
@@ -47,14 +47,14 @@ test("a wide phone still shows one trend and exposes the details link on focus",
 	await openUI(page, createElement(Chart, { ...series, detailsHref: "#readings", overview: true }), colorScheme);
 	const chart = page.getByRole("figure", { name: series.summary });
 	const link = chart.getByRole("link", { name: series.detailsLabel });
-	await expect(chart.locator(".aui-chart-line")).toBeVisible();
-	await expect(chart.locator(".aui-chart-comparison")).toBeHidden();
-	await expect(chart.locator(".aui-chart-peak b")).toBeHidden();
-	await expect(chart.locator(".aui-chart-plot")).toHaveCSS("height", "200px");
+	await expect(chart.locator(".baui-chart-line")).toBeVisible();
+	await expect(chart.locator(".baui-chart-comparison")).toBeHidden();
+	await expect(chart.locator(".baui-chart-peak b")).toBeHidden();
+	await expect(chart.locator(".baui-chart-plot")).toHaveCSS("height", "200px");
 	await link.focus();
 	await expect(link).toBeFocused();
 	await expect(link).toHaveCSS("clip-path", "none");
 	await page.setViewportSize({ width: 624, height: 880 });
-	await expect(chart.locator(".aui-chart-comparison")).toBeVisible();
-	await expect(chart.locator(".aui-chart-peak b")).toBeVisible();
+	await expect(chart.locator(".baui-chart-comparison")).toBeVisible();
+	await expect(chart.locator(".baui-chart-peak b")).toBeVisible();
 });

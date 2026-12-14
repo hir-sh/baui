@@ -12,7 +12,7 @@ export default { title: "Foundations/Theme", component: Theme };
 
 export const Playground = example(
 	"Theme",
-	{ mode: "light", lang: "en", style: { "--aui-primary": "rebeccapurple", "--aui-body-font": "system-ui" } },
+	{ mode: "light", lang: "en", style: { "--baui-primary": "rebeccapurple", "--baui-body-font": "system-ui" } },
 	(props) => (
 		<Theme {...props}>
 			<Panel>

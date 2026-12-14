@@ -26,7 +26,7 @@ it("keeps native thresholds and a localized reading when the value changes", () 
 	const { rerender } = render(reading(18));
 	const gauge = screen.getByRole("meter", { name: "Speicher" });
 	expect(gauge).toBe(ref.current);
-	expect(gauge).toHaveClass("aui-meter", "quota");
+	expect(gauge).toHaveClass("baui-meter", "quota");
 	expect(ref.current).toMatchObject({ low: 10, high: 90, optimum: 20, value: 18 });
 	rerender(reading(92));
 	expect(gauge).toHaveAttribute("aria-valuetext", "92 GB belegt");

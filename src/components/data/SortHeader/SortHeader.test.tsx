@@ -28,7 +28,7 @@ it("keeps sort state on the column and focus on the action while results change"
 	const { rerender } = render(table(false));
 	const column = screen.getByRole("columnheader");
 	expect(column).toBe(header.current);
-	expect(column).toHaveClass("aui-sort-header", "customer");
+	expect(column).toHaveClass("baui-sort-header", "customer");
 	expect(column).toHaveAttribute("scope", "col");
 	expect(column).not.toHaveAttribute("aria-sort");
 	expect(screen.getByRole("button", { name: "Kunde" })).toBe(button.current);

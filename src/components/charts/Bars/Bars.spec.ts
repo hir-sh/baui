@@ -14,7 +14,7 @@ test("the first RTL tick centers on its pair of bars at the right", async ({ col
 		}),
 	);
 	const tick = await page
-		.locator(".aui-chart-ticks")
+		.locator(".baui-chart-ticks")
 		.getByText("Mon")
 		.evaluate((label) => {
 			const rect = label.getBoundingClientRect();
@@ -23,5 +23,5 @@ test("the first RTL tick centers on its pair of bars at the right", async ({ col
 	expect(positions).toHaveLength(5);
 	expect(positions).toEqual(positions.toSorted((a, b) => b - a));
 	expect(Math.abs((positions[0] ?? 0) - tick)).toBeLessThan(2);
-	await expect(page.locator(".aui-chart-peak")).toHaveCount(0);
+	await expect(page.locator(".baui-chart-peak")).toHaveCount(0);
 });

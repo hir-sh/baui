@@ -19,7 +19,7 @@ test("discloses all samples with localized amounts, a caption, and row and colum
 	expect(button.closest("details")).not.toHaveAttribute("open");
 	await user.click(button);
 	const table = screen.getByRole("table", { name: labels.caption });
-	expect(table.querySelector("caption")).toHaveClass("aui-sr");
+	expect(table.querySelector("caption")).toHaveClass("baui-sr");
 	const columns = within(table).getAllByRole("columnheader");
 	expect(columns.map((cell) => cell.textContent)).toEqual(["Day", "Power", "Previous week"]);
 	for (const cell of columns) {

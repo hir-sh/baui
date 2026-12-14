@@ -10,7 +10,7 @@ const Video = ({
 	className,
 	...props
 }: ComponentPropsWithRef<"video"> & { captions: Captions }) => (
-	<video className={classes("aui-video", className)} controls playsInline {...props}>
+	<video className={classes("baui-video", className)} controls playsInline {...props}>
 		{children}
 		<track kind="captions" {...captions} />
 	</video>

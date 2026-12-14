@@ -9,7 +9,7 @@ it("names the portrait unless the caller supplies an empty alternative", () => {
 	const { rerender } = render(<Avatar ref={ref} alt="مريم" className="profile" src="/portrait.webp" />);
 	const portrait = screen.getByRole("img", { name: "مريم" });
 	expect(ref.current).toBe(portrait);
-	expect(portrait).toHaveClass("aui-avatar", "profile");
+	expect(portrait).toHaveClass("baui-avatar", "profile");
 	expect(portrait).toHaveAttribute("src", "/portrait.webp");
 	rerender(<Avatar alt="" src="/portrait.webp" />);
 	expect(screen.queryByRole("img")).not.toBeInTheDocument();

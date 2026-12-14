@@ -13,6 +13,6 @@ it("keeps the primary and supporting regions in reading order", () => {
 		</Dashboard>,
 	);
 	const revenue = screen.getByRole("region", { name: "Revenue" });
-	expect(revenue.parentElement).toHaveClass("aui-dashboard", "today");
+	expect(revenue.parentElement).toHaveClass("baui-dashboard", "today");
 	expect(revenue.nextElementSibling).toBe(screen.getByRole("region", { name: "Products" }));
 });

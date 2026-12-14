@@ -11,7 +11,7 @@ const NavbarLink = ({
 	icon,
 	...props
 }: PageLink & { icon?: ReactElement | null }) => (
-	<a aria-current={active ? "page" : undefined} {...props} className={classes("aui-navbar-link", className)}>
+	<a aria-current={active ? "page" : undefined} {...props} className={classes("baui-navbar-link", className)}>
 		{icon && <span aria-hidden="true">{icon}</span>}
 		<span>{children}</span>
 	</a>

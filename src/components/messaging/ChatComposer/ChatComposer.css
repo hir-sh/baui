@@ -1,52 +1,52 @@
-.aui-chat-composer {
+.baui-chat-composer {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--aui-item-gap);
+	gap: var(--baui-item-gap);
 	align-items: end;
 	justify-content: end;
 }
 
-.aui-chat-composer > label {
+.baui-chat-composer > label {
 	display: grid;
 	flex: 1 1 14rem;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--aui-space-7);
+	gap: var(--baui-space-7);
 	min-inline-size: 0;
-	font-size: var(--aui-text-md);
-	font-weight: var(--aui-weight-560);
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-560);
 }
 
-.aui-chat-composer textarea {
-	min-block-size: var(--aui-target);
+.baui-chat-composer textarea {
+	min-block-size: var(--baui-target);
 	max-block-size: 12rem;
 	field-sizing: content;
 }
 
-.aui-chat-composer > :where(button:not([class])) {
+.baui-chat-composer > :where(button:not([class])) {
 	max-inline-size: 100%;
-	min-block-size: var(--aui-target);
-	padding-inline: var(--aui-space-16);
-	font-size: var(--aui-text-md);
-	font-weight: var(--aui-weight-560);
-	color: var(--aui-inverse);
+	min-block-size: var(--baui-target);
+	padding-inline: var(--baui-space-16);
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-560);
+	color: var(--baui-inverse);
 	overflow-wrap: anywhere;
-	background: var(--aui-action);
+	background: var(--baui-action);
 	border: 1px solid transparent;
-	border-radius: var(--aui-pill);
-	corner-shape: var(--aui-pill-shape);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
 }
 
-.aui-chat-composer > :where(button:not([class])):disabled {
-	color: var(--aui-mute);
-	background: var(--aui-soft);
+.baui-chat-composer > :where(button:not([class])):disabled {
+	color: var(--baui-mute);
+	background: var(--baui-soft);
 }
 
 @media (hover: hover) {
-	.aui-chat-composer > :where(button:not([class])):enabled:hover {
-		background: var(--aui-action-hover);
+	.baui-chat-composer > :where(button:not([class])):enabled:hover {
+		background: var(--baui-action-hover);
 	}
 }
 
-.aui-chat-composer > :where(button:not([class])):enabled:active {
-	background: var(--aui-action-pressed);
+.baui-chat-composer > :where(button:not([class])):enabled:active {
+	background: var(--baui-action-pressed);
 }

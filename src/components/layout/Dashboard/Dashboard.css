@@ -1,14 +1,14 @@
-:is(.aui-dashboard, .aui-grid, .aui-stack):where(:not([hidden])) {
+:is(.baui-dashboard, .baui-grid, .baui-stack):where(:not([hidden])) {
 	display: grid;
-	gap: var(--aui-gap);
+	gap: var(--baui-gap);
 }
 
-.aui-dashboard,
-.aui-stack {
+.baui-dashboard,
+.baui-stack {
 	grid-template-columns: minmax(0, 1fr);
 }
 
-.aui-dashboard {
+.baui-dashboard {
 	@media (width >= 58rem) {
 		grid-template-columns: minmax(0, 1.65fr) minmax(20.75rem, 1fr);
 	}
@@ -17,11 +17,11 @@
 		grid-template-columns: minmax(0, 1.9fr) minmax(22rem, 1fr);
 	}
 
-	@container aui-shell (width < 53rem) {
+	@container baui-shell (width < 53rem) {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	& > :is([data-full-width="true"], .aui-metric-grid, :only-child) {
+	& > :is([data-full-width="true"], .baui-metric-grid, :only-child) {
 		grid-column: 1 / -1;
 	}
 }

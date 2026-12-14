@@ -11,7 +11,7 @@ it("hides decorative artwork by default and accepts native SVG overrides", () =>
 			<path d="M4 4L20 20" />
 		</Icon>,
 	);
-	expect(ref.current).toHaveClass("aui-icon", "close");
+	expect(ref.current).toHaveClass("baui-icon", "close");
 	expect(ref.current).toHaveAttribute("viewBox", "0 0 24 24");
 	expect(ref.current).toHaveAttribute("aria-hidden", "true");
 	expect(ref.current?.firstElementChild).toHaveAttribute("d", "M4 4L20 20");

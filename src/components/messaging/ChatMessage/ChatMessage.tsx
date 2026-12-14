@@ -10,7 +10,7 @@ type MessageProps = ComponentPropsWithRef<"article"> & {
 
 /** Include a visible sender even for outgoing messages. Pass a time element as meta. */
 const ChatMessage = ({ children, className, meta, outgoing, sender, ...props }: MessageProps) => (
-	<article className={classes("aui-chat-message", className)} data-outgoing={outgoing} {...props}>
+	<article className={classes("baui-chat-message", className)} data-outgoing={outgoing} {...props}>
 		<header>
 			<bdi>{sender}</bdi>
 			{meta}

@@ -9,11 +9,11 @@ const MetricGrid = ({ className, compareLabel, dir, hidden, id, lang, tabIndex =
 	const generatedId = useId();
 	const listId = id ?? generatedId;
 	return (
-		<div className="aui-metric-grid" dir={dir} hidden={hidden} lang={lang}>
-			<section className={classes("aui-metrics", className)} id={listId} tabIndex={tabIndex} {...props} />
-			<label className="aui-compare">
-				<span aria-hidden="true" className="aui-metric-track" />
-				<input aria-controls={listId} className="aui-sr" type="checkbox" />
+		<div className="baui-metric-grid" dir={dir} hidden={hidden} lang={lang}>
+			<section className={classes("baui-metrics", className)} id={listId} tabIndex={tabIndex} {...props} />
+			<label className="baui-compare">
+				<span aria-hidden="true" className="baui-metric-track" />
+				<input aria-controls={listId} className="baui-sr" type="checkbox" />
 				<span>{compareLabel}</span>
 			</label>
 		</div>

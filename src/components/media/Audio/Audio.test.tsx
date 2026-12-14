@@ -14,7 +14,7 @@ it("keeps controls, source order and a labeled audio caption track", () => {
 	);
 	const player = screen.getByLabelText("Sprachnachricht");
 	expect(player).toBe(ref.current);
-	expect(player).toHaveClass("aui-audio", "note");
+	expect(player).toHaveClass("baui-audio", "note");
 	expect(player).toHaveAttribute("controls");
 	expect(player).toHaveAttribute("preload", "none");
 	expect(player.firstElementChild).toHaveAttribute("src", "voice.opus");

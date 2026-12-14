@@ -21,7 +21,7 @@ it("only closes the open item in the same group", async () => {
 			</Disclosure>
 		</>,
 	);
-	expect(ref.current).toHaveClass("aui-disclosure", "current");
+	expect(ref.current).toHaveClass("baui-disclosure", "current");
 	const toggle = screen.getByText("Yesterday");
 	expect(toggle).toHaveAttribute("lang", "en");
 	expect(screen.getByText("Five orders")).not.toBeVisible();

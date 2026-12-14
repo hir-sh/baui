@@ -63,7 +63,7 @@ test("reflows the same four metrics to compare without swiping", async ({ colorS
 test("shows two or four columns on larger screens without a comparison control", async ({ colorScheme, page }) => {
 	await openUI(page, metrics, colorScheme);
 	// Let Shell own the viewport gutters, as it does in the dashboard.
-	await page.addStyleTag({ content: "main.aui { padding: 0 }" });
+	await page.addStyleTag({ content: "main.baui { padding: 0 }" });
 	const rows = () =>
 		page
 			.getByRole("term")

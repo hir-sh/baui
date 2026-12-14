@@ -1,14 +1,14 @@
-.aui-drawer {
+.baui-drawer {
 	position: fixed;
 	inset: 0;
 	align-content: start;
 	max-inline-size: 100%;
 	max-block-size: 100dvh;
-	padding-block: max(var(--aui-pad), env(safe-area-inset-top)) max(var(--aui-pad), env(safe-area-inset-bottom));
+	padding-block: max(var(--baui-pad), env(safe-area-inset-top)) max(var(--baui-pad), env(safe-area-inset-bottom));
 	margin: 0;
 	border-radius: 0;
 
-	& > .aui-cluster:has(> .aui-icon-button) {
+	& > .baui-cluster:has(> .baui-icon-button) {
 		flex-wrap: nowrap;
 	}
 
@@ -26,10 +26,10 @@
 
 	&[data-edge="bottom"] {
 		inline-size: min(100%, 36rem);
-		max-block-size: calc(100dvh - var(--aui-space-16));
+		max-block-size: calc(100dvh - var(--baui-space-16));
 		margin-block-start: auto;
 		margin-inline: auto;
-		border-start-start-radius: var(--aui-panel-radius);
-		border-start-end-radius: var(--aui-panel-radius);
+		border-start-start-radius: var(--baui-panel-radius);
+		border-start-end-radius: var(--baui-panel-radius);
 	}
 }

@@ -1,5 +1,5 @@
 .store .store-report {
-	margin-block-start: var(--aui-gap);
+	margin-block-start: var(--baui-gap);
 	scroll-margin-block-start: 0.75rem;
 }
 
@@ -18,7 +18,7 @@
 	display: grid;
 	gap: 0.35rem;
 	align-content: start;
-	font-size: var(--aui-text-field);
+	font-size: var(--baui-text-field);
 
 	& legend {
 		padding: 0;
@@ -27,7 +27,7 @@
 	}
 }
 
-.store-report form > .aui-cluster {
+.store-report form > .baui-cluster {
 	gap: 0.7rem;
 	margin-block-start: 1rem;
 
@@ -37,8 +37,8 @@
 }
 
 .store-report label:has(:focus-visible) {
-	outline: var(--aui-space-3) solid var(--aui-focus);
-	outline-offset: var(--aui-space-3);
+	outline: var(--baui-space-3) solid var(--baui-focus);
+	outline-offset: var(--baui-space-3);
 }
 
 .store-report :where(:checked) ~ svg,
@@ -67,25 +67,25 @@
 
 	& div {
 		padding: 1rem;
-		background: var(--aui-soft);
-		border-radius: var(--aui-radius);
+		background: var(--baui-soft);
+		border-radius: var(--baui-radius);
 	}
 
 	& dt {
-		font-size: var(--aui-text-md);
-		color: var(--aui-mute);
+		font-size: var(--baui-text-md);
+		color: var(--baui-mute);
 	}
 
 	& dd {
 		font-size: 1.25rem;
-		font-weight: var(--aui-weight-620);
+		font-weight: var(--baui-weight-620);
 	}
 }
 
 @media (width < 39rem) {
 	.store-report:not(:target) {
 		padding: 0.75rem;
-		padding-inline-start: var(--aui-pad);
+		padding-inline-start: var(--baui-pad);
 	}
 
 	.store-report:not(:target) :is(form, [href="#report-end"]),
@@ -93,12 +93,12 @@
 		display: none;
 	}
 
-	.store-report .aui-panel-header {
+	.store-report .baui-panel-header {
 		gap: 0.35rem;
 		margin: 0;
 	}
 
-	.store-report .aui-heading {
+	.store-report .baui-heading {
 		font-size: 1.1rem;
 	}
 
@@ -106,17 +106,17 @@
 		margin-block-start: 1.1rem;
 	}
 
-	.store-report form .aui-action {
+	.store-report form .baui-action {
 		flex-grow: 1;
 	}
 }
 
 @media (width >= 39rem) {
-	.store-report .aui-panel-header a {
+	.store-report .baui-panel-header a {
 		display: none;
 	}
 
-	.store-report form > .aui-cluster {
+	.store-report form > .baui-cluster {
 		margin-block-start: 1.45rem;
 	}
 }
@@ -140,7 +140,7 @@
 		}
 	}
 
-	.store-report form > .aui-cluster {
+	.store-report form > .baui-cluster {
 		justify-content: start;
 	}
 
@@ -157,6 +157,6 @@
 
 	.store-body fieldset {
 		padding-inline-start: 2rem;
-		border-inline-start: 1px solid var(--aui-line);
+		border-inline-start: 1px solid var(--baui-line);
 	}
 }

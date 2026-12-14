@@ -1,29 +1,29 @@
-.aui-progress:not([hidden]) {
+.baui-progress:not([hidden]) {
 	display: block;
 	inline-size: 100%;
-	block-size: var(--aui-space-16);
-	accent-color: var(--aui-primary);
+	block-size: var(--baui-space-16);
+	accent-color: var(--baui-primary);
 
 	@media (forced-colors: none) {
 		&:not(:indeterminate) {
-			block-size: var(--aui-space-8);
+			block-size: var(--baui-space-8);
 			overflow: hidden;
 			appearance: none;
-			background: var(--aui-soft);
+			background: var(--baui-soft);
 			border: 0;
-			border-radius: var(--aui-pill);
+			border-radius: var(--baui-pill);
 
 			&::-webkit-progress-bar {
 				background: transparent;
 			}
 
 			&::-webkit-progress-value {
-				background: var(--aui-primary);
-				border-radius: var(--aui-pill);
+				background: var(--baui-primary);
+				border-radius: var(--baui-pill);
 			}
 
 			&::-moz-progress-bar {
-				background: var(--aui-primary);
+				background: var(--baui-primary);
 				border-radius: inherit;
 			}
 		}

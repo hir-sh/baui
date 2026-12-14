@@ -11,7 +11,7 @@ const Audio = ({
 	className,
 	...props
 }: ComponentPropsWithRef<"audio"> & { captions: Captions }) => (
-	<audio className={classes("aui-audio", className)} controls {...props}>
+	<audio className={classes("baui-audio", className)} controls {...props}>
 		{children}
 		<track kind="captions" {...captions} />
 	</audio>

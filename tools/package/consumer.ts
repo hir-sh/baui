@@ -43,7 +43,7 @@ const unpack = (cwd: string, pkg: Package, archive: string) => {
 
 export const checkConsumer = (cwd: string, pkg: Package, archive: string) => {
 	const installed = unpack(cwd, pkg, archive);
-	const cli = join(installed, pkg.bin["agentic-ui-catalog"]);
+	const cli = join(installed, pkg.bin["baui-catalog"]);
 	const lookup = (component: string, prop: string) =>
 		execFileSync(process.execPath, [cli, component, prop], { cwd, encoding: "utf8" });
 	if (!lookup("Button", "onClick").includes("MouseEventHandler<HTMLButtonElement>")) {

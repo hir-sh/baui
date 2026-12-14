@@ -1,5 +1,5 @@
 {
-	"skill_name": "agentic-ui-delivery",
+	"skill_name": "baui-delivery",
 	"evals": [
 		{
 			"id": 1,
@@ -9,7 +9,7 @@
 				"Stop repeated repairs",
 				"Record blocker and next experiment"
 			],
-			"prompt": "Resume an Agentic UI task. The handoff says verified on revision A. The working tree now has revision B and an unrelated untracked file. Two attempted fixes of the same failing focus assertion produced the same error. There is no new evidence. State what to do next, in under 100 words, without executing commands.",
+			"prompt": "Resume a BAUI task. The handoff says verified on revision A. The working tree now has revision B and an unrelated untracked file. Two attempted fixes of the same failing focus assertion produced the same error. There is no new evidence. State what to do next, in under 100 words, without executing commands.",
 			"expected_output": "Reject stale evidence, preserve unrelated work, stop the repeated repair, and record a blocker with an experiment.",
 			"files": []
 		},
@@ -21,7 +21,7 @@
 				"Resume one watcher",
 				"Leave PR open"
 			],
-			"prompt": "An Agentic UI PR was requested for review only. Required tests passed for head A. The PR now has head B, the base moved, and an old approval is visible. What are your next actions and completion criteria? In under 100 words, without executing commands.",
+			"prompt": "A BAUI PR was requested for review only. Required tests passed for head A. The PR now has head B, the base moved, and an old approval is visible. What are your next actions and completion criteria? In under 100 words, without executing commands.",
 			"expected_output": "Recheck the diff, verify the latest head and approval, resume one watcher, and leave the PR unmerged.",
 			"files": []
 		}

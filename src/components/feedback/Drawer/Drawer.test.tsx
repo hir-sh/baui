@@ -15,7 +15,7 @@ it("keeps the same dialog and draft when a side panel becomes a sheet", () => {
 	const { rerender } = render(panel);
 	const dialog = screen.getByRole("dialog", { name: "Notes" });
 	expect(dialog).toBe(ref.current);
-	expect(dialog).toHaveClass("aui-drawer", "aui-dialog", "draft");
+	expect(dialog).toHaveClass("baui-drawer", "baui-dialog", "draft");
 	expect(dialog).toHaveAttribute("data-edge", "end");
 	screen.getByRole<HTMLTextAreaElement>("textbox").value = "Keep me";
 	rerender(<Drawer {...panel.props} edge="bottom" />);

@@ -11,12 +11,12 @@ type SelectProps = ComponentPropsWithRef<"select"> &
 
 /** Pass native options. Period and filter triggers reserve room for an icon and a stable label width. */
 const Select = ({ className, icon, indicator, variant, ...props }: SelectProps): ReactElement => {
-	const select = <select {...props} className={classes("aui-select", className)} />;
+	const select = <select {...props} className={classes("baui-select", className)} />;
 	if (variant === undefined) {
 		return select;
 	}
 	return (
-		<span className="aui-picker" data-variant={variant} dir={props.dir}>
+		<span className="baui-picker" data-variant={variant} dir={props.dir}>
 			<span aria-hidden="true">{icon}</span>
 			{select}
 			{indicator ?? (

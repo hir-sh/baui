@@ -13,7 +13,7 @@ it("sets language, direction and mode on the region containing the translated te
 	);
 	const theme = ref.current;
 	expect(theme).toContainElement(screen.getByText("قيد الشحن"));
-	expect(theme).toHaveClass("aui", "orders");
+	expect(theme).toHaveClass("baui", "orders");
 	expect(theme).toHaveAttribute("dir", "rtl");
 	expect(theme).toHaveAttribute("lang", "ar");
 	expect(theme).toHaveAttribute("data-theme", "dark");

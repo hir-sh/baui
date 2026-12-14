@@ -10,10 +10,10 @@ const DataTable = ({ className, compact, scrollProps, ...props }: TableProps) =>
 		dir={props.dir}
 		hidden={props.hidden}
 		{...scrollProps}
-		className={classes("aui-table-scroll", scrollProps?.className)}
+		className={classes("baui-table-scroll", scrollProps?.className)}
 		tabIndex={scrollProps?.tabIndex ?? 0}
 	>
-		<table {...props} className={classes("aui-table", className)} data-compact={compact} />
+		<table {...props} className={classes("baui-table", className)} data-compact={compact} />
 	</div>
 );
 

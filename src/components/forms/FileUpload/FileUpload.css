@@ -1,31 +1,31 @@
-.aui-input[type="file"] {
-	padding: var(--aui-space-20) var(--aui-space-12);
+.baui-input[type="file"] {
+	padding: var(--baui-space-20) var(--baui-space-12);
 	text-overflow: ellipsis;
-	font-size: var(--aui-text-sm);
+	font-size: var(--baui-text-sm);
 	cursor: pointer;
-	border-color: var(--aui-edge);
+	border-color: var(--baui-edge);
 	border-style: dashed;
 
 	&::file-selector-button {
-		padding: var(--aui-space-10) var(--aui-space-14);
-		margin-inline-end: var(--aui-space-8);
+		padding: var(--baui-space-10) var(--baui-space-14);
+		margin-inline-end: var(--baui-space-8);
 		font: inherit;
-		font-weight: var(--aui-weight-560);
-		color: var(--aui-inverse);
+		font-weight: var(--baui-weight-560);
+		color: var(--baui-inverse);
 		cursor: inherit;
-		background: var(--aui-action);
+		background: var(--baui-action);
 		border: 0;
-		border-radius: var(--aui-pill);
-		corner-shape: var(--aui-pill-shape);
+		border-radius: var(--baui-pill);
+		corner-shape: var(--baui-pill-shape);
 	}
 
 	@media (hover: hover) {
 		&:where(:enabled):hover::file-selector-button {
-			background: var(--aui-action-hover);
+			background: var(--baui-action-hover);
 		}
 	}
 
 	&:where(:enabled):active::file-selector-button {
-		background: var(--aui-action-pressed);
+		background: var(--baui-action-pressed);
 	}
 }

@@ -30,12 +30,12 @@ it("keeps native row headers and puts the scroll area before the sort button in 
 	);
 	const table = screen.getByRole("table", { name: "Orders" });
 	expect(table).toBe(ref.current);
-	expect(table).toHaveClass("aui-table", "ledger");
+	expect(table).toHaveClass("baui-table", "ledger");
 	expect(table).not.toHaveAttribute("data-compact");
 	expect(screen.getByRole("columnheader")).toHaveAttribute("aria-sort", "ascending");
 	expect(screen.getByRole("rowheader")).toHaveTextContent("#5");
 	await user.tab();
-	expect(document.activeElement).toHaveClass("aui-table-scroll");
+	expect(document.activeElement).toHaveClass("baui-table-scroll");
 	expect(document.activeElement).toHaveAttribute("dir", "rtl");
 	await user.tab();
 	await user.keyboard("{Enter}");
@@ -52,7 +52,7 @@ it("supports compact records and a separately named scroll area", () => {
 		/>,
 	);
 	const region = screen.getByRole("region", { hidden: true });
-	expect(region).toHaveClass("viewport", "aui-table-scroll");
+	expect(region).toHaveClass("viewport", "baui-table-scroll");
 	expect(region).toHaveAttribute("tabindex", "-1");
 	expect(region).not.toBeVisible();
 	expect(screen.getByRole("table", { hidden: true })).toHaveAttribute("data-compact", "true");

@@ -1,83 +1,87 @@
-.aui-metric {
-	--aui-tone: var(--aui-lavender);
-	--aui-shade: var(--aui-metric-lavender-shade);
+.baui-metric {
+	--baui-tone: var(--baui-lavender);
+	--baui-shade: var(--baui-metric-lavender-shade);
 	min-inline-size: 0;
-	color: var(--aui-ink);
+	color: var(--baui-ink);
 
 	&[data-tone="mint"] {
-		--aui-tone: var(--aui-mint);
-		--aui-shade: var(--aui-metric-mint-shade);
+		--baui-tone: var(--baui-mint);
+		--baui-shade: var(--baui-metric-mint-shade);
 	}
 
 	&[data-tone="peach"] {
-		--aui-tone: var(--aui-peach);
-		--aui-shade: var(--aui-metric-peach-shade);
+		--baui-tone: var(--baui-peach);
+		--baui-shade: var(--baui-metric-peach-shade);
 	}
 
 	&[data-tone="blue"] {
-		--aui-tone: var(--aui-blue);
-		--aui-shade: var(--aui-metric-blue-shade);
+		--baui-tone: var(--baui-blue);
+		--baui-shade: var(--baui-metric-blue-shade);
 	}
 
 	& > div {
-		--aui-tile-pad: var(--aui-metric-pad);
-		--aui-tile-side: var(--aui-space-24);
-		--aui-tile-curve: var(--aui-inner-curve);
-		--aui-art-width: 34%;
-		--aui-art-max: 7.5rem;
-		--aui-art-end: 1.2rem;
-		--aui-art-bottom: 1.35rem;
+		--baui-tile-pad: var(--baui-metric-pad);
+		--baui-tile-side: var(--baui-space-24);
+		--baui-tile-curve: var(--baui-inner-curve);
+		--baui-art-width: 34%;
+		--baui-art-max: 7.5rem;
+		--baui-art-end: 1.2rem;
+		--baui-art-bottom: 1.35rem;
 		position: relative;
 		min-block-size: 100%;
-		padding: var(--aui-tile-pad) var(--aui-tile-side);
+		padding: var(--baui-tile-pad) var(--baui-tile-side);
 		container-type: inline-size;
 		overflow: clip;
-		background: linear-gradient(122deg, color-mix(in srgb, var(--aui-tone) 57%, var(--aui-panel)), var(--aui-tone));
-		border-radius: calc(
-			min(var(--aui-space-32), var(--aui-tile-pad) + var(--aui-tile-curve)) * var(--aui-corner-scale)
+		background: linear-gradient(
+			122deg,
+			color-mix(in srgb, var(--baui-tone) 57%, var(--baui-panel)),
+			var(--baui-tone)
 		);
-		corner-shape: var(--aui-card-shape);
+		border-radius: calc(
+			min(var(--baui-space-32), var(--baui-tile-pad) + var(--baui-tile-curve)) * var(--baui-corner-scale)
+		);
+		corner-shape: var(--baui-card-shape);
 		isolation: isolate;
 	}
 
 	&[data-tone="peach"] > div {
-		--aui-art-width: 36%;
-		--aui-art-bottom: 1.6rem;
+		--baui-art-width: 36%;
+		--baui-art-bottom: 1.6rem;
 	}
 
 	&[data-tone="blue"] > div {
-		--aui-art-width: 30%;
-		--aui-art-end: 1.4rem;
-		--aui-art-bottom: 1.45rem;
+		--baui-art-width: 30%;
+		--baui-art-end: 1.4rem;
+		--baui-art-bottom: 1.45rem;
 	}
 
 	& dt {
-		font-size: var(--aui-metric-label);
-		font-weight: var(--aui-weight-540);
-		letter-spacing: var(--aui-metric-label-tracking);
+		font-size: var(--baui-metric-label);
+		font-weight: var(--baui-weight-540);
+		letter-spacing: var(--baui-metric-label-tracking);
 	}
 
 	& dd:first-of-type {
-		margin-block: var(--aui-metric-before) var(--aui-metric-after);
-		font: var(--aui-weight-580) var(--aui-metric-size) / var(--aui-metric-leading) var(--aui-display-font);
-		letter-spacing: var(--aui-metric-tracking);
+		margin-block: var(--baui-metric-before) var(--baui-metric-after);
+		font: var(--baui-weight-580) var(--baui-metric-size) / var(--baui-metric-leading) var(--baui-display-font);
+		letter-spacing: var(--baui-metric-tracking);
 	}
 
 	/* Reserve the illustration lane without changing the container used by cqi. */
 	& :where(div:has(img)) > :is(dt, dd) {
-		margin-inline-end: var(--aui-art-lane, 45%);
+		margin-inline-end: var(--baui-art-lane, 45%);
 	}
 
 	& img {
 		position: absolute;
-		inset-block-end: var(--aui-art-bottom);
-		inset-inline-end: var(--aui-art-end);
+		inset-block-end: var(--baui-art-bottom);
+		inset-inline-end: var(--baui-art-end);
 		z-index: -1;
-		inline-size: var(--aui-art-width);
-		max-inline-size: var(--aui-art-max);
+		inline-size: var(--baui-art-width);
+		max-inline-size: var(--baui-art-max);
 		max-block-size: 90%;
 		object-fit: contain;
-		filter: saturate(1.26) drop-shadow(0 0.5rem 0.45rem var(--aui-shade));
+		filter: saturate(1.26) drop-shadow(0 0.5rem 0.45rem var(--baui-shade));
 	}
 
 	&[data-tone="blue"] img {
@@ -85,21 +89,21 @@
 	}
 
 	& [data-trend] {
-		margin-block-end: var(--aui-space-14);
-		font: var(--aui-weight-640) var(--aui-text-sm) / var(--aui-tight) var(--aui-body-font);
-		letter-spacing: var(--aui-metric-delta-tracking);
+		margin-block-end: var(--baui-space-14);
+		font: var(--baui-weight-640) var(--baui-text-sm) / var(--baui-tight) var(--baui-body-font);
+		letter-spacing: var(--baui-metric-delta-tracking);
 	}
 
 	& [data-trend] > [aria-hidden="true"] {
 		display: flex;
-		gap: var(--aui-metric-delta-gap);
+		gap: var(--baui-metric-delta-gap);
 		align-items: center;
 		inline-size: fit-content;
 		max-inline-size: 100%;
-		padding: var(--aui-metric-delta-pad);
-		background: color-mix(in srgb, var(--aui-panel) 72%, transparent);
-		border-radius: var(--aui-pill);
-		corner-shape: var(--aui-pill-shape);
+		padding: var(--baui-metric-delta-pad);
+		background: color-mix(in srgb, var(--baui-panel) 72%, transparent);
+		border-radius: var(--baui-pill);
+		corner-shape: var(--baui-pill-shape);
 	}
 
 	& svg {
@@ -110,11 +114,11 @@
 	}
 
 	& [data-trend="up"] {
-		color: var(--aui-green);
+		color: var(--baui-green);
 	}
 
 	& [data-trend="down"] {
-		color: var(--aui-red);
+		color: var(--baui-red);
 	}
 
 	& [data-trend="down"] svg {
@@ -127,33 +131,33 @@
 
 	@media (width < 23rem) {
 		& > div {
-			--aui-tile-side: var(--aui-space-18);
+			--baui-tile-side: var(--baui-space-18);
 		}
 	}
 
 	@media (width >= 39rem) {
 		& > div {
-			--aui-tile-side: var(--aui-tile-pad);
-			--aui-art-width: 36%;
-			--aui-art-max: 7.75rem;
-			--aui-art-end: 2%;
-			--aui-art-bottom: 5%;
+			--baui-tile-side: var(--baui-tile-pad);
+			--baui-art-width: 36%;
+			--baui-art-max: 7.75rem;
+			--baui-art-end: 2%;
+			--baui-art-bottom: 5%;
 		}
 
 		&[data-tone="mint"] > div {
-			--aui-art-bottom: 6%;
+			--baui-art-bottom: 6%;
 		}
 
 		&[data-tone="peach"] > div {
-			--aui-art-width: 38%;
-			--aui-art-bottom: 11%;
+			--baui-art-width: 38%;
+			--baui-art-bottom: 11%;
 		}
 
 		&[data-tone="blue"] > div {
-			--aui-art-lane: 35%;
-			--aui-art-width: 31%;
-			--aui-art-end: 2%;
-			--aui-art-bottom: 11%;
+			--baui-art-lane: 35%;
+			--baui-art-width: 31%;
+			--baui-art-end: 2%;
+			--baui-art-bottom: 11%;
 		}
 
 		& [data-trend] {
@@ -163,25 +167,25 @@
 
 	@media (width >= 58rem) {
 		& > div {
-			--aui-art-bottom: 6%;
-			--aui-art-max: none;
+			--baui-art-bottom: 6%;
+			--baui-art-max: none;
 		}
 	}
 
 	@media (width >= 69rem) {
 		& > div {
-			--aui-art-width: 39%;
-			--aui-art-end: 3%;
+			--baui-art-width: 39%;
+			--baui-art-end: 3%;
 		}
 
 		&[data-tone="peach"] > div {
-			--aui-art-width: 41%;
+			--baui-art-width: 41%;
 		}
 
 		&[data-tone="blue"] > div {
-			--aui-art-lane: 45%;
-			--aui-art-width: 35%;
-			--aui-art-end: 6%;
+			--baui-art-lane: 45%;
+			--baui-art-width: 35%;
+			--baui-art-end: 6%;
 		}
 	}
 
@@ -193,42 +197,42 @@
 }
 
 @container (width < 36rem) {
-	.aui-metric-grid:where(:has(.aui-compare :checked)) .aui-metric > div {
-		--aui-tile-pad: var(--aui-metric-compact-pad);
-		--aui-tile-side: var(--aui-tile-pad);
-		--aui-tile-curve: var(--aui-space-6);
+	.baui-metric-grid:where(:has(.baui-compare :checked)) .baui-metric > div {
+		--baui-tile-pad: var(--baui-metric-compact-pad);
+		--baui-tile-side: var(--baui-tile-pad);
+		--baui-tile-curve: var(--baui-space-6);
 	}
 }
 
-@container (width < 10.5rem) or style(--aui-tile-pad: var(--aui-metric-compact-pad)) {
-	.aui-metric dt {
+@container (width < 10.5rem) or style(--baui-tile-pad: var(--baui-metric-compact-pad)) {
+	.baui-metric dt {
 		margin-inline-end: 0;
-		font-size: var(--aui-metric-compact-label);
+		font-size: var(--baui-metric-compact-label);
 	}
 
-	.aui-metric :where(div:has(img)) > dd {
+	.baui-metric :where(div:has(img)) > dd {
 		margin-inline-end: 35%;
 	}
 
-	.aui-metric[data-tone="blue"] :where(div:has(img)) > dd {
+	.baui-metric[data-tone="blue"] :where(div:has(img)) > dd {
 		margin-inline-end: 39%;
 	}
 
-	.aui-metric dd:first-of-type {
-		margin-block: var(--aui-metric-compact-margin);
-		font-size: var(--aui-metric-compact-size);
+	.baui-metric dd:first-of-type {
+		margin-block: var(--baui-metric-compact-margin);
+		font-size: var(--baui-metric-compact-size);
 	}
 
-	.aui-metric img {
-		inset-block-end: var(--aui-space-8);
+	.baui-metric img {
+		inset-block-end: var(--baui-space-8);
 		inset-inline-end: 0.35rem;
 		inline-size: 33%;
 		max-inline-size: 5rem;
 		max-block-size: 4rem;
 	}
 
-	.aui-metric [data-trend] {
+	.baui-metric [data-trend] {
 		margin-block-end: 0;
-		font-size: var(--aui-metric-compact-delta);
+		font-size: var(--baui-metric-compact-delta);
 	}
 }

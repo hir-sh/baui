@@ -19,7 +19,7 @@ it("gives the segmented fieldset a name and one tab stop for its radios", async 
 	);
 	const group = screen.getByRole("group", { name: "Graph" });
 	expect(group).toBeInstanceOf(HTMLFieldSetElement);
-	expect(group).toHaveClass("aui-segmented", "view");
+	expect(group).toHaveClass("baui-segmented", "view");
 	const line = screen.getByRole("radio", { name: "Line" });
 	await user.tab();
 	expect(line).toHaveFocus();

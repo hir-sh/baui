@@ -8,7 +8,7 @@ if (( ${#archives[@]} != 1 )); then
 fi
 archive=${archives[0]}
 registry=https://npm.pkg.github.com
-name="@${GITHUB_REPOSITORY_OWNER,,}/agentic-ui"
+name="@${GITHUB_REPOSITORY_OWNER,,}/baui"
 version=$(tar -xOzf "$archive" package/package.json | jq -er \
 	--arg name "$name" --arg sha "$GITHUB_SHA" --arg registry "$registry" '
 		select(.name == $name and .gitHead == $sha and

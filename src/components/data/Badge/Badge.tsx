@@ -8,7 +8,7 @@ const Badge = ({
 	tone,
 	...props
 }: ComponentPropsWithRef<"span"> & { tone?: "success" | "danger" | "warning" | "info" }): ReactElement => (
-	<span {...props} className={classes("aui-badge", className)} data-tone={tone} />
+	<span {...props} className={classes("baui-badge", className)} data-tone={tone} />
 );
 
 export default Badge;

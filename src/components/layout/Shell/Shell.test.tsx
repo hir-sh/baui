@@ -10,7 +10,7 @@ it("sets the reading direction and language on the page wrapper", () => {
 		</Shell>,
 	);
 	const shell = screen.getByRole("heading", { name: "المتجر" }).parentElement;
-	expect(shell).toHaveClass("aui-shell", "store");
+	expect(shell).toHaveClass("baui-shell", "store");
 	expect(shell).toHaveAttribute("dir", "rtl");
 	expect(shell).toHaveAttribute("lang", "ar");
 });

@@ -1,5 +1,5 @@
-.aui-notice[data-tone="error"] {
-	--aui-notice: var(--aui-red);
-	--aui-notice-fill: color-mix(in srgb, var(--aui-red) 11%, var(--aui-panel));
-	--aui-notice-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><path d='M12 7.5v5.25M12 16.5h0'/></svg>");
+.baui-notice[data-tone="error"] {
+	--baui-notice: var(--baui-red);
+	--baui-notice-fill: color-mix(in srgb, var(--baui-red) 11%, var(--baui-panel));
+	--baui-notice-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><path d='M12 7.5v5.25M12 16.5h0'/></svg>");
 }

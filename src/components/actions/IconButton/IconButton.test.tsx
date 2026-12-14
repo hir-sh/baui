@@ -19,7 +19,7 @@ it("activates a named secondary action without submitting its form", async () =>
 	);
 	const close = screen.getByRole("button", { name: "Close" });
 	expect(ref.current).toBe(close);
-	expect(close).toHaveClass("aui-icon-button", "aui-action", "dismiss");
+	expect(close).toHaveClass("baui-icon-button", "baui-action", "dismiss");
 	expect(close).toHaveAttribute("data-variant", "secondary");
 	expect(close).toHaveTextContent("×");
 	await user.click(close);

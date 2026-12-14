@@ -17,12 +17,12 @@ it("keeps both text navigation and a prominent download as native links", () => 
 		</nav>,
 	);
 	const details = screen.getByRole("link", { name: "عرض" });
-	expect(details).toHaveClass("aui-link", "details");
+	expect(details).toHaveClass("baui-link", "details");
 	expect(details).toHaveAttribute("href", "#details");
 	expect(details).not.toHaveAttribute("data-variant");
 	const download = screen.getByRole("link", { name: "تنزيل" });
 	expect(ref.current).toBe(download);
-	expect(download).toHaveClass("aui-action");
+	expect(download).toHaveClass("baui-action");
 	expect(download).toHaveAttribute("data-variant", "secondary");
 	expect(download).toHaveAttribute("href", "/order.csv");
 	expect(download).toHaveAttribute("download", "order.csv");

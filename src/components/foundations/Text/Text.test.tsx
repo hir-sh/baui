@@ -15,7 +15,7 @@ it("keeps numeric styling local to the inline count", () => {
 	expect(screen.getByText("Remaining")).not.toHaveAttribute("data-tabular");
 	const count = screen.getByText("15");
 	expect(count).toBeInstanceOf(HTMLSpanElement);
-	expect(count).toHaveClass("aui-text", "count");
+	expect(count).toHaveClass("baui-text", "count");
 	expect(count).toHaveAttribute("data-size", "md");
 	expect(count).toHaveAttribute("data-tabular", "true");
 	expect(count).toHaveAttribute("data-tone", "muted");

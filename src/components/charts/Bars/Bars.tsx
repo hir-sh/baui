@@ -30,13 +30,13 @@ const Bars = ({ baseline, data, height, overview }: Plot) => {
 		};
 	};
 	return (
-		<svg className="aui-chart-bars" preserveAspectRatio="none" viewBox={`0 0 ${String(width)} ${String(depth)}`}>
+		<svg className="baui-chart-bars" preserveAspectRatio="none" viewBox={`0 0 ${String(width)} ${String(depth)}`}>
 			{data.map(({ comparison, label, value }, index) => {
 				const x = index * slot;
 				return (
 					<g key={label}>
 						<rect
-							fill="var(--aui-primary)"
+							fill="var(--baui-primary)"
 							{...bounds(value)}
 							rx={rx}
 							ry={ry}
@@ -45,7 +45,7 @@ const Bars = ({ baseline, data, height, overview }: Plot) => {
 						/>
 						{comparison !== undefined && (
 							<rect
-								fill="var(--aui-secondary)"
+								fill="var(--baui-secondary)"
 								{...bounds(comparison)}
 								rx={rx}
 								ry={ry}

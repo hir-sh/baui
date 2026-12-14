@@ -7,7 +7,7 @@ type ClusterProps = GroupProps & { justify?: "start" | "center" | "end" | "betwe
 
 /** Group actions in a row that wraps when space runs out. */
 const Cluster = ({ className, gap, justify, ...props }: ClusterProps): ReactElement => (
-	<div {...props} className={classes("aui-cluster", className)} data-gap={gap} data-justify={justify} />
+	<div {...props} className={classes("baui-cluster", className)} data-gap={gap} data-justify={justify} />
 );
 
 export default Cluster;

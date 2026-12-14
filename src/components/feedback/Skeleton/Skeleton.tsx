@@ -9,7 +9,7 @@ type SkeletonProps = ComponentPropsWithRef<"span"> & {
 
 /** Decorative placeholder. Announce loading once on the containing region. */
 const Skeleton = ({ className, shape, ...props }: SkeletonProps) => (
-	<span aria-hidden="true" className={classes("aui-skeleton", className)} data-shape={shape} {...props} />
+	<span aria-hidden="true" className={classes("baui-skeleton", className)} data-shape={shape} {...props} />
 );
 
 export default Skeleton;

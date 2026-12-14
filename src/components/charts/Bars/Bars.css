@@ -1,7 +1,7 @@
 @media (forced-colors: active) {
-	.aui-chart-plot rect {
-		--aui-primary: CanvasText;
-		--aui-secondary: LinkText;
+	.baui-chart-plot rect {
+		--baui-primary: CanvasText;
+		--baui-secondary: LinkText;
 		forced-color-adjust: none;
 	}
 }

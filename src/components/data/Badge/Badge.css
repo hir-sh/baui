@@ -1,21 +1,21 @@
-.aui-badge {
-	--aui-status: var(--aui-ink);
+.baui-badge {
+	--baui-status: var(--baui-ink);
 	display: inline-flex;
-	gap: var(--aui-badge-gap);
+	gap: var(--baui-badge-gap);
 	align-items: center;
 	max-inline-size: 100%;
-	padding: var(--aui-badge-pad);
-	font-size: var(--aui-text-sm);
-	font-weight: var(--aui-weight-580);
-	line-height: var(--aui-leading);
-	color: var(--aui-status);
+	padding: var(--baui-badge-pad);
+	font-size: var(--baui-text-sm);
+	font-weight: var(--baui-weight-580);
+	line-height: var(--baui-leading);
+	color: var(--baui-status);
 	overflow-wrap: anywhere;
-	background: var(--aui-soft);
-	border-radius: var(--aui-pill);
-	corner-shape: var(--aui-pill-shape);
+	background: var(--baui-soft);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
 
 	&[data-tone] {
-		background: color-mix(in srgb, var(--aui-status) 9%, var(--aui-panel));
+		background: color-mix(in srgb, var(--baui-status) 9%, var(--baui-panel));
 
 		&::before {
 			flex: none;
@@ -28,29 +28,29 @@
 	}
 
 	&[data-tone="success"] {
-		--aui-status: var(--aui-green);
-		background: var(--aui-badge-success-fill);
+		--baui-status: var(--baui-green);
+		background: var(--baui-badge-success-fill);
 	}
 
 	&[data-tone="info"] {
-		--aui-status: var(--aui-badge-info);
-		background: var(--aui-badge-info-fill);
+		--baui-status: var(--baui-badge-info);
+		background: var(--baui-badge-info-fill);
 	}
 
 	&[data-tone="warning"] {
-		--aui-status: var(--aui-badge-warning);
-		background: var(--aui-badge-warning-fill);
+		--baui-status: var(--baui-badge-warning);
+		background: var(--baui-badge-warning-fill);
 	}
 
 	&[data-tone="danger"] {
-		--aui-status: var(--aui-red);
+		--baui-status: var(--baui-red);
 	}
 
 	@media (width < 39rem) {
 		@container (15.5rem <= width < 44rem) {
-			.aui-table[data-compact="true"] & {
-				padding: var(--aui-badge-compact-pad);
-				font-size: var(--aui-badge-compact-text);
+			.baui-table[data-compact="true"] & {
+				padding: var(--baui-badge-compact-pad);
+				font-size: var(--baui-badge-compact-text);
 			}
 		}
 	}

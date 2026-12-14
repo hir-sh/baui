@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import "agentic-ui/styles.css";
+import "baui/styles.css";
 
 import type { ComponentType } from "react";
 
@@ -23,8 +23,8 @@ export default {
 				mode={globals["mode"] === "dark" ? "dark" : "light"}
 				style={{
 					minHeight: "100dvh",
-					background: tokens["--aui-canvas"],
-					padding: name === "Shell" || name === "Forma" ? 0 : tokens["--aui-inset"],
+					background: tokens["--baui-canvas"],
+					padding: name === "Shell" || name === "Forma" ? 0 : tokens["--baui-inset"],
 				}}
 			>
 				<Story />

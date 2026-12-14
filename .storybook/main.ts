@@ -22,9 +22,9 @@ export default {
 			},
 			plugins: [
 				{
-					name: "agentic-ui-source-styles",
+					name: "baui-source-styles",
 					// Use the package's cascade order, but let Vite watch the source files.
-					resolveId: (id: string) => (id === "agentic-ui/styles.css" ? stylesheet : null),
+					resolveId: (id: string) => (id === "baui/styles.css" ? stylesheet : null),
 					load: (id: string) => (id === stylesheet ? imports : null),
 					enforce: "pre",
 				},

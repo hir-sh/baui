@@ -1,17 +1,17 @@
-.aui-chat-history {
+.baui-chat-history {
 	display: grid;
 	flex: none;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--aui-item-gap);
+	gap: var(--baui-item-gap);
 	align-content: start;
 }
 
-.aui-chat-log {
+.baui-chat-log {
 	display: flex;
 	flex-direction: column;
 	max-block-size: 55dvh;
 	overflow: auto;
-	border-radius: var(--aui-radius);
+	border-radius: var(--baui-radius);
 
 	/* Reverse the scroll origin, not the messages or their reading order. */
 	&[data-follow="true"] {

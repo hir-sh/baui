@@ -1,52 +1,52 @@
-.aui-product {
+.baui-product {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr) fit-content(38%);
-	gap: var(--aui-product-gap);
+	gap: var(--baui-product-gap);
 	align-items: center;
 	min-inline-size: 0;
-	font-size: var(--aui-record-text);
-	font-weight: var(--aui-weight-580);
-	letter-spacing: var(--aui-product-tracking);
+	font-size: var(--baui-record-text);
+	font-weight: var(--baui-weight-580);
+	letter-spacing: var(--baui-product-tracking);
 
-	--aui-tile: var(--aui-photo-lavender);
+	--baui-tile: var(--baui-photo-lavender);
 
 	&:nth-child(4n + 2) {
-		--aui-tile: var(--aui-photo-peach);
+		--baui-tile: var(--baui-photo-peach);
 	}
 
 	&:nth-child(4n + 3) {
-		--aui-tile: var(--aui-photo-blue);
+		--baui-tile: var(--baui-photo-blue);
 	}
 
 	&:nth-child(4n) {
-		--aui-tile: var(--aui-photo-mint);
+		--baui-tile: var(--baui-photo-mint);
 	}
 
 	& > img {
 		inline-size: 3.38rem;
 		aspect-ratio: 1;
-		padding: var(--aui-photo-pad);
+		padding: var(--baui-photo-pad);
 		object-fit: contain;
-		background: var(--aui-tile);
-		border-radius: var(--aui-photo-radius);
-		corner-shape: var(--aui-card-shape);
+		background: var(--baui-tile);
+		border-radius: var(--baui-photo-radius);
+		corner-shape: var(--baui-card-shape);
 	}
 
 	& small {
 		display: block;
-		margin-block-start: var(--aui-product-detail-gap);
-		letter-spacing: var(--aui-product-detail-tracking);
+		margin-block-start: var(--baui-product-detail-gap);
+		letter-spacing: var(--baui-product-detail-tracking);
 	}
 
 	& strong {
-		font-weight: var(--aui-weight-620);
+		font-weight: var(--baui-weight-620);
 		font-variant-numeric: tabular-nums;
 		text-align: end;
 	}
 
 	@container (width < 21rem) {
-		gap: var(--aui-product-gap-compact);
-		font-size: var(--aui-text-md);
+		gap: var(--baui-product-gap-compact);
+		font-size: var(--baui-text-md);
 
 		& > img {
 			inline-size: 2.8rem;
@@ -55,7 +55,7 @@
 
 	@container (width < 15.5rem) {
 		grid-template-columns: auto minmax(0, 1fr);
-		gap: var(--aui-space-4) var(--aui-record-avatar-gap);
+		gap: var(--baui-space-4) var(--baui-record-avatar-gap);
 
 		& > img {
 			grid-row: span 2;

@@ -13,6 +13,6 @@ it("groups a section heading and its link in a native header", () => {
 		</section>,
 	);
 	const header = screen.getByRole("link", { name: "View all orders" }).closest("header");
-	expect(header).toHaveClass("aui-panel-header", "title");
+	expect(header).toHaveClass("baui-panel-header", "title");
 	expect(header).toContainElement(screen.getByRole("heading", { name: "Orders" }));
 });

@@ -1,26 +1,26 @@
-.aui-panel {
+.baui-panel {
 	min-inline-size: 0;
-	padding: var(--aui-pad);
+	padding: var(--baui-pad);
 	container-type: inline-size;
-	background: var(--aui-panel);
-	border-radius: var(--aui-panel-radius);
-	corner-shape: var(--aui-card-shape);
-	box-shadow: var(--aui-shadow);
+	background: var(--baui-panel);
+	border-radius: var(--baui-panel-radius);
+	corner-shape: var(--baui-card-shape);
+	box-shadow: var(--baui-shadow);
 
-	&:has(> :is(.aui-chart, .aui-products)) {
+	&:has(> :is(.baui-chart, .baui-products)) {
 		display: flex;
 		flex-direction: column;
 	}
 
 	@media (width < 39rem) {
-		&:has(> .aui-products[data-bleed="true"]:where(:not([data-expanded="true"]))) {
+		&:has(> .baui-products[data-bleed="true"]:where(:not([data-expanded="true"]))) {
 			padding: 0;
 			background: transparent;
 			box-shadow: none;
 		}
 
-		&:has(> .aui-chart[data-overview="true"]) {
-			padding-block-end: calc(var(--aui-pad) - var(--aui-space-8));
+		&:has(> .baui-chart[data-overview="true"]) {
+			padding-block-end: calc(var(--baui-pad) - var(--baui-space-8));
 		}
 	}
 

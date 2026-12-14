@@ -1,37 +1,37 @@
-.aui-navbar {
+.baui-navbar {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--aui-space-2);
+	gap: var(--baui-space-2);
 	min-inline-size: 0;
-	padding: var(--aui-space-6);
-	color: var(--aui-dock-ink);
-	background: var(--aui-panel);
-	border-radius: var(--aui-pill);
-	corner-shape: var(--aui-pill-shape);
-	box-shadow: var(--aui-shadow);
+	padding: var(--baui-space-6);
+	color: var(--baui-dock-ink);
+	background: var(--baui-panel);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
+	box-shadow: var(--baui-shadow);
 }
 
-.aui-navbar:is([data-position="auto"], [data-position="bottom"]) {
+.baui-navbar:is([data-position="auto"], [data-position="bottom"]) {
 	position: fixed;
-	inset: auto 0 max(var(--aui-space-16), env(safe-area-inset-bottom));
+	inset: auto 0 max(var(--baui-space-16), env(safe-area-inset-bottom));
 	z-index: 5;
-	inline-size: calc(100% - var(--aui-inset));
+	inline-size: calc(100% - var(--baui-inset));
 	max-block-size: min(5rem, 50dvh);
 	margin-inline: auto;
 	overflow: auto;
 	overscroll-behavior: contain;
-	border-radius: var(--aui-pill);
-	box-shadow: var(--aui-dock-shadow);
+	border-radius: var(--baui-pill);
+	box-shadow: var(--baui-dock-shadow);
 }
 
 @media (width < 39rem) {
-	.aui-navbar:is([data-position="auto"], [data-position="bottom"]) {
-		container: aui-dock / inline-size;
+	.baui-navbar:is([data-position="auto"], [data-position="bottom"]) {
+		container: baui-dock / inline-size;
 	}
 }
 
 @media (39rem <= width < 58rem) {
-	.aui-navbar[data-position="auto"]:not([hidden]) {
+	.baui-navbar[data-position="auto"]:not([hidden]) {
 		flex-basis: 100%;
 		grid-area: 2 / 1 / auto / -1;
 		order: 1;
@@ -40,10 +40,10 @@
 }
 
 /* When four targets no longer fit, keep two rows inside the reserved dock space. */
-@container aui-dock (width < 13rem) {
-	.aui-navbar-link {
-		flex-basis: calc(50% - var(--aui-space-1));
-		min-block-size: max(44px, var(--aui-space-32));
+@container baui-dock (width < 13rem) {
+	.baui-navbar-link {
+		flex-basis: calc(50% - var(--baui-space-1));
+		min-block-size: max(44px, var(--baui-space-32));
 
 		& > [aria-hidden] {
 			display: none;
@@ -53,93 +53,93 @@
 
 @supports (backdrop-filter: blur(1px)) {
 	@media (width < 39rem) and (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
-		.aui-navbar:is([data-position="auto"], [data-position="bottom"]) {
-			background: var(--aui-dock-glass);
+		.baui-navbar:is([data-position="auto"], [data-position="bottom"]) {
+			background: var(--baui-dock-glass);
 			backdrop-filter: blur(13px) saturate(175%);
 		}
 	}
 }
 
 @media (width >= 39rem) {
-	.aui-navbar {
-		gap: var(--aui-space-8);
-		color: var(--aui-mute);
-		background: color-mix(in srgb, var(--aui-panel) 83%, transparent);
+	.baui-navbar {
+		gap: var(--baui-space-8);
+		color: var(--baui-mute);
+		background: color-mix(in srgb, var(--baui-panel) 83%, transparent);
 	}
 
-	.aui-navbar[data-position="auto"] {
+	.baui-navbar[data-position="auto"] {
 		position: static;
 		z-index: auto;
 		inline-size: auto;
 		max-block-size: none;
 		margin: 0;
 		overflow: visible;
-		border-radius: var(--aui-pill);
-		box-shadow: var(--aui-shadow);
+		border-radius: var(--baui-pill);
+		box-shadow: var(--baui-shadow);
 	}
 
-	.aui-navbar[data-position="bottom"] {
-		inline-size: min(34rem, 100% - var(--aui-inset));
-		background: var(--aui-panel);
+	.baui-navbar[data-position="bottom"] {
+		inline-size: min(34rem, 100% - var(--baui-inset));
+		background: var(--baui-panel);
 	}
 }
 
-.aui-navbar[data-position="sticky"] {
+.baui-navbar[data-position="sticky"] {
 	position: sticky;
-	inset-block-start: max(var(--aui-space-8), env(safe-area-inset-top));
+	inset-block-start: max(var(--baui-space-8), env(safe-area-inset-top));
 	z-index: 5;
 	max-block-size: min(5rem, 50dvh);
 	overflow: auto;
-	color: var(--aui-dock-ink);
-	background: var(--aui-panel);
+	color: var(--baui-dock-ink);
+	background: var(--baui-panel);
 
 	@supports (backdrop-filter: blur(1px)) {
 		@media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
-			background: var(--aui-dock-glass);
+			background: var(--baui-dock-glass);
 			backdrop-filter: blur(20px) saturate(145%);
 		}
 	}
 }
 
 @media (width >= 58rem) {
-	.aui-navbar {
+	.baui-navbar {
 		justify-self: center;
 		max-inline-size: 100%;
 	}
 
-	.aui-navbar[data-position="auto"],
-	.aui-navbar[data-position="top"] {
+	.baui-navbar[data-position="auto"],
+	.baui-navbar[data-position="top"] {
 		inline-size: fit-content;
 	}
 }
 
-.aui-navbar[data-position="sidebar"] {
+.baui-navbar[data-position="sidebar"] {
 	flex-flow: column nowrap;
 	align-self: start;
 	inline-size: min(100%, 12.5rem);
-	border-radius: var(--aui-panel-radius);
+	border-radius: var(--baui-panel-radius);
 
-	& .aui-navbar-link {
+	& .baui-navbar-link {
 		flex: none;
 		flex-direction: row;
-		gap: var(--aui-space-8);
+		gap: var(--baui-space-8);
 		justify-content: start;
-		padding-inline: var(--aui-space-16);
-		font-size: var(--aui-text-md);
+		padding-inline: var(--baui-space-16);
+		font-size: var(--baui-text-md);
 		text-align: start;
 	}
 }
 
 @media (width < 76rem) {
-	.aui-navbar[data-position="sidebar"]:not(:has(:where(.aui-navbar-link > :only-child))) {
+	.baui-navbar[data-position="sidebar"]:not(:has(:where(.baui-navbar-link > :only-child))) {
 		inline-size: 4rem;
 
-		& .aui-navbar-link {
+		& .baui-navbar-link {
 			justify-content: center;
 			padding: 0;
 		}
 
-		& :where(.aui-navbar-link > span + span) {
+		& :where(.baui-navbar-link > span + span) {
 			position: absolute;
 			inline-size: 1px;
 			block-size: 1px;

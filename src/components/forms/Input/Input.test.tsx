@@ -11,7 +11,7 @@ it("exposes native email validation and the edited value through the input ref",
 	render(<Input ref={ref} aria-label="Email" className="recipient" type="email" required />);
 	const email = screen.getByRole("textbox", { name: "Email" });
 	expect(email).toBe(ref.current);
-	expect(email).toHaveClass("aui-input", "recipient");
+	expect(email).toHaveClass("baui-input", "recipient");
 	expect(email).toBeRequired();
 	await user.type(email, "team");
 	expect(ref.current?.validity.typeMismatch).toBe(true);

@@ -1,6 +1,6 @@
-.aui-divider {
+.baui-divider {
 	inline-size: 100%;
 	margin: 0;
 	border: 0;
-	border-block-start: 1px solid var(--aui-line);
+	border-block-start: 1px solid var(--baui-line);
 }

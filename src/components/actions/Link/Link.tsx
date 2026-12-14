@@ -12,7 +12,7 @@ const Link = ({
 }: ComponentPropsWithRef<"a"> & Action & { href: string }): ReactElement => (
 	<a
 		{...props}
-		className={classes(variant === undefined ? "aui-link" : "aui-action", className)}
+		className={classes(variant === undefined ? "baui-link" : "baui-action", className)}
 		data-variant={variant}
 	>
 		{children}

@@ -1,14 +1,14 @@
-# Agentic UI
+# BAUI: Beautiful Accessible UI for AI Agents
 
 React 19 and TypeScript components for admin dashboards. Start with the [Forma dashboard](stories/forma/Store.tsx).
 
 ## Find components from an agent
 
-- Run `npm run --silent catalog` to list exports. In an installed app use `npx --no-install agentic-ui-catalog`.
+- Run `npm run --silent catalog` to list exports. In an installed app use `npx --no-install baui-catalog`.
 - Pass `Chart` for its contract, `Chart data` for nested fields and valid prop combinations, or `Chart '*'` for all native props. A miss returns `[]` and exit code 1. The [catalog](api/catalog.json) comes from the package declarations.
 - Set `lang` and `dir` on `Theme`. Pass translated copy, including accessible names. Format dates and amounts with `Intl`. Import `tokens` from the package for CSS variable references in React styles.
 
-Import `@<owner>/agentic-ui/styles.css` once. Use `@local/agentic-ui/styles.css` for the local archive. Wrap the dashboard in `Theme`. Set `mode="dark"` for dark mode. Override `--aui-primary`, `--aui-secondary`, `--aui-body-font` and `--aui-display-font` on the theme. Unlayered app styles take priority over the `agentic-ui` layer.
+Import `@<owner>/baui/styles.css` once. Use `@local/baui/styles.css` for the local archive. Wrap the dashboard in `Theme`. Set `mode="dark"` for dark mode. Override `--baui-primary`, `--baui-secondary`, `--baui-body-font` and `--baui-display-font` on the theme. Unlayered app styles take priority over the `baui` layer.
 
 ## Setup
 
@@ -16,7 +16,7 @@ Import `@<owner>/agentic-ui/styles.css` once. Use `@local/agentic-ui/styles.css`
 2. Run `npm run browsers:install`. On a fresh Linux runner, add `-- --with-deps`. Done when `npm run test:browser` passes in all seven profiles.
 3. Run `npm run verify`. Done when it exits with status 0. This is the same command as [CI](.github/workflows/quality.yml).
 
-For daily work, use [focused checks and background feedback](docs/sensors.md). Run long checks on a stable tree. [Delivery](.agents/skills/agentic-ui-delivery/SKILL.md) describes review and handoff. Follow [GitHub setup](docs/github.md) to activate review and publishing.
+For daily work, use [focused checks and background feedback](docs/sensors.md). Run long checks on a stable tree. [Delivery](.agents/skills/baui-delivery/SKILL.md) describes review and handoff. Follow [GitHub setup](docs/github.md) to activate review and publishing.
 
 ## Storybook
 

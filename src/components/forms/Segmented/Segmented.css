@@ -1,32 +1,32 @@
-.aui-segmented {
+.baui-segmented {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--aui-segment-gap);
+	gap: var(--baui-segment-gap);
 	inline-size: fit-content;
 	max-inline-size: 100%;
-	padding: var(--aui-space-4);
-	background: var(--aui-soft);
+	padding: var(--baui-space-4);
+	background: var(--baui-soft);
 	border: 0;
-	border-radius: var(--aui-pill);
-	corner-shape: var(--aui-pill-shape);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
 
-	& .aui-choice {
+	& .baui-choice {
 		position: relative;
 		flex: auto;
 		justify-content: center;
-		padding-inline: var(--aui-space-12);
-		font-size: var(--aui-text-md);
-		font-weight: var(--aui-weight-560);
+		padding-inline: var(--baui-space-12);
+		font-size: var(--baui-text-md);
+		font-weight: var(--baui-weight-560);
 		text-align: center;
-		border-radius: var(--aui-pill);
-		corner-shape: var(--aui-pill-shape);
+		border-radius: var(--baui-pill);
+		corner-shape: var(--baui-pill-shape);
 
-		&:where(:has(> span > .aui-icon:only-child)) {
-			min-inline-size: var(--aui-target);
+		&:where(:has(> span > .baui-icon:only-child)) {
+			min-inline-size: var(--baui-target);
 			padding: 0;
-			color: var(--aui-mute);
+			color: var(--baui-mute);
 
-			& .aui-icon {
+			& .baui-icon {
 				display: block;
 				inline-size: 1.15rem;
 			}
@@ -46,34 +46,34 @@
 		}
 
 		&:has(:focus-visible) {
-			outline: var(--aui-space-2) solid var(--aui-focus);
-			outline-offset: var(--aui-space-2);
+			outline: var(--baui-space-2) solid var(--baui-focus);
+			outline-offset: var(--baui-space-2);
 		}
 
 		@media (hover: hover) {
 			&:where(:has(:enabled)):hover {
-				color: var(--aui-ink);
-				background: var(--aui-hover);
+				color: var(--baui-ink);
+				background: var(--baui-hover);
 			}
 		}
 
 		&:where(:has(:enabled)):active {
-			background: var(--aui-pressed);
+			background: var(--baui-pressed);
 		}
 
 		&:has(:checked) {
-			color: var(--aui-inverse);
-			background: var(--aui-action);
+			color: var(--baui-inverse);
+			background: var(--baui-action);
 		}
 	}
 }
 
 @media (forced-colors: active) {
-	.aui-segmented .aui-choice:has(:checked)::before {
+	.baui-segmented .baui-choice:has(:checked)::before {
 		position: absolute;
-		inset: var(--aui-space-3);
+		inset: var(--baui-space-3);
 		content: "";
-		border: var(--aui-space-2) solid Highlight;
+		border: var(--baui-space-2) solid Highlight;
 		border-radius: inherit;
 	}
 }

@@ -1,27 +1,27 @@
-.aui-toast:not(:empty, [hidden]) {
+.baui-toast:not(:empty, [hidden]) {
 	position: fixed;
-	inset-block-end: max(var(--aui-gap), env(safe-area-inset-bottom));
-	inset-inline: var(--aui-gap);
+	inset-block-end: max(var(--baui-gap), env(safe-area-inset-bottom));
+	inset-inline: var(--baui-gap);
 	z-index: 1;
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--aui-item-gap);
+	gap: var(--baui-item-gap);
 	align-items: center;
 	justify-content: space-between;
 	inline-size: fit-content;
-	max-inline-size: min(28rem, 100% - 2 * var(--aui-gap));
+	max-inline-size: min(28rem, 100% - 2 * var(--baui-gap));
 	max-block-size: 50dvh;
-	padding: var(--aui-space-8) var(--aui-space-16);
+	padding: var(--baui-space-8) var(--baui-space-16);
 	margin-inline: auto;
 	overflow: auto;
-	font-size: var(--aui-text-lg);
-	border-radius: calc(var(--aui-space-20) * var(--aui-corner-scale));
+	font-size: var(--baui-text-lg);
+	border-radius: calc(var(--baui-space-20) * var(--baui-corner-scale));
 
-	& > .aui-icon-button {
-		margin-inline: auto calc(-1 * var(--aui-space-8));
+	& > .baui-icon-button {
+		margin-inline: auto calc(-1 * var(--baui-space-8));
 	}
 
-	&:has(> .aui-icon-button:where(:only-child)) {
+	&:has(> .baui-icon-button:where(:only-child)) {
 		flex-wrap: nowrap;
 	}
 }

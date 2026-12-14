@@ -1,13 +1,13 @@
-.aui-skeleton:not([hidden]) {
+.baui-skeleton:not([hidden]) {
 	display: block;
 	block-size: 1em;
-	background: var(--aui-line);
-	border-radius: var(--aui-curve);
-	corner-shape: var(--aui-card-shape);
+	background: var(--baui-line);
+	border-radius: var(--baui-curve);
+	corner-shape: var(--baui-card-shape);
 
 	&[data-shape="avatar"] {
 		flex: none;
-		inline-size: var(--aui-space-32);
+		inline-size: var(--baui-space-32);
 		block-size: auto;
 		aspect-ratio: 1;
 		border-radius: 50%;
@@ -16,7 +16,7 @@
 
 	&[data-shape="panel"] {
 		block-size: 10rem;
-		border-radius: var(--aui-panel-radius);
+		border-radius: var(--baui-panel-radius);
 	}
 
 	@media (forced-colors: active) {

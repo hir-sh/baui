@@ -1,18 +1,18 @@
-:is(.aui-breadcrumb, .aui-stepper) li[aria-current]:not([aria-current="false"]) {
-	font-weight: var(--aui-weight-620);
-	color: var(--aui-ink);
+:is(.baui-breadcrumb, .baui-stepper) li[aria-current]:not([aria-current="false"]) {
+	font-weight: var(--baui-weight-620);
+	color: var(--baui-ink);
 }
 
-.aui-breadcrumb li + li::before {
+.baui-breadcrumb li + li::before {
 	flex: none;
-	inline-size: var(--aui-space-6);
+	inline-size: var(--baui-space-6);
 	aspect-ratio: 1;
 	content: "";
-	border-block-start: 2px solid var(--aui-edge);
-	border-inline-end: 2px solid var(--aui-edge);
+	border-block-start: 2px solid var(--baui-edge);
+	border-inline-end: 2px solid var(--baui-edge);
 	rotate: 45deg;
 }
 
-.aui-breadcrumb:dir(rtl) li + li::before {
+.baui-breadcrumb:dir(rtl) li + li::before {
 	rotate: -45deg;
 }

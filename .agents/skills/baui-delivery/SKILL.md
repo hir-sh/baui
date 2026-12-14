@@ -1,6 +1,6 @@
 ---
-name: agentic-ui-delivery
-description: Use for autonomous Agentic UI work, resuming a task, independent review, PR monitoring or delivery through publication.
+name: baui-delivery
+description: Use for autonomous BAUI work, resuming a task, independent review, PR monitoring or delivery through publication.
 ---
 
 # Deliver one outcome

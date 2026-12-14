@@ -19,7 +19,7 @@ const Values = ({
 }: ValuesProps) => {
 	if (detailsHref !== "") {
 		return (
-			<Link className="aui-chart-details" href={detailsHref} variant="primary">
+			<Link className="baui-chart-details" href={detailsHref} variant="primary">
 				{detailsLabel}
 			</Link>
 		);
@@ -28,7 +28,7 @@ const Values = ({
 		<details>
 			<summary>{detailsLabel}</summary>
 			<table>
-				<caption className="aui-sr">{caption}</caption>
+				<caption className="baui-sr">{caption}</caption>
 				<thead>
 					<tr>
 						<th scope="col">{columnLabel}</th>

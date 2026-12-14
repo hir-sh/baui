@@ -1,4 +1,4 @@
-:where(.aui, [class^="aui-"], [class*=" aui-"]) {
+:where(.baui, [class^="baui-"], [class*=" baui-"]) {
 	&,
 	& *,
 	& ::before,
@@ -8,18 +8,18 @@
 
 	&:focus-visible,
 	& :focus-visible {
-		outline: var(--aui-space-3) solid var(--aui-focus);
-		outline-offset: var(--aui-space-3);
+		outline: var(--baui-space-3) solid var(--baui-focus);
+		outline-offset: var(--baui-space-3);
 	}
 }
 
-:where(.aui) {
-	font: var(--aui-weight-500) var(--aui-text-body)/var(--aui-leading) var(--aui-body-font);
-	color: var(--aui-ink);
-	letter-spacing: var(--aui-tracking);
+:where(.baui) {
+	font: var(--baui-weight-500) var(--baui-text-body)/var(--baui-leading) var(--baui-body-font);
+	color: var(--baui-ink);
+	letter-spacing: var(--baui-tracking);
 	overflow-wrap: anywhere;
 	color-scheme: light;
-	background-color: var(--aui-panel);
+	background-color: var(--baui-panel);
 
 	& :where(h1, h2, h3, h4, h5, h6, p, figure, ul, ol, dl, dd, fieldset) {
 		margin: 0;
@@ -32,27 +32,27 @@
 	}
 
 	& :where(h1, h2) {
-		font-family: var(--aui-display-font);
-		line-height: var(--aui-tight);
+		font-family: var(--baui-display-font);
+		line-height: var(--baui-tight);
 		text-wrap: balance;
 	}
 
 	& h1 {
-		font-size: var(--aui-text-title);
-		font-weight: var(--aui-weight-title);
-		letter-spacing: var(--aui-tracking-title);
+		font-size: var(--baui-text-title);
+		font-weight: var(--baui-weight-title);
+		letter-spacing: var(--baui-tracking-title);
 	}
 
 	& h2 {
-		font-size: var(--aui-text-heading);
-		font-weight: var(--aui-weight-620);
-		letter-spacing: var(--aui-tracking-heading);
+		font-size: var(--baui-text-heading);
+		font-weight: var(--baui-weight-620);
+		letter-spacing: var(--baui-tracking-heading);
 	}
 
 	& small {
-		font-size: var(--aui-text-sm);
-		font-weight: var(--aui-weight-450);
-		color: var(--aui-mute);
+		font-size: var(--baui-text-sm);
+		font-weight: var(--baui-weight-450);
+		color: var(--baui-mute);
 	}
 
 	& :where(button, input, select, textarea) {
@@ -61,13 +61,13 @@
 		letter-spacing: inherit;
 	}
 
-	& :where(button, input, select, textarea):where([class^="aui-"], [class*=" aui-"]) {
+	& :where(button, input, select, textarea):where([class^="baui-"], [class*=" baui-"]) {
 		color: inherit;
 	}
 
 	& :where(button) {
-		color: var(--aui-ink);
-		background-color: var(--aui-soft);
+		color: var(--baui-ink);
+		background-color: var(--baui-soft);
 	}
 
 	& :where(button, select, summary, label, input[type="checkbox"], input[type="radio"]):where(:not(:disabled)) {
@@ -75,12 +75,12 @@
 	}
 }
 
-.aui[data-theme="dark"] {
+.baui[data-theme="dark"] {
 	color-scheme: dark;
 }
 
 /* Native hidden must win over component display rules, including compact tables. */
-:is(.aui, [class^="aui-"], [class*=" aui-"]) {
+:is(.baui, [class^="baui-"], [class*=" baui-"]) {
 	&[hidden]:not([hidden="until-found"]),
 	& [hidden]:not([hidden="until-found"]) {
 		display: none;

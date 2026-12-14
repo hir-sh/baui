@@ -13,9 +13,9 @@
 		{
 			"files": ["src/**/*.css"],
 			"rules": {
-				"selector-class-pattern": "^aui(?:-[a-z0-9]+)*$",
-				"custom-property-pattern": "^aui(?:-[a-z0-9]+)+$",
-				"keyframes-name-pattern": "^aui(?:-[a-z0-9]+)+$"
+				"selector-class-pattern": "^baui(?:-[a-z0-9]+)*$",
+				"custom-property-pattern": "^baui(?:-[a-z0-9]+)+$",
+				"keyframes-name-pattern": "^baui(?:-[a-z0-9]+)+$"
 			}
 		}
 	],

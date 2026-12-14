@@ -1,12 +1,12 @@
-.aui-table-scroll {
+.baui-table-scroll {
 	min-inline-size: 0;
 	container-type: inline-size;
 	overflow-x: auto;
 }
 
-.aui-table {
+.baui-table {
 	inline-size: 100%;
-	font-size: var(--aui-table-text);
+	font-size: var(--baui-table-text);
 	font-variant-numeric: tabular-nums;
 	text-align: start;
 	overflow-wrap: break-word;
@@ -14,25 +14,25 @@
 	border-collapse: separate;
 
 	& :where(th, td) {
-		padding: var(--aui-table-pad) var(--aui-space-8);
-		font-weight: var(--aui-weight-500);
+		padding: var(--baui-table-pad) var(--baui-space-8);
+		font-weight: var(--baui-weight-500);
 		text-align: inherit;
 
 		@container (width >= 57rem) {
-			padding-inline: var(--aui-space-16);
+			padding-inline: var(--baui-space-16);
 		}
 	}
 
 	& :where(thead th, [data-cell="date"]) {
-		color: var(--aui-mute);
+		color: var(--baui-mute);
 	}
 
 	& :where(thead th) {
-		padding-block: var(--aui-table-header-pad);
-		font-size: var(--aui-table-label);
-		font-weight: var(--aui-table-header-weight);
-		background: var(--aui-soft);
-		corner-shape: var(--aui-card-shape);
+		padding-block: var(--baui-table-header-pad);
+		font-size: var(--baui-table-label);
+		font-weight: var(--baui-table-header-weight);
+		background: var(--baui-soft);
+		corner-shape: var(--baui-card-shape);
 
 		&:where(:has(> button)) {
 			padding-block: 0;
@@ -40,13 +40,13 @@
 	}
 
 	& :where(thead th:first-child) {
-		border-start-start-radius: var(--aui-table-header-radius);
-		border-end-start-radius: var(--aui-table-header-radius);
+		border-start-start-radius: var(--baui-table-header-radius);
+		border-end-start-radius: var(--baui-table-header-radius);
 	}
 
 	& :where(thead th:last-child) {
-		border-start-end-radius: var(--aui-table-header-radius);
-		border-end-end-radius: var(--aui-table-header-radius);
+		border-start-end-radius: var(--baui-table-header-radius);
+		border-end-end-radius: var(--baui-table-header-radius);
 	}
 
 	& :where(tr > :last-child, [data-cell="amount"]) {
@@ -54,50 +54,50 @@
 	}
 
 	& :where(tbody tr:not([hidden]) ~ tr > *) {
-		border-block-start: 1px solid var(--aui-line);
+		border-block-start: 1px solid var(--baui-line);
 	}
 
 	& :where(tbody tr:nth-last-child(1 of :not([hidden])) > *) {
-		padding-block-end: var(--aui-space-4);
+		padding-block-end: var(--baui-space-4);
 	}
 
 	& :where([data-cell="primary"]) {
-		font-weight: var(--aui-record-primary-weight);
+		font-weight: var(--baui-record-primary-weight);
 
 		&:where(:has(> img:first-child)) {
 			display: flex;
-			gap: var(--aui-record-avatar-gap);
+			gap: var(--baui-record-avatar-gap);
 			align-items: center;
 		}
 	}
 
 	& :where(th) > button {
-		min-inline-size: var(--aui-target);
-		min-block-size: var(--aui-target);
-		padding-inline: var(--aui-space-8);
+		min-inline-size: var(--baui-target);
+		min-block-size: var(--baui-target);
+		padding-inline: var(--baui-space-8);
 		color: inherit;
 		overflow-wrap: normal;
-		outline-offset: calc(-1 * var(--aui-space-3));
+		outline-offset: calc(-1 * var(--baui-space-3));
 		background: transparent;
 		border: 0;
-		border-radius: var(--aui-curve);
+		border-radius: var(--baui-curve);
 	}
 
 	@media (hover: hover) {
 		& :where(th) > button:enabled:hover {
-			color: var(--aui-ink);
-			background: var(--aui-hover);
+			color: var(--baui-ink);
+			background: var(--baui-hover);
 		}
 	}
 
 	& :where(th) > button:enabled:active {
-		background: var(--aui-pressed);
+		background: var(--baui-pressed);
 	}
 }
 
 /* Never collapse a header or date containing an action. */
 @container (width < 57rem) {
-	.aui-table[data-compact="true"]:not(
+	.baui-table[data-compact="true"]:not(
 			:has(
 				:where(thead, [data-cell="date"]):where([tabindex], [contenteditable]),
 				:where(thead, [data-cell="date"])
@@ -109,7 +109,7 @@
 		}
 
 		@container (width < 44rem) {
-			--aui-row-pad: var(--aui-record-pad);
+			--baui-row-pad: var(--baui-record-pad);
 			display: block;
 			overflow-wrap: anywhere;
 
@@ -121,25 +121,25 @@
 				clip-path: inset(50%);
 			}
 
-			& :where(caption:not(.aui-sr)) {
+			& :where(caption:not(.baui-sr)) {
 				display: block;
 			}
 
 			& tbody {
 				display: grid;
 				grid-template-columns: minmax(0, 1fr);
-				row-gap: var(--aui-row-pad);
+				row-gap: var(--baui-row-pad);
 			}
 
 			& :where(tbody tr:not([hidden])) {
 				display: grid;
 				grid-template-areas: "primary amount" "secondary status" "id status";
 				grid-template-columns: minmax(0, 1fr) fit-content(45%);
-				gap: var(--aui-record-gap) var(--aui-space-8);
+				gap: var(--baui-record-gap) var(--baui-space-8);
 				align-items: center;
-				padding-block-start: var(--aui-row-pad);
-				font-size: var(--aui-table-label);
-				border-block-start: 1px solid var(--aui-line);
+				padding-block-start: var(--baui-row-pad);
+				font-size: var(--baui-table-label);
+				border-block-start: 1px solid var(--baui-line);
 			}
 
 			& :where(tbody tr > *) {
@@ -148,7 +148,7 @@
 			}
 
 			& :where([data-cell="secondary"], [data-cell="id"]) {
-				color: var(--aui-mute);
+				color: var(--baui-mute);
 			}
 
 			& :where([colspan]) {
@@ -158,11 +158,11 @@
 
 			& [data-cell="primary"] {
 				grid-area: primary;
-				font-size: var(--aui-record-primary-text);
+				font-size: var(--baui-record-primary-text);
 			}
 
 			& :where(tr:has([data-cell="primary"] img)) :where([data-cell="secondary"], [data-cell="id"]) {
-				padding-inline-start: var(--aui-record-indent);
+				padding-inline-start: var(--baui-record-indent);
 			}
 
 			& [data-cell="secondary"] {
@@ -180,19 +180,19 @@
 
 			& [data-cell="amount"] {
 				grid-area: 1/2;
-				font-size: var(--aui-record-text);
-				font-weight: var(--aui-weight-620);
+				font-size: var(--baui-record-text);
+				font-weight: var(--baui-weight-620);
 			}
 		}
 
 		@container (width < 15.5rem) {
 			& :where(tbody tr) {
 				grid-template-areas: "primary primary" "secondary id" "status amount";
-				gap: var(--aui-space-8) var(--aui-record-gap-small);
+				gap: var(--baui-space-8) var(--baui-record-gap-small);
 			}
 
 			& [data-cell="primary"] {
-				gap: var(--aui-record-avatar-gap-small);
+				gap: var(--baui-record-avatar-gap-small);
 			}
 
 			& :is([data-cell="id"], [data-cell="secondary"]) {
@@ -215,16 +215,16 @@
 
 		@media (width < 39rem) {
 			@container (15.5rem <= width < 44rem) {
-				--aui-row-pad: var(--aui-record-phone-pad);
+				--baui-row-pad: var(--baui-record-phone-pad);
 
 				& :where(tbody tr) {
 					grid-template-areas: "primary primary amount" "id secondary status";
 					grid-template-columns: fit-content(36%) minmax(0, 1fr) fit-content(40%);
-					row-gap: var(--aui-record-phone-gap);
+					row-gap: var(--baui-record-phone-gap);
 				}
 
 				& :is([data-cell="id"], [data-cell="secondary"]) {
-					font-size: var(--aui-record-phone-label);
+					font-size: var(--baui-record-phone-label);
 				}
 
 				& [data-cell="secondary"] {

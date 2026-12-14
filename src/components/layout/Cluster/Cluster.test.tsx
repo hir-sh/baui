@@ -13,7 +13,7 @@ it("applies spacing and alignment to the container around the actions", () => {
 		</Cluster>,
 	);
 	expect(cluster.current).toContainElement(screen.getByRole("button", { name: "Save" }));
-	expect(cluster.current).toHaveClass("aui-cluster", "actions");
+	expect(cluster.current).toHaveClass("baui-cluster", "actions");
 	expect(cluster.current).toHaveAttribute("data-gap", "xs");
 	expect(cluster.current).toHaveAttribute("data-justify", "between");
 });

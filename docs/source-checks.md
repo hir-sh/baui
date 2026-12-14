@@ -7,7 +7,7 @@ Run `npm run structure` for [component paths](../CONTRIBUTING.md#test-paths) and
 - In `src`, use `./Name` for siblings and `@/components/forms/Choice` for other components. Omit script extensions, `/index` and trailing slashes. Use `@tests/` and `@e2e/` for test helpers. Only stories may import `@stories/` helpers or Storybook.
 - Keep `src/tokens` independent. `src/shared` may use tokens. Keep both free of React, JSX and browser globals.
 - Use native controls and CSS queries. The check flags common fake controls, resize listeners, viewport reads and width or height queries in JS. For behavior CSS cannot provide, explain the gap and test the fallback.
-- Use `.aui-` classes, `aui-` keyframes and `--aui-` variables. Define theme values in token CSS. `var()` names must exist there or in the same stylesheet, even in fallbacks. Keep `:root` in token CSS.
+- Use `.baui-` classes, `baui-` keyframes and `--baui-` variables. Define theme values in token CSS. `var()` names must exist there or in the same stylesheet, even in fallbacks. Keep `:root` in token CSS.
 - Pass copy, accessible names, locale and direction from the caller. Empty alt text, punctuation and `dir="auto"` are valid.
 
 Review computed imports, indirect strings, runtime styles and the actual CSS cascade by hand. The checks read literal imports, JSX and CSS. They catch common colors, spacing, type, corner, shadow and timing values. They allow layout dimensions, hairlines and zero resets. A declared token can still be out of scope at runtime.

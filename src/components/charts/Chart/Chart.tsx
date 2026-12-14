@@ -36,7 +36,7 @@ const peakMarker = ({ data, height }: Plot, index = -1) => {
 };
 
 const tickLabels = (data: ChartProps["data"], bars: boolean) => (
-	<div className="aui-chart-ticks" data-bars={bars}>
+	<div className="baui-chart-ticks" data-bars={bars}>
 		{data.map(({ label, tick }, index) => {
 			const style = { insetInlineStart: percent(100 * position(index, data.length, bars)) };
 			return (
@@ -74,7 +74,7 @@ const scale = (min: number, max: number) => {
 
 const seriesKey = (visible: boolean | undefined, label: string, comparison?: string) =>
 	visible === true && (
-		<figcaption className="aui-chart-key">
+		<figcaption className="baui-chart-key">
 			<span>{label}</span>
 			{comparison !== undefined && <span>{comparison}</span>}
 		</figcaption>
@@ -82,8 +82,8 @@ const seriesKey = (visible: boolean | undefined, label: string, comparison?: str
 
 const axis = (labels: readonly string[], baseline: number) => (
 	<>
-		{baseline > 0 && <div className="aui-chart-zero" style={{ insetBlockEnd: percent(baseline) }} />}
-		<div className="aui-chart-axis">
+		{baseline > 0 && <div className="baui-chart-zero" style={{ insetBlockEnd: percent(baseline) }} />}
+		<div className="baui-chart-axis">
 			{labels.map((label) => (
 				<div key={label}>
 					<span>{label}</span>
@@ -116,7 +116,7 @@ const Chart = (options: ChartProps) => {
 		...props
 	} = options;
 	const bars = variant === "bar";
-	const root = { ...props, className: classes("aui-chart", className) };
+	const root = { ...props, className: classes("baui-chart", className) };
 	if (data.length === 0) {
 		return <figure {...root}>{summary}</figure>;
 	}
@@ -127,12 +127,12 @@ const Chart = (options: ChartProps) => {
 	return (
 		<figure aria-label={summary} {...root} data-overview={overview} data-variant={variant}>
 			{seriesKey(legend, valueLabel, comparisonLabel)}
-			<div aria-hidden="true" className="aui-chart-graph" data-raised={peak?.raised}>
-				<div className="aui-chart-plot">
+			<div aria-hidden="true" className="baui-chart-graph" data-raised={peak?.raised}>
+				<div className="baui-chart-plot">
 					{axis(yTicks, plot.baseline)}
 					{graph(plot, bars)}
 					{peak !== undefined && (
-						<div className="aui-chart-peak" style={peak.style}>
+						<div className="baui-chart-peak" style={peak.style}>
 							<b data-align={peak.align}>{formatValue(peak.value)}</b>
 						</div>
 					)}

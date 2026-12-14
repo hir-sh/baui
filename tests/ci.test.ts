@@ -106,7 +106,7 @@ const publish = (mode: string) =>
 
 it("reads the exact published version back and fails on different registry bytes", () => {
 	const pkg = {
-		name: "@owner/agentic-ui",
+		name: "@owner/baui",
 		gitHead: base,
 		version: "1.2.3",
 		publishConfig: { access: "restricted", registry: "https://npm.pkg.github.com" },
@@ -119,7 +119,7 @@ it("reads the exact published version back and fails on different registry bytes
 set -eu
 case "$1 $2" in
 	'publish ./package/verified.tgz') cp "$2" registry ;;
-	'pack @owner/agentic-ui@1.2.3')
+	'pack @owner/baui@1.2.3')
 		if [[ $MODE == corrupt ]]; then echo changed >>registry; fi
 		dest=\${!#}
 		cp registry "\${dest#--pack-destination=}/download.tgz" ;;
@@ -129,5 +129,5 @@ esac
 	);
 	expect(publish("corrupt").status).toBe(1);
 	expect(publish("same").status).toBe(0);
-	expect(readFileSync(join(cwd, "summary"), "utf8")).toContain(`@owner/agentic-ui@1.2.3 at ${base}`);
+	expect(readFileSync(join(cwd, "summary"), "utf8")).toContain(`@owner/baui@1.2.3 at ${base}`);
 });

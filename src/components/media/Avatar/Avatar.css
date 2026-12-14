@@ -1,12 +1,12 @@
-.aui-avatar {
+.baui-avatar {
 	flex: none;
-	inline-size: var(--aui-space-32);
-	block-size: var(--aui-space-32);
+	inline-size: var(--baui-space-32);
+	block-size: var(--baui-space-32);
 	object-fit: cover;
-	background: var(--aui-soft);
+	background: var(--baui-soft);
 	border-radius: 50%;
 
-	.aui-table [data-cell="primary"] > & {
+	.baui-table [data-cell="primary"] > & {
 		background: transparent;
 
 		@container (width < 15.5rem) {

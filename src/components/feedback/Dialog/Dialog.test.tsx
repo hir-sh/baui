@@ -14,5 +14,5 @@ it("exposes the native dialog to its caller and uses a visible title", () => {
 	const dialog = screen.getByRole("dialog", { name: "Export report" });
 	expect(ref.current).toBe(dialog);
 	expect(ref.current?.open).toBe(true);
-	expect(dialog).toHaveClass("aui-dialog", "export");
+	expect(dialog).toHaveClass("baui-dialog", "export");
 });

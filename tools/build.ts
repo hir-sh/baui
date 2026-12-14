@@ -20,4 +20,4 @@ await replaceTscAliasPaths({
 
 writeFileSync("dist/styles.css", `${libraryCSS()}\n`);
 writeFileSync("dist/styles.d.css.ts", "export {};\n");
-await import("agentic-ui");
+await import("baui");

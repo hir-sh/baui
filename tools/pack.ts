@@ -63,7 +63,7 @@ const lint = async (archive: string) => {
 
 rmSync(output, { force: true, recursive: true });
 mkdirSync(output, { recursive: true });
-const root = mkdtempSync(join(tmpdir(), "agentic-ui-"));
+const root = mkdtempSync(join(tmpdir(), "baui-"));
 try {
 	const pkg = packageManifest();
 	if (process.argv.includes("--update-api")) {

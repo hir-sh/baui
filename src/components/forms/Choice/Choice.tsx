@@ -16,7 +16,7 @@ const Choice = ({ label, labelProps, type, ...props }: ChoiceProps & { type: "ch
 			dir={props.dir}
 			lang={props.lang}
 			{...labelProps}
-			className={classes("aui-choice", labelProps?.className)}
+			className={classes("baui-choice", labelProps?.className)}
 		>
 			<input {...props} {...control} />
 			<span>{label}</span>

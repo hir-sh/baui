@@ -1,6 +1,6 @@
-.aui-video {
+.baui-video {
 	block-size: auto;
-	background: var(--aui-soft);
-	border-radius: var(--aui-radius);
-	corner-shape: var(--aui-card-shape);
+	background: var(--baui-soft);
+	border-radius: var(--baui-radius);
+	corner-shape: var(--baui-card-shape);
 }

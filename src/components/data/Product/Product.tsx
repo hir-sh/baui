@@ -11,7 +11,7 @@ type ProductProps = Omit<ComponentPropsWithRef<"li">, "children"> & {
 
 /** Supply a decorative image URL, product name, supporting detail and formatted price. */
 const Product = ({ className, detail, image, name, price, ...props }: ProductProps) => (
-	<li {...props} className={classes("aui-product", className)}>
+	<li {...props} className={classes("baui-product", className)}>
 		<img alt="" src={image} />
 		<div>
 			{name}

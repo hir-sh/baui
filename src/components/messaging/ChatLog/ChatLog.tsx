@@ -10,13 +10,13 @@ type LogProps = ComponentPropsWithRef<"div"> & {
 /** Name the keyboard-scrollable log and append messages in chronological order. */
 const ChatLog = ({ children, className, followLatest, tabIndex = 0, ...props }: LogProps) => (
 	<div
-		className={classes("aui-chat-log", className)}
+		className={classes("baui-chat-log", className)}
 		data-follow={followLatest}
 		role="log"
 		tabIndex={tabIndex}
 		{...props}
 	>
-		<div className="aui-chat-history">{children}</div>
+		<div className="baui-chat-history">{children}</div>
 	</div>
 );
 

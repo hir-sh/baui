@@ -61,7 +61,7 @@ test("sticky navigation scrolls each focused label into view at 200% text size",
 		h(Shell, null, h(Navbar, { position: "sticky", "aria-label": "Store" }, destinations)),
 		colorScheme,
 	);
-	await page.addStyleTag({ content: "html { font-size: 32px } main.aui { padding:0 }" });
+	await page.addStyleTag({ content: "html { font-size: 32px } main.baui { padding:0 }" });
 	// Start on the first link since Firefox tabs to the scroll container first.
 	await page.getByRole("link", { name: "Overview" }).focus();
 	for (const link of await page.getByRole("link").all()) {
@@ -87,7 +87,7 @@ for (const position of ["auto", "bottom"] as const) {
 		);
 		await page.addStyleTag({
 			content: `html { font-size: 32px; scroll-padding-block-end: 6.25rem }
-				main.aui { padding-block-end: 6.25rem }`,
+				main.baui { padding-block-end: 6.25rem }`,
 		});
 		await page.evaluate(() => {
 			window.scrollTo(0, document.documentElement.scrollHeight);

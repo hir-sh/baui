@@ -1,7 +1,7 @@
-.aui-filters {
+.baui-filters {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--aui-item-gap);
+	gap: var(--baui-item-gap);
 	align-items: center;
 	justify-content: space-between;
 	max-inline-size: 100%;
@@ -12,6 +12,6 @@
 	}
 
 	@container (width >= 44rem) {
-		gap: var(--aui-space-20);
+		gap: var(--baui-space-20);
 	}
 }

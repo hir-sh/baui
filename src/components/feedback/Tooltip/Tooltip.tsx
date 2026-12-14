@@ -24,7 +24,7 @@ const Tooltip = ({ "aria-describedby": description, className, tip, ...props }: 
 
 	return (
 		<span
-			className="aui-hint"
+			className="baui-hint"
 			onBlur={dismiss}
 			onFocus={({ target }) => {
 				if (target.matches(":focus-visible")) {
@@ -45,12 +45,12 @@ const Tooltip = ({ "aria-describedby": description, className, tip, ...props }: 
 		>
 			<button
 				aria-describedby={description === undefined ? id : `${description} ${id}`}
-				className={classes("aui-hint-trigger", className)}
+				className={classes("baui-hint-trigger", className)}
 				popoverTarget={id}
 				type="button"
 				{...props}
 			/>
-			<span ref={hintRef} className="aui-tooltip" id={id} popover="hint" role="tooltip">
+			<span ref={hintRef} className="baui-tooltip" id={id} popover="hint" role="tooltip">
 				<span>{tip}</span>
 			</span>
 		</span>

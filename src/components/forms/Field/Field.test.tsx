@@ -16,7 +16,7 @@ it("links help and errors without losing edits when validation changes", async (
 	);
 	const { rerender } = render(field());
 	const email = screen.getByRole("textbox", { name: "Email" });
-	expect(email.parentElement).toHaveClass("aui-field", "contact");
+	expect(email.parentElement).toHaveClass("baui-field", "contact");
 	expect(email).toHaveAttribute("id", "address");
 	expect(email).toHaveAccessibleDescription("Work address");
 	await user.click(screen.getByText("Email"));

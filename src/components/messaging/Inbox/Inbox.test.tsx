@@ -18,7 +18,7 @@ it("preserves the list name, ref and reading order across different kinds of ent
 	);
 	const list = screen.getByRole("list", { name: "Support" });
 	expect(list).toBe(ref.current);
-	expect(list).toHaveClass("aui-inbox", "priority");
+	expect(list).toHaveClass("baui-inbox", "priority");
 	expect(list).toHaveAttribute("dir", "rtl");
 	const items = within(list).getAllByRole("listitem");
 	expect(items[0]).toHaveTextContent("Noor Pickup");

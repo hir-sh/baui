@@ -37,7 +37,7 @@ it.each([
 	[tokens, `import type { Item } from '../shared/format.js'`, "layer"],
 	[tokens, `export * from '../components/button/index.js'`, "layer"],
 	[shared, `type A = import('../components/button/index.js').A`, "layer"],
-	[shared, `import('agentic-ui')`, "layer"],
+	[shared, `import('baui')`, "layer"],
 	["src/components/forms/Field/index.ts", `export type { Props } from '../../../index.js'`, "layer"],
 	[field, `import '../Select/../Select/private.js'`, "component-api"],
 	[field, `import '@/components/actions/Button/private.js'`, "component-api"],

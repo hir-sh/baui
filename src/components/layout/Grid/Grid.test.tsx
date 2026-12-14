@@ -7,7 +7,7 @@ import Grid from "./Grid";
 it("returns to automatic columns and default spacing when overrides are removed", () => {
 	const grid = createRef<HTMLDivElement>();
 	const { rerender } = render(<Grid ref={grid} className="products" columns={3} gap="lg" />);
-	expect(grid.current).toHaveClass("aui-grid", "products");
+	expect(grid.current).toHaveClass("baui-grid", "products");
 	expect(grid.current).toHaveAttribute("data-columns", "3");
 	expect(grid.current).toHaveAttribute("data-gap", "lg");
 	rerender(<Grid ref={grid} />);

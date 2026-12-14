@@ -1,5 +1,6 @@
 {
-	"name": "agentic-ui",
+	"name": "baui",
+	"description": "Beautiful Accessible UI for AI Agents. React components for building admin dashboards.",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -9,7 +10,7 @@
 		"tools/catalog.js"
 	],
 	"bin": {
-		"agentic-ui-catalog": "tools/catalog.js"
+		"baui-catalog": "tools/catalog.js"
 	},
 	"exports": {
 		".": {

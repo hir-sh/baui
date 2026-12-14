@@ -1,8 +1,8 @@
-.aui-icon {
+.baui-icon {
 	display: block;
 	flex: none;
-	inline-size: var(--aui-space-20);
-	block-size: var(--aui-space-20);
+	inline-size: var(--baui-space-20);
+	block-size: var(--baui-space-20);
 	fill: none;
 	stroke: currentcolor;
 	stroke-width: 1.75;

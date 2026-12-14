@@ -14,7 +14,7 @@ it("keeps the native file target and reports all picked files through the input 
 	const target = screen.getByLabelText("Orders");
 	expect(target).toHaveAttribute("type", "file");
 	expect(target).toHaveAttribute("accept", ".csv");
-	expect(target).toHaveClass("aui-input");
+	expect(target).toHaveClass("baui-input");
 	await user.upload(target, files);
 	expect(handleChange).toHaveBeenCalledTimes(1);
 	expect(Array.from(ref.current?.files ?? [])).toEqual(files);

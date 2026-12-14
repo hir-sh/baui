@@ -74,8 +74,8 @@ export const Report = () => (
 				<Ui.Button type="reset" variant="secondary">
 					{icon("reset")} Reset
 				</Ui.Button>
-				<label className="aui-action">
-					<input aria-controls="summary" className="aui-sr" name="preview" type="checkbox" />
+				<label className="baui-action">
+					<input aria-controls="summary" className="baui-sr" name="preview" type="checkbox" />
 					<span>Show summary</span>
 					<span>Hide summary</span>
 					{icon("angle")}

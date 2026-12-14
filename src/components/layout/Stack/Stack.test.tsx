@@ -12,7 +12,7 @@ it("lets a nested group set a smaller gap than the surrounding stack", () => {
 			<Stack gap="none">Remaining</Stack>
 		</Stack>,
 	);
-	expect(stack.current).toHaveClass("aui-stack", "stock");
+	expect(stack.current).toHaveClass("baui-stack", "stock");
 	expect(stack.current).toHaveAttribute("data-gap", "sm");
 	expect(screen.getByText("Remaining")).toHaveAttribute("data-gap", "none");
 });

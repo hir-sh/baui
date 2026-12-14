@@ -27,7 +27,7 @@ test("signed values share a zero line, including a negative-only period", () => 
 	const { container, rerender } = render(
 		<Chart {...labels} data={data} max={0} min={-50} yTicks={["-50", "0"]} legend />,
 	);
-	expect(container.querySelector(".aui-chart-zero")).toHaveStyle({ insetBlockEnd: "100%" });
+	expect(container.querySelector(".baui-chart-zero")).toHaveStyle({ insetBlockEnd: "100%" });
 	expect(container.querySelector("figcaption")).toHaveTextContent(/^Power$/u);
 	expect(container.querySelector("path[fill]")).toHaveAttribute("d", expect.stringMatching(/^M0 50 .*3 0 V0 H0Z$/u));
 	rerender(
@@ -40,7 +40,7 @@ test("signed values share a zero line, including a negative-only period", () => 
 			legend
 		/>,
 	);
-	expect(container.querySelector(".aui-chart-zero")).toHaveStyle({ insetBlockEnd: "25%" });
+	expect(container.querySelector(".baui-chart-zero")).toHaveStyle({ insetBlockEnd: "25%" });
 	expect(container.querySelector("figcaption")).toHaveTextContent("PowerPrevious week");
 	const [positive, negative] = container.querySelectorAll("rect");
 	expect(positive).toHaveAttribute("y", "25");
@@ -54,16 +54,16 @@ test("names the figure with the summary and keeps native attributes, refs and st
 	render(<Chart {...series} ref={ref} className="panel" dir="rtl" overview />);
 	const figure = screen.getByRole("figure", { name: series.summary });
 	expect(figure).toBe(ref.current);
-	expect(figure).toHaveClass("aui-chart", "panel");
+	expect(figure).toHaveClass("baui-chart", "panel");
 	expect(figure).toHaveAttribute("dir", "rtl");
 	expect(figure).toHaveAttribute("data-variant", "line");
 	expect(figure).toHaveAttribute("data-overview", "true");
-	const plot = figure.querySelector(".aui-chart-graph .aui-chart-plot");
-	expect(plot?.querySelector(".aui-chart-zero")).toBeNull();
+	const plot = figure.querySelector(".baui-chart-graph .baui-chart-plot");
+	expect(plot?.querySelector(".baui-chart-zero")).toBeNull();
 	expect(figure.querySelector("figcaption")).toBeNull();
 	expect(plot?.parentElement).toHaveAttribute("aria-hidden", "true");
-	expect(plot?.querySelector(".aui-chart-axis")).toHaveTextContent("0 W100 W200 W");
-	const marker = plot?.querySelector(".aui-chart-peak");
+	expect(plot?.querySelector(".baui-chart-axis")).toHaveTextContent("0 W100 W200 W");
+	const marker = plot?.querySelector(".baui-chart-peak");
 	expect(marker).toHaveStyle({ insetBlockStart: "20%", insetBlockEnd: "0", insetInlineStart: "50%" });
 	expect(marker).toHaveTextContent("160 W");
 	expect(marker?.firstElementChild).not.toHaveAttribute("data-align");
@@ -72,7 +72,7 @@ test("names the figure with the summary and keeps native attributes, refs and st
 test("places only selected ticks at sample positions or at grouped bar centers", () => {
 	const { container, rerender } = render(<Chart {...series} />);
 	const positions = () =>
-		Array.from(container.querySelectorAll<HTMLElement>(".aui-chart-ticks span"), (node) => [
+		Array.from(container.querySelectorAll<HTMLElement>(".baui-chart-ticks span"), (node) => [
 			node.textContent,
 			node.dataset["tick"],
 			node.style.insetInlineStart,
@@ -89,7 +89,7 @@ test("places only selected ticks at sample positions or at grouped bar centers",
 		["Fri", "major", "90%"],
 	]);
 	expect(screen.getByRole("figure")).toHaveAttribute("data-variant", "bar");
-	expect(container.querySelector(".aui-chart-peak")).toBeNull();
+	expect(container.querySelector(".baui-chart-peak")).toBeNull();
 	expect(container.querySelector("rect")).toBeInTheDocument();
 });
 
@@ -101,16 +101,16 @@ test.each([
 ] as const)("keeps the peak label in bounds at sample %i", (peakIndex, alignment, x, raised) => {
 	const data = [200, 176, 160, 80, 120, 190].map((value) => ({ label: String(value), value }));
 	const { container } = render(<Chart {...labels} data={data} peakIndex={peakIndex} />);
-	expect(container.querySelector(".aui-chart-graph")).toHaveAttribute("data-raised", raised);
-	const marker = container.querySelector(".aui-chart-peak");
+	expect(container.querySelector(".baui-chart-graph")).toHaveAttribute("data-raised", raised);
+	const marker = container.querySelector(".baui-chart-peak");
 	expect(marker).toHaveStyle({ insetInlineStart: x });
 	expect(marker?.querySelector("b")?.getAttribute("data-align")).toBe(alignment);
 });
 
 test("centers a lone sample and omits an unspecified peak", () => {
 	const { container } = render(<Chart {...labels} data={[{ label: "Fri", tick: "major", value: 0 }]} />);
-	expect(container.querySelector(".aui-chart-ticks span")).toHaveStyle({ insetInlineStart: "50%" });
-	expect(container.querySelector(".aui-chart-peak")).toBeNull();
+	expect(container.querySelector(".baui-chart-ticks span")).toHaveStyle({ insetInlineStart: "50%" });
+	expect(container.querySelector(".baui-chart-peak")).toBeNull();
 });
 
 test("shows the caller's empty state instead of axes or a disclosure", () => {
