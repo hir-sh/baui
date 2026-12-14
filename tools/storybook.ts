@@ -5,13 +5,12 @@ import { chromium, type Page } from "@playwright/test";
 import { preview } from "vite";
 
 import { inspectApi } from "./package/api.ts";
-import { checkRows, storyId, storyPaths } from "./storybookCoverage.ts";
+import { checkRows, findStory, storyId, storyPaths } from "./storybookCoverage.ts";
+import { review } from "./visual/review.ts";
 
-// Read the built declarations independently of the JSON used by the stories.
-const { catalog } = inspectApi(resolve("dist"), resolve("dist/index.d.ts"));
-const components = catalog.exports.filter((entry) => entry.runtime && entry.name !== "tokens");
+type Catalog = ReturnType<typeof inspectApi>["catalog"];
 
-const check = async (page: Page, url: string, component: (typeof components)[number]) => {
+const check = async (page: Page, url: string, component: Catalog["exports"][number], catalog: Catalog) => {
 	const { name, native, properties } = component;
 	// Apply a prop from outside the example so a static preview cannot pass.
 	await page.goto(`${url}&args=className:story-probe`);
@@ -33,31 +32,43 @@ const check = async (page: Page, url: string, component: (typeof components)[num
 	);
 };
 
+const controls = async (page: Page, base: string, ids: Map<string, string>) => {
+	// Read declarations independently of the JSON used by the stories.
+	const { catalog } = inspectApi(resolve("dist"), resolve("dist/index.d.ts"));
+	const components = catalog.exports.filter((entry) => entry.runtime && entry.name !== "tokens");
+	page.setDefaultTimeout(10000);
+	let count = 0;
+	for (const component of components) {
+		const id = ids.get(component.name);
+		if (id === undefined) {
+			throw new Error(`Missing story path for ${component.name} in src/index.ts`);
+		}
+		try {
+			count += await check(page, `${base}?path=/story/${id}`, component, catalog);
+		} catch (error) {
+			throw new Error(`Check ${component.name} in Storybook (${id})`, { cause: error });
+		}
+	}
+	process.stdout.write(`Verified ${String(components.length)} previews and ${String(count)} prop rows.\n`);
+};
+
 const run = async (base: string) => {
 	const response = await fetch(`${base}index.json`);
 	const index: unknown = await response.json();
 	const paths = storyPaths(readFileSync("src/index.ts", "utf8"));
-	const stories = components.map((component) => {
-		const path = paths.get(component.name);
-		if (path === undefined) {
-			throw new Error(`Missing story path for ${component.name} in src/index.ts`);
-		}
-		return { component, id: storyId(index, path) };
-	});
 	const browser = await chromium.launch();
 	try {
-		const page = await browser.newPage();
-		page.setDefaultTimeout(10000);
-		let count = 0;
-		for (const { component, id } of stories) {
-			const url = `${base}?path=/story/${id}`;
-			try {
-				count += await check(page, url, component);
-			} catch (error) {
-				throw new Error(`Check ${component.name} in Storybook (${id})`, { cause: error });
-			}
+		const stories = Array.from(paths, ([name, path]) => ({
+			name,
+			id: storyId(index, path),
+			translated: findStory(index, path, "Translated"),
+		}));
+		const focused = process.argv[2] === "--visual";
+		if (!focused) {
+			await controls(await browser.newPage(), base, new Map(stories.map(({ id, name }) => [name, id])));
 		}
-		process.stdout.write(`Verified ${String(components.length)} previews and ${String(count)} prop rows.\n`);
+		const context = await browser.newContext({ reducedMotion: "reduce" });
+		await review(await context.newPage(), base, stories, focused ? process.argv.slice(3) : undefined);
 	} finally {
 		await browser.close();
 	}

@@ -21,6 +21,19 @@
 	font-weight: var(--aui-weight-560);
 	color: var(--aui-mute);
 	background: var(--aui-soft);
+	corner-shape: var(--aui-card-shape);
+
+	@container (inline-size < 3.5em) {
+		& span:not(:last-child) {
+			display: none;
+		}
+	}
+
+	@container (inline-size >= 3.5em) {
+		& span + span {
+			display: none;
+		}
+	}
 }
 
 .aui-calendar th:first-child {
@@ -37,14 +50,20 @@
 	padding: var(--aui-space-2) 0;
 }
 
-.aui-calendar td > :where(a, button, time) {
+.aui-calendar :is(th, td) > div {
+	container-type: inline-size;
+}
+
+.aui-calendar td > div > :where(a, button, time) {
 	display: grid;
 	place-content: center;
 	inline-size: 100%;
 	min-inline-size: 0;
 	min-block-size: var(--aui-target);
 	padding: 0;
+	font-size: min(var(--aui-text-md), 65cqi);
 	color: inherit;
+	white-space: nowrap;
 	text-decoration: none;
 	background: transparent;
 	border: 0;
@@ -55,6 +74,7 @@
 .aui-calendar :focus-visible {
 	position: relative;
 	z-index: 1;
+	outline-offset: calc(-1 * var(--aui-space-3));
 }
 
 .aui-calendar :disabled {

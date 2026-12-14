@@ -29,6 +29,7 @@
 		0 1px 3px -1px light-dark(#34346209, #08091b18), 0 4px 12px -4px light-dark(#3434620e, #08091b24),
 		0 10px 28px -10px light-dark(#34346210, #08091b28);
 	--aui-floating-shadow: 0 3px 8px #14133108, 0 14px 42px light-dark(#1717331a, #07070b66);
+	--aui-backdrop: light-dark(#17192645, #08091188);
 	--aui-tooltip-shadow: 0 3px 7px #18142014;
 	--aui-dock-glass: linear-gradient(
 		to bottom,

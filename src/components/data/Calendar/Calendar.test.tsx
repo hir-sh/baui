@@ -29,6 +29,14 @@ it("places every date of a leap February under localized Monday-first headers", 
 	expect(screen.getByText("29")).toHaveAttribute("datetime", "2024-02-29");
 });
 
+it("keeps French abbreviations available and shortens long Arabic words without losing the names", () => {
+	const { unmount } = render(<Calendar lang="fr-FR" month="2026-12" />);
+	expect(screen.getByRole("columnheader", { name: "lundi" })).toHaveTextContent("lun.");
+	unmount();
+	render(<Calendar dir="rtl" lang="ar-EG" month="2026-12" />);
+	expect(screen.getByRole("columnheader", { name: "الاثنين" })).toHaveTextContent(/^ن$/u);
+});
+
 it("allows date links and a caption override in a six-week Sunday-first layout", () => {
 	render(
 		<Calendar

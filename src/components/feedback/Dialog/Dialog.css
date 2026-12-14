@@ -10,6 +10,7 @@
 
 .aui-dialog,
 .aui-popover {
+	grid-template-columns: minmax(0, 1fr);
 	gap: var(--aui-gap);
 	inline-size: 30rem;
 	max-inline-size: calc(100% - 2 * var(--aui-space-16));
@@ -21,5 +22,20 @@
 }
 
 .aui-dialog::backdrop {
-	background: color-mix(in srgb, var(--aui-ink) 32%, transparent);
+	background: var(--aui-backdrop);
+}
+
+.aui-dialog {
+	container-type: inline-size;
+
+	& > p {
+		color: var(--aui-mute);
+		text-wrap: pretty;
+	}
+
+	@container (inline-size < 17rem) {
+		& > form:where([method="dialog"]) > .aui-cluster > .aui-action:where(:not(.aui-icon-button)) {
+			inline-size: 100%;
+		}
+	}
 }

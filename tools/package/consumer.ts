@@ -1,8 +1,9 @@
-import { deepStrictEqual, partialDeepStrictEqual } from "node:assert";
+import { deepStrictEqual, ok, partialDeepStrictEqual } from "node:assert";
 import { execFileSync } from "node:child_process";
 import { cpSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { libraryCSS } from "../styles.ts";
 import { checkApi } from "./api.ts";
 import type { packageManifest } from "./release.ts";
 
@@ -32,8 +33,10 @@ const unpack = (cwd: string, pkg: Package, archive: string) => {
 	for (const name of dependencies) {
 		cpSync(join("node_modules", name), join(modules, name), { recursive: true, dereference: true });
 	}
+	const css = readFileSync(join(installed, "dist/styles.css"), "utf8");
+	deepStrictEqual(css, `${libraryCSS()}\n`);
 	for (const path of globSync("**/*.css", { cwd: "src" })) {
-		deepStrictEqual(readFileSync(join(installed, "dist", path)), readFileSync(join("src", path)));
+		ok(css.includes(readFileSync(join("src", path), "utf8")), `Missing or altered CSS: ${path}`);
 	}
 	return installed;
 };

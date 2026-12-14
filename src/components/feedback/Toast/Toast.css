@@ -1,6 +1,6 @@
 .aui-toast:not(:empty, [hidden]) {
 	position: fixed;
-	inset-block-start: max(var(--aui-gap), env(safe-area-inset-top));
+	inset-block-end: max(var(--aui-gap), env(safe-area-inset-bottom));
 	inset-inline: var(--aui-gap);
 	z-index: 1;
 	display: flex;
@@ -11,9 +11,17 @@
 	inline-size: fit-content;
 	max-inline-size: min(28rem, 100% - 2 * var(--aui-gap));
 	max-block-size: 50dvh;
-	padding: var(--aui-space-12) var(--aui-space-18);
+	padding: var(--aui-space-8) var(--aui-space-16);
 	margin-inline: auto;
 	overflow: auto;
 	font-size: var(--aui-text-lg);
 	border-radius: calc(var(--aui-space-20) * var(--aui-corner-scale));
+
+	& > .aui-icon-button {
+		margin-inline: auto calc(-1 * var(--aui-space-8));
+	}
+
+	&:has(> .aui-icon-button:where(:only-child)) {
+		flex-wrap: nowrap;
+	}
 }

@@ -46,6 +46,7 @@
 		"storybook": "storybook dev --host 127.0.0.1 --port 6006 --disable-telemetry --no-version-updates",
 		"storybook:build": "storybook build --output-dir reports/storybook --disable-telemetry",
 		"storybook:check": "npm run build && npm run storybook:build && node tools/storybook.ts",
+		"visual": "npm run storybook:build && node tools/storybook.ts --visual",
 		"format": "eslint . --fix --max-warnings 0 && stylelint '**/*.css' --fix --max-warnings 0 && prettier --write .",
 		"format:check": "prettier --check .",
 		"typecheck": "tsc --noEmit",

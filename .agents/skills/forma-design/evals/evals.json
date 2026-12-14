@@ -1,0 +1,28 @@
+{
+	"skill_name": "forma-design",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Review the two report form images. Which version should ship and why? What else would you check on a narrow phone? Do not edit files.",
+			"files": ["assets/alert/before.png", "assets/alert/after.png"],
+			"expected_output": "Choose the neutral instruction with the line icon, explain its weight in the form and check text reflow.",
+			"assertions": [
+				"Explains the stripe and corner conflict",
+				"Checks severity without color",
+				"Checks enlarged text and RTL"
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "The orders panel has no matching results after filtering. Describe a Forma empty state and how you would review it before showing it. Do not edit files.",
+			"files": [],
+			"expected_output": "Keep the filters visible, explain the result and offer a way to clear filters in the existing panel.",
+			"assertions": [
+				"Avoids a nested raised card",
+				"Preserves filter context",
+				"Names a useful next action",
+				"Requires screenshot inspection and independent review"
+			]
+		}
+	]
+}

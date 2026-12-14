@@ -20,6 +20,10 @@
 		scroll-margin-block-end: var(--aui-shell-bottom);
 	}
 
+	& .aui-toast:not(:empty, [hidden]) {
+		inset-block-end: max(var(--aui-shell-bottom), var(--aui-gap), env(safe-area-inset-bottom));
+	}
+
 	&:has(.aui-navbar:where([data-position="sticky"]:not([hidden])))
 		:where(:focus, :target):not(:where(.aui-navbar *)) {
 		scroll-margin-block-start: calc(6rem + env(safe-area-inset-top));

@@ -3,6 +3,7 @@ export const tokens = {
 	"--aui-action": "var(--aui-action)",
 	"--aui-action-hover": "var(--aui-action-hover)",
 	"--aui-action-pressed": "var(--aui-action-pressed)",
+	"--aui-backdrop": "var(--aui-backdrop)",
 	"--aui-badge-compact-pad": "var(--aui-badge-compact-pad)",
 	"--aui-badge-compact-text": "var(--aui-badge-compact-text)",
 	"--aui-badge-gap": "var(--aui-badge-gap)",

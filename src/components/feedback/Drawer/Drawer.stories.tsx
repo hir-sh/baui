@@ -2,9 +2,13 @@ import { example } from "@stories/example";
 import { type ComponentProps, useId } from "react";
 
 import Button from "@/components/actions/Button";
+import IconButton from "@/components/actions/IconButton";
 import Checkbox from "@/components/forms/Checkbox";
 import Heading from "@/components/foundations/Heading";
+import Icon from "@/components/foundations/Icon";
 import Cluster from "@/components/layout/Cluster";
+import Panel from "@/components/layout/Panel";
+import Stack from "@/components/layout/Stack";
 
 import Drawer from "./Drawer";
 
@@ -13,35 +17,67 @@ export default { title: "Feedback/Drawer", component: Drawer };
 const Filters = ({ id, ...props }: ComponentProps<typeof Drawer>) => {
 	const fallbackId = useId();
 	const target = id ?? fallbackId;
+	const labels =
+		props.lang === "ar"
+			? {
+					orders: "الطلبات",
+					filter: "تصفية",
+					close: "إغلاق",
+					pending: "في انتظار الدفع",
+					ready: "جاهز للشحن",
+					reset: "إعادة ضبط",
+					done: "تم",
+				}
+			: {
+					orders: "Recent orders",
+					filter: "Filter",
+					close: "Close",
+					pending: "Pending payment",
+					ready: "Ready to ship",
+					reset: "Reset",
+					done: "Done",
+				};
 	return (
-		<>
-			<Button command="show-modal" commandfor={target}>
-				Filter orders
-			</Button>
+		<Panel aria-labelledby="orders" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "42rem" }}>
+			<Cluster justify="between">
+				<Heading id="orders">{labels.orders}</Heading>
+				<Button command="show-modal" commandfor={target} variant="secondary">
+					{labels.filter}
+				</Button>
+			</Cluster>
 			<Drawer {...props} id={target}>
 				<Cluster justify="between">
-					<Heading>Filter orders</Heading>
-					<Button command="close" commandfor={target} variant="quiet">
-						Close
-					</Button>
+					<Heading>{props["aria-label"]}</Heading>
+					<IconButton aria-label={labels.close} command="close" commandfor={target} variant="quiet">
+						<Icon>
+							<path d="m6 6 12 12M18 6 6 18" />
+						</Icon>
+					</IconButton>
 				</Cluster>
 				<form method="dialog">
-					<Checkbox label="Pending payment" name="pending" />
-					<Checkbox label="Ready to ship" name="ready" />
-					<Cluster justify="end">
-						<Button type="reset" variant="secondary">
-							Reset
-						</Button>
-						<Button type="submit">Done</Button>
-					</Cluster>
+					<Stack gap="md">
+						<div>
+							<Checkbox label={labels.pending} name="pending" />
+							<Checkbox label={labels.ready} name="ready" />
+						</div>
+						<Cluster justify="end">
+							<Button type="reset" variant="secondary">
+								{labels.reset}
+							</Button>
+							<Button type="submit">{labels.done}</Button>
+						</Cluster>
+					</Stack>
 				</form>
 			</Drawer>
-		</>
+		</Panel>
 	);
 };
 
-export const Playground = example(
-	"Drawer",
-	{ edge: "end", "aria-label": "Filter orders", closedby: "any" },
-	(props) => <Filters {...props} />,
-);
+export const Playground = example("Drawer", { edge: "end", "aria-label": "Filters", closedby: "any" }, (props) => (
+	<Filters {...props} />
+));
+
+export const Translated = {
+	...Playground,
+	args: { ...Playground.args, dir: "rtl", lang: "ar", "aria-label": "تصفية الطلبات حسب الحالة" },
+};

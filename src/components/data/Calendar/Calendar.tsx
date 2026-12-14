@@ -39,6 +39,9 @@ const Calendar = ({ caption, className, lang, month, renderDay, weekStartsOn = 1
 		new Intl.DateTimeFormat(lang, { calendar: "gregory", timeZone: "UTC", ...options });
 	const weekday = formatter({ weekday: "long" });
 	const short = formatter({ weekday: "short" });
+	const narrow = formatter({ weekday: "narrow" });
+	// Some locales, including Arabic, use full words even for short weekdays.
+	const compact = weekdays.some(({ date }) => short.format(date).length > 4);
 	const day = formatter({ day: "numeric" });
 	const label = formatter({ dateStyle: "full" });
 	return (
@@ -48,7 +51,10 @@ const Calendar = ({ caption, className, lang, month, renderDay, weekStartsOn = 1
 				<tr>
 					{weekdays.map(({ date, iso }) => (
 						<th key={iso} aria-label={weekday.format(date)} scope="col">
-							{short.format(date)}
+							<div>
+								{!compact && <span>{short.format(date)}</span>}
+								<span>{narrow.format(date)}</span>
+							</div>
 						</th>
 					))}
 				</tr>
@@ -58,12 +64,15 @@ const Calendar = ({ caption, className, lang, month, renderDay, weekStartsOn = 1
 					<tr key={start}>
 						{days.map(({ date, iso }) => (
 							<td key={iso}>
-								{iso.startsWith(month) &&
-									(renderDay ? (
-										renderDay({ date: iso, day: day.format(date), label: label.format(date) })
-									) : (
-										<time dateTime={iso}>{day.format(date)}</time>
-									))}
+								{iso.startsWith(month) && (
+									<div>
+										{renderDay ? (
+											renderDay({ date: iso, day: day.format(date), label: label.format(date) })
+										) : (
+											<time dateTime={iso}>{day.format(date)}</time>
+										)}
+									</div>
+								)}
 							</td>
 						))}
 					</tr>

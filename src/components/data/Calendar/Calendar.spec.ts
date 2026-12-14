@@ -10,6 +10,38 @@ import Shell from "@/components/layout/Shell";
 
 import Calendar from "./Calendar";
 
+test("weekdays and two-digit dates stay legible as the available space changes", async ({ colorScheme, page }) => {
+	const calendar = h(Calendar, { lang: "en-US", month: "2026-12" });
+	await page.setViewportSize({ width: 768, height: 800 });
+	await openUI(page, h(Panel, null, calendar), colorScheme);
+	const monday = page.getByRole("columnheader", { name: "Monday" });
+	await expect(monday).toHaveText("Mon", { useInnerText: true });
+	await page.setViewportSize({ width: 375, height: 667 });
+	await page.evaluate(() => {
+		document.documentElement.style.fontSize = "200%";
+	});
+	await expect(page.getByRole("columnheader")).toHaveText(["M", "T", "W", "T", "F", "S", "S"], {
+		useInnerText: true,
+	});
+	for (const width of [375, 320]) {
+		await page.setViewportSize({ width, height: 667 });
+		const split = await page.getByRole("time").evaluateAll((days) =>
+			days
+				.filter((day) => {
+					const text = document.createRange();
+					text.selectNodeContents(day);
+					return (
+						text.getClientRects().length > 1 ||
+						text.getBoundingClientRect().width > day.getBoundingClientRect().width
+					);
+				})
+				.map((day) => day.textContent),
+		);
+		expect(split).toEqual([]);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+	}
+});
+
 test("links and buttons expose the full date under named week headers", async ({ colorScheme, hasTouch, page }) => {
 	const month = h(Calendar, {
 		lang: "en-US",

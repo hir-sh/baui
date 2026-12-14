@@ -1,13 +1,19 @@
 .aui-empty:not([hidden]) {
 	display: grid;
-	gap: var(--aui-item-gap);
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--aui-space-8);
 	justify-items: center;
-	padding: var(--aui-pad);
+	padding-block: var(--aui-pad);
 	text-align: center;
-	text-wrap: pretty;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+
+	& > :is(a, button, .aui-cluster) {
+		margin-block-start: var(--aui-space-8);
+	}
 }
 
 .aui-empty > p {
-	max-inline-size: 45ch;
+	max-inline-size: 38ch;
 	color: var(--aui-mute);
 }

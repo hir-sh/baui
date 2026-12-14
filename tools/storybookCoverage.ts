@@ -34,18 +34,18 @@ export const storyPaths = (text: string) => {
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
-const matches = (story: Record<string, unknown>, path: string) =>
+const matches = (story: Record<string, unknown>, path: string, name: string) =>
 	story["type"] === "story" &&
-	story["exportName"] === "Playground" &&
+	story["exportName"] === name &&
 	story["importPath"] === `./${path}` &&
 	story["componentPath"] === `./${path.replace(/\.stories\.tsx$/u, ".tsx")}`;
 
-export const storyId = (index: unknown, path: string) => {
+export const findStory = (index: unknown, path: string, name: string) => {
 	if (!record(index) || !record(index["entries"])) {
 		throw new Error("Missing Storybook index");
 	}
 	for (const [id, story] of Object.entries(index["entries"])) {
-		if (!record(story) || !matches(story, path)) {
+		if (!record(story) || !matches(story, path, name)) {
 			continue;
 		}
 		const tags = story["tags"];
@@ -53,7 +53,15 @@ export const storyId = (index: unknown, path: string) => {
 			return id;
 		}
 	}
-	throw new Error(`Missing Storybook example: ${path}`);
+	return undefined;
+};
+
+export const storyId = (index: unknown, path: string) => {
+	const id = findStory(index, path, "Playground");
+	if (id === undefined) {
+		throw new Error(`Missing Storybook example: ${path}`);
+	}
+	return id;
 };
 
 export const checkRows = (

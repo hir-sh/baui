@@ -14,6 +14,8 @@ export default {
 	typescript: { reactDocgen: false },
 	viteFinal: (config: UserConfig) =>
 		mergeConfig(config, {
+			// Keep light-dark() inside theme tokens. Lowering it breaks nested color schemes.
+			build: { cssTarget: "esnext" },
 			resolve: { tsconfigPaths: true },
 			server: {
 				watch: { ignored: ["**/{coverage,dist,reports,.stryker-tmp,test-results,playwright-report}/**"] },

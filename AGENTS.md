@@ -3,7 +3,7 @@
 - Use real tabs at width 4 and function expressions. Run `npm run format` before verification to sort imports, props and CSS.
 - For autonomous tasks follow [delivery](.agents/skills/agentic-ui-delivery/SKILL.md). Use [focused checks](docs/sensors.md) while editing. Run long checks in the background on stable inputs.
 - Follow [trunk and release rules](CONTRIBUTING.md#trunk-and-releases). Every merge publishes a private package. Keep the version seed fixed.
-- Read [Forma](ref/design-rules.md) before UI work. Compare [the wireframe](ref/dashboard.html) at the same size and theme. Treat `ref/` as read-only.
+- Before creating, changing or reviewing UI, load [forma-design](.agents/skills/forma-design/SKILL.md). Require screenshot review before handoff. Treat `ref/` as read-only.
 - Start with HTML behavior and mobile-first CSS. Explain the gap and test the fallback when adding JavaScript for browser behavior.
 - Preserve native props, refs, keyboard access and form behavior. Make visible text, accessible names, locale and direction configurable.
 - Keep theme values in one place. Generate token references and any agent catalog from source. Never copy prop lists into docs.
