@@ -1,0 +1,20 @@
+.aui-notice:not([hidden]) {
+	display: block;
+}
+
+.aui-notice[data-tone="warning"] {
+	--aui-notice: var(--aui-warning);
+}
+
+.aui-notice[data-tone="success"] {
+	--aui-notice: var(--aui-green);
+}
+
+.aui-notice:not(:empty) {
+	padding: var(--aui-space-12) var(--aui-space-16);
+	color: var(--aui-notice, var(--aui-info));
+	background: color-mix(in srgb, var(--aui-notice, var(--aui-info)) 7%, var(--aui-panel));
+	border-inline-start: var(--aui-space-4) solid;
+	border-radius: var(--aui-radius);
+	corner-shape: var(--aui-card-shape);
+}

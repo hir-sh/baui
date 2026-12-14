@@ -1,6 +1,8 @@
 # Agentic UI
 
-React 19 and TypeScript library workspace. The package entry is empty until component work starts.
+React 19 and TypeScript components for admin dashboards. Run `npm run catalog` to find a component or `npm run catalog -- Button onClick` to check a prop.
+
+Import `@<owner>/agentic-ui/styles.css` once. Use `@local/agentic-ui/styles.css` for the local archive. Wrap the dashboard in `Theme`. Set `mode="dark"` for dark mode. Override `--aui-primary`, `--aui-secondary`, `--aui-body-font` and `--aui-display-font` on the theme. Unlayered app styles take priority over the `agentic-ui` layer.
 
 ## Setup
 
@@ -9,6 +11,12 @@ React 19 and TypeScript library workspace. The package entry is empty until comp
 3. Run `npm run verify`. Done when it exits with status 0. This is the same command as [CI](.github/workflows/quality.yml).
 
 For daily work, use [focused checks and background feedback](docs/sensors.md). Run long checks on a stable tree. [Delivery](.agents/skills/agentic-ui-delivery/SKILL.md) describes review and handoff. Follow [GitHub setup](docs/github.md) to activate review and publishing.
+
+## Storybook
+
+Run `npm run storybook` and open [Storybook](http://127.0.0.1:6006). Pick a component and edit **Controls**. Use the toolbar to change theme, direction and viewport. Events, refs and fixed JSX slots show their types.
+
+Keep [stories beside their components](CONTRIBUTING.md#test-paths). Pass props through to the component. [Refresh the catalog](docs/package-checks.md) after API changes. `npm run storybook:check` checks the built previews and prop rows. It runs in `npm run verify`.
 
 ## Reading a failure
 
@@ -21,4 +29,4 @@ For daily work, use [focused checks and background feedback](docs/sensors.md). R
 | Browser or axe                                   | [Browser checks](docs/browser-checks.md) explain the matrix, snapshots and traces.            |
 | Weak assertions                                  | `reports/mutation/mutation.html` shows each change that survived.                             |
 
-The [contribution rules](CONTRIBUTING.md) explain the checks. The initial tests cover the repository policy and native form behavior in the test harness.
+Read the [source rules](docs/source-checks.md) before adding components. Follow the [test paths](CONTRIBUTING.md#test-paths).

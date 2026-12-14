@@ -1,0 +1,3 @@
+.aui-choice input[type="radio"] {
+	accent-color: var(--aui-action);
+}

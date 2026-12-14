@@ -1,0 +1,50 @@
+.aui-icon-button {
+	flex: none;
+	inline-size: var(--aui-target);
+	block-size: var(--aui-target);
+	padding: 0;
+
+	&:where(:has(> svg, > img)) {
+		@media (width >= 39rem) {
+			inline-size: 2.8rem;
+			block-size: 2.8rem;
+		}
+
+		@media (width < 23rem) {
+			inline-size: var(--aui-space-44);
+			min-inline-size: var(--aui-space-44);
+			block-size: var(--aui-space-44);
+			min-block-size: var(--aui-space-44);
+		}
+	}
+
+	&[data-variant="secondary"] {
+		background: transparent;
+
+		@media (width >= 39rem) {
+			background: var(--aui-panel);
+			box-shadow: var(--aui-shadow);
+		}
+
+		&:has(+ :popover-open) {
+			background: var(--aui-hover);
+		}
+	}
+
+	&:has(> img:only-child) {
+		padding: var(--aui-segment-gap);
+		corner-shape: round;
+
+		@media (width >= 39rem) {
+			padding: var(--aui-space-2);
+		}
+
+		& > img {
+			inline-size: 100%;
+			block-size: 100%;
+			object-fit: cover;
+			background: transparent;
+			border-radius: inherit;
+		}
+	}
+}

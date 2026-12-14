@@ -19,6 +19,8 @@ const pack = (root: string, pkg: ReturnType<typeof packageManifest>) => {
 	const stage = join(root, "stage");
 	cpSync("dist", join(stage, "dist"), { recursive: true });
 	copyFileSync("api/catalog.json", join(stage, "catalog.json"));
+	mkdirSync(join(stage, "tools"));
+	copyFileSync("tools/catalog.js", join(stage, "tools/catalog.js"));
 	writeFileSync(join(stage, "package.json"), JSON.stringify(pkg, null, 2));
 	const name = execFileSync("npm", ["pack", "--ignore-scripts", "--silent"], {
 		cwd: stage,

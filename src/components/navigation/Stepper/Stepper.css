@@ -1,0 +1,14 @@
+.aui-stepper {
+	gap: var(--aui-gap);
+
+	& :where(li) > span::before {
+		display: grid;
+		flex: none;
+		place-items: center;
+		min-inline-size: var(--aui-space-32);
+		aspect-ratio: 1;
+		content: counter(list-item);
+		background: var(--aui-soft);
+		border-radius: var(--aui-pill);
+	}
+}

@@ -1,16 +1,58 @@
 import { expect, it } from "vitest";
 
-import { checkSource } from "../tools/policy.ts";
+import { checkDirectory, checkSource } from "../tools/policy.ts";
 
-const component = "src/forms/field.tsx";
-const unit = "tests/forms/field.test.tsx";
-const browser = "e2e/forms/field.spec.ts";
+const folder = "src/components/forms/Field";
+const component = `${folder}/Field.tsx`;
+const siblings = ["index.ts", "Field.css", "Field.test.tsx", "Field.spec.ts"].map((file) => `${folder}/${file}`);
+const files = new Set([component, ...siblings]);
 const none = new Set<string>();
 
-it("requires both matching test paths, including nested folders", () => {
-	expect(checkSource(component, "", new Set([unit, browser]))).toEqual([]);
-	expect(checkSource(component, "", new Set([unit]))).toEqual([`${component}: missing ${browser}`]);
-	expect(checkSource(component, "", new Set([browser]))).toEqual([`${component}: missing ${unit}`]);
+it("allows up to 20 direct entries and identifies an oversized folder", () => {
+	expect(checkDirectory(folder, 20)).toEqual([]);
+	expect(checkDirectory(folder, 21)).toEqual([expect.stringContaining(`${folder}: 21 entries`)]);
+});
+
+it.each([...files, `${folder}/format.ts`, `${folder}/Field.stories.tsx`])(
+	"allows a complete component folder: %s",
+	(path) => {
+		expect(checkSource(path, "", files)).toEqual([]);
+	},
+);
+
+it.each(siblings)("requires %s beside its implementation", (path) => {
+	const incomplete = new Set(files);
+	incomplete.delete(path);
+	expect(checkSource(component, "", incomplete)).toEqual([`${component}: missing ${path}`]);
+	expect(checkSource(path, "", none)).toEqual([`${path}: missing ${component}`]);
+});
+
+it.each([
+	"src/forms/Field.tsx",
+	"src/components/Field.tsx",
+	"src/components/Field",
+	"src/components/forms/Field.tsx",
+	"src/components/Field/Field.tsx",
+	"src/components/Forms/Field/Field.tsx",
+	"src/components/forms/Field_/Field_.tsx",
+	"src/components/forms/field/field.css",
+	"src/components/forms/1Field/1Field.tsx",
+	`${folder}/Panel.css`,
+	`${folder}/Other.tsx`,
+	`${folder}/Panel.spec.ts`,
+	`${folder}/Panel.stories.tsx`,
+	`${folder}/Field.stories.ts`,
+	`${folder}/Field.test.ts`,
+	`${folder}/other/format.ts`,
+	`${folder}/Component.ts`,
+	`${folder}/Field.css.ts`,
+	`${folder}/format1.tsx`,
+	`${folder}/1.ts`,
+	"tests/components/forms/Field.test.tsx",
+	"e2e/components/forms/Field.spec.ts",
+	"src/spec/Field.test.ts",
+])("rejects a misplaced component file: %s", (path) => {
+	expect(checkSource(path, "", files)).toEqual([expect.stringContaining(`${path}:`)]);
 });
 
 it("allows typed helpers but rejects untyped library code", () => {

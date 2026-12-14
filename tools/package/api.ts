@@ -4,6 +4,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 
 import ts from "typescript";
 
+import { catalog } from "./catalog.ts";
 import { baseline, checkBreaking } from "./release.ts";
 
 const apiPath = "api/public.json";
@@ -31,31 +32,72 @@ const moduleApi = (program: ts.Program, file: string) => {
 
 type Api = ReturnType<typeof moduleApi>;
 
-const members = (item: Api[number], checker: ts.TypeChecker) => {
+const publicShape = (item: Api[number], checker: ts.TypeChecker) => {
 	const first = item.value?.getCallSignatures()[0]?.parameters[0];
-	const shape = first ? checker.getTypeOfSymbol(first) : item.type;
-	if (!shape || !(shape.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection))) {
-		return [];
+	const shape = first ? checker.getTypeOfSymbol(first) : (item.type ?? item.value);
+	if (!shape || !(shape.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection | ts.TypeFlags.Union))) {
+		return undefined;
 	}
-	return shape.getProperties();
+	return shape;
 };
 
-const catalogEntry = (item: Api[number], checker: ts.TypeChecker) => {
+const members = (item: Api[number], checker: ts.TypeChecker) => publicShape(item, checker)?.getProperties() ?? [];
+
+const catalogEntry = (item: Api[number], checker: ts.TypeChecker, directory: string) => {
 	const { name, target, type, value } = item;
 	const flags: ts.TypeFormatFlags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias;
 	const describe = (symbol: ts.Symbol) => ts.displayPartsToString(symbol.getDocumentationComment(checker));
+	const field = (prop: ts.Symbol, location?: ts.Node) => ({
+		name: prop.name,
+		optional: (prop.flags & ts.SymbolFlags.Optional) !== 0,
+		type: checker.typeToString(
+			location ? checker.getTypeOfSymbolAtLocation(prop, location) : checker.getTypeOfSymbol(prop),
+			undefined,
+			ts.TypeFormatFlags.NoTruncation,
+		),
+		description: describe(prop),
+	});
+	const nestedFields = (prop: ts.Symbol) => {
+		const nested = checker.getTypeOfSymbol(prop).getNonNullableType();
+		const fields = (nested.getNumberIndexType() ?? nested)
+			.getProperties()
+			.filter(
+				(child) =>
+					child.declarations?.some(
+						(node) => !relative(directory, node.getSourceFile().fileName).startsWith(".."),
+					) === true,
+			);
+		return fields.length > 0 ? fields.map((child) => field(child, child.valueDeclaration)) : undefined;
+	};
+	// Keep related props together. Reading an optional `never` as a value would turn it into `undefined`.
+	const shape = publicShape(item, checker);
+	const variants =
+		shape?.isUnion() === true
+			? shape.types.map((branch) =>
+					branch
+						.getProperties()
+						.filter((prop) => prop !== shape.getProperty(prop.name))
+						.map((prop) => field(prop, prop.valueDeclaration)),
+				)
+			: [];
 	return {
 		name,
 		runtime: value !== undefined,
 		description: describe(target),
 		signature: value && checker.typeToString(value, undefined, flags),
 		type: type && checker.typeToString(type, undefined, flags),
-		properties: members(item, checker).map((prop) => ({
-			name: prop.name,
-			optional: (prop.flags & ts.SymbolFlags.Optional) !== 0,
-			type: checker.typeToString(checker.getTypeOfSymbol(prop), undefined, ts.TypeFormatFlags.NoTruncation),
-			description: describe(prop),
-		})),
+		properties: (shape?.getProperties() ?? []).map((prop) => {
+			const native =
+				prop.declarations?.every((node) => node.getSourceFile().fileName.includes("/@types/react/")) === true;
+			return {
+				...field(prop),
+				native,
+				fields: native ? undefined : nestedFields(prop),
+				variants: variants.some((branch) => branch.some((part) => part.name === prop.name))
+					? variants
+					: undefined,
+			};
+		}),
 	};
 };
 
@@ -119,8 +161,9 @@ const incompatible = (checker: ts.TypeChecker, previous: Api, current: Api) => {
 	return changes;
 };
 
-const compile = (roots: string[]) => {
+const compile = (roots: string[], libs: string[] | undefined) => {
 	const program = ts.createProgram(roots, {
+		...(libs === undefined ? {} : { lib: libs }),
 		module: ts.ModuleKind.NodeNext,
 		target: ts.ScriptTarget.ES2024,
 		strict: true,
@@ -143,7 +186,7 @@ const compile = (roots: string[]) => {
 	return program;
 };
 
-export const inspectApi = (directory: string, consumer: string, previous?: string) => {
+export const inspectApi = (directory: string, consumer: string, previous?: string, libs?: string[]) => {
 	const entry = join(directory, "index.d.ts");
 	const old = join(dirname(consumer), "previous");
 	const earlier = join(old, "index.d.ts");
@@ -152,16 +195,16 @@ export const inspectApi = (directory: string, consumer: string, previous?: strin
 		restore(old, previous);
 		roots.push(earlier);
 	}
-	const program = compile(roots);
+	const program = compile(roots, libs);
 	const checker = program.getTypeChecker();
 	const current = moduleApi(program, entry);
 	const changes = previous === undefined ? [] : incompatible(checker, moduleApi(program, earlier), current);
-	const entries = current.map((item) => catalogEntry(item, checker));
+	const entries = current.map((item) => catalogEntry(item, checker, directory));
 	entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
 	return {
 		changes,
 		files: report(program, directory),
-		catalog: { schemaVersion: 1, exports: entries },
+		catalog: catalog(entries),
 	};
 };
 

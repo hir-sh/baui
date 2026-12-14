@@ -1,0 +1,45 @@
+.aui-chart-details {
+	position: absolute;
+	align-self: center;
+
+	&:focus {
+		inset-block-end: 0;
+	}
+
+	&:not(:focus) {
+		clip-path: inset(50%);
+	}
+}
+
+.aui-chart summary {
+	min-block-size: var(--aui-target);
+	padding-block: var(--aui-space-12);
+	font-size: var(--aui-text-md);
+	font-weight: var(--aui-weight-560);
+}
+
+.aui-chart table {
+	inline-size: 100%;
+	font-size: var(--aui-text-md);
+	text-align: end;
+	table-layout: fixed;
+	border-spacing: 0;
+}
+
+.aui-chart :is(td, th) {
+	padding: var(--aui-space-10) var(--aui-space-6);
+	text-align: end;
+	overflow-wrap: anywhere;
+}
+
+.aui-chart th {
+	font-weight: var(--aui-weight-580);
+}
+
+.aui-chart th:first-child {
+	text-align: start;
+}
+
+.aui-chart thead {
+	background: var(--aui-soft);
+}

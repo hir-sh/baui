@@ -1,0 +1,19 @@
+.aui-input[type="file"] {
+	padding: var(--aui-space-20) var(--aui-space-12);
+	text-overflow: ellipsis;
+	font-size: var(--aui-text-sm);
+	border-color: var(--aui-edge);
+	border-style: dashed;
+
+	&::file-selector-button {
+		padding: var(--aui-space-10) var(--aui-space-14);
+		margin-inline-end: var(--aui-space-8);
+		font: inherit;
+		font-weight: var(--aui-weight-560);
+		color: var(--aui-inverse);
+		cursor: pointer;
+		background: var(--aui-action);
+		border: 0;
+		border-radius: var(--aui-pill);
+	}
+}

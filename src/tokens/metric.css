@@ -1,0 +1,43 @@
+:root {
+	--aui-metric-lavender-shade: #7151b22b;
+	--aui-metric-mint-shade: #1579552e;
+	--aui-metric-peach-shade: #b96f302c;
+	--aui-metric-blue-shade: #3766ae2b;
+	--aui-metric-track: light-dark(#dbdee7, #474959);
+	--aui-metric-track-inset: 0.18rem;
+	--aui-metric-pad: var(--aui-space-22);
+	--aui-metric-label: 0.94rem;
+	--aui-metric-label-tracking: -0.026em;
+	--aui-metric-leading: 1.22;
+	--aui-metric-tracking: -0.058em;
+	--aui-metric-size: clamp(2rem, 15cqi, 2.55rem);
+	--aui-metric-before: 0.35rem;
+	--aui-metric-after: var(--aui-space-14);
+	--aui-metric-delta-pad: 0.3rem 0.5rem;
+	--aui-metric-delta-gap: 0.15rem;
+	--aui-metric-delta-tracking: -0.01em;
+	--aui-metric-compact-pad: 0.9rem;
+	--aui-metric-compact-label: 0.85rem;
+	--aui-metric-compact-size: clamp(1.45rem, 18cqi, 1.875rem);
+	--aui-metric-compact-margin: 0.35rem 0.7rem;
+	--aui-metric-compact-delta: 0.74rem;
+}
+
+@media (height < 48rem) {
+	:root {
+		--aui-metric-pad: var(--aui-space-16);
+		--aui-metric-after: var(--aui-space-10);
+	}
+}
+
+@media (width >= 39rem) {
+	:root {
+		--aui-metric-pad: clamp(1.1rem, 1.75vw, 1.75rem);
+		--aui-metric-label: 0.96rem;
+		--aui-metric-size: clamp(1.9rem, 14cqi, 2.8rem);
+		--aui-metric-before: 0.56rem;
+		--aui-metric-after: 0.68rem;
+		--aui-metric-delta-pad: 0.27rem 0.54rem;
+		--aui-metric-delta-gap: 0.2rem;
+	}
+}

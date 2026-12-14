@@ -1,0 +1,78 @@
+import { checkTarget } from "@e2e/checks";
+import { expect, test } from "@e2e/fixture";
+import { openUI } from "@e2e/ui";
+import { createElement as h } from "react";
+
+import NavbarLink from "@/components/navigation/NavbarLink";
+
+import Navbar from "./Navbar";
+
+const destinations = ["Overview", "Analytics", "Orders", "Products"].map((name) =>
+	h(
+		NavbarLink,
+		{
+			key: name,
+			href: `#${name}`,
+			active: name === "Orders",
+			icon: h("svg", { viewBox: "0 0 24 24" }, h("circle", { cx: 12, cy: 12, r: 8, fill: "currentColor" })),
+		},
+		name,
+	),
+);
+
+test("automatic navigation docks on phones and moves into the header on larger screens", async ({
+	colorScheme,
+	page,
+	viewport,
+}) => {
+	await openUI(page, h(Navbar, { "aria-label": "Shop" }, destinations), colorScheme);
+	const bar = page.getByRole("navigation");
+	const phone = (viewport?.width ?? 0) < 624;
+	await expect(bar).toHaveCSS("position", phone ? "fixed" : "static");
+	await expect(bar).toHaveCSS("height", phone ? "66px" : "56px");
+	const selected = bar.getByRole("link", { name: "Orders" });
+	await checkTarget(selected);
+	await expect(selected).toHaveCSS("flex-direction", phone ? "column" : "row");
+	await expect(selected).toHaveAttribute("aria-current", "page");
+});
+
+for (const position of ["auto", "bottom"] as const) {
+	test(`${position} navigation leaves Save reachable at 200% text size`, async ({ colorScheme, page }) => {
+		await page.setViewportSize({ width: 320, height: 640 });
+		await openUI(
+			page,
+			h(
+				"div",
+				null,
+				h(Navbar, { "aria-label": "Shop", position }, destinations),
+				h("div", { style: { height: "100vh" } }),
+				h("button", { style: { width: "100%" } }, "Save"),
+			),
+			colorScheme,
+		);
+		await page.addStyleTag({
+			content: `html { font-size: 32px; scroll-padding-block-end: 6.25rem }
+				main.aui { padding-block-end: 6.25rem }`,
+		});
+		await page.evaluate(() => {
+			window.scrollTo(0, document.documentElement.scrollHeight);
+		});
+		const links = page.getByRole("link");
+		await expect(links).toHaveCount(4);
+		for (const link of await links.all()) {
+			await checkTarget(link);
+			await expect(link).toBeInViewport({ ratio: 1 });
+		}
+		const save = page.getByRole("button", { name: "Save" });
+		const covered = await links.or(save).evaluateAll((controls) =>
+			controls
+				.filter((control) => {
+					const { bottom, left, right, top } = control.getBoundingClientRect();
+					return !control.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+				})
+				.map((control) => control.textContent),
+		);
+		expect(covered).toEqual([]);
+		await save.click();
+	});
+}

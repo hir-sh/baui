@@ -1,8 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
-	testDir: "./e2e",
-	testMatch: "**/*.spec.ts",
+	testMatch: ["e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"],
 	forbidOnly: true,
 	retries: 0,
 	workers: 3,
@@ -15,7 +14,7 @@ export default defineConfig({
 	updateSnapshots: "none",
 	expect: {
 		toHaveScreenshot: {
-			pathTemplate: "{testDir}/snapshots/{testFilePath}-snapshots/{projectName}/{arg}{ext}",
+			pathTemplate: "{testDir}/e2e/snapshots/{testFileName}-snapshots/{projectName}/{arg}{ext}",
 			animations: "disabled",
 			scale: "css",
 			threshold: 0,

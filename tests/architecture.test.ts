@@ -2,33 +2,61 @@ import { expect, it } from "vitest";
 
 import { checkSources } from "../tools/architecture/sources.ts";
 
-const field = "src/components/field/Field.tsx";
+const field = "src/components/forms/Field/Field.tsx";
 const shared = "src/shared/format.ts";
 const tokens = "src/tokens/index.ts";
 
 it("allows public composition, private helpers within a component and pure lower layers", () => {
 	const files = new Map([
-		["src/index.ts", `export * from './components/field/index.js'`],
-		[field, `import './internal.js'; import '../button/index.js'; import '../../shared/format.js'; import 'react'`],
-		[shared, `import '../tokens/index.js'; export const f = (window: Size) => window.innerWidth`],
-		[tokens, `import './refs.js'; export const data = { document: 'window', location: 'path' }`],
+		["src/index.ts", `export { default as Field } from './components/forms/Field'`],
+		[
+			"src/components/forms/Field/Field.stories.tsx",
+			`import {example} from '@stories/example'; import Field from './Field'; export const Playground = <Field label="Name" />`,
+		],
+		[
+			field,
+			`import './internal'; import Button, { type ButtonProps } from '@/components/actions/Button'; import '@/shared/format'; import 'react'; import './Field.css'; const Field = () => <input />; export default Field`,
+		],
+		[shared, `import '@/tokens'; export const f = (window: Size) => window.innerWidth`],
+		[tokens, `import './refs'; export const data = { document: 'window', location: 'path' }`],
 	]);
 	expect(checkSources(files)).toEqual([]);
 });
 
 it.each([
+	[field, `import Choice from '@/components/Choice'`, "component-api"],
+	[field, `import Choice from '@/components/forms/Choice/'`, "import-path"],
+	[field, `import Choice from '@/components/forms/Choice/index.js'`, "import-path"],
+	[field, `import type { ChoiceProps } from '@/components/forms/Choice/index'`, "import-path"],
+	[field, `type A = import('@/types/actions.ts').Action`, "import-path"],
+	[field, `import('./internal.tsx')`, "import-path"],
+	[field, `require('./internal.jsx')`, "import-path"],
+	["src/index.ts", `export { default as Choice } from './components/forms/Choice/index'`, "import-path"],
+	["src/components/forms/Field/Field.test.tsx", `import Field from './Field.js'`, "import-path"],
+	["src/components/forms/Field/Field.spec.ts", `import { test } from '@e2e/fixture.ts'`, "import-path"],
 	[tokens, `import type { Item } from '../shared/format.js'`, "layer"],
 	[tokens, `export * from '../components/button/index.js'`, "layer"],
 	[shared, `type A = import('../components/button/index.js').A`, "layer"],
 	[shared, `import('agentic-ui')`, "layer"],
-	[field, `export * from '../../index.js'`, "layer"],
-	[field, `import '../button/../button/private.js'`, "component-api"],
-	["src/index.ts", `export * from './components/button/src/index.js'`, "component-api"],
-	[field, `require('../../../demo/data.js')`, "no-demo"],
-	[field, `import('../../../tests/setup.ts')`, "library-only"],
-	[field, `export * from '../../../tools/version.ts'`, "library-only"],
+	["src/components/forms/Field/index.ts", `export type { Props } from '../../../index.js'`, "layer"],
+	[field, `import '../Select/../Select/private.js'`, "component-api"],
+	[field, `import '@/components/actions/Button/private.js'`, "component-api"],
+	[field, `import '../../../shared/format.js'`, "source-alias"],
+	[field, `import('../Select/index.js')`, "source-alias"],
+	[shared, `export type { Token } from '../tokens/index.js'`, "source-alias"],
+	["src/index.ts", `export * from './components/actions/Button/src/index.js'`, "component-api"],
+	[field, `require('../../../../demo/data.js')`, "no-demo"],
+	[field, `import('../../../../tests/setup.ts')`, "library-only"],
+	[
+		"src/components/forms/Field/index.ts",
+		`export type { Props } from '../../../../tools/version.ts'`,
+		"library-only",
+	],
 	[field, `import('@/examples/page.js')`, "no-demo"],
 	[field, `import './Field.stories.js'`, "no-demo"],
+	[field, `import '@stories/example'`, "no-demo"],
+	[field, `import 'storybook/test'`, "no-demo"],
+	["src/components/forms/Field/Field.stories.tsx", `import '@stories/example.ts'`, "import-path"],
 	[tokens, `import type { Ref } from 'react'`, "no-react"],
 	[shared, `import 'react-dom/client'`, "no-react"],
 	["src/shared/view.tsx", "export const node = <br />", "no-react"],
@@ -54,7 +82,9 @@ it.each([
 	[field, "<span style={{ marginInline: 12 }} />", "theme-value"],
 	[field, '<span style={{ color: "var(--missing)" }} />', "unknown-token"],
 ] as const)("reports %s:2 and a fix for %s", (file, source, rule) => {
-	const errors = checkSources(new Map([[file, `// fixture\n${source}`]]));
+	const fixture =
+		file === field ? "const Field = () => null; export default Field;" : "export { default } from './Field';";
+	const errors = checkSources(new Map([[file, `${fixture}\n${source}`]]));
 	expect(errors).toHaveLength(1);
 	expect(errors[0]).toContain(`${file}:2 [${rule}] `);
 	expect(errors[0]).toMatch(/\] \w+ .+\.$/u);
@@ -63,7 +93,7 @@ it.each([
 it("accepts native controls, dynamic copy, decoration and non-layout browser features", () => {
 	const code = `
 		const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-		const form = (
+		const Field = () => (
 			<form dir="auto" lang={lang}>
 				<button aria-label={label} type="submit" onClick={submit}>{children}</button>
 				<input placeholder={labels.example} role="switch" type="checkbox" />
@@ -71,7 +101,7 @@ it("accepts native controls, dynamic copy, decoration and non-layout browser fea
 				<svg stroke="currentColor" />
 				<span style={{ padding: 0, color: "var(--ink)" }}>&nbsp; / {value}</span>
 			</form>
-		);
+		); export default Field;
 	`;
 	expect(
 		checkSources(

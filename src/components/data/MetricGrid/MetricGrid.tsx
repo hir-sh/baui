@@ -1,0 +1,23 @@
+import { type ComponentPropsWithRef, useId } from "react";
+
+import { classes } from "@/shared/classes";
+
+type MetricGridProps = ComponentPropsWithRef<"section"> & { compareLabel: string; "aria-label": string };
+
+/** Pass Metric children and a localized comparison label. Label the scrollable group with aria-label. */
+const MetricGrid = ({ className, compareLabel, dir, hidden, id, lang, tabIndex = 0, ...props }: MetricGridProps) => {
+	const generatedId = useId();
+	const listId = id ?? generatedId;
+	return (
+		<div className="aui-metric-grid" dir={dir} hidden={hidden} lang={lang}>
+			<section className={classes("aui-metrics", className)} id={listId} tabIndex={tabIndex} {...props} />
+			<label className="aui-compare">
+				<span aria-hidden="true" className="aui-metric-track" />
+				<input aria-controls={listId} className="aui-sr" type="checkbox" />
+				<span>{compareLabel}</span>
+			</label>
+		</div>
+	);
+};
+
+export default MetricGrid;

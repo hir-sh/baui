@@ -1,0 +1,56 @@
+import { activateFirst } from "@e2e/activate";
+import { checkTarget } from "@e2e/checks";
+import { expect, test } from "@e2e/fixture";
+import { openUI } from "@e2e/ui";
+import { createElement as h } from "react";
+
+import Button from "@/components/actions/Button";
+import Panel from "@/components/layout/Panel";
+import Shell from "@/components/layout/Shell";
+
+import Calendar from "./Calendar";
+
+test("links and buttons expose the full date under named week headers", async ({ colorScheme, hasTouch, page }) => {
+	const month = h(Calendar, {
+		lang: "en-US",
+		month: "2024-02",
+		renderDay: ({ date, day, label }) =>
+			day === "1"
+				? h("a", { href: `#${date}`, "aria-label": label, "aria-current": "date" }, day)
+				: h(
+						"button",
+						{ type: "button", "aria-label": label, "aria-pressed": day === "12", disabled: day === "2" },
+						day,
+					),
+	});
+	await openUI(page, month, colorScheme);
+	const grid = page.getByRole("table", { name: "February 2024" });
+	await expect(grid.getByRole("columnheader", { name: "Thursday" })).toBeVisible();
+	await expect(grid.getByRole("button", { name: "Friday, February 2, 2024" })).toBeDisabled();
+	await expect(grid.getByRole("button", { pressed: true })).toHaveText("12");
+	const first = grid.getByRole("link", { name: "Thursday, February 1, 2024" });
+	await checkTarget(first, 40);
+	await activateFirst(first, hasTouch);
+	await expect(page).toHaveURL(/#2024-02-01$/u);
+});
+
+test("date buttons stay inside their cells in a panel within the shell", async ({ colorScheme, page }) => {
+	const month = h(Calendar, {
+		lang: "en-US",
+		month: "2024-02",
+		renderDay: ({ day, label }) => h(Button, { "aria-label": label, "aria-pressed": day === "12" }, day),
+	});
+	await openUI(page, h(Shell, null, h(Panel, null, month)), colorScheme);
+	const dates = page.getByRole("button");
+	await expect(dates).toHaveCount(29);
+	const overlaps = await dates.evaluateAll((buttons) =>
+		buttons
+			.filter((button) => {
+				const cell = button.closest("td")?.getBoundingClientRect();
+				const date = button.getBoundingClientRect();
+				return !cell || date.left < cell.left || date.right > cell.right;
+			})
+			.map((button) => button.textContent),
+	);
+	expect(overlaps).toEqual([]);
+});

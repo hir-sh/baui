@@ -7,8 +7,10 @@ const needsFull = (path: string) => !/^(?:src|tests|e2e)\//u.test(path) || !exis
 const unitFile = (path: string) => /^(?:src|tests)\/.*\.tsx?$/u.test(path);
 
 export const unit = (paths: string[]): Command => {
-	const related = paths.filter(unitFile);
-	if (!related.length || paths.some(needsFull) || paths.includes("tests/setup.ts")) {
+	const related = new Set(
+		paths.filter(unitFile).map((path) => path.replace(/\.(?:spec\.ts|stories\.tsx)$/u, ".test.tsx")),
+	);
+	if (!related.size || paths.some(needsFull) || paths.includes("tests/setup.ts")) {
 		return ["vitest", "run", "--reporter=minimal"];
 	}
 	return ["vitest", "related", "--run", "--no-passWithNoTests", "--reporter=minimal", ...related];
@@ -48,30 +50,36 @@ export const fast = (paths: string[], watching = false) => {
 	return [checks];
 };
 
-export const component = (name: string, profile?: string): Command[][] => {
+const findSpec = (name: string) => {
 	if (!/^[\w/-]+$/u.test(name)) {
 		throw new Error("Pass a component name or source path without extension");
 	}
-	const specs = globSync("e2e/**/*.spec.ts").filter((path) => {
-		const part = path.slice(4, -8);
-		return part === name || basename(part) === name;
-	});
-	const spec = specs[0];
-	if (spec === undefined || specs.length > 1) {
+	const matches = globSync(["e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"])
+		.map((path) => path.slice(0, -".spec.ts".length))
+		.filter((stem) => stem === name || stem.replace(/^(?:src|e2e)\//u, "") === name || basename(stem) === name);
+	const stem = matches[0];
+	if (stem === undefined || matches.length > 1) {
 		throw new Error(
-			`Expected one e2e spec for ${name}, found ${String(specs.length)}. Use the full path relative to e2e.`,
+			`Expected one e2e spec for ${name}, found ${String(matches.length)}. Use the full path without .spec.ts.`,
 		);
 	}
-	const path = spec.slice(4, -8);
-	const tests = globSync(`tests/${path}.test.{ts,tsx}`);
-	const browser: Command = ["playwright", "test", `${spec.replaceAll(".", "\\.")}$`];
+	return stem;
+};
+
+export const component = (name: string, profile?: string): Command[][] => {
+	const stem = findSpec(name);
+	const colocated = stem.startsWith("src/");
+	const tests = colocated
+		? globSync(`${stem}.test.tsx`)
+		: globSync(`${stem.replace(/^e2e\//u, "tests/")}.test.{ts,tsx}`);
+	const browser: Command = ["playwright", "test", `${stem}\\.spec\\.ts$`];
 	if (profile !== undefined) {
 		browser.push(`--project=${profile}`);
 	}
 	const stages: Command[][] = [[["npm", "run", "build"]], [browser]];
 	if (tests.length) {
 		stages[0]?.push(["vitest", "run", ...tests]);
-	} else if (existsSync(`src/${path}.tsx`)) {
+	} else if (colocated || existsSync(`${stem.replace(/^e2e\//u, "src/")}.tsx`)) {
 		throw new Error(`Missing unit tests for ${name}`);
 	}
 	return stages;

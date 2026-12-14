@@ -1,0 +1,70 @@
+import type { ComponentProps, ReactElement } from "react";
+
+import catalog from "../api/catalog.json" with { type: "json" };
+import type * as Ui from "../src";
+
+type Name = Exclude<keyof typeof Ui, "tokens">;
+type Props<N extends Name> = ComponentProps<(typeof Ui)[N]>;
+type Field = (typeof catalog.definitions)[number];
+
+const control = ({ name, type }: Field) => {
+	const values = type.split(" | ").filter((value) => value !== "undefined");
+	if (values.every((value) => /^(?:"[^"]*"|\d+)$/u.test(value))) {
+		return { control: "select", options: values.map((value) => JSON.parse(value) as unknown) };
+	}
+	if (/=>|EventHandler|^ReactElement/u.test(type) || ["ref", "key", "dangerouslySetInnerHTML"].includes(name)) {
+		return { control: false };
+	}
+	if (values.length === 1 && (values[0] === "boolean" || values[0] === "number")) {
+		return { control: values[0] };
+	}
+	return { control: /^(?:string|ReactNode)\b/u.test(type) ? "text" : "object" };
+};
+
+const category = (name: string) => {
+	if (/^on[A-Z]/u.test(name)) {
+		return "Events";
+	}
+	return name.startsWith("aria-") ? "Accessibility" : "Native props";
+};
+
+const nativeGroup = (name: string, args: object) => {
+	const primary = Object.hasOwn(args, name) || ["disabled", "required", "readOnly", "style"].includes(name);
+	return primary ? undefined : category(name);
+};
+
+export const example = <N extends Name>(
+	name: N,
+	args: NoInfer<Props<N>>,
+	render: (props: Props<N>) => ReactElement,
+	overrides: Partial<Record<keyof Props<N>, object>> = {},
+) => {
+	const entry = catalog.exports.find((item) => item.name === name);
+	if (!entry) {
+		throw new Error(`Missing catalog entry: ${name}`);
+	}
+	const argTypes: Record<string, object> = {};
+	const add = (field: Field, group?: string) => {
+		const type = field.type.replaceAll("$Element", entry.element ?? "Element");
+		const summary = type.length > 120 ? { summary: field.name, detail: type } : { summary: type };
+		argTypes[field.name] = {
+			...(group !== undefined && field.name === "children" ? { control: false } : control(field)),
+			description: field.description,
+			table: { type: summary, category: group },
+		};
+	};
+	for (const field of entry.properties) {
+		add(field);
+	}
+	for (const index of entry.native) {
+		const field = catalog.definitions[index];
+		if (!field) {
+			throw new Error(`Unknown native prop: ${String(index)}`);
+		}
+		add(field, nativeGroup(field.name, args));
+	}
+	for (const key in overrides) {
+		argTypes[key] = { ...argTypes[key], ...overrides[key] };
+	}
+	return { name, args, render, argTypes };
+};

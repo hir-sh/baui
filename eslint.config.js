@@ -107,8 +107,23 @@ export default defineConfig(
 	},
 	{
 		files: ["src/**/*.{ts,tsx}"],
+		ignores: ["src/components/*/*/*.test.tsx", "src/components/*/*/*.spec.ts"],
 		rules: {
-			"no-restricted-imports": ["error", { patterns: ["node:*", "**/tests/**", "**/e2e/**", "**/tools/**"] }],
+			"no-restricted-imports": [
+				"error",
+				{
+					patterns: [
+						"node:*",
+						"**/tests/**",
+						"**/e2e/**",
+						"**/tools/**",
+						"@tests/*",
+						"@e2e/*",
+						"**/*.test.*",
+						"**/*.spec.*",
+					],
+				},
+			],
 			"no-restricted-syntax": [
 				"error",
 				{
@@ -120,7 +135,7 @@ export default defineConfig(
 	},
 	{ files: ["**/*.test.{ts,tsx}"], extends: [vitest.configs.recommended] },
 	{
-		files: ["e2e/**/*.spec.ts"],
+		files: ["e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"],
 		extends: [playwright.configs["flat/recommended"]],
 		rules: {
 			"no-restricted-imports": [

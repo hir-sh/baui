@@ -1,0 +1,42 @@
+:is(.aui-panel-header, .aui-cluster):where(:not([hidden])) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aui-item-gap);
+	align-items: center;
+}
+
+.aui-cluster {
+	&[data-justify="center"] {
+		justify-content: center;
+	}
+
+	&[data-justify="end"] {
+		justify-content: end;
+	}
+
+	&[data-justify="between"] {
+		justify-content: space-between;
+	}
+}
+
+:is(.aui-grid, .aui-stack, .aui-cluster) {
+	&[data-gap="none"] {
+		gap: 0;
+	}
+
+	&[data-gap="xs"] {
+		gap: var(--aui-space-4);
+	}
+
+	&[data-gap="sm"] {
+		gap: var(--aui-space-8);
+	}
+
+	&[data-gap="md"] {
+		gap: var(--aui-space-16);
+	}
+
+	&[data-gap="lg"] {
+		gap: var(--aui-space-24);
+	}
+}

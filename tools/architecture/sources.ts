@@ -1,5 +1,6 @@
 import ts from "typescript";
 
+import { checkComponents } from "./components.ts";
 import { checkImport, isPure, isTokens, moduleName, type Report } from "./imports.ts";
 import { checkMarkup } from "./markup.ts";
 import { checkStyles, declarations, stylesheet } from "./styles.ts";
@@ -66,12 +67,20 @@ const jsx = (node: ts.Node) => ts.isJsxElement(node) || ts.isJsxSelfClosingEleme
 
 const checkScript = (source: ts.SourceFile, tokens: ReadonlySet<string>, checker: ts.TypeChecker, report: Report) => {
 	const file = source.fileName;
+	const fixture = /\.(?:test\.tsx|spec\.ts|stories\.tsx)$/u.test(file);
 	const pure = isPure(file);
+	if (!pure && !fixture) {
+		checkComponents(source, checker, report);
+	}
 	const visit = (node: ts.Node) => {
 		const line = () => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
 		const module = moduleName(node);
 		if (module !== undefined && ts.isStringLiteralLike(module)) {
 			checkImport(file, module.text, line(), report);
+		}
+		if (fixture) {
+			ts.forEachChild(node, visit);
+			return;
 		}
 		const fail = (rule: string, fix: string) => {
 			report(line(), rule, fix);

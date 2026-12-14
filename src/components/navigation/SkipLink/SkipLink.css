@@ -1,0 +1,11 @@
+.aui-skip-link {
+	position: fixed;
+	inset-block-start: var(--aui-space-16);
+	inset-inline-start: var(--aui-inset);
+	z-index: 10;
+	max-inline-size: calc(100% - 2 * var(--aui-inset));
+
+	&:not(:focus) {
+		translate: 0 calc(-100% - var(--aui-space-20));
+	}
+}

@@ -1,0 +1,19 @@
+.aui-toast:not(:empty, [hidden]) {
+	position: fixed;
+	inset-block-start: max(var(--aui-gap), env(safe-area-inset-top));
+	inset-inline: var(--aui-gap);
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aui-item-gap);
+	align-items: center;
+	justify-content: space-between;
+	inline-size: fit-content;
+	max-inline-size: min(28rem, 100% - 2 * var(--aui-gap));
+	max-block-size: 50dvh;
+	padding: var(--aui-space-12) var(--aui-space-18);
+	margin-inline: auto;
+	overflow: auto;
+	font-size: var(--aui-text-lg);
+	border-radius: calc(var(--aui-space-20) * var(--aui-corner-scale));
+}

@@ -1,0 +1,88 @@
+:where(.aui, [class^="aui-"], [class*=" aui-"]) {
+	&,
+	& *,
+	& ::before,
+	& ::after {
+		box-sizing: border-box;
+	}
+
+	&:focus-visible,
+	& :focus-visible {
+		outline: var(--aui-space-3) solid var(--aui-focus);
+		outline-offset: var(--aui-space-3);
+	}
+}
+
+:where(.aui) {
+	font: var(--aui-weight-500) var(--aui-text-body)/var(--aui-leading) var(--aui-body-font);
+	color: var(--aui-ink);
+	letter-spacing: var(--aui-tracking);
+	overflow-wrap: anywhere;
+	color-scheme: light;
+	background-color: var(--aui-panel);
+
+	& :where(h1, h2, h3, h4, h5, h6, p, figure, ul, ol, dl, dd, fieldset) {
+		margin: 0;
+	}
+
+	& :where(ul, ol, fieldset) {
+		min-inline-size: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	& :where(h1, h2) {
+		font-family: var(--aui-display-font);
+		line-height: var(--aui-tight);
+		text-wrap: balance;
+	}
+
+	& h1 {
+		font-size: var(--aui-text-title);
+		font-weight: var(--aui-weight-title);
+		letter-spacing: var(--aui-tracking-title);
+	}
+
+	& h2 {
+		font-size: var(--aui-text-heading);
+		font-weight: var(--aui-weight-620);
+		letter-spacing: var(--aui-tracking-heading);
+	}
+
+	& small {
+		font-size: var(--aui-text-sm);
+		font-weight: var(--aui-weight-450);
+		color: var(--aui-mute);
+	}
+
+	& :where(button, input, select, textarea) {
+		margin: 0;
+		font: inherit;
+		letter-spacing: inherit;
+	}
+
+	& :where(button, input, select, textarea):where([class^="aui-"], [class*=" aui-"]) {
+		color: inherit;
+	}
+
+	& :where(button) {
+		color: var(--aui-ink);
+		background-color: var(--aui-soft);
+	}
+
+	& :where(button, select, summary, label, input[type="checkbox"], input[type="radio"]):where(:not(:disabled)) {
+		cursor: pointer;
+	}
+}
+
+.aui[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+/* Native hidden must win over component display rules, including compact tables. */
+:is(.aui, [class^="aui-"], [class*=" aui-"]) {
+	&[hidden]:not([hidden="until-found"]),
+	& [hidden]:not([hidden="until-found"]) {
+		display: none;
+	}
+}

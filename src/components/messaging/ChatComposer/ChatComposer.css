@@ -1,0 +1,63 @@
+.aui-chat-composer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aui-item-gap);
+	align-items: end;
+	justify-content: end;
+}
+
+.aui-chat-composer > label {
+	display: grid;
+	flex: 1 1 14rem;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--aui-space-7);
+	min-inline-size: 0;
+	font-size: var(--aui-text-md);
+	font-weight: var(--aui-weight-560);
+}
+
+.aui-chat-composer textarea {
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: var(--aui-target);
+	max-block-size: 12rem;
+	padding: var(--aui-space-12) var(--aui-space-16);
+	font-size: var(--aui-text-body);
+	font-weight: var(--aui-weight-450);
+	field-sizing: content;
+	resize: vertical;
+	background: var(--aui-soft);
+	border: 1px solid transparent;
+	border-radius: var(--aui-radius);
+	corner-shape: var(--aui-card-shape);
+}
+
+.aui-chat-composer > :where(button:not([class])) {
+	max-inline-size: 100%;
+	min-block-size: var(--aui-target);
+	padding-inline: var(--aui-space-16);
+	font-size: var(--aui-text-md);
+	font-weight: var(--aui-weight-560);
+	color: var(--aui-inverse);
+	overflow-wrap: anywhere;
+	background: var(--aui-action);
+	border: 1px solid transparent;
+	border-radius: var(--aui-pill);
+	corner-shape: var(--aui-pill-shape);
+}
+
+.aui-chat-composer > :where(button:not([class])):disabled {
+	color: var(--aui-mute);
+	background: var(--aui-soft);
+}
+
+.aui-chat-composer textarea::placeholder {
+	color: var(--aui-mute);
+	opacity: 1;
+}
+
+@media (hover: hover) {
+	.aui-chat-composer > :where(button:not([class])):enabled:hover {
+		background: color-mix(in srgb, var(--aui-action) 90%, var(--aui-inverse));
+	}
+}

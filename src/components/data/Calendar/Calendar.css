@@ -1,0 +1,86 @@
+.aui-calendar {
+	inline-size: 100%;
+	max-inline-size: 32rem;
+	font-size: var(--aui-text-md);
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	table-layout: fixed;
+	border-spacing: 0;
+}
+
+.aui-calendar caption {
+	padding-block-end: var(--aui-space-16);
+	font: var(--aui-weight-620) var(--aui-text-heading) / var(--aui-tight) var(--aui-display-font);
+	text-align: start;
+	letter-spacing: var(--aui-tracking-heading);
+}
+
+.aui-calendar th {
+	padding: var(--aui-space-8) 0;
+	font-size: var(--aui-text-xs);
+	font-weight: var(--aui-weight-560);
+	color: var(--aui-mute);
+	background: var(--aui-soft);
+}
+
+.aui-calendar th:first-child {
+	border-start-start-radius: var(--aui-curve);
+	border-end-start-radius: var(--aui-curve);
+}
+
+.aui-calendar th:last-child {
+	border-start-end-radius: var(--aui-curve);
+	border-end-end-radius: var(--aui-curve);
+}
+
+.aui-calendar td {
+	padding: var(--aui-space-2) 0;
+}
+
+.aui-calendar td > :where(a, button, time) {
+	display: grid;
+	place-content: center;
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: var(--aui-target);
+	padding: 0;
+	color: inherit;
+	text-decoration: none;
+	background: transparent;
+	border: 0;
+	border-radius: var(--aui-radius);
+	corner-shape: var(--aui-card-shape);
+}
+
+.aui-calendar :focus-visible {
+	position: relative;
+	z-index: 1;
+}
+
+.aui-calendar :disabled {
+	color: var(--aui-mute);
+	text-decoration: line-through;
+}
+
+@media (hover: hover) {
+	.aui-calendar :where(a, button:enabled):hover {
+		background: var(--aui-hover);
+	}
+}
+
+.aui-calendar :where(a, button:enabled):active {
+	background: var(--aui-pressed);
+}
+
+.aui-calendar td :where([aria-current="date"]) {
+	font-weight: var(--aui-weight-700);
+	text-decoration: underline;
+	text-underline-offset: var(--aui-space-4);
+}
+
+.aui-calendar td :is([aria-pressed="true"], [aria-current="page"]) {
+	font-weight: var(--aui-weight-620);
+	color: var(--aui-inverse);
+	background: var(--aui-action);
+	border: 1px solid transparent;
+}

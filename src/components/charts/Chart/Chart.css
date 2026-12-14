@@ -1,0 +1,203 @@
+.aui-chart {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-inline-size: 0;
+	container-type: inline-size;
+	font-variant-numeric: tabular-nums;
+
+	&:focus-within {
+		position: relative;
+	}
+}
+
+.aui-chart-graph {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	padding-block-start: var(--aui-chart-top);
+	padding-inline: var(--aui-chart-axis) var(--aui-chart-end);
+	font-size: var(--aui-chart-text);
+	color: var(--aui-mute);
+}
+
+.aui-chart-plot {
+	position: relative;
+	flex: 1;
+	min-block-size: clamp(15rem, 28vw, 26rem);
+}
+
+.aui-chart[data-overview="true"] .aui-chart-plot {
+	min-block-size: var(--aui-chart-overview-height);
+}
+
+.aui-chart-plot svg,
+.aui-chart-axis {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: visible;
+}
+
+.aui-chart-axis {
+	display: flex;
+	flex-direction: column-reverse;
+	justify-content: space-between;
+}
+
+.aui-chart-axis div {
+	block-size: 0;
+	border-block-start: 1px dashed color-mix(in srgb, var(--aui-ink) 12%, transparent);
+}
+
+.aui-chart-axis div:where(:first-child) {
+	border-block-start-style: solid;
+}
+
+.aui-chart-axis span {
+	position: absolute;
+	inset-inline-start: calc(-1 * var(--aui-chart-axis));
+	translate: 0 -55%;
+}
+
+.aui-chart-ticks {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-block-size: var(--aui-space-20);
+	margin-block-start: var(--aui-chart-tick-gap);
+}
+
+.aui-chart-ticks span {
+	position: relative;
+	grid-area: 1 / 1;
+	place-self: start;
+	inline-size: max-content;
+	max-inline-size: min(25%, 4rem);
+	overflow-wrap: anywhere;
+	translate: -50%;
+}
+
+.aui-chart-peak {
+	position: absolute;
+	border-inline-start: 1px dashed var(--aui-primary);
+}
+
+.aui-chart-peak::before {
+	position: absolute;
+	box-sizing: content-box;
+	inline-size: 0.68rem;
+	aspect-ratio: 1;
+	content: "";
+	background: var(--aui-primary);
+	border: 3px solid var(--aui-panel);
+	border-radius: 50%;
+	box-shadow: 0 0 0 var(--aui-space-4) color-mix(in srgb, var(--aui-primary) 18%, transparent);
+	translate: -53% -50%;
+}
+
+.aui-chart-peak b {
+	position: absolute;
+	inset-block-end: calc(100% + var(--aui-chart-peak-gap));
+	inline-size: max-content;
+	max-inline-size: 8rem;
+	padding: var(--aui-chart-peak-padding);
+	font-size: var(--aui-chart-peak-text);
+	font-weight: var(--aui-weight-600);
+	line-height: var(--aui-chart-peak-leading);
+	color: var(--aui-inverse);
+	text-align: center;
+	background: var(--aui-action);
+	border-radius: var(--aui-chart-peak-radius);
+	corner-shape: var(--aui-card-shape);
+	box-shadow: var(--aui-tooltip-shadow);
+	translate: -50%;
+}
+
+.aui-chart-peak b::after {
+	position: absolute;
+	inset-block-end: -0.17rem;
+	left: 50%;
+	inline-size: var(--aui-space-8);
+	aspect-ratio: 1;
+	content: "";
+	background: inherit;
+	border-radius: var(--aui-chart-tip-radius);
+	rotate: 45deg;
+	translate: -50%;
+}
+
+.aui-chart:dir(rtl) svg {
+	scale: -1 1;
+}
+
+.aui-chart:dir(rtl) :where(.aui-chart-ticks span, .aui-chart-peak b) {
+	translate: 50%;
+}
+
+.aui-chart:dir(rtl) .aui-chart-peak::before {
+	translate: 53% -50%;
+}
+
+.aui-chart-graph[data-raised="true"] {
+	padding-block-start: var(--aui-space-48);
+}
+
+.aui-chart-peak b[data-align] {
+	translate: none;
+}
+
+.aui-chart-peak b[data-align="start"] {
+	inset-inline-start: calc(-1 * var(--aui-space-16));
+}
+
+.aui-chart-peak b[data-align="end"] {
+	inset-inline-end: calc(-1 * var(--aui-space-16));
+}
+
+.aui-chart-peak b[data-align]::after {
+	display: none;
+}
+
+@container (width < 36rem) {
+	.aui-chart-ticks [data-tick="minor"] {
+		display: none;
+	}
+}
+
+@media (width < 39rem) {
+	.aui-chart[data-overview="true"] {
+		& .aui-chart-graph {
+			--aui-chart-axis: var(--aui-space-32);
+			padding-block-start: var(--aui-chart-overview-top);
+		}
+
+		& :where(.aui-chart-peak, .aui-chart-comparison, .aui-chart-bars, .aui-chart-ticks[data-bars="true"]) {
+			display: none;
+		}
+
+		& :where(.aui-chart-axis div:nth-child(even):not(:last-child)) {
+			visibility: hidden;
+		}
+	}
+}
+
+@media (width >= 39rem) {
+	.aui-chart[data-variant="bar"] :where(.aui-chart-lines, .aui-chart-ticks[data-bars="false"]) {
+		display: none;
+	}
+}
+
+@container (width < 20rem) {
+	.aui-chart[data-overview="true"] :where(.aui-chart-peak, .aui-chart-comparison) {
+		display: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.aui-chart-plot :is(path, stop) {
+		--aui-primary: CanvasText;
+		--aui-secondary: LinkText;
+		forced-color-adjust: none;
+	}
+}

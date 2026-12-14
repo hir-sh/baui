@@ -1,10 +1,13 @@
 # Source checks
 
-Run `node tools/architecture/check.ts` from the repository root. Each failure gives a file, line, rule and fix.
+Run `npm run structure` for [component paths](../CONTRIBUTING.md#test-paths) and `npm run architecture` for exports and imports.
 
-- Keep `src/tokens` independent. `src/shared` may use tokens. Keep both free of React, JSX and browser globals. Components can use both layers. Import another component through its folder or `index`, including from the package entry. Keep demos outside the library.
+- Use `export default Name` in `Name.tsx` and `export { default } from "./Name"` in its index. Keep helpers in lower camel case in `.ts`.
+- Keep at most 20 direct entries per directory in `src`, `tests`, `e2e`, `tools` and `docs`. Files and folders count together.
+- In `src`, use `./Name` for siblings and `@/components/forms/Choice` for other components. Omit script extensions, `/index` and trailing slashes. Use `@tests/` and `@e2e/` for test helpers. Only stories may import `@stories/` helpers or Storybook.
+- Keep `src/tokens` independent. `src/shared` may use tokens. Keep both free of React, JSX and browser globals.
 - Use native controls and CSS queries. The check flags common fake controls, resize listeners, viewport reads and width or height queries in JS. For behavior CSS cannot provide, explain the gap and test the fallback.
-- Define theme values in token CSS. `var()` names must exist there or in the same stylesheet, even in fallbacks. Use a class, ID, data attribute or `@scope` for component styles. Keep `:root` in token CSS.
+- Use `.aui-` classes, `aui-` keyframes and `--aui-` variables. Define theme values in token CSS. `var()` names must exist there or in the same stylesheet, even in fallbacks. Keep `:root` in token CSS.
 - Pass copy, accessible names, locale and direction from the caller. Empty alt text, punctuation and `dir="auto"` are valid.
 
 Review computed imports, indirect strings, runtime styles and the actual CSS cascade by hand. The checks read literal imports, JSX and CSS. They catch common colors, spacing, type, corner, shadow and timing values. They allow layout dimensions, hairlines and zero resets. A declared token can still be out of scope at runtime.

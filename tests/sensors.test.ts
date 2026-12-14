@@ -33,7 +33,7 @@ const workspace = () => {
 			`import {run} from '${module}'; if(!await run('${scope}', ${JSON.stringify(steps)}))process.exitCode=1;`,
 		);
 	};
-	return { cwd, run, status: () => node(resolve("tools/sensors/status.ts")) };
+	return { cwd, node, run, status: () => node(resolve("tools/sensors/status.ts")) };
 };
 
 it("rejects old evidence when a test edits an input during the run", () => {
@@ -86,6 +86,54 @@ it("widens the unit run for global inputs and removes ambiguity in browser selec
 	expect(unit(["tests/setup.ts"])).toContain("run");
 	expect(unit(["package.json", "tests/version.test.ts"])).not.toContain("related");
 	expect(unit(["tests/version.test.ts"])).toContain("tests/version.test.ts");
-	expect(component("environment", "phone").flat(2)).toContain("--project=phone");
+	expect(unit(["src/components/forms/Field/Field.stories.tsx"])).toContain(
+		"src/components/forms/Field/Field.test.tsx",
+	);
+	const harness = component("environment", "phone").flat(2);
+	expect(harness).toContain("tests/environment.test.tsx");
+	expect(harness).toContain("--project=phone");
 	expect(() => component("missing")).toThrow("Expected one e2e spec");
+});
+
+it("pairs a changed component spec with its unit test and targets only that browser file", () => {
+	const { cwd, node } = workspace();
+	const stem = "src/components/actions/Action/Action";
+	mkdirSync(join(cwd, "src/components/actions/Action"), { recursive: true });
+	writeFileSync(join(cwd, `${stem}.spec.ts`), "");
+	const plan = pathToFileURL(resolve("tools/sensors/plan.ts")).href;
+	const script = `
+		import { component, unit } from '${plan}';
+		console.log(JSON.stringify([component('Action'), unit(['${stem}.spec.ts'])]));
+	`;
+	const select = () => node("--input-type=module", "-e", script);
+	expect(select().stderr).toContain("Missing unit tests for Action");
+	writeFileSync(join(cwd, `${stem}.test.tsx`), "");
+	const result = select();
+	expect(result.status).toBe(0);
+	const selection: unknown = JSON.parse(result.stdout);
+	expect(selection).toEqual([
+		[
+			expect.arrayContaining([["vitest", "run", `${stem}.test.tsx`]]),
+			[["playwright", "test", `${stem}\\.spec\\.ts$`]],
+		],
+		expect.arrayContaining(["related", `${stem}.test.tsx`]),
+	]);
+	expect(result.stdout).not.toContain(`${stem}.spec.ts`);
+});
+
+it("rejects unit evidence that passes only the harness tests", () => {
+	const { cwd, node } = workspace();
+	mkdirSync(join(cwd, "src/components/actions/Action"), { recursive: true });
+	const path = "src/components/actions/Action/Action.test.tsx";
+	writeFileSync(join(cwd, path), "");
+	mkdirSync(join(cwd, "reports"));
+	const harness = join(cwd, "tests/check.test.ts");
+	mkdirSync(join(cwd, "tests"));
+	writeFileSync(harness, "");
+	const testResults = [{ name: harness, assertionResults: [{ status: "passed" }] }];
+	const report = { success: true, numPassedTests: 1, numTotalTests: 1, testResults };
+	writeFileSync(join(cwd, "reports/unit.json"), JSON.stringify(report));
+	const result = node(resolve("tools/sensors/unit.js"));
+	expect(result.status).toBe(1);
+	expect(result.stderr).toContain(`${path}: expected tests were not collected`);
 });

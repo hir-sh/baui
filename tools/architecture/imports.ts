@@ -24,11 +24,10 @@ const crossesComponent = (file: string, target: string) => {
 	if (layer(target) !== "components") {
 		return false;
 	}
-	const [, , component, ...parts] = target.split("/");
-	if (component === undefined || file.startsWith(`src/components/${component}/`)) {
+	if (posix.dirname(file) === posix.dirname(target)) {
 		return false;
 	}
-	return parts.length > 0 && !/^index(?:\.[jt]sx?)?$/u.test(parts.join("/"));
+	return !/^src\/components\/[a-z][a-z0-9-]*\/[A-Z][a-zA-Z0-9]*(?:\/index)?(?:\.[cm]?[jt]sx?)?\/?$/u.test(target);
 };
 
 const wrongLayer = (file: string, target: string) => {
@@ -44,18 +43,45 @@ const wrongLayer = (file: string, target: string) => {
 	return layer(file) === "components" && layer(target) === "index";
 };
 
+const parentImport = (file: string, specifier: string) => !file.endsWith(".css") && specifier.split("/").includes("..");
+
+const testDependency = (file: string, target: string) =>
+	!/\.(?:test\.tsx|spec\.ts)$/u.test(file) &&
+	(/^(?:@?tests|tools|@?e2e|ref)\//u.test(target) || /\.(?:test|spec)(?:\.|$)/u.test(target));
+
+const checkPath = (file: string, specifier: string, line: number, report: Report) => {
+	if (file.endsWith(".css") || !/^(?:\.|@(?:e2e|tests|stories)?|agentic-ui)\//u.test(specifier)) {
+		return;
+	}
+	const short = specifier
+		.replace(/\/$/u, "")
+		.replace(/\.[cm]?[jt]sx?$/u, "")
+		.replace(/\/index$/u, "");
+	if (short !== specifier) {
+		report(line, "import-path", `Use ${short} without a script extension, index or trailing slash.`);
+	}
+};
+
+const demoDependency = (file: string, target: string) =>
+	!file.endsWith(".stories.tsx") &&
+	/(?:^|[./])(?:demos?|examples?|playground|@?stories|@?storybook)(?:[./]|$)/u.test(target);
+
 export const checkImport = (file: string, specifier: string, line: number, report: Report) => {
 	const target = targetPath(file, specifier);
-	if (/^(?:tests|tools|e2e|ref)\//u.test(target)) {
+	if (testDependency(file, target)) {
 		report(line, "library-only", `Remove ${specifier}. Keep repository helpers outside the library.`);
-	} else if (/(?:^|[./])(?:demos?|examples?|playground|stories)(?:[./]|$)/u.test(target)) {
+	} else if (demoDependency(file, target)) {
 		report(line, "no-demo", `Remove the demo dependency ${specifier} from library code.`);
 	} else if (isPure(file) && /^react(?:-dom)?(?:\/|$)/u.test(specifier)) {
 		report(line, "no-react", "Keep React imports in components. Pass plain values to helpers.");
 	} else if (wrongLayer(file, target)) {
 		report(line, "layer", `Remove ${specifier}. Depend only on the same or a lower layer.`);
 	} else if (crossesComponent(file, target)) {
-		report(line, "component-api", `Replace ${specifier} with the component's index export.`);
+		report(line, "component-api", `Replace ${specifier} with @/components/group/Name.`);
+	} else if (parentImport(file, specifier)) {
+		report(line, "source-alias", `Use ${target.replace(/^src\//u, "@/")} instead of ${specifier}.`);
+	} else {
+		checkPath(file, specifier, line, report);
 	}
 };
 

@@ -1,0 +1,136 @@
+.aui-metric-grid {
+	min-inline-size: 0;
+	container-type: inline-size;
+	overflow-anchor: none;
+	timeline-scope: --aui-metrics;
+}
+
+.aui-metrics {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+	gap: var(--aui-item-gap);
+
+	&:focus-visible {
+		outline-offset: calc(-1 * var(--aui-space-3));
+	}
+
+	@container (width >= 36rem) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--aui-gap);
+	}
+
+	@media (width >= 58rem) {
+		@container (width >= 54rem) {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+}
+
+.aui-compare,
+.aui-metric-track {
+	display: none;
+}
+
+@container (width < 36rem) {
+	.aui-metrics:where(:has(> :nth-child(2)):not(:has(+ label :checked))) {
+		--aui-bleed: 0px;
+		--aui-peek: var(--aui-space-18);
+		display: flex;
+		gap: var(--aui-inset);
+		padding-inline: var(--aui-bleed);
+		margin-inline: calc(-1 * var(--aui-bleed));
+		overflow-x: auto;
+		overscroll-behavior-inline: contain;
+		scroll-snap-type: inline mandatory;
+		scroll-padding-inline: var(--aui-bleed);
+		scrollbar-width: thin;
+		scroll-timeline: --aui-metrics inline;
+
+		.aui-shell & {
+			--aui-bleed: var(--aui-inset);
+		}
+
+		@media (width < 23rem) {
+			--aui-peek: var(--aui-space-16);
+		}
+
+		& > * {
+			flex: 0 0 calc(100% - var(--aui-peek) - var(--aui-inset) + var(--aui-bleed));
+			min-inline-size: 0;
+			scroll-snap-align: start;
+			scroll-snap-stop: always;
+		}
+	}
+
+	:where(.aui-metrics:has(> :nth-child(2))) + .aui-compare {
+		display: flex;
+		gap: var(--aui-space-8);
+		align-items: center;
+		justify-content: end;
+		min-block-size: var(--aui-target);
+		padding-inline: var(--aui-metric-track-inset);
+		margin-block-end: calc(-1 * var(--aui-space-8));
+		font-size: var(--aui-text-md);
+		font-weight: var(--aui-weight-560);
+		line-height: var(--aui-tight);
+		color: var(--aui-mute);
+	}
+
+	.aui-compare:has(:focus-visible) {
+		outline: var(--aui-space-3) solid var(--aui-focus);
+	}
+
+	.aui-compare:has(:checked) {
+		color: var(--aui-ink);
+
+		&::before {
+			inline-size: var(--aui-space-6);
+			block-size: var(--aui-space-12);
+			content: "";
+			border: solid currentcolor;
+			border-width: 0 var(--aui-space-2) var(--aui-space-2) 0;
+			rotate: 45deg;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: scroll(inline)) and (timeline-scope: --aui-metrics) {
+			.aui-metrics {
+				scrollbar-width: none;
+			}
+
+			.aui-metric-track:dir(rtl) {
+				direction: ltr;
+				scale: -1 1;
+			}
+
+			.aui-compare:not(:has(:checked)) .aui-metric-track {
+				display: block;
+				inline-size: 3.75rem;
+				block-size: 0.2rem;
+				margin-inline-end: auto;
+				background: var(--aui-metric-track);
+				border-radius: var(--aui-pill);
+				corner-shape: var(--aui-pill-shape);
+			}
+
+			.aui-metric-track::before {
+				display: block;
+				inline-size: 30%;
+				block-size: 100%;
+				content: "";
+				background: var(--aui-ink);
+				border-radius: inherit;
+				corner-shape: inherit;
+				animation: aui-scroll linear both;
+				animation-timeline: --aui-metrics;
+			}
+		}
+	}
+}
+
+@keyframes aui-scroll {
+	to {
+		translate: 233.333%;
+	}
+}

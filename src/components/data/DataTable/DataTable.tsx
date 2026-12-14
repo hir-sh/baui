@@ -1,0 +1,20 @@
+import type { ComponentPropsWithRef } from "react";
+
+import { classes } from "@/shared/classes";
+
+type TableProps = ComponentPropsWithRef<"table"> & { compact?: boolean; scrollProps?: ComponentPropsWithRef<"div"> };
+
+/** Supply a caption or accessible name. For compact records, mark cells with data-cell="id", "primary", "secondary", "date", "status" or "amount". Mark the date header too. For sorting, put a button inside a th with aria-sort. */
+const DataTable = ({ className, compact, scrollProps, ...props }: TableProps) => (
+	<div
+		dir={props.dir}
+		hidden={props.hidden}
+		{...scrollProps}
+		className={classes("aui-table-scroll", scrollProps?.className)}
+		tabIndex={scrollProps?.tabIndex ?? 0}
+	>
+		<table {...props} className={classes("aui-table", className)} data-compact={compact} />
+	</div>
+);
+
+export default DataTable;

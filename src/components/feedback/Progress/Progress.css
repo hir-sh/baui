@@ -1,0 +1,6 @@
+.aui-progress:not([hidden]) {
+	display: block;
+	inline-size: 100%;
+	block-size: var(--aui-space-16);
+	accent-color: var(--aui-primary);
+}

@@ -1,0 +1,70 @@
+.aui-input {
+	max-inline-size: 100%;
+	accent-color: var(--aui-action);
+
+	&:where([type="checkbox"], [type="radio"]) {
+		inline-size: var(--aui-space-20);
+		block-size: var(--aui-space-20);
+	}
+}
+
+.aui-input:where(:not([type="checkbox"], [type="radio"], [type="image"], [type="hidden"])),
+.aui-textarea,
+.aui-select {
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	min-block-size: var(--aui-target);
+	padding: var(--aui-field-pad) var(--aui-space-16);
+	font-size: var(--aui-text-body);
+	font-weight: var(--aui-weight-450);
+	line-height: var(--aui-leading);
+	letter-spacing: var(--aui-field-tracking);
+	background-color: var(--aui-soft);
+	border: 1px solid transparent;
+	border-radius: var(--aui-radius);
+	corner-shape: var(--aui-card-shape);
+
+	&::placeholder {
+		color: var(--aui-mute);
+		opacity: 1;
+	}
+
+	@media (hover: hover) {
+		&:where(:enabled):hover {
+			background-color: var(--aui-hover);
+		}
+	}
+
+	&:focus-visible,
+	&:not(select):focus {
+		outline: var(--aui-space-2) solid var(--aui-focus);
+		outline-offset: 0;
+		background-color: var(--aui-panel);
+	}
+
+	&:is([aria-invalid="true"], :user-invalid) {
+		border-color: var(--aui-red);
+	}
+
+	@media (forced-colors: active) {
+		border-color: CanvasText;
+	}
+}
+
+.aui-input:is([type="range"], [type="color"]) {
+	padding: var(--aui-space-4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	:is(.aui-select, .aui-textarea, .aui-input) {
+		transition: background-color var(--aui-fast);
+	}
+}
+
+:is(.aui-input, .aui-textarea, .aui-select):disabled,
+.aui-choice:has(:disabled) {
+	color: var(--aui-mute);
+	cursor: not-allowed;
+	opacity: 0.65;
+}

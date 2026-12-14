@@ -1,0 +1,98 @@
+.aui-products {
+	display: grid;
+	flex: 1;
+	grid-template-columns: minmax(0, 1fr);
+	grid-auto-rows: 1fr;
+	gap: var(--aui-item-gap);
+
+	@media (39rem <= width < 58rem) {
+		@container (width >= 33rem) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: var(--aui-pad);
+		}
+	}
+}
+
+.aui-products[data-expanded="true"] {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+	grid-auto-rows: auto;
+	gap: var(--aui-space-24);
+
+	& > .aui-product {
+		padding: var(--aui-space-16);
+		background: var(--aui-soft);
+		border-radius: calc(var(--aui-space-20) * var(--aui-corner-scale));
+		corner-shape: var(--aui-card-shape);
+
+		@container (width < 21rem) {
+			padding-inline: 0;
+			background: transparent;
+		}
+	}
+
+	@media (width < 39rem) {
+		gap: var(--aui-item-gap);
+
+		& > .aui-product {
+			padding: var(--aui-product-expanded-pad);
+		}
+	}
+
+	@media (width < 23rem) {
+		& > .aui-product {
+			padding: var(--aui-product-expanded-pad-small);
+		}
+	}
+}
+
+@media (width < 39rem) {
+	.aui-products:not([data-expanded="true"]) {
+		display: flex;
+		overflow-x: auto;
+		overscroll-behavior-inline: contain;
+		outline-offset: calc(-1 * var(--aui-space-3));
+		scroll-snap-type: inline mandatory;
+		scrollbar-width: none;
+
+		&:where([data-bleed="true"]) {
+			padding-inline: var(--aui-inset);
+			margin-inline: calc(-1 * var(--aui-inset));
+			scroll-padding-inline: var(--aui-inset);
+		}
+
+		& > :where(.aui-product) {
+			display: flex;
+			flex: 0 0 min(100%, max(9.75rem, 50% - var(--aui-item-gap)));
+			flex-direction: column;
+			gap: var(--aui-space-8);
+			align-items: stretch;
+			padding: var(--aui-space-12);
+			scroll-snap-align: start;
+			background: var(--aui-panel);
+			border-radius: calc(var(--aui-space-22) * var(--aui-corner-scale));
+			corner-shape: var(--aui-card-shape);
+		}
+
+		& :where(.aui-product) > img {
+			inline-size: 100%;
+			block-size: 5rem;
+			padding: var(--aui-product-tile-photo-pad);
+			border-radius: var(--aui-curve);
+		}
+
+		& :where(.aui-product) > :is(div, strong) {
+			padding-inline: var(--aui-space-4);
+			font-size: var(--aui-product-tile-text);
+		}
+
+		& small {
+			margin-block-start: var(--aui-product-tile-detail-gap);
+		}
+
+		& strong {
+			margin-block-start: auto;
+			font-size: var(--aui-product-tile-price);
+			text-align: start;
+		}
+	}
+}

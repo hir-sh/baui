@@ -1,0 +1,3 @@
+.aui-notice[data-tone="error"] {
+	--aui-notice: var(--aui-red);
+}

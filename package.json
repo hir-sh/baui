@@ -4,13 +4,23 @@
 	"private": true,
 	"type": "module",
 	"files": [
-		"dist"
+		"dist",
+		"api/catalog.json",
+		"tools/catalog.js"
 	],
+	"bin": {
+		"agentic-ui-catalog": "tools/catalog.js"
+	},
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
 			"import": "./dist/index.js"
-		}
+		},
+		"./styles.css": {
+			"types": "./dist/styles.d.css.ts",
+			"default": "./dist/styles.css"
+		},
+		"./catalog.json": "./api/catalog.json"
 	},
 	"engines": {
 		"node": ">=24.22.1 <25",
@@ -31,6 +41,11 @@
 		"pr:watch": "node tools/sensors/pr.js",
 		"architecture": "node tools/architecture/check.ts",
 		"build": "node tools/build.ts",
+		"tokens": "node tools/styles.ts",
+		"catalog": "node tools/catalog.js",
+		"storybook": "storybook dev --host 127.0.0.1 --port 6006 --disable-telemetry --no-version-updates",
+		"storybook:build": "storybook build --output-dir reports/storybook --disable-telemetry",
+		"storybook:check": "npm run build && npm run storybook:build && node tools/storybook.ts",
 		"format": "eslint . --fix --max-warnings 0 && stylelint '**/*.css' --fix --max-warnings 0 && prettier --write .",
 		"format:check": "prettier --check .",
 		"typecheck": "tsc --noEmit",
@@ -65,6 +80,7 @@
 		"@eslint-react/eslint-plugin": "5.30.9",
 		"@eslint/js": "10.0.1",
 		"@playwright/test": "1.66.0",
+		"@storybook/react-vite": "11.0.5",
 		"@stryker-mutator/core": "10.1.1",
 		"@stryker-mutator/typescript-checker": "10.1.1",
 		"@stryker-mutator/vitest-runner": "10.1.1",
@@ -102,12 +118,15 @@
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
 		"semver": "7.8.6",
+		"storybook": "11.0.5",
 		"stylelint": "18.2.0",
 		"stylelint-config-recess-order": "7.10.2",
 		"stylelint-config-standard": "41.1.0",
 		"stylelint-order": "9.0.0",
+		"tsc-alias": "1.9.12",
 		"typescript": "6.0.3",
 		"typescript-eslint": "8.75.0",
+		"vite": "8.4.3",
 		"vitest": "5.1.2"
 	}
 }

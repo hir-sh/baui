@@ -1,0 +1,73 @@
+import { posix } from "node:path";
+
+import ts from "typescript";
+
+const componentExports = (statement: ts.Statement) => {
+	if (!ts.isExportDeclaration(statement) || statement.isTypeOnly) {
+		return undefined;
+	}
+	const { exportClause, moduleSpecifier } = statement;
+	if (!moduleSpecifier || !ts.isStringLiteral(moduleSpecifier) || !exportClause || !ts.isNamedExports(exportClause)) {
+		return undefined;
+	}
+	const folder = posix.normalize(moduleSpecifier.text.replace(/^@\//u, ""));
+	return folder.startsWith("components/") ? { folder, elements: exportClause.elements } : undefined;
+};
+
+// Read the live barrel so a new export is checked before the catalog is refreshed.
+export const storyPaths = (text: string) => {
+	const source = ts.createSourceFile("src/index.ts", text, ts.ScriptTarget.Latest);
+	const paths = new Map<string, string>();
+	for (const statement of source.statements) {
+		const entry = componentExports(statement);
+		if (!entry) {
+			continue;
+		}
+		for (const item of entry.elements) {
+			if (!item.isTypeOnly) {
+				paths.set(item.name.text, `src/${entry.folder}/${posix.basename(entry.folder)}.stories.tsx`);
+			}
+		}
+	}
+	return paths;
+};
+
+const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+
+const matches = (story: Record<string, unknown>, path: string) =>
+	story["type"] === "story" &&
+	story["exportName"] === "Playground" &&
+	story["importPath"] === `./${path}` &&
+	story["componentPath"] === `./${path.replace(/\.stories\.tsx$/u, ".tsx")}`;
+
+export const storyId = (index: unknown, path: string) => {
+	if (!record(index) || !record(index["entries"])) {
+		throw new Error("Missing Storybook index");
+	}
+	for (const [id, story] of Object.entries(index["entries"])) {
+		if (!record(story) || !matches(story, path)) {
+			continue;
+		}
+		const tags = story["tags"];
+		if (Array.isArray(tags) && tags.includes("dev")) {
+			return id;
+		}
+	}
+	throw new Error(`Missing Storybook example: ${path}`);
+};
+
+export const checkRows = (
+	name: string,
+	props: string[],
+	native: (string | undefined)[],
+	rows: { name: string | null; editable: boolean }[],
+) => {
+	const shown = new Map(rows.map((row) => [row.name, row.editable]));
+	const expected = [...props, ...native];
+	const absent = expected.filter((prop) => prop === undefined || !shown.has(prop));
+	const readOnly = props.filter((prop) => shown.get(prop) === false);
+	if (absent.length || readOnly.length) {
+		throw new Error(`${name}: missing rows [${absent.join(", ")}], missing controls [${readOnly.join(", ")}]`);
+	}
+	return expected.length;
+};

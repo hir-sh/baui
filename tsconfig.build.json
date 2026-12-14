@@ -9,5 +9,6 @@
 		"declaration": true,
 		"types": ["react", "react-dom"]
 	},
-	"include": ["src/**/*.ts", "src/**/*.tsx"]
+	"include": ["src/**/*.ts", "src/**/*.tsx"],
+	"exclude": ["src/**/*.test.*", "src/**/*.spec.*", "src/components/*/*/*.stories.tsx"]
 }

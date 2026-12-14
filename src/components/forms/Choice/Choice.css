@@ -1,0 +1,23 @@
+.aui-choice {
+	display: flex;
+	gap: var(--aui-space-10);
+	align-items: center;
+	min-inline-size: var(--aui-target);
+	min-block-size: var(--aui-target);
+	font-size: var(--aui-text-lg);
+
+	&:where(:has(input[hidden])) {
+		display: none;
+	}
+
+	& input {
+		flex: none;
+		inline-size: var(--aui-space-20);
+		block-size: var(--aui-space-20);
+	}
+
+	& [role="switch"] {
+		order: 1;
+		margin-inline-start: auto;
+	}
+}

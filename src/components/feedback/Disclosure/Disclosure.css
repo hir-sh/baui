@@ -1,0 +1,51 @@
+.aui-disclosure > summary {
+	display: flex;
+	gap: var(--aui-item-gap);
+	align-items: center;
+	justify-content: space-between;
+	min-block-size: var(--aui-target);
+	padding: var(--aui-space-10) var(--aui-space-16);
+	font-weight: var(--aui-weight-580);
+	list-style: none;
+	background: var(--aui-soft);
+	border-radius: var(--aui-radius);
+	corner-shape: var(--aui-card-shape);
+
+	@media (hover: hover) {
+		&:hover {
+			background: var(--aui-hover);
+		}
+	}
+
+	&:active {
+		background: var(--aui-pressed);
+	}
+}
+
+.aui-disclosure > summary::-webkit-details-marker {
+	display: none;
+}
+
+.aui-disclosure > summary::after {
+	flex: none;
+	inline-size: var(--aui-space-8);
+	block-size: var(--aui-space-8);
+	content: "";
+	border-right: var(--aui-space-2) solid;
+	border-bottom: var(--aui-space-2) solid;
+	rotate: 45deg;
+}
+
+.aui-disclosure[open] > summary::after {
+	rotate: 225deg;
+}
+
+.aui-disclosure > div {
+	padding: var(--aui-space-16);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.aui-disclosure > summary::after {
+		transition: rotate var(--aui-move);
+	}
+}

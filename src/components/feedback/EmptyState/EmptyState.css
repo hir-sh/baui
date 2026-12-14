@@ -1,0 +1,13 @@
+.aui-empty:not([hidden]) {
+	display: grid;
+	gap: var(--aui-item-gap);
+	justify-items: center;
+	padding: var(--aui-pad);
+	text-align: center;
+	text-wrap: pretty;
+}
+
+.aui-empty > p {
+	max-inline-size: 45ch;
+	color: var(--aui-mute);
+}

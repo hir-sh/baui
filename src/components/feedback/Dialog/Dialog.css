@@ -1,0 +1,25 @@
+.aui-dialog,
+.aui-popover,
+.aui-toast:not(:empty, [hidden]) {
+	color: var(--aui-ink);
+	background: var(--aui-panel);
+	border: 1px solid var(--aui-line);
+	corner-shape: var(--aui-card-shape);
+	box-shadow: var(--aui-floating-shadow);
+}
+
+.aui-dialog,
+.aui-popover {
+	gap: var(--aui-gap);
+	inline-size: 30rem;
+	max-inline-size: calc(100% - 2 * var(--aui-space-16));
+	max-block-size: calc(100dvh - 2 * var(--aui-space-16));
+	padding: var(--aui-pad);
+	overflow: auto;
+	overscroll-behavior: contain;
+	border-radius: var(--aui-panel-radius);
+}
+
+.aui-dialog::backdrop {
+	background: color-mix(in srgb, var(--aui-ink) 32%, transparent);
+}

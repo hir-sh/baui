@@ -1,0 +1,77 @@
+.aui-segmented {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aui-segment-gap);
+	inline-size: fit-content;
+	max-inline-size: 100%;
+	padding: var(--aui-space-4);
+	background: var(--aui-soft);
+	border: 0;
+	border-radius: var(--aui-pill);
+	corner-shape: var(--aui-pill-shape);
+
+	& .aui-choice {
+		position: relative;
+		flex: auto;
+		justify-content: center;
+		padding-inline: var(--aui-space-12);
+		font-size: var(--aui-text-md);
+		font-weight: var(--aui-weight-560);
+		text-align: center;
+		border-radius: var(--aui-pill);
+		corner-shape: var(--aui-pill-shape);
+
+		&:where(:has(> span > .aui-icon:only-child)) {
+			min-inline-size: var(--aui-target);
+			padding: 0;
+			color: var(--aui-mute);
+
+			& .aui-icon {
+				display: block;
+				inline-size: 1.15rem;
+			}
+
+			@media (width >= 39rem) and (pointer: fine) {
+				min-inline-size: 2.6rem;
+				min-block-size: 2.15rem;
+			}
+		}
+
+		& input {
+			position: absolute;
+			inset: 0;
+			inline-size: 100%;
+			block-size: 100%;
+			opacity: 0;
+		}
+
+		&:has(:focus-visible) {
+			outline: var(--aui-space-2) solid var(--aui-focus);
+			outline-offset: var(--aui-space-2);
+		}
+
+		&:where(:has(:enabled)):hover {
+			color: var(--aui-ink);
+			background: var(--aui-hover);
+		}
+
+		&:where(:has(:enabled)):active {
+			background: var(--aui-pressed);
+		}
+
+		&:has(:checked) {
+			color: var(--aui-inverse);
+			background: var(--aui-action);
+		}
+	}
+}
+
+@media (forced-colors: active) {
+	.aui-segmented .aui-choice:has(:checked)::before {
+		position: absolute;
+		inset: var(--aui-space-3);
+		content: "";
+		border: var(--aui-space-2) solid Highlight;
+		border-radius: inherit;
+	}
+}

@@ -2,7 +2,8 @@
 
 ## Test paths
 
-- Mirror every `src/<path>.tsx` as `tests/<path>.test.tsx` and `e2e/<path>.spec.ts`. Keep shared logic in `.ts` files. Export the public API through `src/index.ts`.
+- Group components by purpose, like [Checkbox](src/components/forms/Checkbox). Each `src/components/group/Name/` contains `Name.tsx`, `index.ts`, `Name.css`, `Name.test.tsx` and `Name.spec.ts`. Export the public API through `src/index.ts`.
+- Add `Name.stories.tsx` beside each public component. Export `Playground` using the [Button example](src/components/actions/Button/Button.stories.tsx). [Check the controls](README.md#storybook) after prop changes.
 - Import `test` and `expect` from [the browser fixture](e2e/fixture.ts). It runs axe and checks page overflow after each test. Test open and error states before closing them.
 - Cover keyboard and touch behavior, focus return, long translations and both directions. Set the actual theme in the example under test. Browser color preference alone does not switch a light-default theme.
 - Use the [Forma review list](ref/design-rules.md#11-review-a-screen) for visual, screen reader and fallback checks. For native options, see [Modern CSS](https://github.com/mikezupper/modern-css-skill) and [Modern CSS and HTML](https://github.com/kemiljk/modern-css-html).

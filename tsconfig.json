@@ -2,7 +2,8 @@
 	"compilerOptions": {
 		"target": "ES2024",
 		"lib": ["ES2024", "DOM", "DOM.Iterable"],
-		"module": "NodeNext",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
 		"jsx": "react-jsx",
 		"types": ["node", "react", "react-dom"],
 		"noEmit": true,
@@ -23,9 +24,15 @@
 		"forceConsistentCasingInFileNames": true,
 		"allowUnreachableCode": false,
 		"allowUnusedLabels": false,
-		"paths": { "agentic-ui": ["./src/index.ts"] }
+		"paths": {
+			"agentic-ui": ["./src/index.ts"],
+			"@/*": ["./src/*"],
+			"@e2e/*": ["./e2e/*"],
+			"@stories/*": ["./stories/*"],
+			"@tests/*": ["./tests/*"]
+		}
 	},
-	"include": ["**/*.ts", "**/*.tsx"],
+	"include": ["**/*.ts", "**/*.tsx", ".storybook/*.ts", ".storybook/*.tsx"],
 	"exclude": [
 		"node_modules",
 		"ref",

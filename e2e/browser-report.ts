@@ -35,15 +35,18 @@ const isFocused = (argv: string[]) => {
 	return positionals.length > 0;
 };
 
-const caseName = (test: TestCase) => test.titlePath().slice(2).join(" > ");
+const caseName = (test: TestCase) => test.titlePath().slice(2).join(" > ").split(sep).join("/");
 
 const missingCases = (config: FullConfig, tests: TestCase[]) => {
-	const specs = globSync("**/*.spec.ts", { cwd: config.rootDir, withFileTypes: true })
+	const specs = globSync(["e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"], {
+		cwd: config.rootDir,
+		withFileTypes: true,
+	})
 		.filter((entry) => entry.isFile())
 		.map((entry) => relative(config.rootDir, `${entry.parentPath}/${entry.name}`).split(sep).join("/"));
 	const cases = new Set(tests.map(caseName));
 	for (const title of Object.values(required)) {
-		cases.add(`environment.spec.ts > ${title}`);
+		cases.add(`e2e/environment.spec.ts > ${title}`);
 	}
 	return profiles.flatMap((profile) => {
 		const selected = tests.filter((test) => test.parent.project()?.name === profile);

@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -21,6 +22,9 @@ const manifest = join(root, "package.json");
 const entry = join(dist, "index.d.ts");
 mkdirSync(dist, { recursive: true });
 writeFileSync(manifest, JSON.stringify({ type: "module", sideEffects: false, exports: "./dist/index.js" }));
+
+// These fixtures use only ES types. The packed React consumer checks the full DOM library.
+const inspectSample = (file: string, previous?: string) => inspectApi(dist, file, previous, ["lib.es2024.d.ts"]);
 
 it("follows re-exports and compares public types, including removed optional members", () => {
 	const consumer = join(cwd, "sample.mts");
@@ -47,7 +51,7 @@ it("follows re-exports and compares public types, including removed optional mem
 			export declare function removed(): void;
 		`,
 	});
-	const result = inspectApi(dist, consumer, previous);
+	const result = inspectSample(consumer, previous);
 	expect(result.changes.sort()).toEqual(["Button", "Options", "format", "removed"]);
 	expect(result.files["format.d.ts"]).toContain("locale?: string");
 	expect(result.catalog.exports).toContainEqual(
@@ -60,9 +64,70 @@ it("follows re-exports and compares public types, including removed optional mem
 	);
 });
 
+it("shows nested fields and valid prop combinations through a named re-export", () => {
+	writeFileSync(entry, `export { default as Player } from './player.js';`);
+	writeFileSync(
+		join(dist, "player.d.ts"),
+		`
+			interface Sample { value: number; label?: string }
+			type Track = { src: string; language: string };
+			type Series =
+				| { data: readonly (Sample & { extra: number })[]; title: string }
+				| { data: readonly (Sample & { extra?: never })[]; title?: never };
+			declare const Player: (props: Series & { captions: Track }) => void;
+			export default Player;
+		`,
+	);
+	const { catalog } = inspectSample(entry);
+	expect(catalog.exports.map((item) => item.name)).toEqual(["Player"]);
+	const properties = catalog.exports.flatMap((item) => item.properties);
+	expect(properties.find((prop) => prop.name === "captions")?.fields).toMatchObject([
+		{ name: "src", type: "string", optional: false },
+		{ name: "language", type: "string", optional: false },
+	]);
+	const data = properties.find((prop) => prop.name === "data");
+	expect(data?.fields).toMatchObject([
+		{ name: "value", type: "number", optional: false },
+		{ name: "label", optional: true },
+		{ name: "extra", optional: true },
+	]);
+	const variants = properties.find((prop) => prop.name === "title")?.variants;
+	expect(variants).toMatchObject([
+		[
+			{ name: "data", type: "readonly (Sample & { extra: number; })[]" },
+			{ name: "title", type: "string", optional: false },
+		],
+		[
+			{ name: "data", type: "readonly (Sample & { extra?: never; })[]" },
+			{ name: "title", type: "never", optional: true },
+		],
+	]);
+	expect(data?.variants).toEqual(variants);
+});
+
+it("allows partial searches but requires an exact component for a prop lookup", () => {
+	const cli = join(cwd, "tools", "catalog.js");
+	mkdirSync(join(cwd, "tools"));
+	copyFileSync("tools/catalog.js", cli);
+	writeFileSync(
+		join(cwd, "package.json"),
+		JSON.stringify({ type: "module", exports: { "./catalog.json": "./catalog.json" } }),
+	);
+	writeFileSync(
+		join(cwd, "catalog.json"),
+		JSON.stringify({ exports: [{ name: "Player", description: "Play audio" }] }),
+	);
+	const search = spawnSync(process.execPath, [cli, "Play"], { encoding: "utf8" });
+	expect(search.status).toBe(0);
+	expect(search.stdout).toContain("Player");
+	const lookup = spawnSync(process.execPath, [cli, "Play", "captions"], { encoding: "utf8" });
+	expect(lookup.status).toBe(1);
+	expect(JSON.parse(lookup.stdout)).toEqual([]);
+});
+
 it("rejects unresolved imports in declarations", () => {
 	writeFileSync(entry, `export {Missing} from './missing.js';`);
-	expect(() => inspectApi(dist, entry)).toThrow("missing.js");
+	expect(() => inspectSample(entry)).toThrow("missing.js");
 });
 
 it("requires a marked commit in the range and a marked title on a breaking PR", () => {

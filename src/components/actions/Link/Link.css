@@ -1,0 +1,17 @@
+.aui-link {
+	padding-inline: var(--aui-space-8);
+	text-decoration: underline;
+	text-underline-offset: var(--aui-space-3);
+}
+
+a.aui-action[data-variant="quiet"] {
+	gap: var(--aui-link-gap);
+	padding-inline: var(--aui-link-pad);
+	margin-inline-end: calc(-1 * var(--aui-link-pad));
+	font-size: var(--aui-text-md);
+	line-height: var(--aui-tight);
+
+	& > .aui-icon {
+		inline-size: var(--aui-space-16);
+	}
+}

@@ -1,4 +1,4 @@
-import { deepStrictEqual } from "node:assert";
+import { deepStrictEqual, partialDeepStrictEqual } from "node:assert";
 import { execFileSync } from "node:child_process";
 import { cpSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -40,11 +40,26 @@ const unpack = (cwd: string, pkg: Package, archive: string) => {
 
 export const checkConsumer = (cwd: string, pkg: Package, archive: string) => {
 	const installed = unpack(cwd, pkg, archive);
+	const cli = join(installed, pkg.bin["agentic-ui-catalog"]);
+	const lookup = (component: string, prop: string) =>
+		execFileSync(process.execPath, [cli, component, prop], { cwd, encoding: "utf8" });
+	if (!lookup("Button", "onClick").includes("MouseEventHandler<HTMLButtonElement>")) {
+		throw new Error("Missing button event type in packed catalog");
+	}
+	for (const component of ["Audio", "Video"]) {
+		partialDeepStrictEqual(JSON.parse(lookup(component, "captions")), [
+			{ fields: [{ name: "srcLang", type: "string", optional: false }] },
+		]);
+	}
+	partialDeepStrictEqual(JSON.parse(lookup("Chart", "data")), [
+		{ fields: [{ name: "value", type: "number", optional: false }] },
+	]);
 	const file = join(cwd, "consumer.mts");
 	writeFileSync(
 		file,
 		`
 			import * as ui from "${pkg.name}";
+			import type {} from "${pkg.name}/styles.css";
 			import catalog from "${pkg.name}/catalog.json" with { type: "json" };
 			import { createElement } from "react";
 			import { renderToStaticMarkup } from "react-dom/server";
@@ -54,8 +69,8 @@ export const checkConsumer = (cwd: string, pkg: Package, archive: string) => {
 			if (JSON.stringify(Object.keys(ui).sort()) !== JSON.stringify(names.sort())) {
 				throw new Error("Packed runtime exports do not match declarations");
 			}
-			const html = renderToStaticMarkup(createElement("span", null, names.length));
-			if (html !== "<span>" + names.length + "</span>") {
+			const html = renderToStaticMarkup(createElement(ui.Button, {type: "submit"}, "Save"));
+			if (!html.includes('type="submit"') || !html.endsWith(">Save</button>")) {
 				throw new Error("React SSR failed");
 			}
 		`,

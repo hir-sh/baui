@@ -1,0 +1,9 @@
+.aui-textarea {
+	min-block-size: 6.5rem;
+	resize: vertical;
+
+	&:not([rows]) {
+		max-block-size: 20rem;
+		field-sizing: content;
+	}
+}

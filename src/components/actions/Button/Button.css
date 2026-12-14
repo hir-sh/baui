@@ -1,0 +1,88 @@
+.aui-action,
+.aui-link {
+	display: inline-flex;
+	gap: var(--aui-button-gap);
+	align-items: center;
+	justify-content: center;
+	min-inline-size: var(--aui-target);
+	max-inline-size: 100%;
+	min-block-size: var(--aui-target);
+	padding: 0 var(--aui-space-16);
+	font-size: var(--aui-text-md);
+	font-weight: var(--aui-weight-560);
+	line-height: var(--aui-leading);
+	color: var(--aui-inverse);
+	text-align: center;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+	cursor: pointer;
+	background: var(--aui-action);
+	border: 0;
+	border-radius: var(--aui-pill);
+	corner-shape: var(--aui-pill-shape);
+
+	@media (width >= 39rem) {
+		padding-inline: var(--aui-space-20);
+		font-size: var(--aui-text-control);
+	}
+
+	@media (forced-colors: active) {
+		border: 1px solid ButtonText;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition:
+			background-color var(--aui-fast),
+			color var(--aui-fast);
+	}
+
+	@media (hover: hover) {
+		&:where(:enabled, :any-link):hover {
+			background: var(--aui-action-hover);
+		}
+	}
+
+	&:active {
+		background: var(--aui-action-pressed);
+	}
+
+	&:disabled {
+		cursor: not-allowed;
+		opacity: 0.55;
+	}
+}
+
+.aui-action[data-variant="danger"] {
+	--aui-action: var(--aui-red);
+	--aui-action-hover: color-mix(in srgb, var(--aui-action) 88%, var(--aui-panel));
+	--aui-action-pressed: color-mix(in srgb, var(--aui-action) 80%, var(--aui-panel));
+}
+
+.aui-action:where(:not(.aui-icon-button)) > .aui-icon {
+	inline-size: var(--aui-space-18);
+}
+
+form .aui-action:not(.aui-icon-button) {
+	gap: var(--aui-field-gap);
+}
+
+.aui-action[data-variant="secondary"],
+.aui-action[data-variant="quiet"],
+.aui-link {
+	color: var(--aui-ink);
+	background: transparent;
+
+	&:where([data-variant="secondary"]:not(.aui-icon-button)) {
+		background: var(--aui-soft);
+	}
+
+	@media (hover: hover) {
+		&:where(:enabled, :any-link):hover {
+			background: var(--aui-hover);
+		}
+	}
+
+	&:active {
+		background: var(--aui-pressed);
+	}
+}

@@ -1,0 +1,7 @@
+.aui-skeleton:not([hidden]) {
+	display: block;
+	block-size: 1em;
+	background: var(--aui-line);
+	border-radius: var(--aui-curve);
+	corner-shape: var(--aui-card-shape);
+}

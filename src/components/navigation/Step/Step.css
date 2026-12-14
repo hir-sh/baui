@@ -1,0 +1,7 @@
+.aui-breadcrumb li,
+.aui-stepper :where(li) > span {
+	display: flex;
+	gap: var(--aui-space-8);
+	align-items: center;
+	min-block-size: var(--aui-target);
+}

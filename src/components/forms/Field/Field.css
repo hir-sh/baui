@@ -1,0 +1,11 @@
+.aui-field {
+	display: grid;
+	gap: var(--aui-field-gap);
+	min-inline-size: 0;
+	font-size: var(--aui-text-field);
+	font-weight: var(--aui-weight-500);
+
+	& [role="alert"] {
+		color: var(--aui-red);
+	}
+}

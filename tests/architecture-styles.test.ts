@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 
 import { checkSources } from "../tools/architecture/sources.ts";
 
-const css = "src/components/tag/tag.css";
+const css = "src/components/data/Tag/tag.css";
 const theme = "src/tokens/theme.css";
 
 it("resolves local variables and theme tokens regardless of file order, including nested fallbacks", () => {
@@ -28,7 +28,7 @@ it("keeps component variables local and checks aliases in the theme itself", () 
 		new Map([
 			[theme, ":root { --base: var(--wrong) }"],
 			[css, ".tag { --offset: 2px }"],
-			["src/components/card/card.css", ".card { top: var(--offset) }"],
+			["src/components/data/Card/card.css", ".card { top: var(--offset) }"],
 		]),
 	);
 	expect(errors).toHaveLength(2);
@@ -51,7 +51,7 @@ it.each([
 	["@media (width > 39rem) { button:not(.disabled) { color: inherit } }", "global-style"],
 	[":root { --leak: 0 }", "global-style"],
 	["* { box-sizing: border-box }", "global-style"],
-	['@import url("../card/private.css");', "component-api"],
+	['@import url("../Card/private.css");', "component-api"],
 	[".tag {", "css-syntax"],
 ])("flags %s as %s", (source, rule) => {
 	const errors = checkSources(

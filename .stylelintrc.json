@@ -9,6 +9,16 @@
 		"test-results/**",
 		".stryker-tmp/**"
 	],
+	"overrides": [
+		{
+			"files": ["src/**/*.css"],
+			"rules": {
+				"selector-class-pattern": "^aui(?:-[a-z0-9]+)*$",
+				"custom-property-pattern": "^aui(?:-[a-z0-9]+)+$",
+				"keyframes-name-pattern": "^aui(?:-[a-z0-9]+)+$"
+			}
+		}
+	],
 	"rules": {
 		"color-hex-length": "long",
 		"declaration-empty-line-before": "never",

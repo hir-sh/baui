@@ -1,0 +1,30 @@
+.aui-panel {
+	min-inline-size: 0;
+	padding: var(--aui-pad);
+	container-type: inline-size;
+	background: var(--aui-panel);
+	border-radius: var(--aui-panel-radius);
+	corner-shape: var(--aui-card-shape);
+	box-shadow: var(--aui-shadow);
+
+	&:has(> :is(.aui-chart, .aui-products)) {
+		display: flex;
+		flex-direction: column;
+	}
+
+	@media (width < 39rem) {
+		&:has(> .aui-products[data-bleed="true"]:where(:not([data-expanded="true"]))) {
+			padding: 0;
+			background: transparent;
+			box-shadow: none;
+		}
+
+		&:has(> .aui-chart[data-overview="true"]) {
+			padding-block-end: calc(var(--aui-pad) - var(--aui-space-8));
+		}
+	}
+
+	@media (forced-colors: active) {
+		border: 1px solid CanvasText;
+	}
+}

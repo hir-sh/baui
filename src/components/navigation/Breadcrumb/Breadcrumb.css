@@ -1,0 +1,17 @@
+:is(.aui-navbar, .aui-pagination, .aui-breadcrumb)[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+:is(.aui-navbar, .aui-pagination, .aui-breadcrumb)[data-theme="light"] {
+	color-scheme: light;
+}
+
+:is(.aui-breadcrumb ol, .aui-pagination, .aui-stepper) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aui-space-6);
+	align-items: center;
+	font-size: var(--aui-text-md);
+	color: var(--aui-mute);
+	list-style: none;
+}

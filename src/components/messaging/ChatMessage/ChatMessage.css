@@ -1,0 +1,24 @@
+.aui-chat-message {
+	justify-self: start;
+	min-inline-size: 0;
+	max-inline-size: min(88%, 56ch);
+	padding: var(--aui-space-10) var(--aui-space-14);
+	font-size: var(--aui-text-lg);
+	background: var(--aui-soft);
+	border-radius: var(--aui-radius);
+	corner-shape: var(--aui-card-shape);
+}
+
+.aui-chat-message > header {
+	font-size: var(--aui-text-sm);
+	color: var(--aui-mute);
+}
+
+.aui-chat-message > div {
+	white-space: pre-wrap;
+}
+
+.aui-chat-message[data-outgoing="true"] {
+	justify-self: end;
+	background: color-mix(in srgb, var(--aui-lavender) 57%, var(--aui-panel));
+}

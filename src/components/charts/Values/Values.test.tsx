@@ -1,0 +1,45 @@
+import { render, screen, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { labels, series } from "@tests/chartData";
+import { expect, test } from "vitest";
+
+import Chart from "@/components/charts/Chart";
+
+test("links to exact values instead of repeating the table when a destination is provided", () => {
+	render(<Chart {...series} detailsHref="#readings" overview />);
+	expect(screen.getByRole("link", { name: labels.detailsLabel })).toHaveAttribute("href", "#readings");
+	expect(screen.getByRole("figure").querySelector("details")).toBeNull();
+	expect(screen.queryByRole("table", { hidden: true })).toBeNull();
+});
+
+test("discloses all samples with localized amounts, a caption, and row and column headers", async () => {
+	const user = userEvent.setup();
+	render(<Chart {...series} />);
+	const button = screen.getByText(labels.detailsLabel);
+	expect(button.closest("details")).not.toHaveAttribute("open");
+	await user.click(button);
+	const table = screen.getByRole("table", { name: labels.caption });
+	expect(table.querySelector("caption")).toHaveClass("aui-sr");
+	const columns = within(table).getAllByRole("columnheader");
+	expect(columns.map((cell) => cell.textContent)).toEqual(["Day", "Power", "Previous week"]);
+	for (const cell of columns) {
+		expect(cell).toHaveAttribute("scope", "col");
+	}
+	const dates = within(table).getAllByRole("rowheader");
+	expect(dates.map((cell) => cell.textContent)).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri"]);
+	for (const day of dates) {
+		expect(day).toHaveAttribute("scope", "row");
+	}
+	expect(
+		within(table)
+			.getAllByRole("cell")
+			.map((cell) => cell.textContent),
+	).toEqual(["40 W", "20 W", "100 W", "50 W", "160 W", "140 W", "40 W", "110 W", "40 W", "0 W"]);
+});
+
+test("omits the comparison column for a single series and preserves decimal precision", async () => {
+	render(<Chart {...labels} data={[{ label: "Sat", value: 13.125 }]} />);
+	await userEvent.click(screen.getByText(labels.detailsLabel));
+	expect(screen.getAllByRole("columnheader")).toHaveLength(2);
+	expect(screen.getByRole("cell")).toHaveTextContent("13.125");
+});

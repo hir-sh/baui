@@ -1,0 +1,4 @@
+.aui-heading:is(h3, h4, h5, h6) {
+	font: var(--aui-weight-620) var(--aui-text-body) / var(--aui-tight) var(--aui-display-font);
+	text-wrap: balance;
+}

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 
 const report = JSON.parse(readFileSync("reports/unit.json", "utf8"));
 const files = new Map(report.testResults.map((file) => [file.name, file.assertionResults]));
-for (const path of globSync("tests/**/*.test.{ts,tsx}")) {
+for (const path of globSync(["tests/**/*.test.{ts,tsx}", "src/components/*/*/*.test.tsx"])) {
 	const results = files.get(resolve(path));
 	if (!results?.length) {
 		throw new Error(`${path}: expected tests were not collected`);

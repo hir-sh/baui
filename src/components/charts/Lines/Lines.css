@@ -1,0 +1,14 @@
+.aui-chart-line,
+.aui-chart-comparison {
+	fill: none;
+	stroke: var(--aui-primary);
+	stroke-width: 3;
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+}
+
+.aui-chart-comparison {
+	stroke: var(--aui-secondary);
+	stroke-width: 2.3;
+	stroke-dasharray: 5 6;
+}

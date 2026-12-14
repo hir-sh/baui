@@ -1,0 +1,24 @@
+.aui-shell {
+	max-inline-size: 96rem;
+	padding: var(--aui-space-14) var(--aui-inset) var(--aui-space-48);
+	margin-inline: auto;
+	container: aui-shell / inline-size;
+
+	@media (width < 39rem) {
+		&:has(.aui-navbar[data-position="auto"]) {
+			padding-block-end: var(--aui-dock-space);
+		}
+
+		& :is(input, textarea):focus {
+			scroll-margin-block: 6rem;
+		}
+	}
+
+	&:has(.aui-navbar[data-position="bottom"]) {
+		padding-block-end: var(--aui-dock-space);
+	}
+
+	@media (width >= 39rem) {
+		padding-block-start: clamp(var(--aui-space-16), 1.75vw, var(--aui-space-32));
+	}
+}
