@@ -1,8 +1,13 @@
-import { example } from "@stories/example";
+import * as ar from "@stories/arabic";
+import { example, translated } from "@stories/example";
 import { metrics } from "@stories/samples";
 
 import Grid from "./Grid";
 
 export default { title: "Layout/Grid", component: Grid };
 
-export const Playground = example("Grid", { columns: 2, gap: "md" }, (props) => <Grid {...props}>{metrics}</Grid>);
+export const Playground = example("Grid", { columns: 2, gap: "md" }, (props) => (
+	<Grid {...props}>{props.lang === "ar" ? ar.figures : metrics}</Grid>
+));
+
+export const Translated = translated(Playground);

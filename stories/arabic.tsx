@@ -1,0 +1,103 @@
+import * as Ui from "../src";
+import { bag, sales } from "./samples";
+
+export const metric = {
+	label: "إجمالي إيرادات المتجر",
+	value: "٢٤٬٨٦٠ دولار",
+	tone: "lavender",
+	trend: { direction: "up", value: "٨٫٢٪", label: "ارتفاع بنسبة ٨٫٢ بالمئة هذا الأسبوع" },
+} as const;
+export const figures = (
+	<>
+		<Ui.Metric {...metric} />
+		<Ui.Metric label="الطلبات المكتملة" tone="mint" value="٣٢٤" />
+	</>
+);
+export const product = { ...bag, name: "حقيبة التسوق اليومية", detail: "تم بيع ٧٤ حقيبة", price: "٤٩ دولار" };
+export const items = (
+	<>
+		<Ui.Product {...product} />
+		<Ui.Product {...product} name="حقيبة السفر الكبيرة" />
+	</>
+);
+export const heading = (
+	<>
+		<Ui.Heading>المنتجات الأكثر مبيعًا</Ui.Heading>
+		<Ui.Link href="#products">عرض الكل</Ui.Link>
+	</>
+);
+export const panel = (
+	<>
+		<Ui.PanelHeader>{heading}</Ui.PanelHeader>
+		<Ui.ProductList>{items}</Ui.ProductList>
+	</>
+);
+export const overview = (
+	<>
+		<Ui.MetricGrid aria-label="مؤشرات المتجر" compareLabel="مقارنة الكل">
+			{figures}
+		</Ui.MetricGrid>
+		<Ui.Panel>{panel}</Ui.Panel>
+	</>
+);
+export const records = (
+	<>
+		<caption>الطلبات المستلمة هذا الأسبوع</caption>
+		<thead>
+			<tr>
+				<th>رقم الطلب</th>
+				<th>العميل</th>
+				<th>الحالة</th>
+				<th>المبلغ</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td data-cell="id">١٠٤٢</td>
+				<td data-cell="primary">ليلى حسن</td>
+				<td data-cell="status">
+					<Ui.Badge tone="success">تم التسليم</Ui.Badge>
+				</td>
+				<td data-cell="amount">{product.price}</td>
+			</tr>
+		</tbody>
+	</>
+);
+const days = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"];
+export const chart = {
+	...sales,
+	summary: "بلغت الإيرادات ذروتها يوم الخميس عند ٥١٠٠ دولار.",
+	caption: "الإيرادات اليومية بالدولار",
+	columnLabel: "اليوم",
+	valueLabel: "الإيرادات",
+	detailsLabel: "عرض المبالغ",
+	comparisonLabel: "الأسبوع الماضي",
+	yTicks: ["٠", "٣ آلاف", "٦ آلاف"],
+	data: sales.data.map((day, index) => ({ ...day, label: days[index] ?? day.label })),
+	formatValue: (value: number) => value.toLocaleString("ar-EG"),
+};
+export const periods = (
+	<>
+		<option>الأيام السبعة الماضية</option>
+		<option>آخر ثلاثين يومًا</option>
+	</>
+);
+export const views = (
+	<>
+		<Ui.Radio label="قائمة" name="view" value="list" defaultChecked />
+		<Ui.Radio label="شبكة" name="view" value="grid" />
+	</>
+);
+export const message = { sender: "ليلى حسن", meta: "١٠:١٥", children: "هل تم شحن طلبي ومتى يمكنني توقع وصوله؟" };
+export const history = (
+	<>
+		<Ui.ChatMessage {...message} />
+		<Ui.ChatMessage sender="أنت" outgoing>
+			سيصل طلبك يوم الجمعة.
+		</Ui.ChatMessage>
+	</>
+);
+export const composer = {
+	label: "الرد على رسالة العميل",
+	field: { name: "message", placeholder: "اكتب رسالة هنا", required: true },
+};

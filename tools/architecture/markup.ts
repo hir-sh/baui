@@ -85,7 +85,7 @@ const checkStyle = (node: ts.Node | undefined, tokens: ReadonlySet<string>, fail
 
 const checkControl = (node: ts.JsxOpeningLikeElement, fail: Fail) => {
 	const tag = node.tagName.getText();
-	if (!["div", "span", "li", "p", "input"].includes(tag)) {
+	if (!["div", "span", "li", "p", "input", "section", "article", "aside"].includes(tag)) {
 		return;
 	}
 	const attributes = new Map(
@@ -99,7 +99,7 @@ const checkControl = (node: ts.JsxOpeningLikeElement, fail: Fail) => {
 	}
 	const role = text(attributes.get("role"));
 	const clickable = attributes.has("onClick") && !attributes.has("role");
-	if (roles.has(role) || clickable) {
+	if (roles.has(role) || role === "dialog" || clickable) {
 		fail("native-control", `Use a native control instead of an interactive <${tag}>.`);
 	}
 };

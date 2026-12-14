@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 
 import Progress from "@/components/feedback/Progress";
 import Heading from "@/components/foundations/Heading";
@@ -17,11 +17,13 @@ export const Playground = example(
 		<Theme {...props}>
 			<Panel>
 				<Stack>
-					<Heading>Dispatch</Heading>
+					<Heading>{props.lang === "ar" ? "إرسال الطلبات للعملاء" : "Dispatch"}</Heading>
 					<Progress aria-label="Orders shipped" max={100} value={65} />
-					<Text>65 of 100 orders shipped</Text>
+					<Text>{props.lang === "ar" ? "تم شحن ٦٥ من أصل ١٠٠ طلب" : "65 of 100 orders shipped"}</Text>
 				</Stack>
 			</Panel>
 		</Theme>
 	),
 );
+
+export const Translated = translated(Playground);

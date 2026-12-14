@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 
 import Input from "./Input";
 
@@ -16,3 +16,5 @@ export const Playground = example(
 	(props) => <Input {...props} value={props.type?.toLowerCase() === "file" ? undefined : props.value} />,
 	{ type: { control: "text" } },
 );
+
+export const Translated = translated(Playground, { "aria-label": "البحث عن طلب", placeholder: "أدخل رقم الطلب للبحث" });

@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 import { fn } from "storybook/test";
 
 import Button from "./Button";
@@ -16,3 +16,5 @@ export const Playground = example(
 	},
 	(props) => <Button {...props} />,
 );
+
+export const Translated = translated(Playground, { children: "حفظ التغييرات على إعدادات المتجر" });

@@ -1,4 +1,5 @@
-import { example } from "@stories/example";
+import * as ar from "@stories/arabic";
+import { example, translated } from "@stories/example";
 import { conversation, message } from "@stories/messaging";
 
 import ChatLog from "@/components/messaging/ChatLog";
@@ -12,3 +13,5 @@ export const Playground = example("ChatMessage", { ...message, outgoing: false }
 		<ChatMessage {...props} />
 	</ChatLog>
 ));
+
+export const Translated = translated(Playground, { ...ar.message });

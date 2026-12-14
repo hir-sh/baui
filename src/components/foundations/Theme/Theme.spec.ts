@@ -1,10 +1,38 @@
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import { series } from "@tests/chartData";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
+import Chart from "@/components/charts/Chart";
+import Heading from "@/components/foundations/Heading";
 
 import Theme from "./Theme";
+
+test("consumer fonts and both chart colors reach their rendered roles", async ({ colorScheme, page }) => {
+	await page.emulateMedia({ forcedColors: "none" });
+	const style = {
+		"--baui-primary": "#9375e5",
+		"--baui-secondary": "#bf7638",
+		"--baui-body-font": "monospace",
+		"--baui-display-font": "serif",
+	};
+	await openUI(
+		page,
+		h(
+			Theme,
+			{ style, mode: colorScheme === "dark" ? "dark" : "light" },
+			h(Heading, null, "Performance"),
+			h("p", null, "Readings"),
+			h(Chart, series),
+		),
+		colorScheme,
+	);
+	await expect(page.getByText("Readings", { exact: true })).toHaveCSS("font-family", "monospace");
+	await expect(page.getByRole("heading", { name: "Performance" })).toHaveCSS("font-family", "serif");
+	await expect(page.locator(".baui-chart-line")).toHaveCSS("stroke", "rgb(147, 117, 229)");
+	await expect(page.locator(".baui-chart-comparison")).toHaveCSS("stroke", "rgb(191, 118, 56)");
+});
 
 test("a nested theme restores the light scheme but inherits text direction", async ({ colorScheme, page }) => {
 	const content = h(

@@ -20,6 +20,7 @@ it("requires a story in the sidebar for each new component", () => {
 		componentPath: "./src/components/actions/Button/Button.tsx",
 	};
 	expect(storyId({ entries: { action: story } }, path)).toBe("action");
+	expect(() => storyId({ entries: { action: story } }, path, "Translated")).toThrow("Translated");
 	for (const change of [
 		{ tags: ["test"] },
 		{ componentPath: "./Other.tsx" },

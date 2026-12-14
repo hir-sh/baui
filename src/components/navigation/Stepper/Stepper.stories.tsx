@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 import { cart, flow, pay } from "@stories/navigation";
 
 import Step from "@/components/navigation/Step";
@@ -9,8 +9,10 @@ export default { title: "Navigation/Stepper", component: Stepper };
 
 export const Playground = example("Stepper", flow, (props) => (
 	<Stepper {...props}>
-		{cart}
-		<Step active>Delivery</Step>
-		{pay}
+		{cart(props.lang)}
+		<Step active>{props.lang === "ar" ? "تسليم الطلب إلى المنزل" : "Delivery"}</Step>
+		{pay(props.lang)}
 	</Stepper>
 ));
+
+export const Translated = translated(Playground, { "aria-label": "خطوات إتمام عملية الشراء" });

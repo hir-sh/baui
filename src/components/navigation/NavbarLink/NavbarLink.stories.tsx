@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 import { account, orders, store } from "@stories/navigation";
 
 import Icon from "@/components/foundations/Icon";
@@ -14,7 +14,7 @@ export const Playground = example(
 	(props) => (
 		<Navbar {...store}>
 			<NavbarLink {...props} />
-			{account}
+			{account(props.lang)}
 		</Navbar>
 	),
 	{
@@ -32,3 +32,5 @@ export const Playground = example(
 		},
 	},
 );
+
+export const Translated = translated(Playground, { children: "طلباتي الحالية" });

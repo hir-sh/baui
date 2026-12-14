@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 
 import Meter from "./Meter";
 
@@ -10,10 +10,14 @@ export const Playground = example(
 	(props) => (
 		<>
 			<label htmlFor={props.id ?? "storage"}>
-				Storage used: {props.value} of {props.max} GB
+				{props.lang === "ar"
+					? `المساحة المستخدمة: ${String(props.value)} من ${String(props.max)} غيغابايت`
+					: `Storage used: ${String(props.value)} of ${String(props.max)} GB`}
 			</label>
 			<Meter {...props} id={props.id ?? "storage"} />
 		</>
 	),
 	{ value: { control: { type: "range", min: 0, max: 100 } } },
 );
+
+export const Translated = translated(Playground);

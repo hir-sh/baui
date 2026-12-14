@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 import { fn } from "storybook/test";
 
 import Icon from "@/components/foundations/Icon";
@@ -23,3 +23,5 @@ export const Playground = example(
 		</IconButton>
 	),
 );
+
+export const Translated = translated(Playground, { "aria-label": "إضافة منتج جديد إلى المتجر" });

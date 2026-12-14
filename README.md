@@ -5,6 +5,7 @@ React 19 and TypeScript components for admin dashboards. Start with the [Forma d
 ## Find components from an agent
 
 - Run `npm run --silent catalog` to list exports. In an installed app use `npx --no-install baui-catalog`.
+- For a local MCP client, use command `npx` with args `["--no-install", "baui-catalog", "--mcp"]` in the consuming app. In this checkout use `node tools/catalog.js --mcp`. The read-only `baui_catalog` tool accepts `query` and `property`. It reads the same generated catalog as the CLI.
 - Pass `Chart` for its contract, `Chart data` for nested fields and valid prop combinations, or `Chart '*'` for all native props. A miss returns `[]` and exit code 1. The [catalog](api/catalog.json) comes from the package declarations.
 - Set `lang` and `dir` on `Theme`. Pass translated copy, including accessible names. Format dates and amounts with `Intl`. Import `tokens` from the package for CSS variable references in React styles.
 

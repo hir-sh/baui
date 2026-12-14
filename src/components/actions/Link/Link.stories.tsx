@@ -1,7 +1,9 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 
 import Link from "./Link";
 
 export default { title: "Actions/Link", component: Link };
 
 export const Playground = example("Link", { children: "View orders", href: "#orders" }, (props) => <Link {...props} />);
+
+export const Translated = translated(Playground, { children: "عرض جميع الطلبات الأخيرة" });

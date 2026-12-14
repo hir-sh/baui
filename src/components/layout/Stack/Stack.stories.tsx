@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 
 import Heading from "@/components/foundations/Heading";
 import Text from "@/components/foundations/Text";
@@ -9,8 +9,10 @@ export default { title: "Layout/Stack", component: Stack };
 
 export const Playground = example("Stack", { gap: "sm" }, (props) => (
 	<Stack {...props}>
-		<Heading>Delivery</Heading>
-		<Text>Arrives on Friday</Text>
-		<Text tone="muted">Tracking number 123456</Text>
+		<Heading>{props.lang === "ar" ? "موعد تسليم الطلب" : "Delivery"}</Heading>
+		<Text>{props.lang === "ar" ? "يصل الطلب يوم الجمعة" : "Arrives on Friday"}</Text>
+		<Text tone="muted">{props.lang === "ar" ? "رقم التتبع ١٢٣٤٥٦" : "Tracking number 123456"}</Text>
 	</Stack>
 ));
+
+export const Translated = translated(Playground);

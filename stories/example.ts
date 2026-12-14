@@ -7,6 +7,17 @@ type Name = Exclude<keyof typeof Ui, "tokens">;
 type Props<N extends Name> = ComponentProps<(typeof Ui)[N]>;
 type Field = (typeof catalog.definitions)[number];
 
+export const translated = <P extends object>(
+	story: { args: P; render: (props: P) => ReactElement; argTypes: Record<string, object> },
+	copy: Partial<NoInfer<P>> = {},
+) => ({
+	...story,
+	name: "Translated",
+	args: { ...story.args, dir: "rtl", lang: "ar", ...copy },
+});
+
+const markRef = (element: Element | null) => element?.setAttribute("data-story-ref", "attached");
+
 const control = ({ name, type }: Field) => {
 	const values = type.split(" | ").filter((value) => value !== "undefined");
 	if (values.every((value) => /^(?:"[^"]*"|\d+)$/u.test(value))) {
@@ -66,5 +77,16 @@ export const example = <N extends Name>(
 	for (const key in overrides) {
 		argTypes[key] = { ...argTypes[key], ...overrides[key] };
 	}
-	return { name, args, render, argTypes };
+	const preview = (props: Props<N>) => {
+		if (props.className !== "story-probe") {
+			return render(props);
+		}
+		return render({
+			...props,
+			ref: markRef,
+			"data-consumer": "native",
+			style: { ...props.style, "--consumer-probe": "forwarded" },
+		});
+	};
+	return { name, args, render: preview, argTypes };
 };

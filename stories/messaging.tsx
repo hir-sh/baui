@@ -1,6 +1,7 @@
 import { type ComponentProps, useState } from "react";
 
 import * as Ui from "../src";
+import * as ar from "./arabic";
 export const message = { sender: "Avery Lee", meta: "10:15", children: "Has my order shipped?" };
 export const thread = { ...message, href: "#avery", unreadLabel: "Unread" };
 export const inbox = { "aria-label": "Conversations" };
@@ -24,8 +25,8 @@ export const Replies = (props: ComponentProps<typeof Ui.ChatComposer>) => {
 	};
 	return (
 		<>
-			<Ui.ChatLog {...conversation} followLatest>
-				{history}
+			<Ui.ChatLog aria-label={props.lang === "ar" ? "محادثة الطلب" : conversation["aria-label"]} followLatest>
+				{props.lang === "ar" ? ar.history : history}
 				{messages.map(({ id, text }) => (
 					<Ui.ChatMessage key={id} sender="You" outgoing>
 						{text}
@@ -33,7 +34,7 @@ export const Replies = (props: ComponentProps<typeof Ui.ChatComposer>) => {
 				))}
 			</Ui.ChatLog>
 			<Ui.ChatComposer {...props} action={send}>
-				<Ui.Button type="submit">Send</Ui.Button>
+				<Ui.Button type="submit">{props.lang === "ar" ? "إرسال" : "Send"}</Ui.Button>
 			</Ui.ChatComposer>
 		</>
 	);

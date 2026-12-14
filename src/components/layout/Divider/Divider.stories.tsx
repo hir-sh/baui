@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 
 import Stack from "@/components/layout/Stack";
 
@@ -8,8 +8,10 @@ export default { title: "Layout/Divider", component: Divider };
 
 export const Playground = example("Divider", {}, (props) => (
 	<Stack>
-		Order details
+		{props.lang === "ar" ? "تفاصيل الطلب الأخير" : "Order details"}
 		<Divider {...props} />
-		Delivery address
+		{props.lang === "ar" ? "عنوان تسليم الطلب" : "Delivery address"}
 	</Stack>
 ));
+
+export const Translated = translated(Playground);

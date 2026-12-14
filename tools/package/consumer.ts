@@ -41,8 +41,43 @@ const unpack = (cwd: string, pkg: Package, archive: string) => {
 	return installed;
 };
 
-export const checkConsumer = (cwd: string, pkg: Package, archive: string) => {
-	const installed = unpack(cwd, pkg, archive);
+const checkMcp = (cwd: string, cli: string, expected: string) => {
+	const input = [
+		{
+			id: 0,
+			method: "initialize",
+			params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "consumer", version: "1" } },
+		},
+		{ method: "notifications/initialized" },
+		{ id: 1, method: "tools/list" },
+		{ id: 3, method: "tools/call", params: { name: "baui_catalog", arguments: null } },
+		{
+			id: 2,
+			method: "tools/call",
+			params: { name: "baui_catalog", arguments: { query: "Chart", property: "data" } },
+		},
+	]
+		.map((request) => JSON.stringify({ jsonrpc: "2.0", ...request }))
+		.join("\n");
+	const lines = execFileSync(process.execPath, [cli, "--mcp"], {
+		cwd,
+		input: `${input}\n`,
+		encoding: "utf8",
+		timeout: 10000,
+	})
+		.trim()
+		.split("\n");
+	deepStrictEqual(lines.length, 4);
+	partialDeepStrictEqual(JSON.parse(lines[0] ?? ""), { id: 0, result: { capabilities: { tools: {} } } });
+	partialDeepStrictEqual(JSON.parse(lines[1] ?? ""), { id: 1, result: { tools: [{ name: "baui_catalog" }] } });
+	partialDeepStrictEqual(JSON.parse(lines[2] ?? ""), { id: 3, error: { code: -32602 } });
+	partialDeepStrictEqual(JSON.parse(lines[3] ?? ""), {
+		id: 2,
+		result: { content: [{ text: JSON.stringify(JSON.parse(expected)) }] },
+	});
+};
+
+const checkCommands = (cwd: string, installed: string, pkg: Package) => {
 	const cli = join(installed, pkg.bin["baui-catalog"]);
 	const lookup = (component: string, prop: string) =>
 		execFileSync(process.execPath, [cli, component, prop], { cwd, encoding: "utf8" });
@@ -54,9 +89,14 @@ export const checkConsumer = (cwd: string, pkg: Package, archive: string) => {
 			{ fields: [{ name: "srcLang", type: "string", optional: false }] },
 		]);
 	}
-	partialDeepStrictEqual(JSON.parse(lookup("Chart", "data")), [
-		{ fields: [{ name: "value", type: "number", optional: false }] },
-	]);
+	const chart = lookup("Chart", "data");
+	checkMcp(cwd, cli, chart);
+	partialDeepStrictEqual(JSON.parse(chart), [{ fields: [{ name: "value", type: "number", optional: false }] }]);
+};
+
+export const checkConsumer = (cwd: string, pkg: Package, archive: string) => {
+	const installed = unpack(cwd, pkg, archive);
+	checkCommands(cwd, installed, pkg);
 	const file = join(cwd, "consumer.mts");
 	writeFileSync(
 		file,
@@ -72,13 +112,33 @@ export const checkConsumer = (cwd: string, pkg: Package, archive: string) => {
 			if (JSON.stringify(Object.keys(ui).sort()) !== JSON.stringify(names.sort())) {
 				throw new Error("Packed runtime exports do not match declarations");
 			}
-			const html = renderToStaticMarkup(createElement(ui.Button, {type: "submit"}, "Save"));
-			if (!html.includes('type="submit"') || !html.endsWith(">Save</button>")) {
+			const html = renderToStaticMarkup(createElement(ui.Button, {type: "submit",lang:"ar",dir:"rtl",className:"save",style:{padding:7}}, "حفظ"));
+			if (!['type="submit"','lang="ar"','dir="rtl"','save','padding:7', '>حفظ</button>'].every(value=>html.includes(value))) {
 				throw new Error("React SSR failed");
 			}
 		`,
 	);
 	const catalog = checkApi(join(installed, "dist"), file);
+	for (const item of catalog.exports.filter((entry) => entry.runtime && entry.name !== "tokens")) {
+		ok(
+			item.description.trim() !== "" && item.element !== undefined,
+			`${item.name}: document the component and expose its native ref`,
+		);
+		const keys = new Set([
+			...item.properties.map((prop) => prop.name),
+			...item.native.map((index) => catalog.definitions[index]?.name),
+		]);
+		for (const key of [
+			"ref",
+			"className",
+			"style",
+			"id",
+			"lang",
+			...(item.element.startsWith("SVG") ? [] : ["dir"]),
+		]) {
+			ok(keys.has(key), `${item.name}: missing consumer prop ${key}`);
+		}
+	}
 	deepStrictEqual(
 		JSON.parse(readFileSync(join(installed, "catalog.json"), "utf8")),
 		JSON.parse(JSON.stringify(catalog)),

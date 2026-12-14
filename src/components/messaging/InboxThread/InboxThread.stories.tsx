@@ -1,4 +1,5 @@
-import { example } from "@stories/example";
+import * as ar from "@stories/arabic";
+import { example, translated } from "@stories/example";
 import { inbox, thread } from "@stories/messaging";
 
 import Avatar from "@/components/media/Avatar";
@@ -24,3 +25,5 @@ export const Playground = example(
 		},
 	},
 );
+
+export const Translated = translated(Playground, { ...ar.message, unreadLabel: "رسالة غير مقروءة" });

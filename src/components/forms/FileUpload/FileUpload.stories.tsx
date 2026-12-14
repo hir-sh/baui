@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 
 import FileUpload from "./FileUpload";
 
@@ -15,3 +15,5 @@ export const Playground = example(
 	(props) => <FileUpload {...props} value={undefined} />,
 	{ value: { control: false, description: "Choose a file in the preview. The browser sets its value." } },
 );
+
+export const Translated = translated(Playground, { "aria-label": "تحميل إيصالات الشراء" });

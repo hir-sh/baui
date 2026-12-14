@@ -1,8 +1,9 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
+import { checkConsumer } from "./consumer.ts";
 import { gallery } from "./gallery.ts";
 import { checkIcons } from "./icons.ts";
 import { captureStates } from "./states.ts";
@@ -10,7 +11,7 @@ import { captureStates } from "./states.ts";
 interface Story {
 	name: string;
 	id: string;
-	translated: string | undefined;
+	translated: string;
 }
 
 const standard = [
@@ -107,6 +108,14 @@ const inspect = async (page: Page, mode: Profile["mode"]) => {
 const filename = ({ large, mode, rtl, width }: Profile) =>
 	`${String(width)}-${mode}${rtl === true ? "-rtl" : ""}${large === true ? "-200" : ""}.png`;
 
+const checkImages = (images: string[]) => {
+	for (const path of images) {
+		if (!statSync(path).size) {
+			throw new Error(`Empty visual evidence: ${path}`);
+		}
+	}
+};
+
 const capture = async (page: Page, base: string, story: Story, profiles: readonly Profile[]) => {
 	const { id, name, translated } = story;
 	const folder = `reports/visual/${profiles === standard ? "all/" : ""}${name}`;
@@ -115,11 +124,12 @@ const capture = async (page: Page, base: string, story: Story, profiles: readonl
 	const shots = [];
 	for (const profile of profiles) {
 		const { mode, rtl, width } = profile;
-		const example = rtl === true ? (translated ?? id) : id;
+		const example = rtl === true ? translated : id;
 		const url = `${base}iframe.html?viewMode=story&id=${example}`;
 		const file = filename(profile);
 		try {
 			await open(page, url, name, profile);
+			await checkConsumer(page, name, rtl === true);
 			await page.screenshot({ path: `${folder}/${file}`, fullPage: true, animations: "disabled" });
 			const checks = await inspect(page, mode);
 			const states = [390, 1440].includes(width)
@@ -132,7 +142,25 @@ const capture = async (page: Page, base: string, story: Story, profiles: readonl
 	}
 	writeFileSync(`${folder}/review.json`, JSON.stringify(shots, null, 2));
 	gallery(folder, shots);
-	return shots.flatMap(({ file, issues }) => issues.map((issue) => `${folder}/${file}: ${issue}`));
+	const images = shots.flatMap(({ file, states }) => [`${folder}/${file}`, ...states.flatMap((row) => row.files)]);
+	checkImages(images);
+	return {
+		name,
+		folder,
+		images,
+		manual: shots.flatMap(({ file, manual }) => manual.map((note) => `${file}: ${note}`)),
+		errors: shots.flatMap(({ file, issues }) => issues.map((issue) => `${folder}/${file}: ${issue}`)),
+	};
+};
+
+const publish = (evidence: Awaited<ReturnType<typeof capture>>[], output: string, full: boolean) => {
+	const errors = evidence.flatMap((item) => item.errors);
+	if (errors.length > 0) {
+		throw new Error(errors.join("\n"));
+	}
+	if (full) {
+		writeFileSync(output, JSON.stringify(evidence, null, 2));
+	}
 };
 
 export const review = async (page: Page, base: string, stories: Story[], selected?: string[]) => {
@@ -142,16 +170,18 @@ export const review = async (page: Page, base: string, stories: Story[], selecte
 	}
 	const profiles = selected ? samples : standard;
 	page.setDefaultTimeout(10000);
-	const errors = [];
+	const evidence = [];
+	const output = "reports/visual/all/evidence.json";
+	if (!selected) {
+		rmSync(output, { force: true });
+	}
 	for (const name of names) {
 		const story = stories.find((entry) => entry.name === name);
 		if (!story) {
 			throw new Error(`Unknown component: ${name}`);
 		}
-		errors.push(...(await capture(page, base, story, profiles)));
+		evidence.push(await capture(page, base, story, profiles));
 	}
 	process.stdout.write(`Captured ${String(names.length * profiles.length)} previews in reports/visual/.\n`);
-	if (errors.length > 0) {
-		throw new Error(errors.join("\n"));
-	}
+	publish(evidence, output, selected === undefined);
 };

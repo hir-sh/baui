@@ -1,4 +1,5 @@
-import { example } from "@stories/example";
+import * as ar from "@stories/arabic";
+import { example, translated } from "@stories/example";
 import { sales } from "@stories/samples";
 
 import Panel from "@/components/layout/Panel";
@@ -22,3 +23,5 @@ export const Playground = example(
 		max: { control: { type: "number", min: 1 } },
 	},
 );
+
+export const Translated = translated(Playground, { ...ar.chart });
