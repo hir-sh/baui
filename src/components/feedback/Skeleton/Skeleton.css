@@ -4,4 +4,22 @@
 	background: var(--aui-line);
 	border-radius: var(--aui-curve);
 	corner-shape: var(--aui-card-shape);
+
+	&[data-shape="avatar"] {
+		flex: none;
+		inline-size: var(--aui-space-32);
+		block-size: auto;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		corner-shape: round;
+	}
+
+	&[data-shape="panel"] {
+		block-size: 10rem;
+		border-radius: var(--aui-panel-radius);
+	}
+
+	@media (forced-colors: active) {
+		border: 1px dashed GrayText;
+	}
 }

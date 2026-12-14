@@ -31,7 +31,7 @@
 	}
 
 	@media (hover: hover) {
-		&:where(:enabled):hover {
+		&:where(:enabled:not([readonly])):hover {
 			background-color: var(--aui-hover);
 		}
 	}
@@ -41,6 +41,12 @@
 		outline: var(--aui-space-2) solid var(--aui-focus);
 		outline-offset: 0;
 		background-color: var(--aui-panel);
+	}
+
+	&[readonly] {
+		background-color: var(--aui-panel);
+		border-color: var(--aui-edge);
+		border-style: dashed;
 	}
 
 	&:is([aria-invalid="true"], :user-invalid) {

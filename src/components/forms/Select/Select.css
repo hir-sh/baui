@@ -80,7 +80,16 @@
 				background: var(--aui-soft);
 			}
 
-			&:hover {
+			&:disabled {
+				color: var(--aui-mute);
+				cursor: not-allowed;
+			}
+
+			&:focus-visible {
+				outline: var(--aui-space-2) solid var(--aui-focus);
+			}
+
+			&:enabled:hover {
 				background: var(--aui-hover);
 			}
 		}

@@ -21,6 +21,27 @@ test("a narrow overview simplifies the plot and keeps every value in reach", asy
 	await expect(chart.getByRole("cell", { name: "140 W", exact: true })).toBeVisible();
 });
 
+test("the legend follows the visible series in a narrow bar overview", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 768, height: 800 });
+	await openUI(
+		page,
+		createElement(Chart, {
+			...series,
+			overview: true,
+			variant: "bar",
+			legend: true,
+			style: { maxInlineSize: "18rem" },
+		}),
+		colorScheme,
+	);
+	const key = page.locator("figcaption");
+	await expect(key.getByText(series.comparisonLabel)).toBeVisible();
+	await expect(page.locator(".aui-chart-bars")).toBeVisible();
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(key).toBeHidden();
+	await expect(page.locator(".aui-chart-bars")).toBeHidden();
+});
+
 test("a wide phone still shows one trend and exposes the details link on focus", async ({ colorScheme, page }) => {
 	await page.setViewportSize({ width: 623, height: 880 });
 	await openUI(page, createElement(Chart, { ...series, detailsHref: "#readings", overview: true }), colorScheme);

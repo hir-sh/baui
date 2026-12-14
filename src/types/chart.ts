@@ -15,10 +15,14 @@ export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 		variant?: "line" | "bar";
 		/** Show only the main trend on phones. Hide the comparison and peak in narrow panels. */
 		overview?: boolean;
-		/** Positive upper bound of the scale. */
+		/** Lower bound for signed data. Defaults to zero. Keep zero inside the scale. */
+		min?: number;
+		/** Upper bound of the scale. Must exceed min and include all values. */
 		max: number;
-		/** Equally spaced labels from zero to max. Use short, localized labels. */
+		/** Equally spaced labels from min to max. Use short, localized labels. */
 		yTicks: readonly string[];
+		/** Show the series names above the plot. Omit when using an external legend. */
+		legend?: boolean;
 		/** Zero-based index of the point to label on the main line. */
 		peakIndex?: number;
 		/** Describe the period, total, comparison and peak. Also shown for empty data. */
@@ -35,5 +39,6 @@ export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 export interface Plot {
 	data: Series["data"];
 	height: (value: number) => number;
+	baseline: number;
 	overview: boolean;
 }

@@ -2,6 +2,7 @@
 	padding: var(--aui-space-20) var(--aui-space-12);
 	text-overflow: ellipsis;
 	font-size: var(--aui-text-sm);
+	cursor: pointer;
 	border-color: var(--aui-edge);
 	border-style: dashed;
 
@@ -11,9 +12,20 @@
 		font: inherit;
 		font-weight: var(--aui-weight-560);
 		color: var(--aui-inverse);
-		cursor: pointer;
+		cursor: inherit;
 		background: var(--aui-action);
 		border: 0;
 		border-radius: var(--aui-pill);
+		corner-shape: var(--aui-pill-shape);
+	}
+
+	@media (hover: hover) {
+		&:where(:enabled):hover::file-selector-button {
+			background: var(--aui-action-hover);
+		}
+	}
+
+	&:where(:enabled):active::file-selector-button {
+		background: var(--aui-action-pressed);
 	}
 }

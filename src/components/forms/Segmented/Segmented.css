@@ -50,9 +50,11 @@
 			outline-offset: var(--aui-space-2);
 		}
 
-		&:where(:has(:enabled)):hover {
-			color: var(--aui-ink);
-			background: var(--aui-hover);
+		@media (hover: hover) {
+			&:where(:has(:enabled)):hover {
+				color: var(--aui-ink);
+				background: var(--aui-hover);
+			}
 		}
 
 		&:where(:has(:enabled)):active {

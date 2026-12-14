@@ -24,7 +24,7 @@ export const Replies = (props: ComponentProps<typeof Ui.ChatComposer>) => {
 	};
 	return (
 		<>
-			<Ui.ChatLog {...conversation}>
+			<Ui.ChatLog {...conversation} followLatest>
 				{history}
 				{messages.map(({ id, text }) => (
 					<Ui.ChatMessage key={id} sender="You" outgoing>

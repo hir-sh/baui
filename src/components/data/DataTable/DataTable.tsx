@@ -4,7 +4,7 @@ import { classes } from "@/shared/classes";
 
 type TableProps = ComponentPropsWithRef<"table"> & { compact?: boolean; scrollProps?: ComponentPropsWithRef<"div"> };
 
-/** Supply a caption or accessible name. For compact records, mark cells with data-cell="id", "primary", "secondary", "date", "status" or "amount". Mark the date header too. For sorting, put a button inside a th with aria-sort. */
+/** Supply a caption or accessible name. For compact records, mark cells with data-cell="id", "primary", "secondary", "date", "status" or "amount". Mark the date header too. Compact previews hide static dates on narrow screens. Use SortHeader for sortable columns. */
 const DataTable = ({ className, compact, scrollProps, ...props }: TableProps) => (
 	<div
 		dir={props.dir}

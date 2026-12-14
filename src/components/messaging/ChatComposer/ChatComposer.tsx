@@ -1,5 +1,6 @@
 import { type ComponentPropsWithRef, type ReactNode } from "react";
 
+import Textarea from "@/components/forms/Textarea";
 import { classes } from "@/shared/classes";
 
 type ComposerProps = ComponentPropsWithRef<"form"> & {
@@ -12,7 +13,7 @@ const ChatComposer = ({ children, className, field, label, ...props }: ComposerP
 	<form className={classes("aui-chat-composer", className)} {...props}>
 		<label>
 			{label}
-			<textarea rows={2} {...field} />
+			<Textarea rows={2} {...field} />
 		</label>
 		{children}
 	</form>

@@ -24,7 +24,7 @@ export default {
 				style={{
 					minHeight: "100dvh",
 					background: tokens["--aui-canvas"],
-					padding: name === "Shell" ? 0 : tokens["--aui-inset"],
+					padding: name === "Shell" || name === "Forma" ? 0 : tokens["--aui-inset"],
 				}}
 			>
 				<Story />

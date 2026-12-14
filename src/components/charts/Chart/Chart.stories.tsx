@@ -11,7 +11,7 @@ const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "U
 const currency = (value: number) => dollars.format(value);
 export const Playground = example(
 	"Chart",
-	{ ...sales, overview: false, formatValue: currency },
+	{ ...sales, overview: false, formatValue: currency, legend: true },
 	(props) => (
 		<Panel>
 			<Chart {...props} />

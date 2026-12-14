@@ -1,21 +1,28 @@
 .aui-shell {
 	max-inline-size: 96rem;
-	padding: var(--aui-space-14) var(--aui-inset) var(--aui-space-48);
+
+	--aui-shell-bottom: 0px;
+	padding: var(--aui-space-14) var(--aui-inset) max(var(--aui-space-48), var(--aui-shell-bottom));
 	margin-inline: auto;
 	container: aui-shell / inline-size;
 
 	@media (width < 39rem) {
-		&:has(.aui-navbar[data-position="auto"]) {
-			padding-block-end: var(--aui-dock-space);
-		}
-
-		& :is(input, textarea):focus {
-			scroll-margin-block: 6rem;
+		&:has(.aui-navbar:where([data-position="auto"]:not([hidden]))) {
+			--aui-shell-bottom: var(--aui-dock-space);
 		}
 	}
 
-	&:has(.aui-navbar[data-position="bottom"]) {
-		padding-block-end: var(--aui-dock-space);
+	&:has(.aui-navbar:where([data-position="bottom"]:not([hidden]))) {
+		--aui-shell-bottom: var(--aui-dock-space);
+	}
+
+	& :where(:focus, :target):not(:where(.aui-navbar *)) {
+		scroll-margin-block-end: var(--aui-shell-bottom);
+	}
+
+	&:has(.aui-navbar:where([data-position="sticky"]:not([hidden])))
+		:where(:focus, :target):not(:where(.aui-navbar *)) {
+		scroll-margin-block-start: calc(6rem + env(safe-area-inset-top));
 	}
 
 	@media (width >= 39rem) {

@@ -1,0 +1,17 @@
+.aui-table :where([aria-sort] > button)::after,
+.aui-sort-header:not([aria-sort]) > button::after {
+	content: " ↕" / "";
+}
+
+.aui-table :where([aria-sort="ascending"] > button)::after {
+	content: " ↑" / "";
+}
+
+.aui-table :where([aria-sort="descending"] > button)::after {
+	content: " ↓" / "";
+}
+
+.aui-sort-header[aria-sort] > button {
+	font-weight: var(--aui-weight-620);
+	color: var(--aui-ink);
+}

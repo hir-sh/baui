@@ -17,12 +17,6 @@
 	border-radius: var(--aui-pill);
 	corner-shape: var(--aui-pill-shape);
 
-	@media (prefers-reduced-motion: no-preference) {
-		transition:
-			background-color var(--aui-fast),
-			color var(--aui-fast);
-	}
-
 	@media (hover: hover) {
 		&:hover {
 			color: var(--aui-ink);

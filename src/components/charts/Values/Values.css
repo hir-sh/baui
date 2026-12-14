@@ -13,9 +13,20 @@
 
 .aui-chart summary {
 	min-block-size: var(--aui-target);
-	padding-block: var(--aui-space-12);
+	padding: var(--aui-space-12);
 	font-size: var(--aui-text-md);
 	font-weight: var(--aui-weight-560);
+	border-radius: var(--aui-radius);
+
+	@media (hover: hover) {
+		&:hover {
+			background: var(--aui-hover);
+		}
+	}
+
+	&:active {
+		background: var(--aui-pressed);
+	}
 }
 
 .aui-chart table {

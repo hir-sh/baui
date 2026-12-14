@@ -4,6 +4,4 @@ import Skeleton from "./Skeleton";
 
 export default { title: "Feedback/Skeleton", component: Skeleton };
 
-export const Playground = example("Skeleton", { style: { inlineSize: "75%", blockSize: "2rem" } }, (props) => (
-	<Skeleton {...props} />
-));
+export const Playground = example("Skeleton", { shape: "text" }, (props) => <Skeleton {...props} />);

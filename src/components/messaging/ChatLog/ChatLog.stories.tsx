@@ -5,4 +5,6 @@ import ChatLog from "./ChatLog";
 
 export default { title: "Messaging/ChatLog", component: ChatLog };
 
-export const Playground = example("ChatLog", conversation, (props) => <ChatLog {...props}>{history}</ChatLog>);
+export const Playground = example("ChatLog", { ...conversation, followLatest: true }, (props) => (
+	<ChatLog {...props}>{history}</ChatLog>
+));

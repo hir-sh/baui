@@ -64,7 +64,36 @@ const ticks = (plot: Plot, bars: boolean) => (
 	</>
 );
 
-/** Plot evenly spaced values from zero to max. Use unique row labels and mark only the dates to show. */
+const scale = (min: number, max: number) => {
+	const range = max - min;
+	if (!Number.isFinite(range) || range <= 0 || min > 0 || max < 0) {
+		throw new RangeError("Chart requires a finite scale with min < max that includes zero");
+	}
+	return (value: number) => ((value - min) * 100) / range;
+};
+
+const seriesKey = (visible: boolean | undefined, label: string, comparison?: string) =>
+	visible === true && (
+		<figcaption className="aui-chart-key">
+			<span>{label}</span>
+			{comparison !== undefined && <span>{comparison}</span>}
+		</figcaption>
+	);
+
+const axis = (labels: readonly string[], baseline: number) => (
+	<>
+		{baseline > 0 && <div className="aui-chart-zero" style={{ insetBlockEnd: percent(baseline) }} />}
+		<div className="aui-chart-axis">
+			{labels.map((label) => (
+				<div key={label}>
+					<span>{label}</span>
+				</div>
+			))}
+		</div>
+	</>
+);
+
+/** Plot evenly spaced samples. Use unique row labels and mark only the dates to show. */
 const Chart = (options: ChartProps) => {
 	const {
 		caption,
@@ -75,7 +104,9 @@ const Chart = (options: ChartProps) => {
 		detailsHref,
 		detailsLabel,
 		formatValue = String,
+		legend,
 		max,
+		min = 0,
 		overview,
 		peakIndex,
 		summary,
@@ -85,25 +116,20 @@ const Chart = (options: ChartProps) => {
 		...props
 	} = options;
 	const bars = variant === "bar";
-	const height = (value: number) => (value * 100) / max;
-	const plot = { data, height, overview: overview === true };
-	const peak = bars ? undefined : peakMarker(plot, peakIndex);
-	const values = { caption, columnLabel, comparisonLabel, data, detailsHref, detailsLabel, formatValue, valueLabel };
 	const root = { ...props, className: classes("aui-chart", className) };
 	if (data.length === 0) {
 		return <figure {...root}>{summary}</figure>;
 	}
+	const height = scale(min, max);
+	const plot = { data, height, overview: overview === true, baseline: height(0) };
+	const peak = bars ? undefined : peakMarker(plot, peakIndex);
+	const values = { caption, columnLabel, comparisonLabel, data, detailsHref, detailsLabel, formatValue, valueLabel };
 	return (
 		<figure aria-label={summary} {...root} data-overview={overview} data-variant={variant}>
+			{seriesKey(legend, valueLabel, comparisonLabel)}
 			<div aria-hidden="true" className="aui-chart-graph" data-raised={peak?.raised}>
 				<div className="aui-chart-plot">
-					<div className="aui-chart-axis">
-						{yTicks.map((label) => (
-							<div key={label}>
-								<span>{label}</span>
-							</div>
-						))}
-					</div>
+					{axis(yTicks, plot.baseline)}
 					{graph(plot, bars)}
 					{peak !== undefined && (
 						<div className="aui-chart-peak" style={peak.style}>

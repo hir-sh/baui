@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef } from "react";
 
 import { classes } from "@/shared/classes";
 
-/** Name with aria-labelledby. Call ref.current.showModal() and include a form with method="dialog". */
+/** Name with aria-labelledby. Match id to a Button with command="show-modal" and commandfor. Include a close action. */
 const Dialog = ({ className, ...props }: ComponentPropsWithRef<"dialog">) => (
 	<dialog className={classes("aui-dialog", className)} {...props} />
 );

@@ -1,11 +1,13 @@
 .aui-field {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: var(--aui-field-gap);
 	min-inline-size: 0;
 	font-size: var(--aui-text-field);
 	font-weight: var(--aui-weight-500);
 
 	& [role="alert"] {
+		font-weight: var(--aui-weight-560);
 		color: var(--aui-red);
 	}
 }

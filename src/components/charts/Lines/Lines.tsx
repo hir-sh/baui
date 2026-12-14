@@ -4,10 +4,11 @@ import type { Plot } from "@/types/chart";
 
 import { curve } from "./curve";
 
-const Lines = ({ data, height, overview }: Plot) => {
+const Lines = ({ baseline, data, height, overview }: Plot) => {
 	const id = useId();
 	const width = overview ? 780 : 3 * Math.max(1, data.length - 1);
 	const depth = overview ? 240 : 100;
+	const zero = depth - (baseline * depth) / 100;
 	const path = curve(
 		data.map((point) => height(point.value)),
 		width,
@@ -26,7 +27,7 @@ const Lines = ({ data, height, overview }: Plot) => {
 					<stop offset="1" stopColor="var(--aui-primary)" stopOpacity=".015" />
 				</linearGradient>
 			</defs>
-			{data.length > 1 && <path d={`${path} V${String(depth)} H0Z`} fill={`url(#${id})`} />}
+			{data.length > 1 && <path d={`${path} V${String(zero)} H0Z`} fill={`url(#${id})`} />}
 			{comparison !== "" && <path className="aui-chart-comparison" d={comparison} />}
 			<path className="aui-chart-line" d={path} />
 		</svg>

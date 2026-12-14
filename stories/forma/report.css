@@ -1,0 +1,162 @@
+.store .store-report {
+	margin-block-start: var(--aui-gap);
+	scroll-margin-block-start: 0.75rem;
+}
+
+.store-body,
+.store-fields {
+	display: grid;
+	gap: 1.1rem;
+	min-inline-size: 0;
+}
+
+.store-fields > :last-child {
+	grid-column: 1/-1;
+}
+
+.store-body fieldset {
+	display: grid;
+	gap: 0.35rem;
+	align-content: start;
+	font-size: var(--aui-text-field);
+
+	& legend {
+		padding: 0;
+		margin-block-end: 0.7rem;
+		font-weight: 610;
+	}
+}
+
+.store-report form > .aui-cluster {
+	gap: 0.7rem;
+	margin-block-start: 1rem;
+
+	& small {
+		margin-inline-end: auto;
+	}
+}
+
+.store-report label:has(:focus-visible) {
+	outline: var(--aui-space-3) solid var(--aui-focus);
+	outline-offset: var(--aui-space-3);
+}
+
+.store-report :where(:checked) ~ svg,
+.store-report [href="#report-end"] svg {
+	rotate: 180deg;
+}
+
+.store-report :checked + span:where(:has(+ span)),
+.store-report :not(:checked) + span + span,
+.store-report:where(:not(:has([name="preview"]:checked))) .store-summary,
+.store-report:where(:not(:has([name="revenue"]:checked))) .result-revenue,
+.store-report:where(:not(:has([name="orders"]:checked))) .result-orders,
+.store-report:where(:not(:has([name="product"]:checked))) .result-product,
+.store-report:where(:has([role="switch"]:checked)) .store-summary p {
+	display: none;
+}
+
+.store-report .store-summary {
+	margin-block-start: 1.25rem;
+
+	& dl {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+		gap: 0.75rem;
+	}
+
+	& div {
+		padding: 1rem;
+		background: var(--aui-soft);
+		border-radius: var(--aui-radius);
+	}
+
+	& dt {
+		font-size: var(--aui-text-md);
+		color: var(--aui-mute);
+	}
+
+	& dd {
+		font-size: 1.25rem;
+		font-weight: var(--aui-weight-620);
+	}
+}
+
+@media (width < 39rem) {
+	.store-report:not(:target) {
+		padding: 0.75rem;
+		padding-inline-start: var(--aui-pad);
+	}
+
+	.store-report:not(:target) :is(form, [href="#report-end"]),
+	.store-report:target [href="#builder"] {
+		display: none;
+	}
+
+	.store-report .aui-panel-header {
+		gap: 0.35rem;
+		margin: 0;
+	}
+
+	.store-report .aui-heading {
+		font-size: 1.1rem;
+	}
+
+	.store-report form {
+		margin-block-start: 1.1rem;
+	}
+
+	.store-report form .aui-action {
+		flex-grow: 1;
+	}
+}
+
+@media (width >= 39rem) {
+	.store-report .aui-panel-header a {
+		display: none;
+	}
+
+	.store-report form > .aui-cluster {
+		margin-block-start: 1.45rem;
+	}
+}
+
+@container (width >= 30rem) {
+	.store-fields {
+		grid-template-columns: 1.3fr 1fr;
+	}
+}
+
+@container (width < 46rem) {
+	.store-body {
+		gap: 1.5rem;
+	}
+
+	.store-body fieldset {
+		gap: 0;
+
+		& legend {
+			margin-block-end: 0.35rem;
+		}
+	}
+
+	.store-report form > .aui-cluster {
+		justify-content: start;
+	}
+
+	.store-report form small {
+		flex-basis: 100%;
+	}
+}
+
+@container (width >= 46rem) {
+	.store-body {
+		grid-template-columns: minmax(0, 1.95fr) minmax(16rem, 1fr);
+		gap: 2rem;
+	}
+
+	.store-body fieldset {
+		padding-inline-start: 2rem;
+		border-inline-start: 1px solid var(--aui-line);
+	}
+}

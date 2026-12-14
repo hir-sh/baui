@@ -6,7 +6,7 @@ const Navbar = ({
 	className,
 	position = "auto",
 	...props
-}: Navigation & { position?: "auto" | "top" | "bottom" | "sidebar" }) => (
+}: Navigation & { position?: "auto" | "top" | "sticky" | "bottom" | "sidebar" }) => (
 	<nav {...props} className={classes("aui-navbar", className)} data-position={position} />
 );
 

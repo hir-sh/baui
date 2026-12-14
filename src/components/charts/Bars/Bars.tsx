@@ -20,9 +20,15 @@ const dimensions = (count: number, overview: boolean) => {
 
 const coordinate = (value: number) => Number(value.toPrecision(6));
 
-const Bars = ({ data, height, overview }: Plot) => {
+const Bars = ({ baseline, data, height, overview }: Plot) => {
 	const { bar, depth, inset, rx, ry, second, slot, width } = dimensions(data.length, overview);
-	const size = (value: number) => (height(value) * depth) / 100;
+	const bounds = (value: number) => {
+		const level = height(value);
+		return {
+			height: (Math.abs(level - baseline) * depth) / 100,
+			y: depth - (Math.max(level, baseline) * depth) / 100,
+		};
+	};
 	return (
 		<svg className="aui-chart-bars" preserveAspectRatio="none" viewBox={`0 0 ${String(width)} ${String(depth)}`}>
 			{data.map(({ comparison, label, value }, index) => {
@@ -31,22 +37,20 @@ const Bars = ({ data, height, overview }: Plot) => {
 					<g key={label}>
 						<rect
 							fill="var(--aui-primary)"
-							height={size(value)}
+							{...bounds(value)}
 							rx={rx}
 							ry={ry}
 							width={coordinate(comparison === undefined ? slot / 2 : bar)}
 							x={coordinate(x + (comparison === undefined ? slot / 4 : inset))}
-							y={depth - size(value)}
 						/>
 						{comparison !== undefined && (
 							<rect
 								fill="var(--aui-secondary)"
-								height={size(comparison)}
+								{...bounds(comparison)}
 								rx={rx}
 								ry={ry}
 								width={coordinate(bar)}
 								x={coordinate(x + second)}
-								y={depth - size(comparison)}
 							/>
 						)}
 					</g>

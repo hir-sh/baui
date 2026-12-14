@@ -1,0 +1,140 @@
+import { useRef, useState } from "react";
+
+import * as Ui from "../src";
+import { money, orders, products, tones } from "./forma/data";
+
+const rows = orders.map(([id, customer, product, , status]) => ({ id, customer, status, price: products[product][2] }));
+const pageSize = 4;
+interface Sort {
+	by: "id" | "price";
+	direction: "ascending" | "descending";
+}
+
+// Native form buttons also work against a server. This local example has no server to query.
+const column = (by: Sort["by"], label: string, sort: Sort, update: (next: Sort) => void) => {
+	const current = sort.by === by;
+	const toggle = () => {
+		update({ by, direction: current && sort.direction === "ascending" ? "descending" : "ascending" });
+	};
+	return (
+		<Ui.SortHeader buttonProps={{ onClick: toggle }} {...(current ? { direction: sort.direction } : {})}>
+			{label}
+		</Ui.SortHeader>
+	);
+};
+
+const list = (query: string, sort: Sort) => {
+	const term = query.trim().toLowerCase();
+	return rows
+		.filter(({ customer, id, status }) => `#${String(id)} ${customer} ${status}`.toLowerCase().includes(term))
+		.sort((a, b) => (sort.direction === "ascending" ? a[sort.by] - b[sort.by] : b[sort.by] - a[sort.by]));
+};
+
+const row = ({ customer, id, price, status }: (typeof rows)[number]) => (
+	<tr key={id}>
+		<th scope="row">
+			<b>{customer}</b>
+			<br />
+			<small>#{id}</small>
+		</th>
+		<td>
+			<strong>{money(price)}</strong>
+			<br />
+			<Ui.Badge tone={tones[status]}>{status}</Ui.Badge>
+		</td>
+	</tr>
+);
+
+const Pager = ({ count, goTo, page }: { page: number; count: number; goTo: (page: number) => void }) => (
+	<Ui.Cluster justify="end">
+		<Ui.Button
+			disabled={page === 0}
+			variant="secondary"
+			onClick={() => {
+				goTo(page - 1);
+			}}
+		>
+			Previous
+		</Ui.Button>
+		<Ui.Button
+			disabled={(page + 1) * pageSize >= count}
+			variant="secondary"
+			onClick={() => {
+				goTo(page + 1);
+			}}
+		>
+			Next
+		</Ui.Button>
+	</Ui.Cluster>
+);
+
+const Empty = ({ reset }: { reset: () => void }) => (
+	<Ui.EmptyState>
+		<p>Try a different name or number.</p>
+		<Ui.Button onClick={reset}>Show all orders</Ui.Button>
+	</Ui.EmptyState>
+);
+
+const range = (start: number, visible: number, total: number) =>
+	total === 0
+		? "No matching orders"
+		: `Showing ${String(start + 1)} to ${String(start + visible)} of ${String(total)} orders`;
+
+export const OrderSearch = () => {
+	const inputRef = useRef<HTMLInputElement>(null);
+	const resultsRef = useRef<HTMLDivElement>(null);
+	const [query, setQuery] = useState("");
+	const [sort, setSort] = useState<Sort>({ by: "id", direction: "descending" });
+	const [page, setPage] = useState(0);
+	const results = list(query, sort);
+	const update = (next: Sort) => {
+		setSort(next);
+		setPage(0);
+	};
+	const start = page * pageSize;
+	const visible = results.slice(start, start + pageSize);
+	const reset = () => {
+		setQuery("");
+		inputRef.current?.focus();
+	};
+	const goTo = (next: number) => {
+		setPage(next);
+		resultsRef.current?.focus();
+	};
+	return (
+		<Ui.Panel aria-label="Order search">
+			<Ui.Stack>
+				<Ui.Field help="Search by customer, order number or status." label="Find orders">
+					{(control) => (
+						<Ui.Input
+							ref={inputRef}
+							{...control}
+							type="search"
+							value={query}
+							onChange={(event) => {
+								setQuery(event.currentTarget.value);
+								setPage(0);
+							}}
+						/>
+					)}
+				</Ui.Field>
+				<output aria-live="polite">{range(start, visible.length, results.length)}</output>
+				<Ui.DataTable
+					aria-label="Order results"
+					hidden={results.length === 0}
+					scrollProps={{ ref: resultsRef, role: "region", "aria-label": "Matching orders" }}
+				>
+					<thead>
+						<tr>
+							{column("id", "Order", sort, update)}
+							{column("price", "Amount", sort, update)}
+						</tr>
+					</thead>
+					<tbody>{visible.map(row)}</tbody>
+				</Ui.DataTable>
+				{results.length === 0 && <Empty reset={reset} />}
+				{results.length > pageSize && <Pager count={results.length} goTo={goTo} page={page} />}
+			</Ui.Stack>
+		</Ui.Panel>
+	);
+};

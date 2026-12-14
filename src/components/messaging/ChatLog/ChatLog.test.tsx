@@ -14,9 +14,31 @@ it("keeps the named log focused as new messages arrive", async () => {
 	const { rerender } = render(history());
 	const log = screen.getByRole("log", { name: "Messages" });
 	expect(log).toHaveClass("aui-chat-log", "history");
+	expect(log.firstElementChild).toHaveTextContent(/^Hello$/u);
 	expect(log).toHaveAttribute("tabindex", "0");
 	await userEvent.tab();
 	rerender(history("Hi"));
 	expect(log).toHaveFocus();
 	expect(log).toHaveTextContent("HelloHi");
+	expect(screen.getAllByRole("paragraph")).toHaveLength(2);
+});
+
+it("preserves reading order, edits and focus when the reader stops following replies", async () => {
+	const history = (followLatest: boolean) => (
+		<ChatLog aria-label="Chat" followLatest={followLatest}>
+			<p>Earlier</p>
+			<p>Now</p>
+			<input aria-label="Edit reply" />
+		</ChatLog>
+	);
+	const { rerender } = render(history(true));
+	const log = screen.getByRole("log");
+	expect(log.firstElementChild).toHaveClass("aui-chat-history");
+	expect(log).toHaveAttribute("data-follow", "true");
+	expect(log).toHaveTextContent("EarlierNow");
+	await userEvent.type(screen.getByRole("textbox"), "Revised");
+	rerender(history(false));
+	expect(log).toHaveAttribute("data-follow", "false");
+	expect(screen.getByRole("textbox")).toHaveFocus();
+	expect(screen.getByRole("textbox")).toHaveValue("Revised");
 });

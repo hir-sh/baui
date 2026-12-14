@@ -6,7 +6,7 @@ import Button from "@/components/actions/Button";
 
 import DataTable from "./DataTable";
 
-const orders = (width: string) =>
+const orders = (width: string, date: React.ReactNode = "Dec 6", dateProps: React.ComponentProps<"td"> = {}) =>
 	h(
 		DataTable,
 		{ "aria-label": width, compact: true, scrollProps: { style: { width, maxWidth: "100%" } } },
@@ -33,7 +33,7 @@ const orders = (width: string) =>
 				h("th", { scope: "row", "data-cell": "id" }, "#123"),
 				h("td", { "data-cell": "primary" }, "May"),
 				h("td", { "data-cell": "secondary" }, "AirPods"),
-				h("td", { "data-cell": "date" }, "Dec 6"),
+				h("td", { "data-cell": "date", ...dateProps }, date),
 				h("td", { "data-cell": "status" }, "Paid"),
 				h("td", { "data-cell": "amount" }, "$120"),
 			),
@@ -50,6 +50,24 @@ test("table headers stay accessible when records switch from two to three lines"
 	const tiny = page.getByRole("table", { name: "14rem" });
 	await expect(tiny.getByText("$120")).toHaveCSS("grid-row-start", "3");
 	await expect(tiny.getByText("Paid")).toHaveCSS("grid-row-start", "3");
+});
+
+test("narrow records keep a date action reachable with its column heading", async ({ colorScheme, page }) => {
+	await openUI(page, orders("14rem", h("a", { href: "#delivery" }, "Reschedule")), colorScheme);
+	await expect(page.getByRole("columnheader", { name: "Date" })).toBeVisible();
+	await page.keyboard.press("Tab");
+	await page.keyboard.press("Tab");
+	const action = page.getByRole("link", { name: "Reschedule" });
+	await expect(action).toBeFocused();
+	await action.press("Enter");
+	await expect(page).toHaveURL(/#delivery$/u);
+});
+
+test("a focusable date cell stays in the keyboard path on narrow screens", async ({ colorScheme, page }) => {
+	await openUI(page, orders("14rem", "Dec 8", { tabIndex: 0 }), colorScheme);
+	await page.keyboard.press("Tab");
+	await page.keyboard.press("Tab");
+	await expect(page.getByRole("cell", { name: "Dec 8" })).toBeFocused();
 });
 
 test("a sortable comparison keeps its headers and scrolls locally", async ({ colorScheme, page }) => {

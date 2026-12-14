@@ -1,6 +1,12 @@
 # Agentic UI
 
-React 19 and TypeScript components for admin dashboards. Run `npm run catalog` to find a component or `npm run catalog -- Button onClick` to check a prop.
+React 19 and TypeScript components for admin dashboards. Start with the [Forma dashboard](stories/forma/Store.tsx).
+
+## Find components from an agent
+
+- Run `npm run --silent catalog` to list exports. In an installed app use `npx --no-install agentic-ui-catalog`.
+- Pass `Chart` for its contract, `Chart data` for nested fields and valid prop combinations, or `Chart '*'` for all native props. A miss returns `[]` and exit code 1. The [catalog](api/catalog.json) comes from the package declarations.
+- Set `lang` and `dir` on `Theme`. Pass translated copy, including accessible names. Format dates and amounts with `Intl`. Import `tokens` from the package for CSS variable references in React styles.
 
 Import `@<owner>/agentic-ui/styles.css` once. Use `@local/agentic-ui/styles.css` for the local archive. Wrap the dashboard in `Theme`. Set `mode="dark"` for dark mode. Override `--aui-primary`, `--aui-secondary`, `--aui-body-font` and `--aui-display-font` on the theme. Unlayered app styles take priority over the `agentic-ui` layer.
 
@@ -14,7 +20,7 @@ For daily work, use [focused checks and background feedback](docs/sensors.md). R
 
 ## Storybook
 
-Run `npm run storybook` and open [Storybook](http://127.0.0.1:6006). Pick a component and edit **Controls**. Use the toolbar to change theme, direction and viewport. Events, refs and fixed JSX slots show their types.
+Run `npm run storybook` and open [Forma](http://127.0.0.1:6006/?path=/story/layout-shell--forma). Pick a component and edit **Controls**. Use the toolbar to change theme, direction and viewport. Events, refs and fixed JSX slots show their types.
 
 Keep [stories beside their components](CONTRIBUTING.md#test-paths). Pass props through to the component. [Refresh the catalog](docs/package-checks.md) after API changes. `npm run storybook:check` checks the built previews and prop rows. It runs in `npm run verify`.
 

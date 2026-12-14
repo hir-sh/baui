@@ -1,9 +1,53 @@
 import { render, screen } from "@testing-library/react";
 import { labels, series } from "@tests/chartData";
 import { createRef } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 
 import Chart from "./Chart";
+
+test.each([
+	[0, 0],
+	[-3, -4],
+	[1, 5],
+	[-5, -1],
+	[0, Infinity],
+	[NaN, 3],
+])("rejects an unusable scale %s to %s", (min, max) => {
+	expect(() => renderToStaticMarkup(<Chart {...series} max={max} min={min} />)).toThrow(
+		"Chart requires a finite scale with min < max that includes zero",
+	);
+});
+
+test("signed values share a zero line, including a negative-only period", () => {
+	const data = [
+		{ label: "A", value: -25 },
+		{ label: "B", value: 0 },
+	];
+	const { container, rerender } = render(
+		<Chart {...labels} data={data} max={0} min={-50} yTicks={["-50", "0"]} legend />,
+	);
+	expect(container.querySelector(".aui-chart-zero")).toHaveStyle({ insetBlockEnd: "100%" });
+	expect(container.querySelector("figcaption")).toHaveTextContent(/^Power$/u);
+	expect(container.querySelector("path[fill]")).toHaveAttribute("d", expect.stringMatching(/^M0 50 .*3 0 V0 H0Z$/u));
+	rerender(
+		<Chart
+			{...series}
+			data={[{ label: "C", value: 100, comparison: -50 }]}
+			max={150}
+			min={-50}
+			variant="bar"
+			legend
+		/>,
+	);
+	expect(container.querySelector(".aui-chart-zero")).toHaveStyle({ insetBlockEnd: "25%" });
+	expect(container.querySelector("figcaption")).toHaveTextContent("PowerPrevious week");
+	const [positive, negative] = container.querySelectorAll("rect");
+	expect(positive).toHaveAttribute("y", "25");
+	expect(positive).toHaveAttribute("height", "50");
+	expect(negative).toHaveAttribute("y", "75");
+	expect(negative).toHaveAttribute("height", "25");
+});
 
 test("names the figure with the summary and keeps native attributes, refs and styling", () => {
 	const ref = createRef<HTMLElement>();
@@ -15,6 +59,8 @@ test("names the figure with the summary and keeps native attributes, refs and st
 	expect(figure).toHaveAttribute("data-variant", "line");
 	expect(figure).toHaveAttribute("data-overview", "true");
 	const plot = figure.querySelector(".aui-chart-graph .aui-chart-plot");
+	expect(plot?.querySelector(".aui-chart-zero")).toBeNull();
+	expect(figure.querySelector("figcaption")).toBeNull();
 	expect(plot?.parentElement).toHaveAttribute("aria-hidden", "true");
 	expect(plot?.querySelector(".aui-chart-axis")).toHaveTextContent("0 W100 W200 W");
 	const marker = plot?.querySelector(".aui-chart-peak");

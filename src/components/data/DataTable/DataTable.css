@@ -17,15 +17,26 @@
 		padding: var(--aui-table-pad) var(--aui-space-8);
 		font-weight: var(--aui-weight-500);
 		text-align: inherit;
+
+		@container (width >= 57rem) {
+			padding-inline: var(--aui-space-16);
+		}
+	}
+
+	& :where(thead th, [data-cell="date"]) {
+		color: var(--aui-mute);
 	}
 
 	& :where(thead th) {
 		padding-block: var(--aui-table-header-pad);
 		font-size: var(--aui-table-label);
 		font-weight: var(--aui-table-header-weight);
-		color: var(--aui-mute);
 		background: var(--aui-soft);
 		corner-shape: var(--aui-card-shape);
+
+		&:where(:has(> button)) {
+			padding-block: 0;
+		}
 	}
 
 	& :where(thead th:first-child) {
@@ -50,10 +61,6 @@
 		padding-block-end: var(--aui-space-4);
 	}
 
-	& :where([data-cell="date"]) {
-		color: var(--aui-mute);
-	}
-
 	& :where([data-cell="primary"]) {
 		font-weight: var(--aui-record-primary-weight);
 
@@ -64,46 +71,38 @@
 		}
 	}
 
-	& :where(th:has(> button)) {
-		padding-block: 0;
-	}
-
 	& :where(th) > button {
 		min-inline-size: var(--aui-target);
 		min-block-size: var(--aui-target);
+		padding-inline: var(--aui-space-8);
 		color: inherit;
+		overflow-wrap: normal;
 		outline-offset: calc(-1 * var(--aui-space-3));
 		background: transparent;
 		border: 0;
 		border-radius: var(--aui-curve);
 	}
 
-	& :where(th) > button:hover {
-		color: var(--aui-ink);
-		background: var(--aui-hover);
+	@media (hover: hover) {
+		& :where(th) > button:enabled:hover {
+			color: var(--aui-ink);
+			background: var(--aui-hover);
+		}
 	}
 
-	& :where(th) > button:active {
+	& :where(th) > button:enabled:active {
 		background: var(--aui-pressed);
-	}
-
-	& :where([aria-sort] > button)::after {
-		content: " ↕" / "";
-	}
-
-	& :where([aria-sort="ascending"] > button)::after {
-		content: " ↑" / "";
-	}
-
-	& :where([aria-sort="descending"] > button)::after {
-		content: " ↓" / "";
 	}
 }
 
-/* Interactive headers must stay reachable. Keep their native scrolling layout. */
+/* Never collapse a header or date containing an action. */
 @container (width < 57rem) {
 	.aui-table[data-compact="true"]:not(
-			:has(:where(thead :is(button, a, input, select, textarea, summary, [tabindex], [contenteditable])))
+			:has(
+				:where(thead, [data-cell="date"]):where([tabindex], [contenteditable]),
+				:where(thead, [data-cell="date"])
+					:where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls])
+			)
 		) {
 		& [data-cell="date"] {
 			display: none;
@@ -237,11 +236,5 @@
 				}
 			}
 		}
-	}
-}
-
-@container (width >= 57rem) {
-	.aui-table :where(th, td) {
-		padding-inline: var(--aui-space-16);
 	}
 }

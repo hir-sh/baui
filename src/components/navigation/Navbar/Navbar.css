@@ -18,6 +18,8 @@
 	inline-size: calc(100% - var(--aui-inset));
 	max-block-size: min(5rem, 50dvh);
 	margin-inline: auto;
+	overflow: auto;
+	overscroll-behavior: contain;
 	border-radius: var(--aui-pill);
 	box-shadow: var(--aui-dock-shadow);
 }
@@ -25,14 +27,6 @@
 @media (width < 39rem) {
 	.aui-navbar:is([data-position="auto"], [data-position="bottom"]) {
 		container: aui-dock / inline-size;
-
-		@media (height < 32rem) or (width < 20rem) {
-			overflow: auto;
-		}
-
-		&:has(> :nth-child(5)) {
-			overflow: auto;
-		}
 	}
 }
 
@@ -86,8 +80,24 @@
 
 	.aui-navbar[data-position="bottom"] {
 		inline-size: min(34rem, 100% - var(--aui-inset));
-		overflow: auto;
 		background: var(--aui-panel);
+	}
+}
+
+.aui-navbar[data-position="sticky"] {
+	position: sticky;
+	inset-block-start: max(var(--aui-space-8), env(safe-area-inset-top));
+	z-index: 5;
+	max-block-size: min(5rem, 50dvh);
+	overflow: auto;
+	color: var(--aui-dock-ink);
+	background: var(--aui-panel);
+
+	@supports (backdrop-filter: blur(1px)) {
+		@media (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+			background: var(--aui-dock-glass);
+			backdrop-filter: blur(20px) saturate(145%);
+		}
 	}
 }
 

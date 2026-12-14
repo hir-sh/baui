@@ -3,6 +3,7 @@ import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Shell from "@/components/layout/Shell";
 import NavbarLink from "@/components/navigation/NavbarLink";
 
 import Navbar from "./Navbar";
@@ -34,6 +35,40 @@ test("automatic navigation docks on phones and moves into the header on larger s
 	await checkTarget(selected);
 	await expect(selected).toHaveCSS("flex-direction", phone ? "column" : "row");
 	await expect(selected).toHaveAttribute("aria-current", "page");
+});
+
+test("sticky navigation stays above a linked section after a jump", async ({ colorScheme, page }) => {
+	const nav = h(Navbar, { position: "sticky", "aria-label": "Store" }, destinations);
+	const block = { style: { minHeight: "110vh" } };
+	await openUI(
+		page,
+		h(Shell, null, nav, h("div", block), h("h2", { ...block, id: "Orders" }, "Orders")),
+		colorScheme,
+	);
+	await page.getByRole("link", { name: "Orders" }).press("Enter");
+	await expect(page).toHaveURL(/#Orders$/u);
+	const bar = page.getByRole("navigation");
+	await expect(bar).toBeInViewport({ ratio: 1 });
+	const bottom = await bar.evaluate((el) => el.getBoundingClientRect().bottom);
+	const top = await page.locator("#Orders").evaluate((el) => el.getBoundingClientRect().top);
+	expect(top).toBeGreaterThan(bottom);
+});
+
+test("sticky navigation scrolls each focused label into view at 200% text size", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 320, height: 640 });
+	await openUI(
+		page,
+		h(Shell, null, h(Navbar, { position: "sticky", "aria-label": "Store" }, destinations)),
+		colorScheme,
+	);
+	await page.addStyleTag({ content: "html { font-size: 32px } main.aui { padding:0 }" });
+	// Start on the first link since Firefox tabs to the scroll container first.
+	await page.getByRole("link", { name: "Overview" }).focus();
+	for (const link of await page.getByRole("link").all()) {
+		await expect(link).toBeFocused();
+		await expect(link.locator("span:last-child")).toBeInViewport({ ratio: 1 });
+		await page.keyboard.press("Tab");
+	}
 });
 
 for (const position of ["auto", "bottom"] as const) {

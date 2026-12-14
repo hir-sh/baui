@@ -27,6 +27,43 @@
 	min-block-size: clamp(15rem, 28vw, 26rem);
 }
 
+.aui-chart-zero {
+	position: absolute;
+	inset-inline: 0;
+	border-block-end: 1px solid var(--aui-edge);
+}
+
+.aui-chart-key {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--aui-space-8) var(--aui-space-20);
+	font-size: var(--aui-text-sm);
+	color: var(--aui-mute);
+
+	& span {
+		display: flex;
+		gap: var(--aui-field-gap);
+		align-items: center;
+	}
+
+	& span::before {
+		flex: none;
+		inline-size: 1.2rem;
+		content: "";
+		border-block-start: 3px solid var(--aui-primary);
+	}
+
+	& span + span::before {
+		border-block-start: 3px dashed var(--aui-secondary);
+	}
+}
+
+.aui-chart[data-variant="bar"] .aui-chart-key :where(span)::before {
+	inline-size: var(--aui-space-10);
+	border-block-start-style: solid;
+	border-block-start-width: var(--aui-space-8);
+}
+
 .aui-chart[data-overview="true"] .aui-chart-plot {
 	min-block-size: var(--aui-chart-overview-height);
 }
@@ -172,7 +209,14 @@
 			padding-block-start: var(--aui-chart-overview-top);
 		}
 
-		& :where(.aui-chart-peak, .aui-chart-comparison, .aui-chart-bars, .aui-chart-ticks[data-bars="true"]) {
+		&
+			:where(
+				.aui-chart-peak,
+				.aui-chart-comparison,
+				.aui-chart-bars,
+				.aui-chart-ticks[data-bars="true"],
+				.aui-chart-key
+			) {
 			display: none;
 		}
 
@@ -189,13 +233,15 @@
 }
 
 @container (width < 20rem) {
-	.aui-chart[data-overview="true"] :where(.aui-chart-peak, .aui-chart-comparison) {
+	.aui-chart[data-overview="true"] :where(.aui-chart-peak, .aui-chart-comparison),
+	.aui-chart[data-overview="true"][data-variant="line"] :where(.aui-chart-key) {
 		display: none;
 	}
 }
 
 @media (forced-colors: active) {
-	.aui-chart-plot :is(path, stop) {
+	.aui-chart-plot :is(path, stop),
+	.aui-chart-key span::before {
 		--aui-primary: CanvasText;
 		--aui-secondary: LinkText;
 		forced-color-adjust: none;

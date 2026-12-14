@@ -2,7 +2,41 @@ import { checkState, expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Button from "@/components/actions/Button";
+
 import Dialog from "./Dialog";
+
+test("native commands open and close a modal without submitting the surrounding form", async ({
+	colorScheme,
+	noScripts,
+	page,
+}) => {
+	const controls = h(
+		"form",
+		null,
+		h(Button, { command: "show-modal", commandfor: "preview" }, "Preview"),
+		h(
+			Dialog,
+			{ id: "preview", "aria-label": "Invoice", closedby: "any" },
+			h(Button, { command: "close", commandfor: "preview" }, "Done"),
+		),
+	);
+	for (const browser of [noScripts, page]) {
+		await openUI(browser, controls, colorScheme);
+		await browser.bringToFront();
+		const trigger = browser.getByRole("button", { name: "Preview" });
+		await trigger.press("Enter");
+		const modal = browser.getByRole("dialog", { name: "Invoice" });
+		await expect(modal).toBeVisible();
+		await modal.getByRole("button").press("Space");
+		await expect(trigger).toBeFocused();
+		await trigger.press("Enter");
+		await expect(modal).toBeVisible();
+		await browser.mouse.click(2, 2);
+		await expect(modal).toBeHidden();
+		await expect(browser).toHaveURL("https://fixture.test/");
+	}
+});
 
 test("the modal returns focus after Escape or a form decision", async ({ colorScheme, page }) => {
 	const form = h("form", { method: "dialog" }, h("button", { value: "cancel" }, "Cancel"));
