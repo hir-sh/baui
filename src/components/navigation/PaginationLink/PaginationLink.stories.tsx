@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 import { first, last, pages } from "@stories/navigation";
 
 import Pagination from "@/components/navigation/Pagination";
@@ -14,3 +14,5 @@ export const Playground = example("PaginationLink", { children: "2", active: tru
 		{last}
 	</Pagination>
 ));
+
+export const Translated = translated(Playground, { children: "٢", "aria-label": "الصفحة الثانية من الطلبات" });

@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 
 import Text from "./Text";
 
@@ -9,3 +9,5 @@ export const Playground = example(
 	{ children: "Up 12.5% this month", size: "body", tone: "positive", tabular: true },
 	(props) => <Text {...props} />,
 );
+
+export const Translated = translated(Playground, { children: "ارتفعت المبيعات بنسبة اثني عشر بالمئة هذا الشهر" });

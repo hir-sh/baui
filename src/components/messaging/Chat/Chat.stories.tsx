@@ -1,4 +1,5 @@
-import { example } from "@stories/example";
+import * as ar from "@stories/arabic";
+import { example, translated } from "@stories/example";
 import { composer, conversation, Replies } from "@stories/messaging";
 
 import Heading from "@/components/foundations/Heading";
@@ -9,7 +10,9 @@ export default { title: "Messaging/Chat", component: Chat };
 
 export const Playground = example("Chat", conversation, (props) => (
 	<Chat {...props}>
-		<Heading>Order #1042</Heading>
-		<Replies {...composer} />
+		<Heading>{props.lang === "ar" ? "الطلب رقم ١٠٤٢" : "Order #1042"}</Heading>
+		<Replies {...(props.lang === "ar" ? ar.composer : composer)} lang={props.lang} />
 	</Chat>
 ));
+
+export const Translated = translated(Playground, { "aria-label": "متابعة طلب العميل رقم ١٠٤٢" });

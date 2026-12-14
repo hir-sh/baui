@@ -1,4 +1,5 @@
-import { example } from "@stories/example";
+import * as ar from "@stories/arabic";
+import { example, translated } from "@stories/example";
 import { bag } from "@stories/samples";
 
 import ProductList from "@/components/data/ProductList";
@@ -12,3 +13,5 @@ export const Playground = example("Product", bag, (props) => (
 		<Product {...props} />
 	</ProductList>
 ));
+
+export const Translated = translated(Playground, { ...ar.product });

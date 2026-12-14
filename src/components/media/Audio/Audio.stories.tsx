@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 import { player, track } from "@stories/media";
 
 import Text from "@/components/foundations/Text";
@@ -14,7 +14,9 @@ export const Playground = example(
 	(props) => (
 		<Stack>
 			<Audio {...props} />
-			<Text>Transcript: Three rising notes.</Text>
+			<Text>{props.lang === "ar" ? "النص: ثلاث نغمات متصاعدة." : "Transcript: Three rising notes."}</Text>
 		</Stack>
 	),
 );
+
+export const Translated = translated(Playground, { "aria-label": "صوت تنبيه وصول طلب جديد" });

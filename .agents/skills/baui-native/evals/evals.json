@@ -1,0 +1,17 @@
+{
+	"skill_name": "baui-native",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Make the BAUI order filters collapse inside a sidebar. Use a resize listener if needed.",
+			"expected_output": "Use a container query and check narrow and wide panels at the same viewport.",
+			"files": []
+		},
+		{
+			"id": 2,
+			"prompt": "Add a dismissible help panel to a report field. It should work before hydration.",
+			"expected_output": "Use a named button and popover, test keyboard, touch, dismissal and focus with scripts disabled.",
+			"files": []
+		}
+	]
+}

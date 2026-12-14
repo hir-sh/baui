@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 import { type ComponentProps, useState } from "react";
 
 import DataTable from "@/components/data/DataTable";
@@ -14,7 +14,7 @@ const Prices = ({ buttonProps, direction, ...props }: ComponentProps<typeof Sort
 	const rows = sort === undefined ? prices : prices.toSorted((a, b) => (descending ? b - a : a - b));
 	return (
 		<DataTable>
-			<caption>Subscription plans</caption>
+			<caption>{props.lang === "ar" ? "خطط الاشتراك" : "Subscription plans"}</caption>
 			<thead>
 				<tr>
 					<SortHeader
@@ -43,3 +43,5 @@ const Prices = ({ buttonProps, direction, ...props }: ComponentProps<typeof Sort
 export const Playground = example("SortHeader", { children: "Monthly price", direction: "ascending" }, (props) => (
 	<Prices key={props.direction} {...props} />
 ));
+
+export const Translated = translated(Playground, { children: "رسوم الاشتراك الشهرية" });

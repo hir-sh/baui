@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 import { choice } from "@stories/forms";
 
 import Stack from "@/components/layout/Stack";
@@ -10,6 +10,8 @@ export default { title: "Forms/Radio", component: Radio };
 export const Playground = example("Radio", { ...choice, label: "Weekly", value: "weekly" }, (props) => (
 	<Stack key={String(props.defaultChecked)} gap="sm">
 		<Radio {...props} />
-		<Radio label="Monthly" name={props.name} value="monthly" />
+		<Radio label={props.lang === "ar" ? "شهريًا" : "Monthly"} name={props.name} value="monthly" />
 	</Stack>
 ));
+
+export const Translated = translated(Playground, { label: "تحديث أسبوعي للطلبات" });

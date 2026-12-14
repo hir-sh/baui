@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 
 import Textarea from "./Textarea";
 
@@ -15,3 +15,8 @@ export const Playground = example(
 	},
 	(props) => <Textarea {...props} />,
 );
+
+export const Translated = translated(Playground, {
+	"aria-label": "ملاحظات التسليم",
+	placeholder: "أضف تعليمات خاصة بتسليم الطلب",
+});

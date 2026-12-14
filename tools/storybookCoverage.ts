@@ -40,7 +40,7 @@ const matches = (story: Record<string, unknown>, path: string, name: string) =>
 	story["importPath"] === `./${path}` &&
 	story["componentPath"] === `./${path.replace(/\.stories\.tsx$/u, ".tsx")}`;
 
-export const findStory = (index: unknown, path: string, name: string) => {
+const findStory = (index: unknown, path: string, name: string) => {
 	if (!record(index) || !record(index["entries"])) {
 		throw new Error("Missing Storybook index");
 	}
@@ -56,10 +56,10 @@ export const findStory = (index: unknown, path: string, name: string) => {
 	return undefined;
 };
 
-export const storyId = (index: unknown, path: string) => {
-	const id = findStory(index, path, "Playground");
+export const storyId = (index: unknown, path: string, name = "Playground") => {
+	const id = findStory(index, path, name);
 	if (id === undefined) {
-		throw new Error(`Missing Storybook example: ${path}`);
+		throw new Error(`Missing Storybook example: ${path} (${name})`);
 	}
 	return id;
 };

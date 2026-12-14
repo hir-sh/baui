@@ -1,4 +1,5 @@
-import { example } from "@stories/example";
+import * as ar from "@stories/arabic";
+import { example, translated } from "@stories/example";
 import { periods } from "@stories/forms";
 
 import Icon from "@/components/foundations/Icon";
@@ -12,12 +13,12 @@ export const Playground = example(
 	{ "aria-label": "Period", disabled: false, variant: "period", icon: "◷" },
 	({ icon, indicator, variant, ...props }) => {
 		if (variant === undefined || props.multiple === true || (props.size ?? 1) > 1) {
-			return <Select {...props}>{periods}</Select>;
+			return <Select {...props}>{props.lang === "ar" ? ar.periods : periods}</Select>;
 		}
 		const decoration = indicator === undefined ? { icon } : { icon, indicator };
 		return (
 			<Select {...props} {...decoration} multiple={false} size={1} variant={variant}>
-				{periods}
+				{props.lang === "ar" ? ar.periods : periods}
 			</Select>
 		);
 	},
@@ -43,3 +44,5 @@ export const Playground = example(
 		},
 	},
 );
+
+export const Translated = translated(Playground, { "aria-label": "الفترة الزمنية للتقرير" });

@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 import { player, track } from "@stories/media";
 
 import Video from "./Video";
@@ -10,3 +10,5 @@ export const Playground = example(
 	{ ...player, src: "./chart.webm", captions: { ...track, src: "./chart.vtt" }, style: { maxWidth: "36rem" } },
 	(props) => <Video {...props} />,
 );
+
+export const Translated = translated(Playground, { "aria-label": "عرض تطور إيرادات المتجر" });

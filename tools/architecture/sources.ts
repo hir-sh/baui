@@ -42,15 +42,28 @@ const checkGlobal = (node: ts.Node, checker: ts.TypeChecker, fail: (rule: string
 	}
 };
 
-const layoutScript = (node: ts.Node, checker: ts.TypeChecker) => {
+const layoutRead = (node: ts.Node, checker: ts.TypeChecker) => {
+	if (ts.isNewExpression(node)) {
+		return (
+			/^(?:(?:window|globalThis)\.)?ResizeObserver$/u.test(node.expression.getText()) &&
+			unbound(
+				ts.isPropertyAccessExpression(node.expression) ? node.expression.expression : node.expression,
+				checker,
+			)
+		);
+	}
 	if (ts.isPropertyAccessExpression(node)) {
 		return (
 			/^(?:window|globalThis)\.(?:innerWidth|innerHeight|onresize)$/u.test(node.getText()) &&
 			unbound(node.expression, checker)
 		);
 	}
+	return false;
+};
+
+const layoutScript = (node: ts.Node, checker: ts.TypeChecker) => {
 	if (!ts.isCallExpression(node)) {
-		return false;
+		return layoutRead(node, checker);
 	}
 	const method = node.expression.getText();
 	const event = node.arguments[0];
@@ -60,7 +73,7 @@ const layoutScript = (node: ts.Node, checker: ts.TypeChecker) => {
 	if (/(?:^|\.)addEventListener$/u.test(method)) {
 		return event.text === "resize";
 	}
-	return /(?:^|\.)matchMedia$/u.test(method) && /\b(?:width|height)\b/u.test(event.text);
+	return /(?:^|\.)matchMedia$/u.test(method) && /\b(?:width|height|orientation|aspect-ratio)\b/iu.test(event.text);
 };
 
 const jsx = (node: ts.Node) => ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node);

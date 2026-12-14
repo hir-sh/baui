@@ -5,7 +5,7 @@ import { chromium, type Page } from "@playwright/test";
 import { preview } from "vite";
 
 import { inspectApi } from "./package/api.ts";
-import { checkRows, findStory, storyId, storyPaths } from "./storybookCoverage.ts";
+import { checkRows, storyId, storyPaths } from "./storybookCoverage.ts";
 import { review } from "./visual/review.ts";
 
 type Catalog = ReturnType<typeof inspectApi>["catalog"];
@@ -61,7 +61,7 @@ const run = async (base: string) => {
 		const stories = Array.from(paths, ([name, path]) => ({
 			name,
 			id: storyId(index, path),
-			translated: findStory(index, path, "Translated"),
+			translated: storyId(index, path, "Translated"),
 		}));
 		const focused = process.argv[2] === "--visual";
 		if (!focused) {

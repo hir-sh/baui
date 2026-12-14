@@ -26,6 +26,8 @@ for (const root of ["src", "tests", "e2e", "tools", "docs", "stories"]) {
 for (const path of storyPaths(readFileSync("src/index.ts", "utf8")).values()) {
 	if (!files.has(path)) {
 		errors.push(`src/index.ts: missing ${path}`);
+	} else if (!/\bexport\s+const\s+Translated\b/u.test(readFileSync(path, "utf8"))) {
+		errors.push(`${path}: export a Translated story with Arabic content and lang.`);
 	}
 }
 

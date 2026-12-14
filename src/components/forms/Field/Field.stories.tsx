@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 import { type ComponentProps } from "react";
 
 import Input from "@/components/forms/Input";
@@ -28,3 +28,8 @@ export const Playground = example(
 		},
 	},
 );
+
+export const Translated = translated(Playground, {
+	label: "اسم تقرير المبيعات",
+	help: "استخدم اسمًا قصيرًا يسهل تذكره.",
+});

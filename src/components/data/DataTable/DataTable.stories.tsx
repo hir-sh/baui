@@ -1,4 +1,5 @@
-import { example } from "@stories/example";
+import * as ar from "@stories/arabic";
+import { example, translated } from "@stories/example";
 import { OrderSearch } from "@stories/OrderSearch";
 import { records } from "@stories/samples";
 
@@ -12,6 +13,8 @@ export const SearchAndSort = { render: OrderSearch };
 
 export const Playground = example("DataTable", { compact: true }, (props) => (
 	<Panel>
-		<DataTable {...props}>{records}</DataTable>
+		<DataTable {...props}>{props.lang === "ar" ? ar.records : records}</DataTable>
 	</Panel>
 ));
+
+export const Translated = translated(Playground);

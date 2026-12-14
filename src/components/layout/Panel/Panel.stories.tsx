@@ -1,4 +1,5 @@
-import { example } from "@stories/example";
+import * as ar from "@stories/arabic";
+import { example, translated } from "@stories/example";
 import { list, report } from "@stories/layout";
 
 import Dashboard from "@/components/layout/Dashboard";
@@ -9,7 +10,9 @@ export default { title: "Layout/Panel", component: Panel };
 
 export const Playground = example("Panel", { fullWidth: false }, (props) => (
 	<Dashboard>
-		{report}
-		<Panel {...props}>{list}</Panel>
+		{props.lang !== "ar" && report}
+		<Panel {...props}>{props.lang === "ar" ? ar.panel : list}</Panel>
 	</Dashboard>
 ));
+
+export const Translated = translated(Playground);

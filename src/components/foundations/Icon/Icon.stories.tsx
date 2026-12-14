@@ -1,4 +1,4 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
 
 import Icon from "./Icon";
 
@@ -10,3 +10,5 @@ export const Playground = example("Icon", { viewBox: "0 0 24 24" }, (props) => (
 		<path d="m15 15 6 6" />
 	</Icon>
 ));
+
+export const Translated = translated(Playground);
