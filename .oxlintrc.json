@@ -1,0 +1,21 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["unicorn", "oxc", "typescript", "jsx-a11y", "react"],
+	"ignorePatterns": [
+		"ref/",
+		"dist/",
+		"reports/",
+		"coverage/",
+		"test-results/",
+		"playwright-report/",
+		".stryker-tmp/"
+	],
+	"rules": {
+		"jsx-a11y/anchor-ambiguous-text": "error",
+		"react/jsx-handler-names": "error",
+		"react/no-array-index-key": "error",
+		"react/style-prop-object": "error",
+		"react/void-dom-elements-no-children": "error"
+	},
+	"overrides": [{ "files": ["src/**/*.tsx"], "rules": { "react/no-multi-comp": "error" } }]
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Browser test environment</title>
+		<link rel="stylesheet" href="environment.css" />
+	</head>
+	<body>
+		<main>
+			<h1>Preferences</h1>
+			<noscript><p>Scripts are off</p></noscript>
+			<label>
+				<input type="checkbox" role="switch" />
+				<span>Updates</span>
+			</label>
+			<button popovertarget="details">Delivery details</button>
+			<section id="details" popover aria-labelledby="heading">
+				<h2 id="heading">Delivery schedule</h2>
+				<p>Every Monday at noon.</p>
+				<button autofocus popovertarget="details" popovertargetaction="hide">Close</button>
+			</section>
+		</main>
+	</body>
+</html>

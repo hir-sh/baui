@@ -1,0 +1,68 @@
+import type { Locator, Page } from "@playwright/test";
+
+import { expect } from "./fixture.ts";
+
+export const setTheme = async (page: Page, theme: "dark" | "light") => {
+	const root = page.locator("html");
+	await root.evaluate((element, value) => {
+		element.setAttribute("data-theme", value);
+	}, theme);
+	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+	await expect(root).toHaveCSS("color-scheme", forced ? "light dark" : theme);
+};
+
+export const checkTarget = async (target: Locator, minimum = 44) => {
+	await expect(target).toBeVisible();
+	const size = await target.evaluate((element) => {
+		const { height, width } = element.getBoundingClientRect();
+		return Math.min(width, height);
+	});
+	expect(size, `Smallest target dimension: ${target.toString()}`).toBeGreaterThanOrEqual(minimum);
+};
+
+// Check the outline against the viewport and each ancestor's scrollport, per axis.
+const clippedBy = (element: Element) => {
+	const style = getComputedStyle(element);
+	const ring = Math.max(0, parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset));
+	const { bottom, left, right, top } = element.getBoundingClientRect();
+	const clipsX = (x: number, width: number) => left - ring < x || right + ring > x + width;
+	const clipsY = (y: number, height: number) => top - ring < y || bottom + ring > y + height;
+	const root = document.documentElement;
+	if (clipsX(0, root.clientWidth) || clipsY(0, root.clientHeight)) {
+		return "viewport";
+	}
+	for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+		const box = parent.getBoundingClientRect();
+		const { overflowX, overflowY } = getComputedStyle(parent);
+		if (overflowX !== "visible" && clipsX(box.left + parent.clientLeft, parent.clientWidth)) {
+			return parent.outerHTML;
+		}
+		if (overflowY !== "visible" && clipsY(box.top + parent.clientTop, parent.clientHeight)) {
+			return parent.outerHTML;
+		}
+	}
+	return null;
+};
+
+export const checkFocus = async (control: Locator) => {
+	await expect(control).toBeFocused();
+	expect(await control.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+	await expect(control).toHaveCSS("outline-width", /^(?!0px$).+px$/u);
+	const opacity = await control.evaluate((element) => {
+		const context = document.createElement("canvas").getContext("2d");
+		if (!context) {
+			throw new Error("Cannot measure the focus outline");
+		}
+		context.fillStyle = getComputedStyle(element).outlineColor;
+		context.fillRect(0, 0, 1, 1);
+		return context.getImageData(0, 0, 1, 1).data[3];
+	});
+	expect(opacity, "Transparent focus outline").toBeGreaterThan(0);
+	expect(await control.evaluate(clippedBy), "Ancestor clipping focus").toBeNull();
+};
+
+export const checkReducedMotion = async (control: Locator) => {
+	await expect(control).toHaveCSS("transition-duration", "0s");
+	await expect(control).toHaveCSS("animation-name", "none");
+	expect(await control.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
+};

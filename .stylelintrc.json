@@ -1,0 +1,28 @@
+{
+	"extends": ["stylelint-config-standard", "stylelint-config-recess-order"],
+	"ignoreFiles": [
+		"ref/**",
+		"coverage/**",
+		"reports/**",
+		"dist/**",
+		"playwright-report/**",
+		"test-results/**",
+		".stryker-tmp/**"
+	],
+	"rules": {
+		"color-hex-length": "long",
+		"declaration-empty-line-before": "never",
+		"declaration-block-no-duplicate-properties": true,
+		"declaration-no-important": true,
+		"selector-max-id": 0,
+		"selector-max-specificity": "0,3,1",
+		"max-nesting-depth": 3,
+		"media-feature-range-notation": "context",
+		"declaration-property-value-disallowed-list": {
+			"outline": ["/^none$/i", "/^0(?:px)?$/"],
+			"outline-width": ["/^0(?:px)?$/"],
+			"/^transition(-property)?$/": ["/\\ball\\b/"]
+		},
+		"declaration-property-unit-disallowed-list": { "font-size": ["px"] }
+	}
+}

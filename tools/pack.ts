@@ -1,0 +1,82 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import attw from "@arethetypeswrong/cli/package.json" with { type: "json" };
+import { publint } from "publint";
+import { formatMessage } from "publint/utils";
+
+import { updateApi } from "./package/api.ts";
+import { checkConsumer } from "./package/consumer.ts";
+import { packageManifest } from "./package/release.ts";
+import { enforceSize, measure } from "./package/size.ts";
+
+const output = "reports/package";
+
+const pack = (root: string, pkg: ReturnType<typeof packageManifest>) => {
+	const stage = join(root, "stage");
+	cpSync("dist", join(stage, "dist"), { recursive: true });
+	copyFileSync("api/catalog.json", join(stage, "catalog.json"));
+	writeFileSync(join(stage, "package.json"), JSON.stringify(pkg, null, 2));
+	const name = execFileSync("npm", ["pack", "--ignore-scripts", "--silent"], {
+		cwd: stage,
+		encoding: "utf8",
+	}).trim();
+	return join(stage, name);
+};
+
+const lint = async (archive: string) => {
+	const tarball = Uint8Array.from(readFileSync(archive)).buffer;
+	const { messages, pkg } = await publint({ pack: { tarball }, level: "warning", strict: true });
+	if (messages.length > 0) {
+		throw new Error(messages.map((message) => formatMessage(message, pkg)).join("\n"));
+	}
+	const cli = fileURLToPath(import.meta.resolve("@arethetypeswrong/cli/package.json"));
+	const report = spawnSync(
+		process.execPath,
+		[
+			join(dirname(cli), attw.bin.attw),
+			archive,
+			"--profile",
+			"esm-only",
+			"--no-definitely-typed",
+			"--format",
+			"json",
+			"--exclude-entrypoints",
+			"./catalog.json",
+		],
+		{ stdio: ["ignore", "pipe", "inherit"], maxBuffer: 16 * 1024 * 1024 },
+	);
+	if (report.error) {
+		throw report.error;
+	}
+	const path = join(output, "attw.json");
+	writeFileSync(path, report.stdout);
+	if (report.status !== 0) {
+		throw new Error(`Type resolution failed. See ${path}`);
+	}
+};
+
+rmSync(output, { force: true, recursive: true });
+mkdirSync(output, { recursive: true });
+const root = mkdtempSync(join(tmpdir(), "agentic-ui-"));
+try {
+	const pkg = packageManifest();
+	if (process.argv.includes("--update-api")) {
+		updateApi();
+	}
+	const archive = pack(root, pkg);
+	await lint(archive);
+	const cwd = join(root, "consumer");
+	checkConsumer(cwd, pkg, archive);
+	const sizes = await measure(cwd, pkg.name, archive);
+	writeFileSync(join(output, "size.json"), JSON.stringify(sizes, null, 2));
+	enforceSize(sizes);
+	const target = join(output, basename(archive));
+	copyFileSync(archive, target);
+	process.stdout.write(`Verified ${target} at ${pkg.gitHead}\n`);
+} finally {
+	rmSync(root, { recursive: true, force: true });
+}

@@ -1,0 +1,193 @@
+import { deepStrictEqual } from "node:assert";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
+
+import ts from "typescript";
+
+import { baseline, checkBreaking } from "./release.ts";
+
+const apiPath = "api/public.json";
+const catalogPath = "api/catalog.json";
+
+const moduleApi = (program: ts.Program, file: string) => {
+	const checker = program.getTypeChecker();
+	const source = program.getSourceFile(file);
+	const mod = source && checker.getSymbolAtLocation(source);
+	if (!mod) {
+		throw new Error(`Missing module: ${file}`);
+	}
+	const namespace = checker.getTypeOfSymbolAtLocation(mod, source);
+	return checker.getExportsOfModule(mod).map((item) => {
+		const target = item.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(item) : item;
+		const value = namespace.getProperty(item.name);
+		return {
+			name: item.name,
+			target,
+			value: value && checker.getTypeOfSymbolAtLocation(value, source),
+			type: target.flags & ts.SymbolFlags.Type ? checker.getDeclaredTypeOfSymbol(target) : undefined,
+		};
+	});
+};
+
+type Api = ReturnType<typeof moduleApi>;
+
+const members = (item: Api[number], checker: ts.TypeChecker) => {
+	const first = item.value?.getCallSignatures()[0]?.parameters[0];
+	const shape = first ? checker.getTypeOfSymbol(first) : item.type;
+	if (!shape || !(shape.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection))) {
+		return [];
+	}
+	return shape.getProperties();
+};
+
+const catalogEntry = (item: Api[number], checker: ts.TypeChecker) => {
+	const { name, target, type, value } = item;
+	const flags: ts.TypeFormatFlags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias;
+	const describe = (symbol: ts.Symbol) => ts.displayPartsToString(symbol.getDocumentationComment(checker));
+	return {
+		name,
+		runtime: value !== undefined,
+		description: describe(target),
+		signature: value && checker.typeToString(value, undefined, flags),
+		type: type && checker.typeToString(type, undefined, flags),
+		properties: members(item, checker).map((prop) => ({
+			name: prop.name,
+			optional: (prop.flags & ts.SymbolFlags.Optional) !== 0,
+			type: checker.typeToString(checker.getTypeOfSymbol(prop), undefined, ts.TypeFormatFlags.NoTruncation),
+			description: describe(prop),
+		})),
+	};
+};
+
+const report = (program: ts.Program, directory: string) => {
+	const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
+	const files: Record<string, string> = {};
+	for (const source of program.getSourceFiles()) {
+		const path = relative(directory, source.fileName).split(sep).join("/");
+		if (!path.startsWith("../") && path.endsWith(".d.ts")) {
+			files[path] = printer.printFile(source).trim();
+		}
+	}
+	return files;
+};
+
+const restore = (directory: string, text: string) => {
+	const files: unknown = JSON.parse(text);
+	if (files === null || typeof files !== "object" || !("index.d.ts" in files)) {
+		throw new Error(`Missing index.d.ts in baseline ${apiPath}`);
+	}
+	for (const [path, contents] of Object.entries(files)) {
+		const file = resolve(directory, path);
+		if (!file.startsWith(directory + sep) || !file.endsWith(".d.ts") || typeof contents !== "string") {
+			throw new Error(`Invalid declaration in ${apiPath}: ${path}`);
+		}
+		mkdirSync(dirname(file), { recursive: true });
+		writeFileSync(file, contents);
+	}
+};
+
+const compatibleValue = (checker: ts.TypeChecker, old: Api[number], next: Api[number]) => {
+	if (!old.value) {
+		return true;
+	}
+	if (!next.value || !checker.isTypeAssignableTo(next.value, old.value)) {
+		return false;
+	}
+	// Structural assignability alone misses removed optional keys in JSX and object literals.
+	const names = new Set(members(next, checker).map((prop) => prop.name));
+	return members(old, checker).every((prop) => names.has(prop.name));
+};
+
+const compatibleType = (checker: ts.TypeChecker, old: ts.Type, next: ts.Type | undefined) =>
+	next !== undefined &&
+	checker.isTypeAssignableTo(old, next) &&
+	checker.isTypeAssignableTo(next, old) &&
+	old.getProperties().every((property) => next.getProperty(property.name) !== undefined);
+
+const incompatible = (checker: ts.TypeChecker, previous: Api, current: Api) => {
+	const changes = [];
+	for (const old of previous) {
+		const next = current.find((item) => item.name === old.name);
+		if (!next || !compatibleValue(checker, old, next)) {
+			changes.push(old.name);
+			continue;
+		}
+		if (old.type && !compatibleType(checker, old.type, next.type)) {
+			changes.push(old.name);
+		}
+	}
+	return changes;
+};
+
+const compile = (roots: string[]) => {
+	const program = ts.createProgram(roots, {
+		module: ts.ModuleKind.NodeNext,
+		target: ts.ScriptTarget.ES2024,
+		strict: true,
+		exactOptionalPropertyTypes: true,
+		noUncheckedSideEffectImports: true,
+		resolveJsonModule: true,
+		noEmit: true,
+		types: [],
+	});
+	const errors = ts.getPreEmitDiagnostics(program);
+	if (errors.length > 0) {
+		throw new Error(
+			ts.formatDiagnostics(errors, {
+				getCanonicalFileName: (file) => file,
+				getCurrentDirectory: () => process.cwd(),
+				getNewLine: () => "\n",
+			}),
+		);
+	}
+	return program;
+};
+
+export const inspectApi = (directory: string, consumer: string, previous?: string) => {
+	const entry = join(directory, "index.d.ts");
+	const old = join(dirname(consumer), "previous");
+	const earlier = join(old, "index.d.ts");
+	const roots = [consumer];
+	if (previous !== undefined) {
+		restore(old, previous);
+		roots.push(earlier);
+	}
+	const program = compile(roots);
+	const checker = program.getTypeChecker();
+	const current = moduleApi(program, entry);
+	const changes = previous === undefined ? [] : incompatible(checker, moduleApi(program, earlier), current);
+	const entries = current.map((item) => catalogEntry(item, checker));
+	entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
+	return {
+		changes,
+		files: report(program, directory),
+		catalog: { schemaVersion: 1, exports: entries },
+	};
+};
+
+const snapshot = (path: string, data: unknown) => {
+	const text = JSON.stringify(data, null, 2);
+	deepStrictEqual(
+		JSON.parse(readFileSync(path, "utf8")),
+		JSON.parse(text),
+		`${path} drift. Review the API and run node tools/pack.ts --update-api after build.`,
+	);
+};
+
+export const updateApi = () => {
+	const result = inspectApi(resolve("dist"), resolve("dist/index.d.ts"));
+	writeFileSync(apiPath, `${JSON.stringify(result.files, null, "\t")}\n`);
+	writeFileSync(catalogPath, `${JSON.stringify(result.catalog, null, "\t")}\n`);
+};
+
+export const checkApi = (directory: string, consumer: string) => {
+	const base = baseline();
+	const result = inspectApi(directory, consumer, base?.report);
+	// The separate conventions job checks the title on every edit, including after a failed title.
+	if (base) {
+		checkBreaking(result.changes, base.subjects, process.env["PR_TITLE"]);
+	}
+	snapshot(apiPath, result.files);
+	snapshot(catalogPath, result.catalog);
+	return result.catalog;
+};

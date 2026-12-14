@@ -1,0 +1,99 @@
+name: Quality
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  merge_group:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Serialize verification and publication together, in queue order, for main only.
+  group: quality-${{ github.event_name == 'push' && 'main' || github.run_id }}
+  queue: max
+
+jobs:
+  verify:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    concurrency:
+      group: verify-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HUSKY: "0"
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.event.after }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check commits that landed on main
+        if: github.event_name == 'push'
+        run: npm run conventions
+      - run: npm run browsers:install -- --with-deps
+      - run: npm run verify
+      - run: npm run health
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      - uses: actions/upload-artifact@v7.0.2
+        if: github.event_name == 'push'
+        with:
+          name: package-${{ github.sha }}
+          path: "reports/package/*.tgz"
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: quality-reports
+          overwrite: true
+          retention-days: 7
+          path: |
+            coverage/
+            reports/
+            playwright-report/
+            test-results/
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Require a private repository for inherited package visibility
+        if: github.event.repository.private != true
+        run: exit 1
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/ci/publish.sh
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: package-${{ github.sha }}
+          path: package
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24.22.1"
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+      - name: Publish and compare the registry tarball with the verified build
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash tools/ci/publish.sh

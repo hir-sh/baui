@@ -1,0 +1,12 @@
+{
+	"$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+	"mutate": ["src/**/*.{ts,tsx}", "tools/policy.ts", "tools/version.ts"],
+	"ignorePatterns": ["ref", "coverage", "dist", "reports", "test-results", "playwright-report"],
+	"testRunner": "vitest",
+	"coverageAnalysis": "perTest",
+	"checkers": ["typescript"],
+	"allowEmpty": false,
+	"concurrency": 3,
+	"reporters": ["clear-text", "html", "json"],
+	"thresholds": { "high": 95, "low": 90, "break": 90 }
+}

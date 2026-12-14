@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    commit-message:
+      prefix: "chore: Update "
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+      stryker:
+        patterns: ["@stryker-mutator/*", "mutation-testing-metrics"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+  - package-ecosystem: github-actions
+    commit-message:
+      prefix: "ci: Update "
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

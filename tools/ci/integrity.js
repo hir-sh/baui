@@ -1,0 +1,59 @@
+import { execFileSync } from "node:child_process";
+import process from "node:process";
+
+const { BASE_SHA, GATE_REVIEWERS, GITHUB_REPOSITORY, HEAD_SHA, PR_AUTHOR, PR_NUMBER } = process.env;
+
+const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
+
+// Only plain library sources and prose are outside the review boundary. New gate
+// configs, fixtures and baselines are protected without maintaining a path list.
+const protectedPath = (path) => {
+	if (/baseline|snapshot|threshold|budget/iu.test(path)) {
+		return true;
+	}
+	return !/^(?:src\/(?:[\w-]+\/)*[\w-]+\.(?:tsx?|css)|docs\/.+\.md|README\.md)$/u.test(path);
+};
+
+const approved = () => {
+	const reviewers = new Set((GATE_REVIEWERS ?? "").toLowerCase().split(/[\s,]+/u));
+	reviewers.delete(PR_AUTHOR.toLowerCase());
+	reviewers.delete("");
+	const endpoint = `repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/reviews?per_page=100`;
+	const pages = execFileSync("gh", ["api", "--paginate", "--slurp", endpoint], {
+		encoding: "utf8",
+	});
+	const latest = new Map();
+	for (const review of JSON.parse(pages).flat()) {
+		const login = review.user?.login?.toLowerCase();
+		if (!reviewers.has(login)) {
+			continue;
+		}
+		if (review.state !== "COMMENTED") {
+			latest.set(login, review);
+		}
+	}
+	return [...latest.values()].some((r) => r.state === "APPROVED" && r.commit_id === HEAD_SHA);
+};
+
+for (const sha of [BASE_SHA, HEAD_SHA]) {
+	if (!/^[a-f0-9]{40}$/u.test(sha)) {
+		throw new Error("Expected BASE_SHA and HEAD_SHA");
+	}
+}
+const changed = git("diff", "--no-renames", "--name-only", "-z", `${BASE_SHA}...${HEAD_SHA}`, "--")
+	.split("\0")
+	.filter(Boolean)
+	.filter(protectedPath);
+
+if (changed.includes("package.json")) {
+	const seed = (sha) => JSON.parse(git("show", `${sha}:package.json`)).version;
+	if (seed(BASE_SHA) !== seed(HEAD_SHA)) {
+		throw new Error("Keep the package version seed fixed");
+	}
+}
+if (changed.length) {
+	process.stdout.write(`Protected changes: ${JSON.stringify(changed)}\n`);
+	if (!approved()) {
+		throw new Error(`Ask a gate reviewer to approve ${HEAD_SHA}, then rerun this job. See docs/github.md`);
+	}
+}

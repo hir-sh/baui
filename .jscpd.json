@@ -1,0 +1,19 @@
+{
+	"threshold": 0,
+	"minTokens": 50,
+	"minLines": 6,
+	"mode": "weak",
+	"format": ["typescript", "tsx", "javascript", "css"],
+	"ignore": [
+		"**/node_modules/**",
+		"**/ref/**",
+		"**/coverage/**",
+		"**/dist/**",
+		"**/reports/**",
+		"**/playwright-report/**",
+		"**/test-results/**",
+		"**/.stryker-tmp/**"
+	],
+	"reporters": ["console", "json"],
+	"output": "reports/duplicates"
+}

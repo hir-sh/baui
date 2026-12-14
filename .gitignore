@@ -1,0 +1,13 @@
+node_modules/
+coverage/
+dist/
+reports/
+playwright-report/
+test-results/
+.stryker-tmp/
+*.tsbuildinfo
+*.log
+*.tgz
+.env*
+!.env.example
+.DS_Store
