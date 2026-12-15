@@ -1,4 +1,4 @@
-import { expect, test } from "@e2e/fixture";
+import { checkState, expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
@@ -69,4 +69,35 @@ test("a long sheet stays inside the viewport and scrolls to the last action", as
 	await expect(panel).toBeInViewport({ ratio: 1 });
 	await page.getByRole("button").focus();
 	await expect(page.getByRole("button")).toBeInViewport({ ratio: 1 });
+});
+
+test("a framed drawer keeps its title and footer in view while only the body scrolls", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 768, height: 600 });
+	await openUI(
+		page,
+		h(
+			Drawer,
+			{
+				closeLabel: "Close notifications",
+				footer: h(Button, null, "Notification settings"),
+				heading: "Notifications",
+				open: true,
+			},
+			h("p", { style: { height: "150vh" } }, "Two replies need you."),
+			h(Button, null, "Open the last reply"),
+		),
+		colorScheme,
+	);
+	const panel = page.getByRole("dialog", { name: "Notifications" });
+	const last = panel.getByRole("button", { name: "Open the last reply" });
+	await checkState(page);
+	await expect(last).not.toBeInViewport();
+	await last.focus();
+	await expect(last).toBeInViewport({ ratio: 1 });
+	await expect(panel.getByRole("heading", { name: "Notifications" })).toBeInViewport({ ratio: 1 });
+	await expect(panel.getByRole("button", { name: "Close notifications" })).toBeInViewport({ ratio: 1 });
+	await expect(panel.getByRole("button", { name: "Notification settings" })).toBeInViewport({ ratio: 1 });
 });
