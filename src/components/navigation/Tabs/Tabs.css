@@ -13,7 +13,9 @@
 		background: var(--baui-soft);
 
 		/* One row reads as a pill. Wrapped rows keep corners concentric with the tabs. */
-		border-radius: calc(var(--baui-space-4) + var(--baui-target) / 2);
+		--baui-shape-inset: var(--baui-space-4);
+		--baui-shape-inner: calc(var(--baui-target) / 2);
+		border-radius: var(--baui-group-radius);
 		corner-shape: var(--baui-pill-shape);
 	}
 

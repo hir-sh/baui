@@ -2,7 +2,9 @@
 	inline-size: 21rem;
 	padding: var(--baui-space-20);
 	font-size: var(--baui-menu-text);
-	border-radius: calc(var(--baui-space-20) * var(--baui-corner-scale));
+
+	--baui-shape-inner: var(--baui-curve-menu);
+	border-radius: var(--baui-surface-radius);
 
 	& h2 {
 		font-size: var(--baui-menu-title);

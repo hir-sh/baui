@@ -4,7 +4,7 @@
 	--baui-photo-blue: #e4effa;
 	--baui-photo-mint: #e6f4ed;
 	--baui-photo-pad: 0.15rem;
-	--baui-photo-radius: calc(0.93rem * var(--baui-corner-scale));
+	--baui-photo-radius: calc(var(--baui-curve-photo) * var(--baui-corner-scale));
 	--baui-product-gap: 0.88rem;
 	--baui-product-gap-compact: 0.6rem;
 	--baui-product-tracking: -0.026em;
@@ -20,7 +20,7 @@
 	--baui-table-text: 0.915rem;
 	--baui-table-pad: 0.94rem;
 	--baui-table-header-pad: 0.72rem;
-	--baui-table-header-radius: calc(0.8rem * var(--baui-corner-scale));
+	--baui-table-header-radius: calc(var(--baui-curve-header) * var(--baui-corner-scale));
 	--baui-table-header-weight: 520;
 	--baui-table-label: 0.84rem;
 	--baui-record-primary-weight: 570;

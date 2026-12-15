@@ -51,6 +51,7 @@ it.each([
 	["@media (width > 39rem) { button:not(.disabled) { color: inherit } }", "global-style"],
 	[":root { --leak: 0 }", "global-style"],
 	["* { box-sizing: border-box }", "global-style"],
+	['[class*="tag"] { margin: 0 }', "global-style"],
 	['@import url("../Card/private.css");', "component-api"],
 	[".tag {", "css-syntax"],
 ])("flags %s as %s", (source, rule) => {
@@ -80,6 +81,7 @@ it("allows scoped defaults, CSS layout, icon URLs, keyframes and token-based col
 		@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
 		@scope (.tag) { :focus-visible { outline: auto } }
 		[data-tag] > * { margin: 0 }
+		:where([class*="baui-"])::before { --shape: 0 }
 	`;
 	expect(
 		checkSources(

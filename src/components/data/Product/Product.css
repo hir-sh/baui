@@ -28,7 +28,9 @@
 		padding: var(--baui-photo-pad);
 		object-fit: contain;
 		background: var(--baui-tile);
-		border-radius: var(--baui-photo-radius);
+
+		--baui-shape-inner: var(--baui-curve-photo);
+		border-radius: var(--baui-surface-radius);
 		corner-shape: var(--baui-card-shape);
 	}
 

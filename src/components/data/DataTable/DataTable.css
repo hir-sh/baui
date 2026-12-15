@@ -32,6 +32,8 @@
 		font-size: var(--baui-table-label);
 		font-weight: var(--baui-table-header-weight);
 		background: var(--baui-soft);
+
+		--baui-shape-inner: var(--baui-curve-header);
 		corner-shape: var(--baui-card-shape);
 
 		&:where(:has(> button)) {
@@ -40,13 +42,13 @@
 	}
 
 	& :where(thead th:first-child) {
-		border-start-start-radius: var(--baui-table-header-radius);
-		border-end-start-radius: var(--baui-table-header-radius);
+		border-start-start-radius: var(--baui-surface-radius);
+		border-end-start-radius: var(--baui-surface-radius);
 	}
 
 	& :where(thead th:last-child) {
-		border-start-end-radius: var(--baui-table-header-radius);
-		border-end-end-radius: var(--baui-table-header-radius);
+		border-start-end-radius: var(--baui-surface-radius);
+		border-end-end-radius: var(--baui-surface-radius);
 	}
 
 	& :where(tr > :last-child, [data-cell="amount"]) {
@@ -80,7 +82,9 @@
 		outline-offset: calc(-1 * var(--baui-space-3));
 		background: transparent;
 		border: 0;
-		border-radius: var(--baui-curve);
+
+		--baui-shape-inner: var(--baui-curve-tile);
+		border-radius: var(--baui-surface-radius);
 	}
 
 	@media (hover: hover) {

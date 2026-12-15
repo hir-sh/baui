@@ -36,8 +36,8 @@
 	--baui-card-shape: round;
 	--baui-pill: 100rem;
 	--baui-pill-shape: superellipse(1.14);
-	--baui-curve: calc(0.625rem * var(--baui-corner-scale));
-	--baui-radius: calc(0.875rem * var(--baui-corner-scale));
+	--baui-curve: calc(var(--baui-curve-tile) * var(--baui-corner-scale));
+	--baui-radius: calc(var(--baui-curve-field) * var(--baui-corner-scale));
 	--baui-panel-radius: calc(min(2rem, var(--baui-pad) + var(--baui-inner-curve)) * var(--baui-corner-scale));
 	--baui-text-xs: 0.75rem;
 	--baui-text-sm: 0.8125rem;

@@ -145,13 +145,15 @@
 	color: var(--baui-inverse);
 	text-align: center;
 	background: var(--baui-action);
-	border-radius: var(--baui-chart-peak-radius);
+
+	--baui-shape-inner: var(--baui-curve-callout);
+	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
 	box-shadow: var(--baui-tooltip-shadow);
 	translate: -50%;
 }
 
-.baui-chart-peak b::after {
+.baui-chart-peak b:where(:not([data-align]))::after {
 	position: absolute;
 	inset-block-end: -0.17rem;
 	left: 50%;
@@ -159,7 +161,9 @@
 	aspect-ratio: 1;
 	content: "";
 	background: inherit;
-	border-radius: var(--baui-chart-tip-radius);
+
+	--baui-shape-inner: var(--baui-chart-tip-radius);
+	border-radius: var(--baui-surface-radius);
 	rotate: 45deg;
 	translate: -50%;
 }
@@ -190,10 +194,6 @@
 
 .baui-chart-peak b[data-align="end"] {
 	inset-inline-end: calc(-1 * var(--baui-space-16));
-}
-
-.baui-chart-peak b[data-align]::after {
-	display: none;
 }
 
 @container (width < 36rem) {

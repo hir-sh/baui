@@ -1,0 +1,40 @@
+/*
+ * Corners from the inside out (ref/design-rules.md, section 4). A surface sets
+ * --baui-shape-inset, the padding and border up to its nearest inner shape, and
+ * --baui-shape-inner, that shape's round radius or its own curve if it holds none.
+ * border-radius: var(--baui-surface-radius) then adds them, caps the sum at 2rem and
+ * scales it where corner-shape smooths it. A pill group, such as a dock or a segment
+ * track around pills, uses var(--baui-group-radius): the plain sum, so it stays
+ * concentric when it wraps. The radii are resolved on each element. The older radius tokens,
+ * such as --baui-radius, derive from these curves, so override a curve to change every corner
+ * of that size.
+ */
+:root {
+	--baui-curve-tile: 0.625rem;
+	--baui-curve-callout: 0.7rem;
+	--baui-curve-header: 0.8rem;
+	--baui-curve-field: 0.875rem;
+	--baui-curve-photo: 0.93rem;
+	--baui-curve-menu: 1.25rem;
+}
+
+:where([class*="baui-"], [class*="baui-"] *),
+:where([class*="baui-"], [class*="baui-"] *)::before,
+:where([class*="baui-"], [class*="baui-"] *)::after {
+	--baui-shape-inset: 0rem;
+	--baui-shape-inner: var(--baui-inner-curve);
+	--baui-surface-radius: calc(
+		min(2rem, var(--baui-shape-inset) + var(--baui-shape-inner)) * var(--baui-corner-scale)
+	);
+	--baui-group-radius: calc(var(--baui-shape-inset) + var(--baui-shape-inner));
+}
+
+/*
+ * A select's picker is a pseudo-element too, so it resolves the radius from its own inset and
+ * inner curve. Its own rule keeps browsers without ::picker(select) from dropping the rule above.
+ */
+:where([class*="baui-"])::picker(select) {
+	--baui-surface-radius: calc(
+		min(2rem, var(--baui-shape-inset) + var(--baui-shape-inner)) * var(--baui-corner-scale)
+	);
+}
