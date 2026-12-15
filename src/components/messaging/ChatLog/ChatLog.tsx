@@ -1,14 +1,21 @@
-import type { ComponentPropsWithRef } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import { classes } from "@/shared/classes";
 
 type LogProps = ComponentPropsWithRef<"div"> & {
 	/** Open at the newest message and follow new replies until the reader scrolls up. */
 	followLatest?: boolean;
+	/** Content above the oldest message, such as a button that loads earlier messages. */
+	earlier?: ReactNode;
+	/** Activity after the newest message, such as "Avery is typing". */
+	typing?: ReactNode;
 };
 
-/** Name the keyboard-scrollable log and append messages in chronological order. */
-const ChatLog = ({ children, className, followLatest, tabIndex = 0, ...props }: LogProps) => (
+/**
+ * Name the keyboard-scrollable log and append messages in chronological order.
+ * Headings between messages mark dates. Set aria-busy while earlier messages load.
+ */
+const ChatLog = ({ children, className, earlier, followLatest, tabIndex = 0, typing, ...props }: LogProps) => (
 	<div
 		className={classes("baui-chat-log", className)}
 		data-follow={followLatest}
@@ -16,7 +23,11 @@ const ChatLog = ({ children, className, followLatest, tabIndex = 0, ...props }: 
 		tabIndex={tabIndex}
 		{...props}
 	>
-		<div className="baui-chat-history">{children}</div>
+		<div className="baui-chat-history">
+			{Boolean(earlier) && <div className="baui-chat-earlier">{earlier}</div>}
+			{children}
+			{Boolean(typing) && <p className="baui-chat-typing">{typing}</p>}
+		</div>
 	</div>
 );
 

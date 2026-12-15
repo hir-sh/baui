@@ -1,52 +1,105 @@
 .baui-chat-composer {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--baui-item-gap);
-	align-items: end;
-	justify-content: end;
+	flex: none;
+	container-type: inline-size;
 }
 
-.baui-chat-composer > label {
+.baui-chat-composer-body {
 	display: grid;
-	flex: 1 1 14rem;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--baui-space-7);
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: var(--baui-space-7) var(--baui-item-gap);
+	align-items: end;
 	min-inline-size: 0;
-	font-size: var(--baui-text-md);
-	font-weight: var(--baui-weight-560);
-}
+	padding: 0;
+	margin: 0;
+	border: 0;
 
-.baui-chat-composer textarea {
-	min-block-size: var(--baui-target);
-	max-block-size: 12rem;
-	field-sizing: content;
-}
+	& > :not(.baui-textarea, .baui-chat-composer-actions) {
+		grid-column: 1 / -1;
+	}
 
-.baui-chat-composer > :where(button:not([class])) {
-	max-inline-size: 100%;
-	min-block-size: var(--baui-target);
-	padding-inline: var(--baui-space-16);
-	font-size: var(--baui-text-md);
-	font-weight: var(--baui-weight-560);
-	color: var(--baui-inverse);
-	overflow-wrap: anywhere;
-	background: var(--baui-action);
-	border: 1px solid transparent;
-	border-radius: var(--baui-pill);
-	corner-shape: var(--baui-pill-shape);
-}
+	& > label {
+		font-size: var(--baui-text-md);
+		font-weight: var(--baui-weight-560);
+	}
 
-.baui-chat-composer > :where(button:not([class])):disabled {
-	color: var(--baui-mute);
-	background: var(--baui-soft);
-}
+	& > .baui-textarea {
+		min-block-size: var(--baui-target);
+		max-block-size: 12rem;
+		field-sizing: content;
 
-@media (hover: hover) {
-	.baui-chat-composer > :where(button:not([class])):enabled:hover {
-		background: var(--baui-action-hover);
+		@supports (field-sizing: content) {
+			resize: none;
+		}
+	}
+
+	@container (width < 17rem) {
+		grid-template-columns: minmax(0, 1fr);
+
+		& > .baui-chat-composer-actions {
+			justify-content: end;
+		}
 	}
 }
 
-.baui-chat-composer > :where(button:not([class])):enabled:active {
-	background: var(--baui-action-pressed);
+.baui-chat-composer-notes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-2) var(--baui-space-12);
+	justify-content: space-between;
+	min-inline-size: 0;
+
+	& > [id$="-left"] {
+		margin-inline-start: auto;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.baui-chat-attachments {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	min-inline-size: 0;
+}
+
+.baui-chat-composer-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	align-items: end;
+	min-inline-size: 0;
+
+	& > :where(button:not([class])) {
+		max-inline-size: 100%;
+		min-block-size: var(--baui-target);
+		padding-inline: var(--baui-space-16);
+		font-size: var(--baui-text-md);
+		font-weight: var(--baui-weight-560);
+		color: var(--baui-inverse);
+		overflow-wrap: anywhere;
+		background: var(--baui-action);
+		border: 1px solid transparent;
+		border-radius: var(--baui-pill);
+		corner-shape: var(--baui-pill-shape);
+
+		&:disabled {
+			color: var(--baui-mute);
+			background: var(--baui-soft);
+		}
+
+		@media (hover: hover) {
+			&:enabled:hover {
+				background: var(--baui-action-hover);
+			}
+		}
+
+		&:enabled:active {
+			background: var(--baui-action-pressed);
+		}
+	}
+}
+
+/* Keep the send button focusable while a reply is sending. The form blocks the next submission. */
+:where(.baui-chat-composer[aria-busy="true"]) .baui-chat-composer-actions > :is([type="submit"], button:not([type])) {
+	cursor: progress;
+	opacity: 0.55;
 }

@@ -1,22 +1,90 @@
-import { type ComponentPropsWithRef, type ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode, SubmitEvent } from "react";
 
 import Textarea from "@/components/forms/Textarea";
 import { classes } from "@/shared/classes";
 
+import { type Field, noteIds, useDraft } from "./draft";
+
 type ComposerProps = ComponentPropsWithRef<"form"> & {
+	/** Visible name of the message field, such as "Reply to Maya". */
 	label: ReactNode;
-	field: ComponentPropsWithRef<"textarea"> & { name: string };
+	/** Textarea props; name is required, maxLength enables the count of characters left. */
+	field: Field;
+	/** Keep the label for assistive technology only, when a heading already names the conversation. */
+	hideLabel?: boolean;
+	/** Send with Enter and add a line with Shift+Enter, as in most chat apps. Enter waits while send is disabled. */
+	submitOnEnter?: boolean;
+	/** Disable the field and every action, for example in a closed conversation. */
+	disabled?: boolean;
+	/** Mark the form busy and block another submission. The draft stays editable. */
+	sending?: boolean;
+	/** Files or links ready to send, shown above the field. */
+	attachments?: ReactNode;
+	/** Help below the field, read with it. */
+	hint?: ReactNode;
+	/** Characters left when field.maxLength is set, e.g. (left) => `${left} left`. Uses field.value when controlled. */
+	remaining?: (left: number) => ReactNode;
 };
 
-/** Pass a form action, a named textarea field and submit or attachment buttons as children. */
-const ChatComposer = ({ children, className, field, label, ...props }: ComposerProps) => (
-	<form className={classes("baui-chat-composer", className)} {...props}>
-		<label>
-			{label}
-			<Textarea rows={2} {...field} />
-		</label>
-		{children}
-	</form>
-);
+const note = (id: string | undefined, text: ReactNode) => id !== undefined && <small id={id}>{text}</small>;
+
+const notes = ({ hintId, leftId }: ReturnType<typeof noteIds>, hint: ReactNode, left: ReactNode) =>
+	(hintId ?? leftId) !== undefined && (
+		<div className="baui-chat-composer-notes">
+			{note(hintId, hint)}
+			{note(leftId, left)}
+		</div>
+	);
+
+/** Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children. */
+const ChatComposer = ({
+	attachments,
+	children,
+	className,
+	disabled,
+	field,
+	hideLabel,
+	hint,
+	label,
+	onReset,
+	onSubmit,
+	remaining,
+	sending,
+	submitOnEnter = false,
+	...props
+}: ComposerProps) => {
+	const draft = useDraft(field, submitOnEnter);
+	const left = field.maxLength === undefined ? undefined : remaining?.(field.maxLength - draft.length);
+	const ids = noteIds(draft.id, hint, left, field["aria-describedby"]);
+	const submit = (event: SubmitEvent<HTMLFormElement>) => {
+		if (sending === true) {
+			event.preventDefault();
+			return;
+		}
+		onSubmit?.(event);
+	};
+	return (
+		<form
+			aria-busy={sending}
+			className={classes("baui-chat-composer", className)}
+			onReset={(event) => {
+				draft.reset();
+				onReset?.(event);
+			}}
+			onSubmit={submit}
+			{...props}
+		>
+			<fieldset className="baui-chat-composer-body" disabled={disabled}>
+				<label className={hideLabel === true ? "baui-sr" : undefined} htmlFor={draft.id}>
+					{label}
+				</label>
+				{Boolean(attachments) && <div className="baui-chat-attachments">{attachments}</div>}
+				<Textarea rows={2} {...field} {...draft.events} aria-describedby={ids.describedBy} id={draft.id} />
+				<div className="baui-chat-composer-actions">{children}</div>
+				{notes(ids, hint, left)}
+			</fieldset>
+		</form>
+	);
+};
 
 export default ChatComposer;

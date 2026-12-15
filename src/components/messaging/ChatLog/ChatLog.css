@@ -4,13 +4,79 @@
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--baui-item-gap);
 	align-content: start;
+
+	/* A heading between messages marks a new day or the first unread reply. */
+	& > :is(h2, h3, h4, h5, h6) {
+		display: flex;
+		gap: var(--baui-space-12);
+		align-items: center;
+		margin-block: var(--baui-space-8) var(--baui-space-2);
+		font-family: inherit;
+		font-size: var(--baui-text-sm);
+		font-weight: var(--baui-weight-560);
+		line-height: var(--baui-leading);
+		color: var(--baui-mute);
+		text-align: center;
+		letter-spacing: var(--baui-tracking);
+
+		&::before,
+		&::after {
+			flex: 1 1 var(--baui-space-16);
+			content: "";
+			border-block-start: 1px solid var(--baui-line);
+		}
+	}
+}
+
+.baui-chat-earlier {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	justify-content: center;
+	color: var(--baui-mute);
+}
+
+.baui-chat-typing {
+	display: flex;
+	gap: var(--baui-space-8);
+	align-items: center;
+	justify-self: start;
+	max-inline-size: 100%;
+	padding: var(--baui-space-8) var(--baui-space-14);
+	font-size: var(--baui-text-sm);
+	color: var(--baui-mute);
+	background: var(--baui-soft);
+	border: 1px solid transparent;
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
+
+	&::before {
+		flex: none;
+		inline-size: var(--baui-space-28);
+		block-size: var(--baui-space-6);
+		content: "";
+		background: radial-gradient(circle closest-side, currentcolor 92%, transparent) 0 50% / var(--baui-space-10)
+			100% repeat-x;
+
+		@media (prefers-reduced-motion: no-preference) {
+			animation: baui-typing var(--baui-pulse) ease-in-out infinite alternate;
+		}
+	}
+}
+
+@keyframes baui-typing {
+	to {
+		opacity: 0.35;
+	}
 }
 
 .baui-chat-log {
 	display: flex;
 	flex-direction: column;
 	max-block-size: 55dvh;
+	container-type: inline-size;
 	overflow: auto;
+	overscroll-behavior: contain;
 	border-radius: var(--baui-radius);
 
 	/* Reverse the scroll origin, not the messages or their reading order. */

@@ -7,34 +7,82 @@ export const thread = { ...message, href: "#avery", unreadLabel: "Unread" };
 export const inbox = { "aria-label": "Conversations" };
 export const composer = { label: "Reply", field: { name: "message", placeholder: "Type a message", required: true } };
 export const conversation = { "aria-label": "Order #1042" };
+const portrait = (name: string) => <Ui.Avatar alt="" src={`./forma/${name}.webp`} />;
+const clip = (
+	<Ui.Icon>
+		<path d="m15.5 7.5-6.8 6.8a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.6-5.6l-7 7a6 6 0 0 0 8.5 8.5l6.1-6.1" />
+	</Ui.Icon>
+);
 export const history = (
 	<>
-		<Ui.ChatMessage {...message} />
-		<Ui.ChatMessage meta="10:17" sender="You" outgoing>
+		<h3>Yesterday</h3>
+		<Ui.ChatMessage {...message} avatar={portrait("maya")} />
+		<Ui.ChatMessage meta="10:17" sender="You" status="Read" outgoing>
 			Yes, it arrives on Friday.
+		</Ui.ChatMessage>
+		<h3>Today</h3>
+		<Ui.ChatMessage avatar={portrait("maya")} meta="09:02" sender="Avery Lee">
+			Can I still change the delivery address?
+		</Ui.ChatMessage>
+		<Ui.ChatMessage
+			actions={<Ui.Button variant="quiet">Retry</Ui.Button>}
+			error="Not sent. Check your connection."
+			meta="09:04"
+			sender="You"
+			outgoing
+		>
+			Sure. Which address should we use?
 		</Ui.ChatMessage>
 	</>
 );
+const arabicHistory = (
+	<>
+		<h3>أمس</h3>
+		{ar.history}
+		<h3>اليوم</h3>
+		<Ui.ChatMessage
+			actions={<Ui.Button variant="quiet">إعادة المحاولة</Ui.Button>}
+			error="لم تُرسل الرسالة. تحقق من اتصالك بالإنترنت."
+			meta="٠٩:٠٤"
+			sender="أنت"
+			outgoing
+		>
+			بالتأكيد. ما العنوان الجديد للتسليم؟
+		</Ui.ChatMessage>
+	</>
+);
+const copy = {
+	en: { history, typing: "Avery is typing", send: "Send", attach: "Attach a file", sent: "Sent" },
+	ar: { history: arabicHistory, typing: "ليلى تكتب الآن", send: "إرسال", attach: "إرفاق ملف", sent: "أُرسلت" },
+};
 export const Replies = (props: ComponentProps<typeof Ui.ChatComposer>) => {
 	const [messages, setMessages] = useState<{ id: number; text: string }[]>([]);
+	const text = props.lang === "ar" ? copy.ar : copy.en;
 	const send = (data: FormData) => {
-		const text = data.get(props.field.name);
-		if (typeof text === "string" && text.trim()) {
-			setMessages((previous) => [...previous, { id: previous.length, text }]);
+		const reply = data.get(props.field.name);
+		if (typeof reply === "string" && reply.trim()) {
+			setMessages((previous) => [...previous, { id: previous.length, text: reply }]);
 		}
 	};
 	return (
 		<>
-			<Ui.ChatLog aria-label={props.lang === "ar" ? "محادثة الطلب" : conversation["aria-label"]} followLatest>
-				{props.lang === "ar" ? ar.history : history}
-				{messages.map(({ id, text }) => (
-					<Ui.ChatMessage key={id} sender="You" outgoing>
-						{text}
+			<Ui.ChatLog
+				aria-label={props.lang === "ar" ? "محادثة الطلب" : conversation["aria-label"]}
+				typing={text.typing}
+				followLatest
+			>
+				{text.history}
+				{messages.map(({ id, text: reply }) => (
+					<Ui.ChatMessage key={id} sender={props.lang === "ar" ? "أنت" : "You"} status={text.sent} outgoing>
+						{reply}
 					</Ui.ChatMessage>
 				))}
 			</Ui.ChatLog>
-			<Ui.ChatComposer {...props} action={send}>
-				<Ui.Button type="submit">{props.lang === "ar" ? "إرسال" : "Send"}</Ui.Button>
+			<Ui.ChatComposer submitOnEnter {...props} action={send}>
+				<Ui.IconButton aria-label={text.attach} variant="quiet">
+					{clip}
+				</Ui.IconButton>
+				<Ui.Button type="submit">{text.send}</Ui.Button>
 			</Ui.ChatComposer>
 		</>
 	);

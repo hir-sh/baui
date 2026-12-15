@@ -1,24 +1,165 @@
 .baui-chat-message {
+	--baui-chat-error-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><path d='M12 7.5v5.25M12 16.5h0'/></svg>");
+	display: flex;
+	gap: var(--baui-space-8);
+	align-items: start;
 	justify-self: start;
 	min-inline-size: 0;
 	max-inline-size: min(88%, 56ch);
-	padding: var(--baui-space-10) var(--baui-space-14);
 	font-size: var(--baui-text-lg);
+
+	/* In a very narrow log, such as 200% zoom on a phone, put the portrait above the bubble. */
+	@container (width < 14rem) {
+		flex-direction: column;
+		max-inline-size: 100%;
+	}
+
+	&[data-outgoing="true"] {
+		flex-direction: row-reverse;
+		justify-self: end;
+
+		@container (width < 14rem) {
+			flex-direction: column;
+			align-items: end;
+		}
+	}
+
+	&[data-system="true"] {
+		justify-self: center;
+		max-inline-size: 100%;
+		text-align: center;
+	}
+}
+
+.baui-chat-avatar {
+	display: flex;
+	flex: none;
+}
+
+.baui-chat-content {
+	display: grid;
+	grid-template-columns: minmax(0, auto);
+	gap: var(--baui-space-4);
+	justify-items: start;
+	min-inline-size: 0;
+
+	[data-outgoing="true"] > & {
+		justify-items: end;
+	}
+
+	[data-system="true"] > & {
+		justify-items: center;
+	}
+}
+
+.baui-chat-bubble {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	padding: var(--baui-space-10) var(--baui-space-14);
 	background: var(--baui-soft);
+	border: 1px solid transparent;
 	border-radius: var(--baui-radius);
 	corner-shape: var(--baui-card-shape);
+
+	:where(.baui-chat-content:has(> footer > .baui-chat-error)) > & {
+		border-color: var(--baui-red);
+	}
+
+	[data-outgoing="true"] > .baui-chat-content > & {
+		background: var(--baui-chat-tint);
+	}
+
+	[data-system="true"] > .baui-chat-content > & {
+		padding: 0;
+		font-size: var(--baui-text-sm);
+		color: var(--baui-mute);
+		background: none;
+	}
+
+	& > header {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--baui-space-12);
+		align-items: baseline;
+		justify-content: space-between;
+		margin-block-end: var(--baui-space-2);
+		font-size: var(--baui-text-sm);
+		font-variant-numeric: tabular-nums;
+		color: var(--baui-mute);
+	}
+
+	& > header bdi {
+		font-weight: var(--baui-weight-620);
+		color: var(--baui-ink);
+	}
 }
 
-.baui-chat-message > header {
+.baui-chat-body {
+	white-space: pre-wrap;
+
+	/* Show a caret while the reply streams in. */
+	:where([aria-busy="true"]) > .baui-chat-content > .baui-chat-bubble > &::after {
+		display: inline-block;
+		inline-size: 0.5em;
+		block-size: 1em;
+		margin-inline-start: var(--baui-space-2);
+		vertical-align: -0.12em;
+		content: "";
+		background: currentcolor;
+		border-radius: var(--baui-space-1);
+
+		@media (prefers-reduced-motion: no-preference) {
+			animation: baui-caret var(--baui-pulse) steps(2, jump-none) infinite;
+		}
+	}
+}
+
+@keyframes baui-caret {
+	to {
+		opacity: 0.2;
+	}
+}
+
+.baui-chat-details {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-2) var(--baui-space-8);
+	align-items: center;
+	padding-inline: var(--baui-space-4);
 	font-size: var(--baui-text-sm);
 	color: var(--baui-mute);
+
+	[data-outgoing="true"] > .baui-chat-content > & {
+		justify-content: end;
+	}
 }
 
-.baui-chat-message > div {
-	white-space: pre-wrap;
+.baui-chat-error {
+	display: flex;
+	gap: var(--baui-space-6);
+	align-items: start;
+	font-weight: var(--baui-weight-560);
+	color: var(--baui-red);
+
+	&::before {
+		flex: none;
+		inline-size: var(--baui-space-16);
+		block-size: 1lh;
+		content: "";
+		background-color: currentcolor;
+		mask: var(--baui-chat-error-icon) center / contain no-repeat;
+	}
+
+	@media (forced-colors: active) {
+		&::before {
+			forced-color-adjust: none;
+			background-color: CanvasText;
+		}
+	}
 }
 
-.baui-chat-message[data-outgoing="true"] {
-	justify-self: end;
-	background: color-mix(in srgb, var(--baui-lavender) 57%, var(--baui-panel));
+.baui-chat-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-4);
 }
