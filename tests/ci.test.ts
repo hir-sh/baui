@@ -109,10 +109,10 @@ const publish = (mode: string) =>
 	spawnSync("bash", [resolve("tools/ci/publish.sh")], {
 		cwd,
 		encoding: "utf8",
-		env: { ...env, GITHUB_SHA: base, GITHUB_STEP_SUMMARY: "summary", MODE: mode },
+		env: { ...env, GITHUB_OUTPUT: "output", GITHUB_SHA: base, GITHUB_STEP_SUMMARY: "summary", MODE: mode },
 	});
 
-it("reads the exact published version back and fails on different registry bytes", () => {
+it("reads the exact published version back, fails on different registry bytes and hands the version on", () => {
 	const pkg = {
 		name: "@owner/baui",
 		gitHead: base,
@@ -138,4 +138,7 @@ esac
 	expect(publish("corrupt").status).toBe(1);
 	expect(publish("same").status).toBe(0);
 	expect(readFileSync(join(cwd, "summary"), "utf8")).toContain(`@owner/baui@1.2.3 at ${base}`);
+	expect(readFileSync(join(cwd, "output"), "utf8")).toMatch(
+		/^name=@owner\/baui\nversion=1\.2\.3\nintegrity=sha512-\S+\n$/u,
+	);
 });

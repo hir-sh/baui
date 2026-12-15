@@ -11,15 +11,20 @@ afterAll(() => {
 	rmSync(cwd, { recursive: true, force: true });
 });
 
-// A fake gh answers `gh api <path>` from RESPONSES, `gh issue list` from ISSUES and `gh pr view`
-// with a title, or with the next of LIVE_HEADS. It logs every call.
+// A fake gh answers `gh api <path>` from RESPONSES, or fails like a missing resource, `gh issue list`
+// from ISSUES and `gh pr view` with a title, or with the next of LIVE_HEADS. It logs every call.
 writeFileSync(
 	join(cwd, "gh"),
 	`#!${process.execPath}
 const { appendFileSync, readFileSync } = require("node:fs");
 const args = process.argv.slice(2);
 appendFileSync("calls.log", JSON.stringify(args) + "\\n");
-if (args[0] === "api") process.stdout.write(JSON.stringify(JSON.parse(process.env.RESPONSES)[args[1]]));
+const response = JSON.parse(process.env.RESPONSES ?? "{}")[args[1]];
+if (args[0] === "api" && response === undefined) {
+	process.stderr.write("gh: Not Found (HTTP 404)\\n");
+	process.exit(1);
+}
+if (args[0] === "api") process.stdout.write(JSON.stringify(response));
 if (args[0] === "issue" && args[1] === "list") process.stdout.write(process.env.ISSUES);
 if (args[0] === "pr" && args[1] === "view" && !args.includes("headRefOid")) process.stdout.write("# Fix the menu");
 if (args.includes("headRefOid")) {

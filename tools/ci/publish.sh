@@ -24,3 +24,5 @@ trap 'rm -rf "$remote"' EXIT
 npm pack "$spec" --ignore-scripts --registry="$registry" --cache="$remote/cache" --pack-destination="$remote"
 cmp "$archive" "$remote"/*.tgz
 echo "Verified $spec at $GITHUB_SHA ($integrity)" | tee -a "$GITHUB_STEP_SUMMARY"
+# The release job tags exactly this version.
+printf 'name=%s\nversion=%s\nintegrity=%s\n' "$name" "$version" "$integrity" >> "$GITHUB_OUTPUT"

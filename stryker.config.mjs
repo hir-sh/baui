@@ -8,6 +8,7 @@ export default {
 		"!src/components/*/*/*.spec.ts",
 		"!src/components/*/*/*.stories.tsx",
 		"tools/policy.ts",
+		"tools/bump.ts",
 		"tools/version.ts",
 	],
 	ignorePatterns: ["ref", "coverage", "dist", "reports", "test-results", "playwright-report"],

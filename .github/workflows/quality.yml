@@ -86,6 +86,10 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      name: ${{ steps.publish.outputs.name }}
+      version: ${{ steps.publish.outputs.version }}
+      integrity: ${{ steps.publish.outputs.integrity }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,14 +106,44 @@ jobs:
           package-manager-cache: false
           registry-url: https://npm.pkg.github.com
       - name: Publish and compare the registry tarball with the verified build
+        id: publish
         env:
           # Until the owner limits the repository to read access on the package, its own token publishes.
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
         run: bash tools/ci/publish.sh
 
+  # Each published version gets a tag and a release. Its notes list the commits since the last one.
+  release:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/bump.ts
+            /tools/ci/release.js
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.22.1"
+          package-manager-cache: false
+      - name: Tag the published commit and write its release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ needs.publish.outputs.name }}
+          VERSION: ${{ needs.publish.outputs.version }}
+          INTEGRITY: ${{ needs.publish.outputs.integrity }}
+        run: node tools/ci/release.js
+
   # Nobody watches the Actions tab. Main's results become issues for agents to pick up.
   report:
-    needs: [verify, publish]
+    needs: [verify, publish, release]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -119,7 +153,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       HEALTH: ${{ needs.verify.result == 'success' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-      PASSED: ${{ needs.verify.result == 'success' && (needs.publish.result == 'success' || needs.publish.result == 'skipped') }}
+      PASSED: ${{ needs.verify.result == 'success' && (needs.publish.result == 'success' || needs.publish.result == 'skipped') && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
