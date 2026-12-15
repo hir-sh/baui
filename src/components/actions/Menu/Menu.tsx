@@ -1,0 +1,66 @@
+import type { ComponentPropsWithRef, KeyboardEvent, ToggleEvent } from "react";
+
+import { classes } from "@/shared/classes";
+import { rove } from "@/shared/rove";
+
+type MenuProps = ComponentPropsWithRef<"div"> & {
+	/** Matches the trigger's popoverTarget. */
+	id: string;
+	/** Names the menu, usually like its trigger. */
+	"aria-label": string;
+};
+
+const items = "[role^=menuitem]:not(:disabled, [aria-disabled=true])";
+const steps = { ArrowDown: 1, ArrowUp: -1 };
+
+// The popover opens, closes on Escape or an outside click and returns focus without scripts.
+// Menu roles also expect arrow keys, focus on the first item and closing on Tab.
+const move = (event: KeyboardEvent<HTMLDivElement>) => {
+	const menu = event.currentTarget;
+	if (event.key === "Tab") {
+		menu.hidePopover();
+		return;
+	}
+	const options = [...menu.querySelectorAll<HTMLElement>(items)];
+	const next = rove(
+		event,
+		steps,
+		options.length,
+		options.findIndex((item) => item === event.target),
+	);
+	if (next !== undefined) {
+		event.preventDefault();
+		options[next]?.focus();
+	}
+};
+
+const focusFirst = (event: ToggleEvent<HTMLDivElement>) => {
+	if (event.newState === "open") {
+		event.currentTarget.querySelector<HTMLElement>(items)?.focus();
+	}
+};
+
+/**
+ * Offer a short list of actions or options behind one button, such as row actions.
+ * Give the trigger popoverTarget set to this id and aria-haspopup="menu", then render the menu
+ * right after it.
+ */
+const Menu = ({ className, onKeyDown, onToggle, popover = "auto", ...props }: MenuProps) => (
+	<div
+		{...props}
+		className={classes("baui-menu", className)}
+		popover={popover}
+		role="menu"
+		tabIndex={-1}
+		onKeyDown={(event) => {
+			onKeyDown?.(event);
+			move(event);
+		}}
+		onToggle={(event) => {
+			onToggle?.(event);
+			focusFirst(event);
+		}}
+	/>
+);
+
+export default Menu;

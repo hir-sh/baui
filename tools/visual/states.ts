@@ -49,9 +49,16 @@ const inGroup = (node: Element) => {
 	);
 };
 
+// Arrow keys move between items of a menu. Tab would leave the menu and close it.
+const inMenu = (node: Element) => {
+	const menu = node.closest("[role=menu]");
+	return menu !== null && menu !== document.activeElement && menu.contains(document.activeElement);
+};
+
 const tabTo = async (page: Page, target: Locator, limit: number) => {
 	for (let step = 0; step < limit; step++) {
-		await page.keyboard.press((await target.evaluate(inGroup)) ? "ArrowDown" : "Tab");
+		const arrow = (await target.evaluate(inGroup)) || (await target.evaluate(inMenu));
+		await page.keyboard.press(arrow ? "ArrowDown" : "Tab");
 		if (await target.evaluate((node) => node.matches(":focus-visible"))) {
 			return true;
 		}
@@ -186,15 +193,20 @@ const unchecked = async (target: Locator, prefix: string, checks: Checks) => {
 	return [...files];
 };
 
-export const captureStates = async (page: Page, base: string, checks: Checks) => {
+export const captureStates = async (page: Page, base: string, checks: Checks, reveal: () => Promise<void>) => {
 	const targets = page.locator(`#storybook-root ${controls}`);
 	const list = await targets.evaluateAll(candidates);
-	const limit = 2 * (await targets.count()) + 4;
+	const count = await targets.count();
+	const limit = 2 * count + 4;
 	const states = [];
 	for (const candidate of list) {
 		const prefix = `${base}-${String(candidate.index + 1)}`;
 		const target = targets.nth(candidate.index);
 		try {
+			// Leaving a menu closes it. Open it again so the remaining controls stay visible.
+			if ((await targets.count()) !== count) {
+				await reveal();
+			}
 			if (await target.evaluate((node) => node.matches("input[type=radio]:not(:checked)"))) {
 				states.push({
 					...candidate,

@@ -775,6 +775,36 @@
 			"element": "HTMLTableElement"
 		},
 		{
+			"name": "DescriptionList",
+			"runtime": true,
+			"description": "Show read-only facts about one record, such as an order summary. Wrap one dt and its dd\nelements in each div. Keep terms short and put values in the details.",
+			"signature": "({ className, layout, ...props }: DescriptionListProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "layout",
+					"optional": true,
+					"type": "\"grid\" | \"rows\" | undefined",
+					"description": "Rows put each term beside its details when there is room. Grid places short facts in columns."
+				}
+			],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLDListElement"
+		},
+		{
 			"name": "Dialog",
 			"runtime": true,
 			"description": "Name with aria-labelledby. Match id to a Button with command=\"show-modal\" and commandfor. Include a close action.",
@@ -1293,6 +1323,78 @@
 				266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLAnchorElement"
+		},
+		{
+			"name": "Menu",
+			"runtime": true,
+			"description": "Offer a short list of actions or options behind one button, such as row actions.\nGive the trigger popoverTarget set to this id and aria-haspopup=\"menu\", then render the menu\nright after it.",
+			"signature": "({ className, onKeyDown, onToggle, popover, ...props }: MenuProps) => Element",
+			"properties": [
+				{
+					"name": "id",
+					"optional": false,
+					"type": "string",
+					"description": "Matches the trigger's popoverTarget."
+				},
+				{
+					"name": "aria-label",
+					"optional": false,
+					"type": "string",
+					"description": "Defines a string value that labels the current element.\nNames the menu, usually like its trigger."
+				}
+			],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
+				29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54,
+				55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
+				81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105,
+				106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126,
+				127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
+				148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
+				169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+				190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+				211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231,
+				232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252,
+				253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+				274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLDivElement"
+		},
+		{
+			"name": "MenuItem",
+			"runtime": true,
+			"description": "Use a verb for actions. Put an optional decorative Icon before the label.",
+			"signature": "({ checked, children, className, onClick, type, variant, ...props }: MenuItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "variant",
+					"optional": true,
+					"type": "\"danger\" | undefined",
+					"description": "Danger marks a destructive action. Confirm it separately when it cannot be undone."
+				},
+				{
+					"name": "checked",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Make the item an independent option that stays open and shows a check when true."
+				}
+			],
+			"native": [
+				0, 1, 300, 301, 302, 303, 304, 305, 306, 307, 308, 299, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+				16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+				42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67,
+				68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93,
+				94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115,
+				116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136,
+				137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157,
+				158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178,
+				179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199,
+				200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220,
+				221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241,
+				242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262,
+				263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLButtonElement"
 		},
 		{
 			"name": "Meter",
@@ -12817,6 +12919,92 @@
 				264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLInputElement"
+		},
+		{
+			"name": "Tabs",
+			"runtime": true,
+			"description": "Switch between related views of one record, such as items, shipping and history.\nUse Segmented to choose a value and Navbar to move between pages. Switching needs scripts;\nserver markup shows the selected panel.",
+			"signature": "({ activation, \"aria-label\": label, \"aria-labelledby\": labelledBy, className, defaultValue, items, onValueChange, value, ...props }: TabsProps) => Element",
+			"properties": [
+				{
+					"name": "aria-label",
+					"optional": false,
+					"type": "string",
+					"description": "Defines a string value that labels the current element.\nNames the tab list. aria-labelledby takes precedence when a visible heading names it."
+				},
+				{
+					"name": "items",
+					"optional": false,
+					"type": "readonly TabItem[]",
+					"description": "Tabs in reading order. Each panel shows while its tab is selected.",
+					"fields": [
+						{
+							"name": "id",
+							"optional": false,
+							"type": "string",
+							"description": "Stable value reported by onValueChange."
+						},
+						{
+							"name": "label",
+							"optional": false,
+							"type": "ReactNode",
+							"description": "Short visible name of the view, such as Shipping."
+						},
+						{
+							"name": "panel",
+							"optional": false,
+							"type": "ReactNode",
+							"description": "Content shown while this tab is selected."
+						},
+						{
+							"name": "disabled",
+							"optional": true,
+							"type": "boolean",
+							"description": "Keep the tab visible but unavailable, for example until data exists."
+						}
+					]
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Selected item id for a controlled tab set. Pair with onValueChange."
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Initially selected item id. Defaults to the first enabled item."
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((id: string) => void) | undefined",
+					"description": "Receives the id of the tab a person chooses."
+				},
+				{
+					"name": "activation",
+					"optional": true,
+					"type": "\"manual\" | \"automatic\" | undefined",
+					"description": "Automatic shows a panel as arrow keys reach its tab. Manual waits for Enter or Space."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 0,
+				2, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50, 51,
+				54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
+				81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105,
+				106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127,
+				129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149,
+				150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170,
+				171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
+				192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212,
+				213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233,
+				234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254,
+				255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275,
+				276, 277, 278, 279
+			],
+			"element": "HTMLDivElement"
 		},
 		{
 			"name": "Text",
