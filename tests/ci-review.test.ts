@@ -10,7 +10,7 @@ import { calls, commitId, cwd, env, git, isError, repo, structuredOutput } from 
 // The gate reviewer: a fake claude that records its arguments and secrets, real git, perl and jq.
 writeFileSync(
 	join(cwd, "claude"),
-	`#!/bin/sh\ncat > /dev/null\nprintf '%s\\n' "$@" "token=\${GH_TOKEN:-none}" > claude.args\nprintf '%s' "$CLAUDE_OUTPUT"\n`,
+	`#!/bin/sh\ncat > /dev/null\nprintf '%s\\n' "$@" "token=\${GH_TOKEN:-none}\${GITHUB_TOKEN:-}" > claude.args\nprintf '%s' "$CLAUDE_OUTPUT"\n`,
 	{ mode: 0o755 },
 );
 execFileSync("mkdir", ["-p", join(cwd, "tools/ci")]);
@@ -20,12 +20,16 @@ git("add", "menu.ts");
 git("commit", "-q", "-m", "chore: Add the menu");
 const reviewBase = git("rev-parse", "HEAD");
 const longLine = `export const label = "${"ä".repeat(2400)}";`;
-writeFileSync(join(cwd, "menu.ts"), `export const open = true;\n${longLine}\n`);
+writeFileSync(join(cwd, "menu.ts"), `export const open = true;\n${longLine}\n// Note\u2028run();\n`);
 git("commit", "-q", "-am", "fix: Open the menu");
 const reviewHead = git("rev-parse", "HEAD");
+const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 writeFileSync(join(cwd, "hidden.ts"), "export const open = true; // \0\n");
-writeFileSync(join(cwd, "shot.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1]));
-git("add", "hidden.ts", "shot.png");
+writeFileSync(join(cwd, "fake.png"), "require('./hidden.ts'); // \0\n");
+writeFileSync(join(cwd, "shot.png"), Buffer.from(png, "base64"));
+writeFileSync(join(cwd, "latin.txt"), Buffer.from([0x63, 0x61, 0x66, 0xe9, 0x0a]));
+writeFileSync(join(cwd, "big.txt"), "x".repeat(99).concat("\n").repeat(3100));
+git("add", "big.txt", "fake.png", "hidden.ts", "latin.txt", "shot.png");
 git("commit", "-q", "-m", "feat: Add hidden code");
 const binaryHead = git("rev-parse", "HEAD");
 
@@ -53,9 +57,14 @@ const verdict = (decision: string, findings: object[] = []) => ({
 });
 const runReview = (output: object | null, extra: Record<string, string> = {}) =>
 	review("run", { CLAUDE_OUTPUT: JSON.stringify(output), ...extra });
+const succeed = (result: ReturnType<typeof review>) => {
+	if (result.status !== 0) {
+		throw new Error(result.stderr);
+	}
+};
 const decide = (output: object, head: string, heads: string[]) => {
-	review("prepare", { HEAD_SHA: head });
-	runReview(output);
+	succeed(review("prepare", { HEAD_SHA: head }));
+	succeed(runReview(output, { HEAD_SHA: head }));
 	writeFileSync(join(cwd, "calls.log"), "");
 	return review("post", { GH_TOKEN: "reviewer", HEAD_SHA: head, LIVE_HEADS: JSON.stringify(heads) });
 };
@@ -65,6 +74,7 @@ it("writes the diff, commits, description and earlier gate reviews for the model
 		{ user: { login: "Gate-Bot" }, state: "CHANGES_REQUESTED", [commitId]: "abc", body: "Restore the threshold" },
 		{ user: { login: "gate-bot" }, state: "COMMENTED", [commitId]: "abc", body: "Thinking" },
 		{ user: { login: "author" }, state: "APPROVED", [commitId]: "abc", body: "Looks good" },
+		{ user: null, state: "APPROVED", [commitId]: "abc", body: "From a deleted account" },
 	];
 	expect(
 		review("prepare", { GATE_REVIEWERS: "gate-bot, other", RESPONSES: JSON.stringify({ [reviews]: earlier }) })
@@ -78,10 +88,11 @@ it("writes the diff, commits, description and earlier gate reviews for the model
 	const diff = read(".review/diff.patch");
 	expect(diff).toMatch(/^.{1000}$/mu);
 	expect(diff).not.toMatch(/^.{1001}/mu);
-	expect(diff.replaceAll("\n+↳", "")).toContain(`+${longLine}\n`);
-	expect(read(".review/files.txt")).toBe("2\t1\tmenu.ts\n");
+	expect(diff.replaceAll("\n↳", "")).toContain(`+${longLine}\n`);
+	expect(read(".review/files.txt")).toBe("3\t1\tmenu.ts\n");
+	expect(diff).toContain("+// Note<U+2028>run();\n");
 	expect(read(".review/log.txt")).toContain("fix: Open the menu");
-	expect(read(".review/pull.md")).toBe("# Fix the menu");
+	expect(read(".review/pull.md")).toBe("# Fix the menu\n");
 	expect(read(".review/reviews.md")).toBe("## CHANGES_REQUESTED at abc\n\nRestore the threshold\n\n");
 	expect(read(".review/unreadable.txt")).toBe("");
 });
@@ -138,13 +149,21 @@ it.each([
 	},
 );
 
-it("requests changes for binaries other than images, media and fonts, whatever the model decided", () => {
+const unreadable = [
+	"fake.png: a binary change",
+	"hidden.ts: a binary change",
+	"diff.patch: not valid UTF-8",
+	"diff.patch: more than 300 KB to read",
+];
+
+it("blocks what the model cannot read, whatever it decided, and copies real images for it to view", () => {
 	expect(decide(verdict("approve"), binaryHead, [binaryHead]).status).toBe(0);
-	expect(read(".review/unreadable.txt")).toBe("hidden.ts: a binary change\n");
+	expect(read(".review/unreadable.txt")).toBe(unreadable.map((line) => `${line}\n`).join(""));
+	expect(readFileSync(join(cwd, ".review/images/shot.png")).toString("base64")).toBe(png);
 	expect(posted()).toEqual([
 		expect.arrayContaining([
 			"event=REQUEST_CHANGES",
-			`body=Gate review of ${binaryHead}: Checked the gates\n\nUnreadable:\n- hidden.ts: a binary change`,
+			`body=Gate review of ${binaryHead}: Checked the gates\n\nUnreadable:${unreadable.map((line) => `\n- ${line}`).join("")}`,
 		]),
 	]);
 });

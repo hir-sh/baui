@@ -52,5 +52,5 @@ beforeEach(() => {
 });
 
 export const repo = "repos/owner/baui";
-// GitHub's field names, kept out of identifiers.
+// Field names from GitHub and the Claude CLI, kept out of identifiers.
 export const [structuredOutput, isError, commitId] = ["structured_output", "is_error", "commit_id"];

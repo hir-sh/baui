@@ -25,14 +25,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
-      # Outside the gate-review environment, its secrets must be empty. Repository or Dependabot
+      # Outside their environments, the gate and publish secrets must be empty. Repository
       # secrets of the same names would reach workflows on every branch.
       LEAKED: ${{ secrets.GATE_REVIEWER_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.PACKAGES_TOKEN != '' }}
     steps:
       - name: Keep gate secrets out of reach of other branches
         if: env.LEAKED == 'true'
         run: |
-          echo '::error::Delete the repository or Dependabot secrets named like the gate-review or publish secrets. See docs/github.md'
+          echo '::error::Delete the repository secrets named like the gate-review or publish secrets. See docs/github.md'
           exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

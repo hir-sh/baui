@@ -75,8 +75,8 @@ jobs:
             playwright-report/
             test-results/
 
-  # The publish environment only admits main. Its token is the only one that may write the
-  # package, so workflows on other branches cannot publish.
+  # The publish environment only admits main. Once the owner gives this repository read access
+  # to the package, only its token can publish, so workflows on other branches cannot.
   publish:
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

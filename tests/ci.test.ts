@@ -50,7 +50,7 @@ const paths = [
 	"tests/new\nfile.ts",
 	"docs/github.md",
 	"docs/AGENTS.md",
-	"src/CLAUDE.md",
+	"docs/CLAUDE.md",
 ];
 for (const path of paths) {
 	put(path, "change");

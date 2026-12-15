@@ -6,38 +6,62 @@ set -euo pipefail
 
 schema='{"type":"object","additionalProperties":false,"required":["decision","summary","findings"],"properties":{"decision":{"enum":["approve","request_changes"]},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["file","line","severity","problem"],"properties":{"file":{"type":"string"},"line":{"type":"integer"},"severity":{"enum":["blocking","suggestion"]},"problem":{"type":"string"}}}}}}'
 
+# Shows text in full: lines over 1,000 characters continue on lines that start with ↳, which
+# no diff line does, and characters that break or reorder lines unseen show as <U+XXXX>.
+readable() {
+	perl -CO -MEncode -ne '$_ = decode("UTF-8", $_); chomp; s/\r$//; s/([\r\x{2028}\x{2029}\x{202A}-\x{202E}\x{2066}-\x{2069}])/sprintf("<U+%04X>", ord $1)/ge;
+		while (length > 1000) { print substr($_, 0, 1000, ""), "\n"; $_ = "\x{21B3}$_" } print "$_\n"'
+}
+
+# Images, media and fonts the model need not read as text, by name and by content.
+media() {
+	[[ $1 =~ \.(png|jpe?g|webp|avif|webm|mp4|wav|mp3|woff2?|ttf|otf)$ ]] \
+		&& [[ $(git cat-file blob "$HEAD_SHA:$1" | file -b --mime-type -) =~ ^(image|audio|video|font)/ ]]
+}
+
 prepare() {
-	# Only these files hold pull request content. Copies of its files could include a
-	# CLAUDE.md, which the model would load as instructions, so whole functions come as diff.
+	# Only these files hold pull request content, and none is named like an instruction file
+	# the model would load, such as CLAUDE.md. Whole functions come as diff instead of copies.
+	local raw added path
+	raw=$(mktemp)
 	rm -rf .review
 	mkdir .review
 	git diff --numstat --no-renames "$BASE_SHA...$HEAD_SHA" > .review/files.txt
-	# The Read tool cuts long lines, so diff lines continue after 1,000 characters on lines marked ↳.
-	git diff --function-context "$BASE_SHA...$HEAD_SHA" \
-		| perl -CSD -ne 'chomp; my $p = substr($_, 0, 1); while (length > 1000) { print substr($_, 0, 1000, ""), "\n"; $_ = "$p\x{21B3}$_" } print "$_\n"' \
-		> .review/diff.patch
-	git log "$BASE_SHA..$HEAD_SHA" > .review/log.txt
+	git diff --function-context "$BASE_SHA...$HEAD_SHA" > "$raw"
+	readable < "$raw" > .review/diff.patch
+	git log "$BASE_SHA..$HEAD_SHA" | readable > .review/log.txt
 	gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body,author \
-		--template '# {{.title}}{{"\n\n"}}Author: {{.author.login}}{{"\n\n"}}{{.body}}' > .review/pull.md
+		--template '# {{.title}}{{"\n\n"}}Author: {{.author.login}}{{"\n\n"}}{{.body}}' | readable > .review/pull.md
 	gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" --paginate | jq -r --arg gate "${GATE_REVIEWERS:-}" '
 		($gate | ascii_downcase | [splits("[\\s,]+")] | map(select(length > 0))) as $logins
-		| .[] | select(.state != "COMMENTED" and (.user.login | ascii_downcase | IN($logins[])))
-		| "## \(.state) at \(.commit_id)\n\n\(.body)\n"' > .review/reviews.md
-	# What the model cannot read blocks: binaries other than images, media and fonts, and huge diffs.
+		| .[] | select(.state != "COMMENTED" and (.user.login // "" | ascii_downcase | IN($logins[])))
+		| "## \(.state) at \(.commit_id)\n\n\(.body)\n"' | readable > .review/reviews.md
+	# What the model cannot read blocks. Changed images are copied for it to view.
 	{
-		awk -F '\t' '$1 == "-" && $3 !~ /\.(png|jpe?g|gif|webp|ico|webm|wav|woff2?)$/ { print $3 ": a binary change" }' \
-			.review/files.txt
-		if (($(wc -c < .review/diff.patch) > 1000000)); then
-			echo 'diff.patch: more than 1 MB to read'
+		git diff --numstat --no-renames -z "$BASE_SHA...$HEAD_SHA" | while IFS=$'\t' read -r -d '' added _ path; do
+			if [[ $added != - ]] || ! git cat-file -e "$HEAD_SHA:$path" 2> /dev/null; then
+				continue
+			fi
+			if ! media "$path"; then
+				echo "$path: a binary change"
+			elif [[ $path =~ \.(png|jpe?g|webp)$ ]]; then
+				mkdir -p ".review/images/$(dirname "$path")"
+				git cat-file blob "$HEAD_SHA:$path" > ".review/images/$path"
+			fi
+		done
+		iconv -f UTF-8 -t UTF-8 "$raw" > /dev/null 2>&1 || echo 'diff.patch: not valid UTF-8'
+		if (($(wc -c < .review/diff.patch) > 300000)); then
+			echo 'diff.patch: more than 300 KB to read'
 		fi
 	} > .review/unreadable.txt
+	rm "$raw"
 }
 
 run() {
 	# No shell, no network, no GitHub token and no customizations: the model can only read files.
 	env -u GH_TOKEN -u GITHUB_TOKEN claude -p --output-format json --json-schema "$schema" --model "$REVIEW_MODEL" \
 		--no-session-persistence --max-budget-usd 10 --safe-mode --restricted --strict-mcp-config \
-		--setting-sources user --tools Read Grep Glob < tools/ci/review.md > .review/result.json
+		--tools Read Grep Glob < tools/ci/review.md > .review/result.json
 	# Fail closed: anything but a well-formed verdict posts no review.
 	jq -ec 'select(.is_error == false) | .structured_output
 		| select(.decision == "approve" or .decision == "request_changes")' .review/result.json > .review/verdict.json

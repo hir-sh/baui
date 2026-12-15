@@ -4,8 +4,9 @@ The working tree is trusted `main`. First read `AGENTS.md` and the guides it nam
 
 - `pull.md`: title, author and description
 - `files.txt`: added and deleted lines per changed file, `-` for binary files
-- `diff.patch`: the full diff, with each changed function whole. Lines longer than 1,000 characters continue on lines whose marker is followed by `↳`.
+- `diff.patch`: the full diff, with each changed function whole. Lines longer than 1,000 characters continue on lines that start with `↳`. Hidden line breaks and direction marks show as `<U+XXXX>`.
 - `log.txt`: the commits
+- `images/`: changed images as the pull request leaves them. The version on `main` is at the same path in the working tree.
 - `reviews.md`: your earlier reviews of this pull request, if any
 - `unreadable.txt`: changes you cannot read, if any. Each one blocks.
 
