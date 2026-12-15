@@ -92,15 +92,36 @@
 	background: var(--baui-pressed);
 }
 
-.baui-calendar td :where([aria-current="date"]) {
+/* Outranks the reset of day content above, which would remove the underline. */
+.baui-calendar td [aria-current="date"] {
 	font-weight: var(--baui-weight-700);
 	text-decoration: underline;
 	text-underline-offset: var(--baui-space-4);
+
+	&:disabled {
+		text-decoration-line: underline line-through;
+	}
 }
 
-.baui-calendar td :is([aria-pressed="true"], [aria-current="page"]) {
+/* Days inside a range keep the band instead, and with it the hover and press feedback of any day. */
+.baui-calendar td:not([data-range="inside"]) :is([aria-pressed="true"], [aria-current="page"]) {
 	font-weight: var(--baui-weight-620);
 	color: var(--baui-inverse);
 	background: var(--baui-action);
 	border: 1px solid transparent;
+}
+
+/* Days in a range share a soft band. It rounds off at the range ends and at the week edges. */
+.baui-calendar td[data-range]:not([data-range="only"]) {
+	background: var(--baui-soft);
+}
+
+.baui-calendar td:is([data-range="start"], :first-child[data-range]) {
+	border-start-start-radius: var(--baui-radius);
+	border-end-start-radius: var(--baui-radius);
+}
+
+.baui-calendar td:is([data-range="end"], :last-child[data-range]) {
+	border-start-end-radius: var(--baui-radius);
+	border-end-end-radius: var(--baui-radius);
 }

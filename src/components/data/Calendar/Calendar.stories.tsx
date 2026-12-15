@@ -1,5 +1,6 @@
 import { example } from "@stories/example";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useState } from "react";
+import { fn } from "storybook/test";
 
 import Link from "@/components/actions/Link";
 import Panel from "@/components/layout/Panel";
@@ -9,6 +10,8 @@ import Calendar from "./Calendar";
 export default { title: "Data/Calendar", component: Calendar };
 
 const defaults = { month: "2026-12", lang: "en-US", weekStartsOn: 1 } as const;
+// Shared by the Range story and the isDateDisabled control, so the two always agree.
+const sundays = (date: string) => new Date(date).getUTCDay() === 0;
 const dayLink: NonNullable<ComponentProps<typeof Calendar>["renderDay"]> = ({ date, day, label }) => (
 	<Link aria-label={label} href={`#${date}`}>
 		{day}
@@ -38,10 +41,50 @@ export const Playground = example(
 				Link: dayLink,
 			},
 		},
+		isDateDisabled: {
+			control: "select",
+			options: ["None", "Sundays"],
+			mapping: { None: undefined, Sundays: sundays },
+		},
+		onSelectDate: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } },
 	},
 );
 
 export const Translated = {
 	...Playground,
 	args: { ...Playground.args, dir: "rtl", lang: "ar-EG", weekStartsOn: 6, caption: "مواعيد التسليم في ديسمبر ٢٠٢٦" },
+};
+
+// The picker keeps the range in React state, as an app would.
+const Booking = ({ onSelectDate, selected, ...props }: ComponentProps<typeof Calendar>) => {
+	const [range, setRange] = useState(selected);
+	return (
+		<Calendar
+			{...props}
+			selected={range}
+			onSelectDate={(date, next) => {
+				setRange(next);
+				onSelectDate?.(date, next);
+			}}
+		/>
+	);
+};
+
+/** Days become buttons. Pick a start and an end date between min and max. Sundays are closed. */
+export const Range = {
+	...Playground,
+	args: {
+		...defaults,
+		isDateDisabled: sundays,
+		max: "2026-12-30",
+		min: "2026-12-03",
+		onSelectDate: fn(),
+		selected: { start: "2026-12-10", end: "2026-12-15" },
+		today: "2026-12-07",
+	},
+	render: ({ lang = defaults.lang, month = defaults.month, ...props }: Partial<ComponentProps<typeof Calendar>>) => (
+		<Panel dir={props.dir} lang={lang} style={{ maxInlineSize: "35rem" }}>
+			<Booking {...props} lang={lang} month={month} />
+		</Panel>
+	),
 };

@@ -1,6 +1,7 @@
 import { activateFirst } from "@e2e/activate";
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
@@ -85,4 +86,41 @@ test("date buttons stay inside their cells in a panel within the shell", async (
 			.map((button) => button.textContent),
 	);
 	expect(overlaps).toEqual([]);
+});
+
+// A range picker that prints the range it holds, for the specs that pick days.
+const rangePicker = `import { useState } from "react";
+	import Calendar from "./src/components/data/Calendar";
+	const App = () => {
+		const [range, setRange] = useState();
+		return h("div", null,
+			h(Calendar, { lang: "en-US", min: "2026-12-03", month: "2026-12", selected: range, onSelectDate: (date, next) => setRange(next) }),
+			h("output", null, range ? [range.start, range.end ?? "open"].join(" to ") : "None"));
+	};
+	render(h(App));`;
+
+test("keyboard users pick a range while days before min stay out of reach", async ({ colorScheme, page }) => {
+	await mountUI(page, rangePicker, colorScheme);
+	const state = page.getByRole("status");
+	await expect(state).toHaveText("None");
+	await page.keyboard.press("Tab");
+	await expect(page.getByRole("button", { name: "Thursday, December 3, 2026" })).toBeFocused();
+	await page.keyboard.press("Enter");
+	await expect(state).toHaveText("2026-12-03 to open");
+	await page.keyboard.press("Tab");
+	await page.keyboard.press("Tab");
+	await page.keyboard.press("Space");
+	await expect(state).toHaveText("2026-12-03 to 2026-12-05");
+	const inside = page.getByRole("cell").filter({ has: page.getByRole("button", { name: /December 4,/u }) });
+	await expect(inside).toHaveAttribute("data-range", "inside");
+	await expect(page.getByRole("button", { pressed: true })).toHaveCount(3);
+	await expect(page.getByRole("button", { name: /December 2,/u })).toBeDisabled();
+});
+
+test("a tap or the keyboard picks the first open day", async ({ colorScheme, hasTouch, page }) => {
+	await mountUI(page, rangePicker, colorScheme);
+	const first = page.getByRole("button", { name: "Thursday, December 3, 2026" });
+	await activateFirst(first, hasTouch);
+	await expect(page.getByRole("status")).toHaveText("2026-12-03 to open");
+	await expect(first).toHaveAttribute("aria-pressed", "true");
 });
