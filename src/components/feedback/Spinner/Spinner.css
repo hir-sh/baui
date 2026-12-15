@@ -1,0 +1,54 @@
+/* A native indeterminate progress bar redrawn as a ring. The arc follows the text color. */
+.baui-spinner {
+	box-sizing: border-box;
+	flex: none;
+	inline-size: 1.25em;
+
+	/* WebKit ignores aspect-ratio on progress elements. */
+	block-size: 1.25em;
+	vertical-align: -0.25em;
+	color: inherit;
+	appearance: none;
+	background: transparent;
+	border: 0.15em solid color-mix(in srgb, currentcolor 20%, transparent);
+	border-block-start-color: currentcolor;
+	border-radius: 50%;
+	animation: baui-spin calc(var(--baui-fast) * 6) linear infinite;
+
+	/* Each engine drops a whole selector list that names another engine's pseudo-element. */
+	&::-webkit-progress-bar {
+		background: transparent;
+	}
+
+	&::-webkit-progress-value {
+		background: transparent;
+	}
+
+	&::-moz-progress-bar {
+		background: transparent;
+	}
+
+	&[data-size="large"] {
+		inline-size: var(--baui-space-40);
+		block-size: var(--baui-space-40);
+		color: var(--baui-primary);
+		border-width: var(--baui-space-4);
+	}
+
+	/* Rotation is the only cue that work continues, so it slows down instead of stopping. */
+	@media (prefers-reduced-motion: reduce) {
+		animation-duration: calc(var(--baui-fast) * 18);
+	}
+
+	@media (forced-colors: active) {
+		forced-color-adjust: none;
+		border-color: GrayText;
+		border-block-start-color: CanvasText;
+	}
+}
+
+@keyframes baui-spin {
+	to {
+		rotate: 1turn;
+	}
+}

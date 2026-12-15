@@ -1,0 +1,55 @@
+.baui-tag:has(> .baui-tag-remove) {
+	/* About the same gap as above and below the round control, so the ends stay concentric. */
+	padding-inline-end: var(--baui-space-2);
+}
+
+.baui-tag-remove {
+	position: relative;
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	inline-size: 1.5rem;
+	aspect-ratio: 1;
+	padding: 0;
+
+	/* The circle keeps the minimum target size without making the tag taller than a badge. */
+	margin-block: calc(-1 * var(--baui-space-4));
+	color: inherit;
+	background: transparent;
+	border: 0;
+	border-radius: 50%;
+
+	&:focus-visible {
+		outline-offset: 0;
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			background: var(--baui-hover);
+		}
+	}
+
+	&:active {
+		background: var(--baui-pressed);
+	}
+
+	& > .baui-icon {
+		inline-size: var(--baui-space-16);
+	}
+
+	/* A fingertip needs more room than the visible circle. */
+	@media (pointer: coarse) {
+		&::after {
+			position: absolute;
+			inset: 50% auto auto 50%;
+			inline-size: max(100%, var(--baui-target));
+			aspect-ratio: 1;
+			content: "";
+			translate: -50% -50%;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition: background-color var(--baui-fast);
+	}
+}

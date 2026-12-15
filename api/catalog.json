@@ -12714,6 +12714,42 @@
 			"element": "HTMLTableHeaderCellElement"
 		},
 		{
+			"name": "Spinner",
+			"runtime": true,
+			"description": "Shows that work of unknown length is running. Use Progress when the amount done is known.\nSet aria-busy on the region that is loading, since screen readers may not announce a new\nspinner. In a button, keep visible text such as \"Saving\" beside it.",
+			"signature": "({ className, size, ...props }: SpinnerProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "aria-label",
+					"optional": false,
+					"type": "string",
+					"description": "Defines a string value that labels the current element.\nSays what is loading, such as \"Loading orders\"."
+				},
+				{
+					"name": "size",
+					"optional": true,
+					"type": "\"large\" | undefined",
+					"description": "Large fills an empty panel in the primary color. The default follows the surrounding text, as in a button."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 110, 10, 14, 53, 18,
+				22, 0, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48,
+				50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78,
+				79, 80, 81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126,
+				127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
+				148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
+				169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+				190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+				211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231,
+				232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252,
+				253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+				274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLProgressElement"
+		},
+		{
 			"name": "Stack",
 			"runtime": true,
 			"description": "Space items vertically. Use gap=\"xs\" to pair a label and a hint.",
@@ -13007,6 +13043,54 @@
 			"element": "HTMLDivElement"
 		},
 		{
+			"name": "Tag",
+			"runtime": true,
+			"description": "A value someone chose and can take back, such as an active filter or a selected recipient.\nPut several tags in a labelled list or group so people know what they belong to.",
+			"signature": "({ children, className, onRemove, removeHref, removeLabel, ...props }: TagProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "\"info\" | \"warning\" | \"success\" | \"danger\" | undefined",
+					"description": ""
+				},
+				{
+					"name": "removeLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Names the remove control, such as \"Remove Paid\". The control shows only when this is set."
+				},
+				{
+					"name": "onRemove",
+					"optional": true,
+					"type": "((event: MouseEvent<HTMLElement, MouseEvent>) => void) | undefined",
+					"description": "Removes the tag. Move focus to a nearby tag or field afterwards, since the control disappears.\nWith removeHref it runs on click, so a client router can take over the link."
+				},
+				{
+					"name": "removeHref",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Removes by following a link, so it works without scripts. Suits filters kept in the URL."
+				}
+			],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLSpanElement"
+		},
+		{
 			"name": "Text",
 			"runtime": true,
 			"description": "Style inline copy. Use tabular for aligned numbers and tone=\"muted\" for supporting text.",
@@ -13106,6 +13190,71 @@
 				274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLDivElement"
+		},
+		{
+			"name": "Timeline",
+			"runtime": true,
+			"description": "Events in time order, such as an order's history or an audit log. Add TimelineItem children.\nName it with aria-label or a heading. For newest first, add reversed so the order stays correct.",
+			"signature": "({ className, ...props }: DetailedHTMLProps<OlHTMLAttributes<HTMLOListElement>, HTMLOListElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [],
+			"native": [
+				0, 1, 599, 600, 601, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+				25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+				51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
+				77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101,
+				102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122,
+				123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
+				144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164,
+				165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185,
+				186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206,
+				207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227,
+				228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248,
+				249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269,
+				270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLOListElement"
+		},
+		{
+			"name": "TimelineItem",
+			"runtime": true,
+			"description": "One event. Lead with what happened, then add details such as who did it.",
+			"signature": "({ children, className, dateTime, time, tone, ...props }: TimelineItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "time",
+					"optional": false,
+					"type": "string",
+					"description": "When the event happened, as people read it, such as \"Dec 12, 09:14\"."
+				},
+				{
+					"name": "dateTime",
+					"optional": false,
+					"type": "string",
+					"description": "The same moment as a valid date string, such as 2026-12-12T09:14. Required by the time element."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "\"info\" | \"warning\" | \"success\" | \"danger\" | undefined",
+					"description": "Colors the marker. Say the outcome in the text too."
+				}
+			],
+			"native": [
+				0, 1, 299, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+				27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52,
+				53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78,
+				79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103,
+				104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124,
+				125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145,
+				146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166,
+				167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187,
+				188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208,
+				209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229,
+				230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250,
+				251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271,
+				272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLLIElement"
 		},
 		{
 			"name": "Toast",

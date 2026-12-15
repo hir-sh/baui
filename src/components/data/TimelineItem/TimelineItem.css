@@ -1,0 +1,79 @@
+/* The marker sits on the first line. A line joins it to the next marker. */
+.baui-timeline-item {
+	--baui-marker: var(--baui-mute);
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-2) var(--baui-space-16);
+	align-items: baseline;
+	justify-content: space-between;
+	padding-inline-start: var(--baui-space-32);
+	font-size: var(--baui-text-lg);
+
+	&:not(:last-child) {
+		padding-block-end: var(--baui-space-20);
+	}
+
+	&::before {
+		position: absolute;
+		inset-block-start: calc(0.5lh - var(--baui-space-6));
+		inset-inline-start: var(--baui-space-4);
+		inline-size: var(--baui-space-12);
+		aspect-ratio: 1;
+		content: "";
+		background: var(--baui-panel);
+		border: var(--baui-space-2) solid var(--baui-marker);
+		border-radius: 50%;
+	}
+
+	&:not(:last-child)::after {
+		position: absolute;
+
+		/* Leave the same small gap after this marker and before the next one. */
+		inset-block: calc(0.5lh + var(--baui-space-10)) calc(var(--baui-space-10) - 0.5lh);
+		inset-inline-start: calc(var(--baui-space-10) - var(--baui-space-2) / 2);
+		content: "";
+		border-inline-start: var(--baui-space-2) solid var(--baui-line);
+	}
+
+	&[data-tone]::before {
+		background: var(--baui-marker);
+	}
+
+	&[data-tone="success"] {
+		--baui-marker: var(--baui-green);
+	}
+
+	&[data-tone="danger"] {
+		--baui-marker: var(--baui-red);
+	}
+
+	&[data-tone="warning"] {
+		--baui-marker: var(--baui-badge-warning);
+	}
+
+	&[data-tone="info"] {
+		--baui-marker: var(--baui-badge-info);
+	}
+
+	/* A title and its details stack, even when the details are inline text. */
+	& > div {
+		display: grid;
+		flex: 1 1 16rem;
+		gap: var(--baui-space-2);
+		min-inline-size: 0;
+	}
+
+	& > time {
+		flex: none;
+		font-size: var(--baui-text-md);
+		font-variant-numeric: tabular-nums;
+		color: var(--baui-mute);
+	}
+
+	@media (forced-colors: active) {
+		&[data-tone]::before {
+			background: CanvasText;
+		}
+	}
+}
