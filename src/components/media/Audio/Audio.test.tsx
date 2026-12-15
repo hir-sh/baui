@@ -24,3 +24,16 @@ it("keeps controls, source order and a labeled audio caption track", () => {
 	expect(track).toHaveAttribute("srclang", "de");
 	expect(track).toHaveAttribute("label", "Deutsch");
 });
+
+it("keeps caption tracks for more languages after the required one", () => {
+	render(
+		<Audio aria-label="Voice note" captions={{ default: true, label: "English", src: "en.vtt", srcLang: "en" }}>
+			<track kind="captions" label="العربية" src="ar.vtt" srcLang="ar" />
+		</Audio>,
+	);
+	const tracks = screen.getByLabelText("Voice note").querySelectorAll("track");
+	expect(Array.from(tracks, (track) => [track.kind, track.srclang, track.default])).toEqual([
+		["captions", "ar", false],
+		["captions", "en", true],
+	]);
+});

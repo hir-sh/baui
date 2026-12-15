@@ -34,14 +34,14 @@
 		{
 			"name": "Audio",
 			"runtime": true,
-			"description": "Add a visible transcript beside the player for browsers without audio text tracks.",
+			"description": "Native audio player with a required captions track. Pass more languages as track children.\nAdd a visible transcript beside it for browsers without audio text tracks.",
 			"signature": "({ captions, children, className, ...props }: ClassAttributes<HTMLAudioElement> & AudioHTMLAttributes<HTMLAudioElement> & { captions: Captions; }) => Element",
 			"properties": [
 				{
 					"name": "captions",
 					"optional": false,
 					"type": "Captions",
-					"description": "",
+					"description": "Captions in the language of the recording. Set default to show them unless people choose otherwise.",
 					"fields": [
 						{
 							"name": "src",
@@ -866,7 +866,7 @@
 		{
 			"name": "Divider",
 			"runtime": true,
-			"description": "Separate topics inside a Stack. Use gap alone for related items.",
+			"description": "Separate topics inside a Panel or Stack. Set aria-orientation=\"vertical\" between items in a row.",
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLHRElement>, HTMLHRElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [
@@ -1043,8 +1043,8 @@
 		{
 			"name": "Grid",
 			"runtime": true,
-			"description": "Leave columns unset to fit as many equal tracks as the available width allows.",
-			"signature": "({ className, columns, gap, ...props }: GridProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"description": "Tiles and cards in equal columns. Leave columns unset to fit as many as the width allows.",
+			"signature": "({ className, columns, gap, minColumnWidth, ...props }: GridProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "gap",
@@ -1055,8 +1055,14 @@
 				{
 					"name": "columns",
 					"optional": true,
-					"type": "2 | 1 | 3 | 4 | undefined",
-					"description": ""
+					"type": "2 | 1 | 3 | 4 | 5 | 6 | undefined",
+					"description": "Number of equal columns. With minColumnWidth it is the most the grid shows."
+				},
+				{
+					"name": "minColumnWidth",
+					"optional": true,
+					"type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
+					"description": "Narrowest column (xs 8rem, sm 12rem, md 16rem, lg 20rem); the grid drops a column before going below it."
 				}
 			],
 			"native": [
@@ -12753,13 +12759,19 @@
 			"name": "Stack",
 			"runtime": true,
 			"description": "Space items vertically. Use gap=\"xs\" to pair a label and a hint.",
-			"signature": "({ className, gap, ...props }: GroupProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ className, gap, rowAt, ...props }: StackProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "gap",
 					"optional": true,
 					"type": "\"none\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
 					"description": ""
+				},
+				{
+					"name": "rowAt",
+					"optional": true,
+					"type": "\"sm\" | \"md\" | \"lg\" | undefined",
+					"description": "Put two or three items side by side once the stack is this wide: sm 24rem, md 36rem, lg 48rem."
 				}
 			],
 			"native": [
@@ -13094,25 +13106,37 @@
 			"name": "Text",
 			"runtime": true,
 			"description": "Style inline copy. Use tabular for aligned numbers and tone=\"muted\" for supporting text.",
-			"signature": "({ className, size, tabular, tone, ...props }: TextProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ className, lines, size, tabular, tone, weight, ...props }: TextProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "size",
 					"optional": true,
 					"type": "\"body\" | \"sm\" | \"md\" | \"lg\" | undefined",
-					"description": ""
+					"description": "Font size: sm for helper text, md for lists and tables, lg to lead, body for reading."
+				},
+				{
+					"name": "weight",
+					"optional": true,
+					"type": "\"medium\" | \"strong\" | \"regular\" | undefined",
+					"description": "Separate without changing size: medium for labels, strong for names and values."
 				},
 				{
 					"name": "tone",
 					"optional": true,
-					"type": "\"negative\" | \"muted\" | \"positive\" | undefined",
-					"description": ""
+					"type": "\"warning\" | \"negative\" | \"muted\" | \"positive\" | undefined",
+					"description": "Color role: muted supports, positive, negative and warning carry status. Pair color with words."
 				},
 				{
 					"name": "tabular",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": ""
+					"description": "Align digits in columns of prices, dates and counts."
+				},
+				{
+					"name": "lines",
+					"optional": true,
+					"type": "2 | 1 | 3 | undefined",
+					"description": "Cut the text after this many lines with an ellipsis; makes it a block. Offer the full text, e.g. in a details view."
 				}
 			],
 			"native": [
@@ -14503,14 +14527,14 @@
 		{
 			"name": "Video",
 			"runtime": true,
-			"description": "Supply a WebVTT captions track. Pass additional sources and tracks as children.",
+			"description": "Native video that plays inline, with a required captions track.\nPass more languages, sources and descriptions as children.",
 			"signature": "({ captions, children, className, ...props }: ClassAttributes<HTMLVideoElement> & VideoHTMLAttributes<HTMLVideoElement> & { captions: Captions; }) => Element",
 			"properties": [
 				{
 					"name": "captions",
 					"optional": false,
 					"type": "Captions",
-					"description": "",
+					"description": "Captions in the language of the video. Set default to show them unless people choose otherwise.",
 					"fields": [
 						{
 							"name": "src",

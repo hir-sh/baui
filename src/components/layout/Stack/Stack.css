@@ -1,3 +1,25 @@
 .baui-stack {
 	align-content: start;
+
+	/* Each item's basis is huge below the width and zero above it, so they wrap or share one row. */
+	&[data-row]:where(:not([hidden])) {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	&[data-row] > * {
+		flex: 1 1 var(--baui-stack-basis);
+	}
+
+	&[data-row="sm"] > * {
+		--baui-stack-basis: calc((24rem - 100%) * 999);
+	}
+
+	&[data-row="md"] > * {
+		--baui-stack-basis: calc((36rem - 100%) * 999);
+	}
+
+	&[data-row="lg"] > * {
+		--baui-stack-basis: calc((48rem - 100%) * 999);
+	}
 }

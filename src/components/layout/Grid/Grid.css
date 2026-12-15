@@ -1,25 +1,57 @@
 .baui-grid {
 	--baui-tracks: auto-fit;
 	--baui-minimum: min(100%, 16rem);
+	--baui-grid-most: 99;
 	grid-template-columns: repeat(var(--baui-tracks), minmax(var(--baui-minimum), 1fr));
 
 	&[data-columns] {
+		--baui-tracks: var(--baui-grid-most);
 		--baui-minimum: 0;
 	}
 
 	&[data-columns="1"] {
-		--baui-tracks: 1;
+		--baui-grid-most: 1;
 	}
 
 	&[data-columns="2"] {
-		--baui-tracks: 2;
+		--baui-grid-most: 2;
 	}
 
 	&[data-columns="3"] {
-		--baui-tracks: 3;
+		--baui-grid-most: 3;
 	}
 
 	&[data-columns="4"] {
-		--baui-tracks: 4;
+		--baui-grid-most: 4;
+	}
+
+	&[data-columns="5"] {
+		--baui-grid-most: 5;
+	}
+
+	&[data-columns="6"] {
+		--baui-grid-most: 6;
+	}
+
+	/* A track wider than 1/(n + 1) of the row leaves room for at most n columns. */
+	&[data-min] {
+		--baui-tracks: auto-fill;
+		--baui-minimum: max(min(100%, var(--baui-grid-column)), 100% / (var(--baui-grid-most) + 1) + 1px);
+	}
+
+	&[data-min="xs"] {
+		--baui-grid-column: 8rem;
+	}
+
+	&[data-min="sm"] {
+		--baui-grid-column: 12rem;
+	}
+
+	&[data-min="md"] {
+		--baui-grid-column: 16rem;
+	}
+
+	&[data-min="lg"] {
+		--baui-grid-column: 20rem;
 	}
 }

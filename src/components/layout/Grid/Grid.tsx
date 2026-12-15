@@ -3,11 +3,22 @@ import type { ReactElement } from "react";
 import { classes } from "@/shared/classes";
 import type { GroupProps } from "@/types/layout";
 
-type GridProps = GroupProps & { columns?: 1 | 2 | 3 | 4 };
+type GridProps = GroupProps & {
+	/** Number of equal columns. With minColumnWidth it is the most the grid shows. */
+	columns?: 1 | 2 | 3 | 4 | 5 | 6;
+	/** Narrowest column (xs 8rem, sm 12rem, md 16rem, lg 20rem); the grid drops a column before going below it. */
+	minColumnWidth?: "xs" | "sm" | "md" | "lg";
+};
 
-/** Leave columns unset to fit as many equal tracks as the available width allows. */
-const Grid = ({ className, columns, gap, ...props }: GridProps): ReactElement => (
-	<div {...props} className={classes("baui-grid", className)} data-columns={columns} data-gap={gap} />
+/** Tiles and cards in equal columns. Leave columns unset to fit as many as the width allows. */
+const Grid = ({ className, columns, gap, minColumnWidth, ...props }: GridProps): ReactElement => (
+	<div
+		{...props}
+		className={classes("baui-grid", className)}
+		data-columns={columns}
+		data-gap={gap}
+		data-min={minColumnWidth}
+	/>
 );
 
 export default Grid;
