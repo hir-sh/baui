@@ -830,6 +830,90 @@
 			"element": "HTMLDivElement"
 		},
 		{
+			"name": "CopyButton",
+			"runtime": true,
+			"description": "Copies a value, such as an API key or a link, with one press. Show the value beside it so people\ncan also select it by hand. Copying needs scripts, so the button stays hidden until they run.",
+			"signature": "({ children, className, copiedLabel, failedLabel, hidden, onClick, value, variant, ...props }: CopyButtonProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "variant",
+					"optional": true,
+					"type": "\"primary\" | \"secondary\" | \"quiet\" | \"danger\" | undefined",
+					"description": "Visual weight: primary for the main task, secondary for others, quiet for minor ones, danger for destructive ones."
+				},
+				{
+					"name": "loading",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Show progress in place of the content at the same size. The button keeps focus and, once scripts run, ignores activation."
+				},
+				{
+					"name": "endIcon",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Content after the text, usually an Icon, which assistive technology skips."
+				},
+				{
+					"name": "fullWidth",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Fill the width of the container, e.g. for stacked actions on phones."
+				},
+				{
+					"name": "loadingLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Announce the busy state, e.g. \"Saving\". Adds a hidden status region right after the button, so an IconButton that opens a popover loses its open fill: leave it out there."
+				},
+				{
+					"name": "startIcon",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Content before the text, usually an Icon, which assistive technology skips. It sits on the right in right-to-left layouts."
+				},
+				{
+					"name": "children",
+					"optional": false,
+					"type": "ReactNode",
+					"description": "The visible label, such as \"Copy key\". It stays the button's name while the result shows."
+				},
+				{
+					"name": "value",
+					"optional": false,
+					"type": "string",
+					"description": "The text to copy, such as an API key or an invite link."
+				},
+				{
+					"name": "copiedLabel",
+					"optional": false,
+					"type": "string",
+					"description": "Shows in place of the label for two seconds and is announced after copying, such as \"Copied\"."
+				},
+				{
+					"name": "failedLabel",
+					"optional": false,
+					"type": "string",
+					"description": "Shows in place of the label and is announced when the browser blocks the clipboard, such as \"Copy failed\"."
+				}
+			],
+			"native": [
+				307, 308, 1, 16, 46, 40, 28, 24, 15, 301, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14,
+				53, 18, 22, 300, 0, 302, 303, 304, 305, 306, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36,
+				37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68,
+				69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94,
+				95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117,
+				118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138,
+				139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159,
+				160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180,
+				181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201,
+				202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222,
+				223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243,
+				244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264,
+				265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLButtonElement"
+		},
+		{
 			"name": "Dashboard",
 			"runtime": true,
 			"description": "Pair a wide primary panel with a supporting panel. MetricGrid spans both columns.",
@@ -2223,6 +2307,48 @@
 				229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249,
 				250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270,
 				271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLProgressElement"
+		},
+		{
+			"name": "ProgressCircle",
+			"runtime": true,
+			"description": "Shows how much of a known amount is done, as a compact ring for cards, rows and checklists.\nUse Progress for a full-width bar and Spinner when the amount is unknown.",
+			"signature": "({ className, max, style, value, ...props }: ProgressCircleProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "aria-label",
+					"optional": false,
+					"type": "string",
+					"description": "Defines a string value that labels the current element.\nSays what is done, such as \"Profile complete\". Show the amount as text beside the ring too."
+				},
+				{
+					"name": "value",
+					"optional": false,
+					"type": "number",
+					"description": "The amount done, from 0 to max."
+				},
+				{
+					"name": "max",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Defaults to 1, so pass 0.72 for 72%, or set max={100} to pass percentages."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 0,
+				2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50,
+				51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126,
+				127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
+				148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
+				169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+				190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+				211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231,
+				232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252,
+				253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+				274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLProgressElement"
 		},

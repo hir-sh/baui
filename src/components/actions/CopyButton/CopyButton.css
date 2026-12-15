@@ -1,0 +1,22 @@
+/* The three labels overlap in one grid cell and the state shows one, so the width never jumps. */
+.baui-copy-button:not([hidden]) {
+	display: inline-grid;
+
+	& > span {
+		display: inline-flex;
+		grid-area: 1 / 1;
+		gap: var(--baui-button-gap);
+		align-items: center;
+		justify-content: center;
+	}
+
+	/* The first label only fades, so it stays the button's name. */
+	&:where(:not([data-state="idle"])) > :first-child {
+		opacity: 0;
+	}
+
+	&:where(:not([data-state="copied"])) > :nth-child(2),
+	&:where(:not([data-state="failed"])) > :last-child {
+		visibility: hidden;
+	}
+}
