@@ -3,3 +3,26 @@
 	--baui-notice-fill: color-mix(in srgb, var(--baui-red) 11%, var(--baui-panel));
 	--baui-notice-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><path d='M12 7.5v5.25M12 16.5h0'/></svg>");
 }
+
+.baui-notice-heading {
+	display: block;
+	font-weight: var(--baui-weight-620);
+}
+
+.baui-notice-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	margin-block-start: var(--baui-space-12);
+}
+
+/* The dismiss button sits in the end corner. The text keeps clear of it. */
+.baui-notice:not(:empty):has(> .baui-notice-dismiss) {
+	padding-inline-end: calc(var(--baui-target) + var(--baui-space-8));
+}
+
+.baui-notice-dismiss {
+	position: absolute;
+	inset-block-start: var(--baui-space-4);
+	inset-inline-end: var(--baui-space-4);
+}
