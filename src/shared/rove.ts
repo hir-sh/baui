@@ -15,6 +15,15 @@ export const rowSteps = (element: Element) => (element.matches(":dir(rtl)") ? rt
 export const shortcut = ({ altKey, ctrlKey, metaKey }: Press) => altKey || ctrlKey || metaKey;
 
 /**
+ * Index one step away, wrapping at both ends. From -1, nothing is active, so a forward step reaches
+ * the first item and a backward step the last.
+ */
+export const wrap = (from: number, step: number, count: number) => {
+	const start = from === -1 && step < 0 ? 0 : from;
+	return (start + step + count) % count;
+};
+
+/**
  * Index that a roving focus key moves to, wrapping at both ends. Home and End jump to the ends.
  * From -1, nothing has focus, so a backward step reaches the last item. Undefined means the key
  * is not ours.
@@ -29,9 +38,5 @@ export const rove = (press: Press, steps: Partial<Record<string, number>>, count
 		return end;
 	}
 	const step = steps[press.key];
-	if (step === undefined) {
-		return undefined;
-	}
-	const start = from === -1 && step < 0 ? 0 : from;
-	return (start + step + count) % count;
+	return step === undefined ? undefined : wrap(from, step, count);
 };

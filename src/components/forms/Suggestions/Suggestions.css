@@ -1,3 +1,73 @@
 .baui-suggestions {
 	text-overflow: ellipsis;
 }
+
+/* The list opens under the field and above the content that follows it. */
+.baui-suggest {
+	position: relative;
+	display: grid;
+	min-inline-size: 0;
+}
+
+/* Options have the text field's curve, and the list wraps them with its border and padding. */
+.baui-suggest-popup:not([hidden]) {
+	--baui-inner-curve: var(--baui-space-14);
+	--baui-shape-inset: calc(var(--baui-space-1) + var(--baui-space-6));
+	position: absolute;
+	inset-block-start: calc(100% + var(--baui-space-10));
+	inset-inline: 0;
+	z-index: 5;
+	display: grid;
+	max-block-size: min(20rem, 50vh);
+	padding: var(--baui-space-6);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	font-size: var(--baui-text-body);
+	background: var(--baui-panel);
+	border: 1px solid var(--baui-line);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+	box-shadow: var(--baui-floating-shadow);
+
+	& > p {
+		padding: var(--baui-space-8) var(--baui-space-10);
+		color: var(--baui-mute);
+	}
+}
+
+/* Browsers hide a datalist and style options for menus. Show the list as plain rows. */
+.baui-suggest-popup datalist {
+	display: grid;
+}
+
+/* Border, padding and 10 px line option text up with the field's own 16 px padding. */
+.baui-suggest-popup option {
+	display: flex;
+	align-items: center;
+	min-block-size: var(--baui-target);
+	padding: var(--baui-space-8) var(--baui-space-10);
+	font: inherit;
+	color: inherit;
+	overflow-wrap: anywhere;
+	white-space: normal;
+	cursor: pointer;
+	border-radius: calc(var(--baui-inner-curve) * var(--baui-corner-scale));
+	corner-shape: var(--baui-card-shape);
+
+	@media (hover: hover) {
+		&:hover {
+			background: var(--baui-hover);
+		}
+	}
+
+	/* The active option is the selected one. */
+	&:checked {
+		font-weight: var(--baui-weight-560);
+		background: var(--baui-pressed);
+
+		@media (forced-colors: active) {
+			outline: var(--baui-space-2) solid Highlight;
+			outline-offset: calc(var(--baui-space-2) * -1);
+		}
+	}
+}
