@@ -141,7 +141,7 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 		<td width="50%">
 			<picture>
 				<source media="(prefers-color-scheme: dark)" srcset="docs/images/overlay-dark.webp" />
-				<img alt="Notifications popover opened from a header button." src="docs/images/overlay-light.webp" />
+				<img alt="Notifications popover open over the dashboard header and metrics." src="docs/images/overlay-light.webp" />
 			</picture>
 		</td>
 	</tr>
