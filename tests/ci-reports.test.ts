@@ -11,7 +11,8 @@ afterAll(() => {
 	rmSync(cwd, { recursive: true, force: true });
 });
 
-// A fake gh answers `gh api <path>` from RESPONSES and `gh issue list` from ISSUES, and logs every call.
+// A fake gh answers `gh api <path>` from RESPONSES, `gh issue list` from ISSUES and `gh pr view`
+// with the live head or a title. It logs every call.
 writeFileSync(
 	join(cwd, "gh"),
 	`#!${process.execPath}
@@ -20,6 +21,7 @@ const args = process.argv.slice(2);
 appendFileSync("calls.log", JSON.stringify(args) + "\\n");
 if (args[0] === "api") process.stdout.write(JSON.stringify(JSON.parse(process.env.RESPONSES)[args[1]]));
 if (args[0] === "issue" && args[1] === "list") process.stdout.write(process.env.ISSUES);
+if (args[0] === "pr" && args[1] === "view") process.stdout.write(args.includes("headRefOid") ? process.env.LIVE_HEAD : "# Fix the menu");
 `,
 	{ mode: 0o755 },
 );
@@ -48,48 +50,7 @@ beforeEach(() => {
 
 const repo = "repos/owner/baui";
 // GitHub's field names, kept out of identifiers.
-const [mergedAt, workflowRuns, structuredOutput, isError] = [
-	"merged_at",
-	"workflow_runs",
-	"structured_output",
-	"is_error",
-];
-const verified = (change: { tree?: string; merged?: boolean; run?: string; job?: string } = {}) => {
-	const responses = {
-		[`${repo}/commits/${sha}/pulls`]: [
-			{
-				[mergedAt]: change.merged === false ? null : "2026-12-15T09:21:00Z",
-				base: { ref: "main" },
-				head: { sha: "head" },
-			},
-		],
-		[`${repo}/git/commits/head`]: { tree: { sha: change.tree ?? tree } },
-		[`${repo}/actions/workflows/quality.yml/runs?event=pull_request&head_sha=head`]: {
-			[workflowRuns]: [
-				{ id: 7, conclusion: change.run ?? "success" },
-				{ id: 6, conclusion: "success" },
-			],
-		},
-		[`${repo}/actions/runs/7/jobs`]: { jobs: [{ name: "verify", conclusion: change.job ?? "success" }] },
-	};
-	writeFileSync(join(cwd, "output"), "");
-	const result = spawnSync(process.execPath, [resolve("tools/ci/verified.js")], {
-		cwd,
-		encoding: "utf8",
-		env: { ...env, GITHUB_OUTPUT: join(cwd, "output"), GITHUB_SHA: sha, RESPONSES: JSON.stringify(responses) },
-	});
-	expect(result.status).toBe(0);
-	return readFileSync(join(cwd, "output"), "utf8");
-};
-
-it("reuses only the latest passing verification of the exact tree that main now holds", () => {
-	expect(verified()).toBe("verified=true\n");
-	expect(verified({ tree: "other" })).toBe("verified=false\n");
-	expect(verified({ merged: false })).toBe("verified=false\n");
-	expect(verified({ run: "failure" })).toBe("verified=false\n");
-	expect(verified({ job: "skipped" })).toBe("verified=false\n");
-});
-
+const [structuredOutput, isError] = ["structured_output", "is_error"];
 const report = (issues: object[], ...args: string[]) =>
 	spawnSync(process.execPath, [resolve("tools/ci/report.js"), ...args], {
 		cwd,
@@ -137,48 +98,75 @@ it("keeps one health issue current and rejects unknown or missing input", () => 
 	expect(report([], "other").stderr).toContain("Use failed, passed or health");
 });
 
-// The gate reviewer: fake npm and claude, real jq.
-writeFileSync(join(cwd, "npm"), "#!/bin/sh\n", { mode: 0o755 });
-writeFileSync(join(cwd, "claude"), `#!/bin/sh\ncat > /dev/null\nprintf '%s' "$CLAUDE_OUTPUT"\n`, { mode: 0o755 });
+// The gate reviewer: a fake claude that records its arguments and secrets, real git and jq.
+writeFileSync(
+	join(cwd, "claude"),
+	`#!/bin/sh\ncat > /dev/null\nprintf '%s\\n' "$@" "token=\${GH_TOKEN:-none}" > claude.args\nprintf '%s' "$CLAUDE_OUTPUT"\n`,
+	{ mode: 0o755 },
+);
 execFileSync("mkdir", ["-p", join(cwd, "tools/ci")]);
 execFileSync("cp", [resolve("tools/ci/review.md"), join(cwd, "tools/ci/review.md")]);
+writeFileSync(join(cwd, "menu.ts"), "export const open = false;\n");
+git("add", "menu.ts");
+git("commit", "-q", "-m", "chore: Add the menu");
+const reviewBase = git("rev-parse", "HEAD");
+writeFileSync(join(cwd, "menu.ts"), "export const open = true;\n");
+git("commit", "-q", "-am", "fix: Open the menu");
+const reviewHead = git("rev-parse", "HEAD");
 
-const review = (output: object | null, secrets = { GH_TOKEN: "reviewer", CLAUDE_CODE_OAUTH_TOKEN: "token" }) =>
-	spawnSync("bash", [resolve("tools/ci/review.sh")], {
+const review = (step: string, extra: Record<string, string> = {}) =>
+	spawnSync("bash", [resolve("tools/ci/review.sh"), step], {
 		cwd,
 		encoding: "utf8",
 		env: {
 			...env,
-			...secrets,
-			BASE_SHA: "b".repeat(40),
-			HEAD_SHA: sha,
+			BASE_SHA: reviewBase,
+			HEAD_SHA: reviewHead,
+			LIVE_HEAD: reviewHead,
 			PR_NUMBER: "5",
-			CLAUDE_CODE_VERSION: "2.1.345",
 			REVIEW_MODEL: "claude-opus-5-5",
-			CLAUDE_OUTPUT: JSON.stringify(output),
 			RESPONSES: JSON.stringify({ [`${repo}/pulls/5/reviews`]: {} }),
+			...extra,
 		},
 	});
+const read = (file: string) => readFileSync(join(cwd, file), "utf8");
 const posted = () => calls().filter(([area, path]) => area === "api" && path === `${repo}/pulls/5/reviews`);
 const verdict = (decision: string, findings: object[] = []) => ({
 	[structuredOutput]: { decision, summary: "Checked the gates", findings },
 });
+const runReview = (output: object | null) => review("run", { CLAUDE_OUTPUT: JSON.stringify(output) });
 
-it("stays inactive without a reviewer account and model access", () => {
-	const result = review(verdict("approve"), { GH_TOKEN: "", CLAUDE_CODE_OAUTH_TOKEN: "" });
-	expect(result.status).toBe(0);
-	expect(result.stdout).toContain("No gate reviewer is configured");
-	expect(calls()).toEqual([]);
+it("writes only the diff, commits and description for the model to read", () => {
+	expect(review("prepare").status).toBe(0);
+	expect(read(".review/diff.patch")).toContain("+export const open = true;");
+	expect(read(".review/stat.txt")).toContain("menu.ts");
+	expect(read(".review/log.txt")).toContain("fix: Open the menu");
+	expect(read(".review/pull.md")).toBe("# Fix the menu");
+	expect(
+		execFileSync("ls", [join(cwd, ".review")], { encoding: "utf8" })
+			.split("\n")
+			.filter(Boolean),
+	).toEqual(["diff.patch", "log.txt", "pull.md", "stat.txt"]);
 });
 
-it("posts the verdict for the exact head and names both commits in the prompt", () => {
-	expect(review(verdict("approve")).status).toBe(0);
-	expect(posted()).toHaveLength(1);
-	expect(posted()[0]).toEqual(expect.arrayContaining([`commit_id=${sha}`, "event=APPROVE"]));
-	expect(readFileSync(join(cwd, ".review/prompt.md"), "utf8")).toContain(
-		`BASE is \`${"b".repeat(40)}\` and HEAD is \`${sha}\``,
+it("runs the model with read-only tools, no GitHub token and the prompt from main", () => {
+	expect(runReview(verdict("approve")).status).toBe(0);
+	const args = read("claude.args").split("\n");
+	expect(args).toEqual(
+		expect.arrayContaining(["--restricted", "--strict-mcp-config", "--tools", "Read", "Grep", "Glob"]),
 	);
+	expect(args).not.toContain("Bash");
+	expect(args).toContain("token=none");
+	expect(JSON.parse(read(".review/verdict.json"))).toEqual(verdict("approve")[structuredOutput]);
 });
+
+it.each([null, { [isError]: true, result: "Failed to authenticate" }, verdict("merge")])(
+	"keeps no verdict from malformed output %j",
+	(output) => {
+		expect(runReview(output).status).not.toBe(0);
+		expect(read(".review/verdict.json")).toBe("");
+	},
+);
 
 const blocking = { file: "vitest.config.ts", line: 27, severity: "blocking", problem: "Lowers the coverage threshold" };
 const suggestion = { file: "tools/ci/report.js", line: 9, severity: "suggestion", problem: "Name the run link" };
@@ -186,21 +174,31 @@ const blockingList = "\n\nBlocking:\n- `vitest.config.ts:27`: Lowers the coverag
 const suggestionList = "\n\nSuggestions:\n- `tools/ci/report.js:9`: Name the run link";
 
 it.each([
+	["approve", [], "APPROVE", ""],
 	["approve", [suggestion], "APPROVE", suggestionList],
 	["approve", [blocking, suggestion], "REQUEST_CHANGES", blockingList + suggestionList],
 	["request_changes", [suggestion], "REQUEST_CHANGES", suggestionList],
-])("turns %s with findings %j into %s, blocking findings first", (decision, findings, event, lists) => {
-	writeFileSync(join(cwd, "calls.log"), "");
-	expect(review(verdict(decision, findings)).status).toBe(0);
-	expect(posted()[0]).toEqual(
-		expect.arrayContaining([`event=${event}`, `body=Gate review of ${sha}: Checked the gates${lists}`]),
-	);
-});
-
-it.each([null, { [isError]: true, result: "Failed to authenticate" }, verdict("merge")])(
-	"posts no review for a malformed verdict %j",
-	(output) => {
-		expect(review(output).status).not.toBe(0);
-		expect(posted()).toEqual([]);
+])(
+	"posts %s with findings %j as %s for the exact head, blocking findings first",
+	(decision, findings, event, lists) => {
+		runReview(verdict(decision, findings));
+		expect(review("post", { GH_TOKEN: "reviewer" }).status).toBe(0);
+		expect(posted()).toHaveLength(1);
+		expect(posted()[0]).toEqual(
+			expect.arrayContaining([
+				`commit_id=${reviewHead}`,
+				`event=${event}`,
+				`body=Gate review of ${reviewHead}: Checked the gates${lists}`,
+			]),
+		);
 	},
 );
+
+it("posts nothing once a newer push replaced the reviewed commit, and rejects unknown steps", () => {
+	runReview(verdict("approve"));
+	const result = review("post", { GH_TOKEN: "reviewer", LIVE_HEAD: "newer" });
+	expect(result.status).toBe(0);
+	expect(result.stdout).toContain("A newer push replaced the reviewed commit");
+	expect(posted()).toEqual([]);
+	expect(review("other").stderr).toContain("Use prepare, run or post");
+});

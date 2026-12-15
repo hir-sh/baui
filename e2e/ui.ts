@@ -8,7 +8,8 @@ import { libraryCSS } from "../tools/styles.ts";
 
 const styles = libraryCSS();
 
-// Pages opened with scripts off. Page scripts never run there, and Firefox waits on them forever.
+// Pages opened with scripts off. Firefox never returns from page.evaluate there, so these pages
+// keep system fonts. Text size checks on them must not depend on the font.
 export const scriptless = new WeakSet<Page>();
 
 // Text is measured in bundled fonts only. System fonts differ between machines and CI runners.

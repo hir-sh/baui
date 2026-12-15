@@ -41,27 +41,51 @@ jobs:
           PR_BASE: ${{ github.base_ref }}
           PR_BRANCH: ${{ github.head_ref }}
 
-  # An agent with its own GitHub account reviews every change. Only this job holds its token.
+  # An agent with its own GitHub account reviews every push. The gate-review environment holds
+  # its secrets and only admits main, so workflows on other branches cannot read them.
   ai-review:
     if: github.event.action != 'edited'
+    environment: gate-review
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      CONFIGURED: ${{ secrets.GATE_REVIEWER_TOKEN != '' && (secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '') }}
     steps:
+      - if: env.CONFIGURED != 'true'
+        run: echo '::notice::No gate reviewer is configured. See docs/github.md'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.CONFIGURED == 'true'
         with:
           fetch-depth: 0
-      - run: git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          persist-credentials: false
+      - name: Write the pull request into .review without secrets
+        if: env.CONFIGURED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          bash tools/ci/review.sh prepare
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: env.CONFIGURED == 'true'
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - run: bash tools/ci/review.sh
+      - if: env.CONFIGURED == 'true'
+        run: npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.345
+      - name: Review with read access only
+        if: env.CONFIGURED == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          CLAUDE_CODE_VERSION: "2.1.345"
-          GH_TOKEN: ${{ secrets.GATE_REVIEWER_TOKEN }}
+          DISABLE_AUTOUPDATER: "1"
           REVIEW_MODEL: claude-opus-5-5
+        run: bash tools/ci/review.sh run
+      - name: Post the verdict as the gate reviewer
+        if: env.CONFIGURED == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GATE_REVIEWER_TOKEN }}
+        run: bash tools/ci/review.sh post
 
   # Runs after the review so a fresh approval counts without a rerun.
   gate-integrity:

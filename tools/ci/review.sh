@@ -1,38 +1,57 @@
 set -euo pipefail
 
-# The gate reviewer is a separate GitHub account. Only this workflow on main holds its token.
-if [[ -z ${GH_TOKEN:-} || -z ${ANTHROPIC_API_KEY:-}${CLAUDE_CODE_OAUTH_TOKEN:-} ]]; then
-	echo '::notice::No gate reviewer is configured. See docs/github.md'
-	exit 0
-fi
-
-mkdir -p .review
-gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body,author \
-	--template '# {{.title}}{{"\n\n"}}Author: {{.author.login}}{{"\n\n"}}{{.body}}' > .review/pull.md
-{
-	cat tools/ci/review.md
-	printf '\nIn the commands above, BASE is `%s` and HEAD is `%s`. The checked out HEAD is main, not the pull request.\n' \
-		"$BASE_SHA" "$HEAD_SHA"
-} > .review/prompt.md
+# Three steps keep the secrets apart. prepare writes the pull request into .review/ without
+# secrets, run gives the model only those files and main to read, and post submits the
+# verdict as the gate reviewer, a separate GitHub account.
 
 schema='{"type":"object","additionalProperties":false,"required":["decision","summary","findings"],"properties":{"decision":{"enum":["approve","request_changes"]},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["file","line","severity","problem"],"properties":{"file":{"type":"string"},"line":{"type":"integer"},"severity":{"enum":["blocking","suggestion"]},"problem":{"type":"string"}}}}}}'
 
-npm install --global --no-fund --no-audit "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION" > /dev/null
-result=$(DISABLE_AUTOUPDATER=1 claude -p --output-format json --json-schema "$schema" --model "$REVIEW_MODEL" \
-	--no-session-persistence --max-budget-usd 10 --tools Read Grep Glob Bash \
-	--allowedTools 'Bash(git diff:*)' 'Bash(git show:*)' 'Bash(git log:*)' < .review/prompt.md)
+prepare() {
+	# Only these files hold pull request content. Copies of its files could include a
+	# CLAUDE.md, which the model would load as instructions, so whole functions come as diff.
+	rm -rf .review
+	mkdir .review
+	git diff --stat "$BASE_SHA...$HEAD_SHA" > .review/stat.txt
+	git diff --function-context "$BASE_SHA...$HEAD_SHA" > .review/diff.patch
+	git log "$BASE_SHA..$HEAD_SHA" > .review/log.txt
+	gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body,author \
+		--template '# {{.title}}{{"\n\n"}}Author: {{.author.login}}{{"\n\n"}}{{.body}}' > .review/pull.md
+}
 
-# Fail closed: anything but a well-formed verdict posts no review.
-verdict=$(jq -ec '.structured_output | select(.decision == "approve" or .decision == "request_changes")' <<< "$result")
-# Approve only an approval without blocking findings. Anything not marked a suggestion blocks.
-event=REQUEST_CHANGES
-if jq -e '.decision == "approve" and all(.findings[]; .severity == "suggestion")' <<< "$verdict" > /dev/null; then
-	event=APPROVE
-fi
-body=$(jq -r --arg head "$HEAD_SHA" '
-	def list($title; condition): [.findings[] | select(condition) | "\n- `\(.file):\(.line)`: \(.problem)"]
-		| if length > 0 then "\n\n\($title):" + join("") else "" end;
-	"Gate review of \($head): \(.summary)" + list("Blocking"; .severity != "suggestion")
-		+ list("Suggestions"; .severity == "suggestion")' <<< "$verdict")
-gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" -f commit_id="$HEAD_SHA" -f event="$event" -f body="$body" > /dev/null
-echo "Submitted $event for $HEAD_SHA"
+run() {
+	# No shell, no network and no project settings: the model can only read files.
+	claude -p --output-format json --json-schema "$schema" --model "$REVIEW_MODEL" --no-session-persistence \
+		--max-budget-usd 10 --restricted --strict-mcp-config --setting-sources user --tools Read Grep Glob \
+		< tools/ci/review.md > .review/result.json
+	# Fail closed: anything but a well-formed verdict posts no review.
+	jq -ec '.structured_output | select(.decision == "approve" or .decision == "request_changes")' \
+		.review/result.json > .review/verdict.json
+}
+
+post() {
+	if [[ $(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid) != "$HEAD_SHA" ]]; then
+		echo '::notice::A newer push replaced the reviewed commit'
+		return
+	fi
+	# Approve only an approval without blocking findings. Anything not marked a suggestion blocks.
+	local event=REQUEST_CHANGES body
+	if jq -e '.decision == "approve" and all(.findings[]; .severity == "suggestion")' .review/verdict.json > /dev/null; then
+		event=APPROVE
+	fi
+	body=$(jq -r --arg head "$HEAD_SHA" '
+		def list($title; condition): [.findings[] | select(condition) | "\n- `\(.file):\(.line)`: \(.problem)"]
+			| if length > 0 then "\n\n\($title):" + join("") else "" end;
+		"Gate review of \($head): \(.summary)" + list("Blocking"; .severity != "suggestion")
+			+ list("Suggestions"; .severity == "suggestion")' .review/verdict.json)
+	gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" -f commit_id="$HEAD_SHA" -f event="$event" \
+		-f body="$body" > /dev/null
+	echo "Submitted $event for $HEAD_SHA"
+}
+
+case ${1:-} in
+	prepare | run | post) "$1" ;;
+	*)
+		echo 'Use prepare, run or post' >&2
+		exit 2
+		;;
+esac
