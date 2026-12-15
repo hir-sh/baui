@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { createRef } from "react";
+import { type ComponentProps, createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import Calendar from "./Calendar";
 
@@ -94,4 +94,97 @@ it.each(["2025-14", "2025-1", "2025-03-10"])("rejects invalid month %s", (month)
 	expect(() => renderToStaticMarkup(<Calendar lang="en" month={month} />)).toThrow(
 		"Calendar requires a valid YYYY-MM month",
 	);
+});
+
+const pick = (props: Partial<ComponentProps<typeof Calendar>>) => (
+	<Calendar lang="en-US" month="2026-12" onSelectDate={vi.fn()} {...props} />
+);
+const day = (name: string) => screen.getByRole("button", { name: new RegExp(`December ${name}, 2026`, "u") });
+
+it("offers enabled days as buttons between min and max and calls back with a new range", async () => {
+	const user = userEvent.setup();
+	const onSelectDate = vi.fn();
+	render(
+		pick({
+			isDateDisabled: (date) => date === "2026-12-24",
+			max: "2026-12-28",
+			min: "2026-12-03",
+			onSelectDate,
+			today: "2026-12-15",
+		}),
+	);
+	expect(screen.getAllByRole("button")).toHaveLength(31);
+	expect(day("2")).toBeDisabled();
+	expect(day("3")).toBeEnabled();
+	expect(day("24")).toBeDisabled();
+	expect(day("28")).toBeEnabled();
+	expect(day("29")).toBeDisabled();
+	expect(day("15")).toHaveAttribute("aria-current", "date");
+	expect(day("16")).not.toHaveAttribute("aria-current");
+	expect(day("15")).toHaveAttribute("aria-pressed", "false");
+	await user.click(day("2"));
+	expect(onSelectDate).not.toHaveBeenCalled();
+	await user.click(day("4"));
+	expect(onSelectDate).toHaveBeenCalledExactlyOnceWith("2026-12-04", { start: "2026-12-04" });
+});
+
+it("marks the picked date and completes, reverses and restarts ranges", async () => {
+	const user = userEvent.setup();
+	const onSelectDate = vi.fn();
+	const { rerender } = render(pick({ onSelectDate, selected: "2026-12-09" }));
+	expect(day("9")).toHaveAttribute("aria-pressed", "true");
+	expect(day("9").closest("td")).toHaveAttribute("data-range", "only");
+	expect(day("10")).toHaveAttribute("aria-pressed", "false");
+	await user.click(day("12"));
+	expect(onSelectDate).toHaveBeenLastCalledWith("2026-12-12", { start: "2026-12-12" });
+	rerender(pick({ onSelectDate, selected: { start: "2026-12-10" } }));
+	expect(day("10").closest("td")).toHaveAttribute("data-range", "only");
+	await user.click(day("20"));
+	expect(onSelectDate).toHaveBeenLastCalledWith("2026-12-20", { start: "2026-12-10", end: "2026-12-20" });
+	await user.click(day("5"));
+	expect(onSelectDate).toHaveBeenLastCalledWith("2026-12-05", { start: "2026-12-05", end: "2026-12-10" });
+	rerender(pick({ onSelectDate, selected: { start: "2026-12-10", end: "2026-12-14" } }));
+	expect(day("9").closest("td")).not.toHaveAttribute("data-range");
+	expect(day("10").closest("td")).toHaveAttribute("data-range", "start");
+	expect(day("12").closest("td")).toHaveAttribute("data-range", "inside");
+	expect(day("14").closest("td")).toHaveAttribute("data-range", "end");
+	expect(day("15").closest("td")).not.toHaveAttribute("data-range");
+	expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(5);
+	await user.click(day("16"));
+	expect(onSelectDate).toHaveBeenLastCalledWith("2026-12-16", { start: "2026-12-16" });
+	rerender(pick({ onSelectDate, selected: { start: "2026-12-10", end: "2026-12-10" } }));
+	expect(day("10").closest("td")).toHaveAttribute("data-range", "only");
+	rerender(pick({ onSelectDate, selected: { start: "2026-12-14", end: "2026-12-10" } }));
+	expect(day("10").closest("td")).toHaveAttribute("data-range", "start");
+	expect(day("14").closest("td")).toHaveAttribute("data-range", "end");
+});
+
+it("passes each day's state to custom days and marks today on plain dates", () => {
+	const renderDay = vi.fn(({ day: number }: { day: string }) => <span>{number}</span>);
+	const { rerender } = render(
+		<Calendar
+			isDateDisabled={(date) => date.endsWith("-02")}
+			lang="en-US"
+			month="2026-12"
+			renderDay={renderDay}
+			selected="2026-12-01"
+			today="2026-12-03"
+		/>,
+	);
+	expect(renderDay).toHaveBeenCalledWith({
+		date: "2026-12-01",
+		day: "1",
+		disabled: false,
+		label: "Tuesday, December 1, 2026",
+		selected: true,
+		today: false,
+	});
+	expect(renderDay).toHaveBeenCalledWith(
+		expect.objectContaining({ date: "2026-12-02", disabled: true, selected: false }),
+	);
+	expect(renderDay).toHaveBeenCalledWith(expect.objectContaining({ date: "2026-12-03", today: true }));
+	rerender(<Calendar lang="en-US" month="2026-12" today="2026-12-03" />);
+	expect(screen.getByText("3")).toHaveAttribute("aria-current", "date");
+	expect(screen.getByText("4")).not.toHaveAttribute("aria-current");
+	expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
