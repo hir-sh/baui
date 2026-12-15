@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { createRef } from "react";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 import Tooltip from "./Tooltip";
 
@@ -21,6 +21,7 @@ it("links optional help to each invoker without losing an existing description",
 	expect(hint).toHaveTextContent("Before tax.");
 	expect(hint).toHaveClass("baui-tooltip");
 	expect(hint).toHaveAttribute("popover", "hint");
+	expect(hint).toHaveAttribute("data-side", "top");
 	expect(hint.parentElement).toHaveClass("baui-hint");
 	expect(ref.current).toHaveAttribute("popovertarget", hint.id);
 	expect(ref.current).toHaveAttribute("type", "button");
@@ -85,4 +86,67 @@ it("keeps the description readable without popover support", async () => {
 	expect(screen.getByRole("button")).toHaveAccessibleDescription("Last month");
 	await user.tab();
 	expect(screen.getByRole("tooltip", { hidden: true })).toHaveTextContent("Last month");
+});
+
+const native: Partial<HTMLElement> = HTMLElement.prototype;
+const stubPopover = () => {
+	const showPopover = vi.fn();
+	const hidePopover = vi.fn();
+	Object.assign(native, { hidePopover, showPopover });
+	return { hidePopover, showPopover };
+};
+
+afterEach(() => {
+	delete native.showPopover;
+	delete native.hidePopover;
+});
+
+const toggle = (hint: HTMLElement, newState: "open" | "closed") => {
+	fireEvent(hint, Object.assign(new Event("toggle"), { newState }));
+};
+
+it("follows the open prop, reports only native changes and undoes ignored ones", () => {
+	const { hidePopover, showPopover } = stubPopover();
+	const onOpenChange = vi.fn();
+	const view = (open: boolean) => (
+		<Tooltip open={open} side="bottom" tip={<strong>After tax</strong>} onOpenChange={onOpenChange}>
+			Total
+		</Tooltip>
+	);
+	const { rerender } = render(view(true));
+	const hint = screen.getByRole("tooltip", { hidden: true });
+	const trigger = screen.getByRole("button", { name: "Total" });
+	expect(showPopover).toHaveBeenCalledExactlyOnceWith({ source: trigger });
+	expect(hint).toHaveAttribute("data-side", "bottom");
+	expect(trigger).toHaveAccessibleDescription("After tax");
+	toggle(hint, "open");
+	rerender(view(true));
+	expect(showPopover).toHaveBeenCalledOnce();
+	expect(onOpenChange).not.toHaveBeenCalled();
+	rerender(view(false));
+	expect(hidePopover).toHaveBeenCalledOnce();
+	toggle(hint, "closed");
+	expect(onOpenChange).not.toHaveBeenCalled();
+	toggle(hint, "open");
+	expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
+	// The parent kept open false, so the tip hides again.
+	expect(hidePopover).toHaveBeenCalledTimes(2);
+});
+
+it("shows by default until a native change hides it", () => {
+	const { hidePopover, showPopover } = stubPopover();
+	const onOpenChange = vi.fn();
+	render(
+		<Tooltip tip="Paid orders only" defaultOpen onOpenChange={onOpenChange}>
+			Revenue
+		</Tooltip>,
+	);
+	const hint = screen.getByRole("tooltip", { hidden: true });
+	expect(showPopover).toHaveBeenCalledOnce();
+	toggle(hint, "open");
+	toggle(hint, "closed");
+	expect(onOpenChange).toHaveBeenLastCalledWith(false);
+	expect(onOpenChange).toHaveBeenCalledTimes(2);
+	expect(hidePopover).not.toHaveBeenCalled();
+	expect(showPopover).toHaveBeenCalledOnce();
 });
