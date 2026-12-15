@@ -63,3 +63,13 @@ it.each([
 	expect(result.status).toBe(1);
 	expect(result.stderr).toContain(reason);
 });
+
+it("checks the whole history when a force-push removed the previous tip", () => {
+	const head = git("commit-tree", tree, "-p", git("commit-tree", tree, "-m", "Bad root"), "-m", "fix: Restore focus");
+	const result = spawnSync(process.execPath, ["tools/conventions.js"], {
+		encoding: "utf8",
+		env: { PATH: process.env["PATH"], GIT_DIR: dir, BASE_SHA: "1".repeat(40), HEAD_SHA: head },
+	});
+	expect(result.status).toBe(1);
+	expect(result.stderr).toContain("type-empty");
+});

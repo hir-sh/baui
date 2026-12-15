@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import process from "node:process";
 
 import lint from "@commitlint/lint";
@@ -38,7 +38,9 @@ const commits = () => {
 			throw new Error("Expected BASE_SHA and HEAD_SHA");
 		}
 	}
-	const range = /^0+$/u.test(BASE_SHA) ? HEAD_SHA : `${BASE_SHA}..${HEAD_SHA}`;
+	// A force-push leaves the previous tip unknown. Then every commit up to the new tip is checked.
+	const known = spawnSync("git", ["cat-file", "-e", `${BASE_SHA}^{commit}`]).status === 0;
+	const range = /^0+$/u.test(BASE_SHA) || !known ? HEAD_SHA : `${BASE_SHA}..${HEAD_SHA}`;
 	const output = execFileSync("git", ["log", "-z", "--format=%h%x00%P%x00%B", range], {
 		encoding: "utf8",
 	});
