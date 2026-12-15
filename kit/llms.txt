@@ -1,0 +1,26 @@
+# @hir-sh/baui
+
+> React 19 and TypeScript components for admin dashboards in the Forma design language: native HTML first, accessible, light and dark, left-to-right and right-to-left.
+
+Paths are relative to the package root in `node_modules/@hir-sh/baui`. Run the commands in a project that has the package installed. Each one prints compact text sized for a model's context.
+
+## Start here
+
+- [Agent entry](AGENTS.md): what to read and which commands to use
+- [BAUI skill](skills/baui/SKILL.md): setup, page composition, component choice and the review loop
+
+## Guides
+
+- [Design rules](skills/baui/references/design.md): page anatomy, hierarchy, spacing, color, density, states, dark mode and RTL
+- [Review list](skills/baui/references/review.md): do and don't, and the final check
+
+## Reference
+
+- [Component index](skills/baui/references/components.md): every export by category, from `npx --no-install baui-catalog index`
+- [Catalog](catalog.json): all props and types from the declarations. Query one with `npx --no-install baui-catalog show Name`.
+
+## Recipes
+
+- [Overview](skills/baui/references/overview.tsx): metrics, chart, top items and recent orders
+- [Records](skills/baui/references/records.tsx): filters, a compact table, an empty state and paging
+- [Settings](skills/baui/references/settings.tsx): grouped fields, switches and a save confirmation

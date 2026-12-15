@@ -1,0 +1,87 @@
+---
+name: baui
+description: Build or review React screens with the BAUI component library (@hir-sh/baui) in its Forma style, such as admin dashboards, record tables, forms and settings pages. Use whenever code imports @hir-sh/baui or a UI task runs in a project that has it installed.
+---
+
+# Build Forma screens with BAUI
+
+BAUI components carry the Forma look: spacing, type, corners, color and responsive behavior. Compose them and leave their styling alone. If a screen needs CSS beyond the setup below, the composition is usually wrong.
+
+## Set up once
+
+1. Import `@hir-sh/baui/styles.css` once in the entry file, before app CSS.
+2. Wrap the app in `<Theme className="app" lang="en">`. Add `mode="dark"` for dark and `dir="rtl"` for right-to-left.
+3. Add this to the app stylesheet. Theme paints a panel color, so the page canvas needs it:
+    ```css
+    body {
+    	margin: 0;
+    }
+    .app {
+    	min-block-size: 100dvh;
+    	background: var(--baui-canvas);
+    }
+    ```
+4. With Vite, set `build: { cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"] }`. The default target rewrites `light-dark()` and the built app loses its colors.
+
+## Compose the page
+
+```tsx
+<Theme className="app" lang="en">
+	<Shell>
+		<header>{/* optional: Cluster justify="between" with brand, Navbar and account actions */}</header>
+		<main>
+			<Stack>
+				<Cluster justify="between">{/* Heading level={1} + period Select + one primary action */}</Cluster>
+				<Dashboard>{/* MetricGrid, a wide Panel, a narrow Panel, then fullWidth Panels */}</Dashboard>
+			</Stack>
+		</main>
+	</Shell>
+</Theme>
+```
+
+Order the page by the question it answers: context (title, period), the answer (a few key numbers), the explanation (one chart and a supporting list), the evidence (records), then work (forms). Put each section in a `Panel` with a `PanelHeader` that starts with a `Heading`.
+
+## Choose the component
+
+| Job                                             | Use                                                                                                                                          |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page frame and gutters                          | `Theme` > `Shell` > `main`                                                                                                                   |
+| Vertical rhythm, rows of actions, equal columns | `Stack`, `Cluster`, `Grid`. They own the gaps.                                                                                               |
+| Wide panel beside a narrow one                  | `Dashboard`. `MetricGrid` and `fullWidth` panels span both columns.                                                                          |
+| A section of the page                           | `Panel` with `aria-labelledby`, `PanelHeader` with `Heading` then a quiet `Link` or a `Cluster`                                              |
+| Key numbers                                     | `MetricGrid` of up to four `Metric`s, tones lavender, mint, peach, blue, each with a written trend                                           |
+| Trend over time                                 | `Chart` with a written `summary`, a dashed comparison and short `yTicks`                                                                     |
+| Records                                         | `DataTable compact` with `data-cell` markers, `Badge` for status, `Pagination`, `EmptyState` when nothing matches                            |
+| Ranked items with photos                        | `ProductList` of `Product`                                                                                                                   |
+| Labeled inputs                                  | `Field` render prop around `Input`, `Textarea`, `Select` or `FileUpload`                                                                     |
+| Settings that apply at once                     | `Switch`. One of several: `Segmented` with `Radio`. Filters: `FilterBar`.                                                                    |
+| Actions                                         | `Button` and `IconButton`; `Link` for navigation. One `variant="primary"` per area, `secondary` for reset or cancel, `quiet` for "View all". |
+| Feedback                                        | `Toast` after a save, `Status` for polite updates, `Alert` for urgent errors, `Skeleton` while loading                                       |
+| Overlays and extra detail                       | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Disclosure`                                                                                       |
+| Text                                            | `Heading` (`level={1}` once per page), `Text` (`tone="muted"`, `tabular` for numbers)                                                        |
+
+List every component with `npx baui-catalog index`. Read one with `npx baui-catalog show Name`, which prints its props and an example. Do not read `dist` declarations or `catalog.json` whole.
+
+## Keep it Forma
+
+- **Color:** add none. Panels stay neutral. Color comes only from `Metric` tones, `Chart` series and `Badge` tones. No custom backgrounds, borders, gradients, shadows or colored text.
+- **Hierarchy:** one page title, one filled primary action per area, section headings in panels, numbers larger than their labels.
+- **Spacing:** let `Stack`, `Cluster`, `Grid` and `Dashboard` set gaps. No margins, no wrapper divs for spacing, no panel inside a panel.
+- **Density:** on an overview show at most four metrics, one chart, about four list items and four to eight table rows. Link to the full list with a quiet "View all".
+- **Data:** format numbers, money and dates with `Intl`. Write status as a word in a `Badge`. Write trends with direction and period, such as "Up 12% from last month".
+- **Names:** label panels with `aria-labelledby`, and `MetricGrid`, `DataTable` and icon buttons with `aria-label`. Pass all visible copy and names in the user's language.
+- **States:** plan empty, loading and error states with `EmptyState`, `Skeleton` and `Field` `error`.
+
+## Work in this order
+
+1. Start from the closest recipe: `npx baui-catalog recipe overview`, `records` or `settings`. Keep its structure and replace the data.
+2. Look up only the components you use with `npx baui-catalog show Name`.
+3. Run the build until it passes.
+4. Review before finishing. Read [the review list](references/review.md). If you can take screenshots, check 1440 and 390 px widths against it and fix what differs.
+
+## References
+
+- [Design rules](references/design.md): page anatomy, hierarchy, spacing, color, density, states, dark mode and RTL. Read it for a new kind of screen.
+- [Review list](references/review.md): do and don't, and the final check.
+- [Component index](references/components.md): every export by category, generated from the package.
+- Recipes: [overview](references/overview.tsx), [records](references/records.tsx), [settings](references/settings.tsx).

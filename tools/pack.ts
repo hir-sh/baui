@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +16,20 @@ import { enforceSize, measure } from "./package/size.ts";
 
 const output = "reports/package";
 
+// The agent kit imports "baui" through a path alias. The package names itself instead.
+const stageKit = (stage: string, name: string) => {
+	cpSync("kit", stage, { recursive: true });
+	for (const file of globSync("**/*.{md,tsx,txt}", { cwd: "kit" })) {
+		const path = join(stage, file);
+		writeFileSync(
+			path,
+			readFileSync(path, "utf8").replaceAll('from "baui"', `from "${name}"`).replaceAll("@hir-sh/baui", name),
+		);
+	}
+	const index = execFileSync(process.execPath, [join(stage, "tools/catalog.js"), "index"], { encoding: "utf8" });
+	writeFileSync(join(stage, "skills/baui/references/components.md"), index);
+};
+
 const pack = (root: string, pkg: ReturnType<typeof packageManifest>) => {
 	const stage = join(root, "stage");
 	cpSync("dist", join(stage, "dist"), { recursive: true });
@@ -23,7 +37,12 @@ const pack = (root: string, pkg: ReturnType<typeof packageManifest>) => {
 	copyFileSync("LICENSE", join(stage, "LICENSE"));
 	mkdirSync(join(stage, "tools"));
 	copyFileSync("tools/catalog.js", join(stage, "tools/catalog.js"));
+	cpSync("tools/catalog", join(stage, "tools/catalog"), {
+		recursive: true,
+		filter: (path) => !path.endsWith(".d.ts"),
+	});
 	writeFileSync(join(stage, "package.json"), JSON.stringify(pkg, null, 2));
+	stageKit(stage, pkg.name);
 	const name = execFileSync("npm", ["pack", "--ignore-scripts", "--silent"], {
 		cwd: stage,
 		encoding: "utf8",

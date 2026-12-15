@@ -1,0 +1,162 @@
+// @vitest-environment node
+import { existsSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+
+import { expect, it } from "vitest";
+
+import { init } from "../../tools/catalog/init.js";
+import { formatComponent, formatIndex, loadKit, readRecipes, recipeNames } from "../../tools/catalog/kit.js";
+import { catalog, cwd, fixture, kit, recipes, write } from "./fixture.ts";
+
+it("loads the skill and component groups from a checkout or an installed package", () => {
+	expect(kit).toMatchObject({ name: "@acme/baui", version: "9.9.9", skill: join(cwd, "checkout/kit/skills/baui") });
+	expect(kit.groups).toEqual(
+		new Map([
+			["Gauge", "alpha"],
+			["Chart", "charts"],
+			["Panel", "layout"],
+			["Widget", "zeta"],
+		]),
+	);
+	expect(loadKit(fixture("package")).skill).toBe(join(cwd, "package/skills/baui"));
+	expect(loadKit(fixture("bare"))).toMatchObject({ skill: undefined, groups: new Map() });
+	expect(loadKit().name).toBe("baui");
+});
+
+it("indexes runtime exports by category with one short line each", () => {
+	expect(formatIndex(kit)).toBe(
+		[
+			"# BAUI components (@acme/baui 9.9.9)",
+			"",
+			'Import from "@acme/baui". Details and an example: `npx --no-install baui-catalog show Name`. Pages: `npx --no-install baui-catalog recipe overview|records|settings`.',
+			"",
+			"## Layout",
+			"- Panel: Group one section. Keep the heading first.",
+			"",
+			"## Charts",
+			"- Chart: Plot samples.",
+			"",
+			"## Alpha",
+			"- Gauge: Measure.",
+			"",
+			"## Other",
+			"- Thing: Ungrouped.",
+			"",
+			"## Zeta",
+			"- Widget: Rare.",
+			"",
+		].join("\n"),
+	);
+});
+
+it("reads recipes in a fixed order", () => {
+	expect(recipeNames).toEqual(["overview", "records", "settings"]);
+	expect(readRecipes(kit)).toEqual(Object.entries(recipes).map(([name, source]) => ({ name, source })));
+});
+
+it("shows one component with props, native props and the shortest recipe example", () => {
+	const found = readRecipes(kit);
+	expect(formatComponent(kit, "panel", found)).toBe(
+		[
+			"# Panel (layout)",
+			catalog.exports[0]?.description,
+			"",
+			"Props:",
+			"- fullWidth?: boolean (Span both columns)",
+			"Also takes 1 native section props such as className, id, lang, dir, aria-* and events. List them: `npx --no-install baui-catalog Panel '*'`.",
+			"",
+			"Example from the records recipe:",
+			"```tsx",
+			"<Panel>",
+			"\t<Chart",
+			"\t\tdata={[]}",
+			"\t/>",
+			"</Panel>",
+			"```",
+			"",
+		].join("\n"),
+	);
+	const chart = formatComponent(kit, "Chart", found);
+	expect(chart).toContain(
+		[
+			"- data: readonly Point[]",
+			"    - label: string",
+			"Valid combinations:",
+			"- data: A, label: string",
+			"- data: B",
+			"",
+			"",
+			"Example from the records recipe:",
+			"```tsx",
+			"<Chart",
+			"\tdata={[]}",
+			"/>",
+			"```",
+		].join("\n"),
+	);
+	expect(formatComponent(kit, "Thing", found)).toBe(
+		[
+			"# Thing",
+			"Ungrouped.",
+			"",
+			"Props:",
+			"- none beyond the native ones",
+			"",
+			"",
+			"No recipe uses it yet.",
+			"",
+		].join("\n"),
+	);
+	expect(formatComponent(kit, "Nothing", found)).toBeUndefined();
+});
+
+it("shortens a long example and keeps its closing lines", () => {
+	const only = [{ name: "overview", source: recipes.overview }];
+	const lines = formatComponent(kit, "Panel", only)?.split("\n") ?? [];
+	const code = lines.slice(lines.indexOf("```tsx") + 1, lines.lastIndexOf("```"));
+	expect(code).toHaveLength(24);
+	expect(code.slice(0, 2)).toEqual(["<Panel fullWidth>", "\t<p>0</p>"]);
+	expect(code.slice(-5)).toEqual(["\t<p>18</p>", "\t…", "\t<p>28</p>", "\t<p>29</p>", "</Panel>"]);
+	const inline = formatComponent(kit, "Chart", [{ name: "settings", source: recipes.settings }]);
+	expect(inline).toContain("```tsx\nexport const Settings = () => <Panel><Chart data={[]} /></Panel>;\n```");
+});
+
+const read = (path: string) => readFileSync(path, "utf8");
+
+it("installs the skill where agents look and keeps one managed block in the instructions", () => {
+	const project = join(cwd, "project");
+	write(join(project, "AGENTS.md"), "# Team rules\n\nUse tabs.\n");
+	write(join(project, ".claude/skills/baui/stale.md"), "old");
+	expect(init(kit, project)).toEqual([".claude/skills/baui/", ".agents/skills/baui/", "AGENTS.md"]);
+	for (const target of [".claude/skills/baui", ".agents/skills/baui"]) {
+		expect(read(join(project, target, "SKILL.md"))).toBe("# Skill\n");
+		expect(read(join(project, target, "references/components.md"))).toBe(formatIndex(kit));
+		expect(read(join(project, target, "references/records.tsx"))).toBe(recipes.records);
+	}
+	expect(existsSync(join(project, ".claude/skills/baui/stale.md"))).toBe(false);
+	const agents = read(join(project, "AGENTS.md"));
+	expect(agents).toMatch(
+		/^# Team rules\n\nUse tabs\.\n\n<!-- @acme\/baui start -->\n## UI with @acme\/baui\n\n.+\n<!-- @acme\/baui end -->\n$/u,
+	);
+	expect(agents).toContain("load the `baui` skill (`.agents/skills/baui/SKILL.md`");
+	write(join(project, "AGENTS.md"), `${agents.replace("## UI with", "## Old UI with")}Later notes.\n`);
+	write(join(project, "CLAUDE.md"), "\n\n");
+	expect(init(kit, project)).toEqual([".claude/skills/baui/", ".agents/skills/baui/", "AGENTS.md", "CLAUDE.md"]);
+	expect(read(join(project, "AGENTS.md"))).toBe(`${agents}Later notes.\n`);
+	expect(read(join(project, "CLAUDE.md"))).toBe(agents.slice(agents.indexOf("<!--")));
+	rmSync(join(project, "AGENTS.md"));
+	expect(init(kit, project, { instructions: false })).toEqual([".claude/skills/baui/", ".agents/skills/baui/"]);
+	expect(existsSync(join(project, "AGENTS.md"))).toBe(false);
+	expect(init(kit, project)).toContain("AGENTS.md");
+	expect(read(join(project, "AGENTS.md"))).toBe(read(join(project, "CLAUDE.md")));
+	// A broken or reversed pair of markers is left alone and a fresh block goes at the end.
+	const block = read(join(project, "CLAUDE.md"));
+	for (const broken of [
+		block.slice(block.indexOf("<!-- @acme/baui end")),
+		`${block.slice(block.indexOf("<!-- @acme/baui end"))}<!-- @acme/baui start -->\n`,
+	]) {
+		write(join(project, "AGENTS.md"), broken);
+		init(kit, project);
+		expect(read(join(project, "AGENTS.md"))).toBe(`${broken.trimEnd()}\n\n${block}`);
+	}
+});
