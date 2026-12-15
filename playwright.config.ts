@@ -1,10 +1,12 @@
 import { defineConfig } from "@playwright/test";
 
+import { workers } from "./tools/parallel.ts";
+
 export default defineConfig({
 	testMatch: ["e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"],
 	forbidOnly: true,
 	retries: 0,
-	workers: 3,
+	workers: workers(3, 0.5),
 	reporter: [
 		["./e2e/browser-report.ts"],
 		["list"],
