@@ -4,24 +4,42 @@
 	inset-inline: var(--baui-gap);
 	z-index: 1;
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--baui-item-gap);
+	gap: var(--baui-space-8);
 	align-items: center;
-	justify-content: space-between;
 	inline-size: fit-content;
 	max-inline-size: min(28rem, 100% - 2 * var(--baui-gap));
 	max-block-size: 50dvh;
-	padding: var(--baui-space-8) var(--baui-space-16);
+
+	/* Buttons sit as close to the end as the block padding so the curves stay concentric. */
+	padding-block: var(--baui-space-6);
+	padding-inline: var(--baui-space-20) var(--baui-space-6);
 	margin-inline: auto;
 	overflow: auto;
 	font-size: var(--baui-text-lg);
 	border-radius: calc(var(--baui-space-20) * var(--baui-corner-scale));
 
-	& > .baui-icon-button {
-		margin-inline: auto calc(-1 * var(--baui-space-8));
+	/* The message and its action share a row while they fit. The dismiss button keeps its place. */
+	& > span {
+		display: flex;
+		flex: 1 1 auto;
+		flex-wrap: wrap;
+		gap: var(--baui-space-4) var(--baui-space-8);
+		align-items: center;
+		min-inline-size: 0;
 	}
 
-	&:has(> .baui-icon-button:where(:only-child)) {
-		flex-wrap: nowrap;
+	& > span > span {
+		flex: 1 1 auto;
+		padding-block: var(--baui-space-8);
+		text-wrap: pretty;
 	}
+
+	& > span > .baui-action {
+		margin-inline-start: auto;
+	}
+}
+
+/* A message alone needs the full padding at its end. */
+.baui-toast > :only-child > span:only-child {
+	padding-inline-end: calc(var(--baui-space-20) - var(--baui-space-6));
 }
