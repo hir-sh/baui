@@ -2,6 +2,30 @@
 	justify-content: space-between;
 	margin-block-end: var(--baui-space-20);
 
+	&:has(> .baui-panel-subtitle) {
+		align-items: baseline;
+		justify-content: start;
+	}
+
+	& > .baui-panel-subtitle {
+		font-size: var(--baui-text-md);
+		font-weight: var(--baui-weight-500);
+		color: var(--baui-mute);
+
+		& + * {
+			margin-inline-start: auto;
+		}
+	}
+
+	& .baui-panel-chevron {
+		inline-size: var(--baui-space-16);
+		block-size: var(--baui-space-16);
+
+		&:dir(rtl) {
+			scale: -1 1;
+		}
+	}
+
 	@media (width >= 39rem) {
 		min-block-size: 2.625rem;
 		margin-block-end: var(--baui-space-16);

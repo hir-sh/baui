@@ -44,6 +44,11 @@
 		isolation: isolate;
 	}
 
+	&[data-tone="neutral"] > div {
+		background: var(--baui-panel);
+		box-shadow: var(--baui-shadow);
+	}
+
 	&[data-tone="peach"] > div {
 		--baui-art-width: 36%;
 		--baui-art-bottom: 1.6rem;
@@ -59,6 +64,11 @@
 		font-size: var(--baui-metric-label);
 		font-weight: var(--baui-weight-540);
 		letter-spacing: var(--baui-metric-label-tracking);
+	}
+
+	& .baui-metric-icon {
+		margin-inline-end: var(--baui-space-6);
+		vertical-align: -0.2em;
 	}
 
 	& dd:first-of-type {
@@ -113,12 +123,13 @@
 		stroke-width: 2.1;
 	}
 
-	& [data-trend="up"] {
-		color: var(--baui-green);
+	& [data-trend][data-tone] {
+		color: var(--baui-tone-ink);
 	}
 
-	& [data-trend="down"] {
-		color: var(--baui-red);
+	/* On a white tile the change sits on a tint of its own color. */
+	&[data-tone="neutral"] [data-trend] > :where([aria-hidden="true"]) {
+		background: color-mix(in srgb, currentcolor 12%, transparent);
 	}
 
 	& [data-trend="down"] svg {

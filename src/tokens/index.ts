@@ -10,6 +10,7 @@ export const tokens = {
 	"--baui-backdrop": "var(--baui-backdrop)",
 	"--baui-badge-compact-pad": "var(--baui-badge-compact-pad)",
 	"--baui-badge-compact-text": "var(--baui-badge-compact-text)",
+	"--baui-badge-count": "var(--baui-badge-count)",
 	"--baui-badge-gap": "var(--baui-badge-gap)",
 	"--baui-badge-info": "var(--baui-badge-info)",
 	"--baui-badge-info-fill": "var(--baui-badge-info-fill)",

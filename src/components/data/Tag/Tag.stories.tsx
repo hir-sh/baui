@@ -1,6 +1,7 @@
 import { example, translated } from "@stories/example";
 import { fn } from "storybook/test";
 
+import Icon from "@/components/foundations/Icon";
 import Cluster from "@/components/layout/Cluster";
 
 import Tag from "./Tag";
@@ -25,6 +26,18 @@ export const Playground = example(
 	{
 		// Report removals in the Actions panel, or show the control without a listener.
 		onRemove: { control: "select", options: ["Action", "None"], mapping: { Action: fn(), None: undefined } },
+		icon: {
+			control: "select",
+			options: ["None", "Check"],
+			mapping: {
+				None: undefined,
+				Check: (
+					<Icon>
+						<path d="m5 12 5 5 9-9" />
+					</Icon>
+				),
+			},
+		},
 	},
 );
 

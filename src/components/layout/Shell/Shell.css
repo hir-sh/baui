@@ -7,7 +7,7 @@
 	container: baui-shell / inline-size;
 
 	@media (width < 39rem) {
-		&:has(.baui-navbar:where([data-position="auto"]:not([hidden]))) {
+		&:has(.baui-navbar:where(:is([data-position="auto"], [data-position="auto-sidebar"]):not([hidden]))) {
 			--baui-shell-bottom: var(--baui-dock-space);
 		}
 	}
@@ -27,6 +27,31 @@
 	&:has(.baui-navbar:where([data-position="sticky"]:not([hidden])))
 		:where(:focus, :target):not(:where(.baui-navbar *)) {
 		scroll-margin-block-start: calc(6rem + env(safe-area-inset-top));
+	}
+
+	/* A sidebar stands beside the header and the page. */
+	&:has(> .baui-navbar:is([data-position="sidebar"], [data-position="auto-sidebar"])) {
+		display: grid;
+		grid-template-rows: auto 1fr;
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: var(--baui-gap);
+		align-items: start;
+
+		& > * {
+			grid-column: 2;
+		}
+	}
+
+	/* The flexible second row absorbs a sidebar taller than the header and the page. */
+	& > .baui-navbar:is([data-position="sidebar"], [data-position="auto-sidebar"]) {
+		grid-area: 1 / 1 / span 2;
+	}
+
+	/* On phones a sidebar stacks above the page, so the page keeps the full width. */
+	@media (width < 39rem) {
+		&:has(> .baui-navbar:is([data-position="sidebar"], [data-position="auto-sidebar"])) {
+			display: block;
+		}
 	}
 
 	@media (width >= 39rem) {

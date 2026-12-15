@@ -1,4 +1,5 @@
 .baui-navbar-link {
+	position: relative;
 	display: flex;
 	flex: 1 0 var(--baui-target);
 	flex-direction: column;
@@ -53,5 +54,29 @@
 		& > [aria-hidden] {
 			display: none;
 		}
+	}
+}
+
+/* Where only the icon shows, the count sits on its upper corner. */
+@container baui-dock (width >= 0) {
+	.baui-navbar-count {
+		position: absolute;
+		inset-block-start: var(--baui-space-4);
+		inset-inline-start: calc(50% + var(--baui-space-4));
+	}
+}
+
+@container baui-sidebar (width < 8rem) {
+	.baui-navbar-count {
+		position: absolute;
+		inset-block-start: var(--baui-space-2);
+		inset-inline-end: var(--baui-space-2);
+	}
+}
+
+/* Forced colors drop the active fill. A frame marks the current page, also where only the icon shows. */
+@media (forced-colors: active) {
+	.baui-navbar-link[aria-current]:not([aria-current="false"]) {
+		border: var(--baui-space-3) double Highlight;
 	}
 }

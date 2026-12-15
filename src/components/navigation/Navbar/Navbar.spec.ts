@@ -1,3 +1,4 @@
+import { bounds } from "@e2e/bounds";
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -8,6 +9,7 @@ import NavbarLink from "@/components/navigation/NavbarLink";
 
 import Navbar from "./Navbar";
 
+const dot = h("svg", { viewBox: "0 0 24 24" }, h("circle", { cx: 12, cy: 12, r: 8, fill: "currentColor" }));
 const destinations = ["Overview", "Analytics", "Orders", "Products"].map((name) =>
 	h(
 		NavbarLink,
@@ -15,7 +17,7 @@ const destinations = ["Overview", "Analytics", "Orders", "Products"].map((name) 
 			key: name,
 			href: `#${name}`,
 			active: name === "Orders",
-			icon: h("svg", { viewBox: "0 0 24 24" }, h("circle", { cx: 12, cy: 12, r: 8, fill: "currentColor" })),
+			icon: dot,
 		},
 		name,
 	),
@@ -111,3 +113,44 @@ for (const position of ["auto", "bottom"] as const) {
 		await save.click();
 	});
 }
+
+const brand = h("span", null, h("svg", { "aria-hidden": true, viewBox: "0 0 24 24" }), h("span", null, "Studio"));
+const inbox = h(NavbarLink, { count: 2, countLabel: "2 unread", href: "#inbox", icon: dot }, "Inbox");
+
+const layouts = {
+	dock: { count: "absolute", footer: false, position: "fixed" },
+	rail: { count: "absolute", footer: false, position: "sticky" },
+	sidebar: { count: "static", footer: true, position: "sticky" },
+} as const;
+const layoutAt = (width = 0) => {
+	if (width < 624) {
+		return "dock";
+	}
+	return width < 1216 ? "rail" : "sidebar";
+};
+
+test("an automatic sidebar docks on phones, keeps icons on tablets and labels on desktops", async ({
+	colorScheme,
+	page,
+	viewport,
+}) => {
+	const layout = layoutAt(viewport?.width);
+	const expected = layouts[layout];
+	const nav = h(
+		Navbar,
+		{ "aria-label": "Studio", brand, footer: h("p", null, "All agents running"), position: "auto-sidebar" },
+		destinations,
+		inbox,
+	);
+	await openUI(page, h(Shell, null, nav, h("section", null, h("h2", null, "Today"))), colorScheme);
+	const bar = page.getByRole("navigation");
+	const link = bar.getByRole("link", { name: "Inbox 2 unread" });
+	await checkTarget(link);
+	await expect(bar).toHaveCSS("position", expected.position);
+	await expect(link.locator(".baui-navbar-count")).toHaveCSS("position", expected.count);
+	await expect(page.getByText("All agents running")).toBeVisible({ visible: expected.footer });
+	const side = await bounds(bar);
+	const content = await bounds(page.getByRole("heading", { name: "Today" }));
+	expect(content.left >= side.right).toBe(layout !== "dock");
+	expect(side.width === 64).toBe(layout === "rail");
+});

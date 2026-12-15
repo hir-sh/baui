@@ -34,3 +34,42 @@ it("displays a zero without inventing a trend or loading an illustration", () =>
 	expect(screen.getByRole("definition")).toHaveTextContent("0");
 	expect(screen.queryByRole("presentation")).toBeNull();
 });
+
+it("leads the label with a hidden icon and colors a change by its meaning, not its arrow", () => {
+	const { rerender } = render(
+		<Metric
+			icon={<svg data-testid="search" />}
+			label="Search visits"
+			tone="neutral"
+			trend={{ direction: "up", label: "Up 8% from the week before", value: "8%" }}
+			value="417"
+		/>,
+	);
+	expect(screen.getByRole("term")).toHaveTextContent("Search visits");
+	expect(screen.getByRole("term").firstElementChild).toHaveAttribute("aria-hidden", "true");
+	expect(screen.getByRole("term").firstElementChild).toContainElement(screen.getByTestId("search"));
+	const change = () => screen.getAllByRole("definition")[1];
+	expect(change()).toHaveAttribute("data-tone", "success");
+	rerender(
+		<Metric
+			label="Cost"
+			trend={{ direction: "up", label: "Up 12%", tone: "negative", value: "12%" }}
+			value="$10"
+		/>,
+	);
+	expect(change()).toHaveAttribute("data-tone", "danger");
+	expect(change()).toHaveAttribute("data-trend", "up");
+	rerender(
+		<Metric
+			label="Cost"
+			trend={{ direction: "down", label: "Down 3%", tone: "positive", value: "3%" }}
+			value="$9"
+		/>,
+	);
+	expect(change()).toHaveAttribute("data-tone", "success");
+	rerender(<Metric label="Reach" trend={{ direction: "flat", label: "Steady", value: "-1%" }} value="404" />);
+	expect(change()).not.toHaveAttribute("data-tone");
+	rerender(<Metric label="Reach" trend={{ direction: "down", label: "Down 1%", value: "1%" }} value="404" />);
+	expect(change()).toHaveAttribute("data-tone", "danger");
+	expect(screen.getByRole("term").children).toHaveLength(0);
+});
