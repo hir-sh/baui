@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 
 import { replaceTscAliasPaths } from "tsc-alias";
 
-import { libraryCSS } from "./styles.ts";
+import { shippedCSS } from "./package/css.ts";
 
 const require = createRequire(import.meta.url);
 rmSync("dist", { recursive: true, force: true });
@@ -18,6 +18,6 @@ await replaceTscAliasPaths({
 	resolvePackageSubpaths: false,
 });
 
-writeFileSync("dist/styles.css", `${libraryCSS()}\n`);
+writeFileSync("dist/styles.css", shippedCSS());
 writeFileSync("dist/styles.d.css.ts", "export {};\n");
 await import("baui");
