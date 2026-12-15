@@ -1,10 +1,9 @@
 import { example } from "@stories/example";
-import { type ComponentProps, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useRef, useState } from "react";
+import { fn } from "storybook/test";
 
 import Button from "@/components/actions/Button";
-import IconButton from "@/components/actions/IconButton";
 import Heading from "@/components/foundations/Heading";
-import Icon from "@/components/foundations/Icon";
 import Text from "@/components/foundations/Text";
 import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
@@ -14,10 +13,17 @@ import Toast from "./Toast";
 
 export default { title: "Feedback/Toast", component: Toast };
 
-const Notification = ({ children, ...props }: ComponentProps<typeof Toast>) => {
-	const [shown, setShown] = useState(false);
+// The app keeps the queue. The toast shows the oldest message and asks for the next one.
+const Notification = ({ action, children, onDismiss, ...props }: ComponentProps<typeof Toast>) => {
+	const [queue, setQueue] = useState<{ id: number; message: ReactNode }[]>([]);
+	const countRef = useRef(0);
 	const sendRef = useRef<HTMLButtonElement>(null);
 	const ar = props.lang === "ar";
+	const next = () => {
+		setQueue(([, ...rest]) => rest);
+		sendRef.current?.focus();
+		onDismiss?.();
+	};
 	return (
 		<Panel aria-labelledby="weekly" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "32rem" }}>
 			<Stack gap="md">
@@ -33,38 +39,50 @@ const Notification = ({ children, ...props }: ComponentProps<typeof Toast>) => {
 					<Button
 						ref={sendRef}
 						onClick={() => {
-							setShown(true);
+							countRef.current += 1;
+							setQueue((items) => [...items, { id: countRef.current, message: children }]);
 						}}
 					>
 						{ar ? "إرسال التقرير" : "Send report"}
 					</Button>
 				</Cluster>
 			</Stack>
-			<Toast {...props}>
-				{shown && (
-					<>
-						{children}
-						<IconButton
-							aria-label={ar ? "إغلاق الإشعار" : "Dismiss"}
-							variant="quiet"
-							onClick={() => {
-								setShown(false);
-								sendRef.current?.focus();
-							}}
-						>
-							<Icon>
-								<path d="m6 6 12 12M18 6 6 18" />
-							</Icon>
-						</IconButton>
-					</>
-				)}
+			<Toast
+				{...props}
+				action={
+					action !== undefined &&
+					queue.length > 0 && (
+						<Button variant="secondary" onClick={next}>
+							{action}
+						</Button>
+					)
+				}
+				onDismiss={next}
+			>
+				{queue[0]?.message}
 			</Toast>
 		</Panel>
 	);
 };
-export const Playground = example("Toast", { children: "Report sent" }, (props) => <Notification {...props} />);
+
+export const Playground = example(
+	"Toast",
+	{ children: "Report sent", action: "Undo", dismissLabel: "Dismiss", duration: 6000, onDismiss: fn() },
+	(props) => <Notification {...props} />,
+	{
+		onDismiss: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } },
+		duration: { control: { type: "number", min: 1000, step: 1000 } },
+	},
+);
 
 export const Translated = {
 	...Playground,
-	args: { dir: "rtl", lang: "ar", children: "تم إرسال التقرير الأسبوعي إلى فريق المبيعات." },
+	args: {
+		...Playground.args,
+		dir: "rtl",
+		lang: "ar",
+		children: "تم إرسال التقرير الأسبوعي إلى فريق المبيعات.",
+		action: "تراجع",
+		dismissLabel: "إغلاق الإشعار",
+	},
 };
