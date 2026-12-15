@@ -22,12 +22,19 @@ media() {
 prepare() {
 	# Only these files hold pull request content, and none is named like an instruction file
 	# the model would load, such as CLAUDE.md. Whole functions come as diff instead of copies.
+	# Data has no functions, so one changed value would pull in a whole generated file such as
+	# api/catalog.json. JSON and the lockfile get plain context and follow the code. pnpm keeps
+	# one lockfile at the root, workspaces too, and *.json matches at any depth.
 	local raw added path
+	local data=('*.json' 'pnpm-lock.yaml')
 	raw=$(mktemp)
 	rm -rf .review
 	mkdir .review
 	git diff --numstat --no-renames "$BASE_SHA...$HEAD_SHA" > .review/files.txt
-	git diff --function-context "$BASE_SHA...$HEAD_SHA" > "$raw"
+	{
+		git diff --function-context "$BASE_SHA...$HEAD_SHA" -- . "${data[@]/#/:!}"
+		git diff "$BASE_SHA...$HEAD_SHA" -- "${data[@]}"
+	} > "$raw"
 	readable < "$raw" > .review/diff.patch
 	git log "$BASE_SHA..$HEAD_SHA" | readable > .review/log.txt
 	gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body,author \
