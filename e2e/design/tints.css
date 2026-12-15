@@ -1,0 +1,92 @@
+main,
+section {
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+}
+
+main {
+	padding: 1rem;
+}
+
+h1 {
+	margin: 0;
+}
+
+.baui-hero,
+.baui-confirm {
+	padding: 1rem;
+	font: inherit;
+	color: var(--baui-accent-ink);
+	background: var(--baui-accent);
+	border: 0;
+	border-radius: 1rem;
+}
+
+.baui-now {
+	inline-size: 10rem;
+	block-size: 2px;
+	background: var(--baui-accent);
+}
+
+.baui-chip,
+.baui-tile,
+.baui-swatch,
+.baui-key,
+.baui-plain {
+	min-block-size: 1.5rem;
+	padding: 0.25rem 0.5rem;
+	color: var(--baui-tone-ink);
+	background: var(--baui-tone-surface);
+}
+
+.baui-tile svg,
+.baui-masked::before,
+.baui-glyph {
+	display: block;
+	inline-size: 1rem;
+	block-size: 1rem;
+	fill: currentcolor;
+}
+
+.baui-masked::before {
+	content: "";
+	background: currentcolor;
+	mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6'/></svg>")
+		center / contain no-repeat;
+}
+
+.baui-glyph {
+	border: 2px solid currentcolor;
+	border-radius: 50%;
+}
+
+.baui-swatch,
+.baui-key {
+	inline-size: 2rem;
+}
+
+.baui-dot,
+.baui-flag {
+	background: var(--baui-tone-solid);
+}
+
+.baui-dot {
+	inline-size: 0.5rem;
+	aspect-ratio: 1;
+	border-radius: 50%;
+}
+
+.baui-flag {
+	padding: 0.25rem 0.5rem;
+	color: var(--baui-panel);
+}
+
+@media (forced-colors: active) {
+	.baui-chip,
+	.baui-tile,
+	.baui-swatch,
+	.baui-key {
+		border: 1px solid CanvasText;
+	}
+}

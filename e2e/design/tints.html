@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Color check fixtures</title>
+		<link rel="stylesheet" href="../../src/tokens/theme.css" />
+		<link rel="stylesheet" href="../../src/tokens/tones.css" />
+		<link rel="stylesheet" href="../../src/tokens/records.css" />
+		<link rel="stylesheet" href="../../src/components/foundations/VisuallyHidden/VisuallyHidden.css" />
+		<link rel="stylesheet" href="tints.css" />
+	</head>
+	<body>
+		<main class="baui">
+			<h1>Color</h1>
+			<section id="good" aria-label="Color that follows Forma">
+				<div class="baui-hero">Next post at 9:00</div>
+				<span class="baui-now"></span>
+				<span class="baui-chip" data-tone="blue">Post</span>
+				<span class="baui-tile" data-tone="pink">
+					<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" /></svg>
+				</span>
+				<!-- An icon can also be a masked pseudo-element or an element with role="img". -->
+				<span class="baui-tile baui-masked" data-tone="peach"></span>
+				<span class="baui-tile" data-tone="lavender"
+					><span class="baui-glyph" role="img" aria-label="Agent run"></span
+				></span>
+				<span class="baui-dot" data-tone="green"></span>
+			</section>
+			<section id="bad" aria-label="Color that breaks Forma">
+				<div class="baui-hero">Next post at 9:00</div>
+				<button class="baui-confirm" type="button">Approve</button>
+				<span class="baui-swatch" data-tone="lime"></span>
+				<span class="baui-key" data-tone="mint"><span class="baui-sr">Mint</span></span>
+				<span class="baui-flag" data-tone="red">Stopped</span>
+				<span class="baui-plain" data-tone="amber">Waiting</span>
+			</section>
+		</main>
+	</body>
+</html>
