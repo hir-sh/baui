@@ -3,6 +3,13 @@ import type { ComponentProps, ReactElement } from "react";
 import catalog from "../api/catalog.json" with { type: "json" };
 import type * as Ui from "../src";
 
+/** Control for a function prop: a choice between one sample and leaving the prop out. */
+export const choice = (label: string, value: unknown) => ({
+	control: "select",
+	options: [label, "Left out"],
+	mapping: { [label]: value, "Left out": undefined },
+});
+
 type Name = Exclude<keyof typeof Ui, "tokens">;
 type Props<N extends Name> = ComponentProps<(typeof Ui)[N]>;
 type Field = (typeof catalog.definitions)[number];

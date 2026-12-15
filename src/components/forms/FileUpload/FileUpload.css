@@ -29,3 +29,155 @@
 		background: var(--baui-action-pressed);
 	}
 }
+
+.baui-upload-hint {
+	display: grid;
+	gap: var(--baui-space-6);
+	place-content: center;
+	justify-items: center;
+	padding: var(--baui-space-24) var(--baui-space-16);
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-560);
+	text-align: center;
+	pointer-events: none;
+
+	& > .baui-icon {
+		inline-size: var(--baui-space-24);
+		margin-block-end: var(--baui-space-2);
+		color: var(--baui-action);
+	}
+
+	& > small {
+		font-size: var(--baui-text-sm);
+		font-weight: var(--baui-weight-450);
+		color: var(--baui-mute);
+	}
+
+	:disabled + & {
+		opacity: 0.65;
+	}
+}
+
+/* The native input stays the click, keyboard and drop target. The hint is drawn over it.
+   The zone keeps the text field's corner because it is the form's file field, like a tall textarea. */
+.baui-upload {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-space-8);
+	min-inline-size: 0;
+
+	& > :is(.baui-input, .baui-upload-hint) {
+		grid-area: 1 / 1;
+	}
+
+	&[data-dragging] > .baui-input {
+		background-color: var(--baui-hover);
+		border-color: var(--baui-action);
+		border-style: solid;
+	}
+
+	/* Every file's error is red. Only the first one is announced, so the role cannot carry the color. */
+	& :is([role="alert"], .baui-upload-error) {
+		font-weight: var(--baui-weight-560);
+		color: var(--baui-red);
+	}
+
+	& > ul {
+		display: grid;
+		gap: var(--baui-space-8);
+		list-style: none;
+	}
+
+	/* A row's corner wraps its nearest inner shape: the border and padding plus that shape's curve. */
+	& li {
+		--baui-shape-inset: calc(var(--baui-space-1) + var(--baui-space-4));
+		--baui-shape-inner: calc(var(--baui-space-6) + var(--baui-inner-curve));
+		display: flex;
+		gap: var(--baui-space-12);
+		align-items: center;
+		padding-block: var(--baui-space-4);
+		padding-inline: var(--baui-space-14);
+		background: var(--baui-soft);
+		border: 1px solid transparent;
+		border-radius: var(--baui-surface-radius);
+		corner-shape: var(--baui-card-shape);
+
+		/* The round remove button sits in the top end corner, so its radius sets the curve. */
+		&:has(> .baui-icon-button) {
+			--baui-shape-inner: calc(var(--baui-target) / 2);
+			padding-inline-end: var(--baui-space-4);
+		}
+
+		&[data-invalid] {
+			border-color: var(--baui-red);
+		}
+
+		& > .baui-icon-button {
+			align-self: start;
+			inline-size: var(--baui-target);
+			block-size: var(--baui-target);
+		}
+
+		/* The icon shares the button's band at the top, so both stay level in tall rows. */
+		& > .baui-icon {
+			flex: none;
+			align-self: start;
+			inline-size: var(--baui-space-20);
+			margin-block: calc((var(--baui-target) - var(--baui-space-20)) / 2);
+			color: var(--baui-mute);
+		}
+
+		& > div {
+			display: grid;
+			flex: 1;
+			gap: var(--baui-space-2);
+			min-inline-size: 0;
+			padding-block: var(--baui-space-6);
+		}
+
+		& span {
+			font-size: var(--baui-text-md);
+			font-weight: var(--baui-weight-560);
+			overflow-wrap: anywhere;
+		}
+
+		& small {
+			font-size: var(--baui-text-sm);
+			color: var(--baui-mute);
+		}
+
+		& .baui-progress {
+			margin-block: var(--baui-space-4);
+		}
+	}
+}
+
+/* Hide the browser's own button and file name. The hint and the list say the same in the page's language. */
+.baui-upload:has(> .baui-upload-hint) > .baui-input {
+	align-self: stretch;
+	font-size: 0;
+
+	&::file-selector-button {
+		display: none;
+	}
+}
+
+/* Without scripts there is no list. Keep the browser's file name under the hint as the only feedback. */
+@media (scripting: none) {
+	.baui-upload > :is(.baui-input, .baui-upload-hint) {
+		grid-area: auto;
+	}
+
+	.baui-upload > .baui-upload-hint {
+		order: -1;
+		padding: 0;
+	}
+
+	.baui-upload:has(> .baui-upload-hint) > .baui-input {
+		font-size: var(--baui-text-sm);
+
+		&::file-selector-button {
+			display: revert;
+		}
+	}
+}
