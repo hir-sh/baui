@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Spacing check fixtures</title>
+		<link rel="stylesheet" href="../../src/tokens/theme.css" />
+		<link rel="stylesheet" href="spacing.css" />
+	</head>
+	<body>
+		<main class="baui">
+			<h1>Spacing</h1>
+			<section id="good" aria-label="Spacing that follows Forma">
+				<div class="baui-stack">
+					<p class="baui-copy">The parent owns the gap.</p>
+					<p class="baui-lead">A deliberate margin is not a default.</p>
+					<div class="baui-actions"><span>Save</span><span>Share</span></div>
+				</div>
+			</section>
+			<section id="bad" aria-label="Spacing that breaks Forma">
+				<div class="baui-list">
+					<p class="baui-note">This paragraph keeps its default margins.</p>
+					<span>Next row</span>
+				</div>
+			</section>
+		</main>
+	</body>
+</html>

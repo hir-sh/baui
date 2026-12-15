@@ -1,0 +1,37 @@
+main,
+section {
+	display: grid;
+	gap: 1rem;
+}
+
+main {
+	padding: 1rem;
+}
+
+h1 {
+	margin: 0;
+}
+
+.baui-stack {
+	display: grid;
+	gap: var(--baui-gap);
+}
+
+.baui-copy {
+	margin: 0;
+}
+
+.baui-lead {
+	margin: 0 0 var(--baui-space-12);
+}
+
+.baui-actions {
+	display: flex;
+	gap: var(--baui-item-gap);
+}
+
+.baui-list {
+	display: flex;
+	flex-direction: column;
+	row-gap: 13px;
+}

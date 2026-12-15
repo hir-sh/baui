@@ -22,6 +22,7 @@ export default defineConfig({
 				"tools/bump.ts",
 				"tools/version.ts",
 				"tools/agents/{metrics,report,transcript}.ts",
+				"tools/visual/{references,spacing}.ts",
 			],
 			exclude: [
 				"**/*.d.ts",
