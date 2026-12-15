@@ -75,9 +75,12 @@ jobs:
             playwright-report/
             test-results/
 
+  # The publish environment only admits main. Its token is the only one that may write the
+  # package, so workflows on other branches cannot publish.
   publish:
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: publish
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -103,7 +106,8 @@ jobs:
           registry-url: https://npm.pkg.github.com
       - name: Publish and compare the registry tarball with the verified build
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Until the owner limits the repository to read access on the package, its own token publishes.
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
         run: bash tools/ci/publish.sh
 
   # Nobody watches the Actions tab. Main's results become issues for agents to pick up.

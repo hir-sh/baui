@@ -48,6 +48,9 @@ const paths = [
 	"api/public.json",
 	"baselines/size.json",
 	"tests/new\nfile.ts",
+	"docs/github.md",
+	"docs/AGENTS.md",
+	"src/CLAUDE.md",
 ];
 for (const path of paths) {
 	put(path, "change");

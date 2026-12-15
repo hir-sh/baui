@@ -1,8 +1,8 @@
 set -euo pipefail
 
-# Three steps keep the secrets apart. prepare writes the pull request into .review/ without
-# secrets, run gives the model only those files and main to read, and post submits the
-# verdict as the gate reviewer, a separate GitHub account.
+# Three steps keep the secrets apart. prepare writes the pull request into .review/ with the
+# read-only workflow token, run gives the model only those files and main to read, and post
+# submits the verdict as the gate reviewer, a separate GitHub account.
 
 schema='{"type":"object","additionalProperties":false,"required":["decision","summary","findings"],"properties":{"decision":{"enum":["approve","request_changes"]},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["file","line","severity","problem"],"properties":{"file":{"type":"string"},"line":{"type":"integer"},"severity":{"enum":["blocking","suggestion"]},"problem":{"type":"string"}}}}}}'
 
@@ -11,41 +11,76 @@ prepare() {
 	# CLAUDE.md, which the model would load as instructions, so whole functions come as diff.
 	rm -rf .review
 	mkdir .review
-	git diff --stat "$BASE_SHA...$HEAD_SHA" > .review/stat.txt
-	git diff --function-context "$BASE_SHA...$HEAD_SHA" > .review/diff.patch
+	git diff --numstat --no-renames "$BASE_SHA...$HEAD_SHA" > .review/files.txt
+	# The Read tool cuts long lines, so diff lines continue after 1,000 characters on lines marked ↳.
+	git diff --function-context "$BASE_SHA...$HEAD_SHA" \
+		| perl -CSD -ne 'chomp; my $p = substr($_, 0, 1); while (length > 1000) { print substr($_, 0, 1000, ""), "\n"; $_ = "$p\x{21B3}$_" } print "$_\n"' \
+		> .review/diff.patch
 	git log "$BASE_SHA..$HEAD_SHA" > .review/log.txt
 	gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body,author \
 		--template '# {{.title}}{{"\n\n"}}Author: {{.author.login}}{{"\n\n"}}{{.body}}' > .review/pull.md
+	gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" --paginate | jq -r --arg gate "${GATE_REVIEWERS:-}" '
+		($gate | ascii_downcase | [splits("[\\s,]+")] | map(select(length > 0))) as $logins
+		| .[] | select(.state != "COMMENTED" and (.user.login | ascii_downcase | IN($logins[])))
+		| "## \(.state) at \(.commit_id)\n\n\(.body)\n"' > .review/reviews.md
+	# What the model cannot read blocks: binaries other than images, media and fonts, and huge diffs.
+	{
+		awk -F '\t' '$1 == "-" && $3 !~ /\.(png|jpe?g|gif|webp|ico|webm|wav|woff2?)$/ { print $3 ": a binary change" }' \
+			.review/files.txt
+		if (($(wc -c < .review/diff.patch) > 1000000)); then
+			echo 'diff.patch: more than 1 MB to read'
+		fi
+	} > .review/unreadable.txt
 }
 
 run() {
-	# No shell, no network and no project settings: the model can only read files.
-	claude -p --output-format json --json-schema "$schema" --model "$REVIEW_MODEL" --no-session-persistence \
-		--max-budget-usd 10 --restricted --strict-mcp-config --setting-sources user --tools Read Grep Glob \
-		< tools/ci/review.md > .review/result.json
+	# No shell, no network, no GitHub token and no customizations: the model can only read files.
+	env -u GH_TOKEN -u GITHUB_TOKEN claude -p --output-format json --json-schema "$schema" --model "$REVIEW_MODEL" \
+		--no-session-persistence --max-budget-usd 10 --safe-mode --restricted --strict-mcp-config \
+		--setting-sources user --tools Read Grep Glob < tools/ci/review.md > .review/result.json
 	# Fail closed: anything but a well-formed verdict posts no review.
-	jq -ec '.structured_output | select(.decision == "approve" or .decision == "request_changes")' \
-		.review/result.json > .review/verdict.json
+	jq -ec 'select(.is_error == false) | .structured_output
+		| select(.decision == "approve" or .decision == "request_changes")' .review/result.json > .review/verdict.json
+}
+
+live_head() {
+	gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid
+}
+
+submit() {
+	gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" -f commit_id="$HEAD_SHA" -f event="$1" -f body="$2" \
+		> /dev/null
 }
 
 post() {
-	if [[ $(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid) != "$HEAD_SHA" ]]; then
+	local head event=REQUEST_CHANGES body
+	head=$(live_head)
+	if [[ $head != "$HEAD_SHA" ]]; then
 		echo '::notice::A newer push replaced the reviewed commit'
 		return
 	fi
-	# Approve only an approval without blocking findings. Anything not marked a suggestion blocks.
-	local event=REQUEST_CHANGES body
-	if jq -e '.decision == "approve" and all(.findings[]; .severity == "suggestion")' .review/verdict.json > /dev/null; then
+	# Approve only an approval of a readable change without blocking findings. Anything not marked a suggestion blocks.
+	if [[ ! -s .review/unreadable.txt ]] \
+		&& jq -e '.decision == "approve" and all(.findings[]; .severity == "suggestion")' .review/verdict.json > /dev/null; then
 		event=APPROVE
 	fi
-	body=$(jq -r --arg head "$HEAD_SHA" '
-		def list($title; condition): [.findings[] | select(condition) | "\n- `\(.file):\(.line)`: \(.problem)"]
-			| if length > 0 then "\n\n\($title):" + join("") else "" end;
-		"Gate review of \($head): \(.summary)" + list("Blocking"; .severity != "suggestion")
-			+ list("Suggestions"; .severity == "suggestion")' .review/verdict.json)
-	gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" -f commit_id="$HEAD_SHA" -f event="$event" \
-		-f body="$body" > /dev/null
+	body=$(jq -r --arg head "$HEAD_SHA" --rawfile unreadable .review/unreadable.txt '
+		def list($title; $items): if ($items | length) > 0 then "\n\n\($title):" + ($items | map("\n- \(.)") | join("")) else "" end;
+		def found(condition): [.findings[] | select(condition) | "`\(.file):\(.line)`: \(.problem)"];
+		"Gate review of \($head): \(.summary)"
+			+ list("Unreadable"; $unreadable | split("\n") | map(select(length > 0)))
+			+ list("Blocking"; found(.severity != "suggestion"))
+			+ list("Suggestions"; found(.severity == "suggestion"))' .review/verdict.json)
+	submit "$event" "$body"
 	echo "Submitted $event for $HEAD_SHA"
+	# A push just before the approval landed leaves an approved old commit. A later request replaces it.
+	if [[ $event == APPROVE ]]; then
+		head=$(live_head)
+		if [[ $head != "$HEAD_SHA" ]]; then
+			submit REQUEST_CHANGES "Gate review of $HEAD_SHA: a newer push replaced this commit before its approval landed."
+			echo "Withdrew the approval of $HEAD_SHA"
+		fi
+	fi
 }
 
 case ${1:-} in

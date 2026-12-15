@@ -10,8 +10,8 @@ permissions:
   pull-requests: read
 
 concurrency:
-  # A description edit must not cancel the review of a push.
-  group: review-${{ github.event.pull_request.number }}-${{ github.event.action == 'edited' && 'text' || 'code' }}
+  # A description edit must not cancel the review of a push or of a new base.
+  group: review-${{ github.event.pull_request.number }}-${{ github.event.action == 'edited' && !github.event.changes.base && 'text' || 'code' }}
   cancel-in-progress: true
 
 env:
@@ -24,7 +24,16 @@ jobs:
   conventions:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    env:
+      # Outside the gate-review environment, its secrets must be empty. Repository or Dependabot
+      # secrets of the same names would reach workflows on every branch.
+      LEAKED: ${{ secrets.GATE_REVIEWER_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.PACKAGES_TOKEN != '' }}
     steps:
+      - name: Keep gate secrets out of reach of other branches
+        if: env.LEAKED == 'true'
+        run: |
+          echo '::error::Delete the repository or Dependabot secrets named like the gate-review or publish secrets. See docs/github.md'
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -44,7 +53,7 @@ jobs:
   # An agent with its own GitHub account reviews every push. The gate-review environment holds
   # its secrets and only admits main, so workflows on other branches cannot read them.
   ai-review:
-    if: github.event.action != 'edited'
+    if: github.event.action != 'edited' || github.event.changes.base
     environment: gate-review
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -61,6 +70,7 @@ jobs:
       - name: Write the pull request into .review without secrets
         if: env.CONFIGURED == 'true'
         env:
+          GATE_REVIEWERS: ${{ vars.GATE_REVIEWERS }}
           GH_TOKEN: ${{ github.token }}
         run: |
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)

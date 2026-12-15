@@ -6,9 +6,10 @@ const { BASE_SHA, GATE_REVIEWERS, GITHUB_REPOSITORY, HEAD_SHA, PR_AUTHOR, PR_NUM
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 
 // Only plain library sources and prose are outside the review boundary. New gate
-// configs, fixtures and baselines are protected without maintaining a path list.
+// configs, fixtures and baselines are protected without maintaining a path list. Agent
+// instructions and the gate reviewer's guide steer later reviews, so they stay protected.
 const protectedPath = (path) => {
-	if (/baseline|snapshot|threshold|budget/iu.test(path)) {
+	if (/baseline|snapshot|threshold|budget|(?:^|\/)(?:AGENTS|CLAUDE)\.md$|^docs\/github\.md$/iu.test(path)) {
 		return true;
 	}
 	return !/^(?:src\/(?:[\w-]+\/)*[\w-]+\.(?:tsx?|css)|docs\/.+\.md|README\.md)$/u.test(path);
