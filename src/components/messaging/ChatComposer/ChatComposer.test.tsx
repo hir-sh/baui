@@ -5,6 +5,13 @@ import { expect, it, vi } from "vitest";
 
 import ChatComposer from "./ChatComposer";
 
+/** Fire the beforeinput a key makes: a line break unless init says otherwise. Returns false when prevented. */
+const type = (target: HTMLElement, init: InputEventInit = {}) =>
+	fireEvent(
+		target,
+		new InputEvent("beforeinput", { bubbles: true, cancelable: true, inputType: "insertLineBreak", ...init }),
+	);
+
 it("runs form actions only for valid replies and keeps line breaks in the payload", async () => {
 	const user = userEvent.setup();
 	const sent: FormData[] = [];
@@ -41,7 +48,7 @@ it("runs form actions only for valid replies and keeps line breaks in the payloa
 	expect(sent[0]?.get("intent")).toBe("send");
 });
 
-it("leaves Enter alone while composing text, after the field handles it or when Enter adds lines", async () => {
+it("sends only line breaks typed with Enter, not composed text, Shift+Enter or Enter a field handles", async () => {
 	const user = userEvent.setup();
 	const submit = vi.fn((event: SubmitEvent) => {
 		event.preventDefault();
@@ -49,6 +56,7 @@ it("leaves Enter alone while composing text, after the field handles it or when 
 	const keys = vi.fn();
 	const composer = (enter: boolean, handled = false) => (
 		<ChatComposer
+			attachments={<input aria-label="Caption" />}
 			field={{
 				enterKeyHint: "done",
 				name: "body",
@@ -65,23 +73,31 @@ it("leaves Enter alone while composing text, after the field handles it or when 
 		/>
 	);
 	const { rerender } = render(composer(true));
-	const field = screen.getByRole("textbox");
+	const field = screen.getByRole("textbox", { name: "Message" });
 	expect(field).toHaveAttribute("enterkeyhint", "done");
-	expect(fireEvent.keyDown(field, { key: "Enter", isComposing: true })).toBe(true);
+	// Safari sends the Enter that confirms composed text after compositionend; it inserts the text, not a line.
 	fireEvent.compositionEnd(field);
-	expect(fireEvent.keyDown(field, { key: "Enter" })).toBe(true);
-	fireEvent.keyUp(field, { key: "Enter" });
-	expect(fireEvent.keyDown(field, { key: "a" })).toBe(true);
-	expect(submit).not.toHaveBeenCalled();
-	expect(fireEvent.keyDown(field, { key: "Enter" })).toBe(false);
-	expect(submit).toHaveBeenCalledTimes(1);
-	rerender(composer(true, true));
 	fireEvent.keyDown(field, { key: "Enter" });
+	expect(type(field, { data: "Kit", inputType: "insertFromComposition" })).toBe(true);
+	expect(type(field, { isComposing: true })).toBe(true);
+	expect(type(screen.getByRole("textbox", { name: "Caption" }))).toBe(true);
+	fireEvent.keyDown(field, { key: "Enter", shiftKey: true });
+	expect(type(field)).toBe(true);
+	expect(submit).not.toHaveBeenCalled();
+	fireEvent.keyDown(field, { key: "Enter" });
+	expect(type(field)).toBe(false);
 	expect(submit).toHaveBeenCalledTimes(1);
+	// Text committed without a key, such as a candidate picked by touch, leaves the next Enter working.
+	fireEvent.compositionEnd(field);
+	expect(type(field)).toBe(false);
+	expect(submit).toHaveBeenCalledTimes(2);
+	rerender(composer(true, true));
+	await user.type(field, "{Enter}");
+	expect(submit).toHaveBeenCalledTimes(2);
 	rerender(composer(false));
 	await user.type(field, "Hi{Enter}there");
 	expect(field).toHaveValue("Hi\nthere");
-	expect(submit).toHaveBeenCalledTimes(1);
+	expect(submit).toHaveBeenCalledTimes(2);
 	expect(keys).toHaveBeenCalledWith("Enter");
 });
 
@@ -98,10 +114,10 @@ it("submits with Enter through the first send button and waits while it is disab
 	);
 	const { rerender } = render(composer(false));
 	const field = screen.getByRole("textbox");
-	expect(fireEvent.keyDown(field, { key: "Enter" })).toBe(false);
+	expect(type(field)).toBe(false);
 	expect(submit).not.toHaveBeenCalled();
 	rerender(composer(true));
-	fireEvent.keyDown(field, { key: "Enter" });
+	type(field);
 	expect(submit.mock.calls[0]?.[0].nativeEvent.submitter).toBe(screen.getByRole("button", { name: "Send" }));
 });
 
@@ -125,7 +141,7 @@ it("blocks a second submission while sending and disables every control when clo
 	rerender(composer(false));
 	expect(send.closest("form")).toHaveAttribute("aria-busy", "false");
 	expect(screen.getByRole("textbox")).not.toHaveAttribute("enterkeyhint");
-	expect(fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" })).toBe(true);
+	expect(type(screen.getByRole("textbox"))).toBe(true);
 	expect(submit).not.toHaveBeenCalled();
 	await user.click(send);
 	expect(submit).toHaveBeenCalledTimes(1);
@@ -180,6 +196,7 @@ it("describes the field with its hint and the characters left, and resets the co
 	expect(screen.getByText("8 left").parentElement).toHaveClass("baui-chat-composer-notes");
 	await user.type(field, " Sam");
 	expect(screen.getByText("4 left")).toHaveAttribute("id", "reply-left");
+	expect(screen.getByText("4 left")).toHaveClass("baui-chat-composer-left");
 	expect(input).toHaveBeenCalledTimes(4);
 	await user.click(screen.getByRole("button", { name: "Clear" }));
 	expect(reset).toHaveBeenCalledTimes(1);

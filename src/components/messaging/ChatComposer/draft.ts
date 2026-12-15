@@ -1,9 +1,8 @@
 import {
 	type ComponentPropsWithRef,
-	type CompositionEvent,
 	type InputEvent,
 	type KeyboardEvent,
-	type ReactNode,
+	useCallback,
 	useId,
 	useRef,
 	useState,
@@ -16,16 +15,14 @@ const size = (value: Field["value"]) => String(value ?? "").length;
 const isSubmit = (element: Element): element is HTMLButtonElement | HTMLInputElement =>
 	(element instanceof HTMLButtonElement || element instanceof HTMLInputElement) && element.type === "submit";
 
-/** Submit like Enter in a single-line field: through the first send button, and not while it is disabled. */
-const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-	const { form } = event.currentTarget;
-	if (
-		form === null ||
-		event.defaultPrevented ||
-		event.key !== "Enter" ||
-		event.shiftKey ||
-		event.nativeEvent.isComposing
-	) {
+/**
+ * Submit a line break typed with Enter, like Enter in a single-line field: through the first send button,
+ * and not while it is disabled. The Enter that confirms composed text never inserts a line break.
+ */
+const submitLineBreak = (event: globalThis.InputEvent, shift: boolean) => {
+	const { target } = event;
+	const form = target instanceof HTMLTextAreaElement ? target.form : null;
+	if (form === null || event.inputType !== "insertLineBreak" || event.isComposing || shift) {
 		return;
 	}
 	event.preventDefault();
@@ -39,44 +36,42 @@ const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
 export const useDraft = (field: Field, enterSubmits: boolean) => {
 	const fallbackId = useId();
 	const [typed, setTyped] = useState(() => size(field.defaultValue));
-	// Safari sends the Enter that confirms an IME composition after compositionend, before its keyup.
-	const confirmingRef = useRef(false);
-	const { defaultValue, enterKeyHint, id = fallbackId, onCompositionEnd, onInput, onKeyDown, onKeyUp, value } = field;
+	// A line break carries no modifier keys, so remember whether Shift was held for it.
+	const shiftRef = useRef(false);
+	const { defaultValue, enterKeyHint, id = fallbackId, onInput, onKeyDown, value } = field;
+	const listen = useCallback(
+		(body: HTMLElement | null) => {
+			// Without a cleanup to return, React calls this with null when the field goes away.
+			if (!enterSubmits || body === null) {
+				return undefined;
+			}
+			const lineBreak = (event: globalThis.InputEvent) => {
+				submitLineBreak(event, shiftRef.current);
+			};
+			body.addEventListener("beforeinput", lineBreak);
+			return () => {
+				body.removeEventListener("beforeinput", lineBreak);
+			};
+		},
+		[enterSubmits],
+	);
 	return {
 		id,
 		length: value === undefined ? typed : size(value),
+		listen,
 		reset: () => {
 			setTyped(size(defaultValue));
 		},
-		events: {
+		fieldProps: {
 			enterKeyHint: enterKeyHint ?? (enterSubmits ? ("send" as const) : undefined),
 			onInput: (event: InputEvent<HTMLTextAreaElement>) => {
 				setTyped(event.currentTarget.value.length);
 				onInput?.(event);
 			},
-			onCompositionEnd: (event: CompositionEvent<HTMLTextAreaElement>) => {
-				confirmingRef.current = true;
-				onCompositionEnd?.(event);
-			},
 			onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => {
+				shiftRef.current = event.shiftKey;
 				onKeyDown?.(event);
-				if (enterSubmits && !confirmingRef.current) {
-					submitOnEnter(event);
-				}
-			},
-			onKeyUp: (event: KeyboardEvent<HTMLTextAreaElement>) => {
-				confirmingRef.current = false;
-				onKeyUp?.(event);
 			},
 		},
 	};
-};
-
-const shown = (node: ReactNode) => node !== undefined && node !== null && node !== false && node !== "";
-
-/** Link the hint and the remaining count to the field after any description it already has. */
-export const noteIds = (id: string, hint: ReactNode, left: ReactNode, own?: string) => {
-	const hintId = shown(hint) ? `${id}-hint` : undefined;
-	const leftId = shown(left) ? `${id}-left` : undefined;
-	return { hintId, leftId, describedBy: [own, hintId, leftId].filter(Boolean).join(" ") || undefined };
 };

@@ -3,7 +3,7 @@ import type { ComponentPropsWithRef, ReactNode, SubmitEvent } from "react";
 import Textarea from "@/components/forms/Textarea";
 import { classes } from "@/shared/classes";
 
-import { type Field, noteIds, useDraft } from "./draft";
+import { type Field, useDraft } from "./draft";
 
 type ComposerProps = ComponentPropsWithRef<"form"> & {
 	/** Visible name of the message field, such as "Reply to Maya". */
@@ -26,17 +26,34 @@ type ComposerProps = ComponentPropsWithRef<"form"> & {
 	remaining?: (left: number) => ReactNode;
 };
 
-const note = (id: string | undefined, text: ReactNode) => id !== undefined && <small id={id}>{text}</small>;
+/** Link the hint and the remaining count to the field after any description it already has. */
+const noteIds = (id: string, hint: ReactNode, left: ReactNode, own?: string) => {
+	const hasHint = Boolean(hint);
+	const hasLeft = Boolean(left);
+	const hintId = hasHint ? `${id}-hint` : undefined;
+	const leftId = hasLeft ? `${id}-left` : undefined;
+	return { hintId, leftId, describedBy: [own, hintId, leftId].filter(Boolean).join(" ") || undefined };
+};
+
+const note = (id: string | undefined, text: ReactNode, className?: string) =>
+	id !== undefined && (
+		<small className={className} id={id}>
+			{text}
+		</small>
+	);
 
 const notes = ({ hintId, leftId }: ReturnType<typeof noteIds>, hint: ReactNode, left: ReactNode) =>
 	(hintId ?? leftId) !== undefined && (
 		<div className="baui-chat-composer-notes">
 			{note(hintId, hint)}
-			{note(leftId, left)}
+			{note(leftId, left, "baui-chat-composer-left")}
 		</div>
 	);
 
-/** Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children. */
+/**
+ * Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children.
+ * It takes the width of its container, not of the draft.
+ */
 const ChatComposer = ({
 	attachments,
 	children,
@@ -74,12 +91,12 @@ const ChatComposer = ({
 			onSubmit={submit}
 			{...props}
 		>
-			<fieldset className="baui-chat-composer-body" disabled={disabled}>
+			<fieldset ref={draft.listen} className="baui-chat-composer-body" disabled={disabled}>
 				<label className={hideLabel === true ? "baui-sr" : undefined} htmlFor={draft.id}>
 					{label}
 				</label>
 				{Boolean(attachments) && <div className="baui-chat-attachments">{attachments}</div>}
-				<Textarea rows={2} {...field} {...draft.events} aria-describedby={ids.describedBy} id={draft.id} />
+				<Textarea rows={2} {...field} {...draft.fieldProps} aria-describedby={ids.describedBy} id={draft.id} />
 				<div className="baui-chat-composer-actions">{children}</div>
 				{notes(ids, hint, left)}
 			</fieldset>

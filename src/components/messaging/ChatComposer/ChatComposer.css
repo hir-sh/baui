@@ -48,7 +48,7 @@
 	justify-content: space-between;
 	min-inline-size: 0;
 
-	& > [id$="-left"] {
+	& > .baui-chat-composer-left {
 		margin-inline-start: auto;
 		font-variant-numeric: tabular-nums;
 	}

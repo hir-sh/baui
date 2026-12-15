@@ -559,7 +559,7 @@
 		{
 			"name": "ChatComposer",
 			"runtime": true,
-			"description": "Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children.",
+			"description": "Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children.\nIt takes the width of its container, not of the draft.",
 			"signature": "({ attachments, children, className, disabled, field, hideLabel, hint, label, onReset, onSubmit, remaining, sending, submitOnEnter, ...props }: ComposerProps) => Element",
 			"properties": [
 				{
@@ -645,7 +645,7 @@
 		{
 			"name": "ChatLog",
 			"runtime": true,
-			"description": "Name the keyboard-scrollable log and append messages in chronological order.\nHeadings between messages mark dates. Set aria-busy while earlier messages load.",
+			"description": "Name the keyboard-scrollable log and append messages in chronological order.\nHeadings between messages mark dates. Set aria-busy while earlier messages load.\nIt takes the width of its container, not of its messages.",
 			"signature": "({ children, className, earlier, followLatest, tabIndex, typing, ...props }: LogProps) => Element",
 			"properties": [
 				{
