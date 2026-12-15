@@ -1,0 +1,37 @@
+// Types for the shipped JavaScript. The package runs these files without a build step.
+export interface CatalogProp {
+	name: string;
+	optional?: boolean;
+	type: string;
+	description?: string;
+	fields?: CatalogProp[];
+	variants?: CatalogProp[][];
+}
+
+export interface CatalogEntry {
+	name: string;
+	runtime: boolean;
+	description: string;
+	element?: string;
+	properties: CatalogProp[];
+	native: number[];
+}
+
+export interface Kit {
+	name: string;
+	version: string;
+	catalog: { exports: CatalogEntry[]; definitions: CatalogProp[] };
+	skill: string | undefined;
+	groups: Map<string, string>;
+}
+
+export interface Recipe {
+	name: string;
+	source: string;
+}
+
+export declare const loadKit: (root?: string) => Kit;
+export declare const formatIndex: (kit: Kit) => string;
+export declare const recipeNames: string[];
+export declare const readRecipes: (kit: Kit) => Recipe[];
+export declare const formatComponent: (kit: Kit, query: string, recipes: Recipe[]) => string | undefined;

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -109,6 +109,7 @@ it("allows partial searches but requires an exact component for a prop lookup", 
 	const cli = join(cwd, "tools", "catalog.js");
 	mkdirSync(join(cwd, "tools"));
 	copyFileSync("tools/catalog.js", cli);
+	cpSync("tools/catalog", join(cwd, "tools", "catalog"), { recursive: true });
 	writeFileSync(
 		join(cwd, "package.json"),
 		JSON.stringify({ type: "module", exports: { "./catalog.json": "./catalog.json" } }),
