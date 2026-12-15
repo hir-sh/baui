@@ -1,16 +1,49 @@
-import type { ReactElement } from "react";
+import { type ReactElement, useId } from "react";
 
 import Button from "@/components/actions/Button";
 import { classes } from "@/shared/classes";
 import type { ButtonProps } from "@/types/actions";
 
-/** Square target for a single icon. Supply a translated name for the action. */
+type IconButtonProps = Omit<ButtonProps, "endIcon" | "fullWidth" | "startIcon"> &
+	({ "aria-label": string } | { "aria-labelledby": string }) & {
+		/** Show a number on the icon, such as unread notifications. Hidden at 0 and shown as 99+ above 99. The name reads as the label followed by the number. */
+		count?: number;
+	};
+
+// The visible count must be part of the name, after the label the app supplied.
+const countedName = (props: ButtonProps, id: string, count: string) => {
+	const labelledBy = props["aria-labelledby"];
+	return labelledBy === undefined
+		? { "aria-label": `${String(props["aria-label"])} ${count}` }
+		: { "aria-labelledby": `${labelledBy} ${id}` };
+};
+
+/** Square target for a single icon. Supply a translated name for the action with aria-label or aria-labelledby. */
 const IconButton = ({
+	children,
 	className,
+	count = 0,
 	variant = "secondary",
 	...props
-}: ButtonProps & { "aria-label": string }): ReactElement => (
-	<Button {...props} className={classes("baui-icon-button", className)} variant={variant} />
-);
+}: IconButtonProps): ReactElement => {
+	const id = useId();
+	const counted = count > 0;
+	const shown = count > 99 ? "99+" : String(count);
+	return (
+		<Button
+			{...props}
+			{...(counted ? countedName(props, id, shown) : {})}
+			className={classes("baui-icon-button", className)}
+			variant={variant}
+		>
+			{children}
+			{counted && (
+				<span className="baui-icon-button-count" id={id}>
+					{shown}
+				</span>
+			)}
+		</Button>
+	);
+};
 
 export default IconButton;

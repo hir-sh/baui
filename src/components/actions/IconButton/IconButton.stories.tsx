@@ -13,6 +13,8 @@ export const Playground = example(
 		"aria-label": "Add product",
 		variant: "secondary",
 		disabled: false,
+		loading: false,
+		count: 0,
 		onClick: fn(),
 	},
 	(props) => (
@@ -25,3 +27,17 @@ export const Playground = example(
 );
 
 export const Translated = translated(Playground, { "aria-label": "إضافة منتج جديد إلى المتجر" });
+
+export const Busy = { ...Playground, name: "Busy", args: { ...Playground.args, loading: true } };
+
+export const WithCount = {
+	name: "With count",
+	args: { ...Playground.args, "aria-label": "Notifications", count: 4 },
+	render: (props: Parameters<typeof IconButton>[0]) => (
+		<IconButton {...props}>
+			<Icon>
+				<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" />
+			</Icon>
+		</IconButton>
+	),
+};

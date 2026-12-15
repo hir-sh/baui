@@ -1,7 +1,10 @@
 import { checkFocus } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
+
+import Icon from "@/components/foundations/Icon";
 
 import Button from "./Button";
 
@@ -28,4 +31,47 @@ test("keyboard reset restores the original field value with or without scripts",
 		await browserPage.keyboard.press("Space");
 		await expect(city).toHaveValue("Bonn");
 	}
+});
+
+// Forced colors mark the busy state with a dashed border. Reduced motion keeps a still ring.
+const expectedSpinner = ({ forced, reduced }: { forced: boolean; reduced: boolean }) => ({
+	animation: "baui-spin",
+	display: forced ? "none" : "block",
+	duration: reduced ? "2.52s" : "0.84s",
+});
+
+const preferences = (page: Page) =>
+	page.evaluate(() => ({
+		forced: matchMedia("(forced-colors: active)").matches,
+		reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+	}));
+
+test("a busy action keeps its size, name and focus ring while it shows progress", async ({ colorScheme, page }) => {
+	const download = h(Icon, null, h("path", { d: "M12 4v11m-5-5 5 5 5-5M5 20h14" }));
+	const actions = h(
+		"div",
+		{ dir: "rtl", lang: "ar", style: { display: "grid", gap: "1rem", justifyItems: "start" } },
+		h(Button, { startIcon: download, variant: "secondary" }, "تصدير الطلبات"),
+		h(Button, { loading: true, startIcon: download, variant: "secondary" }, "تصدير الطلبات"),
+		h(Button, { fullWidth: true, loading: true, type: "submit" }, "حفظ"),
+	);
+	await openUI(page, actions, colorScheme);
+	const idle = page.getByRole("button", { name: "تصدير الطلبات" }).first();
+	const busy = page.getByRole("button", { name: "تصدير الطلبات" }).last();
+	expect(await busy.boundingBox()).toMatchObject({
+		width: (await idle.boundingBox())?.width,
+		height: (await idle.boundingBox())?.height,
+	});
+	await expect(busy).toHaveAttribute("aria-busy", "true");
+	const spinner = await busy.evaluate((element) => {
+		const ring = getComputedStyle(element, "::after");
+		return { animation: ring.animationName, display: ring.display, duration: ring.animationDuration };
+	});
+	expect(spinner).toEqual(expectedSpinner(await preferences(page)));
+	const save = page.getByRole("button", { name: "حفظ" });
+	const main = await page.locator("main").evaluate((element) => element.clientWidth);
+	expect((await save.boundingBox())?.width).toBeGreaterThan(main / 2);
+	await page.keyboard.press("Tab");
+	await page.keyboard.press("Tab");
+	await checkFocus(busy);
 });

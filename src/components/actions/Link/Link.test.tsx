@@ -27,3 +27,45 @@ it("keeps both text navigation and a prominent download as native links", () => 
 	expect(download).toHaveAttribute("href", "/order.csv");
 	expect(download).toHaveAttribute("download", "order.csv");
 });
+
+it("announces and marks a link that opens a new tab", () => {
+	render(
+		<Link href="https://example.org/help" newTabLabel="(opens in a new tab)" rel="noreferrer">
+			Help center
+		</Link>,
+	);
+	const help = screen.getByRole("link", { name: "Help center (opens in a new tab)" });
+	expect(help).toHaveAttribute("target", "_blank");
+	expect(help).toHaveAttribute("rel", "noreferrer");
+	expect(help.querySelector("svg")).toHaveClass("baui-icon", "baui-new-tab");
+	expect(screen.getByText("(opens in a new tab)")).toHaveClass("baui-sr");
+});
+
+it("keeps an explicit target and ignores an empty new-tab label", () => {
+	const { rerender } = render(
+		<Link href="/report" newTabLabel="(opens in a new tab)" target="report">
+			Report
+		</Link>,
+	);
+	const report = screen.getByRole("link", { name: "Report (opens in a new tab)" });
+	expect(report).toHaveAttribute("target", "report");
+	rerender(
+		<Link href="/report" newTabLabel="">
+			Report
+		</Link>,
+	);
+	expect(report).toHaveAccessibleName("Report");
+	expect(report).not.toHaveAttribute("target");
+	expect(report.querySelector(".baui-new-tab")).toBeNull();
+});
+
+it("leaves the target to the caller without a new-tab label", () => {
+	render(
+		<Link href="/report" target="report">
+			Report
+		</Link>,
+	);
+	const report = screen.getByRole("link", { name: "Report" });
+	expect(report).toHaveAttribute("target", "report");
+	expect(report.childElementCount).toBe(0);
+});
