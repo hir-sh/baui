@@ -3,8 +3,8 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, globSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { libraryCSS } from "../styles.ts";
 import { checkApi } from "./api.ts";
+import { minifyCSS, shippedCSS } from "./css.ts";
 import type { packageManifest } from "./release.ts";
 
 type Package = ReturnType<typeof packageManifest>;
@@ -53,9 +53,9 @@ const unpack = (cwd: string, pkg: Package, archive: string) => {
 		cpSync(locate(name, parent), join(modules, name), { recursive: true, dereference: true });
 	}
 	const css = readFileSync(join(installed, "dist/styles.css"), "utf8");
-	deepStrictEqual(css, `${libraryCSS()}\n`);
+	deepStrictEqual(css, shippedCSS());
 	for (const path of globSync("**/*.css", { cwd: "src" })) {
-		ok(css.includes(readFileSync(join("src", path), "utf8")), `Missing or altered CSS: ${path}`);
+		ok(css.includes(minifyCSS(readFileSync(join("src", path), "utf8"))), `Missing or altered CSS: ${path}`);
 	}
 	return installed;
 };
