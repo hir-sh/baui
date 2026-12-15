@@ -1,12 +1,14 @@
-import { mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { inLanes, workers } from "../parallel.ts";
 import { checkConsumer } from "./consumer.ts";
-import { gallery } from "./gallery.ts";
+import { compare, gallery } from "./gallery.ts";
+import { inspectSpacing } from "./gaps.ts";
 import { checkIcons } from "./icons.ts";
+import { checkWidths } from "./references.ts";
 import { captureStates } from "./states.ts";
 
 interface Story {
@@ -100,9 +102,11 @@ const inspect = async (page: Page, mode: Profile["mode"]) => {
 		issues.push(`Page overflows by ${String(overflow)}px`);
 	}
 	const manual = incomplete.flatMap((rule) => rule.nodes.map((node) => `${rule.id}: ${node.target.join(" ")}`));
-	const icons = await page.locator("#storybook-root").evaluate(checkIcons);
+	const root = page.locator("#storybook-root");
+	const icons = await root.evaluate(checkIcons);
 	issues.push(...icons.issues);
 	manual.push(...icons.manual);
+	issues.push(...(await inspectSpacing(root)));
 	return { issues, manual };
 };
 
@@ -143,6 +147,10 @@ const capture = async (page: Page, base: string, story: Story, profiles: readonl
 	}
 	writeFileSync(`${folder}/review.json`, JSON.stringify(shots, null, 2));
 	gallery(folder, shots);
+	compare(
+		folder,
+		profiles.map((profile) => ({ ...profile, file: filename(profile) })),
+	);
 	const images = shots.flatMap(({ file, states }) => [`${folder}/${file}`, ...states.flatMap((row) => row.files)]);
 	checkImages(images);
 	return {
@@ -165,6 +173,10 @@ const publish = (evidence: Awaited<ReturnType<typeof capture>>[], output: string
 };
 
 export const review = async (newPage: () => Promise<Page>, base: string, stories: Story[], selected?: string[]) => {
+	const widths = checkWidths((path) => readFileSync(path));
+	if (widths.length > 0) {
+		throw new Error(widths.join("\n"));
+	}
 	const names = selected ?? stories.map((story) => story.name);
 	if (names.length === 0) {
 		throw new Error("Pass one or more exported component names, e.g. pnpm run visual Alert");

@@ -11,6 +11,7 @@ export default {
 		"tools/bump.ts",
 		"tools/version.ts",
 		"tools/agents/{metrics,report,transcript}.ts",
+		"tools/visual/{references,spacing}.ts",
 	],
 	ignorePatterns: ["ref", "coverage", "dist", "reports", "test-results", "playwright-report"],
 	testRunner: "vitest",
