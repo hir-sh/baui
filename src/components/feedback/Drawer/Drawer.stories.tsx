@@ -1,5 +1,6 @@
 import { example } from "@stories/example";
-import { type ComponentProps, useId } from "react";
+import { type ComponentProps, createRef, useId } from "react";
+import { fn } from "storybook/test";
 
 import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
@@ -13,6 +14,8 @@ import Stack from "@/components/layout/Stack";
 import Drawer from "./Drawer";
 
 export default { title: "Feedback/Drawer", component: Drawer };
+
+const pendingRef = createRef<HTMLInputElement>();
 
 const Filters = ({ id, ...props }: ComponentProps<typeof Drawer>) => {
 	const fallbackId = useId();
@@ -57,7 +60,7 @@ const Filters = ({ id, ...props }: ComponentProps<typeof Drawer>) => {
 				<form method="dialog">
 					<Stack gap="md">
 						<div>
-							<Checkbox label={labels.pending} name="pending" />
+							<Checkbox ref={pendingRef} label={labels.pending} name="pending" />
 							<Checkbox label={labels.ready} name="ready" />
 						</div>
 						<Cluster justify="end">
@@ -73,11 +76,25 @@ const Filters = ({ id, ...props }: ComponentProps<typeof Drawer>) => {
 	);
 };
 
-export const Playground = example("Drawer", { edge: "end", "aria-label": "Filters", closedby: "any" }, (props) => (
-	<Filters {...props} />
-));
+export const Playground = example(
+	"Drawer",
+	{ edge: "end", "aria-label": "Filters", closedby: "any", onOpenChange: fn() },
+	(props) => <Filters {...props} />,
+	{
+		onOpenChange: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } },
+		initialFocus: {
+			control: "select",
+			options: ["Close", "Pending payment"],
+			mapping: { Close: undefined, "Pending payment": pendingRef },
+		},
+		returnFocus: { control: "select", options: ["Trigger"], mapping: { Trigger: undefined } },
+	},
+);
 
 export const Translated = {
 	...Playground,
 	args: { ...Playground.args, dir: "rtl", lang: "ar", "aria-label": "تصفية الطلبات حسب الحالة" },
 };
+
+/** A bottom sheet keeps a viewport gap above it and rounds only its exposed corners. */
+export const Sheet = { ...Playground, args: { ...Playground.args, edge: "bottom" } };
