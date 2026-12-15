@@ -52,4 +52,51 @@
 			border-inline-width: 0;
 		}
 	}
+
+	/* With a header or footer, those stay in view and only the body scrolls. The footer follows short content. */
+	&[data-framed][open] {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+}
+
+.baui-drawer-header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	align-items: center;
+	justify-content: end;
+
+	& > .baui-heading {
+		flex: 1 1 10rem;
+		min-inline-size: 0;
+	}
+}
+
+.baui-drawer-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+}
+
+.baui-drawer-body {
+	display: grid;
+	flex: 0 1 auto;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-gap);
+	align-content: start;
+	min-block-size: 0;
+
+	/* Room for focus rings inside the scrolling box. */
+	padding: var(--baui-space-4);
+	margin: calc(-1 * var(--baui-space-4));
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+/* One full-width row per action, as in a sheet's confirm and cancel pair. */
+.baui-drawer-footer {
+	display: grid;
+	gap: var(--baui-space-8);
 }

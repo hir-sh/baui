@@ -807,23 +807,60 @@
 		{
 			"name": "Dialog",
 			"runtime": true,
-			"description": "Name with aria-labelledby. Match id to a Button with command=\"show-modal\" and commandfor. Include a close action.",
-			"signature": "({ className, ...props }: DetailedHTMLProps<DialogHTMLAttributes<HTMLDialogElement>, HTMLDialogElement>) => Element",
-			"properties": [],
+			"description": "Name with aria-labelledby and include a close action. Open with a show-modal command Button, or with modal and open or defaultOpen.",
+			"signature": "({ className, defaultOpen, initialFocus, modal, onCancel, onClose, onOpenChange, onToggle, open, ref, returnFocus, ...props }: DialogProps) => Element",
+			"properties": [
+				{
+					"name": "open",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Controlled state. A modal dialog opens once scripts run and undoes a native change that onOpenChange does not apply. Without modal, this is the native open attribute."
+				},
+				{
+					"name": "defaultOpen",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Initial state when open is not set."
+				},
+				{
+					"name": "onOpenChange",
+					"optional": true,
+					"type": "((open: boolean) => void) | undefined",
+					"description": "Runs when a command, Escape, light dismissal or a dialog form opens or closes the dialog."
+				},
+				{
+					"name": "modal",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Open and defaultOpen use showModal, which keeps focus inside and the page inert. Otherwise they render the native open attribute."
+				},
+				{
+					"name": "initialFocus",
+					"optional": true,
+					"type": "RefObject<HTMLElement | null> | undefined",
+					"description": "Focus this element on opening instead of the first focusable element."
+				},
+				{
+					"name": "returnFocus",
+					"optional": true,
+					"type": "RefObject<HTMLElement | null> | undefined",
+					"description": "Focus this element after closing instead of the element focused before opening."
+				}
+			],
 			"native": [
-				0, 1, 343, 344, 345, 346, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
-				23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
-				49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74,
-				75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100,
-				101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121,
-				122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142,
-				143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163,
-				164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184,
-				185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205,
-				206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226,
-				227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247,
-				248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268,
-				269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 110, 10, 14, 53, 18,
+				22, 0, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48,
+				50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78,
+				79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103,
+				104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279, 343, 344, 345
 			],
 			"element": "HTMLDialogElement"
 		},
@@ -889,30 +926,90 @@
 		{
 			"name": "Drawer",
 			"runtime": true,
-			"description": "Side panel or bottom sheet. Name the dialog, open with a show-modal Button and include a close button.",
-			"signature": "({ className, edge, ...props }: DrawerProps) => Element",
+			"description": "Side panel or bottom sheet with the Dialog state API. Give it a heading and closeLabel for a header that stays\nin view while the body scrolls, or name it with aria-labelledby and include your own close action.",
+			"signature": "({ actions, children, className, closeLabel, edge, footer, heading, id, ...props }: DrawerProps) => Element",
 			"properties": [
+				{
+					"name": "open",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Controlled state. A modal dialog opens once scripts run and undoes a native change that onOpenChange does not apply. Without modal, this is the native open attribute."
+				},
+				{
+					"name": "defaultOpen",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Initial state when open is not set."
+				},
+				{
+					"name": "onOpenChange",
+					"optional": true,
+					"type": "((open: boolean) => void) | undefined",
+					"description": "Runs when a command, Escape, light dismissal or a dialog form opens or closes the dialog."
+				},
+				{
+					"name": "modal",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Open and defaultOpen use showModal, which keeps focus inside and the page inert. Otherwise they render the native open attribute."
+				},
+				{
+					"name": "initialFocus",
+					"optional": true,
+					"type": "RefObject<HTMLElement | null> | undefined",
+					"description": "Focus this element on opening instead of the first focusable element."
+				},
+				{
+					"name": "returnFocus",
+					"optional": true,
+					"type": "RefObject<HTMLElement | null> | undefined",
+					"description": "Focus this element after closing instead of the element focused before opening."
+				},
 				{
 					"name": "edge",
 					"optional": true,
 					"type": "\"end\" | \"start\" | \"bottom\" | undefined",
 					"description": "The inline edges follow the writing direction. Bottom opens a sheet."
+				},
+				{
+					"name": "heading",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Title in a header that stays in view while the body scrolls. It also names the drawer."
+				},
+				{
+					"name": "actions",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Controls between the heading and the close button, such as \"Mark all read\"."
+				},
+				{
+					"name": "closeLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Accessible name of a close button at the end of the header. Omit it or leave it empty to add your own."
+				},
+				{
+					"name": "footer",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Content pinned under the scrolling body, one full-width row per child, such as a sheet's two actions."
 				}
 			],
 			"native": [
-				0, 1, 343, 344, 345, 346, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
-				23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
-				49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74,
-				75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100,
-				101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121,
-				122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142,
-				143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163,
-				164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184,
-				185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205,
-				206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226,
-				227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247,
-				248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268,
-				269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 110, 10, 14, 53, 18,
+				22, 0, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48,
+				50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78,
+				79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103,
+				104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279, 343, 344, 345
 			],
 			"element": "HTMLDialogElement"
 		},
@@ -13332,9 +13429,34 @@
 		{
 			"name": "Toast",
 			"runtime": true,
-			"description": "Keep one toast mounted. Update children to announce a message and clear them to dismiss.",
-			"signature": "({ className, ...props }: DetailedHTMLProps<OutputHTMLAttributes<HTMLOutputElement>, HTMLOutputElement>) => Element",
-			"properties": [],
+			"description": "Keep one toast mounted and show one message at a time. Replace children to announce the next message.",
+			"signature": "({ action, children, className, dismissLabel, duration, onDismiss, ref, ...props }: ToastProps) => Element",
+			"properties": [
+				{
+					"name": "duration",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Milliseconds until onDismiss runs. Pointer or keyboard focus inside pauses the count, which restarts when both leave."
+				},
+				{
+					"name": "onDismiss",
+					"optional": true,
+					"type": "(() => void) | undefined",
+					"description": "Runs when the duration ends or the dismiss button is pressed. Show the next message here to start a fresh count."
+				},
+				{
+					"name": "dismissLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Accessible name of the dismiss button. Omit it or leave it empty to hide the button."
+				},
+				{
+					"name": "action",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "One short action for the message, such as an Undo Button."
+				}
+			],
 			"native": [
 				0, 1, 301, 608, 307, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
 				25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
@@ -14601,13 +14723,37 @@
 			"name": "Tooltip",
 			"runtime": true,
 			"description": "Use a short label or named icon as children. Put optional help in tip.",
-			"signature": "({ \"aria-describedby\": description, className, tip, ...props }: TooltipProps) => Element",
+			"signature": "({ \"aria-describedby\": description, className, defaultOpen, onOpenChange, open, ref, side, tip, ...props }: TooltipProps) => Element",
 			"properties": [
 				{
 					"name": "tip",
 					"optional": false,
-					"type": "string",
-					"description": ""
+					"type": "ReactNode",
+					"description": "Short, non-interactive help. It also describes the button."
+				},
+				{
+					"name": "open",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Controlled visibility. A native change that onOpenChange does not apply is undone."
+				},
+				{
+					"name": "defaultOpen",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Show the tip once scripts run, until a user action hides it."
+				},
+				{
+					"name": "onOpenChange",
+					"optional": true,
+					"type": "((open: boolean) => void) | undefined",
+					"description": "Runs when hover, keyboard focus, activation, Escape or an outside click shows or hides the tip."
+				},
+				{
+					"name": "side",
+					"optional": true,
+					"type": "\"top\" | \"bottom\" | undefined",
+					"description": "Preferred side. The tip flips when it would not fit."
 				}
 			],
 			"native": [

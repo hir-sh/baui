@@ -1,62 +1,68 @@
 import { example } from "@stories/example";
-import { type ComponentProps, createRef, useId } from "react";
+import { focusTarget } from "@stories/focus";
+import { image } from "@stories/forma/data";
+import { type ComponentProps, useId, useRef } from "react";
 import { fn } from "storybook/test";
 
 import Button from "@/components/actions/Button";
-import IconButton from "@/components/actions/IconButton";
 import Checkbox from "@/components/forms/Checkbox";
 import Heading from "@/components/foundations/Heading";
-import Icon from "@/components/foundations/Icon";
 import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
 import Stack from "@/components/layout/Stack";
+import Inbox from "@/components/messaging/Inbox";
+import InboxThread from "@/components/messaging/InboxThread";
 
 import Drawer from "./Drawer";
 
 export default { title: "Feedback/Drawer", component: Drawer };
 
-const pendingRef = createRef<HTMLInputElement>();
+const filterCopy = {
+	en: {
+		orders: "Recent orders",
+		filter: "Filter",
+		pending: "Pending payment",
+		ready: "Ready to ship",
+		reset: "Reset",
+		done: "Done",
+	},
+	ar: {
+		orders: "الطلبات",
+		filter: "تصفية",
+		pending: "في انتظار الدفع",
+		ready: "جاهز للشحن",
+		reset: "إعادة ضبط",
+		done: "تم",
+	},
+};
 
-const Filters = ({ id, ...props }: ComponentProps<typeof Drawer>) => {
+const Filters = ({ id, initialFocus, returnFocus, ...props }: ComponentProps<typeof Drawer>) => {
 	const fallbackId = useId();
+	const pendingRef = useRef<HTMLInputElement>(null);
+	const panelRef = useRef<HTMLElement>(null);
 	const target = id ?? fallbackId;
-	const labels =
-		props.lang === "ar"
-			? {
-					orders: "الطلبات",
-					filter: "تصفية",
-					close: "إغلاق",
-					pending: "في انتظار الدفع",
-					ready: "جاهز للشحن",
-					reset: "إعادة ضبط",
-					done: "تم",
-				}
-			: {
-					orders: "Recent orders",
-					filter: "Filter",
-					close: "Close",
-					pending: "Pending payment",
-					ready: "Ready to ship",
-					reset: "Reset",
-					done: "Done",
-				};
+	const labels = props.lang === "ar" ? filterCopy.ar : filterCopy.en;
 	return (
-		<Panel aria-labelledby="orders" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "42rem" }}>
+		<Panel
+			ref={panelRef}
+			aria-labelledby="orders"
+			dir={props.dir}
+			lang={props.lang}
+			style={{ maxInlineSize: "42rem" }}
+			tabIndex={-1}
+		>
 			<Cluster justify="between">
 				<Heading id="orders">{labels.orders}</Heading>
 				<Button command="show-modal" commandfor={target} variant="secondary">
 					{labels.filter}
 				</Button>
 			</Cluster>
-			<Drawer {...props} id={target}>
-				<Cluster justify="between">
-					<Heading>{props["aria-label"]}</Heading>
-					<IconButton aria-label={labels.close} command="close" commandfor={target} variant="quiet">
-						<Icon>
-							<path d="m6 6 12 12M18 6 6 18" />
-						</Icon>
-					</IconButton>
-				</Cluster>
+			<Drawer
+				initialFocus={initialFocus && pendingRef}
+				returnFocus={returnFocus && panelRef}
+				{...props}
+				id={target}
+			>
 				<form method="dialog">
 					<Stack gap="md">
 						<div>
@@ -78,23 +84,128 @@ const Filters = ({ id, ...props }: ComponentProps<typeof Drawer>) => {
 
 export const Playground = example(
 	"Drawer",
-	{ edge: "end", "aria-label": "Filters", closedby: "any", onOpenChange: fn() },
+	{ edge: "end", heading: "Filters", closeLabel: "Close", closedby: "any", onOpenChange: fn() },
 	(props) => <Filters {...props} />,
 	{
 		onOpenChange: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } },
-		initialFocus: {
-			control: "select",
-			options: ["Close", "Pending payment"],
-			mapping: { Close: undefined, "Pending payment": pendingRef },
-		},
-		returnFocus: { control: "select", options: ["Trigger"], mapping: { Trigger: undefined } },
+		initialFocus: focusTarget("Close", "Pending payment"),
+		returnFocus: focusTarget("Trigger", "Panel"),
 	},
 );
 
 export const Translated = {
 	...Playground,
-	args: { ...Playground.args, dir: "rtl", lang: "ar", "aria-label": "تصفية الطلبات حسب الحالة" },
+	args: { ...Playground.args, dir: "rtl", lang: "ar", heading: "تصفية الطلبات حسب الحالة", closeLabel: "إغلاق" },
 };
 
 /** A bottom sheet keeps a viewport gap above it and rounds only its exposed corners. */
 export const Sheet = { ...Playground, args: { ...Playground.args, edge: "bottom" } };
+
+const updates = [
+	{
+		group: "Needs you",
+		items: [
+			{ title: "A refund request waits for your approval", meta: "8 Dec", unread: true },
+			{ title: "3 orders need a shipping label", meta: "Today, 07:39", unread: true },
+		],
+	},
+	{
+		group: "Earlier",
+		items: [
+			{ title: "The weekly sales report is ready", meta: "Today, 14:40", unread: false },
+			{ title: "Stock is low for 2 products", meta: "9 Dec", unread: false },
+			{ title: "2 product reviews were published", meta: "8 Dec", unread: false },
+		],
+	},
+];
+
+/** The header and footer stay in view while the list scrolls. Actions sit between the title and close button. */
+export const Notifications = {
+	...Playground,
+	args: { ...Playground.args, heading: "Notifications", closeLabel: "Close notifications" },
+	render: ({ id, ...props }: ComponentProps<typeof Drawer>) => (
+		<>
+			<Button command="show-modal" commandfor={id ?? "notifications"} variant="secondary">
+				Notifications
+			</Button>
+			<Drawer
+				{...props}
+				actions={<Button variant="secondary">Mark all read</Button>}
+				footer={<Button variant="secondary">Notification settings</Button>}
+				id={id ?? "notifications"}
+			>
+				{updates.map(({ group, items }, index) => (
+					<Stack key={group} gap="xs">
+						<Heading id={`updates-${String(index)}`} level={3}>
+							{group}
+						</Heading>
+						<Inbox aria-labelledby={`updates-${String(index)}`}>
+							{items.map(({ meta, title, unread }) => (
+								<InboxThread
+									key={title}
+									href="#"
+									meta={meta}
+									sender={title}
+									unreadLabel={unread ? "Unread" : ""}
+								/>
+							))}
+						</Inbox>
+					</Stack>
+				))}
+			</Drawer>
+		</>
+	),
+};
+
+/** A phone sheet holds a title, a photo carousel, the details and two full-width actions in its footer. */
+export const Review = {
+	...Playground,
+	args: { ...Playground.args, edge: "bottom", heading: "Feature these products this week?", closeLabel: "" },
+	render: ({ id, ...props }: ComponentProps<typeof Drawer>) => (
+		<>
+			<Button command="show-modal" commandfor={id ?? "review"} variant="secondary">
+				Review the selection
+			</Button>
+			<Drawer
+				{...props}
+				footer={
+					<>
+						<Button command="close" commandfor={id ?? "review"}>
+							Feature them
+						</Button>
+						<Button command="close" commandfor={id ?? "review"} variant="secondary">
+							Not now
+						</Button>
+					</>
+				}
+				id={id ?? "review"}
+			>
+				<p>Goes live on Monday at 09:00, with 3 photos.</p>
+				<section
+					aria-label="Product photos"
+					style={{ display: "flex", gap: "0.75rem", overflowX: "auto", scrollSnapType: "x mandatory" }}
+				>
+					{[
+						["backpack", "Backpack"],
+						["headphones", "Headphones"],
+						["sneakers", "Sneakers"],
+					].map(([name = "", alt]) => (
+						<img
+							key={name}
+							alt={alt}
+							src={image(name)}
+							style={{
+								flex: "0 0 70%",
+								aspectRatio: "4 / 3",
+								objectFit: "cover",
+								borderRadius: "var(--baui-photo-radius)",
+								scrollSnapAlign: "start",
+							}}
+						/>
+					))}
+				</section>
+				<p>Three bestsellers from this month, each with a short note on why customers like it.</p>
+			</Drawer>
+		</>
+	),
+};
