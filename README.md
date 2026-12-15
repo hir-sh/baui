@@ -1,39 +1,197 @@
-# BAUI: Beautiful Accessible UI for AI Agents
+# BAUI
 
-React 19 and TypeScript components for admin dashboards. Start with the [Forma dashboard](stories/forma/Store.tsx).
+**Beautiful, accessible React components for admin dashboards.** BAUI brings the Forma design language to React 19 and TypeScript. It builds on native HTML, themes through CSS tokens, and ships a catalog that AI coding agents can query.
 
-## Find components from an agent
+[![Quality](https://github.com/hir-sh/baui/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/hir-sh/baui/actions/workflows/quality.yml?query=branch%3Amain)
+[![Latest release](https://img.shields.io/github/v/release/hir-sh/baui?label=release&color=8056e7)](https://github.com/hir-sh/baui/releases/latest)
+[![React 19](https://img.shields.io/badge/React-19-8056e7)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-8056e7)](https://www.typescriptlang.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-8056e7)](LICENSE)
 
-- Run `pnpm run --silent catalog` to list exports. In an installed app use `npx --no-install baui-catalog`.
-- For a local MCP client, use command `npx` with args `["--no-install", "baui-catalog", "--mcp"]` in the consuming app. In this checkout use `node tools/catalog.js --mcp`. The read-only `baui_catalog` tool accepts `query` and `property`. It reads the same generated catalog as the CLI.
-- Pass `Chart` for its contract, `Chart data` for nested fields and valid prop combinations, or `Chart '*'` for all native props. A miss returns `[]` and exit code 1. The [catalog](api/catalog.json) comes from the package declarations.
-- Set `lang` and `dir` on `Theme`. Pass translated copy, including accessible names. Format dates and amounts with `Intl`. Import `tokens` from the package for CSS variable references in React styles.
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.webp" />
+	<img alt="Forma store dashboard built with BAUI: revenue, orders, customers and conversion metrics, a revenue chart, top products and recent orders." src="docs/images/dashboard-light.webp" />
+</picture>
 
-Import `@<owner>/baui/styles.css` once. Use `@local/baui/styles.css` for the local archive. Wrap the dashboard in `Theme`. Set `mode="dark"` for dark mode. Override `--baui-primary`, `--baui-secondary`, `--baui-body-font` and `--baui-display-font` on the theme. Unlayered app styles take priority over the `baui` layer.
+## Why BAUI
 
-## Setup
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.webp" />
+	<img align="right" width="230" alt="The same dashboard on a phone, with a bottom navigation bar." src="docs/images/phone-light.webp" />
+</picture>
 
-1. Use Node from `.nvmrc` and pnpm 12, e.g. `npm install --global pnpm@12`. Run `pnpm install`. Done when `git config --get core.hooksPath` prints `.husky/_` in a local clone.
-2. Run `pnpm run browsers:install`. On a fresh Linux runner, add `--with-deps`. Done when `pnpm run test:browser` passes in all seven profiles.
-3. Run `pnpm run verify`. Done when it exits with status 0. This is the same command as [CI](.github/workflows/quality.yml).
+- **One design language.** Every component follows [Forma](ref/design-rules.md): soft panels, pastel metrics, generous spacing and one consistent type scale, from phone to wide desktop.
+- **Accessible by default.** Native buttons, links, form controls, `<dialog>`, popovers and `<details>` do the work, so keyboard, focus and screen reader support come from the browser. Native actions such as opening a dialog work even without JavaScript.
+- **Tested in real browsers.** Every component runs in seven browser profiles across Chromium, Firefox and WebKit, including forced colors, with an axe accessibility scan in every test.
+- **React 19 and TypeScript.** Components pass native props and refs through to the element and ship strict types. The package is ESM, renders on the server and has no runtime dependencies besides React.
+- **Themes through tokens.** Colors, type, spacing and shapes are CSS custom properties in a `baui` cascade layer. Override a token or write plain CSS. Your styles win without specificity battles.
+- **Dark mode, RTL and any locale.** Switch the palette with one prop. Layouts use logical properties, and every visible text and accessible name comes from your app.
+- **Ready for AI agents.** A catalog generated from the type declarations describes every export. Agents read it through a CLI or a built-in MCP tool instead of guessing props.
 
-For daily work, use [focused checks and background feedback](docs/sensors.md). Run long checks on a stable tree. [Delivery](.agents/skills/baui-delivery/SKILL.md) describes review and handoff. Follow [GitHub setup](docs/github.md) to activate review and publishing.
+<br clear="right" />
+
+## Install
+
+BAUI is published as `@hir-sh/baui` on the GitHub Packages npm registry. GitHub Packages asks for a token on every install, even for public packages, so set up access once per machine or CI job:
+
+1. Create a [personal access token (classic)](https://github.com/settings/tokens/new?scopes=read:packages&description=Install%20BAUI) with only the `read:packages` scope. GitHub Packages does not accept fine-grained tokens.
+2. Add an `.npmrc` beside your `package.json`. It sends `@hir-sh` packages to GitHub and reads the token from an environment variable, so the token stays out of your repository:
+
+    ```ini
+    @hir-sh:registry=https://npm.pkg.github.com
+    //npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
+    ```
+
+3. Export the token and install BAUI with React 19. npm reads the same `.npmrc`, so `npm install` works too.
+
+    ```sh
+    export GITHUB_PACKAGES_TOKEN=<your token>
+    pnpm add @hir-sh/baui react react-dom
+    ```
+
+In CI, store the token as a secret and expose it as `GITHUB_PACKAGES_TOKEN` before installing.
+
+## Quick start
+
+Import the stylesheet once, wrap your app in `Theme` and compose components:
+
+```tsx
+import "@hir-sh/baui/styles.css";
+
+import { Button, Cluster, Field, Heading, Input, Panel, PanelHeader, Stack, Switch, Theme } from "@hir-sh/baui";
+
+export const StoreSettings = () => (
+	<Theme lang="en" dir="ltr" mode="light">
+		<Panel aria-labelledby="settings-title">
+			<PanelHeader>
+				<Heading id="settings-title">Store settings</Heading>
+			</PanelHeader>
+			<form>
+				<Stack>
+					<Field label="Store name" help="Shown on invoices and receipts.">
+						{(control) => <Input {...control} name="store" defaultValue="Forma" />}
+					</Field>
+					<Switch label="Email me about new orders" name="alerts" defaultChecked />
+					<Cluster justify="end">
+						<Button type="reset" variant="secondary">
+							Reset
+						</Button>
+						<Button type="submit">Save</Button>
+					</Cluster>
+				</Stack>
+			</form>
+		</Panel>
+	</Theme>
+);
+```
+
+`Field` links its label, help and error text to the control you render, so screen readers announce them together. Every component renders a real element and accepts that element's props, including `ref`.
+
+## Theming
+
+`Theme` scopes the palette, typography, language and direction. Set `mode="dark"` for the dark palette. `Theme` stays light until you set it, so follow the system setting or a user choice yourself:
+
+```tsx
+import type { ReactNode } from "react";
+
+import { Theme, tokens } from "@hir-sh/baui";
+
+export const App = ({ children, dark, locale }: { children: ReactNode; dark: boolean; locale: string }) => (
+	<Theme
+		lang={locale}
+		dir={locale === "ar" ? "rtl" : "ltr"}
+		mode={dark ? "dark" : "light"}
+		style={{ "--baui-primary": "#0f766e", "--baui-body-font": '"Inter", system-ui, sans-serif' }}
+	>
+		<main style={{ minHeight: "100dvh", background: tokens["--baui-canvas"] }}>{children}</main>
+	</Theme>
+);
+```
+
+- **Tokens.** Override any `--baui-*` custom property on `Theme` or in your own CSS. Start with `--baui-primary`, `--baui-secondary`, `--baui-body-font` and `--baui-display-font`. The `style` prop type-checks token names.
+- **Your CSS wins.** All BAUI styles live in the `baui` cascade layer, so any unlayered rule in your app overrides them.
+- **Token references.** `tokens` maps each token name to its `var()` reference for inline styles, and it resolves in the current theme.
+- **Fonts.** Forma uses [DM Sans](https://fonts.google.com/specimen/DM+Sans). BAUI does not bundle it: load it yourself, for example with `@fontsource-variable/dm-sans`, or set `--baui-body-font`. Without it, text falls back to the system font.
+- **Locale.** Pass translated copy, including accessible names, and format dates and amounts with `Intl`. Every component has an Arabic right-to-left story in Storybook.
+
+## Components
+
+<table>
+	<tr>
+		<td width="50%">
+			<picture>
+				<source media="(prefers-color-scheme: dark)" srcset="docs/images/forms-dark.webp" />
+				<img alt="Report form with text fields, a notes area, switches and actions." src="docs/images/forms-light.webp" />
+			</picture>
+		</td>
+		<td width="50%">
+			<picture>
+				<source media="(prefers-color-scheme: dark)" srcset="docs/images/table-dark.webp" />
+				<img alt="Recent orders table with customer avatars, dates, status badges and amounts." src="docs/images/table-light.webp" />
+			</picture>
+		</td>
+	</tr>
+	<tr>
+		<td width="50%">
+			<picture>
+				<source media="(prefers-color-scheme: dark)" srcset="docs/images/chart-dark.webp" />
+				<img alt="Line chart comparing revenue with the previous week, with a highlighted peak." src="docs/images/chart-light.webp" />
+			</picture>
+		</td>
+		<td width="50%">
+			<picture>
+				<source media="(prefers-color-scheme: dark)" srcset="docs/images/overlay-dark.webp" />
+				<img alt="Notifications popover opened from a header button." src="docs/images/overlay-light.webp" />
+			</picture>
+		</td>
+	</tr>
+</table>
+
+<!-- components:start -->
+
+66 components. Hover a name for its usage note, or open it for the source and stories.
+
+- **Foundations:** [Heading](src/components/foundations/Heading "Use level 1 for the page title. Panel headings default to level 2."), [Icon](src/components/foundations/Icon "Decorative line art. Pass SVG children and put the accessible name on the enclosing control."), [Text](src/components/foundations/Text 'Style inline copy. Use tabular for aligned numbers and tone="muted" for supporting text.'), [Theme](src/components/foundations/Theme "Scope typography and the color scheme. Set lang and dir on this boundary or on html."), [VisuallyHidden](src/components/foundations/VisuallyHidden "Supplemental text for assistive technology. Keep interactive content outside.")
+- **Layout:** [Cluster](src/components/layout/Cluster "Group actions in a row that wraps when space runs out."), [Dashboard](src/components/layout/Dashboard "Pair a wide primary panel with a supporting panel. MetricGrid spans both columns."), [Divider](src/components/layout/Divider "Separate topics inside a Stack. Use gap alone for related items."), [Grid](src/components/layout/Grid "Leave columns unset to fit as many equal tracks as the available width allows."), [Panel](src/components/layout/Panel "Label the section with aria-labelledby. Use fullWidth for tables or reports."), [PanelHeader](src/components/layout/PanelHeader "Place a Heading first, followed by a link or Cluster of actions."), [Shell](src/components/layout/Shell "Center the header and page content inside the same responsive gutters."), [Stack](src/components/layout/Stack 'Space items vertically. Use gap="xs" to pair a label and a hint.')
+- **Actions:** [Button](src/components/actions/Button 'Native action. Set type="submit" explicitly for form submission.'), [IconButton](src/components/actions/IconButton "Square target for a single icon. Supply a translated name for the action."), [Link](src/components/actions/Link "Navigation or download. Pass a button variant for a prominent destination.")
+- **Forms:** [Checkbox](src/components/forms/Checkbox "Supply a value when several checkboxes share a form name."), [Field](src/components/forms/Field "Spread the child function's attributes onto one control to link its label, help and error."), [FileUpload](src/components/forms/FileUpload "Drop files on the input or use the browser picker. Add instructions with Field."), [FilterBar](src/components/forms/FilterBar "Group related controls in a form. Provide a legend or aria-label."), [Input](src/components/forms/Input "Use any native type, including date, search, range and color."), [Radio](src/components/forms/Radio "Give related radios the same name and distinct values."), [Segmented](src/components/forms/Segmented "Name the fieldset with aria-label or aria-labelledby and add Radio children with a shared name."), [Select](src/components/forms/Select "Pass native options. Period and filter triggers reserve room for an icon and a stable label width."), [Suggestions](src/components/forms/Suggestions "Autocomplete with a native datalist and free text fallback. Use Select when only listed values are valid."), [Switch](src/components/forms/Switch "Use a stable label for a setting that takes effect immediately."), [Textarea](src/components/forms/Textarea "Set rows for a fixed initial height or omit it to grow with the content.")
+- **Navigation:** [Breadcrumb](src/components/navigation/Breadcrumb "Give the trail a name and place BreadcrumbItem children in root-to-page order."), [BreadcrumbItem](src/components/navigation/BreadcrumbItem "Use a link for ancestors and plain text with active for the current page."), [Navbar](src/components/navigation/Navbar "Label this landmark. Auto docks below 39rem. Reserve 5.25rem plus the bottom safe gap in page and scroll padding."), [NavbarLink](src/components/navigation/NavbarLink "Supply a short label as children and an optional decorative icon. Mark one destination active."), [Pagination](src/components/navigation/Pagination "Name the result set and add PaginationLink children, including previous and next links where available."), [PaginationLink](src/components/navigation/PaginationLink "Use a page URL. Set active on the current page and rel on the previous and next links."), [SkipLink](src/components/navigation/SkipLink "Place first in the tab order. Point href to the main content with tabIndex={-1}."), [Step](src/components/navigation/Step "Mark the current step active. Nest a link for a step the user can revisit."), [Stepper](src/components/navigation/Stepper "List Step children in order. Set start for a flow that continues on another page.")
+- **Data display:** [Badge](src/components/data/Badge "Short written status. Tone adds a redundant visual cue."), [Calendar](src/components/data/Calendar "Pass a Gregorian YYYY-MM month and lang. Render links or buttons with label as their accessible name."), [DataTable](src/components/data/DataTable 'Supply a caption or accessible name. For compact records, mark cells with data-cell="id", "primary", "secondary", "date", "status" or "amount". Mark the date header too. Compact previews hide static dates on narrow screens. Use SortHeader for sortable columns.'), [Meter](src/components/data/Meter "Show a level such as storage usage. Give it a visible label and a localized reading. Use Progress for ongoing work."), [Metric](src/components/data/Metric "Pass formatted values, a decorative image URL and a trend label including direction and period."), [MetricGrid](src/components/data/MetricGrid "Pass Metric children and a localized comparison label. Label the scrollable group with aria-label."), [Product](src/components/data/Product "Supply a decorative image URL, product name, supporting detail and formatted price."), [ProductList](src/components/data/ProductList "Pair the phone preview with a link to an expanded list for access without swiping. Use bleed inside a page gutter."), [SortHeader](src/components/data/SortHeader "Place in a DataTable header row. Use a visible column name. Keep sorting in the data source.")
+- **Charts:** [Chart](src/components/charts/Chart "Plot evenly spaced samples. Use unique row labels and mark only the dates to show.")
+- **Feedback and overlays:** [Alert](src/components/feedback/Alert "Reserve assertive announcements for urgent errors and include a correction."), [Dialog](src/components/feedback/Dialog 'Name with aria-labelledby. Match id to a Button with command="show-modal" and commandfor. Include a close action.'), [Disclosure](src/components/feedback/Disclosure "Give related disclosures the same unique name for a native single-open accordion."), [Drawer](src/components/feedback/Drawer "Side panel or bottom sheet. Name the dialog, open with a show-modal Button and include a close button."), [EmptyState](src/components/feedback/EmptyState "Compose a heading, a short explanation and a next action inside the empty region."), [Popover](src/components/feedback/Popover "Match id to the button's popoverTarget. Auto mode supports Escape and outside clicks."), [Progress](src/components/feedback/Progress "Supply a label. Omit value for indeterminate progress."), [Skeleton](src/components/feedback/Skeleton "Decorative placeholder. Announce loading once on the containing region."), [Status](src/components/feedback/Status "Mount an empty output first, then update children for polite announcements."), [Toast](src/components/feedback/Toast "Keep one toast mounted. Update children to announce a message and clear them to dismiss."), [Tooltip](src/components/feedback/Tooltip "Use a short label or named icon as children. Put optional help in tip.")
+- **Messaging:** [Chat](src/components/messaging/Chat "Compose a heading, ChatLog and ChatComposer inside a named conversation."), [ChatComposer](src/components/messaging/ChatComposer "Pass a form action, a named textarea field and submit or attachment buttons as children."), [ChatLog](src/components/messaging/ChatLog "Name the keyboard-scrollable log and append messages in chronological order."), [ChatMessage](src/components/messaging/ChatMessage "Include a visible sender even for outgoing messages. Pass a time element as meta."), [Inbox](src/components/messaging/Inbox "List InboxThread links in reading order. Name the list with aria-labelledby."), [InboxThread](src/components/messaging/InboxThread "Use children for the preview and aria-current for the open conversation.")
+- **Media:** [Audio](src/components/media/Audio "Add a visible transcript beside the player for browsers without audio text tracks."), [Avatar](src/components/media/Avatar 'Portrait. Use alt="" when an adjacent name identifies the person.'), [Video](src/components/media/Video "Supply a WebVTT captions track. Pass additional sources and tracks as children.")
+
+<!-- components:end -->
+
+## For AI agents
+
+BAUI ships a catalog generated from its type declarations, with every export, its usage note and its props. Coding agents query it through the `baui-catalog` CLI or its read-only MCP tool instead of guessing props:
+
+```sh
+npx --no-install baui-catalog Chart
+```
+
+[Agents](docs/agents.md) explains the catalog, the MCP setup and the agent kit.
 
 ## Storybook
 
-Run `pnpm run storybook` and open [Forma](http://127.0.0.1:6006/?path=/story/layout-shell--forma). Pick a component and edit **Controls**. Use the toolbar to change theme, direction and viewport. Events, refs and fixed JSX slots show their types.
+Storybook shows every component in an interactive Playground with editable props. There is no hosted Storybook yet. To browse it, clone this repository, install as described in [CONTRIBUTING.md](CONTRIBUTING.md#setup), then run:
 
-Keep [stories beside their components](CONTRIBUTING.md#test-paths). Pass props through to the component. [Refresh the catalog](docs/package-checks.md) after API changes. `pnpm run storybook:check` checks the built previews and prop rows. It runs in `pnpm run verify`.
+```sh
+pnpm run storybook
+```
 
-## Reading a failure
+Open the [Forma dashboard](http://127.0.0.1:6006/?path=/story/layout-shell--forma), pick a component and edit its **Controls**. The toolbar switches theme, direction and viewport.
 
-| Signal                                           | Where to look                                                                                   |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Types, lint, formatting, dead code or test paths | Run `pnpm run check`. Each tool prints the file and rule. Use `pnpm run format` for formatting. |
-| Copied blocks                                    | `reports/duplicates/jscpd-report.json`                                                          |
-| Missing tests                                    | `coverage/index.html` shows the lines and branches.                                             |
-| Package                                          | [Package checks](docs/package-checks.md) explain the archive, public API and size reports.      |
-| Browser or axe                                   | [Browser checks](docs/browser-checks.md) explain the matrix, snapshots and traces.              |
-| Weak assertions                                  | `reports/mutation/mutation.html` shows each change that survived.                               |
+## Contributing
 
-Read the [source rules](docs/source-checks.md) before adding components. Follow the [test paths](CONTRIBUTING.md#test-paths).
+AI agents build, review and release BAUI. Every change passes strict gates before it merges, including full coverage, mutation testing, browser and accessibility checks and an independent review. Each merge to `main` publishes a new version and a [release](https://github.com/hir-sh/baui/releases) with notes.
+
+### Setup
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains local setup, the quality gates, how to read a failure and the release rules. The [docs](docs) folder covers each check in depth.
+
+## License
+
+BAUI is available under the [MIT License](LICENSE).
