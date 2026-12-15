@@ -16,7 +16,13 @@ export default defineConfig({
 		restoreMocks: true,
 		coverage: {
 			provider: "v8",
-			include: ["src/**/*.{ts,tsx}", "tools/policy.ts", "tools/bump.ts", "tools/version.ts"],
+			include: [
+				"src/**/*.{ts,tsx}",
+				"tools/policy.ts",
+				"tools/bump.ts",
+				"tools/version.ts",
+				"tools/agents/{metrics,report,transcript}.ts",
+			],
 			exclude: [
 				"**/*.d.ts",
 				"src/components/*/*/*.test.tsx",

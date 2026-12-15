@@ -10,6 +10,7 @@ export default {
 		"tools/policy.ts",
 		"tools/bump.ts",
 		"tools/version.ts",
+		"tools/agents/{metrics,report,transcript}.ts",
 	],
 	ignorePatterns: ["ref", "coverage", "dist", "reports", "test-results", "playwright-report"],
 	testRunner: "vitest",
