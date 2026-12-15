@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { expect, it } from "vitest";
@@ -32,6 +32,20 @@ writeFileSync(join(cwd, "big.txt"), "x".repeat(99).concat("\n").repeat(3100));
 git("add", "big.txt", "fake.png", "hidden.ts", "latin.txt", "shot.png");
 git("commit", "-q", "-m", "feat: Add hidden code");
 const binaryHead = git("rev-parse", "HEAD");
+const records = (value: string) =>
+	`${JSON.stringify({ items: Array.from({ length: 400 }, (_, index) => ({ index, value: index === 200 ? value : "same" })) }, null, "\t")}\n`;
+const opener = (result: string) =>
+	`export function open() {\n\tconst first = 1;\n\tconst second = 2;\n\tconst third = 3;\n\tconst fourth = 4;\n\treturn ${result};\n}\n`;
+mkdirSync(join(cwd, "api"));
+writeFileSync(join(cwd, "api/catalog.json"), records("old"));
+writeFileSync(join(cwd, "open.ts"), opener("first"));
+git("add", "api/catalog.json", "open.ts");
+git("commit", "-q", "-m", "chore: Add the catalog");
+const dataBase = git("rev-parse", "HEAD");
+writeFileSync(join(cwd, "api/catalog.json"), records("new"));
+writeFileSync(join(cwd, "open.ts"), opener("fourth"));
+git("commit", "-q", "-am", "fix: Change one catalog value");
+const dataHead = git("rev-parse", "HEAD");
 
 const reviews = `${repo}/pulls/5/reviews`;
 const checkRuns = `${repo}/check-runs`;
@@ -104,6 +118,16 @@ it("writes the diff, commits, description and earlier gate reviews for the model
 	expect(read(".review/pull.md")).toBe("# Fix the menu\n");
 	expect(read(".review/reviews.md")).toBe("## CHANGES_REQUESTED at abc\n\nRestore the threshold\n\n");
 	expect(read(".review/unreadable.txt")).toBe("");
+});
+
+it("gives code whole functions and data plain context, so one generated value stays small", () => {
+	succeed(review("prepare", { BASE_SHA: dataBase, HEAD_SHA: dataHead }));
+	const diff = read(".review/diff.patch");
+	expect(diff).toContain("\tconst first = 1;\n");
+	expect(diff).toContain('+\t\t\t"value": "new"\n');
+	expect(diff).not.toContain('"index": 100,');
+	expect(diff.indexOf("open.ts")).toBeLessThan(diff.indexOf("catalog.json"));
+	expect(read(".review/files.txt")).toBe("1\t1\tapi/catalog.json\n1\t1\topen.ts\n");
 });
 
 it("runs the model with read-only tools, no customizations, no GitHub token and the prompt from main", () => {
