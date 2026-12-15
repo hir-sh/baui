@@ -1,0 +1,128 @@
+* {
+	box-sizing: border-box;
+}
+
+main,
+section {
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+}
+
+main {
+	padding: 1rem;
+}
+
+.baui-tile {
+	--baui-shape-inset: 0.75rem;
+	--baui-shape-inner: var(--baui-curve-tile);
+	inline-size: 10rem;
+	padding: 0.75rem;
+	background: var(--baui-soft);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+}
+
+.baui-tile-image,
+.baui-row-icon {
+	--baui-shape-inner: var(--baui-curve-tile);
+	block-size: 2.75rem;
+	background: var(--baui-lavender);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+}
+
+.baui-track,
+.baui-dock {
+	display: flex;
+	padding: 0.25rem;
+	background: var(--baui-soft);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
+}
+
+/* Wraps to two rows, so a pill radius would no longer follow the segments. */
+.baui-dock {
+	--baui-shape-inset: 0.25rem;
+	--baui-shape-inner: calc(2.75rem / 2);
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	inline-size: 11rem;
+	border-radius: var(--baui-group-radius);
+}
+
+.baui-segment {
+	inline-size: 5rem;
+	block-size: 2.75rem;
+	background: var(--baui-action);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
+}
+
+.baui-field,
+.baui-select,
+.baui-pill-field {
+	inline-size: 12rem;
+	block-size: 3rem;
+	padding-inline: 1rem;
+	font: inherit;
+	appearance: none;
+	background: var(--baui-soft);
+	border: 1px solid var(--baui-edge);
+}
+
+.baui-field {
+	border-radius: var(--baui-radius);
+	corner-shape: var(--baui-card-shape);
+}
+
+.baui-select,
+.baui-pill-field {
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
+}
+
+.baui-row {
+	inline-size: 15rem;
+	padding: 0.5rem;
+	background: var(--baui-soft);
+	border-radius: var(--baui-radius);
+	corner-shape: var(--baui-card-shape);
+}
+
+.baui-row-icon {
+	inline-size: 2.75rem;
+}
+
+.baui-cut {
+	inline-size: 6rem;
+	block-size: 4rem;
+	background: var(--baui-soft);
+	border-radius: var(--baui-radius) var(--baui-radius) 0;
+	corner-shape: var(--baui-card-shape);
+}
+
+/*
+ * A key cap at the start of a sentence sits in the note's corner but moves with the words. Both
+ * stay tall enough for their smoothed radius, so the corner rules measure them.
+ */
+.baui-note {
+	--baui-shape-inset: 1.25rem;
+	--baui-shape-inner: var(--baui-curve-tile);
+	min-block-size: 5rem;
+	padding: 1.25rem;
+	margin: 0;
+	background: var(--baui-soft);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+}
+
+.baui-cap {
+	--baui-shape-inner: 0.375rem;
+	display: inline-block;
+	padding: 0.125rem 0.375rem;
+	vertical-align: top;
+	background: var(--baui-lavender);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+}

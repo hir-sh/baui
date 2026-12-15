@@ -10,6 +10,7 @@ import { inspectSpacing } from "./gaps.ts";
 import { checkIcons } from "./icons.ts";
 import { inspectTints } from "./paint.ts";
 import { checkWidths } from "./references.ts";
+import { dropCornerShape, inspectCorners } from "./shapes.ts";
 import { captureStates } from "./states.ts";
 
 interface Story {
@@ -107,7 +108,7 @@ const inspect = async (page: Page, mode: Profile["mode"]) => {
 	const icons = await root.evaluate(checkIcons);
 	issues.push(...icons.issues);
 	manual.push(...icons.manual);
-	issues.push(...(await inspectSpacing(root)), ...(await inspectTints(root)));
+	issues.push(...(await inspectCorners(root)), ...(await inspectSpacing(root)), ...(await inspectTints(root)));
 	return { issues, manual };
 };
 
@@ -141,6 +142,9 @@ const capture = async (page: Page, base: string, story: Story, profiles: readonl
 			const states = [390, 1440].includes(width)
 				? await captureStates(page, `${folder}/${file.slice(0, -4)}`, checks, async () => reveal(page, name))
 				: [];
+			// Draws the page as a browser without corner-shape would, so it runs after the other checks.
+			await page.evaluate(dropCornerShape);
+			checks.issues.push(...(await inspectCorners(page.locator("#storybook-root"), true)));
 			shots.push({ file, example, ...checks, states });
 		} catch (error) {
 			throw new Error(`Could not capture ${name}/${file} at ${url}`, { cause: error });
