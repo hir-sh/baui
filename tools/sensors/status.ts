@@ -18,6 +18,6 @@ for (const record of readings) {
 	process.stdout.write(`${describe(record)}\n`);
 }
 if (code === 2) {
-	process.stderr.write("No complete result. Finish pending checks and run npm run verify before handoff.\n");
+	process.stderr.write("No complete result. Finish pending checks and run pnpm run verify before handoff.\n");
 }
 process.exitCode = code;

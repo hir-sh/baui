@@ -12,6 +12,10 @@
 	"testRunner": "vitest",
 	"coverageAnalysis": "perTest",
 	"checkers": ["typescript"],
+	"plugins": [
+		"./node_modules/@stryker-mutator/typescript-checker/dist/src/index.js",
+		"./node_modules/@stryker-mutator/vitest-runner/dist/src/index.js"
+	],
 	"allowEmpty": false,
 	"concurrency": 3,
 	"reporters": ["clear-text", "html", "json"],

@@ -1,13 +1,25 @@
 import { deepStrictEqual, ok, partialDeepStrictEqual } from "node:assert";
 import { execFileSync } from "node:child_process";
-import { cpSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { cpSync, existsSync, globSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 import { libraryCSS } from "../styles.ts";
 import { checkApi } from "./api.ts";
 import type { packageManifest } from "./release.ts";
 
 type Package = ReturnType<typeof packageManifest>;
+
+// Find a package the way Node resolves it from `parent`. pnpm keeps transitive packages beside their dependents.
+const locate = (name: string, parent: string): string => {
+	let directory = realpathSync(parent);
+	while (!existsSync(join(directory, "node_modules", name))) {
+		if (dirname(directory) === directory) {
+			throw new Error(`Missing ${name} for the consumer check`);
+		}
+		directory = dirname(directory);
+	}
+	return join(directory, "node_modules", name);
+};
 
 const unpack = (cwd: string, pkg: Package, archive: string) => {
 	const modules = join(cwd, "node_modules");
@@ -29,9 +41,16 @@ const unpack = (cwd: string, pkg: Package, archive: string) => {
 		{ cwd },
 	);
 	deepStrictEqual(JSON.parse(readFileSync(join(installed, "package.json"), "utf8")), pkg);
-	const dependencies = ["react", "react-dom", "scheduler", "@types/react", "@types/react-dom", "csstype"];
-	for (const name of dependencies) {
-		cpSync(join("node_modules", name), join(modules, name), { recursive: true, dereference: true });
+	const dependencies = [
+		["react", "."],
+		["react-dom", "."],
+		["scheduler", locate("react-dom", ".")],
+		["@types/react", "."],
+		["@types/react-dom", "."],
+		["csstype", locate("@types/react", ".")],
+	] as const;
+	for (const [name, parent] of dependencies) {
+		cpSync(locate(name, parent), join(modules, name), { recursive: true, dereference: true });
 	}
 	const css = readFileSync(join(installed, "dist/styles.css"), "utf8");
 	deepStrictEqual(css, `${libraryCSS()}\n`);

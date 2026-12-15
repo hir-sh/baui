@@ -76,7 +76,7 @@ export const component = (name: string, profile?: string): Command[][] => {
 	if (profile !== undefined) {
 		browser.push(`--project=${profile}`);
 	}
-	const stages: Command[][] = [[["npm", "run", "build"]], [browser]];
+	const stages: Command[][] = [[["pnpm", "run", "build"]], [browser]];
 	if (tests.length) {
 		stages[0]?.push(["vitest", "run", ...tests]);
 	} else if (colocated || existsSync(`${stem.replace(/^e2e\//u, "src/")}.tsx`)) {

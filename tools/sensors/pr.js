@@ -6,7 +6,7 @@ import { lock } from "./run.ts";
 
 const number = process.argv[2];
 if (!/^\d+$/u.test(number)) {
-	throw new Error("Use npm run pr:watch -- <PR number>");
+	throw new Error("Use pnpm run pr:watch <PR number>");
 }
 const release = lock(`pr-${number}`);
 const inspect = () =>

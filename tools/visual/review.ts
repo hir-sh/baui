@@ -166,7 +166,7 @@ const publish = (evidence: Awaited<ReturnType<typeof capture>>[], output: string
 export const review = async (page: Page, base: string, stories: Story[], selected?: string[]) => {
 	const names = selected ?? stories.map((story) => story.name);
 	if (names.length === 0) {
-		throw new Error("Pass one or more exported component names, e.g. npm run visual -- Alert");
+		throw new Error("Pass one or more exported component names, e.g. pnpm run visual Alert");
 	}
 	const profiles = selected ? samples : standard;
 	page.setDefaultTimeout(10000);

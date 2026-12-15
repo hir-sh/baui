@@ -52,14 +52,14 @@ export const revision = (deep = false) => {
 	const hash = createHash("sha256");
 	const environment = Object.entries(process.env)
 		.filter(([name]) =>
-			/^(?:CI|BASE_SHA|HEAD_SHA|NODE_OPTIONS|TZ|LANG|GITHUB_REPOSITORY|GITHUB_EVENT_NAME|GITHUB_ACTIONS|PR_TITLE|PLAYWRIGHT_.*|npm_config_.*)$/iu.test(
+			/^(?:CI|BASE_SHA|HEAD_SHA|NODE_OPTIONS|TZ|LANG|GITHUB_REPOSITORY|GITHUB_EVENT_NAME|GITHUB_ACTIONS|PR_TITLE|PLAYWRIGHT_.*|npm_config_.*|pnpm_config_.*)$/iu.test(
 				name,
 			),
 		)
 		.sort(([a], [b]) => a.localeCompare(b, "en"));
 	hash.update(JSON.stringify([head(), process.version, process.platform, process.arch, environment]));
 	const files = gitFiles("ls-files", "--cached", "--others", "--exclude-standard");
-	files.push("node_modules/.package-lock.json");
+	files.push("node_modules/.pnpm/lock.yaml");
 	for (const file of files.sort()) {
 		hash.update(JSON.stringify(manifest(file)));
 	}

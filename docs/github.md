@@ -14,4 +14,4 @@
 ## After merge
 
 - Open **Quality** for the exact `main` push. Its `publish` job downloads the verified archive, checks its scope and commit, publishes it, then downloads the exact version with an empty cache. Report the version, SHA and SHA-512 from the job summary only after the bytes match. If readback fails, check the registry before retrying. A version may already exist.
-- On Mondays at 04:17 UTC, or via **Run workflow** on `main`, Quality runs `npm run health` after verification. Download `quality-reports` within seven days and open `reports/sensors/health.json`.
+- On Mondays at 04:17 UTC, or via **Run workflow** on `main`, Quality runs `pnpm run health` after verification. Download `quality-reports` within seven days and open `reports/sensors/health.json`.
