@@ -1,0 +1,105 @@
+.baui-tabs {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-gap);
+	min-inline-size: 0;
+
+	& > [role="tablist"] {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--baui-segment-gap);
+		justify-self: start;
+		padding: var(--baui-space-4);
+		background: var(--baui-soft);
+
+		/* One row reads as a pill. Wrapped rows keep corners concentric with the tabs. */
+		border-radius: calc(var(--baui-space-4) + var(--baui-target) / 2);
+		corner-shape: var(--baui-pill-shape);
+	}
+
+	& [role="tab"] {
+		display: inline-flex;
+		flex: auto;
+		gap: var(--baui-space-8);
+		align-items: center;
+		justify-content: center;
+		min-inline-size: var(--baui-target);
+		min-block-size: var(--baui-target);
+		padding: 0 var(--baui-space-16);
+		font-size: var(--baui-text-md);
+		font-weight: var(--baui-weight-560);
+		line-height: var(--baui-tight);
+		color: var(--baui-mute);
+		text-align: center;
+		background: transparent;
+		border: 0;
+		border-radius: var(--baui-pill);
+		corner-shape: var(--baui-pill-shape);
+
+		&:focus-visible {
+			outline-width: var(--baui-space-2);
+			outline-offset: var(--baui-space-2);
+		}
+
+		@media (hover: hover) {
+			&:where(:enabled):hover {
+				color: var(--baui-ink);
+				background: var(--baui-hover);
+			}
+		}
+
+		&:where(:enabled):active {
+			background: var(--baui-pressed);
+		}
+
+		&[aria-selected="true"] {
+			color: var(--baui-inverse);
+			background: var(--baui-action);
+		}
+
+		&:disabled {
+			cursor: not-allowed;
+			opacity: 0.55;
+		}
+
+		& > .baui-icon {
+			flex: none;
+			inline-size: var(--baui-space-18);
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition:
+				background-color var(--baui-fast),
+				color var(--baui-fast);
+		}
+	}
+
+	& > [role="tabpanel"] {
+		min-inline-size: 0;
+		border-radius: var(--baui-radius);
+
+		&:focus-visible {
+			outline-offset: var(--baui-space-2);
+		}
+	}
+}
+
+@media (forced-colors: active) {
+	.baui-tabs {
+		& > [role="tablist"] {
+			border: 1px solid CanvasText;
+		}
+
+		& [role="tab"][aria-selected="true"] {
+			position: relative;
+
+			&::before {
+				position: absolute;
+				inset: var(--baui-space-3);
+				content: "";
+				border: var(--baui-space-2) solid Highlight;
+				border-radius: inherit;
+			}
+		}
+	}
+}

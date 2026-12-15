@@ -1,0 +1,44 @@
+.baui-menu {
+	inline-size: max-content;
+	min-inline-size: min(12.75em, 100vw - var(--baui-space-32));
+	max-inline-size: min(20rem, 100vw - var(--baui-space-32));
+	max-block-size: min(22rem, 70dvh);
+	padding: var(--baui-space-6);
+	overflow: auto;
+	overscroll-behavior: contain;
+	font-size: var(--baui-menu-text);
+	color: var(--baui-ink);
+	background: var(--baui-panel);
+	border: 1px solid var(--baui-line);
+
+	/* The inset plus the item radius keeps the corners concentric. */
+	border-radius: calc(var(--baui-space-6) * var(--baui-corner-scale) + var(--baui-radius));
+	corner-shape: var(--baui-card-shape);
+	box-shadow: var(--baui-floating-shadow);
+
+	&:popover-open {
+		display: grid;
+		gap: var(--baui-option-gap);
+	}
+
+	& > hr {
+		margin: var(--baui-space-4) var(--baui-space-8);
+		border: 0;
+		border-block-start: 1px solid var(--baui-line);
+	}
+}
+
+/* Without anchor positioning the native popover stays centered in the viewport. Firefox mirrors an
+   anchored popover whose direction differs from the page, so mixed directions stay centered too. */
+@supports (position-area: block-end span-inline-end) {
+	:where(:root:dir(ltr)) .baui-menu:popover-open:dir(ltr),
+	:where(:root:dir(rtl)) .baui-menu:popover-open:dir(rtl) {
+		inset: auto;
+		margin: var(--baui-space-10) 0;
+		position-area: block-end span-inline-end;
+		position-try-fallbacks:
+			flip-inline,
+			flip-block,
+			flip-block flip-inline;
+	}
+}

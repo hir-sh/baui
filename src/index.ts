@@ -1,10 +1,13 @@
 export { default as Button } from "./components/actions/Button";
 export { default as IconButton } from "./components/actions/IconButton";
 export { default as Link } from "./components/actions/Link";
+export { default as Menu } from "./components/actions/Menu";
+export { default as MenuItem } from "./components/actions/MenuItem";
 export { default as Chart } from "./components/charts/Chart";
 export { default as Badge } from "./components/data/Badge";
 export { default as Calendar } from "./components/data/Calendar";
 export { default as DataTable } from "./components/data/DataTable";
+export { default as DescriptionList } from "./components/data/DescriptionList";
 export { default as Meter } from "./components/data/Meter";
 export { default as Metric } from "./components/data/Metric";
 export { default as MetricGrid } from "./components/data/MetricGrid";
@@ -64,4 +67,5 @@ export { default as PaginationLink } from "./components/navigation/PaginationLin
 export { default as SkipLink } from "./components/navigation/SkipLink";
 export { default as Step } from "./components/navigation/Step";
 export { default as Stepper } from "./components/navigation/Stepper";
+export { default as Tabs } from "./components/navigation/Tabs";
 export { tokens } from "./tokens";

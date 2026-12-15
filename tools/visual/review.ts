@@ -42,7 +42,7 @@ interface Profile {
 const reveal = async (page: Page, name: string) => {
 	const probe = page.locator("#storybook-root .story-probe").first();
 	await probe.waitFor({ state: "attached" });
-	if (["Dialog", "Drawer", "Popover", "Toast"].includes(name)) {
+	if (["Dialog", "Drawer", "Menu", "MenuItem", "Popover", "Toast"].includes(name)) {
 		await page.locator("#storybook-root button").first().click();
 	} else if (name === "Tooltip") {
 		await probe.hover();
@@ -138,7 +138,7 @@ const capture = async (page: Page, base: string, story: Story, profiles: readonl
 			await page.screenshot({ path: `${folder}/${file}`, fullPage: true, animations: "disabled" });
 			const checks = await inspect(page, mode);
 			const states = [390, 1440].includes(width)
-				? await captureStates(page, `${folder}/${file.slice(0, -4)}`, checks)
+				? await captureStates(page, `${folder}/${file.slice(0, -4)}`, checks, async () => reveal(page, name))
 				: [];
 			shots.push({ file, example, ...checks, states });
 		} catch (error) {
