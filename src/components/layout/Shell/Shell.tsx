@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef, ReactElement } from "react";
 
 import { classes } from "@/shared/classes";
 
-/** Center the header and page content inside the same responsive gutters. */
+/** Center the header and page inside the same gutters. A sidebar Navbar first stands beside the header and the page. */
 const Shell = ({ className, ...props }: ComponentPropsWithRef<"div">): ReactElement => (
 	<div {...props} className={classes("baui-shell", className)} />
 );

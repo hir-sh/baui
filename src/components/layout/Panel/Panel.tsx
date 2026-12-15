@@ -1,12 +1,32 @@
-import type { ComponentPropsWithRef, ReactElement } from "react";
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 
 import { classes } from "@/shared/classes";
+import { filled } from "@/shared/content";
+import type { ToneName } from "@/shared/tones";
 
-type PanelProps = ComponentPropsWithRef<"section"> & { fullWidth?: boolean };
+type PanelProps = ComponentPropsWithRef<"section"> & {
+	/** Control in the top end corner that hides the card, such as an IconButton named "Dismiss". Comes last in focus order. */
+	dismiss?: ReactNode;
+	/** Spans the dashboard for tables or reports. */
+	fullWidth?: boolean;
+	/** Tints an attention card. Use the status tone when something stopped or waits, else the tone of its subject. */
+	tone?: ToneName;
+	/** hero fills the one card a screen is about with the accent and ignores tone. pending dashes the edge of content awaiting approval. */
+	variant?: "default" | "hero" | "pending";
+};
 
-/** Label the section with aria-labelledby. Use fullWidth for tables or reports. */
-const Panel = ({ className, fullWidth, ...props }: PanelProps): ReactElement => (
-	<section {...props} className={classes("baui-panel", className)} data-full-width={fullWidth} />
+/** Label the section with aria-labelledby. Content first, then any dismiss control. */
+const Panel = ({ children, className, dismiss, fullWidth, tone, variant, ...props }: PanelProps): ReactElement => (
+	<section
+		{...props}
+		className={classes("baui-panel", className)}
+		data-full-width={fullWidth}
+		data-tone={tone}
+		data-variant={variant}
+	>
+		{children}
+		{filled(dismiss) && <div className="baui-panel-dismiss">{dismiss}</div>}
+	</section>
 );
 
 export default Panel;

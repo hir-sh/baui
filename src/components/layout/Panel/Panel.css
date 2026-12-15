@@ -12,6 +12,57 @@
 		flex-direction: column;
 	}
 
+	&[data-tone]:not([data-variant="pending"], [data-variant="hero"]) {
+		background: var(--baui-tone-surface);
+		box-shadow: none;
+	}
+
+	/* Text and controls on the accent read its ink. Secondary and raised fills step darker. */
+	&[data-variant="hero"] {
+		--baui-ink: var(--baui-accent-ink);
+		--baui-mute: var(--baui-accent-ink);
+		--baui-focus: var(--baui-accent-ink);
+		--baui-panel: var(--baui-accent-pressed);
+		--baui-soft: var(--baui-accent-pressed);
+		--baui-hover: var(--baui-accent-hover);
+		--baui-pressed: var(--baui-accent-hover);
+		color: var(--baui-ink);
+		background: var(--baui-accent);
+		box-shadow: none;
+
+		/* Plain links keep their underline and take the accent ink. */
+		& :where(a) {
+			color: inherit;
+		}
+	}
+
+	&[data-variant="pending"] {
+		padding: calc(var(--baui-pad) - var(--baui-space-2));
+		border: var(--baui-space-2) dashed var(--baui-edge);
+		box-shadow: none;
+
+		&[data-tone] {
+			border-color: var(--baui-tone-edge);
+		}
+	}
+
+	&:has(> .baui-panel-dismiss) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: var(--baui-space-12);
+		align-content: start;
+
+		& > * {
+			grid-column: 1;
+		}
+
+		& > .baui-panel-dismiss {
+			grid-area: 1 / 2 / span 2;
+			margin-block-start: calc(-1 * var(--baui-space-8));
+			margin-inline-end: calc(-1 * var(--baui-space-8));
+		}
+	}
+
 	@media (width < 39rem) {
 		&:has(> .baui-products[data-bleed="true"]:where(:not([data-expanded="true"]))) {
 			padding: 0;
@@ -26,5 +77,21 @@
 
 	@media (forced-colors: active) {
 		border: 1px solid CanvasText;
+
+		/* System colors replace the accent, so text never sits on a backplate of its own color. */
+		&[data-variant="hero"] {
+			--baui-ink: CanvasText;
+			--baui-mute: CanvasText;
+			--baui-focus: CanvasText;
+			--baui-panel: Canvas;
+			--baui-soft: Canvas;
+			--baui-hover: Canvas;
+			--baui-pressed: Canvas;
+			background: Canvas;
+		}
+
+		&[data-variant="pending"] {
+			border: var(--baui-space-2) dashed CanvasText;
+		}
 	}
 }

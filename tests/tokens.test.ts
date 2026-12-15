@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { type AtRule, parse } from "postcss";
 import { expect, it } from "vitest";
 
+import { tones as toneNames } from "../src/shared/tones.ts";
 import { tokens } from "../src/tokens/index.ts";
 import { tokenNames } from "../tools/styles.ts";
 
@@ -91,9 +92,8 @@ it("keeps text on every tone readable and its marks visible in both themes", () 
 	const covered = named.flatMap(([selector]) =>
 		[...selector.matchAll(/data-tone="([a-z]+)"/gu)].map((match) => match[1]),
 	);
-	const names = ["blue", "sky", "mint", "green", "lime", "yellow", "amber", "peach", "pink", "red", "lavender"];
 	const aliases = ["info", "success", "warning", "danger", "error"];
-	expect(covered.toSorted()).toEqual([...names, ...aliases].toSorted());
+	expect(covered.toSorted()).toEqual([...toneNames, ...aliases].toSorted());
 	expect(failures).toEqual([]);
 });
 

@@ -1,5 +1,4 @@
 .baui-badge {
-	--baui-status: var(--baui-ink);
 	display: inline-flex;
 	gap: var(--baui-badge-gap);
 	align-items: center;
@@ -8,42 +7,51 @@
 	font-size: var(--baui-text-sm);
 	font-weight: var(--baui-weight-580);
 	line-height: var(--baui-leading);
-	color: var(--baui-status);
+	color: var(--baui-ink);
 	overflow-wrap: anywhere;
 	background: var(--baui-soft);
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);
 
+	&[data-variant="count"] {
+		justify-content: center;
+		min-inline-size: var(--baui-badge-count);
+		min-block-size: var(--baui-badge-count);
+		padding: 0 var(--baui-space-5);
+		font-size: var(--baui-text-xs);
+		font-weight: var(--baui-weight-640);
+		font-variant-numeric: tabular-nums;
+		line-height: var(--baui-tight);
+		color: var(--baui-inverse);
+		overflow-wrap: normal;
+		background: var(--baui-action);
+	}
+
 	&[data-tone] {
-		background: color-mix(in srgb, var(--baui-status) 9%, var(--baui-panel));
-
-		&::before {
-			flex: none;
-			inline-size: 0.4rem;
-			aspect-ratio: 1;
-			content: "";
-			background: currentcolor;
-			border-radius: 50%;
-		}
+		color: var(--baui-tone-ink);
+		background: var(--baui-tone-surface);
 	}
 
-	&[data-tone="success"] {
-		--baui-status: var(--baui-green);
-		background: var(--baui-badge-success-fill);
+	&[data-tone]:not([data-variant="count"], :has(> .baui-badge-icon))::before {
+		flex: none;
+		inline-size: 0.4rem;
+		aspect-ratio: 1;
+		content: "";
+		background: currentcolor;
+		border-radius: 50%;
 	}
 
-	&[data-tone="info"] {
-		--baui-status: var(--baui-badge-info);
-		background: var(--baui-badge-info-fill);
+	& > .baui-badge-icon {
+		display: grid;
+		flex: none;
+		inline-size: 1.15em;
+		block-size: 1.15em;
+		margin-inline-start: calc(-1 * var(--baui-space-2));
 	}
 
-	&[data-tone="warning"] {
-		--baui-status: var(--baui-badge-warning);
-		background: var(--baui-badge-warning-fill);
-	}
-
-	&[data-tone="danger"] {
-		--baui-status: var(--baui-red);
+	& > .baui-badge-icon svg {
+		inline-size: 100%;
+		block-size: 100%;
 	}
 
 	@media (width < 39rem) {
@@ -57,5 +65,10 @@
 
 	@media (forced-colors: active) {
 		border: 1px solid CanvasText;
+
+		/* Forced colors replace a currentcolor fill, so the dot takes a system color. */
+		&[data-tone]:not([data-variant="count"], :has(> .baui-badge-icon))::before {
+			background: CanvasText;
+		}
 	}
 }

@@ -15,3 +15,26 @@ test("the named landmark defaults to automatic positioning and accepts a local t
 	rerender(<Navbar aria-label="Store" position="bottom" />);
 	expect(nav).toHaveAttribute("data-position", "bottom");
 });
+
+test("brand leads and the footer closes the landmark", () => {
+	render(
+		<Navbar aria-label="Agents" brand={<b>Studio</b>} footer={<p>Jobs ran</p>} position="auto-sidebar">
+			<a href="/">Home</a>
+		</Navbar>,
+	);
+	const nav = screen.getByRole("navigation", { name: "Agents" });
+	expect(nav).toHaveAttribute("data-position", "auto-sidebar");
+	expect(nav.firstElementChild).toHaveClass("baui-navbar-brand");
+	expect(nav.firstElementChild).toHaveTextContent("Studio");
+	expect(nav.lastElementChild).toHaveClass("baui-navbar-footer");
+	expect(nav.lastElementChild).toHaveTextContent("Jobs ran");
+});
+
+test("empty brand and footer slots add no wrappers", () => {
+	render(
+		<Navbar aria-label="Agents" brand="" footer={false}>
+			<a href="/">Home</a>
+		</Navbar>,
+	);
+	expect(screen.getByRole("navigation", { name: "Agents" }).children).toHaveLength(1);
+});
