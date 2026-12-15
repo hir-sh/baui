@@ -34,6 +34,8 @@ export { default as Status } from "./components/feedback/Status";
 export { default as Toast } from "./components/feedback/Toast";
 export { default as Tooltip } from "./components/feedback/Tooltip";
 export { default as Checkbox } from "./components/forms/Checkbox";
+export { default as Chip } from "./components/forms/Chip";
+export { default as ChipGroup } from "./components/forms/ChipGroup";
 export { default as Field } from "./components/forms/Field";
 export { default as FileUpload } from "./components/forms/FileUpload";
 export { default as FilterBar } from "./components/forms/FilterBar";
