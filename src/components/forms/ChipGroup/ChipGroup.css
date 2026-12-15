@@ -1,0 +1,18 @@
+/* Chips wrap under the legend. A floated legend joins the flex layout and takes its own row. */
+.baui-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	min-inline-size: 0;
+	padding: 0;
+	margin: 0;
+	border: 0;
+
+	& > legend {
+		float: inline-start;
+		flex: 1 1 100%;
+		padding: 0;
+		margin-block-end: var(--baui-space-4);
+		font-weight: var(--baui-weight-640);
+	}
+}

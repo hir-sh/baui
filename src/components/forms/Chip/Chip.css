@@ -1,0 +1,114 @@
+/* A native checkbox or radio covers the chip, so clicks, keys and forms behave as usual. */
+.baui-chip {
+	--baui-chip-fill: var(--baui-soft);
+	--baui-chip-ink: var(--baui-ink);
+	position: relative;
+	display: inline-flex;
+	gap: var(--baui-space-6);
+	align-items: center;
+	min-inline-size: var(--baui-target);
+	max-inline-size: 100%;
+	min-block-size: var(--baui-target);
+	padding-inline: var(--baui-space-16);
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-560);
+	line-height: var(--baui-tight);
+	color: var(--baui-chip-ink);
+	overflow-wrap: anywhere;
+	cursor: pointer;
+	background: var(--baui-chip-fill);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition:
+			background-color var(--baui-fast),
+			color var(--baui-fast);
+	}
+
+	& > input {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		margin: 0;
+		cursor: inherit;
+		opacity: 0;
+	}
+
+	& > .baui-icon {
+		flex: none;
+		inline-size: var(--baui-space-16);
+	}
+
+	/* The dot only separates the count visually. Screen readers read the text, then the number. */
+	& > .baui-chip-count {
+		font-variant-numeric: tabular-nums;
+
+		&::before {
+			margin-inline-end: var(--baui-space-6);
+			content: "·" / "";
+		}
+	}
+
+	/* States change the fill, so a tone can set its own colors in one place. */
+	&:has(:checked) {
+		--baui-chip-fill: var(--baui-action);
+		--baui-chip-ink: var(--baui-inverse);
+	}
+
+	@media (hover: hover) {
+		&:where(:has(:enabled)):hover {
+			--baui-chip-fill: var(--baui-hover);
+		}
+
+		&:where(:has(:enabled:checked)):hover {
+			--baui-chip-fill: var(--baui-action-hover);
+		}
+	}
+
+	&:where(:has(:enabled)):active {
+		--baui-chip-fill: var(--baui-pressed);
+	}
+
+	&:where(:has(:enabled:checked)):active {
+		--baui-chip-fill: var(--baui-action-pressed);
+	}
+
+	/* A required group left empty, or one you mark invalid, gets a red edge inside each chip. */
+	&:has(:user-invalid, [aria-invalid="true"]) {
+		box-shadow: inset 0 0 0 var(--baui-space-2) var(--baui-red);
+	}
+
+	&:has(:disabled) {
+		cursor: not-allowed;
+		opacity: 0.55;
+	}
+
+	@media (forced-colors: active) {
+		border: 1px solid ButtonText;
+
+		/* Checked chips take the system selection colors, so they stay distinct from focus. */
+		&:has(:checked) {
+			--baui-chip-fill: Highlight;
+			--baui-chip-ink: HighlightText;
+			forced-color-adjust: none;
+			border-color: Highlight;
+		}
+
+		&:has(:disabled) {
+			color: GrayText;
+			border-color: GrayText;
+			opacity: 1;
+		}
+
+		&:has(:user-invalid, [aria-invalid="true"]) {
+			border: var(--baui-space-2) solid Mark;
+		}
+	}
+
+	&:has(> input:focus-visible) {
+		outline: var(--baui-space-2) solid var(--baui-focus);
+		outline-offset: var(--baui-space-2);
+	}
+}

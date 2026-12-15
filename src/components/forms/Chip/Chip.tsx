@@ -1,0 +1,34 @@
+import type { ComponentPropsWithRef, ReactNode } from "react";
+
+import { classes } from "@/shared/classes";
+
+type ChipProps = Omit<ComponentPropsWithRef<"input">, "type" | "children"> & {
+	/** Chip text, such as "Waiting". The whole chip toggles it. */
+	children: ReactNode;
+	/** Use checkbox, the default, for several picks and radio with a shared name for one. A picked radio stays picked. */
+	type?: "checkbox" | "radio";
+	/** Leading icon, such as an Icon for the category. */
+	icon?: ReactNode;
+	/** Number after the text, such as 2 waiting messages; 0 shows too. Pass plain text: screen readers read it last. */
+	count?: ReactNode;
+	/** Style or reference the whole chip. Input props and ref stay on the control. */
+	labelProps?: Omit<ComponentPropsWithRef<"label">, "htmlFor" | "children">;
+};
+
+/** A filter or answer that people toggle. A native checkbox or radio keeps keys and forms working. */
+const Chip = ({ children, count, icon, labelProps, type = "checkbox", ...props }: ChipProps) => (
+	<label dir={props.dir} lang={props.lang} {...labelProps} className={classes("baui-chip", labelProps?.className)}>
+		<input {...props} type={type} />
+		{icon}
+		<span>{children}</span>
+		{/* The space keeps the text and the number apart in the accessible name. Flex layout drops it. */}
+		{count !== undefined && (
+			<>
+				{" "}
+				<span className="baui-chip-count">{count}</span>
+			</>
+		)}
+	</label>
+);
+
+export default Chip;
