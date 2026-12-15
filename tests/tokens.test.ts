@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { parse } from "postcss";
+import { type AtRule, parse } from "postcss";
 import { expect, it } from "vitest";
 
 import { tokens } from "../src/tokens/index.ts";
@@ -39,9 +39,13 @@ const rules = (path: string) => {
 	});
 	return found;
 };
+// Theme colors sit in one rule on every element that sets color-scheme, the other tokens on :root.
+const [colorScope = "", colors] =
+	[...rules("src/tokens/theme.css")].find(([, values]) => values.has("--baui-panel")) ?? [];
 // Tones reference status and tint tokens, so measure the values those tokens hold.
 const shared = new Map([
 	...(rules("src/tokens/theme.css").get(":root") ?? []),
+	...(colors ?? []),
 	...(rules("src/tokens/records.css").get(":root") ?? []),
 ]);
 const resolve = (value: string): string => {
@@ -57,7 +61,7 @@ const declarations = (path: string) =>
 	);
 
 it("keeps text on every tone readable and its marks visible in both themes", () => {
-	const theme = declarations("src/tokens/theme.css").get(":root");
+	const theme = declarations("src/tokens/theme.css").get(colorScope);
 	const tones = declarations("src/tokens/tones.css");
 	const panel = theme?.get("--baui-panel");
 	const mute = theme?.get("--baui-mute");
@@ -91,4 +95,22 @@ it("keeps text on every tone readable and its marks visible in both themes", () 
 	const aliases = ["info", "success", "warning", "danger", "error"];
 	expect(covered.toSorted()).toEqual([...names, ...aliases].toSorted());
 	expect(failures).toEqual([]);
+});
+
+// The elements in a :where() list. Commas inside :is() stay with their element.
+const scopes = (selector: string) => selector.replace(/^:where\((.*)\)$/u, "$1").split(/,\s*(?![^()]*\))/u);
+
+it("declares the accent on every theme element and replaces it there in forced colors", () => {
+	const accent = { forced: [] as string[], plain: [] as string[] };
+	parse(readFileSync("src/tokens/tones.css", "utf8")).walkDecls("--baui-accent", (decl) => {
+		if (decl.parent?.type !== "rule") {
+			return;
+		}
+		const media = decl.parent.parent;
+		const forced = media?.type === "atrule" && (media as AtRule).params.includes("forced-colors");
+		accent[forced ? "forced" : "plain"].push(...scopes(decl.parent.selector));
+	});
+	expect(scopes(colorScope)).toContain(".baui");
+	expect(accent.plain).toEqual(scopes(colorScope));
+	expect(accent.forced).toEqual(expect.arrayContaining(accent.plain));
 });

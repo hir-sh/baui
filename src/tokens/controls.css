@@ -1,7 +1,4 @@
 :root {
-	--baui-action-hover: light-dark(#37383e, #e2e3ea);
-	--baui-action-pressed: light-dark(#494a52, #cdd0dc);
-	--baui-switch-off: light-dark(#838591, #707382);
 	--baui-text-control: calc(1rem * 29 / 32);
 	--baui-text-field: 0.92rem;
 	--baui-menu-text: 0.91rem;

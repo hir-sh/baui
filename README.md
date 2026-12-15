@@ -108,7 +108,7 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 );
 ```
 
-- **Tokens.** Override any `--baui-*` custom property on `Theme` or in your own CSS. Start with `--baui-primary`, `--baui-secondary`, `--baui-body-font` and `--baui-display-font`. The `style` prop type-checks token names.
+- **Tokens.** Override any `--baui-*` custom property on `Theme` or in your own CSS. Each theme starts from the default colors, so set colors on `Theme` or `.baui` rather than `:root`. A Navbar, Pagination or Breadcrumb with its own `data-theme` starts over too: give `.baui-navbar`, `.baui-pagination` or `.baui-breadcrumb` the same colors. Start with `--baui-primary`, `--baui-secondary`, `--baui-body-font` and `--baui-display-font`. The `style` prop type-checks token names.
 - **Your CSS wins.** All BAUI styles live in the `baui` cascade layer, so any unlayered rule in your app overrides them.
 - **Token references.** `tokens` maps each token name to its `var()` reference for inline styles, and it resolves in the current theme.
 - **Fonts.** Forma uses [DM Sans](https://fonts.google.com/specimen/DM+Sans). BAUI does not bundle it: load it yourself, for example with `@fontsource-variable/dm-sans`, or set `--baui-body-font`. Without it, text falls back to the system font.

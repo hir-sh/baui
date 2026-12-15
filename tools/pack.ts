@@ -10,6 +10,7 @@ import { formatMessage } from "publint/utils";
 
 import { updateApi } from "./package/api.ts";
 import { checkConsumer } from "./package/consumer.ts";
+import { checkThemes } from "./package/lightning.ts";
 import { packageManifest } from "./package/release.ts";
 import { enforceSize, measure } from "./package/size.ts";
 
@@ -74,6 +75,7 @@ try {
 	await lint(archive);
 	const cwd = join(root, "consumer");
 	checkConsumer(cwd, pkg, archive);
+	await checkThemes(readFileSync(join(cwd, "node_modules", pkg.name, "dist/styles.css"), "utf8"));
 	const sizes = await measure(cwd, pkg.name, archive);
 	writeFileSync(join(output, "size.json"), JSON.stringify(sizes, null, 2));
 	enforceSize(sizes);
