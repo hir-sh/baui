@@ -14707,8 +14707,8 @@
 		{
 			"name": "Suggestions",
 			"runtime": true,
-			"description": "Autocomplete with a native datalist and free text fallback. Use Select when only listed values are valid.",
-			"signature": "({ className, listProps, options, type, ...props }: SuggestionsProps) => Element",
+			"description": "Text field with suggestions. It accepts free text; use Select when only listed values are valid.",
+			"signature": "({ className, emptyLabel, filter, listLabel, listProps, loading, loadingLabel, onBlur, onChange, onKeyDown, onOptionSelect, options, ref, resultsLabel, type, ...props }: SuggestionsProps) => Element",
 			"properties": [
 				{
 					"name": "type",
@@ -14719,20 +14719,20 @@
 				{
 					"name": "options",
 					"optional": false,
-					"type": "readonly { value: string; label?: string; }[]",
+					"type": "readonly Suggestion[]",
 					"description": "Localized suggestions. The submitted value is the text the user enters.",
 					"fields": [
 						{
 							"name": "value",
 							"optional": false,
 							"type": "string",
-							"description": ""
+							"description": "Text entered and submitted when the option is chosen. Give each option its own value."
 						},
 						{
 							"name": "label",
 							"optional": true,
 							"type": "string",
-							"description": ""
+							"description": "Visible text, when it differs from the value."
 						}
 					]
 				},
@@ -14740,7 +14740,49 @@
 					"name": "listProps",
 					"optional": true,
 					"type": "Omit<DetailedHTMLProps<HTMLAttributes<HTMLDataListElement>, HTMLDataListElement>, \"children\"> | undefined",
-					"description": ""
+					"description": "Props for the datalist that holds the options, before and after scripts load. Its onMouseDown runs too."
+				},
+				{
+					"name": "listLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Name of the suggestion list, such as \"Cities\". Defaults to the field's label, aria-labelledby or aria-label."
+				},
+				{
+					"name": "loading",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Set while you fetch options for the typed text. The open list then shows loadingLabel."
+				},
+				{
+					"name": "loadingLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Text while options load, such as \"Loading cities…\". Screen readers announce it."
+				},
+				{
+					"name": "emptyLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Text when no option matches, such as \"No matching cities\". Screen readers announce it."
+				},
+				{
+					"name": "resultsLabel",
+					"optional": true,
+					"type": "((count: number) => string) | undefined",
+					"description": "Words screen readers announce for the number of shown options, such as \"3 cities\"."
+				},
+				{
+					"name": "filter",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Filter options by the typed text, ignoring case and accents. Turn it off when you fetch matching options."
+				},
+				{
+					"name": "onOptionSelect",
+					"optional": true,
+					"type": "((value: string) => void) | undefined",
+					"description": "Run with the value of an option someone chooses. onChange also reports it unless it was already entered."
 				}
 			],
 			"native": [
