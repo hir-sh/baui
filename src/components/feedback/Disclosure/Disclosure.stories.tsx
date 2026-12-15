@@ -1,4 +1,5 @@
-import { example } from "@stories/example";
+import { example, translated } from "@stories/example";
+import { fn } from "storybook/test";
 
 import Heading from "@/components/foundations/Heading";
 import Panel from "@/components/layout/Panel";
@@ -14,6 +15,7 @@ export const Playground = example(
 		summary: "When will my order arrive?",
 		children: "Delivery takes three working days after dispatch.",
 		open: true,
+		onOpenChange: fn(),
 	},
 	(props) => (
 		<Panel aria-labelledby="delivery" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "32rem" }}>
@@ -23,15 +25,10 @@ export const Playground = example(
 			</Stack>
 		</Panel>
 	),
+	{ onOpenChange: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } } },
 );
 
-export const Translated = {
-	...Playground,
-	args: {
-		dir: "rtl",
-		lang: "ar",
-		open: true,
-		summary: "متى سيصل طلبي بعد تأكيد الشحن؟",
-		children: "يستغرق التوصيل ثلاثة أيام عمل من تاريخ الشحن.",
-	},
-};
+export const Translated = translated(Playground, {
+	summary: "متى سيصل طلبي بعد تأكيد الشحن؟",
+	children: "يستغرق التوصيل ثلاثة أيام عمل من تاريخ الشحن.",
+});
