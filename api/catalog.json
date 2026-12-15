@@ -2541,14 +2541,92 @@
 		{
 			"name": "Pagination",
 			"runtime": true,
-			"description": "Name the result set and add PaginationLink children, including previous and next links where available.",
-			"signature": "({ className, ...props }: Navigation) => Element",
+			"description": "Name the result set. Pass page, count and labels to list the pages, or add your own PaginationLink children.",
+			"signature": "({ children, className, count, href, nextLabel, onPageChange, onPageSizeChange, page, pageLabel, pageSize, pageSizeLabel, pageSizes, previousLabel, range, siblings, ...props }: PaginationProps) => Element",
 			"properties": [
 				{
 					"name": "data-theme",
 					"optional": true,
 					"type": "\"dark\" | \"light\" | undefined",
 					"description": ""
+				},
+				{
+					"name": "page",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Current page, counted from 1. Pass count, previousLabel and nextLabel too and the pages are listed for you."
+				},
+				{
+					"name": "count",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Number of pages."
+				},
+				{
+					"name": "previousLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Accessible name of the previous page control, such as \"Previous page\"."
+				},
+				{
+					"name": "nextLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Accessible name of the next page control, such as \"Next page\"."
+				},
+				{
+					"name": "siblings",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Whole pages shown on each side of the current one, next to the first and last. Defaults to 1; use 0 on phones."
+				},
+				{
+					"name": "href",
+					"optional": true,
+					"type": "((page: number) => string) | undefined",
+					"description": "URL of a page, so the pages are links that work without scripts."
+				},
+				{
+					"name": "onPageChange",
+					"optional": true,
+					"type": "((page: number) => void) | undefined",
+					"description": "Run with the picked page. Pass it, href or both: with both, plain clicks run it instead of loading the URL."
+				},
+				{
+					"name": "pageLabel",
+					"optional": true,
+					"type": "((page: number) => string) | undefined",
+					"description": "Accessible name of a page, such as \"Page 3\". Defaults to the bare number."
+				},
+				{
+					"name": "pageSize",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Items per page, one of pageSizes. Pass the other page size props too and a picker follows the pages."
+				},
+				{
+					"name": "pageSizes",
+					"optional": true,
+					"type": "readonly number[] | undefined",
+					"description": "Choices for the page size picker."
+				},
+				{
+					"name": "pageSizeLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Visible label of the page size picker, such as \"Per page\"."
+				},
+				{
+					"name": "onPageSizeChange",
+					"optional": true,
+					"type": "((pageSize: number) => void) | undefined",
+					"description": "Run with the picked page size. Usually go back to page 1 as well."
+				},
+				{
+					"name": "range",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Text before the pages, such as \"21–40 of 312 orders\"."
 				}
 			],
 			"native": [
