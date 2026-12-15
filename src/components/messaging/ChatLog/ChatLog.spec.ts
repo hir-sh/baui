@@ -1,4 +1,5 @@
-import { checkFocus } from "@e2e/checks";
+import { bounds } from "@e2e/bounds";
+import { checkFocus, checkReducedMotion } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -46,4 +47,31 @@ test("live chat follows replies until the reader scrolls back", async ({ colorSc
 	await expect(first).toBeInViewport();
 	await expect(page.getByText("More news")).not.toBeInViewport();
 	await expect(log).toBeFocused();
+});
+
+test("dates divide the history and typing activity follows the newest reply", async ({ colorScheme, page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	const log = h(
+		ChatLog,
+		{ "aria-label": "Order", earlier: h("button", { type: "button" }, "Load earlier"), typing: "Avery is typing" },
+		h("h2", null, "Yesterday"),
+		h(ChatMessage, { sender: "Avery" }, "Has it shipped?"),
+		h("h2", null, "Today"),
+		h(ChatMessage, { sender: "You", outgoing: true }, "Yes"),
+	);
+	await openUI(page, log, colorScheme);
+	const history = page.getByRole("log", { name: "Order" });
+	await expect(history.getByRole("heading", { name: "Yesterday" })).toHaveCSS("text-align", "center");
+	const today = await bounds(history.getByRole("heading", { name: "Today" }));
+	const line = await history
+		.getByRole("heading", { name: "Today" })
+		.evaluate((element) => getComputedStyle(element, "::before").borderTopWidth);
+	expect(line).toBe("1px");
+	const load = await bounds(history.getByRole("button", { name: "Load earlier" }));
+	expect(load.bottom).toBeLessThan(today.top);
+	const typing = history.getByText("Avery is typing");
+	expect((await bounds(typing)).top).toBeGreaterThan(
+		(await bounds(history.getByText("Yes", { exact: true }))).bottom,
+	);
+	await checkReducedMotion(typing);
 });
