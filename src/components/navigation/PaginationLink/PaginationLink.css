@@ -1,4 +1,5 @@
 :is(.baui-breadcrumb, .baui-pagination, .baui-stepper) a,
+.baui-pagination > button,
 .baui-skip-link {
 	display: inline-flex;
 	align-items: center;
@@ -9,6 +10,7 @@
 }
 
 :is(.baui-navbar, .baui-breadcrumb, .baui-pagination, .baui-stepper) a,
+.baui-pagination > button,
 .baui-skip-link {
 	font-weight: var(--baui-weight-560);
 	color: inherit;
@@ -31,6 +33,7 @@
 }
 
 :is(.baui-navbar, .baui-pagination) a[aria-current]:not([aria-current="false"]),
+.baui-pagination > button[aria-current="page"],
 .baui-stepper :where(li)[aria-current="step"] > span::before,
 .baui-skip-link:focus {
 	color: var(--baui-inverse);
@@ -38,5 +41,18 @@
 
 	@media (forced-colors: active) {
 		text-decoration: underline;
+	}
+}
+
+/* The current page still answers the pointer, one step darker, as checked controls do. */
+.baui-pagination :is(a, button)[aria-current="page"] {
+	@media (hover: hover) {
+		&:hover {
+			background: var(--baui-action-hover);
+		}
+	}
+
+	&:active {
+		background: var(--baui-action-pressed);
 	}
 }

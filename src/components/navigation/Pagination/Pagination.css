@@ -1,4 +1,71 @@
 .baui-pagination {
 	justify-content: center;
 	font-variant-numeric: tabular-nums;
+
+	/* With a range or page size the pager is its own container, so they move beside the pages when it has room.
+	   Pagers with only pages keep sizing to their content. */
+	&:has(> .baui-pagination-range, > .baui-pagination-size) {
+		container-type: inline-size;
+	}
+
+	/* Without URLs the pages are buttons that look like the page links. */
+	& > button {
+		font: inherit;
+		cursor: pointer;
+		background: none;
+		border: 0;
+	}
+
+	/* The arrows point the way the pages run. */
+	& .baui-icon {
+		inline-size: var(--baui-space-18);
+
+		&:dir(rtl) {
+			scale: -1 1;
+		}
+	}
+
+	/* An arrow at the first or last page keeps its place, so the pages never shift. It does not react to the pointer. */
+	& > [aria-disabled="true"] {
+		cursor: not-allowed;
+		opacity: 0.4;
+
+		&:is(:hover, :active) {
+			background: none;
+		}
+	}
+
+	& > .baui-pagination-gap {
+		min-inline-size: var(--baui-space-20);
+		text-align: center;
+	}
+
+	/* The range leads and the page size trails. On narrow screens each takes its own row. */
+	& > .baui-pagination-range {
+		flex: 1 1 100%;
+		text-align: center;
+	}
+
+	& > .baui-pagination-size {
+		display: inline-flex;
+		flex: 1 1 100%;
+		flex-wrap: wrap;
+		gap: var(--baui-space-8);
+		align-items: center;
+		justify-content: center;
+	}
+
+	/* Wide enough for the range, the default pages and the picker in one row. */
+	@container (width >= 60rem) {
+		& > .baui-pagination-range {
+			flex: 1 1 0;
+			text-align: start;
+		}
+
+		& > .baui-pagination-size {
+			flex: 1 0 auto;
+			flex-wrap: nowrap;
+			justify-content: end;
+		}
+	}
 }
