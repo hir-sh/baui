@@ -51,9 +51,10 @@ jobs:
           PR_BRANCH: ${{ github.head_ref }}
 
   # An agent with its own GitHub account reviews every push. The gate-review environment holds
-  # its secrets and only admits main, so workflows on other branches cannot read them.
+  # its secrets and only admits main, so workflows on other branches cannot read them. Pull
+  # requests from forks get no review: anyone can open one, and each review costs money.
   ai-review:
-    if: github.event.action != 'edited' || github.event.changes.base
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.event.action != 'edited' || github.event.changes.base)
     environment: gate-review
     runs-on: ubuntu-24.04
     timeout-minutes: 20

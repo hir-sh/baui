@@ -28,7 +28,7 @@ Use [focused checks](docs/sensors.md) during edits. The commit hook checks the w
 - Branch from `main` with `feat/`, `fix/`, `chore/` or `hotfix/`. Aim to merge within two days. Rebase on `main` and open a small PR back to it.
 - Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) for commits and PR titles. Follow the [team rules](commitlint.config.js): `fix(menu): Restore focus`, 72 characters max. Use an imperative verb. Add `Jira: ABC-123` when applicable.
 - For breaking changes, mark both subject and PR title, e.g. `feat(menu)!: Replace the selection API`. Add migration steps in the PR. A `BREAKING CHANGE:` footer is optional.
-- Use rebase merge. The [workflow](.github/workflows/quality.yml) publishes the verified tarball as `@<owner>/baui` to private GitHub Packages on each push to `main`. PRs only build and pack.
+- Use rebase merge. The [workflow](.github/workflows/quality.yml) publishes the verified tarball as `@<owner>/baui` to GitHub Packages on each push to `main`. PRs only build and pack.
 - Keep the initial version in `package.json` fixed. The first commit seeds `0.1.0`. Each later commit bumps major for a breaking change, minor for `feat`, patch otherwise. Only the final version of each push is published.
 
 ### Connect GitHub once
