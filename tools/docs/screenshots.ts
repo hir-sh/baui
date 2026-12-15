@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { type Browser, chromium, type Page } from "@playwright/test";
@@ -38,6 +38,8 @@ const shots: Shot[] = [
 ];
 const modes = ["light", "dark"] as const;
 const output = "docs/images";
+// Shots land here first, so a failed run leaves the committed images untouched.
+const staging = "reports/docs-images";
 // Lossy WebP keeps text sharp at a fraction of the PNG size.
 const quality = 0.86;
 const margin = 12;
@@ -123,7 +125,7 @@ const run = async (browser: Browser, base: string) => {
 			page.setDefaultTimeout(15000);
 			try {
 				await load(page, `${base}iframe.html?viewMode=story&id=${shot.story}`, mode);
-				const file = join(output, `${shot.name}-${mode}.webp`);
+				const file = join(staging, `${shot.name}-${mode}.webp`);
 				writeFileSync(file, await encode(encoder, await capture(page, shot)));
 			} catch (error) {
 				throw new Error(`Could not capture ${shot.name} in ${mode} from ${shot.story}`, { cause: error });
@@ -132,6 +134,8 @@ const run = async (browser: Browser, base: string) => {
 			}
 		}
 	}
+	rmSync(output, { recursive: true, force: true });
+	renameSync(staging, output);
 	const files = readdirSync(output).map((file) => ({ file, size: statSync(join(output, file)).size }));
 	const total = files.reduce((sum, { size }) => sum + size, 0);
 	for (const { file, size } of files) {
@@ -140,8 +144,8 @@ const run = async (browser: Browser, base: string) => {
 	process.stdout.write(`Captured ${String(files.length)} images, ${String(Math.round(total / 1024))} KB in all.\n`);
 };
 
-rmSync(output, { recursive: true, force: true });
-mkdirSync(output, { recursive: true });
+rmSync(staging, { recursive: true, force: true });
+mkdirSync(staging, { recursive: true });
 const server = await preview({
 	configFile: false,
 	build: { outDir: "reports/storybook" },
