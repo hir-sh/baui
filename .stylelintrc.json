@@ -31,7 +31,12 @@
 		"declaration-property-value-disallowed-list": {
 			"outline": ["/^none$/i", "/^0(?:px)?$/"],
 			"outline-width": ["/^0(?:px)?$/"],
-			"/^transition(-property)?$/": ["/\\ball\\b/"]
+			"/^transition(-property)?$/": ["/\\ball\\b/"],
+			"/^(?:color|-webkit-text-fill-color)$/": [
+				"/--baui-tone-(?:surface|edge|solid)\\b/",
+				"/--baui-accent(?:-hover|-pressed)?(?![-\\w])/"
+			],
+			"/^(?:background(?:-color)?|border(?:-[a-z]+)*|outline(?:-color)?)$/": ["/--baui-accent-ink\\b/"]
 		},
 		"declaration-property-unit-disallowed-list": { "font-size": ["px"] }
 	}

@@ -8,6 +8,7 @@ import { checkConsumer } from "./consumer.ts";
 import { compare, gallery } from "./gallery.ts";
 import { inspectSpacing } from "./gaps.ts";
 import { checkIcons } from "./icons.ts";
+import { inspectTints } from "./paint.ts";
 import { checkWidths } from "./references.ts";
 import { captureStates } from "./states.ts";
 
@@ -106,7 +107,7 @@ const inspect = async (page: Page, mode: Profile["mode"]) => {
 	const icons = await root.evaluate(checkIcons);
 	issues.push(...icons.issues);
 	manual.push(...icons.manual);
-	issues.push(...(await inspectSpacing(root)));
+	issues.push(...(await inspectSpacing(root)), ...(await inspectTints(root)));
 	return { issues, manual };
 };
 
