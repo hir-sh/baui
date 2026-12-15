@@ -115,6 +115,10 @@ const checkCommands = (cwd: string, installed: string, pkg: Package) => {
 
 export const checkConsumer = (cwd: string, pkg: Package, archive: string) => {
 	const installed = unpack(cwd, pkg, archive);
+	ok(
+		pkg.license === "MIT" && readFileSync(join(installed, "LICENSE"), "utf8").startsWith("MIT License"),
+		"Ship the MIT license",
+	);
 	checkCommands(cwd, installed, pkg);
 	const file = join(cwd, "consumer.mts");
 	writeFileSync(
