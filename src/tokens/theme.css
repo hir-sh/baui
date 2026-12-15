@@ -1,43 +1,9 @@
 :root {
-	--baui-primary: light-dark(#8056e7, #b296ff);
-	--baui-secondary: light-dark(#be7713, #ffc561);
 	--baui-body-font: "DM Sans", system-ui, sans-serif;
 	--baui-display-font: var(--baui-body-font);
-	--baui-ink: light-dark(#19191f, #f6f6fa);
-	--baui-mute: light-dark(#61636e, #b8b9c6);
-	--baui-panel: light-dark(#ffffff, #21232c);
-	--baui-soft: light-dark(#f5f6f8, #30323e);
-	--baui-action: light-dark(#1b1b21, #fafaff);
-	--baui-inverse: light-dark(#ffffff, #16171d);
-	--baui-hover: light-dark(#ebedf1, #3c3f4d);
-	--baui-pressed: light-dark(#dfe2e9, #494d5e);
-	--baui-line: light-dark(#eaeaf0, #383a48);
-	--baui-edge: light-dark(#82848f, #9093a2);
-	--baui-focus: light-dark(#4936bb, #f9e191);
-	--baui-green: light-dark(#11653c, #8ff1bd);
-	--baui-red: light-dark(#9b382e, #ffafa2);
-	--baui-info: light-dark(#194f90, #b1d6ff);
-	--baui-warning: light-dark(#794603, #ffcf84);
 	--baui-white: #ffffff;
-	--baui-lavender: light-dark(#dfd4ff, #393254);
-	--baui-mint: light-dark(#c8efdf, #204639);
-	--baui-peach: light-dark(#ffe0c7, #533528);
-	--baui-blue: light-dark(#cee5ff, #233c5d);
-	--baui-canvas: linear-gradient(light-dark(#eeeffa, #1e1f2d), transparent 22rem) light-dark(#f5f6f9, #15161e);
 	--baui-shadow: 0 2px 5px #302e5203, 0 8px 28px #302e5204;
-	--baui-dock-shadow:
-		0 1px 3px -1px light-dark(#34346209, #08091b18), 0 4px 12px -4px light-dark(#3434620e, #08091b24),
-		0 10px 28px -10px light-dark(#34346210, #08091b28);
-	--baui-floating-shadow: 0 3px 8px #14133108, 0 14px 42px light-dark(#1717331a, #07070b66);
-	--baui-backdrop: light-dark(#17192645, #08091188);
 	--baui-tooltip-shadow: 0 3px 7px #18142014;
-	--baui-dock-glass: linear-gradient(
-		to bottom,
-		light-dark(#ffffff96, #414456a6),
-		light-dark(#f8f9ff99, #242637b3) 40%,
-		light-dark(#f0f3ffac, #191a29bf)
-	);
-	--baui-dock-ink: light-dark(#2d2e40, #f6f6ff);
 	--baui-space-1: 0.0625rem;
 	--baui-space-2: 0.125rem;
 	--baui-space-3: 0.1875rem;
@@ -100,6 +66,61 @@
 	--baui-wait: 1.5s;
 }
 
+/* Each element that sets color-scheme redeclares the colors: builds that lower light-dark() resolve it where a token is declared. */
+:where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
+	--baui-primary: light-dark(#8056e7, #b296ff);
+	--baui-secondary: light-dark(#be7713, #ffc561);
+	--baui-ink: light-dark(#19191f, #f6f6fa);
+	--baui-mute: light-dark(#61636e, #b8b9c6);
+	--baui-panel: light-dark(#ffffff, #21232c);
+	--baui-soft: light-dark(#f5f6f8, #30323e);
+	--baui-action: light-dark(#1b1b21, #fafaff);
+	--baui-inverse: light-dark(#ffffff, #16171d);
+	--baui-hover: light-dark(#ebedf1, #3c3f4d);
+	--baui-pressed: light-dark(#dfe2e9, #494d5e);
+	--baui-line: light-dark(#eaeaf0, #383a48);
+	--baui-edge: light-dark(#82848f, #9093a2);
+	--baui-focus: light-dark(#4936bb, #f9e191);
+	--baui-green: light-dark(#11653c, #8ff1bd);
+	--baui-red: light-dark(#9b382e, #ffafa2);
+	--baui-info: light-dark(#194f90, #b1d6ff);
+	--baui-warning: light-dark(#794603, #ffcf84);
+	--baui-lavender: light-dark(#dfd4ff, #393254);
+	--baui-mint: light-dark(#c8efdf, #204639);
+	--baui-peach: light-dark(#ffe0c7, #533528);
+	--baui-blue: light-dark(#cee5ff, #233c5d);
+	--baui-canvas: linear-gradient(light-dark(#eeeffa, #1e1f2d), transparent 22rem) light-dark(#f5f6f9, #15161e);
+	--baui-dock-shadow:
+		0 1px 3px -1px light-dark(#34346209, #08091b18), 0 4px 12px -4px light-dark(#3434620e, #08091b24),
+		0 10px 28px -10px light-dark(#34346210, #08091b28);
+	--baui-floating-shadow: 0 3px 8px #14133108, 0 14px 42px light-dark(#1717331a, #07070b66);
+	--baui-backdrop: light-dark(#17192645, #08091188);
+	--baui-dock-glass: linear-gradient(
+		to bottom,
+		light-dark(#ffffff96, #414456a6),
+		light-dark(#f8f9ff99, #242637b3) 40%,
+		light-dark(#f0f3ffac, #191a29bf)
+	);
+	--baui-dock-ink: light-dark(#2d2e40, #f6f6ff);
+	--baui-action-hover: light-dark(#37383e, #e2e3ea);
+	--baui-action-pressed: light-dark(#494a52, #cdd0dc);
+	--baui-switch-off: light-dark(#838591, #707382);
+	--baui-metric-track: light-dark(#dbdee7, #474959);
+	--baui-badge-success-fill: light-dark(#ddf8eb, #183d37);
+	--baui-badge-warning: light-dark(#83510b, #ffda90);
+	--baui-badge-warning-fill: light-dark(#fff1cf, #4e3d23);
+	--baui-badge-info: light-dark(#345799, #b9d3ff);
+	--baui-badge-info-fill: light-dark(#e6efff, #273a5b);
+
+	@media (width >= 39rem) {
+		--baui-canvas:
+			radial-gradient(ellipse 58% 62% at 0% 0%, light-dark(#e0edf9, #1b2536), transparent),
+			radial-gradient(ellipse 62% 51% at 100% 0%, light-dark(#fbeee4, #29212b), transparent),
+			radial-gradient(ellipse 64% 50% at 45% 0%, light-dark(#eeebfd, #232139), transparent),
+			light-dark(#f1f3f7, #14151d);
+	}
+}
+
 @supports (corner-shape: superellipse(1.4)) {
 	:root {
 		--baui-corner-scale: 1.268;
@@ -115,11 +136,6 @@
 		--baui-text-title: clamp(1.875rem, 2.65vw, 2.75rem);
 		--baui-weight-title: 570;
 		--baui-text-heading: clamp(1.15rem, 1.48vw, 1.45rem);
-		--baui-canvas:
-			radial-gradient(ellipse 58% 62% at 0% 0%, light-dark(#e0edf9, #1b2536), transparent),
-			radial-gradient(ellipse 62% 51% at 100% 0%, light-dark(#fbeee4, #29212b), transparent),
-			radial-gradient(ellipse 64% 50% at 45% 0%, light-dark(#eeebfd, #232139), transparent),
-			light-dark(#f1f3f7, #14151d);
 	}
 }
 

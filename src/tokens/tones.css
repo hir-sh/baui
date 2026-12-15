@@ -86,9 +86,11 @@
 
 /*
  * One saturated accent per screen: a hero card or the confirm action of a sheet. Declared on the
- * root only, like the theme tokens, so an app can override it there or on any wrapper.
+ * same elements as the theme colors, so builds that lower light-dark() resolve it in each scheme.
+ * tests/tokens.test.ts keeps this selector and the forced-colors one below in step with theme.css.
+ * Override it on .baui.
  */
-:root {
+:where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
 	--baui-accent: light-dark(#6c47e0, #7a58f0);
 	--baui-accent-hover: light-dark(#5a36cf, #6a47e2);
 	--baui-accent-pressed: light-dark(#4c2bb8, #5c39d2);
@@ -97,7 +99,7 @@
 
 /* Forced colors replace tints. Marks and outlines that read these roles stay visible. */
 @media (forced-colors: active) {
-	:where(:root, [data-tone]) {
+	:where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"]), [data-tone]) {
 		--baui-tone-surface: Canvas;
 		--baui-tone-edge: CanvasText;
 		--baui-tone-ink: CanvasText;
