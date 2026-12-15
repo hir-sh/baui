@@ -1,7 +1,9 @@
 import "@stories/forma/layout.css";
 
 import { example } from "@stories/example";
+import { fn } from "storybook/test";
 
+import Button from "@/components/actions/Button";
 import Field from "@/components/forms/Field";
 import Input from "@/components/forms/Input";
 import Heading from "@/components/foundations/Heading";
@@ -41,6 +43,14 @@ export const Playground = example(
 			</Stack>
 		</Panel>
 	),
+	{
+		actions: {
+			control: "select",
+			options: ["None", "Retry"],
+			mapping: { None: undefined, Retry: <Button>Retry</Button> },
+		},
+		onDismiss: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } },
+	},
 );
 
 export const Translated = {
@@ -51,5 +61,18 @@ export const Translated = {
 		lang: "ar",
 		tone: "warning",
 		children: "أُرسل هذا التقرير اليوم بالفعل. تحقّق من عنوان البريد الإلكتروني للمستلم قبل إرسال التقرير مرة أخرى.",
+	},
+};
+
+/** A heading, a fix and a dismiss button for errors people can act on or set aside. */
+export const Actions = {
+	...Playground,
+	args: {
+		...Playground.args,
+		actions: <Button variant="secondary">Retry sending</Button>,
+		children: "The mail server did not answer. Your report is saved as a draft.",
+		dismissLabel: "Dismiss",
+		heading: "Report not sent",
+		onDismiss: fn(),
 	},
 };
