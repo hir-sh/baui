@@ -16,12 +16,17 @@
 		block-size: 100dvh;
 	}
 
+	/* Only the edge that faces the page needs a line. The others meet the viewport. */
 	&[data-edge="end"] {
 		margin-inline-start: auto;
+		border-block-width: 0;
+		border-inline-end-width: 0;
 	}
 
 	&[data-edge="start"] {
 		margin-inline-end: auto;
+		border-block-width: 0;
+		border-inline-start-width: 0;
 	}
 
 	&[data-edge="bottom"] {
@@ -29,7 +34,22 @@
 		max-block-size: calc(100dvh - var(--baui-space-16));
 		margin-block-start: auto;
 		margin-inline: auto;
+		border-block-end-width: 0;
 		border-start-start-radius: var(--baui-panel-radius);
 		border-start-end-radius: var(--baui-panel-radius);
+	}
+
+	/* A sheet narrower than the viewport also shows its sides. */
+	@media (width < 36rem) {
+		&[data-edge="bottom"] {
+			border-inline-width: 0;
+		}
+	}
+
+	/* A side drawer fills a phone, so its facing edge meets the viewport too. */
+	@media (width <= 30rem) {
+		&:not([data-edge="bottom"]) {
+			border-inline-width: 0;
+		}
 	}
 }

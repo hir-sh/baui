@@ -33,6 +33,11 @@
 		text-wrap: pretty;
 	}
 
+	/* A title and its explanation read as one group. Actions keep the full gap. */
+	& > :is(h1, h2, h3, h4) + p {
+		margin-block-start: calc(var(--baui-space-6) - var(--baui-gap));
+	}
+
 	@container (inline-size < 17rem) {
 		& > form:where([method="dialog"]) > .baui-cluster > .baui-action:where(:not(.baui-icon-button)) {
 			inline-size: 100%;
