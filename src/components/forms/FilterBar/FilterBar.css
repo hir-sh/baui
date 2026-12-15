@@ -15,3 +15,19 @@
 		gap: var(--baui-space-20);
 	}
 }
+
+/* Active filters take their own row below the controls. */
+.baui-filter-chips {
+	display: flex;
+	flex: 1 1 100%;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	align-items: center;
+
+	& ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: inherit;
+		list-style: none;
+	}
+}

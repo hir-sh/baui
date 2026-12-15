@@ -819,20 +819,38 @@
 		{
 			"name": "Checkbox",
 			"runtime": true,
-			"description": "Supply a value when several checkboxes share a form name.",
-			"signature": "(props: ChoiceProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"description": "Use checked or defaultChecked. Supply a value when several checkboxes share a form name.",
+			"signature": "({ indeterminate, onChange, ref, ...props }: CheckboxProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "label",
 					"optional": false,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Visible name beside the control. The whole row toggles it."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Supporting text below the label. The control announces it as its description."
+				},
+				{
+					"name": "error",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Correction below the label. Marks the control invalid and announces the message."
 				},
 				{
 					"name": "labelProps",
 					"optional": true,
 					"type": "Omit<DetailedHTMLProps<LabelHTMLAttributes<HTMLLabelElement>, HTMLLabelElement>, \"children\" | \"htmlFor\"> | undefined",
 					"description": "Style or reference the whole clickable row. Input props and ref stay on the control."
+				},
+				{
+					"name": "indeterminate",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Show a mixed state until you clear it, for example while only some nested items are checked. Needs scripts."
 				}
 			],
 			"native": [
@@ -1633,9 +1651,72 @@
 		{
 			"name": "FilterBar",
 			"runtime": true,
-			"description": "Group related controls in a form. Provide a legend or aria-label.",
-			"signature": "({ className, ...props }: DetailedHTMLProps<FieldsetHTMLAttributes<HTMLFieldSetElement>, HTMLFieldSetElement>) => Element",
-			"properties": [],
+			"description": "Group related controls in a form. Provide a legend or aria-label. Add filters to show removable chips.",
+			"signature": "({ children, className, clearHref, clearLabel, filters, filtersLabel, onClear, onRemove, ...props }: FilterBarProps) => Element",
+			"properties": [
+				{
+					"name": "filters",
+					"optional": true,
+					"type": "readonly AppliedFilter[] | undefined",
+					"description": "Active filters, shown as removable chips after the controls. Give each an href or handle onRemove.",
+					"fields": [
+						{
+							"name": "id",
+							"optional": false,
+							"type": "string",
+							"description": "Stable key passed to onRemove."
+						},
+						{
+							"name": "label",
+							"optional": false,
+							"type": "ReactNode",
+							"description": "Visible chip text, such as \"Status: Late\"."
+						},
+						{
+							"name": "removeLabel",
+							"optional": false,
+							"type": "string",
+							"description": "Name of the remove action. Start with the visible text, such as \"Status: Late, remove\"."
+						},
+						{
+							"name": "href",
+							"optional": true,
+							"type": "string",
+							"description": "Link to the results without this filter, for pages without scripts. With onRemove, a plain click calls it instead."
+						}
+					]
+				},
+				{
+					"name": "filtersLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Name of the chip list, such as \"Active filters\"."
+				},
+				{
+					"name": "onRemove",
+					"optional": true,
+					"type": "((id: string) => void) | undefined",
+					"description": "Remove the filter with this id. Called when its remove control is pressed, after focus moves to the next chip."
+				},
+				{
+					"name": "clearLabel",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Visible text of the action that removes every filter. Shown while filters are active."
+				},
+				{
+					"name": "clearHref",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Link to the unfiltered results, for pages without scripts. With onClear, a plain click calls it instead."
+				},
+				{
+					"name": "onClear",
+					"optional": true,
+					"type": "(() => void) | undefined",
+					"description": "Remove every filter. Called when clear all is pressed."
+				}
+			],
 			"native": [
 				0, 1, 300, 301, 307, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
 				25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
@@ -2711,7 +2792,19 @@
 					"name": "label",
 					"optional": false,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Visible name beside the control. The whole row toggles it."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Supporting text below the label. The control announces it as its description."
+				},
+				{
+					"name": "error",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Correction below the label. Marks the control invalid and announces the message."
 				},
 				{
 					"name": "labelProps",
@@ -13957,7 +14050,19 @@
 					"name": "label",
 					"optional": false,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Visible name beside the control. The whole row toggles it."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Supporting text below the label. The control announces it as its description."
+				},
+				{
+					"name": "error",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Correction below the label. Marks the control invalid and announces the message."
 				},
 				{
 					"name": "labelProps",
