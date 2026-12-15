@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 import { AxeBuilder } from "@axe-core/playwright";
 import { type BrowserContext, expect, type Page, test as base } from "@playwright/test";
 
+import { scriptless } from "./ui.ts";
+
 // Give axe and the page the same origin for stylesheet reads, without a server.
 export const openFixture = async (page: Page, html: URL, assets: URL[]) => {
 	const origin = "https://fixture.test";
@@ -52,6 +54,7 @@ const test = base.extend<{ noScripts: Page }>({
 		try {
 			const errors = collectErrors(context);
 			const page = await context.newPage();
+			scriptless.add(page);
 			await provide(page);
 			// Axe needs script events. Run it on the paired, script-enabled page.
 			await checkOverflow(page);
