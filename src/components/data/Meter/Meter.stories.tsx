@@ -44,3 +44,21 @@ export const Levels = {
 		</div>
 	),
 };
+
+/** A limit marks the level to stay under. Past it the bar warns, and the note says what the tick means. */
+export const Limit = {
+	...Playground,
+	args: {
+		label: "Weekly usage",
+		lang: "en",
+		value: 0.87,
+		limit: 0.8,
+		limitLabel: "Limit 80%",
+	},
+	argTypes: { ...Playground.argTypes, value: { control: { type: "range", min: 0, max: 1, step: 0.01 } } },
+};
+
+export const LimitTranslated = {
+	...translated(Limit, { label: "الاستخدام الأسبوعي", limitLabel: "الحد ٨٠٪" }),
+	name: "Limit translated",
+};
