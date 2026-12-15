@@ -1,31 +1,82 @@
-.baui-progress:not([hidden]) {
+/* Progress and Meter share the labelled layout: name and reading on one row, the bar below. */
+.baui-gauge {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: var(--baui-space-8) var(--baui-space-12);
+	align-items: baseline;
+	font-size: var(--baui-text-md);
+
+	& > label {
+		font-weight: var(--baui-weight-580);
+	}
+
+	& > span {
+		font-variant-numeric: tabular-nums;
+		color: var(--baui-mute);
+		text-align: end;
+	}
+
+	& > :is(progress, meter) {
+		grid-column: 1 / -1;
+	}
+}
+
+/* Progress and Meter draw the same pill track. Forced colors keep the native controls. */
+:is(.baui-progress, .baui-meter):not([hidden]) {
 	display: block;
 	inline-size: 100%;
 	block-size: var(--baui-space-16);
+
+	@media (forced-colors: none) {
+		block-size: var(--baui-space-8);
+		overflow: hidden;
+		appearance: none;
+		background: var(--baui-soft);
+		border: 0;
+		border-radius: var(--baui-pill);
+	}
+}
+
+.baui-progress:not([hidden]) {
 	accent-color: var(--baui-primary);
 
 	@media (forced-colors: none) {
-		&:not(:indeterminate) {
-			block-size: var(--baui-space-8);
-			overflow: hidden;
-			appearance: none;
-			background: var(--baui-soft);
-			border: 0;
-			border-radius: var(--baui-pill);
+		&::-webkit-progress-bar {
+			background: transparent;
+		}
 
-			&::-webkit-progress-bar {
+		&::-webkit-progress-value {
+			background: var(--baui-primary);
+			border-radius: var(--baui-pill);
+		}
+
+		&::-moz-progress-bar {
+			background: var(--baui-primary);
+			border-radius: inherit;
+		}
+
+		/* Unknown amounts tint the whole track, or sweep a segment along it when motion is welcome. */
+		&:indeterminate {
+			background: color-mix(in srgb, var(--baui-primary) 32%, var(--baui-soft));
+
+			&::-moz-progress-bar {
 				background: transparent;
 			}
 
-			&::-webkit-progress-value {
-				background: var(--baui-primary);
-				border-radius: var(--baui-pill);
-			}
-
-			&::-moz-progress-bar {
-				background: var(--baui-primary);
-				border-radius: inherit;
+			@media (prefers-reduced-motion: no-preference) {
+				background: linear-gradient(var(--baui-primary) 0 0) -50% 0 / 35% 100% no-repeat var(--baui-soft);
+				animation: baui-sweep var(--baui-wait) ease-in-out infinite;
 			}
 		}
+	}
+}
+
+.baui-progress:indeterminate:dir(rtl) {
+	animation-direction: reverse;
+}
+
+@keyframes baui-sweep {
+	to {
+		background-position-x: 150%;
 	}
 }
