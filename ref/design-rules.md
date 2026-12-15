@@ -270,8 +270,53 @@ Light is the default. Use `color-scheme: light` at the root and switch it to `da
 | `--focus` | `#4936bb` | `#f9e191` | Keyboard focus |
 | `--green` | `#11653c` | `#8ff1bd` | Positive change, delivered |
 | `--red` | `#9b382e` | `#ffafa2` | Negative change, error |
+| `--accent` | `#6c47e0` | `#7a58f0` | One hero card or confirm action per screen |
+| `--accent-ink` | `#ffffff` | `#ffffff` | Text and icons on `--accent` |
 
-**Primary action and primary color are different roles.** Keep the main action near black in light mode and near white in dark mode. Use the configurable accents for data. Changing a brand color must not silently change button contrast or the meaning of success and failure.
+**Primary action and primary color are different roles.** Keep the main action near black in light mode and near white in dark mode. Use the configurable accents for data. Changing a brand color must not silently change button contrast or the meaning of success and failure. The accent is a third role. It marks the one thing a screen is about, such as the next scheduled item or the confirm action of a sheet.
+
+### Give color a job
+
+The page stays neutral: the canvas, white panels, the near-black main action and the black active pill. Add color only where it tells someone something. A tint that only decorates competes with the tints that matter.
+
+| Job | Color | Pair it with | Example |
+| --- | --- | --- | --- |
+| Category | A tone's surface and ink | A word on a chip, tag or event, or an icon on a tile | Post blue, story pink, video peach, page change lime, agent run lavender, holiday yellow |
+| Status | A status tone | A word and an icon on a badge | Ready in green with a check, waiting in amber with a clock, stopped in red with a cross |
+| Attention | A tinted card | A title, the reason and one next action | A reply waits for approval. A job stopped. A usage limit paused an agent. |
+| Hero | `--accent` with `--accent-ink` | A title and one action | The next scheduled post, the approve button of a sheet |
+| Identity | A tone derived from the name | Initials in the tone's ink | Avatars without a photo |
+
+1. **Never let color stand alone.** Print the word. Add an icon to a status, since a check, a clock and a cross differ without color. A dot or a stripe only repeats what the text says.
+2. **Keep neutral surfaces as the base.** Tint small things: chips, badges, icon tiles, avatars and calendar events. Tint at most three attention cards at the top of a page. Keep forms, tables, charts and long text on neutral panels.
+3. **Use one saturated hero per screen.** Fill one hero card or the confirm button of one sheet with the accent. A current-time line or event dots may share it when they mark the same thing. Keep the main page action near black. Never place two accent fills side by side.
+4. **Keep status and category apart.** Green, amber and red mean ready, waiting and stopped. Blue also means information. Give categories tones in this order: blue, pink, peach, lime, lavender, yellow, sky, mint. Avoid green, amber and red for categories on screens that show status.
+5. **Give each meaning one tone across the product.** A category keeps its tone in chips, calendar events, list tiles, filters and attention cards. An attention card takes its status tone when something stopped or waits, otherwise the tone of what it is about.
+6. **Pick text for the surface.** Use the tone's ink for short labels and icons. Use `--ink` for titles and values on tinted cards and `--mute` for supporting text. Never put text on a solid color.
+7. **Draw marks in solid.** Dots, stripes, bars and the edge of a row that needs attention use the solid color. The edge color is decorative. Use it for a dashed pending outline or a divider inside a tinted card.
+8. **Keep shapes in forced colors.** System colors replace every tint. Give each tinted surface a 1 px `CanvasText` border and keep its words and icons. Marks that read the tone roles turn `CanvasText`.
+
+### Tones
+
+Set `data-tone` on an element to resolve four roles there: `--baui-tone-surface`, `--baui-tone-edge`, `--baui-tone-ink` and `--baui-tone-solid`. Components with a `tone` prop set the attribute. The status names `success`, `warning`, `danger`, `error` and `info` resolve to green, amber, red, red and blue. Each pair is light / dark.
+
+| Tone | Surface | Ink | Solid | Edge | Typical meaning |
+| --- | --- | --- | --- | --- | --- |
+| `blue` | `#e6efff / #273a5b` | `#345799 / #b9d3ff` | `#3f6fd1 / #7ea9ff` | `#9fbcef / #4a6698` | Information, first category |
+| `sky` | `#dbf0fb / #1c3a4a` | `#145a7a / #a6dcf7` | `#1f84b8 / #5cc2f0` | `#8fcbe8 / #3b6c84` | Category |
+| `mint` | `#c8efdf / #204639` | `#11604a / #9ce9cc` | `#1f8f69 / #4fd3a4` | `#7fcfae / #3f7a63` | Category |
+| `green` | `#ddf8eb / #183d37` | `#11653c / #8ff1bd` | `#22914f / #5ad98f` | `#8fd5b0 / #3a7360` | Ready, on track, delivered |
+| `lime` | `#e7f5c0 / #2e3a15` | `#46600a / #cdea8a` | `#5f8a0e / #a6d44a` | `#aacf5c / #5c7228` | Category |
+| `yellow` | `#fbf0b8 / #423a12` | `#665300 / #f4de78` | `#9c7f00 / #e2c43a` | `#dcc45a / #7a6a22` | Category |
+| `amber` | `#fff1cf / #4e3d23` | `#83510b / #ffda90` | `#b06f05 / #f2b04a` | `#ecc271 / #8a6a34` | Waiting, paused, warning |
+| `peach` | `#ffe0c7 / #533528` | `#8a4214 / #ffc9a3` | `#c45f1c / #ff9a5c` | `#f2a877 / #93603f` | Category |
+| `pink` | `#fcdde8 / #4d2537` | `#982a57 / #ffb4d0` | `#d1407a / #ff82b0` | `#ec9ab9 / #8c4766` | Category |
+| `red` | `#fde4e1 / #4a2a2c` | `#9b382e / #ffafa2` | `#cf3f30 / #ff7b69` | `#e7a49b / #8a4f4a` | Stopped, failed, error |
+| `lavender` | `#e6defe / #393254` | `#5233b0 / #cdbcff` | `#7a52e6 / #a68bff` | `#a891f2 / #6c5a9e` | Category, focus or tip |
+
+- Map each category to a tone once, in data. Pass the same tone to its chip, event, tile and filter.
+- Let an avatar derive a stable tone from a name. Set the tone when a person already has a color elsewhere.
+- Recolor a tone in your own stylesheet, for example `[data-tone="pink"] { --baui-tone-surface: … }`. Rules outside the `baui` layer win. Measure every pair again.
 
 ### Theme and type defaults
 
@@ -318,7 +363,7 @@ h2 { font-size: 1.22rem; font-weight: 620; letter-spacing: -.044em }
 - Phone: use one vertical wash from `#eeeffa` or `#1e1f2d` to transparent over `22rem`. This keeps the small header quiet.
 - Metric tones in reading order: lavender `#dfd4ff / #393254`, mint `#c8efdf / #204639`, peach `#ffe0c7 / #533528`, blue `#cee5ff / #233c5d`. Each pair is light / dark.
 - Start each tile at `color-mix(in srgb, var(--tone) 57%, var(--panel))`. End at `var(--tone)` along a `122deg` gradient. Use `--ink` for its label and value. Put the delta on a small 72% panel tint.
-- Keep categorical color separate from status. Pair Delivered with a green tint, Pending with amber and Shipped with blue. Always print the word. Pair change colors with an arrow and an accessible direction such as “Down 2.1% from the previous period”.
+- Pair Delivered with a green tint, Pending with amber and Shipped with blue. Always print the word. Pair change colors with an arrow and an accessible direction such as “Down 2.1% from the previous period”.
 
 ### Check the actual pair
 
@@ -332,6 +377,12 @@ Use [WCAG 2.2](https://www.w3.org/TR/WCAG22/) AA as the floor. Aim for at least 
 | Inverse on action | 17.14:1 | 17.19:1 | Filled buttons and selections |
 | Secondary on panel | 3.60:1 | 10.00:1 | Works for a line on the panel. Use neutral text for its legend. |
 | Divider on panel | 1.20:1 | 1.39:1 | Decoration only |
+| Tone ink on its surface, worst tone | 5.79:1 | 6.96:1 | Labels and icons on tints |
+| Muted on a tone surface, worst tone | 4.62:1 | 5.35:1 | Supporting text on attention cards |
+| Tone solid on panel, worst tone | 3.85:1 | 5.78:1 | Dots, stripes and bars |
+| Tone solid on its surface, worst tone | 3.25:1 | 4.41:1 | Marks inside tinted cards |
+| Tone edge on panel, worst tone | 1.68:1 | 2.39:1 | Decoration only |
+| Accent ink on accent | 5.81:1 | 4.69:1 | Hero card and confirm action |
 
 1. Measure the foreground against the surface directly beneath it. For a gradient, check both ends and the area behind the text. For glass, scroll light, dark and colorful content under each label.
 2. Use the worst result. Light-mode `--mute` on the lavender endpoint is only **4.26:1**. Use `--ink` there (**12.50:1**). Never round a failing value up to a pass.

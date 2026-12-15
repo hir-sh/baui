@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+
+import { parse } from "postcss";
 import { expect, it } from "vitest";
 
 import { tokens } from "../src/tokens/index.ts";
@@ -5,4 +8,82 @@ import { tokenNames } from "../tools/styles.ts";
 
 it("exposes a live reference for every CSS token, including responsive overrides", () => {
 	expect(tokens).toEqual(Object.fromEntries(tokenNames().map((name) => [name, `var(${name})`])));
+});
+
+type Pair = readonly [light: string, dark: string];
+
+const channel = (hex: string) => {
+	const value = Number.parseInt(hex, 16) / 255;
+	return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+};
+const luminance = (color: string) => {
+	const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((start) => channel(color.slice(start, start + 2)));
+	return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+};
+const contrast = (one: string, other: string) => {
+	const [high = 0, low = 0] = [luminance(one), luminance(other)].sort((a, b) => b - a);
+	return (high + 0.05) / (low + 0.05);
+};
+const pair = (value: string): Pair => {
+	const [, light = value, dark = value] = /^light-dark\((#[\da-f]{6}), (#[\da-f]{6})\)$/u.exec(value) ?? [];
+	return [light, dark];
+};
+const rules = (path: string) => {
+	const found = new Map<string, Map<string, string>>();
+	parse(readFileSync(path, "utf8")).walkDecls((decl) => {
+		if (decl.parent?.type !== "rule" || decl.parent.parent?.type !== "root") {
+			return;
+		}
+		const { selector } = decl.parent;
+		found.set(selector, (found.get(selector) ?? new Map<string, string>()).set(decl.prop, decl.value));
+	});
+	return found;
+};
+// Tones reference status and tint tokens, so measure the values those tokens hold.
+const shared = new Map([
+	...(rules("src/tokens/theme.css").get(":root") ?? []),
+	...(rules("src/tokens/records.css").get(":root") ?? []),
+]);
+const resolve = (value: string): string => {
+	const [, name] = /^var\((--[\w-]+)\)$/u.exec(value) ?? [];
+	return name === undefined ? value : resolve(shared.get(name) ?? "");
+};
+const declarations = (path: string) =>
+	new Map(
+		[...rules(path)].map(([selector, values]) => [
+			selector,
+			new Map([...values].map(([prop, value]): [string, Pair] => [prop, pair(resolve(value))])),
+		]),
+	);
+
+it("keeps text on every tone readable and its marks visible in both themes", () => {
+	const theme = declarations("src/tokens/theme.css").get(":root");
+	const tones = declarations("src/tokens/tones.css");
+	const panel = theme?.get("--baui-panel");
+	const mute = theme?.get("--baui-mute");
+	const failures: string[] = [];
+	const check = (name: string, foreground: Pair | undefined, background: Pair | undefined, minimum: number) => {
+		for (const scheme of [0, 1] as const) {
+			const ratio = contrast(foreground?.[scheme] ?? "", background?.[scheme] ?? "");
+			if (!(ratio >= minimum)) {
+				failures.push(`${name} ${scheme === 0 ? "light" : "dark"}: ${ratio.toFixed(2)}`);
+			}
+		}
+	};
+	const named = [...tones].filter(([selector]) => selector.includes("data-tone"));
+	for (const [selector, roles] of named) {
+		const surface = roles.get("--baui-tone-surface");
+		check(`${selector} ink on surface`, roles.get("--baui-tone-ink"), surface, 4.5);
+		check(`${selector} ink on panel`, roles.get("--baui-tone-ink"), panel, 4.5);
+		check(`${selector} muted text on surface`, mute, surface, 4.5);
+		check(`${selector} solid on surface`, roles.get("--baui-tone-solid"), surface, 3);
+		check(`${selector} solid on panel`, roles.get("--baui-tone-solid"), panel, 3);
+	}
+	const accent = [...tones.values()].find((roles) => roles.has("--baui-accent"));
+	for (const fill of ["--baui-accent", "--baui-accent-hover", "--baui-accent-pressed"]) {
+		check(`${fill} under its text`, accent?.get("--baui-accent-ink"), accent?.get(fill), 4.5);
+	}
+	check("accent on panel", accent?.get("--baui-accent"), panel, 3);
+	expect(named).toHaveLength(11);
+	expect(failures).toEqual([]);
 });
