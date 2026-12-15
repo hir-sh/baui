@@ -13,7 +13,7 @@ AI agents build, review and release BAUI, and the gates below apply to every cha
 - Use [focused checks and background feedback](docs/sensors.md) while you edit. Run long checks on a stable tree.
 - Read the [source rules](docs/source-checks.md) before adding a component, and follow the [test paths](#test-paths).
 - [Delivery](.agents/skills/baui-delivery/SKILL.md) describes review and handoff. UI work also follows [forma-design](.agents/skills/forma-design/SKILL.md) and [baui-native](.agents/skills/baui-native/SKILL.md).
-- From an agent, run `pnpm run --silent catalog` to look up exports, or `node tools/catalog.js --mcp` for the MCP tool.
+- From an agent, run `pnpm run --silent catalog` to look up exports, or `node tools/catalog/cli.js --mcp` for the MCP tool.
 
 ## Test paths
 

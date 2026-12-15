@@ -27,18 +27,18 @@ Other findings that shaped the design:
 ## Design
 
 1. The package ships `AGENTS.md`, `llms.txt` and a skill folder `skills/baui/`. `SKILL.md` stays short. It holds setup, page composition, the component choice by job and the Forma rules. Design rules, a review checklist and typechecked page recipes load on demand.
-2. One command, `npx baui-catalog init`, copies the skill into `.claude/skills/baui` and `.agents/skills/baui`. It writes a short managed block into the project's `AGENTS.md`, and into `CLAUDE.md` when that exists. Agents then find the skill without a prompt, and the block stays current on every run.
+2. One command, `npx --no-install baui-catalog init`, copies the skill into `.claude/skills/baui` and `.agents/skills/baui`. It writes a short managed block into the project's `AGENTS.md`, and into `CLAUDE.md` when that exists. Agents then find the skill without a prompt, and the block stays current on every run.
 3. The catalog command prints compact Markdown instead of JSON. An index groups components by category, and `show <Name>` prints props, valid combinations and one example from a recipe. Generated text comes from `api/catalog.json` and the source tree, never from copied prop lists.
 4. The MCP server offers the same content as tools for every client. Claude Code also gets resources, a prompt and server instructions.
 
 ### Where it lives
 
-| Source                                   | In the package             | Notes                                                                                                                        |
-| ---------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `kit/AGENTS.md`, `llms.txt`              | package root               | Entry points for agents that open the package, and the README an agent finds first.                                          |
-| `kit/skills/baui/`                       | `skills/baui/`             | Recipes import `baui` through the repository's path alias. Packing rewrites imports and names to the published package name. |
-| generated                                | `references/components.md` | `baui-catalog index` writes it while packing, and `init` writes it again in the project.                                     |
-| `tools/catalog.js`, `tools/catalog/*.js` | `tools/`                   | Plain JavaScript, because Node does not strip types inside `node_modules`. The `.d.ts` files only serve the tests.           |
+| Source                      | In the package             | Notes                                                                                                                        |
+| --------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `kit/AGENTS.md`, `llms.txt` | package root               | Entry points for agents that open the package, and the README an agent finds first.                                          |
+| `kit/skills/baui/`          | `skills/baui/`             | Recipes import `baui` through the repository's path alias. Packing rewrites imports and names to the published package name. |
+| generated                   | `references/components.md` | `baui-catalog index` writes it while packing, and `init` writes it again in the project.                                     |
+| `tools/catalog/*.js`        | `tools/catalog/`           | Plain JavaScript, because Node does not strip types inside `node_modules`. The `.d.ts` files only serve the tests.           |
 
 The recipes are checked like source: they typecheck, pass lint, render in a unit test and import only exported components. Change a recipe when a component's API changes, then rerun the eval.
 

@@ -85,7 +85,6 @@ it("shows one component with props, native props and the shortest recipe example
 			"- data: A, label: string",
 			"- data: B",
 			"",
-			"",
 			"Example from the records recipe:",
 			"```tsx",
 			"<Chart",
@@ -95,17 +94,9 @@ it("shows one component with props, native props and the shortest recipe example
 		].join("\n"),
 	);
 	expect(formatComponent(kit, "Thing", found)).toBe(
-		[
-			"# Thing",
-			"Ungrouped.",
-			"",
-			"Props:",
-			"- none beyond the native ones",
-			"",
-			"",
-			"No recipe uses it yet.",
-			"",
-		].join("\n"),
+		["# Thing", "Ungrouped.", "", "Props:", "- none beyond the native ones", "", "No recipe uses it yet.", ""].join(
+			"\n",
+		),
 	);
 	expect(formatComponent(kit, "Nothing", found)).toBeUndefined();
 });
@@ -119,6 +110,13 @@ it("shortens a long example and keeps its closing lines", () => {
 	expect(code.slice(-5)).toEqual(["\t<p>18</p>", "\t…", "\t<p>28</p>", "\t<p>29</p>", "</Panel>"]);
 	const inline = formatComponent(kit, "Chart", [{ name: "settings", source: recipes.settings }]);
 	expect(inline).toContain("```tsx\nexport const Settings = () => <Panel><Chart data={[]} /></Panel>;\n```");
+});
+
+it("ends an example at the closing tag on its own indentation, past nested ones", () => {
+	const source =
+		"export const Nested = () => (\n\t<Panel>\n\t\t<Panel>\n\t\t\t<p>a</p>\n\t\t</Panel>\n\t\t<p>b</p>\n\t</Panel>\n);\n";
+	const shown = formatComponent(kit, "Panel", [{ name: "nested", source }]);
+	expect(shown).toContain("```tsx\n<Panel>\n\t<Panel>\n\t\t<p>a</p>\n\t</Panel>\n\t<p>b</p>\n</Panel>\n```");
 });
 
 const read = (path: string) => readFileSync(path, "utf8");

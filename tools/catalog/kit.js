@@ -74,11 +74,11 @@ export const formatIndex = ({ catalog, groups, name, version }) => {
 
 const tagStart = (name) => new RegExp(`<${name}(?=[\\s/>]|$)`, "u");
 
-// An element ends at its closing tag, at "/>" on its own line, or on its first line when it closes itself there.
+// An element ends at its closing tag or "/>" on a line of its own indentation, or on its first line when it closes there.
 const closes = (line, name, indent, first) =>
-	line.includes(`</${name}>`) ||
+	line === `${indent}</${name}>` ||
 	line === `${indent}/>` ||
-	(first && new RegExp(`<${name}[\\s/][^<]*?/>`, "u").test(line));
+	(first && (line.includes(`</${name}>`) || new RegExp(`<${name}[\\s/][^<]*?/>`, "u").test(line)));
 
 // Cut the first element called `name` out of formatted JSX, using its indentation to find the end.
 const example = (source, name, limit = 24) => {
@@ -144,9 +144,11 @@ export const formatComponent = (kit, query, recipes) => {
 		"Props:",
 		...(item.properties.length === 0 ? ["- none beyond the native ones"] : item.properties.flatMap(propLines)),
 		...variantLines(item.properties),
-		item.native.length > 0
-			? `Also takes ${String(item.native.length)} native ${item.element} props such as className, id, lang, dir, aria-* and events. List them: \`npx --no-install baui-catalog ${item.name} '*'\`.`
-			: "",
+		...(item.native.length > 0
+			? [
+					`Also takes ${String(item.native.length)} native ${item.element} props such as className, id, lang, dir, aria-* and events. List them: \`npx --no-install baui-catalog ${item.name} '*'\`.`,
+				]
+			: []),
 		"",
 		found === undefined ? "No recipe uses it yet." : `Example from the ${found.recipe} recipe:`,
 		...(found === undefined ? [] : ["```tsx", found.code, "```"]),

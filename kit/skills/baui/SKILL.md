@@ -60,7 +60,7 @@ Order the page by the question it answers: context (title, period), the answer (
 | Overlays and extra detail                       | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Disclosure`                                                                                       |
 | Text                                            | `Heading` (`level={1}` once per page), `Text` (`tone="muted"`, `tabular` for numbers)                                                        |
 
-List every component with `npx baui-catalog index`. Read one with `npx baui-catalog show Name`, which prints its props and an example. Do not read `dist` declarations or `catalog.json` whole.
+List every component with `npx --no-install baui-catalog index`. Read one with `npx --no-install baui-catalog show Name`, which prints its props and an example. Do not read `dist` declarations or `catalog.json` whole.
 
 ## Keep it Forma
 
@@ -74,8 +74,8 @@ List every component with `npx baui-catalog index`. Read one with `npx baui-cata
 
 ## Work in this order
 
-1. Start from the closest recipe: `npx baui-catalog recipe overview`, `records` or `settings`. Keep its structure and replace the data.
-2. Look up only the components you use with `npx baui-catalog show Name`.
+1. Start from the closest recipe: `npx --no-install baui-catalog recipe overview`, `records` or `settings`. Keep its structure and replace the data.
+2. Look up only the components you use with `npx --no-install baui-catalog show Name`.
 3. Run the build until it passes.
 4. Review before finishing. Read [the review list](references/review.md). If you can take screenshots, check 1440 and 390 px widths against it and fix what differs.
 
