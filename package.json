@@ -33,6 +33,7 @@
 		"commitlint": "commitlint --strict",
 		"conventions": "node tools/conventions.js",
 		"release:pack": "node tools/pack.ts",
+		"agents:eval": "node tools/agents/eval.ts",
 		"sensors:start": "node tools/sensors/watch.ts",
 		"sensors:status": "node tools/sensors/status.ts",
 		"check:affected": "node tools/sensors/cli.ts check",

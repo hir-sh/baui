@@ -1,0 +1,38 @@
+{
+	"model": "claude-sonnet-5-5",
+	"judgeModel": "claude-sonnet-5-5",
+	"budgetUsd": 4,
+	"tools": ["Read", "Write", "Edit", "Glob", "Grep", "Bash", "Skill", "TodoWrite"],
+	"allowedTools": [
+		"Read",
+		"Write",
+		"Edit",
+		"Glob",
+		"Grep",
+		"Skill",
+		"TodoWrite",
+		"Bash(npm *)",
+		"Bash(npx *)",
+		"Bash(node *)",
+		"Bash(ls *)",
+		"Bash(cat *)",
+		"Bash(head *)",
+		"Bash(tail *)",
+		"Bash(grep *)",
+		"Bash(find *)",
+		"Bash(wc *)",
+		"Bash(mkdir *)"
+	],
+	"tasks": [
+		{
+			"id": "orders",
+			"reference": ["forma-desktop-preview.png", "forma-mobile-preview.png"],
+			"prompt": "Build the main screen of an admin dashboard for a small online store in this Vite + React + TypeScript app, using the installed @hir-sh/baui component library. The store owner wants to see how the store is doing this month: revenue, orders, customers and conversion rate with the change from last month, a revenue trend over the last 14 days, the best-selling products, and the most recent orders with customer, status and amount. Use realistic sample data in the code. Put the screen in src/App.tsx and add files if you like. Work without asking questions. Finish when `npm run build` passes."
+		},
+		{
+			"id": "settings",
+			"reference": ["forma-form.png", "forma-controls.png"],
+			"prompt": "Build an account settings page for a small online store's admin in this Vite + React + TypeScript app, using the installed @hir-sh/baui component library. It needs a profile section (name, email, short bio, profile photo upload), notification preferences that apply immediately (order updates, weekly report, product news), a language and time zone choice, and a save action with a confirmation message. Use realistic sample data. Put the page in src/App.tsx and add files if you like. Work without asking questions. Finish when `npm run build` passes."
+		}
+	]
+}
