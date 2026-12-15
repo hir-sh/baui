@@ -1,3 +1,10 @@
+.baui-breadcrumb li {
+	display: flex;
+	gap: var(--baui-space-8);
+	align-items: center;
+	min-block-size: var(--baui-target);
+}
+
 :is(.baui-breadcrumb, .baui-stepper) li[aria-current]:not([aria-current="false"]) {
 	font-weight: var(--baui-weight-620);
 	color: var(--baui-ink);

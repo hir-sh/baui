@@ -1,14 +1,14 @@
 .baui-stepper {
-	gap: var(--baui-gap);
+	/* Names line up and descriptions hang below. Steps sit further apart than a mark from its name.
+	   The attribute outweighs the shared centered row. */
+	&[data-orientation] {
+		gap: var(--baui-space-8) var(--baui-space-20);
+		align-items: start;
+	}
 
-	& :where(li) > span::before {
-		display: grid;
-		flex: none;
-		place-items: center;
-		min-inline-size: var(--baui-space-32);
-		aspect-ratio: 1;
-		content: counter(list-item);
-		background: var(--baui-soft);
-		border-radius: var(--baui-pill);
+	/* A column suits side panels and long step names with descriptions. */
+	&[data-orientation="vertical"] {
+		flex-direction: column;
+		row-gap: var(--baui-space-4);
 	}
 }

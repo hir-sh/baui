@@ -2,9 +2,14 @@ import type { ComponentPropsWithRef } from "react";
 
 import { classes } from "@/shared/classes";
 
+type StepperProps = ComponentPropsWithRef<"ol"> & {
+	/** Lay steps out in a row, or in a column for side panels and long step names. Defaults to "horizontal". */
+	orientation?: "horizontal" | "vertical";
+};
+
 /** List Step children in order. Set start for a flow that continues on another page. */
-const Stepper = ({ className, ...props }: ComponentPropsWithRef<"ol">) => (
-	<ol {...props} className={classes("baui-stepper", className)} />
+const Stepper = ({ className, orientation = "horizontal", ...props }: StepperProps) => (
+	<ol {...props} className={classes("baui-stepper", className)} data-orientation={orientation} />
 );
 
 export default Stepper;

@@ -34,7 +34,7 @@
 
 :is(.baui-navbar, .baui-pagination) a[aria-current]:not([aria-current="false"]),
 .baui-pagination > button[aria-current="page"],
-.baui-stepper :where(li)[aria-current="step"] > span::before,
+.baui-stepper :where(li)[aria-current="step"] .baui-step-mark,
 .baui-skip-link:focus {
 	color: var(--baui-inverse);
 	background: var(--baui-action);

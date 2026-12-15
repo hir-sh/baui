@@ -1,7 +1,72 @@
-.baui-breadcrumb li,
-.baui-stepper :where(li) > span {
+/* A step is its mark, then its name with the status and description under it. */
+.baui-step {
 	display: flex;
 	gap: var(--baui-space-8);
-	align-items: center;
+	align-items: start;
+}
+
+.baui-step-mark {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--baui-space-32);
+	aspect-ratio: 1;
+	margin-block: calc((var(--baui-target) - var(--baui-space-32)) / 2);
+	font-variant-numeric: tabular-nums;
+	background: var(--baui-soft);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
+
+	/* Steps without a mark show their place in the list. */
+	&:empty::before {
+		content: counter(list-item);
+	}
+
+	& .baui-icon {
+		inline-size: var(--baui-space-18);
+	}
+}
+
+/* Names and descriptions start one link padding in, so linked and plain names line up and links keep their pill. */
+.baui-step-text {
+	display: flex;
+	flex-direction: column;
+	align-items: start;
+	justify-content: center;
 	min-block-size: var(--baui-target);
+	padding-inline: var(--baui-space-10);
+
+	& small {
+		font-size: var(--baui-text-sm);
+		font-weight: var(--baui-weight-450);
+		color: var(--baui-mute);
+	}
+
+	& > a {
+		margin-inline: calc(-1 * var(--baui-space-10));
+	}
+}
+
+/* A problem shows in the mark, even on the current step: a red ring and a red exclamation mark. */
+.baui-stepper li[data-status="error"] .baui-step-mark {
+	color: var(--baui-red);
+	background: var(--baui-soft);
+	box-shadow: inset 0 0 0 var(--baui-space-2) currentcolor;
+}
+
+@media (forced-colors: active) {
+	.baui-step-mark {
+		border: 1px solid CanvasText;
+	}
+
+	.baui-stepper li[aria-current="step"] .baui-step-mark {
+		color: HighlightText;
+		forced-color-adjust: none;
+		background: Highlight;
+		border-color: Highlight;
+	}
+
+	.baui-stepper li[data-status="error"] .baui-step-mark {
+		border: var(--baui-space-2) solid Mark;
+	}
 }

@@ -7,12 +7,26 @@ import Step from "./Step";
 
 export default { title: "Navigation/Step", component: Step };
 
-export const Playground = example("Step", { children: "Delivery", active: true }, (props) => (
-	<Stepper {...flow}>
-		{cart(props.lang)}
-		<Step {...props} />
-		{pay(props.lang)}
-	</Stepper>
-));
+export const Playground = example(
+	"Step",
+	{
+		children: "Delivery",
+		description: "Main St 4, Ulm",
+		href: "#delivery",
+		status: "complete",
+		statusLabel: "Completed",
+	},
+	(props) => (
+		<Stepper {...flow}>
+			{cart(props.lang)}
+			<Step {...props} />
+			{pay(props.lang)}
+		</Stepper>
+	),
+);
 
-export const Translated = translated(Playground, { children: "تحديد عنوان التسليم" });
+export const Translated = translated(Playground, {
+	children: "تحديد عنوان التسليم",
+	description: "شارع النخيل 4، الرياض",
+	statusLabel: "مكتملة",
+});
