@@ -2,11 +2,13 @@ import { availableParallelism } from "node:os";
 
 import { defineConfig } from "vitest/config";
 
+import { workers } from "./tools/parallel.ts";
+
 export default defineConfig({
 	resolve: { tsconfigPaths: true },
 	test: {
 		include: ["tests/**/*.test.{ts,tsx}", "src/components/*/*/*.test.tsx"],
-		maxWorkers: Math.min(3, availableParallelism()),
+		maxWorkers: workers(Math.min(3, availableParallelism()), 0.5),
 		environment: "jsdom",
 		setupFiles: ["tests/setup.ts"],
 		allowOnly: false,

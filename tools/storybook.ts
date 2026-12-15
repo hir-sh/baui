@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { chromium, type Page } from "@playwright/test";
+import { type Browser, chromium, type Page } from "@playwright/test";
 import { preview } from "vite";
 
 import { inspectApi } from "./package/api.ts";
+import { inLanes, workers } from "./parallel.ts";
 import { checkRows, storyId, storyPaths } from "./storybookCoverage.ts";
 import { review } from "./visual/review.ts";
 
@@ -32,23 +33,26 @@ const check = async (page: Page, url: string, component: Catalog["exports"][numb
 	);
 };
 
-const controls = async (page: Page, base: string, ids: Map<string, string>) => {
+const controls = async (browser: Browser, base: string, ids: Map<string, string>) => {
 	// Read declarations independently of the JSON used by the stories.
 	const { catalog } = inspectApi(resolve("dist"), resolve("dist/index.d.ts"));
 	const components = catalog.exports.filter((entry) => entry.runtime && entry.name !== "tokens");
-	page.setDefaultTimeout(10000);
-	let count = 0;
-	for (const component of components) {
-		const id = ids.get(component.name);
-		if (id === undefined) {
-			throw new Error(`Missing story path for ${component.name} in src/index.ts`);
-		}
-		try {
-			count += await check(page, `${base}?path=/story/${id}`, component, catalog);
-		} catch (error) {
-			throw new Error(`Check ${component.name} in Storybook (${id})`, { cause: error });
-		}
-	}
+	const counts = await inLanes(workers(1, 0.25), components, async () => {
+		const page = await browser.newPage();
+		page.setDefaultTimeout(10000);
+		return async (component) => {
+			const id = ids.get(component.name);
+			if (id === undefined) {
+				throw new Error(`Missing story path for ${component.name} in src/index.ts`);
+			}
+			try {
+				return await check(page, `${base}?path=/story/${id}`, component, catalog);
+			} catch (error) {
+				throw new Error(`Check ${component.name} in Storybook (${id})`, { cause: error });
+			}
+		};
+	});
+	const count = counts.reduce((sum, rows) => sum + rows, 0);
 	process.stdout.write(`Verified ${String(components.length)} previews and ${String(count)} prop rows.\n`);
 };
 
@@ -65,10 +69,11 @@ const run = async (base: string) => {
 		}));
 		const focused = process.argv[2] === "--visual";
 		if (!focused) {
-			await controls(await browser.newPage(), base, new Map(stories.map(({ id, name }) => [name, id])));
+			await controls(browser, base, new Map(stories.map(({ id, name }) => [name, id])));
 		}
-		const context = await browser.newContext({ reducedMotion: "reduce" });
-		await review(await context.newPage(), base, stories, focused ? process.argv.slice(3) : undefined);
+		// Review opens a fresh context per story, so no state carries over between stories.
+		const open = async () => (await browser.newContext({ reducedMotion: "reduce" })).newPage();
+		await review(open, base, stories, focused ? process.argv.slice(3) : undefined);
 	} finally {
 		await browser.close();
 	}

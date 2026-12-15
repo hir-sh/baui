@@ -3,7 +3,7 @@ import process from "node:process";
 
 import { calculateMetrics } from "mutation-testing-metrics";
 
-import config from "../stryker.config.json" with { type: "json" };
+import config from "../stryker.config.mjs";
 
 const { files } = JSON.parse(readFileSync("reports/mutation/mutation.json", "utf8"));
 const minimum = config.thresholds.break;

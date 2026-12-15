@@ -3,6 +3,7 @@ import { mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
+import { inLanes, workers } from "../parallel.ts";
 import { checkConsumer } from "./consumer.ts";
 import { gallery } from "./gallery.ts";
 import { checkIcons } from "./icons.ts";
@@ -163,25 +164,33 @@ const publish = (evidence: Awaited<ReturnType<typeof capture>>[], output: string
 	}
 };
 
-export const review = async (page: Page, base: string, stories: Story[], selected?: string[]) => {
+export const review = async (newPage: () => Promise<Page>, base: string, stories: Story[], selected?: string[]) => {
 	const names = selected ?? stories.map((story) => story.name);
 	if (names.length === 0) {
 		throw new Error("Pass one or more exported component names, e.g. pnpm run visual Alert");
 	}
-	const profiles = selected ? samples : standard;
-	page.setDefaultTimeout(10000);
-	const evidence = [];
-	const output = "reports/visual/all/evidence.json";
-	if (!selected) {
-		rmSync(output, { force: true });
-	}
-	for (const name of names) {
+	const chosen = names.map((name) => {
 		const story = stories.find((entry) => entry.name === name);
 		if (!story) {
 			throw new Error(`Unknown component: ${name}`);
 		}
-		evidence.push(await capture(page, base, story, profiles));
+		return story;
+	});
+	const profiles = selected ? samples : standard;
+	const output = "reports/visual/all/evidence.json";
+	if (!selected) {
+		rmSync(output, { force: true });
 	}
+	// A fresh context per story keeps each capture independent of the stories before it.
+	const evidence = await inLanes(workers(1, 0.25), chosen, () => async (story) => {
+		const page = await newPage();
+		page.setDefaultTimeout(10000);
+		try {
+			return await capture(page, base, story, profiles);
+		} finally {
+			await page.context().close();
+		}
+	});
 	process.stdout.write(`Captured ${String(names.length * profiles.length)} previews in reports/visual/.\n`);
 	publish(evidence, output, selected === undefined);
 };
