@@ -28,12 +28,13 @@ jobs:
         with:
           fetch-depth: 0
       - run: git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+      - uses: pnpm/action-setup@v6.1.1
       - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - run: npm ci --ignore-scripts --no-audit
-      - run: npm run conventions
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm run conventions
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BASE: ${{ github.base_ref }}

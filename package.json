@@ -25,9 +25,9 @@
 	},
 	"engines": {
 		"node": ">=24.22.1 <25",
-		"npm": ">=11 <12"
+		"pnpm": ">=12.29.0 <13"
 	},
-	"packageManager": "npm@11.19.1",
+	"packageManager": "pnpm@12.29.0",
 	"scripts": {
 		"prepare": "husky",
 		"commitlint": "commitlint --strict",
@@ -46,8 +46,8 @@
 		"catalog": "node tools/catalog.js",
 		"storybook": "storybook dev --host 127.0.0.1 --port 6006 --disable-telemetry --no-version-updates",
 		"storybook:build": "storybook build --output-dir reports/storybook --disable-telemetry",
-		"storybook:check": "npm run build && npm run storybook:build && node tools/storybook.ts",
-		"visual": "npm run storybook:build && node tools/storybook.ts --visual",
+		"storybook:check": "pnpm run build && pnpm run storybook:build && node tools/storybook.ts",
+		"visual": "pnpm run storybook:build && node tools/storybook.ts --visual",
 		"format": "eslint . --fix --max-warnings 0 && stylelint '**/*.css' --fix --max-warnings 0 && prettier --write .",
 		"format:check": "prettier --check .",
 		"typecheck": "tsc --noEmit",

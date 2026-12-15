@@ -1,6 +1,6 @@
 # Source checks
 
-Run `npm run structure` for [component paths](../CONTRIBUTING.md#test-paths) and `npm run architecture` for exports and imports.
+Run `pnpm run structure` for [component paths](../CONTRIBUTING.md#test-paths) and `pnpm run architecture` for exports and imports.
 
 - Use `export default Name` in `Name.tsx` and `export { default } from "./Name"` in its index. Keep helpers in lower camel case in `.ts`.
 - Keep at most 20 direct entries per directory in `src`, `tests`, `e2e`, `tools` and `docs`. Files and folders count together.

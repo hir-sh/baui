@@ -2,12 +2,12 @@ import { type Command, run } from "./run.ts";
 
 process.env["BROWSER_REQUIRE_FULL"] = "1";
 const steps: Command[][] = [
-	[["npm", "run", "check"]],
-	[["npm", "run", "storybook:check"]],
-	[["npm", "run", "release:pack"]],
+	[["pnpm", "run", "check"]],
+	[["pnpm", "run", "storybook:check"]],
+	[["pnpm", "run", "release:pack"]],
 	[
-		["npm", "run", "test:browser"],
-		["npm", "run", "mutation"],
+		["pnpm", "run", "test:browser"],
+		["pnpm", "run", "mutation"],
 	],
 	[["node", "tools/sensors/evidence.js"]],
 ];

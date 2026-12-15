@@ -9,5 +9,5 @@ for (const path of ["reports/unit.json", "reports/mutation/mutation.json"]) {
 	JSON.parse(readFileSync(path, "utf8"));
 }
 if (globSync("reports/package/*.tgz").length !== 1) {
-	throw new Error("Expected a single checked package. Run npm run release:pack");
+	throw new Error("Expected a single checked package. Run pnpm run release:pack");
 }

@@ -35,17 +35,18 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: pnpm/action-setup@v6.1.1
       - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Check commits that landed on main
         if: github.event_name == 'push'
-        run: npm run conventions
-      - run: npm run browsers:install -- --with-deps
-      - run: npm run verify
-      - run: npm run health
+        run: pnpm run conventions
+      - run: pnpm run browsers:install --with-deps
+      - run: pnpm run verify
+      - run: pnpm run health
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
       - uses: actions/upload-artifact@v7.0.2
         if: github.event_name == 'push'
