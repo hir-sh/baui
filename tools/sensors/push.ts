@@ -16,7 +16,7 @@ if (commits.length) {
 		throw new Error("Push from a clean checkout so verification covers the pushed tree");
 	}
 	if (readiness().code !== 0) {
-		execFileSync("npm", ["run", "verify"], { stdio: "inherit" });
+		execFileSync("pnpm", ["run", "verify"], { stdio: "inherit" });
 	}
 	if (head() !== current || dirty()) {
 		throw new Error("Checkout changed during verification");

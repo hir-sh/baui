@@ -15,7 +15,7 @@ export const lock = (name: string) => {
 	} catch (error) {
 		const pid = Number(readFileSync(path, "utf8"));
 		if (!pid || alive(pid)) {
-			throw new Error(`${name} already running. See npm run sensors:status`, { cause: error });
+			throw new Error(`${name} already running. See pnpm run sensors:status`, { cause: error });
 		}
 		rmSync(path);
 		writeFileSync(path, String(process.pid), { flag: "wx" });

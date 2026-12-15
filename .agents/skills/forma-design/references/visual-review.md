@@ -1,6 +1,6 @@
 # Review the rendered task
 
-1. Run `npm run visual -- Button` with the changed component names. Save before images outside `reports/visual/`. The [capture tool](../../../../tools/visual/review.ts) replaces each selected folder.
+1. Run `pnpm run visual Button` with the changed component names. Save before images outside `reports/visual/`. The [capture tool](../../../../tools/visual/review.ts) replaces each selected folder.
 2. Open `review.json` and all previews in `reports/visual/Button/`. Check both themes, phone to desktop, narrow RTL and double text. Export a `Translated` story with long copy and `lang` like [Alert](../../../../src/components/feedback/Alert/Alert.stories.tsx). Reuse the Playground render. Confirm the RTL entry names that story.
 3. Ask what draws the eye first. Trace the path to the next action. Inspect visible gaps, edges, corners, layers, type and state cues against the [screen checklist](../../../../ref/design-rules.md#11-review-a-screen). Look for clipped labels, broken words, overlaps, jumps and lost focus. Compare states without color.
 4. Check every `manual` entry. Measure [contrast](../../../../ref/design-rules.md#check-the-actual-pair) over gradients, glass and images. Check icons outside the [stroke and mask checks](../../../../tools/visual/icons.ts). Axe checks target size and spacing. Test Forma's larger tap areas with [checkTarget](../../../../e2e/checks.ts).
@@ -8,4 +8,4 @@
 6. The [state check](../../../../tools/visual/states.ts) samples control variants at 390 and 1440 px. Check the target list. Capture missing variants, errors, RTL, zoom and native media controls by hand. Use [component tests](../../../../docs/sensors.md) for touch, fallbacks and other engines. Add a regression test. Inspect diffs before changing [approved snapshots](../../../../src/components/feedback/Alert/Alert.spec.ts).
 7. Name the image, location, effect and smallest fix. Repeat affected checks. A clean report alone cannot approve the design.
 
-`npm run verify` checks all Playgrounds at four sizes under `reports/visual/all/`. It fails on missing previews, broken themes, overflow, measured violations and missing keyboard focus. Check unchanged hover manually. Selected items may keep their fill. Skip links only appear on focus. Arrow keys select radios, so check their extra unselected hover row.
+`pnpm run verify` checks all Playgrounds at four sizes under `reports/visual/all/`. It fails on missing previews, broken themes, overflow, measured violations and missing keyboard focus. Check unchanged hover manually. Selected items may keep their fill. Skip links only appear on focus. Arrow keys select radios, so check their extra unselected hover row.

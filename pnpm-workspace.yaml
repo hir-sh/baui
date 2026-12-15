@@ -1,0 +1,7 @@
+# pnpm reads project settings only from this file (.npmrc is for auth and registries).
+engineStrict: true
+strictPeerDependencies: true
+saveExact: true
+# Dependency install scripts stay off unless listed as true. esbuild ships its binary as an optional package.
+allowBuilds:
+  esbuild: false

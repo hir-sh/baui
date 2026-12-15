@@ -51,21 +51,20 @@ const similarFunctions = () => {
 };
 
 const outdated = () => {
-	const args = ["outdated", "--json", "--fetch-retries=0", "--fetch-timeout=10000"];
 	try {
-		return JSON.parse(execFileSync("npm", args, { encoding: "utf8" }));
+		return JSON.parse(execFileSync("pnpm", ["outdated", "--json"], { encoding: "utf8", timeout: 20000 }));
 	} catch (error) {
 		if (error.status === 1 && error.stdout) {
 			return JSON.parse(error.stdout);
 		}
-		return { unavailable: "Retry npm outdated when the registry is reachable" };
+		return { unavailable: "Retry pnpm outdated when the registry is reachable" };
 	}
 };
 
 const input = revision();
 const history = `${directory}/history.jsonl`;
 if (!existsSync(history) || readiness().code !== 0) {
-	throw new Error("Run npm run verify on this revision before health");
+	throw new Error("Run pnpm run verify on this revision before health");
 }
 const runs = readFileSync(history, "utf8")
 	.trim()
