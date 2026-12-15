@@ -1,3 +1,4 @@
+import { bounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -10,4 +11,23 @@ test("aligns price digits without changing the adjacent label", async ({ colorSc
 	await openUI(page, h("p", null, label, " ", amount), colorScheme);
 	await expect(page.getByText("€310")).toHaveCSS("font-variant-numeric", "tabular-nums");
 	await expect(page.getByText("Order 12")).toHaveCSS("font-variant-numeric", "normal");
+});
+
+test("separates by weight and cuts long text after the given lines", async ({ colorScheme, page }) => {
+	const note = "Leave the parcel with the neighbour at number 12 if nobody answers the door after two rings.";
+	const texts = [
+		h(Text, { key: "name", weight: "strong" }, "Maya Chen"),
+		h(Text, { key: "label", size: "sm", weight: "medium" }, "Delivery note"),
+		h(Text, { key: "note", lines: 2, title: note }, note),
+		h(Text, { hidden: true, key: "hidden", lines: 1 }, "Archived note"),
+	];
+	await openUI(page, h("div", { style: { display: "grid", maxWidth: "12rem" } }, texts), colorScheme);
+	await expect(page.getByText("Maya Chen")).toHaveCSS("font-weight", "620");
+	await expect(page.getByText("Delivery note")).toHaveCSS("font-weight", "560");
+	const clamped = page.getByTitle(note);
+	const lineHeight = Number.parseFloat(await clamped.evaluate((element) => getComputedStyle(element).lineHeight));
+	expect((await bounds(clamped)).height).toBeCloseTo(2 * lineHeight, 0);
+	expect(await clamped.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+	await expect(clamped).toHaveText(note);
+	await expect(page.getByText("Archived note")).toBeHidden();
 });

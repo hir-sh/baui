@@ -3,4 +3,12 @@
 	margin: 0;
 	border: 0;
 	border-block-start: 1px solid var(--baui-line);
+
+	&[aria-orientation="vertical"] {
+		align-self: stretch;
+		inline-size: 0;
+		min-block-size: var(--baui-space-16);
+		border-block-start: 0;
+		border-inline-start: 1px solid var(--baui-line);
+	}
 }

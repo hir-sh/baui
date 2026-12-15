@@ -12,3 +12,5 @@ export const Playground = example(
 );
 
 export const Translated = translated(Playground, { "aria-label": "عرض تطور إيرادات المتجر" });
+
+export const NotLoaded = { ...Playground, args: { ...Playground.args, preload: "none" } };

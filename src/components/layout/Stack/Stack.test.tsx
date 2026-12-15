@@ -9,10 +9,14 @@ it("lets a nested group set a smaller gap than the surrounding stack", () => {
 	render(
 		<Stack ref={stack} className="stock" gap="sm">
 			<h3>Stock</h3>
-			<Stack gap="none">Remaining</Stack>
+			<Stack gap="none" rowAt="md">
+				Remaining
+			</Stack>
 		</Stack>,
 	);
 	expect(stack.current).toHaveClass("baui-stack", "stock");
 	expect(stack.current).toHaveAttribute("data-gap", "sm");
+	expect(stack.current).not.toHaveAttribute("data-row");
 	expect(screen.getByText("Remaining")).toHaveAttribute("data-gap", "none");
+	expect(screen.getByText("Remaining")).toHaveAttribute("data-row", "md");
 });

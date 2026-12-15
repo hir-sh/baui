@@ -16,3 +16,16 @@ export const Playground = example("Stack", { gap: "sm" }, (props) => (
 ));
 
 export const Translated = translated(Playground);
+
+export const SideBySide = example("Stack", { gap: "lg", rowAt: "sm" }, (props) => (
+	<Stack {...props}>
+		<Stack gap="xs">
+			<Text weight="medium">Delivery address</Text>
+			<Text tone="muted">12 Harbour Street, Leeds</Text>
+		</Stack>
+		<Stack gap="xs">
+			<Text weight="medium">Billing address</Text>
+			<Text tone="muted">Same as delivery</Text>
+		</Stack>
+	</Stack>
+));

@@ -3,4 +3,9 @@
 	background: var(--baui-soft);
 	border-radius: var(--baui-radius);
 	corner-shape: var(--baui-card-shape);
+
+	/* Hold a 16:9 frame until the video's own size is known, unless width and height set it. */
+	&:not([width][height]) {
+		aspect-ratio: auto 16 / 9;
+	}
 }

@@ -16,6 +16,18 @@
 		font-size: var(--baui-text-body);
 	}
 
+	&[data-weight="regular"] {
+		font-weight: var(--baui-weight-450);
+	}
+
+	&[data-weight="medium"] {
+		font-weight: var(--baui-weight-560);
+	}
+
+	&[data-weight="strong"] {
+		font-weight: var(--baui-weight-620);
+	}
+
 	&[data-tone="muted"] {
 		color: var(--baui-mute);
 	}
@@ -28,7 +40,31 @@
 		color: var(--baui-red);
 	}
 
+	&[data-tone="warning"] {
+		color: var(--baui-warning);
+	}
+
 	&[data-tabular="true"] {
 		font-variant-numeric: tabular-nums;
+	}
+
+	/* A line clamp needs a block box. Keep hidden text hidden. */
+	&[data-lines]:where(:not([hidden])) {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		overflow-wrap: anywhere;
+	}
+
+	&[data-lines="1"] {
+		-webkit-line-clamp: 1;
+	}
+
+	&[data-lines="2"] {
+		-webkit-line-clamp: 2;
+	}
+
+	&[data-lines="3"] {
+		-webkit-line-clamp: 3;
 	}
 }
