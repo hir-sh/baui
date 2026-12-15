@@ -6,18 +6,41 @@ export default { title: "Data/Meter", component: Meter };
 
 export const Playground = example(
 	"Meter",
-	{ value: 82, min: 0, max: 100, low: 60, high: 90, optimum: 20 },
+	{
+		label: "Storage used",
+		lang: "en",
+		value: 82,
+		min: 0,
+		max: 100,
+		low: 60,
+		high: 90,
+		optimum: 20,
+		valueLabel: "82 of 100 GB",
+	},
 	(props) => (
-		<>
-			<label htmlFor={props.id ?? "storage"}>
-				{props.lang === "ar"
-					? `المساحة المستخدمة: ${String(props.value)} من ${String(props.max)} غيغابايت`
-					: `Storage used: ${String(props.value)} of ${String(props.max)} GB`}
-			</label>
-			<Meter {...props} id={props.id ?? "storage"} />
-		</>
+		<div style={{ maxInlineSize: "32rem" }}>
+			<Meter {...props} />
+		</div>
 	),
 	{ value: { control: { type: "range", min: 0, max: 100 } } },
 );
 
-export const Translated = translated(Playground);
+export const Translated = translated(Playground, { label: "المساحة المستخدمة", valueLabel: "٨٢ من ١٠٠ غيغابايت" });
+
+/** Levels below low read as good here, the middle as poor and above high as very poor. */
+export const Levels = {
+	...Playground,
+	render: (props: typeof Playground.args) => (
+		<div style={{ display: "grid", gap: "1.5rem", maxInlineSize: "32rem" }}>
+			{[20, 75, 96].map((value) => (
+				<Meter
+					key={value}
+					{...props}
+					formatOptions={{ style: "unit", unit: "gigabyte" }}
+					value={value}
+					valueLabel={undefined}
+				/>
+			))}
+		</div>
+	),
+};
