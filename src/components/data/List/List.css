@@ -1,0 +1,34 @@
+.baui-list {
+	display: grid;
+	gap: var(--baui-space-8);
+	min-inline-size: 0;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+
+	&[data-variant="divided"] {
+		gap: 0;
+
+		& > :where(.baui-list-item) + .baui-list-item {
+			border-block-start: 1px solid var(--baui-line);
+		}
+	}
+}
+
+.baui-list-group {
+	display: grid;
+	gap: var(--baui-space-10);
+	min-inline-size: 0;
+
+	& > :is(h2, h3, h4, h5, h6) {
+		padding-inline: var(--baui-space-4);
+		margin: 0;
+		font: var(--baui-weight-580) var(--baui-text-sm) / 1.3 var(--baui-body-font);
+		color: var(--baui-mute);
+	}
+}
+
+.baui-list-footer {
+	display: flex;
+	justify-content: center;
+}

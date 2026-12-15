@@ -1,0 +1,50 @@
+import { type ComponentPropsWithRef, type ReactElement, type ReactNode, useId } from "react";
+
+import { classes } from "@/shared/classes";
+import { filled } from "@/shared/content";
+
+const tags = { 2: "h2", 3: "h3", 4: "h4", 5: "h5", 6: "h6" } as const;
+
+type ListProps = ComponentPropsWithRef<"ul"> & {
+	/** Content after the rows, such as a button that shows older items. */
+	footer?: ReactNode;
+	/** Names the rows. Several lists with headings form sections. */
+	heading?: ReactNode;
+	/** Level of the heading in the page outline. */
+	headingLevel?: keyof typeof tags;
+	/** cards sets each row on its own panel. divided separates rows with lines, for a list inside a Panel. */
+	variant?: "cards" | "divided";
+};
+
+/** Rows of ListItem. Add a heading for a named section and a footer for more. */
+const List = ({
+	className,
+	footer,
+	heading,
+	headingLevel = 3,
+	variant = "cards",
+	...props
+}: ListProps): ReactElement => {
+	const headingId = useId();
+	const Heading = tags[headingLevel];
+	const list = (
+		<ul
+			aria-labelledby={filled(heading) ? headingId : undefined}
+			{...props}
+			className={classes("baui-list", className)}
+			data-variant={variant}
+		/>
+	);
+	if (!filled(heading) && !filled(footer)) {
+		return list;
+	}
+	return (
+		<div className="baui-list-group">
+			{filled(heading) && <Heading id={headingId}>{heading}</Heading>}
+			{list}
+			{filled(footer) && <div className="baui-list-footer">{footer}</div>}
+		</div>
+	);
+};
+
+export default List;

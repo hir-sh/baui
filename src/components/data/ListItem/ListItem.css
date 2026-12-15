@@ -1,0 +1,179 @@
+.baui-list-item {
+	--baui-list-pad: var(--baui-space-12);
+	position: relative;
+	min-inline-size: 0;
+	container-type: inline-size;
+
+	/* Inside out: the row inset plus the corner of a medium IconTile. */
+	border-radius: calc((var(--baui-space-12) + var(--baui-space-10)) * var(--baui-corner-scale));
+	corner-shape: var(--baui-card-shape);
+
+	.baui-list[data-variant="cards"] > & {
+		background: var(--baui-panel);
+		box-shadow: var(--baui-shadow);
+	}
+
+	.baui-list[data-variant="divided"] > & {
+		--baui-list-pad: var(--baui-space-12) 0;
+		border-radius: 0;
+	}
+
+	/* A pill inside the row edge marks attention without cutting the corners. */
+	&[data-tone]::before {
+		position: absolute;
+		inset-block: var(--baui-space-12);
+		inset-inline-start: var(--baui-space-4);
+		inline-size: var(--baui-space-4);
+		content: "";
+		background: var(--baui-tone-solid);
+		border-radius: var(--baui-pill);
+	}
+
+	/* As specific as the card fill and after it, so a selected card shows the fill too. */
+	.baui-list > &[data-selected] {
+		background: var(--baui-soft);
+	}
+
+	/* Muted, not faded, so a disabled link turned plain text keeps readable contrast. */
+	&[data-disabled] {
+		--baui-list-ink: var(--baui-mute);
+	}
+
+	@media (forced-colors: active) {
+		.baui-list[data-variant="cards"] > & {
+			border: 1px solid CanvasText;
+		}
+
+		&[data-selected] {
+			outline: var(--baui-space-2) solid Highlight;
+		}
+	}
+}
+
+/* Margins, not gaps, space the parts, so a missing part leaves no gap behind. */
+.baui-list-row {
+	box-sizing: border-box;
+	display: grid;
+	grid-template-areas: "media text trailing chevron";
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	align-items: center;
+	inline-size: 100%;
+	min-block-size: var(--baui-target);
+	padding: var(--baui-list-pad);
+	margin: 0;
+	font: inherit;
+	color: inherit;
+	text-align: start;
+	text-decoration: none;
+	background: none;
+	border: 0;
+	border-radius: inherit;
+	corner-shape: inherit;
+
+	/* The content starts clear of the attention stripe. */
+	[data-tone] > & {
+		padding-inline-start: var(--baui-space-20);
+	}
+
+	&:disabled {
+		cursor: not-allowed;
+	}
+
+	&:is(a[href], button:enabled) {
+		cursor: pointer;
+
+		@media (hover: hover) {
+			&:hover {
+				background: var(--baui-hover);
+			}
+		}
+
+		&:active {
+			background: var(--baui-pressed);
+		}
+
+		&:focus-visible {
+			outline: var(--baui-space-2) solid var(--baui-focus);
+			outline-offset: var(--baui-space-2);
+		}
+	}
+}
+
+.baui-list-media {
+	display: flex;
+	grid-area: media;
+	margin-inline-end: var(--baui-space-12);
+
+	& > img {
+		inline-size: var(--baui-space-48);
+		aspect-ratio: 1;
+		object-fit: cover;
+		border-radius: calc(var(--baui-inner-curve) * var(--baui-corner-scale));
+	}
+}
+
+.baui-list-text {
+	display: grid;
+	grid-area: text;
+	gap: var(--baui-space-2);
+	font-size: var(--baui-text-md);
+	color: var(--baui-mute);
+	overflow-wrap: anywhere;
+}
+
+.baui-list-title {
+	font-size: var(--baui-text-lg);
+	font-weight: var(--baui-weight-580);
+	color: var(--baui-list-ink, var(--baui-ink));
+}
+
+.baui-list-meta {
+	font-size: var(--baui-text-sm);
+}
+
+.baui-list-trailing {
+	display: flex;
+	grid-area: trailing;
+	gap: var(--baui-space-8);
+	align-items: center;
+	margin-inline-start: var(--baui-space-12);
+	font-size: var(--baui-text-sm);
+	color: var(--baui-mute);
+}
+
+.baui-list-chevron {
+	grid-area: chevron;
+	inline-size: var(--baui-space-16);
+	margin-inline-start: var(--baui-space-12);
+	color: var(--baui-mute);
+
+	&:dir(rtl) {
+		scale: -1 1;
+	}
+}
+
+/* Narrow rows all put the trailing part under the text, so the text keeps its width. */
+@container (width < 24rem) {
+	.baui-list-row {
+		grid-template-areas: "media text chevron" "media trailing chevron";
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+
+	.baui-list-trailing {
+		justify-self: start;
+		margin: var(--baui-space-6) 0 0;
+	}
+}
+
+/* The narrowest rows, such as a phone with large text, put the media above, so words and badges keep their width. */
+@container (width < 15rem) {
+	.baui-list-row {
+		grid-template-areas: "media chevron" "text chevron" "trailing chevron";
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.baui-list-media {
+		justify-self: start;
+		margin: 0 0 var(--baui-space-8);
+	}
+}
