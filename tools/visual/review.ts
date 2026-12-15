@@ -43,7 +43,7 @@ interface Profile {
 const reveal = async (page: Page, name: string) => {
 	const probe = page.locator("#storybook-root .story-probe").first();
 	await probe.waitFor({ state: "attached" });
-	if (["Dialog", "Drawer", "Menu", "MenuItem", "Popover", "Toast"].includes(name)) {
+	if (["CommandPalette", "Dialog", "Drawer", "Menu", "MenuItem", "Popover", "Toast"].includes(name)) {
 		await page.locator("#storybook-root button").first().click();
 	} else if (name === "Tooltip") {
 		await probe.hover();
