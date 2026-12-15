@@ -31,6 +31,25 @@ Other findings that shaped the design:
 3. The catalog command prints compact Markdown instead of JSON. An index groups components by category, and `show <Name>` prints props, valid combinations and one example from a recipe. Generated text comes from `api/catalog.json` and the source tree, never from copied prop lists.
 4. The MCP server offers the same content as tools for every client. Claude Code also gets resources, a prompt and server instructions.
 
+### Where it lives
+
+| Source                                   | In the package             | Notes                                                                                                                        |
+| ---------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `kit/AGENTS.md`, `llms.txt`              | package root               | Entry points for agents that open the package, and the README an agent finds first.                                          |
+| `kit/skills/baui/`                       | `skills/baui/`             | Recipes import `baui` through the repository's path alias. Packing rewrites imports and names to the published package name. |
+| generated                                | `references/components.md` | `baui-catalog index` writes it while packing, and `init` writes it again in the project.                                     |
+| `tools/catalog.js`, `tools/catalog/*.js` | `tools/`                   | Plain JavaScript, because Node does not strip types inside `node_modules`. The `.d.ts` files only serve the tests.           |
+
+The recipes are checked like source: they typecheck, pass lint, render in a unit test and import only exported components. Change a recipe when a component's API changes, then rerun the eval.
+
+| Command                                         | Prints                                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `npx --no-install baui-catalog init`            | Installs the skill and the managed block. `--skills-only` skips the block.           |
+| `npx --no-install baui-catalog index`           | Every component by category, one line each, about 1,700 tokens.                      |
+| `npx --no-install baui-catalog show Panel`      | Props, nested fields, valid combinations, native props and an example.               |
+| `npx --no-install baui-catalog recipe overview` | A complete page. Also `records` and `settings`.                                      |
+| `npx --no-install baui-catalog --mcp`           | The MCP server. Older JSON lookups such as `baui-catalog Button onClick` still work. |
+
 ## Evaluation
 
 The eval in `tools/agents/` installs a packed tarball into a fresh Vite, React and TypeScript app outside the repository. It then runs headless `claude -p` on each task in `tools/agents/tasks.json`, with a fixed model, prompt, tool list and budget. User settings and MCP servers stay out of the run. Built-in skills stay in.
@@ -75,3 +94,27 @@ Package 1.1.15 as published, without any agent guidance. Model `claude-sonnet-5-
 | ------------------------------------------------------- | ----------------------------------------------------------- |
 | ![Orders, desktop](agents/baseline-orders-desktop.webp) | ![Settings, desktop](agents/baseline-settings-desktop.webp) |
 | ![Orders, phone](agents/baseline-orders-phone.webp)     | ![Settings, phone](agents/baseline-settings-phone.webp)     |
+
+## With the kit
+
+The package with the kit, installed with `npx --no-install baui-catalog init` before the agent starts. Same tasks, model, budget and judge as the baseline. Two runs per task show how much one run varies.
+
+| Task     | Run      | Turns | Input tokens | Uncached | Output | Cost  | Axe nodes | Custom CSS | Color literals | Rubric /30 |
+| -------- | -------- | ----- | ------------ | -------- | ------ | ----- | --------- | ---------- | -------------- | ---------- |
+| orders   | baseline | 16    | 275k         | 31k      | 9k     | $0.24 | 0         | 0          | 17             | 17         |
+| orders   | kit 1    | 9     | 110k         | 18k      | 5k     | $0.13 | 2         | 7          | 0              | 24         |
+| orders   | kit 2    | 9     | 86k          | 17k      | 5k     | $0.13 | 0         | 7          | 0              | 23         |
+| settings | baseline | 9     | 140k         | 19k      | 9k     | $0.18 | 4         | 0          | 0              | 21         |
+| settings | kit 1    | 9     | 81k          | 14k      | 3k     | $0.10 | 0         | 7          | 0              | 25         |
+| settings | kit 2    | 10    | 102k         | 15k      | 5k     | $0.12 | 0         | 7          | 0              | 22         |
+
+- Every kit run loaded the skill first, printed the closest recipe and adapted it. None read declarations or `catalog.json`.
+- On average input tokens fell by 64 % on orders and 35 % on settings, and cost by 40 to 45 %. The rubric rose by 6.5 and 2.5 points.
+- The 7 CSS lines are the canvas setup from the skill. No run added colors or inline styles.
+- Kit 1 found an unlabeled header region in the overview recipe. Kit 2 ran after the recipe wrapped it in `header`.
+- The judge still marks down the stretched narrow panel beside a tall one, the native file and select controls, and the fixed phone navigation, which covers content in a full-page capture.
+
+| Orders                                             | Settings                                               |
+| -------------------------------------------------- | ------------------------------------------------------ |
+| ![Orders, desktop](agents/kit-orders-desktop.webp) | ![Settings, desktop](agents/kit-settings-desktop.webp) |
+| ![Orders, phone](agents/kit-orders-phone.webp)     | ![Settings, phone](agents/kit-settings-phone.webp)     |
