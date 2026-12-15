@@ -1,4 +1,5 @@
 export { default as Button } from "./components/actions/Button";
+export { default as CopyButton } from "./components/actions/CopyButton";
 export { default as IconButton } from "./components/actions/IconButton";
 export { default as Link } from "./components/actions/Link";
 export { default as Menu } from "./components/actions/Menu";
@@ -24,6 +25,7 @@ export { default as Drawer } from "./components/feedback/Drawer";
 export { default as EmptyState } from "./components/feedback/EmptyState";
 export { default as Popover } from "./components/feedback/Popover";
 export { default as Progress } from "./components/feedback/Progress";
+export { default as ProgressCircle } from "./components/feedback/ProgressCircle";
 export { default as Skeleton } from "./components/feedback/Skeleton";
 export { default as Spinner } from "./components/feedback/Spinner";
 export { default as Status } from "./components/feedback/Status";

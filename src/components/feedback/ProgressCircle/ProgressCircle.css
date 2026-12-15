@@ -1,0 +1,43 @@
+/* A native progress bar redrawn as a ring that fills clockwise from the top. The track follows the text color. */
+.baui-progress-circle {
+	/* The component sets the share inline. */
+	--baui-progress-done: 0%;
+	--baui-progress-ring: var(--baui-space-4);
+	box-sizing: border-box;
+	flex: none;
+	inline-size: var(--baui-space-40);
+
+	/* WebKit ignores aspect-ratio on progress elements. */
+	block-size: var(--baui-space-40);
+	vertical-align: middle;
+	appearance: none;
+	background: conic-gradient(
+		var(--baui-primary) var(--baui-progress-done),
+		color-mix(in srgb, currentcolor 20%, transparent) 0
+	);
+	border: 0;
+	border-radius: 50%;
+	mask: radial-gradient(
+		farthest-side,
+		transparent calc(100% - var(--baui-progress-ring)),
+		currentcolor calc(100% - var(--baui-progress-ring) + 1px)
+	);
+
+	/* Each engine drops a whole selector list that names another engine's pseudo-element. */
+	&::-webkit-progress-bar {
+		background: transparent;
+	}
+
+	&::-webkit-progress-value {
+		background: transparent;
+	}
+
+	&::-moz-progress-bar {
+		background: transparent;
+	}
+
+	@media (forced-colors: active) {
+		forced-color-adjust: none;
+		background: conic-gradient(CanvasText var(--baui-progress-done), GrayText 0);
+	}
+}
