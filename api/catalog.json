@@ -14096,14 +14096,38 @@
 		{
 			"name": "Step",
 			"runtime": true,
-			"description": "Mark the current step active. Nest a link for a step the user can revisit.",
-			"signature": "({ active, children, ...props }: Item) => Element",
+			"description": "One stage of a Stepper. Set active on the current step, which can also have a problem.",
+			"signature": "({ active, children, description, href, status: state, statusLabel, ...props }: StepProps) => Element",
 			"properties": [
 				{
 					"name": "active",
 					"optional": true,
 					"type": "boolean | undefined",
 					"description": ""
+				},
+				{
+					"name": "status",
+					"optional": true,
+					"type": "\"error\" | \"complete\" | undefined",
+					"description": "Show a check or a problem mark in place of the number. Pair it with statusLabel, as the mark is not read."
+				},
+				{
+					"name": "statusLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Words read after the step name for its status, such as \"Completed\" or \"Card declined\"."
+				},
+				{
+					"name": "href",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Make the step name a link, such as back to a finished step."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Plain text under the step name, such as the address entered there."
 				}
 			],
 			"native": [
@@ -14127,8 +14151,15 @@
 			"name": "Stepper",
 			"runtime": true,
 			"description": "List Step children in order. Set start for a flow that continues on another page.",
-			"signature": "({ className, ...props }: DetailedHTMLProps<OlHTMLAttributes<HTMLOListElement>, HTMLOListElement>) => Element",
-			"properties": [],
+			"signature": "({ className, orientation, ...props }: StepperProps) => Element",
+			"properties": [
+				{
+					"name": "orientation",
+					"optional": true,
+					"type": "\"horizontal\" | \"vertical\" | undefined",
+					"description": "Lay steps out in a row, or in a column for side panels and long step names. Defaults to \"horizontal\"."
+				}
+			],
 			"native": [
 				0, 1, 598, 599, 600, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
 				25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,

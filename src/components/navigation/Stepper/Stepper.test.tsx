@@ -14,5 +14,15 @@ test("the workflow continues an ordered list from a previous page", () => {
 	const process = screen.getByRole("list", { name: "Checkout" });
 	expect(process).toHaveClass("baui-stepper", "process");
 	expect(process).toHaveProperty("start", 3);
+	expect(process).toHaveAttribute("data-orientation", "horizontal");
 	expect(process).toContainElement(screen.getByRole("listitem"));
+});
+
+test("steps can run down a column", () => {
+	render(
+		<Stepper aria-label="Setup" orientation="vertical">
+			<Step>Connect</Step>
+		</Stepper>,
+	);
+	expect(screen.getByRole("list", { name: "Setup" })).toHaveAttribute("data-orientation", "vertical");
 });
