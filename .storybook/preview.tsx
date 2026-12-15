@@ -24,7 +24,8 @@ export default {
 				style={{
 					minHeight: "100dvh",
 					background: tokens["--baui-canvas"],
-					padding: name === "Shell" || name === "Forma" ? 0 : tokens["--baui-inset"],
+					padding:
+						name === "Shell" || name === "Forma" || name.startsWith("Agents") ? 0 : tokens["--baui-inset"],
 				}}
 			>
 				<Story />
