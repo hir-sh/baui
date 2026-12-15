@@ -1,0 +1,130 @@
+/* Dialog's styles load later, so these overrides need its class too. */
+.baui-dialog.baui-command-palette {
+	/* Sit high so the search field stays put while results grow below it. */
+	--baui-palette-top: min(12dvh, calc(var(--baui-space-48) * 2));
+	grid-template-rows: auto minmax(0, 1fr);
+	inline-size: 36rem;
+	max-block-size: calc(100dvh - var(--baui-palette-top) - var(--baui-space-16));
+	margin-block-start: var(--baui-palette-top);
+	overflow: hidden;
+}
+
+.baui-command-search {
+	display: flex;
+	gap: var(--baui-space-8);
+	align-items: center;
+
+	& > .baui-input {
+		flex: 1;
+		text-overflow: ellipsis;
+		border-radius: var(--baui-pill);
+		corner-shape: var(--baui-pill-shape);
+	}
+}
+
+.baui-command-results {
+	display: grid;
+	gap: var(--baui-space-12);
+	padding: var(--baui-space-3);
+	margin: calc(-1 * var(--baui-space-3));
+	overflow: auto;
+	overscroll-behavior: contain;
+	scroll-padding-block: var(--baui-space-3);
+
+	& ul {
+		display: grid;
+		gap: var(--baui-space-2);
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+}
+
+.baui-command-group {
+	padding: var(--baui-space-4) var(--baui-space-14);
+	margin: 0;
+	font-size: var(--baui-text-sm);
+	font-weight: var(--baui-weight-560);
+	color: var(--baui-mute);
+}
+
+/* A narrow palette, as at 200% zoom, moves the hint below the label instead of squeezing it. */
+.baui-command {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-2) var(--baui-space-12);
+	align-items: center;
+	inline-size: 100%;
+	min-block-size: var(--baui-target);
+	padding: var(--baui-button-gap) var(--baui-space-14);
+	font: inherit;
+	color: inherit;
+	text-align: start;
+	text-decoration: none;
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: var(--baui-radius);
+	corner-shape: var(--baui-card-shape);
+
+	& > .baui-icon {
+		color: var(--baui-mute);
+	}
+
+	/* Focus scrolls a group's first result into view together with its heading. */
+	:where(li:first-child) > & {
+		scroll-margin-block-start: var(--baui-space-32);
+	}
+
+	&:focus-visible {
+		outline-width: var(--baui-space-2);
+		outline-offset: calc(-1 * var(--baui-space-2));
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			background: var(--baui-hover);
+		}
+	}
+
+	/* While people type, mark the result that Enter opens. */
+	.baui-command-palette:where(:has(.baui-input:focus))
+		:where(.baui-command-results > :first-child li:first-child)
+		> & {
+		background: var(--baui-hover);
+
+		@media (forced-colors: active) {
+			outline: var(--baui-space-1) solid CanvasText;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition: background-color var(--baui-fast);
+	}
+}
+
+.baui-command-label {
+	flex: 1 1 3rem;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.baui-command-hint {
+	flex: none;
+	margin-inline-start: auto;
+	font-size: var(--baui-text-sm);
+	color: var(--baui-mute);
+}
+
+.baui-command-empty {
+	display: block;
+	padding-block: var(--baui-space-16);
+	color: var(--baui-mute);
+	text-align: center;
+
+	/* Keep the live region in place but out of the layout while it has nothing to say. */
+	&:empty {
+		position: absolute;
+		padding: 0;
+	}
+}
