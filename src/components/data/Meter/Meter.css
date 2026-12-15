@@ -1,5 +1,44 @@
-.baui-meter {
-	inline-size: 100%;
-	block-size: var(--baui-space-24);
-	vertical-align: middle;
+/* The shared track lives in Progress.css. Good levels use the primary fill, poor and very poor levels warn. */
+.baui-meter:not([hidden]) {
+	@media (forced-colors: none) {
+		/* Chromium lays the bar out in a block, where its percentage height resolves to half the track. */
+		&::-webkit-meter-inner-element {
+			display: flex;
+		}
+
+		&::-webkit-meter-bar {
+			block-size: 100%;
+			background: transparent;
+			border: 0;
+			border-radius: inherit;
+		}
+
+		&::-webkit-meter-optimum-value {
+			background: var(--baui-primary);
+			border-radius: inherit;
+		}
+
+		&::-webkit-meter-suboptimum-value {
+			background: var(--baui-warning);
+			border-radius: inherit;
+		}
+
+		&::-webkit-meter-even-less-good-value {
+			background: var(--baui-red);
+			border-radius: inherit;
+		}
+
+		&::-moz-meter-bar {
+			background: var(--baui-primary);
+			border-radius: inherit;
+		}
+
+		&:-moz-meter-sub-optimum::-moz-meter-bar {
+			background: var(--baui-warning);
+		}
+
+		&:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+			background: var(--baui-red);
+		}
+	}
 }
