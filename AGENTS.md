@@ -3,6 +3,7 @@
 - Use real tabs at width 4 and function expressions. Run `pnpm run format` before verification to sort imports, props and CSS.
 - For autonomous tasks follow [delivery](.agents/skills/baui-delivery/SKILL.md). Use [focused checks](docs/sensors.md) while editing. Run long checks in the background on stable inputs.
 - Follow [trunk and release rules](CONTRIBUTING.md#trunk-and-releases). Every merge publishes a private package. Keep the version seed fixed.
+- An open `quality-failure` issue means `main` is broken. Fix it before other work.
 - Before creating, changing or reviewing UI, load [forma-design](.agents/skills/forma-design/SKILL.md). Require screenshot review before handoff. Treat `ref/` as read-only.
 - Before changing behavior or layout, follow [baui-native](.agents/skills/baui-native/SKILL.md). Prove native actions work without scripts.
 - Preserve native props, refs, keyboard access and form behavior. Make visible text, accessible names, locale and direction configurable.

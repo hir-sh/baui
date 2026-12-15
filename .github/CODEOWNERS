@@ -1,3 +1,3 @@
-# Before enabling auto-merge, add real gate reviewers with write access.
-# Replace the example names and uncomment the next line. Keep this file covered.
-# * @first-maintainer @second-maintainer
+# The gate reviewer account owns every file. See docs/github.md.
+# Replace the example login with the GATE_REVIEWERS login, then uncomment the next line.
+# * @gate-reviewer-login

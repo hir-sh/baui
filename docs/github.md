@@ -1,17 +1,25 @@
 # GitHub setup
 
-1. Use a private repo with `main` as default. Allow rebase merges, automatic branch deletion and private GitHub Packages. Give Actions read access by default. Keep workflow approval of PRs off.
-2. Set the repository Actions variable `GATE_REVIEWERS` to comma-separated GitHub logins without `@`. Use maintainers with write access. Assign the same people in [CODEOWNERS](../.github/CODEOWNERS). Use at least two if they also author changes. The author and last pusher must have an independent reviewer. Keep the reviewer's account and credentials separate from the authoring agent.
-3. After the first push, open a test PR. Confirm `conventions`, `gate-integrity` and `verify` run. Import [the ruleset](../.github/main.ruleset.json) under **Settings > Rules > Rulesets**. Check that `main` requires all three from GitHub Actions, a current branch, owner approval and resolved threads. Confirm a new push clears approval. Keep the bypass list empty. Changes to the JSON need a matching update in Settings.
-4. Enable **Allow auto-merge** only after these checks work. For an authorized merge, select **Enable auto-merge > Rebase and merge** on the PR. GitHub waits for review and checks. This setup uses direct rebase merges, not a merge queue.
+AI agents author, review and merge every change. No person takes part after setup, so three accounts keep the gates independent:
+
+- **Author:** agents open and merge pull requests with a token that has no admin rights. They cannot change settings, rules, secrets or variables.
+- **Gate reviewer:** a separate machine account approves. Only the Review workflow on `main` holds its token.
+- **Owner:** sets up the repository once and keeps admin rights.
+
+1. Use a private repo with `main` as default. Allow rebase merges, automatic branch deletion, auto-merge and private GitHub Packages. Give Actions read access by default. Keep workflow approval of PRs off. Rulesets on private repositories need GitHub Pro or a paid organization plan.
+2. Create the gate reviewer account and add it as a collaborator with write access. Create a classic token with the `repo` scope for it. Store it as `GATE_REVIEWER_TOKEN`, with `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token` or an `ANTHROPIC_API_KEY`, under both **Actions** and **Dependabot** secrets. Set the Actions variable `GATE_REVIEWERS` to its login. Put the same login in [CODEOWNERS](../.github/CODEOWNERS).
+3. Give the authoring agents a fine-grained token for this repository only: read and write for contents, pull requests, issues and workflows, read for actions. Leave out administration, secrets and variables.
+4. Open a test PR. Confirm `conventions`, `ai-review`, `gate-integrity` and `verify` run and the reviewer reviews the head commit. Import [the ruleset](../.github/main.ruleset.json) under **Settings > Rules > Rulesets**. Check that `main` requires all three checks from GitHub Actions, a current branch, code owner approval and resolved threads. Confirm a new push clears approval. Keep the bypass list empty. Changes to the JSON need a matching update in Settings.
+5. Agents merge with **Enable auto-merge > Rebase and merge**. GitHub waits for review and checks. This setup uses direct rebase merges, not a merge queue.
 
 ## Changing a gate
 
 - [Review](../.github/workflows/review.yml) runs on trusted `main`. It fetches PR objects for Git to read. Never check out, install or run PR code in this workflow. Edits rerun these small checks separately from verification.
 - The [diff check](../tools/ci/integrity.js) lists protected files, including deletions and renames. These include configs, thresholds, workflows, sensors, tests, fixtures, `ref/` and [API baselines](package-checks.md). Explain the intended change and show before and after evidence. Keep the version seed fixed. Never weaken checks to pass a build.
-- Ask a listed reviewer to inspect the diff and approve the current head commit. In **Actions > Review**, rerun the failed `gate-integrity` job for that commit. It reads live reviews. Missing configuration, stale approval or a different reviewer blocks protected changes. A new push needs fresh review. Verify that GitHub still shows owner approval before merging.
+- `ai-review` runs [the gate reviewer](../tools/ci/review.md) on every push. It approves the exact head commit or requests changes with file and line. Only a well-formed verdict posts a review. `gate-integrity` runs after it and reads live reviews. Missing configuration, stale approval or a different reviewer blocks protected changes. To review again without a push, rerun the Review workflow.
 
 ## After merge
 
-- Open **Quality** for the exact `main` push. Its `publish` job downloads the verified archive, checks its scope and commit, publishes it, then downloads the exact version with an empty cache. Report the version, SHA and SHA-512 from the job summary only after the bytes match. If readback fails, check the registry before retrying. A version may already exist.
-- On Mondays at 04:17 UTC, or via **Run workflow** on `main`, Quality runs `pnpm run health` after verification. Download `quality-reports` within seven days and open `reports/sensors/health.json`.
+- Open **Quality** for the exact `main` push. When the PR's latest Quality run verified the tree that landed, main only builds and packs it. Any other push verifies in full. The `publish` job downloads the archive, checks its scope and commit, publishes it, then downloads the exact version with an empty cache. Report the version, SHA and SHA-512 from the job summary only after the bytes match. If readback fails, check the registry before retrying. A version may already exist.
+- A failed run on `main` opens or updates the `quality-failure` issue. The next passing run closes it. Work from that issue.
+- On Mondays at 04:17 UTC, or via **Run workflow** on `main`, Quality verifies in full and runs `pnpm run health`. The `health` issue then shows the report.
