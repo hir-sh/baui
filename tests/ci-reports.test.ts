@@ -178,12 +178,23 @@ it("posts the verdict for the exact head and names both commits in the prompt", 
 	expect(readFileSync(join(cwd, ".review/prompt.md"), "utf8")).toContain(
 		`BASE is \`${"b".repeat(40)}\` and HEAD is \`${sha}\``,
 	);
+});
 
+const blocking = { file: "vitest.config.ts", line: 27, severity: "blocking", problem: "Lowers the coverage threshold" };
+const suggestion = { file: "tools/ci/report.js", line: 9, severity: "suggestion", problem: "Name the run link" };
+const blockingList = "\n\nBlocking:\n- `vitest.config.ts:27`: Lowers the coverage threshold";
+const suggestionList = "\n\nSuggestions:\n- `tools/ci/report.js:9`: Name the run link";
+
+it.each([
+	["approve", [suggestion], "APPROVE", suggestionList],
+	["approve", [blocking, suggestion], "REQUEST_CHANGES", blockingList + suggestionList],
+	["request_changes", [suggestion], "REQUEST_CHANGES", suggestionList],
+])("turns %s with findings %j into %s, blocking findings first", (decision, findings, event, lists) => {
 	writeFileSync(join(cwd, "calls.log"), "");
-	const finding = { file: "vitest.config.ts", line: 27, problem: "Lowers the coverage threshold" };
-	expect(review(verdict("request_changes", [finding])).status).toBe(0);
-	expect(posted()[0]).toEqual(expect.arrayContaining(["event=REQUEST_CHANGES"]));
-	expect(posted()[0]?.join(" ")).toContain("`vitest.config.ts:27`: Lowers the coverage threshold");
+	expect(review(verdict(decision, findings)).status).toBe(0);
+	expect(posted()[0]).toEqual(
+		expect.arrayContaining([`event=${event}`, `body=Gate review of ${sha}: Checked the gates${lists}`]),
+	);
 });
 
 it.each([null, { [isError]: true, result: "Failed to authenticate" }, verdict("merge")])(

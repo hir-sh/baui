@@ -16,7 +16,7 @@ AI agents author, review and merge every change. No person takes part after setu
 
 - [Review](../.github/workflows/review.yml) runs on trusted `main`. It fetches PR objects for Git to read. Never check out, install or run PR code in this workflow. Edits rerun these small checks separately from verification.
 - The [diff check](../tools/ci/integrity.js) lists protected files, including deletions and renames. These include configs, thresholds, workflows, sensors, tests, fixtures, `ref/` and [API baselines](package-checks.md). Explain the intended change and show before and after evidence. Keep the version seed fixed. Never weaken checks to pass a build.
-- `ai-review` runs [the gate reviewer](../tools/ci/review.md) on every push. It approves the exact head commit or requests changes with file and line. Only a well-formed verdict posts a review. `gate-integrity` runs after it and reads live reviews. Missing configuration, stale approval or a different reviewer blocks protected changes. To review again without a push, rerun the Review workflow.
+- `ai-review` runs [the gate reviewer](../tools/ci/review.md) on every push. It checks safety, correctness and code quality. It approves the exact head commit or requests changes with file and line. Smaller quality points come as suggestions and do not block. Only a well-formed verdict posts a review. `gate-integrity` runs after it and reads live reviews. Missing configuration, stale approval or a different reviewer blocks protected changes. To review again without a push, rerun the Review workflow.
 
 ## After merge
 

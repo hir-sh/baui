@@ -15,7 +15,7 @@ gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body,author \
 		"$BASE_SHA" "$HEAD_SHA"
 } > .review/prompt.md
 
-schema='{"type":"object","additionalProperties":false,"required":["decision","summary","findings"],"properties":{"decision":{"enum":["approve","request_changes"]},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["file","line","problem"],"properties":{"file":{"type":"string"},"line":{"type":"integer"},"problem":{"type":"string"}}}}}}'
+schema='{"type":"object","additionalProperties":false,"required":["decision","summary","findings"],"properties":{"decision":{"enum":["approve","request_changes"]},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["file","line","severity","problem"],"properties":{"file":{"type":"string"},"line":{"type":"integer"},"severity":{"enum":["blocking","suggestion"]},"problem":{"type":"string"}}}}}}'
 
 npm install --global --no-fund --no-audit "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION" > /dev/null
 result=$(DISABLE_AUTOUPDATER=1 claude -p --output-format json --json-schema "$schema" --model "$REVIEW_MODEL" \
@@ -24,11 +24,15 @@ result=$(DISABLE_AUTOUPDATER=1 claude -p --output-format json --json-schema "$sc
 
 # Fail closed: anything but a well-formed verdict posts no review.
 verdict=$(jq -ec '.structured_output | select(.decision == "approve" or .decision == "request_changes")' <<< "$result")
+# Approve only an approval without blocking findings. Anything not marked a suggestion blocks.
 event=REQUEST_CHANGES
-if [[ $(jq -r .decision <<< "$verdict") == approve ]]; then
+if jq -e '.decision == "approve" and all(.findings[]; .severity == "suggestion")' <<< "$verdict" > /dev/null; then
 	event=APPROVE
 fi
-body=$(jq -r --arg head "$HEAD_SHA" \
-	'"Gate review of \($head): \(.summary)" + ([.findings[] | "\n- `\(.file):\(.line)`: \(.problem)"] | join(""))' <<< "$verdict")
+body=$(jq -r --arg head "$HEAD_SHA" '
+	def list($title; condition): [.findings[] | select(condition) | "\n- `\(.file):\(.line)`: \(.problem)"]
+		| if length > 0 then "\n\n\($title):" + join("") else "" end;
+	"Gate review of \($head): \(.summary)" + list("Blocking"; .severity != "suggestion")
+		+ list("Suggestions"; .severity == "suggestion")' <<< "$verdict")
 gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" -f commit_id="$HEAD_SHA" -f event="$event" -f body="$body" > /dev/null
 echo "Submitted $event for $HEAD_SHA"
