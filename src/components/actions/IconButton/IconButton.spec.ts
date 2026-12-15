@@ -1,7 +1,8 @@
+import { bounds } from "@e2e/bounds";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Icon from "@/components/foundations/Icon";
@@ -43,5 +44,56 @@ test("an icon-only action has a square touch target and visible keyboard focus",
 		expect(box?.width).toBe(box?.height);
 		await browserPage.keyboard.press("Tab");
 		await checkFocus(close);
+	}
+});
+
+// Forced colors repaint the content and drop the progress ring, so the icon stays visible.
+const forcedColors = (page: Page) => page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+const iconOpacity = (forced: boolean) => (forced ? "1" : "0");
+const countOutline = (forced: boolean) => (forced ? "solid" : "none");
+
+test("a busy icon action keeps its square target and hides the icon behind progress", async ({ colorScheme, page }) => {
+	const plus = h(Icon, null, h("path", { d: "M4 12h16M12 4v16" }));
+	await openUI(
+		page,
+		h(
+			"div",
+			null,
+			h(IconButton, { "aria-label": "Add" }, plus),
+			h(IconButton, { "aria-label": "Adding", loading: true }, plus),
+		),
+		colorScheme,
+	);
+	const idle = page.getByRole("button", { name: "Add", exact: true });
+	const busy = page.getByRole("button", { name: "Adding" });
+	expect(await busy.boundingBox()).toMatchObject({
+		width: (await idle.boundingBox())?.width,
+		height: (await idle.boundingBox())?.height,
+	});
+	await checkTarget(busy);
+	await expect(busy.locator("svg")).toHaveCSS("opacity", iconOpacity(await forcedColors(page)));
+});
+
+type Box = Awaited<ReturnType<typeof bounds>>;
+
+// The gap between the count and the button's top corner on the side where the line ends.
+const endCorner = (dir: "ltr" | "rtl", button: Box, count: Box) => ({
+	top: count.top - button.top,
+	end: dir === "rtl" ? count.left - button.left : button.right - count.right,
+});
+
+test("a count sits in the upper end corner and joins the name", async ({ colorScheme, page }) => {
+	const bell = h(Icon, null, h("path", { d: "M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" }));
+	for (const dir of ["ltr", "rtl"] as const) {
+		await openUI(page, h(IconButton, { "aria-label": "Notifications", count: 12, dir }, bell), colorScheme);
+		const button = page.getByRole("button", { name: "Notifications 12" });
+		const count = button.locator(".baui-icon-button-count");
+		await expect(count).toHaveText("12");
+		const border = await button.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopWidth));
+		const corner = endCorner(dir, await bounds(button), await bounds(count));
+		expect(corner).toEqual({ top: 4 + border, end: 4 + border });
+		expect((await bounds(count)).height).toBe(18);
+		await expect(count).toHaveCSS("outline-style", countOutline(await forcedColors(page)));
+		await checkTarget(button);
 	}
 });

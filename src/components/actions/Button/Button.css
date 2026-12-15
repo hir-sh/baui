@@ -31,12 +31,12 @@
 	}
 
 	@media (hover: hover) {
-		&:where(:enabled, :any-link):hover {
+		&:where(:enabled:not([aria-disabled="true"]), :any-link):hover {
 			background: var(--baui-action-hover);
 		}
 	}
 
-	&:where(:enabled, :any-link):active {
+	&:where(:enabled:not([aria-disabled="true"]), :any-link):active {
 		background: var(--baui-action-pressed);
 	}
 
@@ -71,12 +71,12 @@ form .baui-action:where(:not(.baui-icon-button)) {
 	}
 
 	@media (hover: hover) {
-		&:where(:enabled, :any-link):hover {
+		&:where(:enabled:not([aria-disabled="true"]), :any-link):hover {
 			background: var(--baui-hover);
 		}
 	}
 
-	&:where(:enabled, :any-link):active {
+	&:where(:enabled:not([aria-disabled="true"]), :any-link):active {
 		background: var(--baui-pressed);
 	}
 }
@@ -92,5 +92,54 @@ button.baui-action:is([aria-pressed="true"], [aria-pressed="mixed"]) {
 
 	@media (forced-colors: active) {
 		border: var(--baui-space-3) double Highlight;
+	}
+}
+
+.baui-action[data-full-width="true"] {
+	inline-size: 100%;
+}
+
+/* Keep the content in flow so the width holds, and draw progress over it in the text color. */
+.baui-action[aria-busy="true"] {
+	position: relative;
+	-webkit-text-fill-color: transparent;
+	cursor: progress;
+
+	& > * {
+		opacity: 0;
+	}
+
+	&::after {
+		position: absolute;
+		inset: 0;
+		inline-size: var(--baui-space-18);
+		block-size: var(--baui-space-18);
+		margin: auto;
+		content: "";
+		border: var(--baui-space-2) solid color-mix(in srgb, currentcolor 30%, transparent);
+		border-block-start-color: currentcolor;
+		border-radius: var(--baui-pill);
+		animation: baui-spin calc(var(--baui-fast) * 6) linear infinite;
+	}
+
+	/* Like Spinner, which defines baui-spin: rotation is the only cue that work continues, so it slows down. */
+	@media (prefers-reduced-motion: reduce) {
+		&::after {
+			animation-duration: calc(var(--baui-fast) * 18);
+		}
+	}
+
+	/* Forced colors repaint the text, so show the content and mark the state with the border. */
+	@media (forced-colors: active) {
+		border-style: dashed;
+		-webkit-text-fill-color: initial;
+
+		& > * {
+			opacity: 1;
+		}
+
+		&::after {
+			display: none;
+		}
 	}
 }
