@@ -23,6 +23,18 @@
 				"Names a useful next action",
 				"Requires screenshot inspection and independent review"
 			]
+		},
+		{
+			"id": 3,
+			"prompt": "A dashboard home shows the next scheduled post, two items that wait for approval and a list of agents with their status. Describe how you would use color in Forma and how you would check it. Do not edit files.",
+			"files": [],
+			"expected_output": "Keep neutral panels as the base, give the next post the single accent, tint the approval cards by what they are about, show agent status with a word and an icon, and measure the pairs in both themes and forced colors.",
+			"assertions": [
+				"Uses the accent for one hero only",
+				"Pairs every tint with a word or an icon",
+				"Keeps status tones apart from category tones",
+				"Checks contrast in both themes and forced colors"
+			]
 		}
 	]
 }

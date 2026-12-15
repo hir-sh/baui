@@ -1,0 +1,111 @@
+/*
+ * Named tones carry meaning: a category, a status or a call for attention. An element with
+ * data-tone resolves four roles: a soft surface, a decorative edge, an ink for text and icons on the
+ * surface or a panel, and a solid color for marks such as dots, stripes and bars. Every ink meets
+ * 4.5:1 on its surface and the panel in both themes. Every solid meets 3:1 on its surface and the
+ * panel. Status names share the tone of their color. Roles that match an existing status or tint
+ * reference that token, so an override of the token changes the tone too.
+ */
+
+:where([data-tone="blue"], [data-tone="info"]) {
+	--baui-tone-surface: var(--baui-badge-info-fill);
+	--baui-tone-edge: light-dark(#9fbcef, #4a6698);
+	--baui-tone-ink: var(--baui-badge-info);
+	--baui-tone-solid: light-dark(#3f6fd1, #7ea9ff);
+}
+
+:where([data-tone="sky"]) {
+	--baui-tone-surface: light-dark(#dbf0fb, #1c3a4a);
+	--baui-tone-edge: light-dark(#8fcbe8, #3b6c84);
+	--baui-tone-ink: light-dark(#145a7a, #a6dcf7);
+	--baui-tone-solid: light-dark(#1f84b8, #5cc2f0);
+}
+
+:where([data-tone="mint"]) {
+	--baui-tone-surface: var(--baui-mint);
+	--baui-tone-edge: light-dark(#7fcfae, #3f7a63);
+	--baui-tone-ink: light-dark(#11604a, #9ce9cc);
+	--baui-tone-solid: light-dark(#1f8f69, #4fd3a4);
+}
+
+:where([data-tone="green"], [data-tone="success"]) {
+	--baui-tone-surface: var(--baui-badge-success-fill);
+	--baui-tone-edge: light-dark(#8fd5b0, #3a7360);
+	--baui-tone-ink: var(--baui-green);
+	--baui-tone-solid: light-dark(#22914f, #5ad98f);
+}
+
+:where([data-tone="lime"]) {
+	--baui-tone-surface: light-dark(#e7f5c0, #2e3a15);
+	--baui-tone-edge: light-dark(#aacf5c, #5c7228);
+	--baui-tone-ink: light-dark(#46600a, #cdea8a);
+	--baui-tone-solid: light-dark(#5f8a0e, #a6d44a);
+}
+
+:where([data-tone="yellow"]) {
+	--baui-tone-surface: light-dark(#fbf0b8, #423a12);
+	--baui-tone-edge: light-dark(#dcc45a, #7a6a22);
+	--baui-tone-ink: light-dark(#665300, #f4de78);
+	--baui-tone-solid: light-dark(#9c7f00, #e2c43a);
+}
+
+:where([data-tone="amber"], [data-tone="warning"]) {
+	--baui-tone-surface: var(--baui-badge-warning-fill);
+	--baui-tone-edge: light-dark(#ecc271, #8a6a34);
+	--baui-tone-ink: var(--baui-badge-warning);
+	--baui-tone-solid: light-dark(#b06f05, #f2b04a);
+}
+
+:where([data-tone="peach"]) {
+	--baui-tone-surface: var(--baui-peach);
+	--baui-tone-edge: light-dark(#f2a877, #93603f);
+	--baui-tone-ink: light-dark(#8a4214, #ffc9a3);
+	--baui-tone-solid: light-dark(#c45f1c, #ff9a5c);
+}
+
+:where([data-tone="pink"]) {
+	--baui-tone-surface: light-dark(#fcdde8, #4d2537);
+	--baui-tone-edge: light-dark(#ec9ab9, #8c4766);
+	--baui-tone-ink: light-dark(#982a57, #ffb4d0);
+	--baui-tone-solid: light-dark(#d1407a, #ff82b0);
+}
+
+:where([data-tone="red"], [data-tone="danger"], [data-tone="error"]) {
+	--baui-tone-surface: light-dark(#fde4e1, #4a2a2c);
+	--baui-tone-edge: light-dark(#e7a49b, #8a4f4a);
+	--baui-tone-ink: var(--baui-red);
+	--baui-tone-solid: light-dark(#cf3f30, #ff7b69);
+}
+
+:where([data-tone="lavender"]) {
+	--baui-tone-surface: light-dark(#e6defe, #393254);
+	--baui-tone-edge: light-dark(#a891f2, #6c5a9e);
+	--baui-tone-ink: light-dark(#5233b0, #cdbcff);
+	--baui-tone-solid: light-dark(#7a52e6, #a68bff);
+}
+
+/*
+ * One saturated accent per screen: a hero card or the confirm action of a sheet. Themed roots
+ * declare it again, as the theme tokens will once the light-dark fallback lands, so a dark subtree
+ * never inherits the light accent. Keep this selector in step with theme.css.
+ */
+:where(:root, .baui, [data-theme]) {
+	--baui-accent: light-dark(#6c47e0, #7a58f0);
+	--baui-accent-hover: light-dark(#5a36cf, #6a47e2);
+	--baui-accent-pressed: light-dark(#4c2bb8, #5c39d2);
+	--baui-accent-ink: #ffffff;
+}
+
+/* Forced colors replace tints. Marks and outlines that read these roles stay visible. */
+@media (forced-colors: active) {
+	:where(:root, .baui, [data-theme], [data-tone]) {
+		--baui-tone-surface: Canvas;
+		--baui-tone-edge: CanvasText;
+		--baui-tone-ink: CanvasText;
+		--baui-tone-solid: CanvasText;
+		--baui-accent: CanvasText;
+		--baui-accent-hover: CanvasText;
+		--baui-accent-pressed: CanvasText;
+		--baui-accent-ink: Canvas;
+	}
+}
