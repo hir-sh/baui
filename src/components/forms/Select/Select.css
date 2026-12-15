@@ -44,7 +44,11 @@
 			letter-spacing: inherit;
 			background: var(--baui-panel);
 			border: 1px solid var(--baui-line);
-			border-radius: calc(var(--baui-space-20) * var(--baui-corner-scale));
+
+			/* The inset leaves out the 1px border on purpose, which keeps the picker's 20px corner. */
+			--baui-shape-inset: var(--baui-space-6);
+			--baui-shape-inner: var(--baui-curve-field);
+			border-radius: var(--baui-surface-radius);
 			corner-shape: var(--baui-card-shape);
 			box-shadow: var(--baui-floating-shadow);
 		}
@@ -62,7 +66,9 @@
 			cursor: pointer;
 			outline-offset: calc(-1 * var(--baui-space-3));
 			background-color: var(--baui-panel);
-			border-radius: var(--baui-radius);
+
+			--baui-shape-inner: var(--baui-curve-field);
+			border-radius: var(--baui-surface-radius);
 			corner-shape: var(--baui-card-shape);
 
 			& + option {

@@ -21,7 +21,10 @@
 	& > .baui-product {
 		padding: var(--baui-space-16);
 		background: var(--baui-soft);
-		border-radius: calc(var(--baui-space-20) * var(--baui-corner-scale));
+
+		--baui-shape-inset: var(--baui-space-16);
+		--baui-shape-inner: var(--baui-curve-photo);
+		border-radius: var(--baui-surface-radius);
 		corner-shape: var(--baui-card-shape);
 
 		@container (width < 21rem) {
@@ -34,12 +37,14 @@
 		gap: var(--baui-item-gap);
 
 		& > .baui-product {
+			--baui-shape-inset: var(--baui-product-expanded-pad);
 			padding: var(--baui-product-expanded-pad);
 		}
 	}
 
 	@media (width < 23rem) {
 		& > .baui-product {
+			--baui-shape-inset: var(--baui-product-expanded-pad-small);
 			padding: var(--baui-product-expanded-pad-small);
 		}
 	}
@@ -69,7 +74,10 @@
 			padding: var(--baui-space-12);
 			scroll-snap-align: start;
 			background: var(--baui-panel);
-			border-radius: calc(var(--baui-space-22) * var(--baui-corner-scale));
+
+			--baui-shape-inset: var(--baui-space-12);
+			--baui-shape-inner: var(--baui-curve-tile);
+			border-radius: var(--baui-surface-radius);
 			corner-shape: var(--baui-card-shape);
 		}
 
@@ -77,7 +85,9 @@
 			inline-size: 100%;
 			block-size: 5rem;
 			padding: var(--baui-product-tile-photo-pad);
-			border-radius: var(--baui-curve);
+
+			--baui-shape-inner: var(--baui-curve-tile);
+			border-radius: var(--baui-surface-radius);
 		}
 
 		& :where(.baui-product) > :is(div, strong) {

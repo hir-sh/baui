@@ -16,7 +16,8 @@
 	padding: var(--baui-space-12);
 	font-size: var(--baui-text-md);
 	font-weight: var(--baui-weight-560);
-	border-radius: var(--baui-radius);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
 
 	@media (hover: hover) {
 		&:hover {

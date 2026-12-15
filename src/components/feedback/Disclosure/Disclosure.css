@@ -1,4 +1,5 @@
 .baui-disclosure > summary {
+	--baui-shape-inner: var(--baui-curve-field);
 	display: flex;
 	gap: var(--baui-item-gap);
 	align-items: center;
@@ -8,7 +9,7 @@
 	font-weight: var(--baui-weight-580);
 	list-style: none;
 	background: var(--baui-soft);
-	border-radius: var(--baui-radius);
+	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
 
 	@media (hover: hover) {

@@ -55,7 +55,9 @@ const leaks = (selector: string, theme: boolean) => {
 	}
 	// Ignore state filters: :not(.disabled) does not scope the subject to a class.
 	const subject = selector.replace(/:(?:not|has)\([^)]*\)/gu, "");
-	return !/[.#][\w-]|\[data-|:host\b/u.test(subject);
+	// [class*="baui-"] and [class^="baui-"] reach library elements. A consumer class that contains
+	// "baui-" opts in, like a .baui-* class.
+	return !/[.#][\w-]|\[data-|\[class[*^]=["']?baui-|:host\b/u.test(subject);
 };
 
 const cssImport = (params: string) => {
