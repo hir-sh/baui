@@ -1,10 +1,6 @@
 import { example } from "@stories/example";
 
-import Heading from "@/components/foundations/Heading";
-import Text from "@/components/foundations/Text";
-import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
-import Stack from "@/components/layout/Stack";
 
 import Progress from "./Progress";
 
@@ -12,28 +8,34 @@ export default { title: "Feedback/Progress", component: Progress };
 
 export const Playground = example(
 	"Progress",
-	{ "aria-labelledby": "packed", value: 18, max: 30 },
-	(props) => {
-		const format = new Intl.NumberFormat(props.lang ?? "en", { style: "percent" });
-		const max = Number(props.max);
-		const fraction = Math.min(1, Math.max(0, Number(props.value) / (max > 0 ? max : 1)));
-		return (
-			<Panel dir={props.dir} lang={props.lang} style={{ maxInlineSize: "32rem" }}>
-				<Stack gap="md">
-					<Cluster justify="between">
-						<Heading id="packed">{props.lang === "ar" ? "تجهيز الطلبات للشحن" : "Packing orders"}</Heading>
-						{Number.isFinite(fraction) && (
-							<Text tone="muted" tabular>
-								{format.format(fraction)}
-							</Text>
-						)}
-					</Cluster>
-					<Progress {...props} />
-				</Stack>
-			</Panel>
-		);
-	},
+	{ label: "Packing orders", lang: "en", max: 30, value: 18 },
+	(props) => (
+		<Panel dir={props.dir} lang={props.lang} style={{ maxInlineSize: "32rem" }}>
+			<Progress {...props} />
+		</Panel>
+	),
 	{ value: { control: "number" } },
 );
 
-export const Translated = { ...Playground, args: { ...Playground.args, dir: "rtl", lang: "ar" } };
+export const Translated = {
+	...Playground,
+	args: { ...Playground.args, dir: "rtl", label: "تجهيز الطلبات للشحن", lang: "ar" },
+};
+
+/** Without a value the bar shows that work continues without a known amount. */
+export const Indeterminate = {
+	...Playground,
+	args: { label: "Importing orders", valueLabel: "Waiting for the server" },
+};
+
+/** Format the reading as a count, or replace it with your own text. */
+export const Formatted = {
+	...Playground,
+	args: {
+		...Playground.args,
+		formatOptions: { style: "unit", unit: "megabyte" },
+		label: "Upload",
+		max: 80,
+		value: 12,
+	},
+};
