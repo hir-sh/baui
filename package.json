@@ -50,6 +50,8 @@
 		"storybook:build": "storybook build --output-dir reports/storybook --disable-telemetry",
 		"storybook:check": "pnpm run build && pnpm run storybook:build && node tools/storybook.ts",
 		"visual": "pnpm run storybook:build && node tools/storybook.ts --visual",
+		"docs:overview": "node tools/docs/overview.ts",
+		"docs:screenshots": "pnpm run storybook:build && node tools/docs/screenshots.ts",
 		"format": "eslint . --fix --max-warnings 0 && stylelint '**/*.css' --fix --max-warnings 0 && prettier --write .",
 		"format:check": "prettier --check .",
 		"typecheck": "tsc --noEmit",
