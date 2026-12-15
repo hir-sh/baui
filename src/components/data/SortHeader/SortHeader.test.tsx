@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { createRef } from "react";
+import { type ComponentProps, createRef } from "react";
 import { expect, it, vi } from "vitest";
 
 import SortHeader from "./SortHeader";
@@ -38,4 +38,34 @@ it("keeps sort state on the column and focus on the action while results change"
 	rerender(table(true));
 	expect(column).toHaveAttribute("aria-sort", "descending");
 	expect(button.current).toHaveFocus();
+});
+
+it("offers the next direction and starts where the column asks", async () => {
+	const user = userEvent.setup();
+	const onSort = vi.fn();
+	const table = (props: Partial<ComponentProps<typeof SortHeader>>) => (
+		<table>
+			<thead>
+				<tr>
+					<SortHeader onSort={onSort} {...props}>
+						Date
+					</SortHeader>
+				</tr>
+			</thead>
+		</table>
+	);
+	const { rerender } = render(table({}));
+	const button = screen.getByRole("button", { name: "Date" });
+	await user.click(button);
+	expect(onSort).toHaveBeenLastCalledWith("ascending");
+	rerender(table({ firstDirection: "descending" }));
+	await user.click(button);
+	expect(onSort).toHaveBeenLastCalledWith("descending");
+	rerender(table({ direction: "descending", firstDirection: "descending" }));
+	await user.click(button);
+	expect(onSort).toHaveBeenLastCalledWith("ascending");
+	rerender(table({ direction: "ascending" }));
+	await user.click(button);
+	expect(onSort).toHaveBeenLastCalledWith("descending");
+	expect(onSort).toHaveBeenCalledTimes(4);
 });
