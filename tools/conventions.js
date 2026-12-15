@@ -27,7 +27,7 @@ const checkBranch = () => {
 		throw new Error("Target main for all pull requests");
 	}
 	const branch = /^(?:feat|fix|chore|hotfix)\/(?:[A-Z][A-Z0-9]+-\d+-)?[a-z0-9]+(?:-[a-z0-9]+)*$/u;
-	if (!branch.test(PR_BRANCH) && !PR_BRANCH.startsWith("dependabot/")) {
+	if (!branch.test(PR_BRANCH)) {
 		throw new Error("Use a short feat/, fix/, chore/ or hotfix/ branch from main");
 	}
 };

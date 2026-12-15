@@ -5,5 +5,5 @@ saveExact: true
 # Dependency install scripts stay off unless listed as true. esbuild ships its binary as an optional package.
 allowBuilds:
   esbuild: false
-# pnpm 12 refuses packages published less than a day ago by default. Dependabot's cooldown already delays updates.
+# pnpm 12 refuses packages published less than a day ago by default. Dependencies are updated by hand, and the delay only blocks those updates.
 minimumReleaseAge: 0
