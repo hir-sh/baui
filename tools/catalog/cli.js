@@ -2,10 +2,10 @@
 import process from "node:process";
 import { createInterface } from "node:readline";
 
-import { init } from "./catalog/init.js";
-import { formatComponent, formatIndex, loadKit, readRecipes, recipeNames } from "./catalog/kit.js";
-import { lookup, missing } from "./catalog/lookup.js";
-import { reply } from "./catalog/mcp.js";
+import { init } from "./init.js";
+import { formatComponent, formatIndex, loadKit, readRecipes, recipeNames } from "./kit.js";
+import { lookup, missing } from "./lookup.js";
+import { reply } from "./mcp.js";
 
 const kit = loadKit();
 const [command, argument, ...rest] = process.argv.slice(2);

@@ -23,7 +23,7 @@ export default defineConfig({
 				"tools/version.ts",
 				"tools/agents/{metrics,report,transcript}.ts",
 				"tools/visual/{references,spacing}.ts",
-				"tools/catalog/*.js",
+				"tools/catalog/{init,kit,lookup,mcp}.js",
 			],
 			exclude: [
 				"**/*.d.ts",

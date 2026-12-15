@@ -26,7 +26,7 @@ const stageKit = (stage: string, name: string) => {
 			readFileSync(path, "utf8").replaceAll('from "baui"', `from "${name}"`).replaceAll("@hir-sh/baui", name),
 		);
 	}
-	const index = execFileSync(process.execPath, [join(stage, "tools/catalog.js"), "index"], { encoding: "utf8" });
+	const index = execFileSync(process.execPath, [join(stage, "tools/catalog/cli.js"), "index"], { encoding: "utf8" });
 	writeFileSync(join(stage, "skills/baui/references/components.md"), index);
 };
 
@@ -35,8 +35,6 @@ const pack = (root: string, pkg: ReturnType<typeof packageManifest>) => {
 	cpSync("dist", join(stage, "dist"), { recursive: true });
 	copyFileSync("api/catalog.json", join(stage, "catalog.json"));
 	copyFileSync("LICENSE", join(stage, "LICENSE"));
-	mkdirSync(join(stage, "tools"));
-	copyFileSync("tools/catalog.js", join(stage, "tools/catalog.js"));
 	cpSync("tools/catalog", join(stage, "tools/catalog"), {
 		recursive: true,
 		filter: (path) => !path.endsWith(".d.ts"),

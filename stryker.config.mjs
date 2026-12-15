@@ -12,7 +12,7 @@ export default {
 		"tools/version.ts",
 		"tools/agents/{metrics,report,transcript}.ts",
 		"tools/visual/{references,spacing}.ts",
-		"tools/catalog/*.js",
+		"tools/catalog/{init,kit,lookup,mcp}.js",
 	],
 	ignorePatterns: ["ref", "coverage", "dist", "reports", "test-results", "playwright-report"],
 	testRunner: "vitest",

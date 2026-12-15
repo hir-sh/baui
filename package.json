@@ -8,12 +8,11 @@
 	"files": [
 		"dist",
 		"api/catalog.json",
-		"tools/catalog.js",
 		"tools/catalog",
 		"kit"
 	],
 	"bin": {
-		"baui-catalog": "tools/catalog.js"
+		"baui-catalog": "tools/catalog/cli.js"
 	},
 	"exports": {
 		".": {
@@ -47,7 +46,7 @@
 		"architecture": "node tools/architecture/check.ts",
 		"build": "node tools/build.ts",
 		"tokens": "node tools/styles.ts",
-		"catalog": "node tools/catalog.js",
+		"catalog": "node tools/catalog/cli.js",
 		"storybook": "storybook dev --host 127.0.0.1 --port 6006 --disable-telemetry --no-version-updates",
 		"storybook:build": "storybook build --output-dir reports/storybook --disable-telemetry",
 		"storybook:check": "pnpm run build && pnpm run storybook:build && node tools/storybook.ts",
