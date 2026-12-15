@@ -19,5 +19,8 @@ test("a loading region exposes one message and quiet placeholders", async ({ col
 	const rows = region.locator('[aria-hidden="true"]');
 	await expect(rows).toHaveCount(2);
 	await expect(rows.first()).toBeVisible();
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await expect(rows.first()).toHaveCSS("animation-name", "baui-pulse");
+	await page.emulateMedia({ reducedMotion: "reduce" });
 	await checkReducedMotion(region);
 });

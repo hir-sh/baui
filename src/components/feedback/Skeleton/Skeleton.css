@@ -19,7 +19,18 @@
 		border-radius: var(--baui-panel-radius);
 	}
 
+	/* A slow pulse shows that content is on its way. Reduced motion keeps it still. */
+	@media (prefers-reduced-motion: no-preference) {
+		animation: baui-pulse var(--baui-wait) ease-in-out infinite alternate;
+	}
+
 	@media (forced-colors: active) {
 		border: 1px dashed GrayText;
+	}
+}
+
+@keyframes baui-pulse {
+	to {
+		opacity: 0.5;
 	}
 }

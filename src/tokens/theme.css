@@ -97,6 +97,7 @@
 	--baui-tracking-title: -0.055em;
 	--baui-fast: 140ms;
 	--baui-move: 160ms;
+	--baui-wait: 1.5s;
 }
 
 @supports (corner-shape: superellipse(1.4)) {

@@ -193,6 +193,7 @@ export const tokens = {
 	"--baui-tracking": "var(--baui-tracking)",
 	"--baui-tracking-heading": "var(--baui-tracking-heading)",
 	"--baui-tracking-title": "var(--baui-tracking-title)",
+	"--baui-wait": "var(--baui-wait)",
 	"--baui-warning": "var(--baui-warning)",
 	"--baui-weight-450": "var(--baui-weight-450)",
 	"--baui-weight-500": "var(--baui-weight-500)",
