@@ -42,3 +42,20 @@
 		}
 	}
 }
+
+/* A limit draws a tick across the track, placed inline, and a note under the bar's end. A border keeps it in forced colors. */
+.baui-gauge-track {
+	position: relative;
+	grid-column: 1 / -1;
+}
+
+.baui-gauge-limit {
+	position: absolute;
+	inset-block: calc(-1 * var(--baui-space-4));
+	border-inline-start: 2px solid var(--baui-ink);
+}
+
+.baui-gauge > .baui-gauge-note {
+	grid-column: 1 / -1;
+	font-size: var(--baui-text-sm);
+}

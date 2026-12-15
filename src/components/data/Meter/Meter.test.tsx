@@ -68,3 +68,39 @@ it("leaves an unlabelled meter without an id of its own", () => {
 	render(<Meter aria-label="Battery" value={0.6} />);
 	expect(screen.getByRole("meter", { name: "Battery" })).not.toHaveAttribute("id");
 });
+
+it("marks a limit on the bar and warns above it unless the thresholds say otherwise", () => {
+	const ref = createRef<HTMLMeterElement>();
+	const { container, rerender } = render(
+		<Meter ref={ref} label="Weekly usage" lang="en" limit={0.8} limitLabel="Limit 80%" value={0.87} />,
+	);
+	const gauge = screen.getByRole("meter", { name: "Weekly usage" });
+	expect(gauge).toBe(ref.current);
+	expect(gauge).toHaveAccessibleDescription("Limit 80%");
+	expect(gauge).toHaveAttribute("aria-valuetext", "87%");
+	expect(ref.current).toMatchObject({ high: 0.8, optimum: 0 });
+	expect(container.querySelector(".baui-gauge-limit")).toHaveStyle({ insetInlineStart: "calc(80% - 1px)" });
+	rerender(
+		<Meter
+			aria-label="Weekly usage"
+			dir="rtl"
+			high={110}
+			lang="en"
+			limit={95}
+			max={120}
+			min={20}
+			optimum={120}
+			value={70}
+		/>,
+	);
+	expect(container.querySelector(".baui-gauge")).toHaveAttribute("dir", "rtl");
+	const unlabelled = screen.getByRole("meter", { name: "Weekly usage" });
+	expect(unlabelled).toMatchObject({ high: 110, optimum: 120 });
+	expect(unlabelled).toHaveAccessibleDescription("75%");
+	expect(container.querySelector(".baui-gauge-limit")).toHaveStyle({ insetInlineStart: "calc(75% - 1px)" });
+	expect(screen.queryByText("50%")).toBeNull();
+	rerender(<Meter aria-label="Weekly usage" limit={60} low={10} max={100} value={50} />);
+	expect(screen.getByRole("meter")).toMatchObject({ high: 60, optimum: 10 });
+	rerender(<Meter aria-label="Weekly usage" limit={60} max={100} min="20" value={50} />);
+	expect(screen.getByRole("meter")).toMatchObject({ high: 60, optimum: 20 });
+});
