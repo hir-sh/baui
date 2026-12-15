@@ -32,20 +32,42 @@
 .baui-tooltip {
 	max-inline-size: min(20rem, 100% - 2 * var(--baui-space-12));
 	padding: var(--baui-space-8) 0;
-	font-size: var(--baui-text-sm);
+	font-size: var(--baui-chart-peak-text);
 	font-weight: var(--baui-weight-600);
+	line-height: var(--baui-chart-peak-leading);
 	color: var(--baui-inverse);
 	background: transparent;
 	border: 0;
 }
 
-/* The transparent padding bridges the gap for pointers moving onto the tip. */
+/* Match the chart callout. The transparent padding bridges the gap for pointers moving onto the tip. */
 .baui-tooltip > span {
 	display: block;
-	padding: var(--baui-space-7) var(--baui-space-12);
+	padding: var(--baui-chart-peak-padding);
 	background: var(--baui-action);
 	border: 1px solid transparent;
-	border-radius: var(--baui-curve);
+	border-radius: var(--baui-chart-peak-radius);
 	corner-shape: var(--baui-card-shape);
 	box-shadow: var(--baui-tooltip-shadow);
+}
+
+/* Without anchor positioning the native popover stays centered in the viewport.
+   These rules match the shared LTR rule in Popover.css and come later, so the tip keeps its side.
+   The center column keeps right-to-left tips beside their trigger in Firefox, which mirrors span-all. */
+@supports (position-area: top span-all) and (justify-self: anchor-center) {
+	.baui-tooltip:popover-open[data-side] {
+		inset: auto;
+		justify-self: anchor-center;
+		inline-size: max-content;
+		max-inline-size: calc(100vw - 2 * var(--baui-space-12));
+		max-block-size: none;
+		margin: 0 var(--baui-space-12);
+		position-area: top center;
+		position-try-order: normal;
+		position-try-fallbacks: flip-block;
+	}
+
+	.baui-tooltip:popover-open[data-side="bottom"] {
+		position-area: bottom center;
+	}
 }

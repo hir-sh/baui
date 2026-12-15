@@ -1,4 +1,5 @@
 import { example } from "@stories/example";
+import { fn } from "storybook/test";
 
 import Heading from "@/components/foundations/Heading";
 import Cluster from "@/components/layout/Cluster";
@@ -10,7 +11,7 @@ export default { title: "Feedback/Tooltip", component: Tooltip };
 
 export const Playground = example(
 	"Tooltip",
-	{ tip: "Includes tax and shipping", children: "Total", disabled: false },
+	{ tip: "Includes tax and shipping", children: "Total", disabled: false, side: "top", onOpenChange: fn() },
 	(props) => (
 		<Panel aria-labelledby="total" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "28rem" }}>
 			<Cluster justify="between">
@@ -19,9 +20,16 @@ export const Playground = example(
 			</Cluster>
 		</Panel>
 	),
+	{ onOpenChange: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } } },
 );
 
 export const Translated = {
 	...Playground,
-	args: { dir: "rtl", lang: "ar", children: "الإجمالي", tip: "يشمل السعر الضرائب وتكاليف الشحن." },
+	args: {
+		...Playground.args,
+		dir: "rtl",
+		lang: "ar",
+		children: "الإجمالي",
+		tip: "يشمل السعر الضرائب وتكاليف الشحن.",
+	},
 };
