@@ -5,9 +5,10 @@ const { BASE_SHA, GATE_REVIEWERS, GITHUB_REPOSITORY, HEAD_SHA, PR_AUTHOR, PR_NUM
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 
-// Only plain library sources and prose are outside the review boundary. New gate
-// configs, fixtures and baselines are protected without maintaining a path list. Agent
-// instructions and the gate reviewer's guide steer later reviews, so they stay protected.
+// Only plain library sources and prose are unprotected. New gate configs, fixtures and
+// baselines are protected without maintaining a path list. Agent instructions and the gate
+// reviewer's guide steer later reviews, so they stay protected. Protected changes need the
+// explanation and evidence that docs/github.md asks for, and the log lists them.
 const protectedPath = (path) => {
 	if (/baseline|snapshot|threshold|budget|(?:^|\/)(?:AGENTS|CLAUDE)\.md$|^docs\/github\.md$/iu.test(path)) {
 		return true;
@@ -54,7 +55,10 @@ if (changed.includes("package.json")) {
 }
 if (changed.length) {
 	process.stdout.write(`Protected changes: ${JSON.stringify(changed)}\n`);
-	if (!approved()) {
-		throw new Error(`Ask a gate reviewer to approve ${HEAD_SHA}, then rerun this job. See docs/github.md`);
-	}
+}
+// Every change needs the gate reviewer's live approval of its head commit, so a withdrawn
+// approval blocks too. The ruleset also requires the reviewer app's own gate-review check, which
+// no workflow can fake.
+if (!approved()) {
+	throw new Error(`Ask a gate reviewer to approve ${HEAD_SHA}, then rerun this job. See docs/github.md`);
 }

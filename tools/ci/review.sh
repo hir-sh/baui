@@ -2,7 +2,7 @@ set -euo pipefail
 
 # Three steps keep the secrets apart. prepare writes the pull request into .review/ with the
 # read-only workflow token, run gives the model only those files and main to read, and post
-# submits the verdict as the gate reviewer, a separate GitHub account.
+# submits the verdict as the gate reviewer app, in a job of its own.
 
 schema='{"type":"object","additionalProperties":false,"required":["decision","summary","findings"],"properties":{"decision":{"enum":["approve","request_changes"]},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["file","line","severity","problem"],"properties":{"file":{"type":"string"},"line":{"type":"integer"},"severity":{"enum":["blocking","suggestion"]},"problem":{"type":"string"}}}}}}'
 
@@ -76,8 +76,20 @@ submit() {
 		> /dev/null
 }
 
+# The ruleset requires this check from the app. It belongs to the reviewed commit alone. GitHub
+# rejects summaries over 65,535 characters, and the review keeps the full text.
+check() {
+	gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name=gate-review -f head_sha="$HEAD_SHA" -f status=completed \
+		-f conclusion="$1" -f "output[title]=Gate review" -f "output[summary]=${2:0:60000}" > /dev/null
+}
+
 post() {
 	local head event=REQUEST_CHANGES body
+	# Reviews by a login missing from GATE_REVIEWERS would count nowhere.
+	if ! tr -s ', \t' '\n' <<< "${GATE_REVIEWERS,,}" | grep -qxF "${REVIEWER,,}"; then
+		echo "::error::Add $REVIEWER to the GATE_REVIEWERS variable. See docs/github.md"
+		return 1
+	fi
 	head=$(live_head)
 	if [[ $head != "$HEAD_SHA" ]]; then
 		echo '::notice::A newer push replaced the reviewed commit'
@@ -96,6 +108,11 @@ post() {
 			+ list("Blocking"; found(.severity != "suggestion"))
 			+ list("Suggestions"; found(.severity == "suggestion"))' .review/verdict.json)
 	submit "$event" "$body"
+	if [[ $event == APPROVE ]]; then
+		check success "$body"
+	else
+		check failure "$body"
+	fi
 	echo "Submitted $event for $HEAD_SHA"
 	# A push just before the approval landed leaves an approved old commit. A later request replaces it.
 	if [[ $event == APPROVE ]]; then

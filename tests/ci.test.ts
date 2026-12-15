@@ -67,7 +67,7 @@ const check = (head: string, ...reviews: object[]) =>
 			...env,
 			BASE_SHA: base,
 			HEAD_SHA: head,
-			GATE_REVIEWERS: "owner, Alice",
+			GATE_REVIEWERS: "owner, Alice, gate-app[bot]",
 			PR_AUTHOR: "Owner",
 			REVIEWS: JSON.stringify(reviews.map((review) => [review])),
 		},
@@ -76,14 +76,19 @@ const check = (head: string, ...reviews: object[]) =>
 const commitId = "commit_id";
 const approval = { user: { login: "alice" }, state: "APPROVED", [commitId]: protectedHead };
 
-it("uses the committed diff, including both sides of renames, regardless of working files", () => {
-	expect(check(source).status).toBe(0);
-	expect(check(moved).status).toBe(1);
+it("lists protected changes from the committed diff, including both sides of renames, regardless of working files", () => {
+	expect(check(source).stdout).not.toContain("Protected changes");
+	expect(check(moved).stdout).toContain(JSON.stringify("tests/existing.test.ts"));
 	const result = check(protectedHead);
 	expect(result.stderr).toContain("Ask a gate reviewer");
 	for (const path of paths) {
 		expect(result.stdout).toContain(JSON.stringify(path));
 	}
+});
+
+it("requires the gate reviewer's approval of the head commit for unprotected changes too", () => {
+	expect(check(source).stderr).toContain("Ask a gate reviewer");
+	expect(check(source, { ...approval, user: { login: "Gate-App[bot]" }, [commitId]: source }).status).toBe(0);
 });
 
 it.each([{ user: { login: "owner" } }, { user: { login: "other" } }, { state: "DISMISSED" }, { [commitId]: source }])(

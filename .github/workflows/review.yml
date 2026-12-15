@@ -27,7 +27,7 @@ jobs:
     env:
       # Outside their environments, the gate and publish secrets must be empty. Repository
       # secrets of the same names would reach workflows on every branch.
-      LEAKED: ${{ secrets.GATE_REVIEWER_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.PACKAGES_TOKEN != '' }}
+      LEAKED: ${{ secrets.GATE_REVIEWER_KEY != '' || secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.PACKAGES_TOKEN != '' }}
     steps:
       - name: Keep gate secrets out of reach of other branches
         if: env.LEAKED == 'true'
@@ -50,16 +50,19 @@ jobs:
           PR_BASE: ${{ github.base_ref }}
           PR_BRANCH: ${{ github.head_ref }}
 
-  # An agent with its own GitHub account reviews every push. The gate-review environment holds
-  # its secrets and only admits main, so workflows on other branches cannot read them. Pull
-  # requests from forks get no review: anyone can open one, and each review costs money.
+  # An agent reviews every push, and the post job submits its verdict as a GitHub App. The
+  # gate-review environment holds the model's credentials, gate-post the app's key. Both only
+  # admit main, so workflows on other branches cannot read them. Pull requests from forks get no
+  # review: anyone can open one, and each review costs money.
   ai-review:
     if: github.event.pull_request.head.repo.full_name == github.repository && (github.event.action != 'edited' || github.event.changes.base)
     environment: gate-review
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      configured: ${{ env.CONFIGURED }}
     env:
-      CONFIGURED: ${{ secrets.GATE_REVIEWER_TOKEN != '' && (secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '') }}
+      CONFIGURED: ${{ vars.GATE_REVIEWER_CLIENT_ID != '' && (secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '') }}
     steps:
       - if: env.CONFIGURED != 'true'
         run: echo '::notice::No gate reviewer is configured. See docs/github.md'
@@ -92,15 +95,54 @@ jobs:
           DISABLE_AUTOUPDATER: "1"
           REVIEW_MODEL: claude-opus-5-5
         run: bash tools/ci/review.sh run
-      - name: Post the verdict as the gate reviewer
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: env.CONFIGURED == 'true'
+        with:
+          name: gate-review
+          path: |
+            .review/verdict.json
+            .review/unreadable.txt
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  # Only this job may read the app's key, so it never reaches the runner of the installed model
+  # client. The app posts the verdict as a review and as the gate-review check, which the ruleset
+  # requires from this app, so no workflow can fake it.
+  post:
+    needs: ai-review
+    if: needs.ai-review.outputs.configured == 'true'
+    environment: gate-post
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gate-review
+          path: .review
+      - name: Sign in as the gate reviewer app
+        id: reviewer
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.GATE_REVIEWER_CLIENT_ID }}
+          private-key: ${{ secrets.GATE_REVIEWER_KEY }}
+          permission-checks: write
+          permission-contents: read
+          permission-pull-requests: write
+      - name: Post the verdict as the gate reviewer
         env:
-          GH_TOKEN: ${{ secrets.GATE_REVIEWER_TOKEN }}
+          GATE_REVIEWERS: ${{ vars.GATE_REVIEWERS }}
+          GH_TOKEN: ${{ steps.reviewer.outputs.token }}
+          REVIEWER: ${{ steps.reviewer.outputs.app-slug }}[bot]
         run: bash tools/ci/review.sh post
 
   # Runs after the review so a fresh approval counts without a rerun.
   gate-integrity:
-    needs: ai-review
+    needs: [ai-review, post]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
