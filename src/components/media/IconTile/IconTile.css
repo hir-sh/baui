@@ -1,0 +1,39 @@
+.baui-icon-tile {
+	--baui-tile-size: var(--baui-space-40);
+	--baui-tile-icon: var(--baui-space-20);
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--baui-tile-size);
+	aspect-ratio: 1;
+	color: var(--baui-ink);
+	background: var(--baui-soft);
+
+	/* Inside out: the corner equals the inset of the icon. */
+	border-radius: calc((var(--baui-tile-size) - var(--baui-tile-icon)) / 2 * var(--baui-corner-scale));
+	corner-shape: var(--baui-card-shape);
+
+	&[data-size="sm"] {
+		--baui-tile-size: var(--baui-space-32);
+		--baui-tile-icon: var(--baui-space-16);
+	}
+
+	&[data-size="lg"] {
+		--baui-tile-size: var(--baui-space-48);
+		--baui-tile-icon: var(--baui-space-24);
+	}
+
+	&[data-tone] {
+		color: var(--baui-tone-ink);
+		background: var(--baui-tone-surface);
+	}
+
+	& > svg {
+		inline-size: var(--baui-tile-icon);
+		aspect-ratio: 1;
+	}
+
+	@media (forced-colors: active) {
+		border: 1px solid CanvasText;
+	}
+}

@@ -2245,6 +2245,48 @@
 			"element": "HTMLButtonElement"
 		},
 		{
+			"name": "IconTile",
+			"runtime": true,
+			"description": "Tinted square around one line icon. Leads a list row or a card.",
+			"signature": "({ className, label, size, tone, ...props }: IconTileProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "label",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Names the icon for screen readers. Omit it when nearby text says the same, which hides the tile."
+				},
+				{
+					"name": "size",
+					"optional": true,
+					"type": "\"sm\" | \"md\" | \"lg\" | undefined",
+					"description": "sm is 32 px, md 40 px and lg 48 px."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "ToneName | undefined",
+					"description": "Tint with a meaning, such as the category of a row. Neutral when omitted."
+				}
+			],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLSpanElement"
+		},
+		{
 			"name": "Inbox",
 			"runtime": true,
 			"description": "List InboxThread links in reading order. Name the list with aria-labelledby.",
@@ -2422,6 +2464,144 @@
 				266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLAnchorElement"
+		},
+		{
+			"name": "List",
+			"runtime": true,
+			"description": "Rows of ListItem. Add a heading for a named section and a footer for more.",
+			"signature": "({ className, footer, heading, headingLevel, variant, ...props }: ListProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "footer",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Content after the rows, such as a button that shows older items."
+				},
+				{
+					"name": "heading",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Names the rows. Several lists with headings form sections."
+				},
+				{
+					"name": "headingLevel",
+					"optional": true,
+					"type": "2 | 3 | 4 | 5 | 6 | undefined",
+					"description": "Level of the heading in the page outline."
+				},
+				{
+					"name": "variant",
+					"optional": true,
+					"type": "\"cards\" | \"divided\" | undefined",
+					"description": "cards sets each row on its own panel. divided separates rows with lines, for a list inside a Panel."
+				}
+			],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLUListElement"
+		},
+		{
+			"name": "ListItem",
+			"runtime": true,
+			"description": "One row of a List: media, a title with details, and trailing content. The whole row is a link, a button or static.",
+			"signature": "({ attention, chevron, children, className, description, disabled, href, media, meta, onClick, selected, title, trailing, ...props }: ListItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "attention",
+					"optional": true,
+					"type": "ToneName | undefined",
+					"description": "Marks a row that needs attention with a stripe in this tone. Pair it with a status Badge that says why."
+				},
+				{
+					"name": "chevron",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Shows a chevron at the end, for rows that open a detail view."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Supporting line under the title."
+				},
+				{
+					"name": "disabled",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Mutes the title and turns off the button, or turns the link into plain text."
+				},
+				{
+					"name": "href",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Makes the whole row a link. Keep trailing content free of controls."
+				},
+				{
+					"name": "media",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Leading IconTile, Avatar or thumbnail. Hide it from screen readers when the title says the same."
+				},
+				{
+					"name": "meta",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Small line after the description, such as a date or a channel."
+				},
+				{
+					"name": "onClick",
+					"optional": true,
+					"type": "MouseEventHandler<HTMLAnchorElement | HTMLButtonElement> | undefined",
+					"description": "Makes the whole row a button when there is no href. Keep trailing content free of controls."
+				},
+				{
+					"name": "selected",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Marks the current row, such as the open conversation."
+				},
+				{
+					"name": "title",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "First line of the row. A link or button row is named by all its text, title first. Use children for a label with its own markup, such as a Switch."
+				},
+				{
+					"name": "trailing",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "End content: a Badge, a time or, on a row without href and onClick, a control."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 299, 15, 19, 21, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 110, 10, 14, 53, 18,
+				22, 0, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48,
+				50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78,
+				79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103,
+				104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+				211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231,
+				232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252,
+				253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+				274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLLIElement"
 		},
 		{
 			"name": "Menu",
