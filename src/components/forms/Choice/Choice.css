@@ -6,10 +6,6 @@
 	min-block-size: var(--baui-target);
 	font-size: var(--baui-text-lg);
 
-	&:where(:has(input[hidden])) {
-		display: none;
-	}
-
 	& input {
 		flex: none;
 		inline-size: var(--baui-space-20);
@@ -33,7 +29,7 @@
 }
 
 /* Leave the native indicator and focus ring visible inside the larger hit area. */
-.baui-choice:where(:not(.baui-segmented *)) {
+.baui-choice:where(:not(.baui-segmented *, :has(> input[type="checkbox"]:not([role="switch"])))) {
 	border-radius: var(--baui-radius);
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -48,5 +44,39 @@
 
 	&:has(:enabled):active {
 		background-color: var(--baui-pressed);
+	}
+}
+
+/* Without notes the wrapper leaves the row in the parent's layout, for example a segmented track. */
+.baui-choice-field {
+	--baui-choice-indent: calc(var(--baui-space-20) + var(--baui-space-10));
+	display: contents;
+
+	&:has(> small) {
+		display: grid;
+		gap: var(--baui-space-4);
+		min-inline-size: 0;
+	}
+
+	&:has([role="switch"]) {
+		--baui-choice-indent: 0;
+	}
+
+	&:has(input[hidden]) {
+		display: none;
+	}
+
+	/* Indent the notes to the label text and pull them into the row's tap area. */
+	& > small {
+		padding-inline-start: var(--baui-choice-indent);
+	}
+
+	& > .baui-choice + small {
+		margin-block-start: calc((var(--baui-text-lg) * var(--baui-leading) - var(--baui-target)) / 2);
+	}
+
+	& > [role="alert"] {
+		font-weight: var(--baui-weight-560);
+		color: var(--baui-red);
 	}
 }

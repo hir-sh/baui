@@ -1,3 +1,67 @@
-.baui-choice input[type="checkbox"]:where(:not([role="switch"])) {
-	accent-color: var(--baui-action);
+/* Center the box on the first line so long labels wrap beside it. */
+.baui-choice:has(> [type="checkbox"]:where(:not([role="switch"]))) {
+	--baui-box: var(--baui-panel);
+	align-items: start;
+	padding-block: calc((var(--baui-target) - 1lh) / 2);
+
+	& > input {
+		margin-block: calc((1lh - var(--baui-space-20)) / 2);
+		font: inherit;
+		accent-color: var(--baui-action);
+	}
+
+	@media (hover: hover) {
+		&:where(:has(:enabled)):hover {
+			--baui-box: var(--baui-hover);
+			--baui-edge: var(--baui-ink);
+			--baui-action: var(--baui-action-hover);
+		}
+	}
+
+	&:where(:has(:enabled)):active {
+		--baui-box: var(--baui-pressed);
+		--baui-action: var(--baui-action-pressed);
+	}
+}
+
+@media (forced-colors: none) {
+	.baui-choice > [type="checkbox"]:where(:not([role="switch"])) {
+		display: grid;
+		place-content: center;
+		margin-inline: 0;
+		appearance: none;
+		background: var(--baui-box);
+		border: var(--baui-space-2) solid var(--baui-edge);
+		border-radius: calc(var(--baui-space-5) * var(--baui-corner-scale));
+		corner-shape: var(--baui-card-shape);
+
+		&::before {
+			inline-size: var(--baui-space-14);
+			block-size: var(--baui-space-14);
+			content: "";
+			background: var(--baui-inverse);
+			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+				center / contain no-repeat;
+			scale: 0;
+		}
+
+		&:is(:checked, :indeterminate) {
+			--baui-box: var(--baui-action);
+			--baui-edge: var(--baui-action);
+
+			&::before {
+				scale: 1;
+			}
+		}
+
+		&:indeterminate::before {
+			block-size: var(--baui-space-3);
+			border-radius: var(--baui-pill);
+			mask: none;
+		}
+
+		&:is([aria-invalid="true"], :user-invalid) {
+			--baui-edge: var(--baui-red);
+		}
+	}
 }
