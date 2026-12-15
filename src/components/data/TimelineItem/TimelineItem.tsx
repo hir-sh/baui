@@ -1,0 +1,22 @@
+import type { ComponentPropsWithRef, ReactElement } from "react";
+
+import { classes } from "@/shared/classes";
+
+type TimelineItemProps = ComponentPropsWithRef<"li"> & {
+	/** When the event happened, as people read it, such as "Dec 12, 09:14". */
+	time: string;
+	/** The same moment as a valid date string, such as 2026-12-12T09:14. Required by the time element. */
+	dateTime: string;
+	/** Colors the marker. Say the outcome in the text too. */
+	tone?: "success" | "danger" | "warning" | "info";
+};
+
+/** One event. Lead with what happened, then add details such as who did it. */
+const TimelineItem = ({ children, className, dateTime, time, tone, ...props }: TimelineItemProps): ReactElement => (
+	<li {...props} className={classes("baui-timeline-item", className)} data-tone={tone}>
+		<div>{children}</div>
+		<time dateTime={dateTime}>{time}</time>
+	</li>
+);
+
+export default TimelineItem;
