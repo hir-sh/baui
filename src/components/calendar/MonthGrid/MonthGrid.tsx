@@ -1,9 +1,9 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef } from "react";
 
 import DayEvents from "@/components/calendar/DayEvents";
-import { addDays, monthWeeks, moveDay, weekdayNames } from "@/shared/calendarDates";
+import { addDays, dateFormat, monthWeeks, moveDay, weekdayNames } from "@/shared/calendarDates";
 import { joinLabel } from "@/shared/calendarEvents";
-import { shortcut } from "@/shared/rove";
+import { followsMove, forgetMove, pendMove, shortcut } from "@/shared/rove";
 import type { CalendarSlot, EventCalendarLabels } from "@/types/calendar";
 
 interface MonthGridProps {
@@ -32,14 +32,11 @@ type DayProps = Omit<MonthGridProps, "date" | "labelledBy" | "weekStartsOn"> & {
 	onKey: (day: string, event: KeyboardEvent<HTMLButtonElement>) => void;
 };
 
-const format = (lang: string, options: Intl.DateTimeFormatOptions) =>
-	new Intl.DateTimeFormat(lang, { calendar: "gregory", timeZone: "UTC", ...options });
-
 const monthDay = ({ day, events, id, labels, lang, max, ...props }: DayProps) => {
 	const time = Date.parse(day);
 	const chips = events(day, false);
 	const shown = chips.length > max ? max - 1 : chips.length;
-	const title = format(lang, { dateStyle: "full" }).format(time);
+	const title = dateFormat(lang, { dateStyle: "full" }).format(time);
 	const popover = `${id}-${day}`;
 	return (
 		<td key={day} data-outside={props.outside} data-selected={props.selected}>
@@ -51,6 +48,9 @@ const monthDay = ({ day, events, id, labels, lang, max, ...props }: DayProps) =>
 				popoverTarget={popover}
 				tabIndex={props.selected ? 0 : -1}
 				type="button"
+				onBlur={(event) => {
+					forgetMove(event.currentTarget.closest("table"));
+				}}
 				onClick={() => {
 					props.onDateChange(day);
 				}}
@@ -58,7 +58,7 @@ const monthDay = ({ day, events, id, labels, lang, max, ...props }: DayProps) =>
 					props.onKey(day, event);
 				}}
 			>
-				<span>{format(lang, { day: "numeric" }).format(time)}</span>
+				<span>{dateFormat(lang, { day: "numeric" }).format(time)}</span>
 			</button>
 			{shown > 0 && <ul>{chips.slice(0, shown)}</ul>}
 			{shown < chips.length && (
@@ -86,7 +86,7 @@ const dayList = ({
 		empty={labels.noEvents}
 		id={`${id}-${day}`}
 		level={level}
-		title={format(lang, { dateStyle: "full" }).format(Date.parse(day))}
+		title={dateFormat(lang, { dateStyle: "full" }).format(Date.parse(day))}
 		onCreate={
 			onSlotSelect &&
 			(() => {
@@ -119,22 +119,18 @@ const MonthGrid = ({ date, labelledBy, weekStartsOn, ...props }: MonthGridProps)
 	useEffect(() => {
 		// Focus follows a keyboard move once the caller selects the requested day, unless focus has moved on.
 		const grid = gridRef.current;
-		if (grid?.getAttribute("data-pending") === date) {
-			const { activeElement, body } = grid.ownerDocument;
-			if (activeElement === body || grid.contains(activeElement)) {
-				grid.querySelector<HTMLButtonElement>(`[data-day="${date}"]`)?.focus();
-			}
+		if (grid && followsMove(grid, date)) {
+			grid.querySelector<HTMLButtonElement>(`[data-day="${date}"]`)?.focus();
 		}
-		grid?.removeAttribute("data-pending");
 	}, [date]);
 	const onKey = (day: string, event: KeyboardEvent<HTMLButtonElement>) => {
 		const rtl = event.currentTarget.matches(":dir(rtl)");
 		const next = shortcut(event)
 			? undefined
 			: moveDay(day, event.key, { rtl, shift: event.shiftKey, weekStartsOn });
+		pendMove(event.currentTarget.closest("table"), next);
 		if (next !== undefined) {
 			event.preventDefault();
-			event.currentTarget.closest("table")?.setAttribute("data-pending", next);
 			props.onDateChange(next);
 		}
 	};

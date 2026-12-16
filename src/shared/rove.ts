@@ -40,3 +40,33 @@ export const rove = (press: Press, steps: Partial<Record<string, number>>, count
 	const step = steps[press.key];
 	return step === undefined ? undefined : wrap(from, step, count);
 };
+
+/**
+ * Marks the value a key moved to on its container, so focus can follow once the caller selects it. A move
+ * the caller rejected must not pull focus later, so each key press starts afresh and undefined forgets it.
+ */
+export const pendMove = (container: Element | null, next: string | undefined) => {
+	if (next === undefined) {
+		container?.removeAttribute("data-pending");
+	} else {
+		container?.setAttribute("data-pending", next);
+	}
+};
+
+/**
+ * Whether focus follows the selected value: a key moved to it and focus is still inside the container or
+ * nowhere. Each selection settles the pending move.
+ */
+export const followsMove = (container: Element, value: string) => {
+	const pending = container.getAttribute("data-pending");
+	container.removeAttribute("data-pending");
+	const { activeElement, body } = container.ownerDocument;
+	return pending === value && (activeElement === body || container.contains(activeElement));
+};
+
+/** Forgets a pending move once focus leaves an item of the container and settles. */
+export const forgetMove = (container: Element | null) => {
+	queueMicrotask(() => {
+		pendMove(container, undefined);
+	});
+};

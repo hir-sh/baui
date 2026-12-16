@@ -1,6 +1,6 @@
 import { type ComponentPropsWithRef, type ReactNode } from "react";
 
-import { monthWeeks, weekdayNames } from "@/shared/calendarDates";
+import { dateFormat, monthWeeks, weekdayNames } from "@/shared/calendarDates";
 import { classes } from "@/shared/classes";
 
 /** A span of dates as YYYY-MM-DD. The end stays empty until people pick it. */
@@ -87,15 +87,11 @@ const placeOf = (range: ReturnType<typeof rangeOf>, date: string) => {
 	return date === range.end ? "end" : "inside";
 };
 
-const formatsFor = (lang: string) => {
-	const formatter = (options: Intl.DateTimeFormatOptions) =>
-		new Intl.DateTimeFormat(lang, { calendar: "gregory", timeZone: "UTC", ...options });
-	return {
-		day: formatter({ day: "numeric" }),
-		label: formatter({ dateStyle: "full" }),
-		month: formatter({ month: "long", year: "numeric" }),
-	};
-};
+const formatsFor = (lang: string) => ({
+	day: dateFormat(lang, { day: "numeric" }),
+	label: dateFormat(lang, { dateStyle: "full" }),
+	month: dateFormat(lang, { month: "long", year: "numeric" }),
+});
 
 const weekHeader = (lang: string, weekStartsOn: number) => (
 	<tr>

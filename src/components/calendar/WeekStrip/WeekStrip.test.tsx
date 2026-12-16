@@ -55,7 +55,7 @@ it("names each day with its date and number of events and marks today and the se
 	const thursday = screen.getByRole("radio", { name: "Thursday, 10 December 2026, 4 events" });
 	expect(thursday).toHaveAttribute("aria-current", "date");
 	expect(thursday).not.toBeChecked();
-	expect(thursday.parentElement).toHaveTextContent("Thu10");
+	expect(thursday.parentElement).toHaveTextContent(/^Thu10$/u);
 	expect(dots(thursday)).toBe(3);
 	expect(dots(day("Monday, 7 December 2026"))).toBe(1);
 	expect(dots(day("Friday, 11 December 2026"))).toBe(0);
@@ -109,6 +109,36 @@ it("moves by day with arrows, to the week ends with Home and End and by week wit
 	}
 	await user.keyboard("{Enter}a");
 	expect(change).toHaveBeenCalledTimes(steps.length);
+});
+
+it("keeps focus on the checked day until the caller accepts a key move", async () => {
+	const user = userEvent.setup();
+	const strip = (date: string) => (
+		<WeekStrip aria-label="Week" date={date} labels={labels} lang="en-GB" onDateChange={vi.fn()} />
+	);
+	const { rerender } = render(strip("2026-12-10"));
+	day("Thursday, 10 December 2026").focus();
+	await user.keyboard("{ArrowRight}");
+	expect(day("Thursday, 10 December 2026")).toHaveFocus();
+	expect(day("Thursday, 10 December 2026")).toBeChecked();
+	rerender(strip("2026-12-11"));
+	expect(day("Friday, 11 December 2026")).toHaveFocus();
+	await user.keyboard("{End}");
+	rerender(strip("2026-12-13"));
+	expect(day("Sunday, 13 December 2026")).toHaveFocus();
+	await user.keyboard("{ArrowRight}");
+	rerender(strip("2026-12-14"));
+	expect(day("Monday, 14 December 2026")).toHaveFocus();
+	expect(screen.getAllByRole("radio")[0]).toHaveAttribute("value", "2026-12-14");
+	// A rejected move is forgotten once another key is pressed or focus moves on.
+	await user.keyboard("{ArrowRight}a");
+	rerender(strip("2026-12-15"));
+	expect(day("Monday, 14 December 2026")).toHaveFocus();
+	await user.keyboard("{PageDown}");
+	await user.click(document.body);
+	rerender(strip("2026-12-21"));
+	expect(day("Monday, 21 December 2026")).toBeChecked();
+	expect(document.body).toHaveFocus();
 });
 
 it("mirrors left and right in right-to-left layouts and starts the week on the given day", async () => {
