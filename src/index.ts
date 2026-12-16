@@ -5,6 +5,7 @@ export { default as Link } from "./components/actions/Link";
 export { default as Menu } from "./components/actions/Menu";
 export { default as MenuItem } from "./components/actions/MenuItem";
 export { default as Toolbar } from "./components/actions/Toolbar";
+export { default as EventCalendar } from "./components/calendar/EventCalendar";
 export { default as Chart } from "./components/charts/Chart";
 export { default as Badge } from "./components/data/Badge";
 export { default as Calendar } from "./components/data/Calendar";

@@ -1,0 +1,124 @@
+.baui-event {
+	min-inline-size: 0;
+
+	& > * {
+		position: relative;
+		display: block;
+		inline-size: 100%;
+		padding: 0;
+		font: inherit;
+		color: var(--baui-ink);
+		text-align: start;
+		text-decoration: none;
+		background: transparent;
+		border: 0;
+		border-radius: var(--baui-event-row-radius);
+		corner-shape: var(--baui-card-shape);
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: background-color var(--baui-fast);
+		}
+
+		@media (forced-colors: active) {
+			border: 1px solid CanvasText;
+		}
+
+		/* Visible content lays out as if unwrapped. The hidden label names the event. */
+		& > [aria-hidden="true"] {
+			display: contents;
+		}
+	}
+
+	& > :is(a, button) {
+		cursor: pointer;
+	}
+
+	&[data-variant="chip"] > * {
+		padding: var(--baui-event-pad);
+		font-size: var(--baui-event-text);
+		font-weight: var(--baui-weight-560);
+		line-height: var(--baui-leading);
+		background: var(--baui-tone-surface, var(--baui-soft));
+		border-radius: var(--baui-event-radius);
+
+		/* The title's own direction decides which end gets the ellipsis. */
+		& [dir="auto"] {
+			display: block;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+
+	&[data-variant="row"] > * {
+		display: flex;
+		gap: var(--baui-space-10);
+		align-items: center;
+		padding: var(--baui-space-8);
+	}
+
+	@media (hover: hover) {
+		&[data-variant="chip"] > :is(a, button):hover {
+			background: color-mix(in srgb, var(--baui-tone-surface, var(--baui-soft)), var(--baui-ink) 9%);
+		}
+
+		&[data-variant="row"] > :is(a, button):hover {
+			background: var(--baui-hover);
+		}
+	}
+}
+
+.baui-event-mark {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--baui-event-mark);
+	block-size: var(--baui-event-mark);
+	color: var(--baui-tone-ink, var(--baui-ink));
+	background: var(--baui-tone-surface, var(--baui-soft));
+	border-radius: var(--baui-event-radius);
+	corner-shape: var(--baui-card-shape);
+
+	& .baui-icon {
+		inline-size: var(--baui-space-16);
+	}
+
+	&:empty::before {
+		inline-size: var(--baui-event-dot);
+		aspect-ratio: 1;
+		content: "";
+		background: var(--baui-tone-solid, var(--baui-mute));
+		border-radius: 50%;
+	}
+}
+
+.baui-event-text {
+	display: grid;
+	gap: var(--baui-space-2);
+	min-inline-size: 0;
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-580);
+	line-height: var(--baui-tight);
+
+	& > :last-child {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--baui-space-2) var(--baui-space-6);
+		align-items: center;
+		font-size: var(--baui-text-sm);
+		font-weight: var(--baui-weight-450);
+		font-variant-numeric: tabular-nums;
+		color: var(--baui-mute);
+
+		& > * + *::before {
+			display: inline-block;
+			inline-size: var(--baui-space-3);
+			aspect-ratio: 1;
+			margin-inline-end: var(--baui-space-6);
+			vertical-align: middle;
+			content: "";
+			background: currentcolor;
+			border-radius: 50%;
+		}
+	}
+}

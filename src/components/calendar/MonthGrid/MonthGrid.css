@@ -1,0 +1,205 @@
+/* Large text can outgrow seven date columns on a phone. Then only the grid scrolls, never the page. */
+.baui-month-scroll {
+	margin: calc(-1 * var(--baui-day-gap));
+	overflow-x: auto;
+}
+
+.baui-month-grid {
+	inline-size: 100%;
+	min-inline-size: calc(7 * (var(--baui-day-size) + 2 * var(--baui-day-pad)) + 8 * var(--baui-day-gap));
+	table-layout: fixed;
+	border-spacing: var(--baui-day-gap);
+	border-collapse: separate;
+
+	& th {
+		padding: 0 0 var(--baui-space-2);
+		font-size: var(--baui-text-sm);
+		font-weight: var(--baui-weight-500);
+		color: var(--baui-mute);
+
+		/* The narrow name shows alone when a locale has no compact short names. */
+		& > * + * {
+			display: none;
+		}
+	}
+
+	& td {
+		position: relative;
+		block-size: var(--baui-day-min);
+		padding: calc(var(--baui-day-pad) * 2 + var(--baui-day-size)) var(--baui-day-pad) var(--baui-day-pad);
+		vertical-align: top;
+		background: var(--baui-soft);
+		border-radius: var(--baui-day-radius);
+		corner-shape: var(--baui-card-shape);
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: background-color var(--baui-fast);
+		}
+
+		&[data-outside="true"] {
+			background: transparent;
+		}
+
+		&[data-selected="true"] {
+			box-shadow: inset 0 0 0 var(--baui-space-2) var(--baui-action);
+		}
+
+		@media (hover: hover) {
+			&:has(> .baui-month-date:hover) {
+				background: var(--baui-hover);
+			}
+		}
+
+		@media (forced-colors: active) {
+			border: 1px solid CanvasText;
+
+			&[data-selected="true"] {
+				border: var(--baui-space-3) double Highlight;
+			}
+		}
+	}
+
+	& td > ul {
+		position: relative;
+		display: grid;
+		gap: var(--baui-space-2);
+		padding: 0;
+		margin: 0;
+		pointer-events: none;
+		list-style: none;
+
+		& > * > * {
+			pointer-events: auto;
+		}
+	}
+}
+
+.baui-month-date {
+	position: absolute;
+	inset: 0 0 auto;
+	display: flex;
+	align-items: start;
+	block-size: calc(var(--baui-day-pad) * 2 + var(--baui-day-size));
+	padding: var(--baui-day-pad);
+	font: inherit;
+	font-size: var(--baui-day-text);
+	font-weight: var(--baui-weight-580);
+	font-variant-numeric: tabular-nums;
+	color: var(--baui-ink);
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: inherit;
+	corner-shape: inherit;
+
+	&:focus-visible {
+		outline-offset: calc(-1 * var(--baui-space-3));
+	}
+
+	& > span {
+		display: grid;
+		place-items: center;
+		min-inline-size: var(--baui-day-size);
+		block-size: var(--baui-day-size);
+		padding-inline: var(--baui-space-4);
+		border-radius: var(--baui-pill);
+	}
+
+	[data-outside="true"] > & {
+		color: var(--baui-mute);
+	}
+
+	&[aria-current="date"] > span {
+		color: var(--baui-inverse);
+		background: var(--baui-action);
+
+		@media (forced-colors: active) {
+			color: HighlightText;
+			background: Highlight;
+		}
+	}
+}
+
+.baui-month-more {
+	position: relative;
+	display: block;
+	max-inline-size: 100%;
+	padding: 0 var(--baui-space-4);
+	margin-block-start: var(--baui-space-2);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font: inherit;
+	font-size: var(--baui-event-text);
+	font-weight: var(--baui-weight-560);
+	color: var(--baui-mute);
+	white-space: nowrap;
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: var(--baui-event-radius);
+
+	@media (hover: hover) {
+		&:hover {
+			color: var(--baui-ink);
+			text-decoration: underline;
+		}
+	}
+}
+
+@container (width < 32rem) {
+	.baui-month-grid {
+		min-inline-size: calc(7 * var(--baui-day-size) + 8 * var(--baui-day-gap));
+
+		& th > :not(:last-child) {
+			display: none;
+		}
+
+		& th > :last-child {
+			display: inline;
+		}
+
+		& td {
+			block-size: var(--baui-day-compact-min);
+			padding: calc(var(--baui-day-pad) + var(--baui-day-size)) 0 var(--baui-day-pad);
+		}
+
+		& td > ul {
+			display: flex;
+			gap: var(--baui-space-2);
+			justify-content: center;
+		}
+
+		/* The dot is drawn, so the chip's hidden words never sit on the solid tone. */
+		& .baui-event[data-variant="chip"] {
+			& > * {
+				inline-size: var(--baui-event-dot);
+				block-size: var(--baui-event-dot);
+				padding: 0;
+				font-size: 0;
+				pointer-events: none;
+				background: none;
+				border-radius: 50%;
+
+				&::before {
+					position: absolute;
+					inset: 0;
+					content: "";
+					background: var(--baui-tone-solid, var(--baui-mute));
+					border-radius: inherit;
+				}
+			}
+		}
+	}
+
+	/* Chips turn into dots, so the whole cell becomes the day's target. */
+	.baui-month-date {
+		inset: 0;
+		justify-content: center;
+		block-size: auto;
+		padding-inline: 0;
+	}
+
+	.baui-month-more {
+		display: none;
+	}
+}

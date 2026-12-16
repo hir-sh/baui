@@ -1,0 +1,8 @@
+/* The panel's corner nests around the day cells' 12px curve, from the inside out. */
+.baui-panel.baui-event-calendar {
+	--baui-shape-inset: var(--baui-pad);
+	--baui-shape-inner: var(--baui-space-12);
+	display: grid;
+	gap: var(--baui-space-16);
+	border-radius: var(--baui-surface-radius);
+}
