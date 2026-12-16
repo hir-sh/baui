@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 
 import { expect, it } from "vitest";
 
-import { calls, commitId, cwd, env, git, isError, repo, structuredOutput } from "./ciFakes.ts";
+import { calls, commitId, cwd, env, git, isError, repo, structuredOutput } from "./fakes.ts";
 
 // The gate reviewer: a fake claude that records its arguments and secrets, real git, perl and jq.
 writeFileSync(

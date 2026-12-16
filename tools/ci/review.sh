@@ -19,15 +19,43 @@ media() {
 		&& [[ $(git cat-file blob "$HEAD_SHA:$1" | file -b --mime-type -) =~ ^(image|audio|video|font)/ ]]
 }
 
+# The gate's reviews with a decision, oldest first, from the pages of a pull request's reviews.
+decisions='($gate | ascii_downcase | [splits("[\\s,]+")] | map(select(length > 0))) as $logins
+	| [.[][] | select(.state != "COMMENTED" and (.user.login // "" | ascii_downcase | IN($logins[])))]'
+
+# Each commit from BASE_SHA up to $1: its author, message and exact change, every byte, line
+# number and blob ID. A rebase keeps them where main changed none of the same files. Any other
+# edit, even of whitespace, changes them. A merge leaves the list empty, since its own change
+# shows in no plain diff.
+commits() {
+	local commit
+	if [[ -n $(git rev-list --min-parents=2 "$BASE_SHA..$1") ]]; then
+		return
+	fi
+	git rev-list --reverse "$BASE_SHA..$1" | while read -r commit; do
+		git log -1 --format='%an <%ae>%n%B' "$commit"
+		git diff-tree -p --binary --full-index --no-renames --no-commit-id "$commit"
+	done
+}
+
+# A replaced head is no longer on any branch, but GitHub still serves it by ID.
+present() {
+	git cat-file -e "$1^{commit}" 2> /dev/null && return
+	local auth
+	auth=$(printf 'x-access-token:%s' "${GH_TOKEN:-}" | base64 -w0)
+	git -c "http.extraheader=AUTHORIZATION: basic $auth" fetch -q --no-tags origin "$1" 2> /dev/null
+}
+
 prepare() {
 	# Only these files hold pull request content, and none is named like an instruction file
 	# the model would load, such as CLAUDE.md. Whole functions come as diff instead of copies.
 	# Data has no functions, so one changed value would pull in a whole generated file such as
 	# api/catalog.json. JSON and the lockfile get plain context and follow the code. pnpm keeps
 	# one lockfile at the root, workspaces too, and *.json matches at any depth.
-	local raw added path
+	local raw added path reviews approved signature
 	local data=('*.json' 'pnpm-lock.yaml')
 	raw=$(mktemp)
+	reviews=$(mktemp)
 	rm -rf .review
 	mkdir .review
 	git diff --numstat --no-renames "$BASE_SHA...$HEAD_SHA" > .review/files.txt
@@ -39,10 +67,19 @@ prepare() {
 	git log "$BASE_SHA..$HEAD_SHA" | readable > .review/log.txt
 	gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body,author \
 		--template '# {{.title}}{{"\n\n"}}Author: {{.author.login}}{{"\n\n"}}{{.body}}' | readable > .review/pull.md
-	gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" --paginate | jq -r --arg gate "${GATE_REVIEWERS:-}" '
-		($gate | ascii_downcase | [splits("[\\s,]+")] | map(select(length > 0))) as $logins
-		| .[] | select(.state != "COMMENTED" and (.user.login // "" | ascii_downcase | IN($logins[])))
-		| "## \(.state) at \(.commit_id)\n\n\(.body)\n"' | readable > .review/reviews.md
+	gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" --paginate > "$reviews"
+	jq -rs --arg gate "${GATE_REVIEWERS:-}" "$decisions"' | .[] | "## \(.state) at \(.commit_id)\n\n\(.body)\n"' "$reviews" \
+		| readable > .review/reviews.md
+	# The owner decided on 2026-12-16 that a rebase which keeps every commit keeps the gate's
+	# approval of the head it replaced: the model would read the same change again, and verify
+	# still runs on the new base. The gate's latest decision must be that approval.
+	approved=$(jq -rs --arg gate "${GATE_REVIEWERS:-}" "$decisions"' | last | select(.state == "APPROVED") | .commit_id' \
+		"$reviews")
+	signature=$(commits "$HEAD_SHA")
+	if [[ $approved =~ ^[0-9a-f]{40}$ && -n $signature ]] && present "$approved" \
+		&& [[ $(commits "$approved") == "$signature" ]]; then
+		echo "$approved" > .review/carried.txt
+	fi
 	# What the model cannot read blocks. Changed images are copied for it to view.
 	{
 		git diff --numstat --no-renames -z "$BASE_SHA...$HEAD_SHA" | while IFS=$'\t' read -r -d '' added _ path; do
@@ -61,10 +98,17 @@ prepare() {
 			echo 'diff.patch: more than 300 KB to read'
 		fi
 	} > .review/unreadable.txt
-	rm "$raw"
+	rm "$raw" "$reviews"
 }
 
 run() {
+	if [[ -s .review/carried.txt ]]; then
+		jq -n --arg approved "$(< .review/carried.txt)" '{decision: "approve", findings: [],
+			summary: ("The same commits as \($approved), which this gate approved, with the same authors,"
+				+ " messages and changes, now on a newer main. The approval carries over without a new"
+				+ " review. Verify runs on the new base.")}' > .review/verdict.json
+		return
+	fi
 	# No shell, no network, no GitHub token and no customizations: the model can only read files.
 	env -u GH_TOKEN -u GITHUB_TOKEN claude -p --output-format json --json-schema "$schema" --model "$REVIEW_MODEL" \
 		--no-session-persistence --max-budget-usd 10 --safe-mode --restricted --strict-mcp-config \
