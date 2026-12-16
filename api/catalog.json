@@ -1292,37 +1292,43 @@
 			"name": "Field",
 			"runtime": true,
 			"description": "Spread the child function's attributes onto one control to link its label, help and error.",
-			"signature": "({ children, className, controlId, error, help, label, ...props }: FieldProps) => Element",
+			"signature": "({ children, className, controlId, error, help, label, required, ...props }: FieldProps) => Element",
 			"properties": [
 				{
 					"name": "label",
 					"optional": false,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Visible label, linked to the control."
 				},
 				{
 					"name": "controlId",
 					"optional": true,
 					"type": "string | undefined",
-					"description": ""
+					"description": "Id for the control when another element must point to it. Defaults to a generated id."
 				},
 				{
 					"name": "help",
 					"optional": true,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Guidance under the label that the control announces as its description."
 				},
 				{
 					"name": "error",
 					"optional": true,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Correction for an invalid value. Marks the control invalid and announces the message with the help."
+				},
+				{
+					"name": "required",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Mark the field as required. The label gets an asterisk that screen readers skip; spread the control attributes onto a control that supports required."
 				},
 				{
 					"name": "children",
 					"optional": false,
-					"type": "(control: { id: string; \"aria-describedby\": string | undefined; \"aria-invalid\": true | undefined; }) => ReactNode",
-					"description": ""
+					"type": "(control: { id: string; \"aria-describedby\": string | undefined; \"aria-invalid\": true | undefined; required: true | undefined; }) => ReactNode",
+					"description": "Render one control from these attributes: id, description, invalid and required state."
 				}
 			],
 			"native": [
@@ -1706,9 +1712,22 @@
 		{
 			"name": "Input",
 			"runtime": true,
-			"description": "Use any native type, including date, search, range and color.",
-			"signature": "({ className, ...props }: DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
-			"properties": [],
+			"description": "Use any native type, including date, search, range and color. Props and ref reach the native input.",
+			"signature": "({ className, end, start, ...props }: InputProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "start",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Icon-sized content before the value, such as a magnifier or a currency sign. Clicks on it reach the field."
+				},
+				{
+					"name": "end",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Content after the value that fits a target-size square, such as a unit, a shortcut hint or an IconButton."
+				}
+			],
 			"native": [
 				0, 1, 330, 331, 332, 333, 334, 300, 301, 302, 303, 304, 305, 306, 292, 335, 324, 336, 326, 337, 329,
 				307, 328, 338, 339, 325, 327, 289, 340, 594, 299, 341, 298, 342, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,

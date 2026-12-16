@@ -1,6 +1,7 @@
 import { checkFocus } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Input from "@/components/forms/Input";
@@ -42,4 +43,48 @@ test("shows corrections next to the retained value and describes the focused con
 	await expect(email).toHaveAccessibleDescription("Work address Include the domain");
 	await expect(email).toHaveAttribute("aria-invalid", "true");
 	await expect(page.getByRole("alert")).toBeVisible();
+});
+
+// How far the marker sits past the end of the label text, in the label's own direction.
+const markerGap = (label: Locator) =>
+	label.evaluate((element) => {
+		const range = document.createRange();
+		range.selectNodeContents(element.firstChild ?? element);
+		const text = range.getBoundingClientRect();
+		const marker = element.querySelector(".baui-field-required")?.getBoundingClientRect();
+		if (marker === undefined) {
+			return Number.NaN;
+		}
+		return getComputedStyle(element).direction === "rtl" ? text.left - marker.right : marker.left - text.right;
+	});
+
+test("a required field shows its marker after the label in either direction", async ({
+	colorScheme,
+	noScripts,
+	page,
+}) => {
+	const fields = h(
+		"div",
+		null,
+		h(Field, { label: "Email", required: true, children: (props) => h(Input, { ...props, type: "email" }) }),
+		h(Field, {
+			dir: "rtl",
+			label: "البريد الإلكتروني",
+			lang: "ar",
+			required: true,
+			children: (props) => h(Input, { ...props, type: "email" }),
+		}),
+	);
+	for (const browserPage of [page, noScripts]) {
+		await openUI(browserPage, fields, colorScheme);
+		for (const name of ["Email", "البريد الإلكتروني"]) {
+			await expect(browserPage.getByRole("textbox", { name })).toHaveAttribute("required", "");
+		}
+		await expect(browserPage.locator("label")).toHaveCount(2);
+		for (const label of await browserPage.locator("label").all()) {
+			const gap = await markerGap(label);
+			expect(gap).toBeGreaterThanOrEqual(0);
+			expect(gap).toBeLessThanOrEqual(8);
+		}
+	}
 });
