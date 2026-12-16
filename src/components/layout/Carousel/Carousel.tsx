@@ -1,0 +1,114 @@
+import { type ComponentPropsWithRef, type SyntheticEvent, useCallback, useState } from "react";
+
+import IconButton from "@/components/actions/IconButton";
+import Icon from "@/components/foundations/Icon";
+import { classes } from "@/shared/classes";
+
+import { measure, type Place, travel } from "./place";
+
+type CarouselProps = ComponentPropsWithRef<"section"> & {
+	/** Names the group of slides, such as "Needs your attention". */
+	"aria-label": string;
+	/** Names the button that moves back one slide. Both labels are needed to show the buttons. */
+	previousLabel?: string;
+	/** Names the button that moves on one slide. Both labels are needed to show the buttons. */
+	nextLabel?: string;
+	/** Visible position of the whole slides shown, such as (first, last, count) => `${first}–${last} of ${count}`. */
+	position?: (first: number, last: number, count: number) => string;
+	/** Lets keyboard users focus the row and scroll it with the arrow keys. Set -1 when every slide holds a link or button. */
+	tabIndex?: number;
+};
+
+interface Controls {
+	nextLabel: string | undefined;
+	place: Place;
+	position: CarouselProps["position"] | undefined;
+	previousLabel: string | undefined;
+}
+
+const chevron = (path: string) => (
+	<Icon>
+		<path d={path} />
+	</Icon>
+);
+
+// aria-disabled keeps focus on a button that reaches the end, where disabled would drop it.
+const controls = ({ nextLabel, place, position, previousLabel }: Controls) => (
+	<div className="baui-carousel-controls">
+		{position === undefined ? null : <span>{position(place.first, place.last, place.count)}</span>}
+		{previousLabel === undefined || nextLabel === undefined ? null : (
+			<>
+				<IconButton
+					aria-disabled={place.start}
+					aria-label={previousLabel}
+					onClick={() => {
+						travel(place.track, -1);
+					}}
+				>
+					{chevron("m15 6-6 6 6 6")}
+				</IconButton>
+				<IconButton
+					aria-disabled={place.end}
+					aria-label={nextLabel}
+					onClick={() => {
+						travel(place.track, 1);
+					}}
+				>
+					{chevron("m9 6 6 6-6 6")}
+				</IconButton>
+			</>
+		)}
+	</div>
+);
+
+/**
+ * A row of slides that scrolls and snaps, with the next slide peeking in. Pass one li per slide.
+ * People swipe, scroll, or focus the row and use the arrow keys. The buttons and the position need
+ * scripts and hide while every slide fits.
+ */
+const Carousel = ({
+	children,
+	className,
+	nextLabel,
+	position,
+	previousLabel,
+	tabIndex = 0,
+	...props
+}: CarouselProps) => {
+	const [place, setPlace] = useState<Place>();
+	// Measure on mount and when slides come or go, such as after loading.
+	const watch = useCallback((node: HTMLUListElement) => {
+		const update = () => {
+			setPlace(measure(node));
+		};
+		update();
+		const observer = new MutationObserver(update);
+		observer.observe(node, { childList: true });
+		return () => {
+			observer.disconnect();
+		};
+	}, []);
+	// A resize can change what fits without a scroll, so measure again when a pointer reaches the row.
+	// Keyboard focus that moves into a slide scrolls the row, which measures too.
+	const update = (event: SyntheticEvent<HTMLUListElement>) => {
+		setPlace(measure(event.currentTarget));
+	};
+	const fits = place === undefined || (place.start && place.end);
+	return (
+		<section {...props} className={classes("baui-carousel", className)}>
+			<ul
+				ref={watch}
+				aria-label={props["aria-label"]}
+				className="baui-carousel-track"
+				tabIndex={tabIndex}
+				onPointerEnter={update}
+				onScroll={update}
+			>
+				{children}
+			</ul>
+			{fits ? null : controls({ nextLabel, place, position, previousLabel })}
+		</section>
+	);
+};
+
+export default Carousel;

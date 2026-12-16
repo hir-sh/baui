@@ -1,0 +1,108 @@
+import { activate } from "@e2e/activateChoice";
+import { bounds } from "@e2e/bounds";
+import { checkTarget } from "@e2e/checks";
+import { expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
+import { openUI } from "@e2e/ui";
+import type { Locator, Page } from "@playwright/test";
+import { createElement as h } from "react";
+
+import Panel from "@/components/layout/Panel";
+
+import Carousel from "./Carousel";
+
+const names = Array.from({ length: 6 }, (_, index) => `Slide ${String(index + 1)}`);
+const labels = { "aria-label": "Needs your attention", nextLabel: "Next", previousLabel: "Previous" };
+
+const mount = (page: Page, colorScheme: string | null | undefined, dir = "ltr") =>
+	mountUI(
+		page,
+		`import Carousel from "./src/components/layout/Carousel";
+		import Panel from "./src/components/layout/Panel";
+		const slides = ${JSON.stringify(names)}.map((name) => h("li", { key: name }, h(Panel, null, name)));
+		const position = (first, last, count) => first + "-" + last + " / " + count;
+		render(h("div", { dir: ${JSON.stringify(dir)} }, h(Carousel, { ...${JSON.stringify(labels)}, position }, slides)));`,
+		colorScheme,
+	);
+
+// How far a slide's leading edge sits from the row's, in the row's writing direction.
+const lead = async (track: Locator, slide: Locator, dir: string) => {
+	const [row, box] = await Promise.all([bounds(track), bounds(slide)]);
+	return dir === "rtl" ? row.right - box.right : box.left - row.left;
+};
+
+test("the next slide peeks in and the buttons and arrow keys move one slide at a time", async ({
+	colorScheme,
+	hasTouch,
+	page,
+}) => {
+	await mount(page, colorScheme);
+	const track = page.getByRole("list", { name: "Needs your attention" });
+	const slides = page.getByRole("listitem");
+	const previous = page.getByRole("button", { name: "Previous" });
+	const next = page.getByRole("button", { name: "Next" });
+	const position = page.getByText(/^\d-\d \/ 6$/u);
+	await expect(position).toHaveText(/^1-[123] \/ 6$/u);
+	await expect(previous).toHaveAttribute("aria-disabled", "true");
+	await checkTarget(next, 44);
+	// The position counts the whole slides that fill the row, then the next one shows a strip of itself.
+	const shown = Number((await position.textContent())?.at(2));
+	const row = await bounds(track);
+	const edges = await Promise.all(names.map(async (_, index) => bounds(slides.nth(index))));
+	expect(edges.filter((box) => box.right <= row.right + 1)).toHaveLength(shown);
+	expect(row.right - (await bounds(slides.nth(shown))).left).toBeGreaterThanOrEqual(24);
+	const range = (first: number) => `${String(first)}-${String(first + shown - 1)} / 6`;
+	await activate(next, hasTouch);
+	await expect(position).toHaveText(range(2));
+	await expect.poll(async () => lead(track, slides.nth(1), "ltr")).toBeCloseTo(0, 0);
+	await expect(previous).toHaveAttribute("aria-disabled", "false");
+	await track.focus();
+	await page.keyboard.press("ArrowRight");
+	await expect(position).toHaveText(range(3));
+	await track.evaluate((element) => {
+		element.scrollTo({ left: element.scrollWidth });
+	});
+	await expect(position).toHaveText(range(7 - shown));
+	await expect(next).toHaveAttribute("aria-disabled", "true");
+	await activate(previous, hasTouch);
+	await expect(position).toHaveText(range(6 - shown));
+	await expect(next).toHaveAttribute("aria-disabled", "false");
+});
+
+test("slides start at the right in RTL, where the arrows point the other way", async ({
+	colorScheme,
+	hasTouch,
+	page,
+}) => {
+	await mount(page, colorScheme, "rtl");
+	const track = page.getByRole("list");
+	const slides = page.getByRole("listitem");
+	const next = page.getByRole("button", { name: "Next" });
+	expect(await lead(track, slides.first(), "rtl")).toBeCloseTo(0, 0);
+	expect(await next.locator("svg").evaluate((icon) => getComputedStyle(icon).scale)).toBe("-1 1");
+	await activate(next, hasTouch);
+	await expect(page.getByText(/^2-\d \/ 6$/u)).toBeVisible();
+	await expect.poll(async () => lead(track, slides.nth(1), "rtl")).toBeCloseTo(0, 0);
+	await activate(page.getByRole("button", { name: "Previous" }), hasTouch);
+	await expect(page.getByText(/^1-\d \/ 6$/u)).toBeVisible();
+	await expect.poll(async () => lead(track, slides.first(), "rtl")).toBeCloseTo(0, 0);
+});
+
+test("without scripts the row still scrolls, with no buttons", async ({ colorScheme, noScripts, page }) => {
+	const view = h(
+		Carousel,
+		labels,
+		names.map((name) => h("li", { key: name }, h(Panel, null, name))),
+	);
+	// Axe runs on the page with scripts, so both pages show the server markup.
+	for (const browser of [noScripts, page]) {
+		await openUI(browser, view, colorScheme);
+		const slides = browser.getByRole("listitem");
+		await expect(browser.getByRole("button")).toHaveCount(0);
+		await expect(slides.first()).toBeInViewport();
+		await expect(slides.last()).not.toBeInViewport();
+		await slides.last().scrollIntoViewIfNeeded();
+		await expect(slides.last()).toBeInViewport();
+		await expect(slides.first()).not.toBeInViewport();
+	}
+});
