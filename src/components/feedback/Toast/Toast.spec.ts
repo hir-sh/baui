@@ -2,6 +2,7 @@ import { checkTarget } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement } from "react";
 
 import Shell from "@/components/layout/Shell";
@@ -38,6 +39,21 @@ test("a confirmation leaves the bottom navigation clear", async ({ colorScheme, 
 	);
 });
 
+// The browser applies a pointer move with its next frame, and React then applies the hold in a task
+// of its own. Wait for both before the clock jumps, so a busy machine cannot run the countdown out first.
+// The paused clock freezes the scheduler's time, so React finishes that work in one task.
+const settlePointer = async (toast: Locator, over: boolean) => {
+	await expect.poll(() => toast.evaluate((element) => element.matches(":hover"))).toBe(over);
+	await toast.evaluate(
+		() =>
+			new Promise((resolve) => {
+				const channel = new MessageChannel();
+				channel.port1.onmessage = resolve;
+				channel.port2.postMessage(null);
+			}),
+	);
+};
+
 test("a queue advances on its own and waits under the pointer or keyboard focus", async ({ colorScheme, page }) => {
 	// Time flows after install. Pause it so only runFor moves the countdown.
 	await page.clock.install({ time: new Date("2026-01-05T09:00:00Z") });
@@ -62,9 +78,11 @@ test("a queue advances on its own and waits under the pointer or keyboard focus"
 	await expect(toast).toContainText("Order archived");
 	await checkTarget(toast.getByRole("button", { name: "Dismiss" }));
 	await toast.hover();
+	await settlePointer(toast, true);
 	await page.clock.runFor(5000);
 	await expect(toast).toContainText("Order archived");
 	await page.mouse.move(0, 0);
+	await settlePointer(toast, false);
 	await page.clock.runFor(799);
 	await expect(toast).toContainText("Order archived");
 	await page.clock.runFor(1);
@@ -83,6 +101,7 @@ test("a queue advances on its own and waits under the pointer or keyboard focus"
 	await toast.getByRole("button", { name: "Dismiss" }).click();
 	await expect(toast).toContainText("Invoice paid");
 	await page.mouse.move(0, 0);
+	await settlePointer(toast, false);
 	await page.clock.runFor(799);
 	await expect(toast).toContainText("Invoice paid");
 	await page.clock.runFor(1);
