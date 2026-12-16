@@ -9,9 +9,10 @@ const repository = process.env.GITHUB_REPOSITORY;
 const api = (path) => JSON.parse(execFileSync("gh", ["api", path], { encoding: "utf8" }));
 const say = (line) => process.stdout.write(`${line}\n`);
 const failures = new Set(["failure", "cancelled", "timed_out", "action_required", "startup_failure"]);
-// A gate job that failed without findings, such as a review that stopped at a usage limit, needs
-// a fresh run on a new head, not its author.
-const gateJobs = new Set(["ai-review", "post", "gate-review", "gate-integrity"]);
+// The app posts gate-review only with a verdict, so its failure is always for the author. The other
+// gate jobs fail without one, for example when a review stops at a usage limit, and then need a
+// fresh run on a new head, not the author.
+const gateJobs = new Set(["ai-review", "post", "gate-integrity"]);
 const rebase =
 	"mutation($id: ID!) { updatePullRequestBranch(input: { pullRequestId: $id, updateMethod: REBASE }) { clientMutationId } }";
 
@@ -24,12 +25,9 @@ const checks = (sha) => {
 		}
 	}
 	const runs = [...latest.values()];
-	const findings = runs.some((run) => run.name === "gate-review" && run.output?.summary?.includes("Blocking:"));
 	return {
 		pending: runs.some((run) => run.status !== "completed"),
-		failed: runs
-			.filter((run) => failures.has(run.conclusion) && (findings || !gateJobs.has(run.name)))
-			.map((run) => run.name),
+		failed: runs.filter((run) => failures.has(run.conclusion) && !gateJobs.has(run.name)).map((run) => run.name),
 	};
 };
 
@@ -49,6 +47,8 @@ for (const { number } of open) {
 	} else if (state !== "behind") {
 		if (pending) {
 			busy.push(`#${number}`);
+		} else if (state === "unknown") {
+			say(`#${number} waits until GitHub knows whether it is behind main.`);
 		}
 	} else if (pending) {
 		say(`#${number} is behind and still runs checks.`);
@@ -70,7 +70,13 @@ if (busy.length) {
 			});
 			return true;
 		} catch (error) {
-			say(`::warning::Could not rebase #${pull.number}: ${String(error.stderr).trim()}`);
+			// Escaped like every workflow command, so the error text cannot start a command of its own.
+			const reason = String(error.stderr)
+				.trim()
+				.replaceAll("%", "%25")
+				.replaceAll("\r", "%0D")
+				.replaceAll("\n", "%0A");
+			say(`::warning::Could not rebase #${pull.number}: ${reason}`);
 			return false;
 		}
 	});
