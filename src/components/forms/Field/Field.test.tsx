@@ -51,3 +51,24 @@ it("gives repeated fields separate labels and only references rendered descripti
 	expect(summary).toHaveAccessibleDescription("Use fewer words");
 	expect(summary).toBeInvalid();
 });
+
+it("marks a required field without changing its name", () => {
+	render(
+		<>
+			<Field label="Email" required>
+				{(control) => <Input {...control} type="email" />}
+			</Field>
+			<Field label="Company" required={false}>
+				{(control) => <Input {...control} />}
+			</Field>
+		</>,
+	);
+	const email = screen.getByRole("textbox", { name: "Email" });
+	expect(email).toBeRequired();
+	expect(screen.getByText("*")).toHaveAttribute("aria-hidden", "true");
+	expect(screen.getByText("*")).toHaveClass("baui-field-required");
+	expect(screen.getByText("*").parentElement).toHaveAttribute("for", email.id);
+	const company = screen.getByRole("textbox", { name: "Company" });
+	expect(company).not.toBeRequired();
+	expect(screen.getAllByText("*")).toHaveLength(1);
+});

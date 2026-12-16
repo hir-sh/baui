@@ -19,3 +19,42 @@ it("exposes native email validation and the edited value through the input ref",
 	expect(email).toBeValid();
 	expect(ref.current?.value).toBe("team@example.org");
 });
+
+it("places slots around the field and keeps props and the ref on the input", () => {
+	const ref = createRef<HTMLInputElement>();
+	const { rerender } = render(
+		<Input ref={ref} aria-label="Search" className="query" end={<kbd>⌘K</kbd>} start={<svg />} type="search" />,
+	);
+	const search = screen.getByRole("searchbox", { name: "Search" });
+	expect(ref.current).toBe(search);
+	expect(search).toHaveClass("baui-input", "query");
+	const group = search.parentElement;
+	expect(group).toHaveClass("baui-input-group");
+	expect([...(group?.children ?? [])].map((child) => child.className)).toEqual([
+		"baui-input-start",
+		"baui-input query",
+		"baui-input-end",
+	]);
+	rerender(<Input aria-label="Search" end={<kbd>⌘K</kbd>} type="search" />);
+	expect(group?.firstElementChild).toBe(search);
+	rerender(<Input aria-label="Search" start={<svg />} type="search" />);
+	expect(group?.lastElementChild).toBe(search);
+});
+
+it.each([
+	["no slots", {}],
+	["a null start", { start: null }],
+	["a false start", { start: false }],
+	["an empty end", { end: "" }],
+	["a true end", { end: true }],
+])("renders a bare input with %s", (_case, slots) => {
+	render(<Input aria-label="Quantity" type="number" {...slots} />);
+	expect(screen.getByRole("spinbutton", { name: "Quantity" }).parentElement).not.toHaveClass("baui-input-group");
+});
+
+it("leaves out an empty slot beside a filled one", () => {
+	render(<Input aria-label="Amount" end={<abbr title="euro">EUR</abbr>} start={false} type="number" />);
+	const amount = screen.getByRole("spinbutton", { name: "Amount" });
+	expect(amount.previousElementSibling).toBeNull();
+	expect(amount.nextElementSibling).toHaveClass("baui-input-end");
+});

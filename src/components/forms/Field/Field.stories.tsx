@@ -17,6 +17,7 @@ export const Playground = example(
 		label: "Report name",
 		help: "Use a short name.",
 		error: "",
+		required: false,
 		children: singleLine,
 	},
 	(props) => <Field {...props} />,
@@ -33,3 +34,5 @@ export const Translated = translated(Playground, {
 	label: "اسم تقرير المبيعات",
 	help: "استخدم اسمًا قصيرًا يسهل تذكره.",
 });
+
+export const Required = { ...Playground, name: "Required", args: { ...Playground.args, required: true } };

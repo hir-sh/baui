@@ -68,6 +68,49 @@
 	}
 }
 
+/* The slots sit over the input's padding, so the field keeps its own look and focus ring. */
+.baui-input-group {
+	position: relative;
+	display: block;
+	inline-size: 100%;
+	min-inline-size: 0;
+
+	& > :is(.baui-input-start, .baui-input-end) {
+		position: absolute;
+		inset-block: 0;
+		display: flex;
+		align-items: center;
+		color: var(--baui-mute);
+	}
+
+	& > .baui-input-start {
+		inset-inline-start: var(--baui-space-16);
+	}
+
+	& > .baui-input-end {
+		inset-inline-end: var(--baui-space-4);
+		justify-content: center;
+		min-inline-size: var(--baui-target);
+	}
+
+	/* Clicks on decoration reach the field. Controls in a slot stay clickable. */
+	& > :is(.baui-input-start, .baui-input-end):not(:has(a, button, input, select)) {
+		pointer-events: none;
+	}
+
+	&:has(> .baui-input-start) > .baui-input {
+		padding-inline-start: calc(var(--baui-space-16) + var(--baui-space-20) + var(--baui-space-8));
+	}
+
+	&:has(> .baui-input-end) > .baui-input {
+		padding-inline-end: calc(var(--baui-target) + var(--baui-space-8));
+	}
+
+	&:has(> :disabled) > :is(.baui-input-start, .baui-input-end) {
+		opacity: 0.65;
+	}
+}
+
 :is(.baui-input, .baui-textarea, .baui-select):disabled,
 .baui-choice:has(:disabled) {
 	color: var(--baui-mute);
