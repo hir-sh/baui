@@ -23,18 +23,21 @@ media() {
 decisions='($gate | ascii_downcase | [splits("[\\s,]+")] | map(select(length > 0))) as $logins
 	| [.[][] | select(.state != "COMMENTED" and (.user.login // "" | ascii_downcase | IN($logins[])))]'
 
-# Each commit from BASE_SHA up to $1: its author, message and exact change, every byte, line
-# number and blob ID. A rebase keeps them where main changed none of the same files. Any other
-# edit, even of whitespace, changes them. A merge leaves the list empty, since its own change
-# shows in no plain diff.
+# Each commit from BASE_SHA up to $1 on one line: hashes of its author, its message and its exact
+# change, every byte, line number and blob ID. A hash per field keeps text from moving between
+# fields or commits, as when a message holds another commit's diff. A rebase keeps the line
+# where main changed none of the same files. Any other edit, even of whitespace, changes it. A
+# merge leaves the list empty, since its own change shows in no plain diff.
 commits() {
 	local commit
 	if [[ -n $(git rev-list --min-parents=2 "$BASE_SHA..$1") ]]; then
 		return
 	fi
 	git rev-list --reverse "$BASE_SHA..$1" | while read -r commit; do
-		git log -1 --format='%an <%ae>%n%B' "$commit"
-		git diff-tree -p --binary --full-index --no-renames --no-commit-id "$commit"
+		printf '%s %s %s\n' \
+			"$(git log -1 --format='%an <%ae>' "$commit" | git hash-object --stdin)" \
+			"$(git log -1 --format=%B "$commit" | git hash-object --stdin)" \
+			"$(git diff-tree -p --binary --full-index --no-renames --no-commit-id "$commit" | git hash-object --stdin)"
 	done
 }
 
