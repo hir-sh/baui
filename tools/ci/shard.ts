@@ -18,9 +18,11 @@ export const shard = (patterns: string[], spec: string | undefined, cwd = proces
 		return patterns;
 	}
 	const { count, index } = parse(spec);
-	const include = patterns.filter((pattern) => !pattern.startsWith("!"));
-	const exclude = patterns.filter((pattern) => pattern.startsWith("!")).map((pattern) => pattern.slice(1));
-	const files = globSync(include, { cwd, exclude }).sort();
+	const { exclude = [], include = [] } = Object.groupBy(patterns, (pattern) =>
+		pattern.startsWith("!") ? "exclude" : "include",
+	);
+	const negated = exclude.map((pattern) => pattern.slice(1));
+	const files = globSync(include, { cwd, exclude: negated }).sort();
 	const picked = files.filter((_, position) => position % count === index - 1);
 	if (!picked.length) {
 		throw new Error(`Shard ${spec} has no files out of ${String(files.length)}`);

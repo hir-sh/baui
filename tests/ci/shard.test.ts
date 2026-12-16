@@ -12,7 +12,9 @@ afterAll(() => {
 	rmSync(cwd, { recursive: true, force: true });
 });
 mkdirSync(join(cwd, "src/menu"), { recursive: true });
-for (const file of ["a.ts", "b.ts", "c.ts", "d.test.ts", "src/menu/e.ts", "src/menu/f.tsx"]) {
+mkdirSync(join(cwd, "z"));
+// Node's glob lists z/y.ts before src/, so the result is sorted only if the shard sorts it.
+for (const file of ["a.ts", "b.ts", "c.ts", "d.test.ts", "src/g.ts", "src/menu/e.ts", "src/menu/f.tsx", "z/y.ts"]) {
 	writeFileSync(join(cwd, file), "export {};\n");
 }
 const patterns = ["**/*.{ts,tsx}", "!**/*.test.ts"];
@@ -24,15 +26,22 @@ it("passes the patterns through without a shard", () => {
 
 it("covers every matching file exactly once across the shards", () => {
 	const all = shard(patterns, "1/1", cwd);
-	expect(all).toEqual(["a.ts", "b.ts", "c.ts", "src/menu/e.ts", "src/menu/f.tsx"]);
+	expect(all).toEqual(["a.ts", "b.ts", "c.ts", "src/g.ts", "src/menu/e.ts", "src/menu/f.tsx", "z/y.ts"]);
 	const parts = [1, 2, 3].map((index) => shard(patterns, `${String(index)}/3`, cwd));
-	expect(parts).toEqual([["a.ts", "src/menu/e.ts"], ["b.ts", "src/menu/f.tsx"], ["c.ts"]]);
+	expect(parts).toEqual([
+		["a.ts", "src/g.ts", "z/y.ts"],
+		["b.ts", "src/menu/e.ts"],
+		["c.ts", "src/menu/f.tsx"],
+	]);
 	expect(parts.flat().sort()).toEqual(all);
+	expect(shard(patterns, "1/10", cwd)).toEqual(["a.ts"]);
 });
 
 it("rejects malformed and empty shards", () => {
 	for (const spec of ["0/2", "3/2", "2", "1/0", "a/b", "1/2/3", " 1/2", "01/2"]) {
 		expect(() => shard(patterns, spec, cwd)).toThrow(`Invalid shard "${spec}"`);
 	}
-	expect(() => shard(patterns, "6/6", cwd)).toThrow("Shard 6/6 has no files out of 5");
+	expect(() => shard(patterns, "8/8", cwd)).toThrow("Shard 8/8 has no files out of 7");
+	expect(() => shard(patterns, "10/12", cwd)).toThrow("Shard 10/12 has no files out of 7");
+	expect(() => shard(["!**/*.ts"], "1/1", cwd)).toThrow("Shard 1/1 has no files out of 0");
 });
