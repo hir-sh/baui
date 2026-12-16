@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { linkSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -50,6 +50,22 @@ it("does not confuse focused success or changed tool installations with a full p
 	expect(run("process.exit(0)").status).toBe(0);
 	expect(status().status).toBe(0);
 	writeFileSync(join(cwd, "node_modules/tool.js"), "");
+	expect(status().status).toBe(2);
+});
+
+// pnpm hard-links installed files from one store into every worktree. Another worktree's install
+// adds links to the same files, which changes their ctime but not this worktree's tools.
+it("keeps a full pass when another worktree links the same installed files", () => {
+	const { cwd, run, status } = workspace();
+	const tool = join(cwd, "node_modules/tool.js");
+	writeFileSync(tool, "export {};");
+	expect(run("process.exit(0)").status).toBe(0);
+	const neighbour = mkdtempSync(join(tmpdir(), "ui-proof-neighbour-"));
+	dirs.push(neighbour);
+	linkSync(tool, join(neighbour, "tool.js"));
+	expect(status().status).toBe(0);
+	// Same size: only the new mtime shows the rewrite.
+	writeFileSync(tool, "export{ };");
 	expect(status().status).toBe(2);
 });
 

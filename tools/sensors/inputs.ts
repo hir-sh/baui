@@ -32,7 +32,9 @@ const manifest = (path: string) => {
 	return [path, String(stat.mode), String(stat.ctimeNs), createHash("sha256").update(data).digest("hex")];
 };
 
-// Local push reuse also checks the installed tools, not just the declared versions.
+// Local push reuse also checks the installed tools, not just the declared versions. pnpm hard-links
+// these files from one store, so an install in another worktree adds links and moves their ctime.
+// A file this worktree replaces gets a new inode, and a rewrite moves its size or mtime.
 const installed = function* (dir: string): Generator<string> {
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
 		if (dir === "node_modules" && /^\.(?:cache|vite|vite-temp|vitest-cache)$/u.test(entry.name)) {
@@ -42,8 +44,8 @@ const installed = function* (dir: string): Generator<string> {
 		if (entry.isDirectory()) {
 			yield* installed(file);
 		} else {
-			const { ctimeNs, dev, ino, size } = lstatSync(file, { bigint: true });
-			yield `${[file, dev, ino, size, ctimeNs].join(":")}\n`;
+			const { dev, ino, mtimeNs, size } = lstatSync(file, { bigint: true });
+			yield `${[file, dev, ino, size, mtimeNs].join(":")}\n`;
 		}
 	}
 };
