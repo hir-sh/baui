@@ -1,11 +1,19 @@
 #!/usr/bin/env bash
 # Run one memory-heavy command in a shared slot, so parallel worktrees on one machine do not
-# exhaust memory. Heavy: git push (its hook runs the full verify), pnpm run verify,
-# test:browser, visual, mutation and Storybook builds. Every worktree of a clone shares the
+# exhaust memory. Heavy: pnpm run verify, full test:browser, visual and mutation runs, and
+# Storybook builds. The push hook runs only fast checks. Every worktree of a clone shares the
 # slots in its common Git directory. BAUI_HEAVY_SLOTS sets how many run at once (default 2).
 # Waiters queue by arrival: only the oldest live waiter may take a free slot.
 # Usage: tools/sensors/heavy.sh <command> [args...]
 set -u
+slots=${BAUI_HEAVY_SLOTS:-2}
+fail() {
+	echo "heavy.sh: $1" >&2
+	exit 2
+}
+[[ $slots =~ ^[1-9][0-9]*$ ]] || fail "BAUI_HEAVY_SLOTS must be a positive whole number, not '$slots'"
+command -v flock > /dev/null || fail "needs flock from util-linux"
+[[ $(date +%s%N) =~ ^[0-9]+$ ]] || fail "needs GNU date for nanosecond tickets"
 dir=$(git rev-parse --path-format=absolute --git-common-dir)/baui-heavy
 queue=$dir/queue
 mkdir -p "$queue"
@@ -23,7 +31,7 @@ while :; do
 		fi
 	done
 	if [[ $first == "$ticket" ]]; then
-		for ((slot = 1; slot <= ${BAUI_HEAVY_SLOTS:-2}; slot++)); do
+		for ((slot = 1; slot <= slots; slot++)); do
 			exec 9> "$dir/slot-$slot.lock"
 			if flock -n 9; then
 				rm -f "$ticket"

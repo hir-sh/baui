@@ -160,6 +160,22 @@ it("runs only the browser specs of changed components and changed e2e specs befo
 	]);
 });
 
+it("checks each part of the evidence alone and every part by default", () => {
+	const { cwd, node } = workspace();
+	const evidence = resolve("tools/sensors/evidence.js");
+	const summary = (full: boolean) => {
+		writeFileSync(join(cwd, "reports/browser/summary.json"), JSON.stringify({ full, status: "passed", tests: 3 }));
+	};
+	mkdirSync(join(cwd, "reports/browser"), { recursive: true });
+	summary(false);
+	expect(node(evidence, "browser").stderr).toContain("Incomplete browser matrix");
+	summary(true);
+	expect(node(evidence, "browser").status).toBe(0);
+	expect(node(evidence).stderr).toContain("reports/unit.json");
+	expect(node(evidence, "package").stderr).toContain("Expected a single checked package");
+	expect(node(evidence, "browser", "mystery").stderr).toContain("Unknown evidence part: mystery");
+});
+
 it("rejects unit evidence that passes only the harness tests", () => {
 	const { cwd, node } = workspace();
 	mkdirSync(join(cwd, "src/components/actions/Action"), { recursive: true });

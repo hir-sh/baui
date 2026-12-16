@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -89,4 +89,26 @@ it("drops the ticket of a waiter that died", { timeout: 20_000 }, async () => {
 	expect(await job(cwd, log, "only", { slots: "1" })).toBe(0);
 	expect(read(log)).toEqual(["start only", "end only"]);
 	expect(readdirSync(queue)).toEqual([]);
+});
+
+it("stops with a message instead of waiting forever on bad input or missing tools", () => {
+	const cwd = clone();
+	const bin = join(cwd, "bin");
+	mkdirSync(bin);
+	const where = (tool: string) =>
+		execFileSync("bash", ["-c", `command -v ${tool}`], { env, encoding: "utf8" }).trim();
+	const bash = where("bash");
+	const run = (extra: Record<string, string>) =>
+		spawnSync(bash, [script, "true"], { cwd, env: { ...env, ...extra }, encoding: "utf8" });
+	for (const slots of ["0", "two", "-1"]) {
+		const result = run({ BAUI_HEAVY_SLOTS: slots });
+		expect(result.status).toBe(2);
+		expect(result.stderr).toContain(`not '${slots}'`);
+	}
+	expect(run({ PATH: bin }).stderr).toContain("needs flock");
+	symlinkSync(where("flock"), join(bin, "flock"));
+	writeFileSync(join(bin, "date"), "#!/bin/sh\necho 1700000000N\n", { mode: 0o755 });
+	const result = run({ PATH: bin });
+	expect(result.status).toBe(2);
+	expect(result.stderr).toContain("needs GNU date");
 });
