@@ -15,8 +15,18 @@ const revision = (local: boolean) => {
 		throw new Error("Release versioning requires full Git history");
 	}
 	const gitHead = git("rev-parse", "HEAD");
-	const history = git("log", "--first-parent", "--reverse", "--format=%s", gitHead);
-	return { gitHead, version: releaseVersion(manifest.version, history.split("\n")) };
+	// The release before this commit: the latest version tag among its first parents.
+	const found = spawnSync(
+		"git",
+		["describe", "--tags", "--abbrev=0", "--first-parent", "--match", "v[0-9]*.[0-9]*.[0-9]*", `${gitHead}^`],
+		{ encoding: "utf8" },
+	);
+	const previous = found.status === 0 ? found.stdout.trim() : undefined;
+	const subjects =
+		previous === undefined
+			? []
+			: git("log", "--first-parent", "--format=%s", `${previous}..${gitHead}`).split("\n");
+	return { gitHead, version: releaseVersion(manifest.version, previous?.slice(1), subjects) };
 };
 
 const repository = () => {
