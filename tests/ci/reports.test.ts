@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 
 import { expect, it } from "vitest";
 
-import { calls, cwd, env, git } from "./ciFakes.ts";
+import { calls, cwd, env, git } from "./fakes.ts";
 
 const sha = git("commit-tree", git("mktree"), "-m", "fix: Restore focus");
 const report = (issues: object[], ...args: string[]) =>

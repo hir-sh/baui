@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 
 import { expect, it, onTestFinished } from "vitest";
 
-import { calls, cwd, env, git, repo } from "./ciFakes.ts";
+import { calls, cwd, env, git, repo } from "./fakes.ts";
 
 const commit = (subject: string) => {
 	git("commit", "-q", "--allow-empty", "-m", subject);
