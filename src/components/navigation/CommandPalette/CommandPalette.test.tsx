@@ -83,7 +83,8 @@ it("names a dialog, a search field, a close button and grouped results", () => {
 });
 
 it("moves focus with the arrow keys through the field and the results, wrapping at both ends", () => {
-	view();
+	const onKeyDown = vi.fn();
+	view({ onKeyDown });
 	field().focus();
 	expect(press("ArrowDown")).toBe(false);
 	expect(result("Order #1042")).toHaveFocus();
@@ -101,6 +102,18 @@ it("moves focus with the arrow keys through the field and the results, wrapping 
 	expect(press("Home")).toBe(true);
 	expect(press("ArrowDown", { altKey: true })).toBe(true);
 	expect(press("ArrowDown", { isComposing: true })).toBe(true);
+	expect(field()).toHaveFocus();
+	expect(onKeyDown).toHaveBeenCalledTimes(9);
+});
+
+it("lets the app's key handler take a key", () => {
+	view({
+		onKeyDown: (event) => {
+			event.preventDefault();
+		},
+	});
+	field().focus();
+	expect(press("ArrowDown")).toBe(false);
 	expect(field()).toHaveFocus();
 });
 

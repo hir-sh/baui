@@ -165,9 +165,9 @@ it("treats a row without a gap as slides side by side", () => {
 });
 
 it("stops watching for slides once removed", async () => {
-	const { unmount } = view();
+	const { unmount } = view({ position: range });
 	const list = track();
-	const counted = vi.fn(() => 5);
+	const counted = vi.fn(() => 9);
 	Object.defineProperty(list, "childElementCount", { configurable: true, get: counted });
 	const add = () =>
 		act(async () => {
@@ -175,7 +175,8 @@ it("stops watching for slides once removed", async () => {
 			await new Promise((resolve) => setTimeout(resolve));
 		});
 	await add();
-	expect(counted).toHaveBeenCalledOnce();
+	// The position shows the getter's count, so a later read would mean the row was measured.
+	expect(screen.getByText("1-1/9")).toBeInTheDocument();
 	unmount();
 	await add();
 	expect(counted).toHaveBeenCalledOnce();

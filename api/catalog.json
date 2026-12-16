@@ -1080,7 +1080,7 @@
 			"name": "CommandPalette",
 			"runtime": true,
 			"description": "Search pages and actions from anywhere, in a modal with grouped results. Arrow keys move between\nthe search field and the results, and Enter in the field opens the first result. Searching needs\nscripts; without them every result is a link to Tab to, and actions do nothing.",
-			"signature": "({ className, closeLabel, empty, filter, groups, onClose, onQueryChange, onSelect, placeholder, shortcut, ...props }: CommandPaletteProps) => Element",
+			"signature": "({ className, closeLabel, empty, filter, groups, onClose, onKeyDown, onQueryChange, onSelect, placeholder, shortcut, ...props }: CommandPaletteProps) => Element",
 			"properties": [
 				{
 					"name": "id",

@@ -19,12 +19,8 @@ type CarouselProps = ComponentPropsWithRef<"section"> & {
 	tabIndex?: number;
 };
 
-interface Controls {
-	nextLabel: string | undefined;
-	place: Place;
-	position: CarouselProps["position"] | undefined;
-	previousLabel: string | undefined;
-}
+// Every key is present, possibly undefined, as the component passes its props on.
+type Controls = { [Key in "nextLabel" | "position" | "previousLabel"]: CarouselProps[Key] } & { place: Place };
 
 const chevron = (path: string) => (
 	<Icon>
