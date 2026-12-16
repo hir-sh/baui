@@ -96,6 +96,8 @@ export const calendarLabels = {
 	newEvent: "Plan a post",
 	more: (count: number) => `+${String(count)} more`,
 	events: (count: number) => (count === 1 ? "1 event" : `${String(count)} events`),
+	views: { name: "View", day: "Day", month: "Month", previousDay: "Previous day", nextDay: "Next day" },
+	now: (time: string) => `Now, ${time}`,
 };
 
 const arabicCount = (count: number) => count.toLocaleString("ar-EG");
@@ -133,6 +135,8 @@ export const arabicLabels = {
 	newEvent: "خطط لمنشور",
 	more: (count: number) => `+${arabicCount(count)} أخرى`,
 	events: (count: number) => `${arabicCount(count)} أحداث`,
+	views: { name: "طريقة العرض", day: "يوم", month: "شهر", previousDay: "اليوم السابق", nextDay: "اليوم التالي" },
+	now: (time: string) => `الآن، ${time}`,
 };
 
 /** A Storybook control for a callback: log its calls in the Actions panel or leave it out. */

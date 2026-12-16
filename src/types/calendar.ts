@@ -30,6 +30,9 @@ export interface CalendarEvent {
 	category: string;
 }
 
+/** Period the calendar shows: a month grid, or one day as a timeline under a week strip. */
+export type CalendarView = "month" | "day";
+
 export interface EventCalendarLabels {
 	/** Name of the button that shows the previous period, such as "Previous month". */
 	previous: string;
@@ -49,6 +52,10 @@ export interface EventCalendarLabels {
 	events: (count: number) => string;
 	/** Text of the day list button that calls onSlotSelect. Required to show that button. */
 	newEvent?: string | undefined;
+	/** View switch name and options, such as "View", "Month" and "Day", and the day view's step buttons. Required to show the switch. */
+	views?: { name: string; month: string; day: string; previousDay: string; nextDay: string } | undefined;
+	/** Text of the current-time line in the day view, such as "Now, 20:50". Defaults to the time alone. */
+	now?: ((time: string) => string) | undefined;
 }
 
 export interface CalendarSlot {

@@ -195,7 +195,7 @@ browser's once scripts run. Pass more languages as track children. Add a visible
 beside it, since browsers do not show captions for audio."), [Avatar](src/components/media/Avatar "Portrait, or initials on a tinted circle. The ref, image attributes and events reach the image only while it shows."), [IconTile](src/components/media/IconTile "Tinted square around one line icon. Leads a list row or a card."), [Video](src/components/media/Video "Video that plays inline, with a required captions track. Pass labels for Forma controls below
 the picture, which replace the browser's once scripts run. Pass more languages, sources and
 descriptions as children. The captions toggle shows the track marked default.")
-- **Calendar:** [EventCalendar](src/components/calendar/EventCalendar "Month calendar of typed events with a category filter, day lists and keyboard navigation."), [WeekStrip](src/components/calendar/WeekStrip "One week of selectable days with event dots. Name it with aria-label or aria-labelledby.")
+- **Calendar:** [EventCalendar](src/components/calendar/EventCalendar "Calendar of typed events with a category filter, a month grid with day lists, a day timeline and keyboard navigation."), [WeekStrip](src/components/calendar/WeekStrip "One week of selectable days with event dots. Name it with aria-label or aria-labelledby.")
 
 <!-- components:end -->
 

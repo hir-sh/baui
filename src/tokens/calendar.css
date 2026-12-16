@@ -1,6 +1,7 @@
 :root {
 	--baui-event-row-radius: calc(var(--baui-space-14) * var(--baui-corner-scale));
 	--baui-event-mark: 2rem;
+	--baui-day-view-max: 40rem;
 	--baui-event-text: 0.78rem;
 	--baui-event-pad: 0.16rem 0.45rem;
 	--baui-event-radius: calc(var(--baui-space-6) * var(--baui-corner-scale));

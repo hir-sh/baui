@@ -57,8 +57,23 @@
 		padding: var(--baui-space-8);
 	}
 
+	/* A card puts its mark above the text when the text would get less than 6em, as at large text. */
+	&[data-variant="card"] > * {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--baui-space-12);
+		align-items: center;
+		padding: var(--baui-space-12);
+		background: var(--baui-tone-surface, var(--baui-soft));
+
+		/* The card's corners follow its mark. */
+		--baui-shape-inset: var(--baui-space-12);
+		--baui-shape-inner: var(--baui-space-6);
+		border-radius: var(--baui-surface-radius);
+	}
+
 	@media (hover: hover) {
-		&[data-variant="chip"] > :is(a, button):hover {
+		&:is([data-variant="chip"], [data-variant="card"]) > :is(a, button):hover {
 			background: color-mix(in srgb, var(--baui-tone-surface, var(--baui-soft)), var(--baui-ink) 9%);
 		}
 
@@ -120,5 +135,16 @@
 			background: currentcolor;
 			border-radius: 50%;
 		}
+	}
+}
+
+/* On a tinted card the mark sits on the panel color, so its icon stands out. */
+.baui-event[data-variant="card"] {
+	& .baui-event-mark {
+		background: var(--baui-panel);
+	}
+
+	& .baui-event-text {
+		flex: 1 1 6em;
 	}
 }

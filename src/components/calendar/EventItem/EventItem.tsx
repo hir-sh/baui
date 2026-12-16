@@ -10,6 +10,8 @@ type EventItemProps = EventActions & {
 	label: string;
 	/** Visible time in a list row. Chips show only the title. */
 	time?: string | undefined;
+	/** Show a tinted card with the icon, title and category, as in the day timeline. */
+	card?: boolean | undefined;
 	tabIndex?: number | undefined;
 };
 
@@ -48,29 +50,35 @@ const row = ({ category, event, time }: EventItemProps) => (
 		<span className="baui-event-text">
 			<span dir="auto">{event.title}</span>
 			<span>
-				<span>{time}</span>
+				{time !== undefined && <span>{time}</span>}
 				{category && <span>{category.label}</span>}
 			</span>
 		</span>
 	</>
 );
 
-/** One event as a chip in the grid or a row in a list, as a link, button or plain text. */
-const EventItem = (props: EventItemProps) => (
-	<li
-		className="baui-event"
-		data-tone={props.category?.tone}
-		data-variant={props.time === undefined ? "chip" : "row"}
-	>
-		{wrap(props)(
-			<>
-				<span aria-hidden="true">
-					{props.time === undefined ? <span dir="auto">{props.event.title}</span> : row(props)}
-				</span>
-				<VisuallyHidden>{props.label}</VisuallyHidden>
-			</>,
-		)}
-	</li>
-);
+const variantOf = ({ card, time }: EventItemProps) => {
+	if (card === true) {
+		return "card";
+	}
+	return time === undefined ? "chip" : "row";
+};
+
+/** One event as a chip in the grid, a row in a list or a card in a timeline, as a link, button or plain text. */
+const EventItem = (props: EventItemProps) => {
+	const variant = variantOf(props);
+	return (
+		<li className="baui-event" data-tone={props.category?.tone} data-variant={variant}>
+			{wrap(props)(
+				<>
+					<span aria-hidden="true">
+						{variant === "chip" ? <span dir="auto">{props.event.title}</span> : row(props)}
+					</span>
+					<VisuallyHidden>{props.label}</VisuallyHidden>
+				</>,
+			)}
+		</li>
+	);
+};
 
 export default EventItem;
