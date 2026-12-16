@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -162,12 +163,24 @@ it("drops unused code with React peers but detects side effects hidden by metada
 	}).toThrow("unusedJavaScript");
 });
 
-it("rejects an oversized archive even with an empty entry", async () => {
+it("allows an archive below its ceiling but rejects a larger one and bloated CSS", async () => {
 	const archive = join(cwd, "large.tgz");
 	writeFileSync(join(dist, "index.js"), "export {};");
-	writeFileSync(archive, Buffer.alloc(1024 * 1024));
+	writeFileSync(archive, Buffer.alloc(256 * 1024));
 	const result = await measure(cwd, name, archive);
+	expect(result.bytes.archive).toBe(256 * 1024);
 	expect(() => {
 		enforceSize(result);
+	}).not.toThrow();
+	writeFileSync(archive, Buffer.alloc(256 * 1024 + 1));
+	const oversized = await measure(cwd, name, archive);
+	expect(() => {
+		enforceSize(oversized);
 	}).toThrow("archive");
+	writeFileSync(archive, Buffer.alloc(1024));
+	writeFileSync(join(dist, "bloat.css"), randomBytes(48 * 1024).toString("base64"));
+	const bloated = await measure(cwd, name, archive);
+	expect(() => {
+		enforceSize(bloated);
+	}).toThrow("cssGzip");
 });

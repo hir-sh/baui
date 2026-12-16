@@ -4,10 +4,13 @@ import { gzipSync } from "node:zlib";
 
 import { build } from "esbuild";
 
+// Fixed ceilings well above normal growth, so pull requests don't raise them. The archive ceiling
+// catches unexpected files, such as sourcemaps or a copied font. The CSS and JavaScript limits
+// catch bloat inside the bundles, such as an inlined image. Raise them only with the owner.
 const limits = {
-	archive: 146 * 1024,
+	archive: 256 * 1024,
 	javascriptGzip: 32 * 1024,
-	cssGzip: 19 * 1024,
+	cssGzip: 32 * 1024,
 	unusedJavaScript: 0,
 };
 
