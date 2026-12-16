@@ -12,3 +12,16 @@ it.each([1, 2, 3, 4, 5, 6] as const)("renders a native heading at level %i", (le
 	render(<Heading level={level}>Overview</Heading>);
 	expect(screen.getByRole("heading", { level })).toHaveTextContent("Overview");
 });
+
+it("keeps the outline level when a heading looks like another one", () => {
+	render(
+		<>
+			<Heading level={1} size={3}>
+				Settings
+			</Heading>
+			<Heading>Orders</Heading>
+		</>,
+	);
+	expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toHaveAttribute("data-size", "3");
+	expect(screen.getByRole("heading", { level: 2, name: "Orders" })).not.toHaveAttribute("data-size");
+});
