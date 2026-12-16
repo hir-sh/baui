@@ -173,6 +173,27 @@ it("leaves the arrow keys to text fields and popups and ignores focus on the too
 	expect(search).toHaveAttribute("tabindex", "0");
 });
 
+it("leaves out elements focusable only from scripts but keeps the app's own focusable ones", async () => {
+	const user = userEvent.setup();
+	render(
+		<Toolbar aria-label="Text formatting">
+			<button type="button">Bold</button>
+			<output tabIndex={-1}>Saved</output>
+			<div aria-label="Color" role="radiogroup" tabIndex={0} />
+		</Toolbar>,
+	);
+	// The app's own tab stop stays the stop, and arrows skip the status region.
+	const color = screen.getByRole("radiogroup", { name: "Color" });
+	await user.tab();
+	expect(color).toHaveFocus();
+	await user.keyboard("{ArrowRight}");
+	expect(control("Bold")).toHaveFocus();
+	expect(color).toHaveAttribute("tabindex", "-1");
+	await user.keyboard("{ArrowRight}");
+	expect(color).toHaveFocus();
+	expect(screen.getByRole("status")).toHaveAttribute("tabindex", "-1");
+});
+
 it("lets the app handle focus and keys first", () => {
 	const onFocus = vi.fn();
 	const onKeyDown = vi.fn((event: { key: string; preventDefault: () => void }) => {

@@ -12,6 +12,10 @@ type ToolbarProps = ComponentPropsWithRef<"div"> & {
 
 const vertical = { ArrowUp: -1, ArrowDown: 1 };
 const controls = "button, a[href], input:not([type=hidden]), select, textarea, [tabindex]";
+// An element the app made focusable only from scripts, such as a status region, stays out.
+const scripted = '[tabindex^="-"]:not(button, a[href], input, select, textarea)';
+// Controls the toolbar has taken in, which keep their place after it sets their tabindex to -1.
+const roving = new WeakSet<Element>();
 // Popups, dialogs and hidden parts inside the toolbar keep their own focus order.
 const apart = "[hidden], [inert], [popover], dialog";
 // Fields that need the arrow keys themselves, for the caret or their own choices.
@@ -20,7 +24,10 @@ const typing =
 
 const items = (toolbar: HTMLElement) =>
 	Array.from(toolbar.querySelectorAll<HTMLElement>(controls)).filter(
-		(item) => !item.matches(":disabled") && !toolbar.contains(item.closest(apart)),
+		(item) =>
+			!item.matches(":disabled") &&
+			!toolbar.contains(item.closest(apart)) &&
+			(roving.has(item) || !item.matches(scripted)),
 	);
 
 // Leaves one tab stop: the chosen control, else the current stop, else the first control.
@@ -29,6 +36,7 @@ const restop = (toolbar: HTMLElement, chosen?: EventTarget) => {
 	const stop =
 		all.find((item) => item === chosen) ?? all.find((item) => item.getAttribute("tabindex") === "0") ?? all[0];
 	for (const item of all) {
+		roving.add(item);
 		item.tabIndex = item === stop ? 0 : -1;
 	}
 };

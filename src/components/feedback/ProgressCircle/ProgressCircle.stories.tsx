@@ -14,7 +14,8 @@ export const Playground = example("ProgressCircle", { "aria-label": "Profile com
 			<ProgressCircle {...props} />
 			<Text>
 				{new Intl.NumberFormat(props.lang === "ar" ? "ar-EG" : "en", { style: "percent" }).format(
-					props.value / (props.max ?? 1),
+					// As on the ring, a max of zero or less counts as 1.
+					props.value / (props.max !== undefined && props.max > 0 ? props.max : 1),
 				)}{" "}
 				{props["aria-label"]}
 			</Text>

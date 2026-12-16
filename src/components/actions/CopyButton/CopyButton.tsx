@@ -4,7 +4,12 @@ import Button from "@/components/actions/Button";
 import { classes } from "@/shared/classes";
 import type { ButtonProps } from "@/types/actions";
 
-type CopyButtonProps = Omit<ButtonProps, "children" | "command" | "commandfor" | "value"> & {
+// The labels share one grid cell by position, so Button's icons would shift them. Copying has no
+// busy state, so Button's loading output would only add a second live region.
+type CopyButtonProps = Omit<
+	ButtonProps,
+	"children" | "command" | "commandfor" | "endIcon" | "loading" | "loadingLabel" | "startIcon" | "value"
+> & {
 	/** The visible label, such as "Copy key". It stays the button's name while the result shows. */
 	children: ReactNode;
 	/** The text to copy, such as an API key or an invite link. */
