@@ -2531,37 +2531,94 @@
 		{
 			"name": "Segmented",
 			"runtime": true,
-			"description": "Name the fieldset with aria-label or aria-labelledby and add Radio children with a shared name.",
-			"signature": "({ className, ...props }: DetailedHTMLProps<FieldsetHTMLAttributes<HTMLFieldSetElement>, HTMLFieldSetElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
-			"properties": [],
+			"description": "Name the fieldset with aria-label or aria-labelledby. Pass options, or Radio children with a shared name.",
+			"signature": "({ children, className, defaultValue, name, onValueChange, options, value, ...props }: SegmentedProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "options",
+					"optional": true,
+					"type": "readonly Segment[] | undefined",
+					"description": "Segments as data, rendered as radios before any children.",
+					"fields": [
+						{
+							"name": "value",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "label",
+							"optional": false,
+							"type": "ReactNode",
+							"description": ""
+						},
+						{
+							"name": "disabled",
+							"optional": true,
+							"type": "boolean",
+							"description": ""
+						},
+						{
+							"name": "aria-label",
+							"optional": true,
+							"type": "string",
+							"description": "Name an icon-only segment."
+						}
+					]
+				},
+				{
+					"name": "name",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "With options, the radio name and submitted key, generated when left out so the radios always form one group. With Radio children only, the fieldset's native name."
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "The checked segment when you control the state. Pair with onValueChange."
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "string | number | readonly string[] | undefined",
+					"description": "The segment checked at first when the group keeps its own state, compared as text with each option value."
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((value: string) => void) | undefined",
+					"description": "Called with a segment's value when the user checks it."
+				}
+			],
 			"native": [
-				0, 1, 300, 301, 307, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
-				25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
-				51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
+				1, 16, 46, 40, 28, 24, 15, 301, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 110, 10, 14, 53,
+				18, 22, 300, 0, 2, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45,
+				47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
 				77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101,
-				102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122,
-				123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
-				144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164,
-				165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185,
-				186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206,
-				207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227,
-				228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248,
-				249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269,
-				270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+				102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123,
+				124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144,
+				145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165,
+				166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186,
+				187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207,
+				208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228,
+				229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249,
+				250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270,
+				271, 272, 273, 274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLFieldSetElement"
 		},
 		{
 			"name": "Select",
 			"runtime": true,
-			"description": "Pass native options. Period and filter triggers reserve room for an icon and a stable label width.",
-			"signature": "({ className, icon, indicator, variant, ...props }: SelectProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"description": "Pass native options or data. Period and filter triggers reserve room for an icon and a stable label width.",
+			"signature": "({ children, className, icon, indicator, options, placeholder, variant, ...props }: SelectProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "multiple",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": "",
+					"description": "Native multiple selection. Period and filter triggers take a single value.",
 					"variants": [
 						[
 							{
@@ -3632,13 +3689,13 @@
 								"name": "multiple",
 								"optional": true,
 								"type": "false | undefined",
-								"description": ""
+								"description": "Native multiple selection. Period and filter triggers take a single value."
 							},
 							{
 								"name": "size",
 								"optional": true,
 								"type": "1 | undefined",
-								"description": ""
+								"description": "Native number of visible rows. Period and filter triggers show one."
 							},
 							{
 								"name": "onChange",
@@ -4664,19 +4721,19 @@
 								"name": "variant",
 								"optional": false,
 								"type": "\"filter\" | \"period\"",
-								"description": ""
+								"description": "Compact trigger for report controls: a time period or a filter. Needs an icon."
 							},
 							{
 								"name": "icon",
 								"optional": false,
 								"type": "ReactNode",
-								"description": ""
+								"description": "Decorative icon at the start of the trigger."
 							},
 							{
 								"name": "indicator",
 								"optional": true,
 								"type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
-								"description": ""
+								"description": "Replace the default chevron, e.g. with a plus for adding a filter."
 							}
 						]
 					]
@@ -4685,7 +4742,7 @@
 					"name": "size",
 					"optional": true,
 					"type": "number | undefined",
-					"description": "",
+					"description": "Native number of visible rows. Period and filter triggers show one.",
 					"variants": [
 						[
 							{
@@ -5756,13 +5813,13 @@
 								"name": "multiple",
 								"optional": true,
 								"type": "false | undefined",
-								"description": ""
+								"description": "Native multiple selection. Period and filter triggers take a single value."
 							},
 							{
 								"name": "size",
 								"optional": true,
 								"type": "1 | undefined",
-								"description": ""
+								"description": "Native number of visible rows. Period and filter triggers show one."
 							},
 							{
 								"name": "onChange",
@@ -6788,28 +6845,54 @@
 								"name": "variant",
 								"optional": false,
 								"type": "\"filter\" | \"period\"",
-								"description": ""
+								"description": "Compact trigger for report controls: a time period or a filter. Needs an icon."
 							},
 							{
 								"name": "icon",
 								"optional": false,
 								"type": "ReactNode",
-								"description": ""
+								"description": "Decorative icon at the start of the trigger."
 							},
 							{
 								"name": "indicator",
 								"optional": true,
 								"type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
-								"description": ""
+								"description": "Replace the default chevron, e.g. with a plus for adding a filter."
 							}
 						]
+					]
+				},
+				{
+					"name": "placeholder",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Shown muted until a value is chosen, for single selections. Pair with required to make the choice mandatory."
+				},
+				{
+					"name": "options",
+					"optional": true,
+					"type": "readonly (Choice | Group)[] | undefined",
+					"description": "Options as data, rendered before any children. An entry with options becomes a labelled group.",
+					"fields": [
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "disabled",
+							"optional": true,
+							"type": "boolean | undefined",
+							"description": ""
+						}
 					]
 				},
 				{
 					"name": "variant",
 					"optional": true,
 					"type": "\"filter\" | \"period\" | undefined",
-					"description": "",
+					"description": "Compact trigger for report controls: a time period or a filter. Needs an icon.",
 					"variants": [
 						[
 							{
@@ -7880,13 +7963,13 @@
 								"name": "multiple",
 								"optional": true,
 								"type": "false | undefined",
-								"description": ""
+								"description": "Native multiple selection. Period and filter triggers take a single value."
 							},
 							{
 								"name": "size",
 								"optional": true,
 								"type": "1 | undefined",
-								"description": ""
+								"description": "Native number of visible rows. Period and filter triggers show one."
 							},
 							{
 								"name": "onChange",
@@ -8912,19 +8995,19 @@
 								"name": "variant",
 								"optional": false,
 								"type": "\"filter\" | \"period\"",
-								"description": ""
+								"description": "Compact trigger for report controls: a time period or a filter. Needs an icon."
 							},
 							{
 								"name": "icon",
 								"optional": false,
 								"type": "ReactNode",
-								"description": ""
+								"description": "Decorative icon at the start of the trigger."
 							},
 							{
 								"name": "indicator",
 								"optional": true,
 								"type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
-								"description": ""
+								"description": "Replace the default chevron, e.g. with a plus for adding a filter."
 							}
 						]
 					]
@@ -8933,7 +9016,7 @@
 					"name": "icon",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "",
+					"description": "Decorative icon at the start of the trigger.",
 					"variants": [
 						[
 							{
@@ -10004,13 +10087,13 @@
 								"name": "multiple",
 								"optional": true,
 								"type": "false | undefined",
-								"description": ""
+								"description": "Native multiple selection. Period and filter triggers take a single value."
 							},
 							{
 								"name": "size",
 								"optional": true,
 								"type": "1 | undefined",
-								"description": ""
+								"description": "Native number of visible rows. Period and filter triggers show one."
 							},
 							{
 								"name": "onChange",
@@ -11036,19 +11119,19 @@
 								"name": "variant",
 								"optional": false,
 								"type": "\"filter\" | \"period\"",
-								"description": ""
+								"description": "Compact trigger for report controls: a time period or a filter. Needs an icon."
 							},
 							{
 								"name": "icon",
 								"optional": false,
 								"type": "ReactNode",
-								"description": ""
+								"description": "Decorative icon at the start of the trigger."
 							},
 							{
 								"name": "indicator",
 								"optional": true,
 								"type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
-								"description": ""
+								"description": "Replace the default chevron, e.g. with a plus for adding a filter."
 							}
 						]
 					]
@@ -11057,7 +11140,7 @@
 					"name": "indicator",
 					"optional": true,
 					"type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
-					"description": "",
+					"description": "Replace the default chevron, e.g. with a plus for adding a filter.",
 					"variants": [
 						[
 							{
@@ -12128,13 +12211,13 @@
 								"name": "multiple",
 								"optional": true,
 								"type": "false | undefined",
-								"description": ""
+								"description": "Native multiple selection. Period and filter triggers take a single value."
 							},
 							{
 								"name": "size",
 								"optional": true,
 								"type": "1 | undefined",
-								"description": ""
+								"description": "Native number of visible rows. Period and filter triggers show one."
 							},
 							{
 								"name": "onChange",
@@ -13160,19 +13243,19 @@
 								"name": "variant",
 								"optional": false,
 								"type": "\"filter\" | \"period\"",
-								"description": ""
+								"description": "Compact trigger for report controls: a time period or a filter. Needs an icon."
 							},
 							{
 								"name": "icon",
 								"optional": false,
 								"type": "ReactNode",
-								"description": ""
+								"description": "Decorative icon at the start of the trigger."
 							},
 							{
 								"name": "indicator",
 								"optional": true,
 								"type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
-								"description": ""
+								"description": "Replace the default chevron, e.g. with a plus for adding a filter."
 							}
 						]
 					]

@@ -24,3 +24,32 @@ test("moves focus and selection together across full-size segments", async ({ co
 	await expect(bars).toBeFocused();
 	await expect(line).not.toBeChecked();
 });
+
+test("segments from data keep native keyboard selection without scripts, right to left", async ({
+	colorScheme,
+	noScripts,
+	page,
+}) => {
+	const views = h(Segmented, {
+		"aria-label": "طريقة العرض",
+		defaultValue: "list",
+		dir: "rtl",
+		lang: "ar",
+		name: "view",
+		options: [
+			{ value: "list", label: "قائمة" },
+			{ value: "grid", label: "شبكة" },
+			{ value: "map", label: "خريطة", disabled: true },
+		],
+	});
+	for (const browserPage of [page, noScripts]) {
+		await openUI(browserPage, views, colorScheme);
+		const group = browserPage.getByRole("group", { name: "طريقة العرض" });
+		const list = group.getByRole("radio", { name: "قائمة" });
+		await expect(list).toBeChecked();
+		await checkTarget(list);
+		await list.press("ArrowDown");
+		await expect(group.getByRole("radio", { name: "شبكة" })).toBeChecked();
+		await expect(group.getByRole("radio", { name: "خريطة" })).toBeDisabled();
+	}
+});

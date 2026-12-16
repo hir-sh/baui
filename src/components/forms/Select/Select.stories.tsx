@@ -46,3 +46,22 @@ export const Playground = example(
 );
 
 export const Translated = translated(Playground, { "aria-label": "الفترة الزمنية للتقرير" });
+
+export const Placeholder = {
+	...example("Select", { "aria-label": "Warehouse", placeholder: "Choose a warehouse", required: true }, (props) => (
+		<Select
+			{...props}
+			options={[
+				{ value: "north", label: "North" },
+				{
+					label: "Coastal",
+					options: [
+						{ value: "harbor", label: "Harbor" },
+						{ value: "dock", label: "Dock", disabled: true },
+					],
+				},
+			]}
+		/>
+	)),
+	name: "Placeholder",
+};
