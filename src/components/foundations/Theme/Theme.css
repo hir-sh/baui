@@ -31,19 +31,22 @@
 		border: 0;
 	}
 
-	& :where(h1, h2) {
+	& :where(h1, h2),
+	& .baui-heading:is([data-size="1"], [data-size="2"]) {
 		font-family: var(--baui-display-font);
 		line-height: var(--baui-tight);
 		text-wrap: balance;
 	}
 
-	& h1 {
+	& h1,
+	& .baui-heading[data-size="1"] {
 		font-size: var(--baui-text-title);
 		font-weight: var(--baui-weight-title);
 		letter-spacing: var(--baui-tracking-title);
 	}
 
-	& h2 {
+	& h2,
+	& .baui-heading[data-size="2"] {
 		font-size: var(--baui-text-heading);
 		font-weight: var(--baui-weight-620);
 		letter-spacing: var(--baui-tracking-heading);

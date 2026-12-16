@@ -1,4 +1,9 @@
-.baui-heading:is(h3, h4, h5, h6) {
+.baui-heading:is(h3, h4, h5, h6),
+.baui-heading[data-size="3"] {
 	font: var(--baui-weight-620) var(--baui-text-body) / var(--baui-tight) var(--baui-display-font);
 	text-wrap: balance;
+}
+
+.baui-heading[data-size="3"] {
+	letter-spacing: inherit;
 }
