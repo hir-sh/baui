@@ -842,34 +842,10 @@
 					"description": "Visual weight: primary for the main task, secondary for others, quiet for minor ones, danger for destructive ones."
 				},
 				{
-					"name": "loading",
-					"optional": true,
-					"type": "boolean | undefined",
-					"description": "Show progress in place of the content at the same size. The button keeps focus and, once scripts run, ignores activation."
-				},
-				{
-					"name": "endIcon",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "Content after the text, usually an Icon, which assistive technology skips."
-				},
-				{
 					"name": "fullWidth",
 					"optional": true,
 					"type": "boolean | undefined",
 					"description": "Fill the width of the container, e.g. for stacked actions on phones."
-				},
-				{
-					"name": "loadingLabel",
-					"optional": true,
-					"type": "string | undefined",
-					"description": "Announce the busy state, e.g. \"Saving\". Adds a hidden status region right after the button, so an IconButton that opens a popover loses its open fill: leave it out there."
-				},
-				{
-					"name": "startIcon",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "Content before the text, usually an Icon, which assistive technology skips. It sits on the right in right-to-left layouts."
 				},
 				{
 					"name": "children",
