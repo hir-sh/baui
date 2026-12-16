@@ -1,0 +1,67 @@
+import type { ComponentPropsWithRef, ReactElement } from "react";
+
+import Icon from "@/components/foundations/Icon";
+import { classes } from "@/shared/classes";
+
+type RatingProps = Omit<ComponentPropsWithRef<"fieldset">, "children" | "onChange"> & {
+	/** Names the question, such as "Rate this order". */
+	"aria-label": string;
+	/** Form field name. The form submits the chosen star's number, from 1. */
+	name: string;
+	/** One distinct name per star, lowest first, such as "1 star" to "5 stars". Their count sets the scale. */
+	labels: readonly string[];
+	/** The chosen number for a controlled rating, or null for none yet. Pair with onValueChange. */
+	value?: number | null;
+	/** The number chosen at first. Leave both out to start with no stars. */
+	defaultValue?: number;
+	/** Receives the number a person chooses. */
+	onValueChange?: (value: number) => void;
+	/** Asks for a choice before the form submits. */
+	required?: boolean;
+};
+
+const star = () => (
+	<Icon>
+		<path d="m12 3.5 2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z" />
+	</Icon>
+);
+
+// A controlled rating checks the star that value names. Otherwise the browser keeps the choice.
+const picked = (count: number, value?: number | null, initial?: number) =>
+	value === undefined ? { defaultChecked: initial === count } : { checked: value === count };
+
+/**
+ * Asks for a score on a short scale, such as feedback on an order or a reply. Each star is a native
+ * radio, so the form submits the number and arrow keys choose, with or without scripts.
+ */
+const Rating = ({
+	className,
+	defaultValue,
+	labels,
+	name,
+	onValueChange,
+	required,
+	value,
+	...props
+}: RatingProps): ReactElement => (
+	<fieldset {...props} className={classes("baui-rating", className)}>
+		{labels.map((label, index) => (
+			<label key={label}>
+				<input
+					{...picked(index + 1, value, defaultValue)}
+					aria-label={label}
+					name={name}
+					required={required}
+					type="radio"
+					value={index + 1}
+					onChange={() => {
+						onValueChange?.(index + 1);
+					}}
+				/>
+				{star()}
+			</label>
+		))}
+	</fieldset>
+);
+
+export default Rating;

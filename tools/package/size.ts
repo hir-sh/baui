@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 
 const limits = {
-	archive: 128 * 1024,
+	archive: 136 * 1024,
 	javascriptGzip: 32 * 1024,
 	cssGzip: 18 * 1024,
 	unusedJavaScript: 0,

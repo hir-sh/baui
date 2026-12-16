@@ -1,0 +1,81 @@
+/* Native radios drawn as stars. Stars fill up to the chosen one, and up to the pointer while it hovers. */
+.baui-rating {
+	display: flex;
+	flex-wrap: wrap;
+	inline-size: fit-content;
+	padding: 0;
+	margin: 0;
+	color: var(--baui-mute);
+	border: 0;
+
+	& label {
+		position: relative;
+		display: grid;
+		place-items: center;
+		min-inline-size: var(--baui-target);
+		min-block-size: var(--baui-target);
+		cursor: pointer;
+		border-radius: 50%;
+	}
+
+	/* The radio covers its star, so pointers and assistive technology reach the same place. */
+	& input {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		cursor: inherit;
+		opacity: 0;
+	}
+
+	& .baui-icon {
+		inline-size: var(--baui-space-28);
+		block-size: var(--baui-space-28);
+	}
+
+	& label:where(:has(:checked), :has(~ label :checked)) {
+		color: var(--baui-primary);
+
+		& .baui-icon {
+			fill: currentcolor;
+		}
+	}
+
+	/* While the pointer is over a star, the stars show the rating a press would give. */
+	@media (hover: hover) {
+		&:where(:hover:not(:disabled)) label {
+			color: var(--baui-mute);
+
+			& .baui-icon {
+				fill: none;
+			}
+		}
+
+		&:where(:hover:not(:disabled)) label:where(:hover, :has(~ label:hover)) {
+			color: var(--baui-primary);
+
+			& .baui-icon {
+				fill: currentcolor;
+			}
+		}
+	}
+
+	&:where(:disabled) label {
+		cursor: not-allowed;
+		opacity: 0.55;
+	}
+
+	& label:has(:focus-visible) {
+		outline: var(--baui-space-2) solid var(--baui-focus);
+		outline-offset: calc(-1 * var(--baui-space-4));
+	}
+
+	@media (forced-colors: active) {
+		& label:where(:has(:checked), :has(~ label :checked)) {
+			color: Highlight;
+		}
+
+		&:where(:disabled) label {
+			color: GrayText;
+		}
+	}
+}
