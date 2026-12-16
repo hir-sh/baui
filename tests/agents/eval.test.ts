@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
 
-import { addedDependencies, analyzeSource } from "../tools/agents/metrics.ts";
-import { isTaskResult, table, type TaskResult } from "../tools/agents/report.ts";
-import { agentArguments, summarizeTranscript } from "../tools/agents/transcript.ts";
+import { addedDependencies, analyzeSource } from "../../tools/agents/metrics.ts";
+import { isTaskResult, table, type TaskResult } from "../../tools/agents/report.ts";
+import { agentArguments, summarizeTranscript } from "../../tools/agents/transcript.ts";
 
 const app = `import "@hir-sh/baui/styles.css";
 import { Panel, type PanelProps, Heading  as  Title } from "@hir-sh/baui";

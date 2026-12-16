@@ -32,7 +32,7 @@ const commands = {
 	show: () => {
 		const detail = formatComponent(kit, argument ?? "", readRecipes(kit));
 		if (detail === undefined) {
-			fail(`No export named ${String(argument)}. List them with: baui-catalog index`);
+			fail(`No export named ${String(argument)}. List them with: npx --no-install baui-catalog index`);
 			return;
 		}
 		print(detail);

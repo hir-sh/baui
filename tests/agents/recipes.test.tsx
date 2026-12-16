@@ -20,3 +20,9 @@ it("keeps every recipe on exported components", () => {
 		expect(renderToStaticMarkup(page)).toMatch(/^<div lang="en" class="baui app">.*<main/u);
 	}
 });
+
+// These words start CLI commands, so an export with one of these names would be unreachable by the legacy lookup.
+it("keeps export names apart from the CLI commands", () => {
+	const commands = new Set(["--mcp", "index", "show", "recipe", "init"]);
+	expect(loadKit().catalog.exports.filter((entry) => commands.has(entry.name))).toEqual([]);
+});
