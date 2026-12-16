@@ -1,3 +1,16 @@
+/* The hidden placeholder option reads muted on the trigger. A real empty choice and the options in the list keep the ink color. */
+.baui-select:where(:has(> option[value=""][hidden]:checked)) {
+	color: var(--baui-mute);
+
+	& > :is(option, optgroup) {
+		color: var(--baui-ink);
+	}
+
+	@media (forced-colors: active) {
+		color: GrayText;
+	}
+}
+
 .baui-select:where(:not([multiple], [size]:not([size="1"]))) {
 	inline-size: auto;
 	padding-block: var(--baui-space-8);

@@ -1,10 +1,68 @@
-import type { ComponentPropsWithRef, ReactElement } from "react";
+import { type ComponentPropsWithRef, type ReactElement, type ReactNode, useId } from "react";
 
+import Radio from "@/components/forms/Radio";
 import { classes } from "@/shared/classes";
 
-/** Name the fieldset with aria-label or aria-labelledby and add Radio children with a shared name. */
-const Segmented = ({ className, ...props }: ComponentPropsWithRef<"fieldset">): ReactElement => (
-	<fieldset {...props} className={classes("baui-segmented", className)} />
-);
+interface Segment {
+	value: string;
+	label: ReactNode;
+	disabled?: boolean;
+	/** Name an icon-only segment. */
+	"aria-label"?: string;
+}
+
+type SegmentedProps = Omit<ComponentPropsWithRef<"fieldset">, "defaultValue" | "name"> & {
+	/** Segments as data, rendered as radios before any children. */
+	options?: readonly Segment[];
+	/** With options, the radio name and submitted key, generated when left out so the radios always form one group. With Radio children only, the fieldset's native name. */
+	name?: string | undefined;
+	/** The checked segment when you control the state. Pair with onValueChange. */
+	value?: string;
+	/** The segment checked at first when the group keeps its own state, compared as text with each option value. */
+	defaultValue?: string | number | readonly string[] | undefined;
+	/** Called with a segment's value when the user checks it. */
+	onValueChange?: (value: string) => void;
+};
+
+const none: readonly Segment[] = [];
+
+// Controlled groups follow value; others start from defaultValue and keep native state.
+const checkedState = (segment: string, value: string | undefined, defaultValue: string | undefined) =>
+	value === undefined ? { defaultChecked: defaultValue === segment } : { checked: value === segment };
+
+/** Name the fieldset with aria-label or aria-labelledby. Pass options, or Radio children with a shared name. */
+const Segmented = ({
+	children,
+	className,
+	defaultValue,
+	name,
+	onValueChange,
+	options = none,
+	value,
+	...props
+}: SegmentedProps): ReactElement => {
+	const generatedId = useId();
+	const group = name === undefined || name === "" ? generatedId : name;
+	const initial = defaultValue === undefined ? undefined : String(defaultValue);
+	return (
+		<fieldset
+			{...props}
+			className={classes("baui-segmented", className)}
+			name={options.length === 0 ? name : undefined}
+		>
+			{options.map(({ value: segment, ...option }) => (
+				<Radio
+					key={segment}
+					{...option}
+					{...checkedState(segment, value, initial)}
+					name={group}
+					value={segment}
+					onChange={() => onValueChange?.(segment)}
+				/>
+			))}
+			{children}
+		</fieldset>
+	);
+};
 
 export default Segmented;

@@ -65,3 +65,43 @@ test("a shorter filter value keeps the picker and its action in place", async ({
 	expect(await status.boundingBox()).toEqual(pickerBox);
 	expect(await apply.boundingBox()).toEqual(actionBox);
 });
+
+test("a placeholder reads muted until a choice replaces it, also without scripts", async ({
+	colorScheme,
+	noScripts,
+	page,
+}) => {
+	const warehouse = h(Select, {
+		"aria-label": "Warehouse",
+		options: [
+			{ value: "north", label: "North" },
+			{ value: "south", label: "South" },
+		],
+		placeholder: "Choose a warehouse",
+		required: true,
+	});
+	const plain = h(Select, { "aria-label": "Carrier", options: [{ value: "road", label: "Road" }] });
+	const any = h(Select, {
+		"aria-label": "Region",
+		options: [
+			{ value: "", label: "Any region" },
+			{ value: "north", label: "North" },
+		],
+	});
+	for (const browserPage of [page, noScripts]) {
+		await openUI(browserPage, h("div", null, warehouse, plain, any), colorScheme);
+		const select = browserPage.getByRole("combobox", { name: "Warehouse" });
+		const ink = await browserPage
+			.getByRole("combobox", { name: "Carrier" })
+			.evaluate((element) => getComputedStyle(element).color);
+		await expect(select).toHaveValue("");
+		await expect(select).not.toHaveCSS("color", ink);
+		await select.selectOption("south");
+		await expect(select).toHaveValue("south");
+		await expect(select).toHaveCSS("color", ink);
+		// A real choice with an empty value is not a placeholder.
+		const region = browserPage.getByRole("combobox", { name: "Region" });
+		await expect(region).toHaveValue("");
+		await expect(region).toHaveCSS("color", ink);
+	}
+});
