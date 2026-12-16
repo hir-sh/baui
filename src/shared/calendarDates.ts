@@ -26,8 +26,12 @@ export const addMonths = (day: string, count: number) => {
 	return isoDay(Date.UTC(date.getUTCFullYear(), month, Math.min(date.getUTCDate(), last)));
 };
 
-const startOfWeek = (day: string, weekStartsOn: number) =>
-	addDays(day, -((new Date(wallClock(day)).getUTCDay() - weekStartsOn + 7) % 7));
+/** Place of day in its week, from 0 to 6. */
+export const weekIndex = (day: string, weekStartsOn: number) =>
+	(new Date(wallClock(day)).getUTCDay() - weekStartsOn + 7) % 7;
+
+/** First day of the week that holds day. */
+export const startOfWeek = (day: string, weekStartsOn: number) => addDays(day, -weekIndex(day, weekStartsOn));
 
 /**
  * Long, short and narrow weekday names of one week from weekStartsOn. Short is undefined in locales
@@ -67,13 +71,16 @@ const steps = new Map([
 	["ArrowRight", 1],
 ]);
 
-/** Date reached by a grid key, or undefined for other keys. Arrows follow the reading direction. */
-export const moveDay = (day: string, key: string, options: { rtl: boolean; shift: boolean; weekStartsOn: number }) => {
+/**
+ * Date reached by a grid key, or undefined for other keys. Arrows follow the reading direction, and Shift
+ * turns Page keys into year steps.
+ */
+export const moveDay = (day: string, key: string, options: { rtl: boolean; shift?: boolean; weekStartsOn: number }) => {
 	const step = steps.get(key);
 	if (step !== undefined) {
 		return addDays(day, options.rtl && Math.abs(step) === 1 ? -step : step);
 	}
-	const months = options.shift ? 12 : 1;
+	const months = options.shift === true ? 12 : 1;
 	const moves = new Map([
 		["Home", () => startOfWeek(day, options.weekStartsOn)],
 		["End", () => addDays(startOfWeek(day, options.weekStartsOn), 6)],
@@ -81,6 +88,19 @@ export const moveDay = (day: string, key: string, options: { rtl: boolean; shift
 		["PageDown", () => addMonths(day, months)],
 	]);
 	return moves.get(key)?.();
+};
+
+const stripSteps = new Map([
+	["ArrowUp", -1],
+	["ArrowDown", 1],
+	["PageUp", -7],
+	["PageDown", 7],
+]);
+
+/** Date reached by a key in a row of days: Up and Down step a day like radios, Page keys a week. */
+export const moveStripDay = (day: string, key: string, options: { rtl: boolean; weekStartsOn: number }) => {
+	const step = stripSteps.get(key);
+	return step === undefined ? moveDay(day, key, options) : addDays(day, step);
 };
 
 /** Local wall-clock time of a device date, in the calendar's format. */

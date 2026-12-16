@@ -14,4 +14,8 @@
 	--baui-day-compact-min: 3rem;
 	--baui-category-pad: 0.3rem 0.8rem;
 	--baui-category-size: 2.25rem;
+	--baui-week-day-max: 4rem;
+	--baui-week-day-min: 1.875rem;
+	--baui-week-day-size: 4.25rem;
+	--baui-week-dot: 0.3rem;
 }
