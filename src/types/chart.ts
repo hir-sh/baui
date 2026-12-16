@@ -7,11 +7,21 @@ interface Point {
 }
 
 type Series =
-	| { data: readonly (Point & { comparison: number })[]; comparisonLabel: string }
-	| { data: readonly (Point & { comparison?: never })[]; comparisonLabel?: never };
+	| {
+			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. */
+			data: readonly (Point & { comparison: number })[];
+			/** Name of the dashed comparison series, e.g. "Last year". Required when points have comparison values. */
+			comparisonLabel: string;
+	  }
+	| {
+			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. */
+			data: readonly (Point & { comparison?: never })[];
+			comparisonLabel?: never;
+	  };
 
 export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 	Series & {
+		/** Draw a line or bars. Bars leave out the peak label. */
 		variant?: "line" | "bar";
 		/** Show only the main trend on phones. Hide the comparison and peak in narrow panels. */
 		overview?: boolean;
@@ -25,14 +35,19 @@ export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 		legend?: boolean;
 		/** Zero-based index of the point to label on the main line. */
 		peakIndex?: number;
-		/** Describe the period, total, comparison and peak. Also shown for empty data. */
+		/** Describe the period, total, comparison and peak. Also shown for empty data, e.g. "Loading revenue" while data loads. */
 		summary: string;
 		/** Link to exact values instead of the table. Show the same link in the panel header. */
 		detailsHref?: string;
+		/** Text of the details link, or of the toggle that reveals the values table. */
 		detailsLabel: string;
+		/** Caption of the values table for assistive technology. */
 		caption: string;
+		/** Header of the values table's label column, e.g. "Date". */
 		columnLabel: string;
+		/** Name of the main series, used in the legend and the values table, e.g. "Revenue". */
 		valueLabel: string;
+		/** Format values for the peak label and the table, e.g. new Intl.NumberFormat(lang, { style: "currency", currency }).format. */
 		formatValue?: (value: number) => string;
 	};
 
