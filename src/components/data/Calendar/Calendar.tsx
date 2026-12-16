@@ -1,5 +1,6 @@
 import { type ComponentPropsWithRef, type ReactNode } from "react";
 
+import { monthWeeks, weekdayNames } from "@/shared/calendarDates";
 import { classes } from "@/shared/classes";
 
 /** A span of dates as YYYY-MM-DD. The end stays empty until people pick it. */
@@ -44,26 +45,12 @@ type CalendarProps = Omit<ComponentPropsWithRef<"table">, "children"> & {
 	renderDay?: (day: Day) => ReactNode;
 };
 
-const monthGrid = (month: string, weekStartsOn: number) => {
+const firstOf = (month: string) => {
 	const first = new Date(`${month}-01`);
 	if (!Number.isFinite(first.valueOf()) || first.toISOString().slice(0, 7) !== month) {
 		throw new RangeError("Calendar requires a valid YYYY-MM month");
 	}
-	const offset = (first.getUTCDay() - weekStartsOn + 7) % 7;
-	const last = new Date(first);
-	last.setUTCMonth(first.getUTCMonth() + 1, 0);
-	const weekOf = (start: number) =>
-		Array.from({ length: 7 }, (_, column) => {
-			const date = new Date(first);
-			date.setUTCDate(start + column);
-			return { date, iso: date.toISOString().slice(0, 10) };
-		});
-	const weekStart = 1 - offset;
-	const weeks = Array.from({ length: Math.ceil((offset + last.getUTCDate()) / 7) }, (_, index) => {
-		const start = weekStart + index * 7;
-		return { start, days: weekOf(start) };
-	});
-	return { first, weeks, weekdays: weekOf(weekStart) };
+	return first;
 };
 
 // A new range starts after a complete one. The second press completes it in either order.
@@ -107,28 +94,21 @@ const formatsFor = (lang: string) => {
 		day: formatter({ day: "numeric" }),
 		label: formatter({ dateStyle: "full" }),
 		month: formatter({ month: "long", year: "numeric" }),
-		narrow: formatter({ weekday: "narrow" }),
-		short: formatter({ weekday: "short" }),
-		weekday: formatter({ weekday: "long" }),
 	};
 };
 
-const weekHeader = (weekdays: { date: Date; iso: string }[], format: ReturnType<typeof formatsFor>) => {
-	// Some locales, including Arabic, use full words even for short weekdays.
-	const compact = weekdays.some(({ date }) => format.short.format(date).length > 4);
-	return (
-		<tr>
-			{weekdays.map(({ date, iso }) => (
-				<th key={iso} aria-label={format.weekday.format(date)} scope="col">
-					<div>
-						{!compact && <span>{format.short.format(date)}</span>}
-						<span>{format.narrow.format(date)}</span>
-					</div>
-				</th>
-			))}
-		</tr>
-	);
-};
+const weekHeader = (lang: string, weekStartsOn: number) => (
+	<tr>
+		{weekdayNames(lang, weekStartsOn).map(({ long, narrow, short }) => (
+			<th key={long} aria-label={long} scope="col">
+				<div>
+					{short !== undefined && <span>{short}</span>}
+					<span>{narrow}</span>
+				</div>
+			</th>
+		))}
+	</tr>
+);
 
 const dayContent = (day: Day, onSelectDate: CalendarProps["onSelectDate"], selected: Selection) => {
 	const current = day.today ? "date" : undefined;
@@ -171,17 +151,17 @@ const Calendar = ({
 	weekStartsOn = 1,
 	...props
 }: CalendarProps) => {
-	const { first, weekdays, weeks } = monthGrid(month, weekStartsOn);
+	const first = firstOf(month);
 	const format = formatsFor(lang);
 	const range = rangeOf(selected);
 	const outside = (iso: string) => (min !== undefined && iso < min) || (max !== undefined && iso > max);
-	const dayOf = (date: Date, iso: string) => {
+	const dayOf = (iso: string) => {
 		const place = placeOf(range, iso);
 		const disabled = outside(iso) || (isDateDisabled?.(iso) ?? false);
 		const day = {
 			date: iso,
-			day: format.day.format(date),
-			label: format.label.format(date),
+			day: format.day.format(Date.parse(iso)),
+			label: format.label.format(Date.parse(iso)),
 			disabled,
 			selected: place !== undefined,
 			today: iso === today,
@@ -191,13 +171,13 @@ const Calendar = ({
 	return (
 		<table className={classes("baui-calendar", className)} lang={lang} {...props}>
 			<caption>{caption ?? format.month.format(first)}</caption>
-			<thead>{weekHeader(weekdays, format)}</thead>
+			<thead>{weekHeader(lang, weekStartsOn)}</thead>
 			<tbody>
-				{weeks.map(({ days, start }) => (
-					<tr key={start}>
-						{days.map(({ date, iso }) => {
+				{monthWeeks(`${month}-01`, weekStartsOn).map((week) => (
+					<tr key={week[0]}>
+						{week.map((iso) => {
 							// Padding days of the neighboring months stay empty.
-							const cell = iso.startsWith(month) ? dayOf(date, iso) : undefined;
+							const cell = iso.startsWith(month) ? dayOf(iso) : undefined;
 							return (
 								<td key={iso} data-range={cell?.place}>
 									{cell && (
