@@ -1,7 +1,7 @@
 import { type ComponentPropsWithRef, type KeyboardEvent, type ReactNode, useId, useState } from "react";
 
 import { classes } from "@/shared/classes";
-import { rove } from "@/shared/rove";
+import { rove, rowSteps } from "@/shared/rove";
 
 interface TabItem {
 	/** Stable value reported by onValueChange. */
@@ -29,9 +29,6 @@ type TabsProps = Omit<ComponentPropsWithRef<"div">, "children" | "defaultValue" 
 	activation?: "automatic" | "manual";
 };
 
-const ltr = { ArrowLeft: -1, ArrowRight: 1 };
-const rtl = { ArrowLeft: 1, ArrowRight: -1 };
-
 // HTML has no tab widget. A radio group switches views without scripts but loses the
 // tab and panel relationship, so arrow keys and the roving tab stop need a handler.
 // Enabled items and enabled tabs share their order.
@@ -40,7 +37,7 @@ const keys =
 	(item: TabItem) =>
 	(event: KeyboardEvent<HTMLButtonElement>) => {
 		const tab = event.currentTarget;
-		const next = rove(event, tab.matches(":dir(rtl)") ? rtl : ltr, enabled.length, enabled.indexOf(item));
+		const next = rove(event, rowSteps(tab), enabled.length, enabled.indexOf(item));
 		if (next === undefined) {
 			return;
 		}

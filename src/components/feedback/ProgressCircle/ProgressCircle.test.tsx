@@ -36,8 +36,13 @@ it("counts against max and keeps the ring between empty and full", () => {
 	expect(done(ring)).toBe("100%");
 	rerender(<ProgressCircle aria-label="Tasks done" max={8} value={0} />);
 	expect(done(ring)).toBe("0%");
+	// As in the native bar, a max of zero or less counts as 1.
+	rerender(<ProgressCircle aria-label="Tasks done" max={0} value={0.5} />);
+	expect(done(ring)).toBe("50%");
 	rerender(<ProgressCircle aria-label="Tasks done" max={0} value={1} />);
-	expect(done(ring)).toBe("0%");
+	expect(done(ring)).toBe("100%");
+	rerender(<ProgressCircle aria-label="Tasks done" max={-2} value={0.5} />);
+	expect(done(ring)).toBe("50%");
 	rerender(<ProgressCircle aria-label="Tasks done" max={8} value={Number.NaN} />);
 	expect(done(ring)).toBe("0%");
 });

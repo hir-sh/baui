@@ -80,6 +80,10 @@ const useTree = (
 const stopOf = (rows: readonly Row[], ...ids: (string | null | undefined)[]) =>
 	ids.find((id) => rows.some((row) => row.shown && row.item.id === id)) ?? rows[0]?.item.id;
 
+const rowId = (baseId: string, at: number) => `${baseId}-${String(at)}`;
+const focusRow = (baseId: string, rows: readonly Row[], row: Row) =>
+	document.getElementById(rowId(baseId, rows.indexOf(row)))?.focus();
+
 // The nearest row that shows, climbing from a row through its parents.
 const shownFrom = (rows: readonly Row[], row: Row | undefined): Row | undefined =>
 	row === undefined || row.shown
@@ -93,19 +97,18 @@ const shownFrom = (rows: readonly Row[], row: Row | undefined): Row | undefined 
 // to the nearest row that still shows instead of falling back to the page.
 const useRescue = (baseId: string, rows: readonly Row[]) => {
 	useLayoutEffect(() => {
-		const focused = rows.find(
-			(_, at) => document.getElementById(`${baseId}-${String(at)}`) === document.activeElement,
-		);
+		const focusedId = document.activeElement?.id;
+		const focused = rows.find((_, at) => rowId(baseId, at) === focusedId);
 		const target = shownFrom(rows, focused);
 		if (target !== focused && target !== undefined) {
-			document.getElementById(`${baseId}-${String(rows.indexOf(target))}`)?.focus();
+			focusRow(baseId, rows, target);
 		}
 	});
 };
 
 const indent = (level: number): CSSProperties & Record<"--baui-tree-level", number> => ({ "--baui-tree-level": level });
 
-const keys =
+const onRowKey =
 	(baseId: string, rows: readonly Row[], { open, press, toggle }: ReturnType<typeof useTree>) =>
 	(row: Row) =>
 	(event: KeyboardEvent<HTMLLIElement>) => {
@@ -120,7 +123,9 @@ const keys =
 		}
 		event.preventDefault();
 		const actions = {
-			focus: () => document.getElementById(`${baseId}-${String(rows.indexOf(move.row))}`)?.focus(),
+			focus: () => {
+				focusRow(baseId, rows, move.row);
+			},
 			press: () => {
 				press(move.row.item);
 			},
@@ -158,7 +163,7 @@ const Tree = ({
 	const tree = useTree(items, { defaultExpanded, defaultValue, expanded, onExpandedChange, onValueChange, value });
 	const rows = flatten(items, tree.open);
 	const stop = stopOf(rows, tree.active, tree.selected);
-	const keydown = keys(baseId, rows, tree);
+	const keydown = onRowKey(baseId, rows, tree);
 	useRescue(baseId, rows);
 	return (
 		<ul {...props} className={classes("baui-tree", className)} role="tree">
@@ -172,7 +177,7 @@ const Tree = ({
 					aria-selected={row.item.id === tree.selected}
 					aria-setsize={row.size}
 					hidden={!row.shown}
-					id={`${baseId}-${String(index)}`}
+					id={rowId(baseId, index)}
 					role="treeitem"
 					style={indent(row.level)}
 					tabIndex={row.item.id === stop ? 0 : -1}

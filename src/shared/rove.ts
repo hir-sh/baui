@@ -5,6 +5,12 @@ interface Press {
 	metaKey: boolean;
 }
 
+const ltr = { ArrowLeft: -1, ArrowRight: 1 };
+const rtl = { ArrowLeft: 1, ArrowRight: -1 };
+
+/** Arrow steps along a row of items, which runs from the right in a right-to-left element. */
+export const rowSteps = (element: Element) => (element.matches(":dir(rtl)") ? rtl : ltr);
+
 // Browser and system shortcuts keep their meaning.
 const shortcut = ({ altKey, ctrlKey, metaKey }: Press) => altKey || ctrlKey || metaKey;
 
