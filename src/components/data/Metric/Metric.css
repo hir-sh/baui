@@ -37,9 +37,10 @@
 			color-mix(in srgb, var(--baui-tone) 57%, var(--baui-panel)),
 			var(--baui-tone)
 		);
-		border-radius: calc(
-			min(var(--baui-space-32), var(--baui-tile-pad) + var(--baui-tile-curve)) * var(--baui-corner-scale)
-		);
+
+		--baui-shape-inset: var(--baui-tile-pad);
+		--baui-shape-inner: var(--baui-tile-curve);
+		border-radius: var(--baui-surface-radius);
 		corner-shape: var(--baui-card-shape);
 		isolation: isolate;
 	}

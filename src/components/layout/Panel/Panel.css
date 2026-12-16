@@ -3,7 +3,11 @@
 	padding: var(--baui-pad);
 	container-type: inline-size;
 	background: var(--baui-panel);
-	border-radius: var(--baui-panel-radius);
+
+	/* Inside out: the pad plus the corner of a notice or field it holds, capped at 2rem. */
+	--baui-shape-inset: var(--baui-pad);
+	--baui-shape-inner: var(--baui-curve-field);
+	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
 	box-shadow: var(--baui-shadow);
 

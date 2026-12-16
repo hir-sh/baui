@@ -5,7 +5,9 @@
 	container-type: inline-size;
 
 	/* Inside out: the row inset plus the corner of a medium IconTile. */
-	border-radius: calc((var(--baui-space-12) + var(--baui-space-10)) * var(--baui-corner-scale));
+	--baui-shape-inset: var(--baui-space-12);
+	--baui-shape-inner: var(--baui-space-10);
+	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
 
 	.baui-list[data-variant="cards"] > & {
@@ -108,7 +110,7 @@
 		inline-size: var(--baui-space-48);
 		aspect-ratio: 1;
 		object-fit: cover;
-		border-radius: calc(var(--baui-inner-curve) * var(--baui-corner-scale));
+		border-radius: var(--baui-surface-radius);
 	}
 }
 

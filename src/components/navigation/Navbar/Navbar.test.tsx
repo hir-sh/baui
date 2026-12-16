@@ -36,5 +36,8 @@ test("empty brand and footer slots add no wrappers", () => {
 			<a href="/">Home</a>
 		</Navbar>,
 	);
-	expect(screen.getByRole("navigation", { name: "Agents" }).children).toHaveLength(1);
+	const nav = screen.getByRole("navigation", { name: "Agents" });
+	expect(nav.children).toHaveLength(1);
+	expect(nav.firstElementChild).toHaveClass("baui-navbar-links");
+	expect(nav.firstElementChild).toContainElement(screen.getByRole("link", { name: "Home" }));
 });
