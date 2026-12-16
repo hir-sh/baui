@@ -1,5 +1,6 @@
 import {
 	type ComponentPropsWithRef,
+	type KeyboardEvent,
 	type MouseEvent,
 	type ReactNode,
 	type Ref,
@@ -86,6 +87,14 @@ const results = (shown: ReturnType<typeof search>, listId: string, pick: Picker,
 	</div>
 );
 
+// The app's onKeyDown runs first and can take a key with preventDefault, as in Toolbar.
+const keys = (onKeyDown: CommandPaletteProps["onKeyDown"]) => (event: KeyboardEvent<HTMLDialogElement>) => {
+	onKeyDown?.(event);
+	if (!event.defaultPrevented) {
+		travel(event);
+	}
+};
+
 /**
  * Search pages and actions from anywhere, in a modal with grouped results. Arrow keys move between
  * the search field and the results, and Enter in the field opens the first result. Searching needs
@@ -98,6 +107,7 @@ const CommandPalette = ({
 	filter = true,
 	groups,
 	onClose,
+	onKeyDown,
 	onQueryChange,
 	onSelect,
 	placeholder,
@@ -127,7 +137,7 @@ const CommandPalette = ({
 				update("");
 				onClose?.(event);
 			}}
-			onKeyDown={travel}
+			onKeyDown={keys(onKeyDown)}
 		>
 			<div className="baui-command-search">
 				<Input
