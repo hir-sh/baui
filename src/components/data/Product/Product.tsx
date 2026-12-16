@@ -3,9 +3,13 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import { classes } from "@/shared/classes";
 
 type ProductProps = Omit<ComponentPropsWithRef<"li">, "children"> & {
+	/** Muted supporting line under the name, e.g. units sold. */
 	detail: ReactNode;
+	/** Image URL. The image stays decorative because the name identifies the product. */
 	image: string;
+	/** Product name, the row's main text. */
 	name: ReactNode;
+	/** Formatted price, shown stronger at the end of the row. */
 	price: ReactNode;
 };
 

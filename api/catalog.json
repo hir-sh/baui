@@ -397,7 +397,7 @@
 					"name": "data",
 					"optional": false,
 					"type": "readonly (Point & { comparison: number; })[] | readonly (Point & { comparison?: never; })[]",
-					"description": "",
+					"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table.",
 					"fields": [
 						{
 							"name": "label",
@@ -430,13 +430,13 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison: number; })[]",
-								"description": ""
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table."
 							},
 							{
 								"name": "comparisonLabel",
 								"optional": false,
 								"type": "string",
-								"description": ""
+								"description": "Name of the dashed comparison series, e.g. \"Last year\". Required when points have comparison values."
 							}
 						],
 						[
@@ -444,7 +444,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: never; })[]",
-								"description": ""
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table."
 							},
 							{
 								"name": "comparisonLabel",
@@ -459,20 +459,20 @@
 					"name": "comparisonLabel",
 					"optional": true,
 					"type": "string | undefined",
-					"description": "",
+					"description": "Name of the dashed comparison series, e.g. \"Last year\". Required when points have comparison values.",
 					"variants": [
 						[
 							{
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison: number; })[]",
-								"description": ""
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table."
 							},
 							{
 								"name": "comparisonLabel",
 								"optional": false,
 								"type": "string",
-								"description": ""
+								"description": "Name of the dashed comparison series, e.g. \"Last year\". Required when points have comparison values."
 							}
 						],
 						[
@@ -480,7 +480,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: never; })[]",
-								"description": ""
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table."
 							},
 							{
 								"name": "comparisonLabel",
@@ -495,7 +495,7 @@
 					"name": "variant",
 					"optional": true,
 					"type": "\"line\" | \"bar\" | undefined",
-					"description": ""
+					"description": "Draw a line or bars. Bars leave out the peak label."
 				},
 				{
 					"name": "overview",
@@ -537,7 +537,7 @@
 					"name": "summary",
 					"optional": false,
 					"type": "string",
-					"description": "Describe the period, total, comparison and peak. Also shown for empty data."
+					"description": "Describe the period, total, comparison and peak. Also shown for empty data, e.g. \"Loading revenue\" while data loads."
 				},
 				{
 					"name": "detailsHref",
@@ -549,31 +549,31 @@
 					"name": "detailsLabel",
 					"optional": false,
 					"type": "string",
-					"description": ""
+					"description": "Text of the details link, or of the toggle that reveals the values table."
 				},
 				{
 					"name": "caption",
 					"optional": false,
 					"type": "string",
-					"description": ""
+					"description": "Caption of the values table for assistive technology."
 				},
 				{
 					"name": "columnLabel",
 					"optional": false,
 					"type": "string",
-					"description": ""
+					"description": "Header of the values table's label column, e.g. \"Date\"."
 				},
 				{
 					"name": "valueLabel",
 					"optional": false,
 					"type": "string",
-					"description": ""
+					"description": "Name of the main series, used in the legend and the values table, e.g. \"Revenue\"."
 				},
 				{
 					"name": "formatValue",
 					"optional": true,
 					"type": "((value: number) => string) | undefined",
-					"description": ""
+					"description": "Format values for the peak label and the table, e.g. new Intl.NumberFormat(lang, { style: \"currency\", currency }).format."
 				}
 			],
 			"native": [
@@ -863,13 +863,13 @@
 					"name": "gap",
 					"optional": true,
 					"type": "\"none\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
-					"description": ""
+					"description": "Space between items, from none to lg. Omit it for the layout's default gap."
 				},
 				{
 					"name": "justify",
 					"optional": true,
 					"type": "\"center\" | \"end\" | \"start\" | \"between\" | undefined",
-					"description": ""
+					"description": "Where the row places its items. between pushes the first and last items to the edges."
 				}
 			],
 			"native": [
@@ -1405,7 +1405,7 @@
 					"name": "gap",
 					"optional": true,
 					"type": "\"none\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
-					"description": ""
+					"description": "Space between items, from none to lg. Omit it for the layout's default gap."
 				},
 				{
 					"name": "columns",
@@ -2082,7 +2082,7 @@
 					"name": "href",
 					"optional": false,
 					"type": "string",
-					"description": ""
+					"description": "Where the link goes, e.g. a page URL or #main for content on this page."
 				},
 				{
 					"name": "active",
@@ -2154,7 +2154,7 @@
 					"name": "href",
 					"optional": false,
 					"type": "string",
-					"description": ""
+					"description": "Where the link goes, e.g. a page URL or #main for content on this page."
 				},
 				{
 					"name": "active",
@@ -2285,25 +2285,25 @@
 					"name": "detail",
 					"optional": false,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Muted supporting line under the name, e.g. units sold."
 				},
 				{
 					"name": "image",
 					"optional": false,
 					"type": "string",
-					"description": ""
+					"description": "Image URL. The image stays decorative because the name identifies the product."
 				},
 				{
 					"name": "name",
 					"optional": false,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Product name, the row's main text."
 				},
 				{
 					"name": "price",
 					"optional": false,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Formatted price, shown stronger at the end of the row."
 				}
 			],
 			"native": [
@@ -2333,13 +2333,13 @@
 					"name": "expanded",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": ""
+					"description": "Show every product as a row on phones instead of the swipeable preview."
 				},
 				{
 					"name": "bleed",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": ""
+					"description": "Let the phone preview scroll to the screen edges when the list sits inside a page gutter."
 				}
 			],
 			"native": [
@@ -13359,7 +13359,7 @@
 					"name": "href",
 					"optional": false,
 					"type": "string",
-					"description": ""
+					"description": "Where the link goes, e.g. a page URL or #main for content on this page."
 				}
 			],
 			"native": [
@@ -13523,7 +13523,7 @@
 					"name": "gap",
 					"optional": true,
 					"type": "\"none\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
-					"description": ""
+					"description": "Space between items, from none to lg. Omit it for the layout's default gap."
 				},
 				{
 					"name": "rowAt",
