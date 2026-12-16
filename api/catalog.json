@@ -2402,12 +2402,6 @@
 					"description": "Form field name. The form submits the chosen star's number, from 1."
 				},
 				{
-					"name": "defaultValue",
-					"optional": true,
-					"type": "number | (readonly string[] & number) | undefined",
-					"description": "The number chosen at first. Leave both out to start with no stars."
-				},
-				{
 					"name": "aria-label",
 					"optional": false,
 					"type": "string",
@@ -2424,6 +2418,12 @@
 					"optional": true,
 					"type": "number | null | undefined",
 					"description": "The chosen number for a controlled rating, or null for none yet. Pair with onValueChange."
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "The number chosen at first. Leave both out to start with no stars."
 				},
 				{
 					"name": "onValueChange",

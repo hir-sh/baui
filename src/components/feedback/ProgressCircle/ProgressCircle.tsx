@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, CSSProperties, ReactElement } from "react";
 
 import { classes } from "@/shared/classes";
+import { shareOf } from "@/shared/reading";
 
 type ProgressCircleProps = Omit<ComponentPropsWithRef<"progress">, "children" | "max" | "value"> & {
 	/** Says what is done, such as "Profile complete". Show the amount as text beside the ring too. */
@@ -16,8 +17,8 @@ type ProgressCircleProps = Omit<ComponentPropsWithRef<"progress">, "children" | 
  * Use Progress for a full-width bar and Spinner when the amount is unknown.
  */
 const ProgressCircle = ({ className, max = 1, style, value, ...props }: ProgressCircleProps): ReactElement => {
-	// A zero max or a missing value draws an empty ring instead of an invalid gradient.
-	const share = Math.min(Math.max((max > 0 ? value / max : 0) || 0, 0), 1);
+	// Like the native bar, a max of zero or less counts as 1, and a missing value as none done.
+	const share = shareOf({ max: max > 0 ? max : 1, min: 0, value }) || 0;
 	// The ring reads the share as a custom property, since CSS cannot read the value attribute yet.
 	const ring: CSSProperties & Record<"--baui-progress-done", string> = {
 		...style,

@@ -3,7 +3,7 @@ import type { ComponentPropsWithRef, ReactElement } from "react";
 import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
 
-type RatingProps = Omit<ComponentPropsWithRef<"fieldset">, "children" | "onChange"> & {
+type RatingProps = Omit<ComponentPropsWithRef<"fieldset">, "children" | "defaultValue" | "onChange"> & {
 	/** Names the question, such as "Rate this order". */
 	"aria-label": string;
 	/** Form field name. The form submits the chosen star's number, from 1. */

@@ -1,7 +1,7 @@
 import { type ComponentPropsWithRef, type KeyboardEvent, type ReactElement, type Ref, useCallback } from "react";
 
 import { classes } from "@/shared/classes";
-import { rove } from "@/shared/rove";
+import { rove, rowSteps } from "@/shared/rove";
 
 type ToolbarProps = ComponentPropsWithRef<"div"> & {
 	/** Names the group of controls, such as "Text formatting". */
@@ -10,11 +10,7 @@ type ToolbarProps = ComponentPropsWithRef<"div"> & {
 	orientation?: "horizontal" | "vertical";
 };
 
-const steps = {
-	ltr: { ArrowLeft: -1, ArrowRight: 1 },
-	rtl: { ArrowLeft: 1, ArrowRight: -1 },
-	vertical: { ArrowUp: -1, ArrowDown: 1 },
-};
+const vertical = { ArrowUp: -1, ArrowDown: 1 };
 const controls = "button, a[href], input:not([type=hidden]), select, textarea, [tabindex]";
 // Popups, dialogs and hidden parts inside the toolbar keep their own focus order.
 const apart = "[hidden], [inert], [popover], dialog";
@@ -39,9 +35,9 @@ const restop = (toolbar: HTMLElement, chosen?: EventTarget) => {
 
 const keys = (toolbar: HTMLElement) => {
 	if (toolbar.getAttribute("aria-orientation") === "vertical") {
-		return steps.vertical;
+		return vertical;
 	}
-	return toolbar.matches(":dir(rtl)") ? steps.rtl : steps.ltr;
+	return rowSteps(toolbar);
 };
 
 const move = (event: KeyboardEvent<HTMLDivElement>) => {
