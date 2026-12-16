@@ -17,7 +17,8 @@ if (commits.length) {
 		throw new Error("Push from a clean checkout so verification covers the pushed tree");
 	}
 	// CI runs the full verification in parallel jobs. A push needs the static checks with unit
-	// tests, plus the browser specs of changed components. A full local pass skips them.
+	// tests, plus the browser specs of changed components. A full local pass skips them. The specs
+	// render components from source, so they need no build.
 	if (readiness().code !== 0) {
 		execFileSync("pnpm", ["run", "check"], { stdio: "inherit" });
 		const browser = changedSpecs(changes());

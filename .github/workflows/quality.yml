@@ -45,6 +45,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm run storybook:check
       - run: pnpm run release:pack
+      - name: Check the unit and package reports
+        run: node tools/sensors/evidence.js unit package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'push'
         with:
@@ -81,6 +83,8 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm run browsers:install --with-deps
       - run: pnpm run test:browser
+      - name: Check the browser summary
+        run: node tools/sensors/evidence.js browser
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -114,6 +118,8 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm run mutation
+      - name: Check the mutation report
+        run: node tools/sensors/evidence.js mutation
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -136,7 +142,9 @@ jobs:
           echo "static, browser, mutation: $RESULTS"
           test "$RESULTS" = "success success success"
 
-  # The weekly and manual health report needs one full local-style verification for its evidence.
+  # Scheduled and manual runs verify twice on purpose. The parallel jobs feed the required verify
+  # check and the failure issue as on every push. The health report reads the timing history and
+  # evidence that only one full pnpm run verify writes, so this job runs one.
   health:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
