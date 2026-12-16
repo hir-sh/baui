@@ -38,9 +38,7 @@ export const search = (groups: readonly CommandGroup[], query: string, filter: b
 		.map((group, order) => ({
 			key: String(order),
 			label: group.label,
-			items: group.items
-				.map((item) => ({ ...item, key: `${String(order)}-${encodeURIComponent(item.id)}` }))
-				.filter(found),
+			items: group.items.map((item) => ({ ...item, key: `${String(order)}-${item.id}` })).filter(found),
 		}))
 		.filter((group) => group.items.length > 0);
 };

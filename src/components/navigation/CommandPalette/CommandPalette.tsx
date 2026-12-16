@@ -1,4 +1,13 @@
-import { type ComponentPropsWithRef, type MouseEvent, type ReactNode, useEffect, useId, useState } from "react";
+import {
+	type ComponentPropsWithRef,
+	type MouseEvent,
+	type ReactNode,
+	type Ref,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+} from "react";
 
 import IconButton from "@/components/actions/IconButton";
 import Dialog from "@/components/feedback/Dialog";
@@ -33,7 +42,7 @@ type CommandPaletteProps = Omit<ComponentPropsWithRef<"dialog">, "children" | "o
 	onQueryChange?: (query: string) => void;
 };
 
-type Pick = (item: Found) => (event: MouseEvent<HTMLElement>) => void;
+type Picker = (item: Found) => (event: MouseEvent<HTMLElement>) => void;
 
 const cross = () => (
 	<Icon>
@@ -49,7 +58,7 @@ const content = (item: Found) => (
 	</>
 );
 
-const result = (item: Found, pick: Pick) =>
+const result = (item: Found, pick: Picker) =>
 	item.href === undefined ? (
 		<button className="baui-command" type="button" onClick={pick(item)}>
 			{content(item)}
@@ -60,8 +69,8 @@ const result = (item: Found, pick: Pick) =>
 		</a>
 	);
 
-const results = (shown: ReturnType<typeof search>, listId: string, pick: Pick) => (
-	<div className="baui-command-results" id={listId}>
+const results = (shown: ReturnType<typeof search>, listId: string, pick: Picker, listRef: Ref<HTMLDivElement>) => (
+	<div ref={listRef} className="baui-command-results">
 		{shown.map((group) => (
 			<div key={group.key}>
 				<h2 className="baui-command-group" id={`${listId}-${group.key}`}>
@@ -97,14 +106,15 @@ const CommandPalette = ({
 }: CommandPaletteProps) => {
 	const [query, setQuery] = useState("");
 	const listId = useId();
+	const listRef = useRef<HTMLDivElement>(null);
 	const shown = search(groups, query, filter);
 	useEffect(() => (shortcut === undefined ? undefined : listen(props.id, shortcut)), [props.id, shortcut]);
 	const update = (value: string) => {
 		setQuery(value);
 		onQueryChange?.(value);
-		document.getElementById(listId)?.scrollTo({ top: 0 });
+		listRef.current?.scrollTo({ top: 0 });
 	};
-	const pick: Pick = (item) => (event) => {
+	const pick: Picker = (item) => (event) => {
 		event.currentTarget.closest("dialog")?.close();
 		onSelect?.(item.id, event);
 	};
@@ -134,7 +144,7 @@ const CommandPalette = ({
 					{cross()}
 				</IconButton>
 			</div>
-			{results(shown, listId, pick)}
+			{results(shown, listId, pick, listRef)}
 			<output className="baui-command-empty">{shown.length === 0 ? empty : null}</output>
 		</Dialog>
 	);

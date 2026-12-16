@@ -32,34 +32,36 @@ const chevron = (path: string) => (
 	</Icon>
 );
 
+// Without a position or both labels there is nothing to show, so no empty grid item adds a gap.
 // aria-disabled keeps focus on a button that reaches the end, where disabled would drop it.
-const controls = ({ nextLabel, place, position, previousLabel }: Controls) => (
-	<div className="baui-carousel-controls">
-		{position === undefined ? null : <span>{position(place.first, place.last, place.count)}</span>}
-		{previousLabel === undefined || nextLabel === undefined ? null : (
-			<>
-				<IconButton
-					aria-disabled={place.start}
-					aria-label={previousLabel}
-					onClick={() => {
-						travel(place.track, -1);
-					}}
-				>
-					{chevron("m15 6-6 6 6 6")}
-				</IconButton>
-				<IconButton
-					aria-disabled={place.end}
-					aria-label={nextLabel}
-					onClick={() => {
-						travel(place.track, 1);
-					}}
-				>
-					{chevron("m9 6 6 6-6 6")}
-				</IconButton>
-			</>
-		)}
-	</div>
-);
+const controls = ({ nextLabel, place, position, previousLabel }: Controls) =>
+	position === undefined && (previousLabel === undefined || nextLabel === undefined) ? null : (
+		<div className="baui-carousel-controls">
+			{position === undefined ? null : <span>{position(place.first, place.last, place.count)}</span>}
+			{previousLabel === undefined || nextLabel === undefined ? null : (
+				<>
+					<IconButton
+						aria-disabled={place.start}
+						aria-label={previousLabel}
+						onClick={() => {
+							travel(place.track, -1);
+						}}
+					>
+						{chevron("m15 6-6 6 6 6")}
+					</IconButton>
+					<IconButton
+						aria-disabled={place.end}
+						aria-label={nextLabel}
+						onClick={() => {
+							travel(place.track, 1);
+						}}
+					>
+						{chevron("m9 6 6 6-6 6")}
+					</IconButton>
+				</>
+			)}
+		</div>
+	);
 
 /**
  * A row of slides that scrolls and snaps, with the next slide peeking in. Pass one li per slide.
