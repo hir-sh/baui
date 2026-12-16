@@ -1,0 +1,78 @@
+/* One row per item, indented by level. The chevron turns toward the reading direction while closed. */
+.baui-tree {
+	--baui-tree-turn: -90deg;
+	display: grid;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+
+	&:dir(rtl) {
+		--baui-tree-turn: 90deg;
+	}
+
+	& [role="treeitem"] {
+		--baui-tree-level: 1;
+		display: flex;
+		gap: var(--baui-space-8);
+		align-items: center;
+		min-block-size: var(--baui-target);
+		padding-inline: calc(var(--baui-space-8) + (var(--baui-tree-level) - 1) * var(--baui-space-24))
+			var(--baui-space-12);
+		cursor: pointer;
+		border-radius: var(--baui-radius);
+		corner-shape: var(--baui-card-shape);
+
+		/* Rows touch, so the focus ring sits inside the row. */
+		&:focus-visible {
+			outline-offset: calc(-1 * var(--baui-space-4));
+		}
+
+		&[aria-selected="true"] {
+			font-weight: var(--baui-weight-620);
+			background: var(--baui-soft);
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				background: var(--baui-hover);
+			}
+		}
+
+		&[aria-disabled="true"] {
+			color: var(--baui-mute);
+		}
+
+		& > .baui-tree-chevron {
+			inline-size: var(--baui-space-16);
+			block-size: var(--baui-space-16);
+		}
+
+		&:where(:not([aria-expanded])) > .baui-tree-chevron {
+			visibility: hidden;
+		}
+
+		&:where([aria-expanded="false"]) > .baui-tree-chevron {
+			rotate: var(--baui-tree-turn);
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: background-color var(--baui-fast);
+
+			& > .baui-tree-chevron {
+				transition: rotate var(--baui-fast);
+			}
+		}
+
+		@media (forced-colors: active) {
+			&[aria-selected="true"] {
+				color: HighlightText;
+				forced-color-adjust: none;
+				background: Highlight;
+			}
+
+			&[aria-disabled="true"] {
+				color: GrayText;
+			}
+		}
+	}
+}

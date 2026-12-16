@@ -15248,6 +15248,110 @@
 			"element": "HTMLButtonElement"
 		},
 		{
+			"name": "Tree",
+			"runtime": true,
+			"description": "Shows a hierarchy to pick from, such as product categories, folders or teams. Arrow keys move,\nopen and close items, and typing a letter jumps to the next item that starts with it. A press\non a branch opens or closes it and selects it. Use Navbar for page navigation. Opening, closing\nand selecting need scripts; server markup shows the items open at first.",
+			"signature": "({ className, defaultExpanded, defaultValue, expanded, items, onExpandedChange, onValueChange, value, ...props }: TreeProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "aria-label",
+					"optional": false,
+					"type": "string",
+					"description": "Defines a string value that labels the current element.\nNames the tree, such as \"Product categories\"."
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "string | null | undefined",
+					"description": "Selected item id for a controlled tree, or null for none. Open its parents so it shows."
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Item selected at first. Leave both out to start with none."
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((id: string) => void) | undefined",
+					"description": "Receives the id of the item a person selects."
+				},
+				{
+					"name": "expanded",
+					"optional": true,
+					"type": "readonly string[] | undefined",
+					"description": "Ids of open items for a controlled tree. Pair with onExpandedChange."
+				},
+				{
+					"name": "defaultExpanded",
+					"optional": true,
+					"type": "readonly string[] | undefined",
+					"description": "Ids of items open at first. Leave both out to start with every item closed."
+				},
+				{
+					"name": "onExpandedChange",
+					"optional": true,
+					"type": "((ids: string[]) => void) | undefined",
+					"description": "Receives the ids of open items, in tree order, after a person opens or closes one."
+				},
+				{
+					"name": "items",
+					"optional": false,
+					"type": "readonly TreeItem[]",
+					"description": "Top-level items in reading order, each with optional children. Ids must be unique.",
+					"fields": [
+						{
+							"name": "id",
+							"optional": false,
+							"type": "string",
+							"description": "Unique, stable value reported by onValueChange and onExpandedChange."
+						},
+						{
+							"name": "label",
+							"optional": false,
+							"type": "ReactNode",
+							"description": "Visible name of the item, such as a category or folder. Keep links and buttons out of it."
+						},
+						{
+							"name": "icon",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "Decorative icon before the label, such as a folder or a file type."
+						},
+						{
+							"name": "children",
+							"optional": true,
+							"type": "readonly TreeItem[]",
+							"description": "Nested items. An item with children opens and closes."
+						},
+						{
+							"name": "disabled",
+							"optional": true,
+							"type": "boolean",
+							"description": "Keep the item visible but not selectable. It still opens, so its children stay reachable."
+						}
+					]
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 0,
+				2, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50, 51,
+				54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
+				81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105,
+				106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127,
+				129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149,
+				150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170,
+				171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
+				192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212,
+				213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233,
+				234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254,
+				255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275,
+				276, 277, 278, 279
+			],
+			"element": "HTMLUListElement"
+		},
+		{
 			"name": "Video",
 			"runtime": true,
 			"description": "Native video that plays inline, with a required captions track.\nPass more languages, sources and descriptions as children.",
