@@ -21,7 +21,6 @@ BAUI components carry the Forma look: spacing, type, corners, color and responsi
     	background: var(--baui-canvas);
     }
     ```
-4. With Vite, set `build: { cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"] }`. The default target rewrites `light-dark()` and the built app loses its colors.
 
 ## Compose the page
 

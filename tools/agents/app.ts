@@ -32,14 +32,11 @@ const files = {
 	</body>
 </html>
 `,
-	// Lightning CSS turns light-dark() into a fallback that breaks BAUI's colors at the default target.
-	// The workaround applies to every condition so runs compare guidance, not this build bug.
 	"vite.config.ts": `import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
 	plugins: [react()],
-	build: { cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"] },
 });
 `,
 	"tsconfig.json": `${JSON.stringify(

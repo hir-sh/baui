@@ -15,7 +15,7 @@
 | `EmptyState` with a next action                                                        | A blank panel or "No data" text                                             |
 | Panels named with `aria-labelledby`, icon buttons with `aria-label`                    | Unnamed regions and icon-only controls                                      |
 | Theme `mode` and `dir` for dark mode and RTL                                           | Hard-coded colors or left and right offsets                                 |
-| The setup rules for the canvas and the Vite CSS target                                 | Another UI kit, Tailwind or a CSS reset next to BAUI                        |
+| The setup rules for the canvas                                                         | Another UI kit, Tailwind or a CSS reset next to BAUI                        |
 
 ## Check before you finish
 
