@@ -57,6 +57,7 @@ export const tokens = {
 	"--baui-day-radius": "var(--baui-day-radius)",
 	"--baui-day-size": "var(--baui-day-size)",
 	"--baui-day-text": "var(--baui-day-text)",
+	"--baui-day-view-max": "var(--baui-day-view-max)",
 	"--baui-display-font": "var(--baui-display-font)",
 	"--baui-dock-gap": "var(--baui-dock-gap)",
 	"--baui-dock-glass": "var(--baui-dock-glass)",

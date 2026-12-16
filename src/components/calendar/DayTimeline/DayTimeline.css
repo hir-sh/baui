@@ -1,0 +1,81 @@
+.baui-day-timeline {
+	display: grid;
+	gap: var(--baui-space-12);
+	justify-items: start;
+	container-type: inline-size;
+
+	/* Rows share one time column, as wide as the longest time. */
+	& > ol {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: var(--baui-space-10) var(--baui-space-12);
+		justify-self: stretch;
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+
+	& > ol > li {
+		display: grid;
+		grid-template-columns: subgrid;
+		grid-column: 1 / -1;
+		align-items: start;
+	}
+
+	& > ol > li > span {
+		padding-block-start: var(--baui-space-12);
+		font-size: var(--baui-text-sm);
+		font-variant-numeric: tabular-nums;
+		color: var(--baui-mute);
+		white-space: nowrap;
+	}
+
+	& > ol > li > ul {
+		display: grid;
+		gap: var(--baui-space-8);
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+}
+
+/* With little room per card, at large text or in a narrow panel, each time sits above its events.
+   The em threshold scales with the text, like the cards themselves. */
+@container (inline-size < 14em) {
+	.baui-day-timeline > ol {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.baui-day-timeline > ol > li {
+		row-gap: var(--baui-space-6);
+	}
+
+	.baui-day-timeline > ol > li > span {
+		padding-block-start: 0;
+	}
+}
+
+/* The current time: a dot and a line in the accent color beside readable text. */
+.baui-day-now > time {
+	display: flex;
+	grid-column: 1 / -1;
+	gap: var(--baui-space-8);
+	align-items: center;
+	font-size: var(--baui-text-sm);
+	font-weight: var(--baui-weight-600);
+	font-variant-numeric: tabular-nums;
+
+	&::before {
+		inline-size: var(--baui-space-8);
+		aspect-ratio: 1;
+		content: "";
+		background: var(--baui-accent);
+		border-radius: 50%;
+	}
+
+	&::after {
+		flex: 1;
+		content: "";
+		border-block-start: var(--baui-space-2) solid var(--baui-accent);
+	}
+}

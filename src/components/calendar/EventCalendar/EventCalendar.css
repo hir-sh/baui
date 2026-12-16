@@ -6,3 +6,8 @@
 	gap: var(--baui-space-16);
 	border-radius: var(--baui-surface-radius);
 }
+
+/* Wide panels keep the day's week and events together instead of stretching a short list. */
+.baui-event-calendar > :is(.baui-week-strip, .baui-day-timeline) {
+	max-inline-size: var(--baui-day-view-max);
+}
