@@ -8,7 +8,7 @@ import MonthGrid from "@/components/calendar/MonthGrid";
 import WeekStrip from "@/components/calendar/WeekStrip";
 import Panel from "@/components/layout/Panel";
 import { useControlled } from "@/hooks/useControlled";
-import { addDays, addMonths, isoDay, localTime, wallClock } from "@/shared/calendarDates";
+import { addDays, addMonths, dateFormat, dayOf, deviceTime } from "@/shared/calendarDates";
 import { eventsOn, eventTime, joinLabel, type Placed, placeEvents } from "@/shared/calendarEvents";
 import { classes } from "@/shared/classes";
 import type {
@@ -110,9 +110,9 @@ const useCalendar = ({
 	weekStartsOn = 1,
 	...native
 }: Omit<EventCalendarProps, Owned>) => {
-	const [clock] = useState(() => localTime(new Date()));
+	const [clock] = useState(deviceTime);
 	const current = now ?? clock;
-	const today = isoDay(wallClock(current));
+	const today = dayOf(current);
 	const [value, select] = useControlled(date, () => defaultDate ?? today, onDateChange);
 	const [hidden, hide] = useControlled(hiddenCategories, () => defaultHiddenCategories, onHiddenCategoriesChange);
 	const [shown, show] = useControlled(view, () => defaultView, onViewChange);
@@ -121,7 +121,7 @@ const useCalendar = ({
 		native,
 		current,
 		today,
-		selected: isoDay(wallClock(value)),
+		selected: dayOf(value),
 		select,
 		hidden,
 		hide,
@@ -137,11 +137,10 @@ const useCalendar = ({
 type Calendar = ReturnType<typeof useCalendar>;
 
 const titleOf = (lang: string, day: string, view: CalendarView) =>
-	new Intl.DateTimeFormat(lang, {
-		calendar: "gregory",
-		timeZone: "UTC",
-		...(view === "day" ? { weekday: "short", day: "numeric", month: "short" } : { month: "long", year: "numeric" }),
-	}).format(Date.parse(day));
+	dateFormat(
+		lang,
+		view === "day" ? { weekday: "short", day: "numeric", month: "short" } : { month: "long", year: "numeric" },
+	).format(Date.parse(day));
 
 type Day = Calendar &
 	Pick<EventCalendarProps, "labels" | "lang"> & { item: ReturnType<typeof renderer>; titleId: string };

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import Button from "@/components/actions/Button";
 import Text from "@/components/foundations/Text";
-import { wallClock } from "@/shared/calendarDates";
+import { dateFormat, wallClock } from "@/shared/calendarDates";
 import type { Placed } from "@/shared/calendarEvents";
 import type { CalendarEvent, EventCalendarLabels } from "@/types/calendar";
 
@@ -30,7 +30,7 @@ interface Slot {
 // Events that start at the same moment share one time label. Events from an earlier day start at midnight.
 const slots = ({ day, entries, labels, lang }: Pick<DayTimelineProps, "day" | "entries" | "labels" | "lang">) => {
 	const first = wallClock(day);
-	const time = new Intl.DateTimeFormat(lang, { timeZone: "UTC", hour: "2-digit", minute: "2-digit" });
+	const time = dateFormat(lang, { hour: "2-digit", minute: "2-digit" });
 	const list: Slot[] = [];
 	for (const entry of entries) {
 		const key = entry.allDay ? Number.NEGATIVE_INFINITY : Math.max(entry.start, first);

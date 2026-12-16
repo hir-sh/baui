@@ -130,3 +130,26 @@ test("Keyboard moves between days and opens a day in a live calendar", async ({ 
 	await expect(list).toBeHidden();
 	await expect(tenth(page)).toBeFocused();
 });
+
+test("Focus follows into another month when the caller accepts the move later", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import { useState } from "react";
+		import EventCalendar from "./src/components/calendar/EventCalendar";
+		const App = () => {
+			const [date, setDate] = useState("2026-12-10");
+			return h(EventCalendar, {
+				...${JSON.stringify(props)},
+				date,
+				labels: { ...${JSON.stringify(texts)}, more: (count) => "+" + count + " more", events: (count) => count + " events" },
+				onDateChange: (next) => setTimeout(setDate, 50, next),
+			});
+		};
+		render(h(App));`,
+		colorScheme,
+	);
+	await tenth(page).focus();
+	await page.keyboard.press("PageDown");
+	await expect(page.getByRole("heading", { name: "January 2027" })).toBeVisible();
+	await checkFocus(page.getByRole("button", { name: "Sunday, January 10, 2027, 0 events" }));
+});

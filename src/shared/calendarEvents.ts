@@ -1,4 +1,4 @@
-import { dayLength, isoDay, startOfDay, wallClock } from "./calendarDates";
+import { dateFormat, dayLength, isoDay, startOfDay, wallClock } from "./calendarDates";
 
 interface Timed {
 	start: string;
@@ -38,17 +38,13 @@ const fullDays = <E extends Timed>(item: Placed<E>) => [isoDay(item.start), isoD
 /** Visible time of an event: its time range, or the all-day text on a single day. */
 export const eventTime = <E extends Timed>(item: Placed<E>, lang: string, allDay: string) => {
 	const [first, last] = fullDays(item);
-	const options: Intl.DateTimeFormatOptions = { timeZone: "UTC", calendar: "gregory" };
 	if (item.allDay) {
 		return first === last
 			? allDay
-			: new Intl.DateTimeFormat(lang, { ...options, month: "short", day: "numeric" }).formatRange(
-					wallClock(first),
-					wallClock(last),
-				);
+			: dateFormat(lang, { month: "short", day: "numeric" }).formatRange(wallClock(first), wallClock(last));
 	}
 	const dates: Intl.DateTimeFormatOptions = first === last ? {} : { month: "short", day: "numeric" };
-	const time = new Intl.DateTimeFormat(lang, { ...options, ...dates, hour: "numeric", minute: "2-digit" });
+	const time = dateFormat(lang, { ...dates, hour: "numeric", minute: "2-digit" });
 	return item.end - item.start > 1 ? time.formatRange(item.start, item.end) : time.format(item.start);
 };
 
