@@ -189,7 +189,7 @@ It takes the width of its container, not of its messages."), [ChatMessage](src/c
 - **Media:** [Audio](src/components/media/Audio "Native audio player with a required captions track. Pass more languages as track children.
 Add a visible transcript beside it for browsers without audio text tracks."), [Avatar](src/components/media/Avatar "Portrait, or initials on a tinted circle. The ref, image attributes and events reach the image only while it shows."), [IconTile](src/components/media/IconTile "Tinted square around one line icon. Leads a list row or a card."), [Video](src/components/media/Video "Native video that plays inline, with a required captions track.
 Pass more languages, sources and descriptions as children.")
-- **Calendar:** [EventCalendar](src/components/calendar/EventCalendar "Month calendar of typed events with a category filter, day lists and keyboard navigation."), [WeekStrip](src/components/calendar/WeekStrip "One week of day pills with event dots. Name it with aria-label or aria-labelledby.")
+- **Calendar:** [EventCalendar](src/components/calendar/EventCalendar "Calendar of typed events with a category filter, a month grid with day lists, a day timeline and keyboard navigation."), [WeekStrip](src/components/calendar/WeekStrip "One week of day pills with event dots. Name it with aria-label or aria-labelledby.")
 
 <!-- components:end -->
 
