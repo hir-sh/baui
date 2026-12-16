@@ -1,0 +1,29 @@
+import { globSync } from "node:fs";
+
+const parse = (spec: string) => {
+	const match = /^(?<index>[1-9]\d*)\/(?<count>[1-9]\d*)$/u.exec(spec);
+	const index = Number(match?.groups?.["index"]);
+	const count = Number(match?.groups?.["count"]);
+	if (!(index <= count)) {
+		throw new Error(`Invalid shard "${spec}". Use index/count, such as 2/5.`);
+	}
+	return { count, index };
+};
+
+// CI splits mutation testing over parallel jobs. A spec like "2/5" takes every fifth file of the
+// sorted list, starting with the second, so the shards cover each file exactly once. Without a
+// spec, Stryker gets the patterns unchanged and mutates every file.
+export const shard = (patterns: string[], spec: string | undefined, cwd = process.cwd()): string[] => {
+	if (spec === undefined || spec === "") {
+		return patterns;
+	}
+	const { count, index } = parse(spec);
+	const include = patterns.filter((pattern) => !pattern.startsWith("!"));
+	const exclude = patterns.filter((pattern) => pattern.startsWith("!")).map((pattern) => pattern.slice(1));
+	const files = globSync(include, { cwd, exclude }).sort();
+	const picked = files.filter((_, position) => position % count === index - 1);
+	if (!picked.length) {
+		throw new Error(`Shard ${spec} has no files out of ${String(files.length)}`);
+	}
+	return picked;
+};

@@ -10,4 +10,4 @@
 - Preserve native props, refs, keyboard access and form behavior. Make visible text, accessible names, locale and direction configurable.
 - Keep theme values in one place. Generate token references and any agent catalog from source. Never copy prop lists into docs.
 - Follow the [test path contract](CONTRIBUTING.md#test-paths). Test observable outcomes. Never lower thresholds, add skips or suppress findings to get a pass.
-- Run `pnpm run verify` before handoff. Report failures with the command and file. Check [setup](README.md#setup) if a tool is missing.
+- Before handoff, push and wait for the `verify` check: the push hook runs fast checks, and CI runs the full verification in parallel jobs. Without a push, run `pnpm run verify`. Report failures with the command and file. Check [setup](README.md#setup) if a tool is missing.

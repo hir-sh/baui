@@ -6,7 +6,7 @@ AI agents build, review and release BAUI, and the gates below apply to every cha
 
 1. Use Node from `.nvmrc` and pnpm 12, e.g. `npm install --global pnpm@12`. Run `pnpm install`. Done when `git config --get core.hooksPath` prints `.husky/_` in a local clone.
 2. Run `pnpm run browsers:install`. On a fresh Linux runner, add `--with-deps`. Done when `pnpm run test:browser` passes in all seven profiles.
-3. Run `pnpm run verify`. Done when it exits with status 0. This is the same command as [CI](.github/workflows/quality.yml).
+3. Run `pnpm run verify`. Done when it exits with status 0. [CI](.github/workflows/quality.yml) runs the same checks as parallel jobs.
 
 ## Daily work
 
@@ -20,8 +20,8 @@ AI agents build, review and release BAUI, and the gates below apply to every cha
 Several agents can work at once, each in its own worktree. These rules keep them from blocking each other.
 
 - Start each task in its own worktree from `origin/main`, e.g. `git worktree add -b feat/menu ../baui-menu origin/main`, then run `pnpm install` there before any long check. Never link `node_modules` from another worktree: pnpm commands reinstall through the link and change that worktree's install while its checks run.
-- Run heavy commands through `tools/sensors/heavy.sh`: `git push` (its hook runs the full verify), `pnpm run verify`, browser, visual and mutation runs, and Storybook builds. All worktrees share its slots, two by default (`BAUI_HEAVY_SLOTS`), first come first served.
-- Keep each pull request to one area. A bundle waits for its slowest review, and its fixes rerun the whole verify.
+- Run heavy commands through `tools/sensors/heavy.sh`: `pnpm run verify`, full browser, visual and mutation runs, and Storybook builds. All worktrees share its slots, two by default (`BAUI_HEAVY_SLOTS`), first come first served.
+- Keep each pull request to one area. A bundle waits for its slowest review, and each fix reruns all of its CI jobs.
 - Leave a pull request that is only behind `main` to the [Train](.github/workflows/train.yml) workflow, which rebases one at a time on GitHub. Rebase locally only to resolve conflicts.
 - For conflicts in generated files, take `main`'s side, then regenerate and review:
     - `src/tokens/index.ts`: `pnpm run tokens`.
@@ -58,7 +58,7 @@ Keep stories beside their components and pass props through to the component. [R
 | [Architecture](docs/source-checks.md) | Invalid imports, global styles, missing tokens, hard-coded UI text or non-native controls                           |
 | [Package](docs/package-checks.md)     | Broken installs, invalid types, export drift, unmarked breaking changes, side effects or size limits                |
 
-Use [focused checks](docs/sensors.md) during edits. The commit hook checks the working tree. Push from a clean checkout of the exact commit. The push hook reuses a full pass only when its inputs still match. CI runs full verification in a clean checkout and keeps reports for seven days.
+Use [focused checks](docs/sensors.md) during edits. The commit hook checks the working tree. Push from a clean checkout of the exact commit. The push hook runs `pnpm run check` and the browser specs of changed components in every profile, or skips both after a full local pass on the same inputs. CI runs the full verification in a clean checkout as parallel jobs: static checks with the package, the browser matrix and five mutation shards. The required `verify` job passes only when all of them pass. Each job keeps its reports for seven days.
 
 ### Reading a failure
 

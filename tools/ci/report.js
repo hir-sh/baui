@@ -30,7 +30,7 @@ if (mode === "failed") {
 	upsert(
 		"quality-failure",
 		"Quality fails on main",
-		`The ${where} failed.\n\nOpen the run, download \`quality-reports\` and read \`reports/sensors/verify.log\`. Reproduce with \`pnpm run verify\` on that commit, fix the cause in a pull request and link this issue. The next passing run on main closes it.`,
+		`The ${where} failed.\n\nOpen the run and read the log of the failed job. Its reports are in that job's \`quality-reports-*\` artifact. Reproduce with \`pnpm run verify\` on that commit, fix the cause in a pull request and link this issue. The next passing run on main closes it.`,
 	);
 } else if (mode === "passed") {
 	const number = openIssue("quality-failure");
