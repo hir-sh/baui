@@ -50,6 +50,8 @@ The recipes are checked like source: they typecheck, pass lint, render in a unit
 | `npx --no-install baui-catalog recipe overview` | A complete page. Also `records` and `settings`.                                      |
 | `npx --no-install baui-catalog --mcp`           | The MCP server. Older JSON lookups such as `baui-catalog Button onClick` still work. |
 
+The words `init`, `index`, `show` and `recipe` now start commands, so the older keyword search no longer runs for them. A test keeps exports from taking those names.
+
 ## Evaluation
 
 The eval in `tools/agents/` installs a packed tarball into a fresh Vite, React and TypeScript app outside the repository. It then runs headless `claude -p` on each task in `tools/agents/tasks.json`, with a fixed model, prompt, tool list and budget. User settings and MCP servers stay out of the run. Built-in skills stay in.

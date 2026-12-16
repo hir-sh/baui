@@ -52,10 +52,13 @@ Order the page by the question it answers: context (title, period), the answer (
 | Key numbers                                     | `MetricGrid` of up to four `Metric`s, tones lavender, mint, peach, blue, each with a written trend                                           |
 | Trend over time                                 | `Chart` with a written `summary`, a dashed comparison and short `yTicks`                                                                     |
 | Records                                         | `DataTable compact` with `data-cell` markers, `Badge` for status, `Pagination`, `EmptyState` when nothing matches                            |
+| Facts about one record                          | `DescriptionList`, such as an order summary                                                                                                  |
+| Views of one record                             | `Tabs`. Not for pages (`Navbar`) or for choosing a value (`Segmented`).                                                                      |
 | Ranked items with photos                        | `ProductList` of `Product`                                                                                                                   |
 | Labeled inputs                                  | `Field` render prop around `Input`, `Textarea`, `Select` or `FileUpload`                                                                     |
 | Settings that apply at once                     | `Switch`. One of several: `Segmented` with `Radio`. Filters: `FilterBar`.                                                                    |
 | Actions                                         | `Button` and `IconButton`; `Link` for navigation. One `variant="primary"` per area, `secondary` for reset or cancel, `quiet` for "View all". |
+| Row actions                                     | `Menu` behind an `IconButton`                                                                                                                |
 | Feedback                                        | `Toast` after a save, `Status` for polite updates, `Alert` for urgent errors, `Skeleton` while loading                                       |
 | Overlays and extra detail                       | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Disclosure`                                                                                       |
 | Text                                            | `Heading` (`level={1}` once per page), `Text` (`tone="muted"`, `tabular` for numbers)                                                        |
