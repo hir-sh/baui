@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
@@ -56,7 +56,7 @@ it("names a region and its focusable list of slides", () => {
 	expect(screen.getByRole("list", { name: "Needs your attention" })).toHaveClass("baui-carousel-track");
 	expect(track()).toHaveAttribute("tabindex", "0");
 	expect(screen.getAllByRole("listitem")).toHaveLength(4);
-	expect(screen.queryByRole("button")).not.toBeInTheDocument();
+	expect(ref.current?.children).toHaveLength(1);
 });
 
 it("leaves the row out of the tab order when the slides hold the focus stops", () => {
@@ -127,7 +127,9 @@ it("shows only the controls it has labels for", () => {
 	const { rerender } = view({ position: range });
 	expect(screen.queryByRole("button")).not.toBeInTheDocument();
 	rerender(element({ previousLabel: "Previous" }));
-	expect(screen.queryByRole("button")).not.toBeInTheDocument();
+	expect(document.querySelector(".baui-carousel-controls")).not.toBeInTheDocument();
+	rerender(element({ nextLabel: "Next" }));
+	expect(document.querySelector(".baui-carousel-controls")).not.toBeInTheDocument();
 	expect(screen.queryByText("1-1/4")).not.toBeInTheDocument();
 	rerender(element(labels));
 	expect(screen.getAllByRole("button")).toHaveLength(2);
@@ -162,10 +164,19 @@ it("treats a row without a gap as slides side by side", () => {
 	expect(screen.getByText("2-2/4")).toBeInTheDocument();
 });
 
-it("stops watching for slides once removed", () => {
-	const disconnect = vi.spyOn(MutationObserver.prototype, "disconnect");
+it("stops watching for slides once removed", async () => {
 	const { unmount } = view();
-	expect(disconnect).not.toHaveBeenCalled();
+	const list = track();
+	const counted = vi.fn(() => 5);
+	Object.defineProperty(list, "childElementCount", { configurable: true, get: counted });
+	const add = () =>
+		act(async () => {
+			list.append(document.createElement("li"));
+			await new Promise((resolve) => setTimeout(resolve));
+		});
+	await add();
+	expect(counted).toHaveBeenCalledOnce();
 	unmount();
-	expect(disconnect).toHaveBeenCalledOnce();
+	await add();
+	expect(counted).toHaveBeenCalledOnce();
 });
