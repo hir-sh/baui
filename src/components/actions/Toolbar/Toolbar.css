@@ -1,0 +1,12 @@
+/* Controls sit in one row and wrap on narrow screens. */
+.baui-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	align-items: center;
+}
+
+.baui-toolbar:where([aria-orientation="vertical"]) {
+	flex-direction: column;
+	align-items: stretch;
+}

@@ -2390,6 +2390,72 @@
 			"element": "HTMLInputElement"
 		},
 		{
+			"name": "Rating",
+			"runtime": true,
+			"description": "Asks for a score on a short scale, such as feedback on an order or a reply. Each star is a native\nradio, so the form submits the number and arrow keys choose, with or without scripts.",
+			"signature": "({ className, defaultValue, labels, name, onValueChange, required, value, ...props }: RatingProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "name",
+					"optional": false,
+					"type": "string",
+					"description": "Form field name. The form submits the chosen star's number, from 1."
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "number | (readonly string[] & number) | undefined",
+					"description": "The number chosen at first. Leave both out to start with no stars."
+				},
+				{
+					"name": "aria-label",
+					"optional": false,
+					"type": "string",
+					"description": "Defines a string value that labels the current element.\nNames the question, such as \"Rate this order\"."
+				},
+				{
+					"name": "labels",
+					"optional": false,
+					"type": "readonly string[]",
+					"description": "One distinct name per star, lowest first, such as \"1 star\" to \"5 stars\". Their count sets the scale."
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "number | null | undefined",
+					"description": "The chosen number for a controlled rating, or null for none yet. Pair with onValueChange."
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((value: number) => void) | undefined",
+					"description": "Receives the number a person chooses."
+				},
+				{
+					"name": "required",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Asks for a choice before the form submits."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 301, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18,
+				22, 300, 0, 2, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47,
+				48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77,
+				78, 79, 80, 81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103,
+				104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
+				148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
+				169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+				190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+				211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231,
+				232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252,
+				253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+				274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLFieldSetElement"
+		},
+		{
 			"name": "Segmented",
 			"runtime": true,
 			"description": "Name the fieldset with aria-label or aria-labelledby and add Radio children with a shared name.",
@@ -15090,6 +15156,42 @@
 				}
 			],
 			"native": []
+		},
+		{
+			"name": "Toolbar",
+			"runtime": true,
+			"description": "Groups related controls, such as formatting or bulk actions, into one tab stop. Arrow keys move\nbetween the controls and Home and End reach the ends. Text fields inside keep their arrow keys.",
+			"signature": "({ className, onFocus, onKeyDown, orientation, ref, ...props }: ToolbarProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "aria-label",
+					"optional": false,
+					"type": "string",
+					"description": "Defines a string value that labels the current element.\nNames the group of controls, such as \"Text formatting\"."
+				},
+				{
+					"name": "orientation",
+					"optional": true,
+					"type": "\"horizontal\" | \"vertical\" | undefined",
+					"description": "Vertical stacks the controls for a side rail, and the up and down arrows move between them."
+				}
+			],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLDivElement"
 		},
 		{
 			"name": "Tooltip",
