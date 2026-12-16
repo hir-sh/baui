@@ -1,0 +1,76 @@
+/* Slides take the row minus a peek of the next one: one slide on phones, two or three on wider rows. */
+.baui-carousel {
+	display: grid;
+	gap: var(--baui-space-12);
+	min-inline-size: 0;
+	container-type: inline-size;
+}
+
+.baui-carousel-track {
+	/* The peek shrinks with the row, so a narrow row at 200% zoom keeps room for the slide. */
+	--baui-carousel-peek: clamp(var(--baui-space-16), 12cqi, var(--baui-space-48));
+	--baui-carousel-shown: 1;
+	display: grid;
+	grid-auto-columns: calc(
+		(100% - var(--baui-carousel-peek) - var(--baui-item-gap) * (var(--baui-carousel-shown) - 1)) /
+			var(--baui-carousel-shown)
+	);
+	grid-auto-flow: column;
+	gap: var(--baui-item-gap);
+	padding: 0;
+	margin: 0;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	list-style: none;
+	scroll-snap-type: inline mandatory;
+	scrollbar-width: thin;
+
+	/* A single child, such as a Panel, fills its slide so the slides line up. */
+	& > li {
+		display: grid;
+		min-inline-size: 0;
+		scroll-snap-align: start;
+	}
+
+	@container (width >= 36rem) {
+		--baui-carousel-shown: 2;
+	}
+
+	@container (width >= 60rem) {
+		--baui-carousel-shown: 3;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		scroll-behavior: smooth;
+	}
+}
+
+.baui-carousel-controls {
+	display: flex;
+	gap: var(--baui-space-8);
+	align-items: center;
+	justify-content: end;
+
+	& > span {
+		margin-inline-end: auto;
+		font-size: var(--baui-text-sm);
+		font-weight: var(--baui-weight-560);
+		font-variant-numeric: tabular-nums;
+		color: var(--baui-mute);
+	}
+
+	& [aria-disabled="true"] {
+		cursor: not-allowed;
+		opacity: 0.55;
+
+		@media (forced-colors: active) {
+			color: GrayText;
+			border-color: GrayText;
+			opacity: 1;
+		}
+	}
+
+	& .baui-icon:dir(rtl) {
+		scale: -1 1;
+	}
+}
