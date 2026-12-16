@@ -31,6 +31,21 @@ const lead = async (track: Locator, slide: Locator, dir: string) => {
 	return dir === "rtl" ? row.right - box.right : box.left - row.left;
 };
 
+// Whether the row has stopped scrolling. A key pressed while a button's smooth scroll still runs is
+// lost when that scroll ends at its own target.
+const still = async (track: Locator) =>
+	track.evaluate(async (element) => {
+		const before = element.scrollLeft;
+		for (const frame of [1, 2]) {
+			await new Promise((resolve) => {
+				requestAnimationFrame(() => {
+					resolve(frame);
+				});
+			});
+		}
+		return element.scrollLeft === before;
+	});
+
 test("the next slide peeks in and the buttons and arrow keys move one slide at a time", async ({
 	colorScheme,
 	hasTouch,
@@ -56,6 +71,7 @@ test("the next slide peeks in and the buttons and arrow keys move one slide at a
 	await expect(position).toHaveText(range(2));
 	await expect.poll(async () => lead(track, slides.nth(1), "ltr")).toBeCloseTo(0, 0);
 	await expect(previous).toHaveAttribute("aria-disabled", "false");
+	await expect.poll(async () => still(track)).toBe(true);
 	await track.focus();
 	await page.keyboard.press("ArrowRight");
 	await expect(position).toHaveText(range(3));
