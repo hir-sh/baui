@@ -1,0 +1,28 @@
+.baui-calendar-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-item-gap);
+	align-items: center;
+
+	& > .baui-heading {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+		margin: 0;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.baui-calendar-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-4);
+	align-items: center;
+
+	& > * {
+		flex: none;
+	}
+
+	& .baui-icon:dir(rtl) {
+		scale: -1 1;
+	}
+}

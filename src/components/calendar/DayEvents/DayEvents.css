@@ -1,0 +1,28 @@
+.baui-popover.baui-day-events {
+	gap: var(--baui-space-4);
+	padding: var(--baui-space-6);
+
+	& > .baui-heading {
+		padding: var(--baui-space-10) var(--baui-space-10) var(--baui-space-6);
+		margin: 0;
+		font-size: var(--baui-menu-title);
+		letter-spacing: var(--baui-menu-tracking);
+	}
+
+	& > ul {
+		display: grid;
+		gap: var(--baui-space-2);
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+
+	& > .baui-text {
+		padding: var(--baui-space-4) var(--baui-space-10) var(--baui-space-10);
+	}
+
+	& > .baui-action {
+		justify-self: start;
+		margin: var(--baui-space-4);
+	}
+}

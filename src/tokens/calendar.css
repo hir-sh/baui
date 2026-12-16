@@ -1,0 +1,17 @@
+:root {
+	--baui-event-row-radius: calc(var(--baui-space-14) * var(--baui-corner-scale));
+	--baui-event-mark: 2rem;
+	--baui-event-text: 0.78rem;
+	--baui-event-pad: 0.16rem 0.45rem;
+	--baui-event-radius: calc(var(--baui-space-6) * var(--baui-corner-scale));
+	--baui-event-dot: 0.4rem;
+	--baui-day-pad: var(--baui-space-6);
+	--baui-day-radius: calc(var(--baui-space-12) * var(--baui-corner-scale));
+	--baui-day-size: 1.75rem;
+	--baui-day-text: 0.84rem;
+	--baui-day-gap: var(--baui-space-4);
+	--baui-day-min: 6.5rem;
+	--baui-day-compact-min: 3rem;
+	--baui-category-pad: 0.3rem 0.8rem;
+	--baui-category-size: 2.25rem;
+}
