@@ -103,3 +103,63 @@ test("a sortable comparison keeps its headers and scrolls locally", async ({ col
 	await page.keyboard.press("Tab");
 	await expect(button).toBeFocused();
 });
+
+const selectable = (busy: boolean) =>
+	h(
+		DataTable,
+		{ "aria-busy": busy, "aria-label": busy ? "Updating" : "Orders" },
+		h(
+			"thead",
+			null,
+			h(
+				"tr",
+				null,
+				h("th", { scope: "col" }, "Pick"),
+				h("th", { scope: "col" }, "Customer"),
+				h("th", { scope: "col" }, "Gift"),
+			),
+		),
+		h(
+			"tbody",
+			null,
+			["Avery", "Sam"].map((name) =>
+				h(
+					"tr",
+					{ key: name },
+					h("td", null, h("input", { "aria-label": `Select ${name}`, type: "checkbox" })),
+					h("td", { "data-cell": "primary" }, name),
+					h(
+						"td",
+						null,
+						h("input", { "aria-label": `Gift wrap for ${name}`, role: "switch", type: "checkbox" }),
+					),
+				),
+			),
+		),
+	);
+
+// Forced colors keep the alpha of a transparent fill but change its color.
+const clear = /, 0\)$/u;
+
+test("a checked first-cell checkbox fills its row, also without scripts", async ({ colorScheme, noScripts, page }) => {
+	for (const browserPage of [page, noScripts]) {
+		await openUI(browserPage, selectable(false), colorScheme);
+		const table = browserPage.getByRole("table", { name: "Orders" });
+		const avery = table.getByRole("row", { name: /Avery/u });
+		const sam = table.getByRole("row", { name: /Sam/u });
+		await expect(avery).toHaveCSS("background-color", clear);
+		await table.getByRole("checkbox", { name: "Select Avery" }).check();
+		await expect(avery).not.toHaveCSS("background-color", clear);
+		await table.getByRole("switch", { name: "Gift wrap for Sam" }).check();
+		await expect(sam).toHaveCSS("background-color", clear);
+		await table.getByRole("checkbox", { name: "Select Avery" }).uncheck();
+		await expect(avery).toHaveCSS("background-color", clear);
+	}
+});
+
+test("busy rows read quieter until the update ends", async ({ colorScheme, page }) => {
+	await openUI(page, h("div", null, selectable(false), selectable(true)), colorScheme);
+	const cell = (name: string) => page.getByRole("table", { name }).getByRole("cell", { name: "Avery", exact: true });
+	const ink = await cell("Orders").evaluate((element) => getComputedStyle(element).color);
+	await expect(cell("Updating")).not.toHaveCSS("color", ink);
+});
