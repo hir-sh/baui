@@ -85,11 +85,10 @@
 }
 
 /*
- * One saturated accent per screen: a hero card or the confirm action of a sheet. Themed roots
- * declare it again, as the theme tokens will once the light-dark fallback lands, so a dark subtree
- * never inherits the light accent. Keep this selector in step with theme.css.
+ * One saturated accent per screen: a hero card or the confirm action of a sheet. Declared on the
+ * root only, like the theme tokens, so an app can override it there or on any wrapper.
  */
-:where(:root, .baui, [data-theme]) {
+:root {
 	--baui-accent: light-dark(#6c47e0, #7a58f0);
 	--baui-accent-hover: light-dark(#5a36cf, #6a47e2);
 	--baui-accent-pressed: light-dark(#4c2bb8, #5c39d2);
@@ -98,7 +97,7 @@
 
 /* Forced colors replace tints. Marks and outlines that read these roles stay visible. */
 @media (forced-colors: active) {
-	:where(:root, .baui, [data-theme], [data-tone]) {
+	:where(:root, [data-tone]) {
 		--baui-tone-surface: Canvas;
 		--baui-tone-edge: CanvasText;
 		--baui-tone-ink: CanvasText;
