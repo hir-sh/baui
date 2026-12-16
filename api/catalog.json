@@ -2231,13 +2231,25 @@
 			"name": "Popover",
 			"runtime": true,
 			"description": "Match id to the button's popoverTarget. Auto mode supports Escape and outside clicks.",
-			"signature": "({ className, popover, ...props }: ClassAttributes<HTMLElement> & HTMLAttributes<HTMLElement> & { id: string; }) => Element",
+			"signature": "({ className, onOpenChange, onToggle, open, popover, ref, ...props }: PopoverProps) => Element",
 			"properties": [
 				{
 					"name": "id",
 					"optional": false,
 					"type": "string",
-					"description": ""
+					"description": "Match the id to the opener's popoverTarget."
+				},
+				{
+					"name": "open",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Show or hide the popover from state. Escape and outside clicks still close it, so update open from onOpenChange."
+				},
+				{
+					"name": "onOpenChange",
+					"optional": true,
+					"type": "((open: boolean) => void) | undefined",
+					"description": "Called with true or false whenever the popover opens or closes, including light dismissal."
 				}
 			],
 			"native": [

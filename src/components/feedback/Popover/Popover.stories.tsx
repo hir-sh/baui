@@ -1,4 +1,5 @@
 import { example } from "@stories/example";
+import { fn } from "storybook/test";
 
 import Button from "@/components/actions/Button";
 import Heading from "@/components/foundations/Heading";
@@ -23,6 +24,10 @@ export const Playground = example(
 			<Popover aria-labelledby="delivery" {...props} />
 		</Panel>
 	),
+	{
+		// Report open and close in the Actions panel, or leave the popover without a listener.
+		onOpenChange: { control: "select", options: ["Action", "None"], mapping: { Action: fn(), None: undefined } },
+	},
 );
 
 export const Translated = {
