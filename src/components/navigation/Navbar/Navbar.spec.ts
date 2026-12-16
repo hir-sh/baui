@@ -39,6 +39,30 @@ test("automatic navigation docks on phones and moves into the header on larger s
 	await expect(selected).toHaveAttribute("aria-current", "page");
 });
 
+test("the phone dock stays concentric with its link pills on one row and when they wrap", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 375, height: 667 });
+	await openUI(page, h(Navbar, { "aria-label": "Shop" }, destinations), colorScheme);
+	const dock = page.locator(".baui-navbar-links");
+	const first = page.getByRole("link", { name: "Overview" });
+	const last = page.getByRole("link", { name: "Products" });
+	const measure = async () => {
+		const outer = await bounds(dock);
+		const pill = await bounds(first);
+		const radius = await dock.evaluate((el) => Number.parseFloat(getComputedStyle(el).borderTopLeftRadius));
+		return { expected: pill.top - outer.top + pill.height / 2, radius, rows: (await bounds(last)).top > pill.top };
+	};
+	const row = await measure();
+	expect(row.rows).toBe(false);
+	expect(row.radius).toBeCloseTo(row.expected, 0);
+	await page.addStyleTag({ content: "html { font-size: 32px }" });
+	const wrapped = await measure();
+	expect(wrapped.rows).toBe(true);
+	expect(wrapped.radius).toBeCloseTo(wrapped.expected, 0);
+});
+
 test("sticky navigation stays above a linked section after a jump", async ({ colorScheme, page }) => {
 	const nav = h(Navbar, { position: "sticky", "aria-label": "Store" }, destinations);
 	const block = { style: { minHeight: "110vh" } };

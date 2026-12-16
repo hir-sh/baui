@@ -17,7 +17,7 @@ type NavbarProps = Navigation & {
 const Navbar = ({ brand, children, className, footer, position = "auto", ...props }: NavbarProps) => (
 	<nav {...props} className={classes("baui-navbar", className)} data-position={position}>
 		{filled(brand) && <div className="baui-navbar-brand">{brand}</div>}
-		{children}
+		<div className="baui-navbar-links">{children}</div>
 		{filled(footer) && <div className="baui-navbar-footer">{footer}</div>}
 	</nav>
 );

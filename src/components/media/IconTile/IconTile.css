@@ -9,8 +9,10 @@
 	color: var(--baui-ink);
 	background: var(--baui-soft);
 
-	/* Inside out: the corner equals the inset of the icon. */
-	border-radius: calc((var(--baui-tile-size) - var(--baui-tile-icon)) / 2 * var(--baui-corner-scale));
+	/* Inside out: the corner equals the inset of the icon, which has no curve of its own. */
+	--baui-shape-inset: calc((var(--baui-tile-size) - var(--baui-tile-icon)) / 2);
+	--baui-shape-inner: 0rem;
+	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
 
 	&[data-size="sm"] {

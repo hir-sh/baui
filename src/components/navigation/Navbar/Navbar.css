@@ -16,17 +16,40 @@
 	inset: auto 0 max(var(--baui-space-16), env(safe-area-inset-bottom));
 	z-index: 5;
 	inline-size: calc(100% - var(--baui-inset));
-	max-block-size: min(5rem, 50dvh);
 	margin-inline: auto;
-	overflow: auto;
-	overscroll-behavior: contain;
-	border-radius: var(--baui-pill);
-	box-shadow: var(--baui-dock-shadow);
 }
 
+/* Outside the dock the links sit in the bar itself. */
+.baui-navbar-links {
+	display: contents;
+}
+
+/* In the dock the link group is the surface, so its corner follows the link pills as they wrap. */
 @media (width < 39rem) {
 	.baui-navbar:is([data-position="auto"], [data-position="auto-sidebar"], [data-position="bottom"]) {
+		padding: 0;
 		container: baui-dock / inline-size;
+		background: none;
+		box-shadow: none;
+	}
+
+	@container baui-dock (width >= 0) {
+		/* NavbarLink.css sets the inner curve: half a link, which it shortens on short or narrow docks. */
+		.baui-navbar-links {
+			--baui-shape-inset: var(--baui-space-6);
+			display: flex;
+			flex: 1 1 100%;
+			flex-wrap: wrap;
+			gap: var(--baui-space-2);
+			max-block-size: min(5rem, 50dvh);
+			padding: var(--baui-space-6);
+			overflow: auto;
+			overscroll-behavior: contain;
+			background: var(--baui-panel);
+			border-radius: var(--baui-group-radius);
+			corner-shape: var(--baui-pill-shape);
+			box-shadow: var(--baui-dock-shadow);
+		}
 	}
 }
 
@@ -39,23 +62,13 @@
 	}
 }
 
-/* When four targets no longer fit, keep two rows inside the reserved dock space. */
-@container baui-dock (width < 13rem) {
-	.baui-navbar-link {
-		flex-basis: calc(50% - var(--baui-space-1));
-		min-block-size: max(44px, var(--baui-space-32));
-
-		& > [aria-hidden] {
-			display: none;
-		}
-	}
-}
-
 @supports (backdrop-filter: blur(1px)) {
 	@media (width < 39rem) and (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
-		.baui-navbar:is([data-position="auto"], [data-position="auto-sidebar"], [data-position="bottom"]) {
-			background: var(--baui-dock-glass);
-			backdrop-filter: blur(13px) saturate(175%);
+		@container baui-dock (width >= 0) {
+			.baui-navbar-links {
+				background: var(--baui-dock-glass);
+				backdrop-filter: blur(13px) saturate(175%);
+			}
 		}
 	}
 }
@@ -71,16 +84,16 @@
 		position: static;
 		z-index: auto;
 		inline-size: auto;
-		max-block-size: none;
 		margin: 0;
-		overflow: visible;
-		border-radius: var(--baui-pill);
-		box-shadow: var(--baui-shadow);
 	}
 
 	.baui-navbar[data-position="bottom"] {
 		inline-size: min(34rem, 100% - var(--baui-inset));
+		max-block-size: min(5rem, 50dvh);
+		overflow: auto;
+		overscroll-behavior: contain;
 		background: var(--baui-panel);
+		box-shadow: var(--baui-dock-shadow);
 	}
 }
 
@@ -121,7 +134,9 @@
 	inline-size: 12.5rem;
 	max-inline-size: 100%;
 	container: baui-sidebar / inline-size;
-	border-radius: var(--baui-panel-radius);
+
+	--baui-shape-inset: var(--baui-pad);
+	border-radius: var(--baui-surface-radius);
 }
 
 /* Docks on phones through the rules above, then stands beside the page. */
@@ -136,7 +151,9 @@
 		max-block-size: calc(100dvh - var(--baui-space-32));
 		container: baui-sidebar / inline-size;
 		overflow: auto;
-		border-radius: var(--baui-panel-radius);
+
+		--baui-shape-inset: var(--baui-pad);
+		border-radius: var(--baui-surface-radius);
 	}
 }
 
@@ -183,24 +200,10 @@
 	}
 }
 
-/* Links, brand and footer adapt to the sidebar through its container. */
+/* Brand and footer adapt to the sidebar through its container, as NavbarLink does. */
 @container baui-sidebar (width >= 0) {
 	.baui-navbar-brand {
 		margin-block-end: var(--baui-space-12);
-	}
-
-	.baui-navbar-link {
-		flex: none;
-		flex-direction: row;
-		gap: var(--baui-space-8);
-		justify-content: start;
-		padding-inline: var(--baui-space-16);
-		font-size: var(--baui-text-md);
-		text-align: start;
-	}
-
-	.baui-navbar-count {
-		margin-inline-start: auto;
 	}
 }
 
@@ -216,11 +219,6 @@
 		padding: 0;
 	}
 
-	.baui-navbar-link {
-		justify-content: center;
-		padding: 0;
-	}
-
 	:is(.baui-navbar-brand > :not(:first-child), .baui-navbar-link > span + span:not(.baui-badge)) {
 		position: absolute;
 		inline-size: 1px;
@@ -230,9 +228,21 @@
 	}
 }
 
-/* Forced colors drop the panel fill, so the sidebar and its dock keep an outline. */
+/* Forced colors drop the panel fill, so the sidebar and its dock keep an outline on their surface. */
 @media (forced-colors: active) {
-	.baui-navbar:is([data-position="sidebar"], [data-position="auto-sidebar"]) {
+	.baui-navbar[data-position="sidebar"] {
 		border: 1px solid CanvasText;
+	}
+
+	@media (width >= 39rem) {
+		.baui-navbar[data-position="auto-sidebar"] {
+			border: 1px solid CanvasText;
+		}
+	}
+
+	@container baui-dock (width >= 0) {
+		.baui-navbar[data-position="auto-sidebar"] > .baui-navbar-links {
+			border: 1px solid CanvasText;
+		}
 	}
 }

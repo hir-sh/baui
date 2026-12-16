@@ -1,3 +1,13 @@
+/* One link height for the links and the docked link group's corner, so the two stay concentric. */
+.baui-navbar,
+.baui-navbar-link {
+	--baui-dock-link: 3.375rem;
+}
+
+.baui-navbar .baui-navbar-links {
+	--baui-shape-inner: calc(var(--baui-dock-link) / 2);
+}
+
 .baui-navbar-link {
 	position: relative;
 	display: flex;
@@ -6,7 +16,7 @@
 	gap: var(--baui-dock-gap);
 	align-items: center;
 	justify-content: center;
-	min-block-size: 3.375rem;
+	min-block-size: var(--baui-dock-link);
 	padding-inline: var(--baui-space-2);
 	font-size: var(--baui-text-xs);
 	line-height: var(--baui-dock-leading);
@@ -54,6 +64,52 @@
 		& > [aria-hidden] {
 			display: none;
 		}
+	}
+
+	/* The dock's corner follows its links: space-6 plus half their height. */
+	.baui-navbar .baui-navbar-links {
+		--baui-shape-inner: calc(var(--baui-target) / 2);
+	}
+}
+
+/* When four targets no longer fit, keep two rows inside the reserved dock space. The query measures
+   the nav, whose padding moved to the link group: 13rem of links plus 0.75rem of padding. */
+@container baui-dock (width < 13.75rem) {
+	.baui-navbar .baui-navbar-links {
+		--baui-shape-inner: calc(max(44px, var(--baui-space-32)) / 2);
+	}
+
+	.baui-navbar-link {
+		flex-basis: calc(50% - var(--baui-space-1));
+		min-block-size: max(44px, var(--baui-space-32));
+
+		& > [aria-hidden] {
+			display: none;
+		}
+	}
+}
+
+/* In the sidebar links lay out in a row, and the icon rail centers them. */
+@container baui-sidebar (width >= 0) {
+	.baui-navbar-link {
+		flex: none;
+		flex-direction: row;
+		gap: var(--baui-space-8);
+		justify-content: start;
+		padding-inline: var(--baui-space-16);
+		font-size: var(--baui-text-md);
+		text-align: start;
+	}
+
+	.baui-navbar-count {
+		margin-inline-start: auto;
+	}
+}
+
+@container baui-sidebar (width < 8rem) {
+	.baui-navbar-link {
+		justify-content: center;
+		padding: 0;
 	}
 }
 
