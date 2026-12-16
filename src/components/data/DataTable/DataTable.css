@@ -23,7 +23,7 @@
 		}
 	}
 
-	& :where(thead th, [data-cell="date"]) {
+	& :where(thead th, [data-cell="date"], [aria-busy="true"] > tbody) {
 		color: var(--baui-mute);
 	}
 
@@ -96,6 +96,16 @@
 
 	& :where(th) > button:enabled:active {
 		background: var(--baui-pressed);
+	}
+
+	& :where(tbody tr:has(> :first-child input[type="checkbox"]:not([role="switch"]):checked)) {
+		background: var(--baui-soft);
+	}
+
+	@media (forced-colors: active) {
+		& :where([aria-busy="true"] > tbody) {
+			color: GrayText;
+		}
 	}
 }
 
@@ -183,7 +193,7 @@
 			}
 
 			& [data-cell="amount"] {
-				grid-area: 1/2;
+				grid-area: 1 / amount;
 				font-size: var(--baui-record-text);
 				font-weight: var(--baui-weight-620);
 			}
@@ -233,10 +243,6 @@
 
 				& [data-cell="secondary"] {
 					padding: 0;
-				}
-
-				& [data-cell="amount"] {
-					grid-area: 1/3;
 				}
 			}
 		}

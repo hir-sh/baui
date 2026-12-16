@@ -975,20 +975,20 @@
 		{
 			"name": "DataTable",
 			"runtime": true,
-			"description": "Supply a caption or accessible name. For compact records, mark cells with data-cell=\"id\", \"primary\", \"secondary\", \"date\", \"status\" or \"amount\". Mark the date header too. Compact previews hide static dates on narrow screens. Use SortHeader for sortable columns.",
+			"description": "Supply a caption or accessible name. For compact records, mark cells with data-cell=\"id\", \"primary\", \"secondary\", \"date\", \"status\" or \"amount\". Mark the date header too. Compact previews hide static dates on narrow screens. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status message. A checked checkbox in a row's first cell marks the row as selected.",
 			"signature": "({ className, compact, scrollProps, ...props }: TableProps) => Element",
 			"properties": [
 				{
 					"name": "compact",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": ""
+					"description": "Reflow rows marked with data-cell into compact records when the table is narrow."
 				},
 				{
 					"name": "scrollProps",
 					"optional": true,
 					"type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement> | undefined",
-					"description": ""
+					"description": "Props for the scroll area around the table, e.g. a ref to move focus to the results."
 				}
 			],
 			"native": [
