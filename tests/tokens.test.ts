@@ -84,6 +84,11 @@ it("keeps text on every tone readable and its marks visible in both themes", () 
 		check(`${fill} under its text`, accent?.get("--baui-accent-ink"), accent?.get(fill), 4.5);
 	}
 	check("accent on panel", accent?.get("--baui-accent"), panel, 3);
-	expect(named).toHaveLength(11);
+	const covered = named.flatMap(([selector]) =>
+		[...selector.matchAll(/data-tone="([a-z]+)"/gu)].map((match) => match[1]),
+	);
+	const names = ["blue", "sky", "mint", "green", "lime", "yellow", "amber", "peach", "pink", "red", "lavender"];
+	const aliases = ["info", "success", "warning", "danger", "error"];
+	expect(covered.toSorted()).toEqual([...names, ...aliases].toSorted());
 	expect(failures).toEqual([]);
 });
