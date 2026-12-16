@@ -15,13 +15,16 @@ const size = (value: Field["value"]) => String(value ?? "").length;
 const isSubmit = (element: Element): element is HTMLButtonElement | HTMLInputElement =>
 	(element instanceof HTMLButtonElement || element instanceof HTMLInputElement) && element.type === "submit";
 
+/** The form of the reply field, when the event comes from that field and not from an attachment. */
+const replyForm = (target: EventTarget | null, fieldId: string) =>
+	target instanceof HTMLTextAreaElement && target.id === fieldId ? target.form : null;
+
 /**
- * Submit a line break typed with Enter, like Enter in a single-line field: through the first send button,
- * and not while it is disabled. The Enter that confirms composed text never inserts a line break.
+ * Submit a line break typed with Enter in the reply field, like Enter in a single-line field: through the
+ * first send button, and not while it is disabled. The Enter that confirms composed text never inserts one.
  */
-const submitLineBreak = (event: globalThis.InputEvent, shift: boolean) => {
-	const { target } = event;
-	const form = target instanceof HTMLTextAreaElement ? target.form : null;
+const submitLineBreak = (event: globalThis.InputEvent, fieldId: string, shift: boolean) => {
+	const form = replyForm(event.target, fieldId);
 	if (form === null || event.inputType !== "insertLineBreak" || event.isComposing || shift) {
 		return;
 	}
@@ -46,14 +49,14 @@ export const useDraft = (field: Field, enterSubmits: boolean) => {
 				return undefined;
 			}
 			const lineBreak = (event: globalThis.InputEvent) => {
-				submitLineBreak(event, shiftRef.current);
+				submitLineBreak(event, id, shiftRef.current);
 			};
 			body.addEventListener("beforeinput", lineBreak);
 			return () => {
 				body.removeEventListener("beforeinput", lineBreak);
 			};
 		},
-		[enterSubmits],
+		[enterSubmits, id],
 	);
 	return {
 		id,
