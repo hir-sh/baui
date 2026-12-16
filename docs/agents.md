@@ -76,7 +76,7 @@ Results go to `reports/agents/<label>/<task>/`. Each run takes about five minute
 
 ### Vite build note
 
-Vite 8 minifies CSS with Lightning CSS for `chrome111`. That target rewrites `light-dark()` into a fallback that resolves to an invalid value, so a production build loses every package color while `vite dev` looks right. The eval app sets `build.cssTarget` to the browsers the package supports, so all conditions compare guidance rather than this bug. Remove the setting once the package fix ships.
+Vite 8 minifies CSS with Lightning CSS for `chrome111`, which lowers `light-dark()`. Until 67f2b9f that left every package color invalid in a production build, so the recorded baseline and kit runs set `build.cssTarget` in the eval app for every condition. The theme now redeclares its tokens for lowered builds, and `tools/package/lightning.ts` checks them at pack time. The eval app and the skill therefore keep Vite's defaults.
 
 ## Baseline
 
