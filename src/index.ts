@@ -76,4 +76,5 @@ export { default as SkipLink } from "./components/navigation/SkipLink";
 export { default as Step } from "./components/navigation/Step";
 export { default as Stepper } from "./components/navigation/Stepper";
 export { default as Tabs } from "./components/navigation/Tabs";
+export { default as Tree } from "./components/navigation/Tree";
 export { tokens } from "./tokens";
