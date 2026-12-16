@@ -137,6 +137,29 @@ it("pairs a changed component spec with its unit test and targets only that brow
 	expect(result.stdout).not.toContain(`${stem}.spec.ts`);
 });
 
+it("runs only the browser specs of changed components and changed e2e specs before a push", () => {
+	const { cwd, node } = workspace();
+	const stem = "src/components/actions/Action/Action";
+	mkdirSync(join(cwd, "src/components/actions/Action"), { recursive: true });
+	mkdirSync(join(cwd, "e2e"));
+	writeFileSync(join(cwd, `${stem}.spec.ts`), "");
+	writeFileSync(join(cwd, "e2e/menu.spec.ts"), "");
+	const plan = pathToFileURL(resolve("tools/sensors/plan.ts")).href;
+	const pick = (paths: string[]): unknown => {
+		const code = `import { changedSpecs } from '${plan}'; console.log(JSON.stringify(changedSpecs(${JSON.stringify(paths)}) ?? null));`;
+		return JSON.parse(node("--input-type=module", "-e", code).stdout);
+	};
+	expect(
+		pick(["src/tokens/index.ts", "src/components/forms/Gone/Gone.css", "src/components/actions/index.ts"]),
+	).toBeNull();
+	expect(pick([`${stem}.css`, `${stem}.tsx`, "e2e/menu.spec.ts", "e2e/fixture.ts"])).toEqual([
+		"playwright",
+		"test",
+		"e2e/menu\\.spec\\.ts$",
+		`${stem}\\.spec\\.ts$`,
+	]);
+});
+
 it("rejects unit evidence that passes only the harness tests", () => {
 	const { cwd, node } = workspace();
 	mkdirSync(join(cwd, "src/components/actions/Action"), { recursive: true });

@@ -50,6 +50,23 @@ export const fast = (paths: string[], watching = false) => {
 	return [checks];
 };
 
+// Before a push, run the browser specs of changed components and changed e2e specs in every
+// profile. CI runs the full matrix, and shared inputs such as tokens are left to it.
+export const changedSpecs = (paths: string[]): Command | undefined => {
+	const specs = new Set<string>();
+	for (const path of paths) {
+		const folder = /^(?<dir>src\/components\/[^/]+\/(?<name>[^/]+))\//u.exec(path)?.groups;
+		const spec = folder ? `${String(folder["dir"])}/${String(folder["name"])}.spec.ts` : path;
+		if (spec.endsWith(".spec.ts") && existsSync(spec)) {
+			specs.add(spec);
+		}
+	}
+	if (!specs.size) {
+		return undefined;
+	}
+	return ["playwright", "test", ...[...specs].sort().map((spec) => `${spec.replaceAll(".", "\\.")}$`)];
+};
+
 const findSpec = (name: string) => {
 	if (!/^[\w/-]+$/u.test(name)) {
 		throw new Error("Pass a component name or source path without extension");

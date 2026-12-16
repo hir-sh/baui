@@ -1,19 +1,27 @@
+import process from "node:process";
+
+import { shard } from "./tools/ci/shard.ts";
 import { workers } from "./tools/parallel.ts";
 
 // Same options on every machine. Only the worker count grows with the cores.
+// CI sets MUTATION_SHARD to split the files over parallel jobs. Every other run mutates them all.
 export default {
-	mutate: [
-		"src/**/*.{ts,tsx}",
-		"!src/components/*/*/*.test.tsx",
-		"!src/components/*/*/*.spec.ts",
-		"!src/components/*/*/*.stories.tsx",
-		"tools/policy.ts",
-		"tools/bump.ts",
-		"tools/version.ts",
-		"tools/agents/{metrics,report,transcript}.ts",
-		"tools/visual/{references,spacing,tints}.ts",
-		"tools/catalog/{init,kit,lookup,mcp}.js",
-	],
+	mutate: shard(
+		[
+			"src/**/*.{ts,tsx}",
+			"!src/components/*/*/*.test.tsx",
+			"!src/components/*/*/*.spec.ts",
+			"!src/components/*/*/*.stories.tsx",
+			"tools/policy.ts",
+			"tools/bump.ts",
+			"tools/version.ts",
+			"tools/agents/{metrics,report,transcript}.ts",
+			"tools/visual/{references,spacing,tints}.ts",
+			"tools/catalog/{init,kit,lookup,mcp}.js",
+			"tools/ci/shard.ts",
+		],
+		process.env.MUTATION_SHARD,
+	),
 	ignorePatterns: ["ref", "coverage", "dist", "reports", "test-results", "playwright-report"],
 	testRunner: "vitest",
 	coverageAnalysis: "perTest",

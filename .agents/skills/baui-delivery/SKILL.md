@@ -9,7 +9,7 @@ description: Use for autonomous BAUI work, resuming a task, independent review, 
 2. Reproduce the issue. Use [focused checks](../../../docs/sensors.md) as you edit. Start long checks in the background once inputs are stable. Review the diff or prepare evidence while they run. Never use a partial or stale result as full proof.
 3. Fix the cause and run the failed case first. After two failed repairs of the same finding without new evidence, mark the task blocked. Record the exact failure, attempts, next experiment and input ID. Continue only independent work. Never weaken a check or update its baseline to make it pass.
 4. For behavior or API changes request independent read-only review. Provide intent, exclusions, diff base, current revision, checks and untracked paths. Ask for file, line, consequence and reproduction. For shared high-impact changes split review by behavior, accessibility and API. No nested review. Validate findings. Ignore style-only preferences. Review only later edits and outstanding findings on follow-up. Stop after three rounds. Unresolved material findings block delivery.
-5. Check the final revision with `pnpm run verify`. Record proof, known gaps and the next action. Stop locally unless the user requested external delivery. Follow team approval and push rules at every boundary.
+5. Check the final revision with the full verification: the `verify` check on GitHub after a push, or `pnpm run verify` when delivery stays local. Record proof, known gaps and the next action. Stop locally unless the user requested external delivery. Follow team approval and push rules at every boundary.
 
 ## PR delivery
 

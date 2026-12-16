@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-import { head } from "./inputs.ts";
+import { changes, head } from "./inputs.ts";
+import { changedSpecs } from "./plan.ts";
 import { readiness } from "./state.ts";
 
 const updates = readFileSync(0, "utf8").trim().split("\n");
@@ -15,8 +16,14 @@ if (commits.length) {
 	if (dirty()) {
 		throw new Error("Push from a clean checkout so verification covers the pushed tree");
 	}
+	// CI runs the full verification in parallel jobs. A push needs the static checks with unit
+	// tests, plus the browser specs of changed components. A full local pass skips them.
 	if (readiness().code !== 0) {
-		execFileSync("pnpm", ["run", "verify"], { stdio: "inherit" });
+		execFileSync("pnpm", ["run", "check"], { stdio: "inherit" });
+		const browser = changedSpecs(changes());
+		if (browser) {
+			execFileSync("pnpm", ["exec", ...browser], { stdio: "inherit" });
+		}
 	}
 	if (head() !== current || dirty()) {
 		throw new Error("Checkout changed during verification");
