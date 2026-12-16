@@ -111,6 +111,35 @@ it("moves by day with arrows, to the week ends with Home and End and by week wit
 	expect(change).toHaveBeenCalledTimes(steps.length);
 });
 
+it("keeps focus on the checked day until the caller accepts a key move", async () => {
+	const user = userEvent.setup();
+	const strip = (date: string) => (
+		<WeekStrip aria-label="Week" date={date} labels={labels} lang="en-GB" onDateChange={vi.fn()} />
+	);
+	const { rerender } = render(strip("2026-12-10"));
+	day("Thursday, 10 December 2026").focus();
+	await user.keyboard("{ArrowRight}");
+	expect(day("Thursday, 10 December 2026")).toHaveFocus();
+	expect(day("Thursday, 10 December 2026")).toBeChecked();
+	rerender(strip("2026-12-11"));
+	expect(day("Friday, 11 December 2026")).toHaveFocus();
+	await user.keyboard("{End}");
+	rerender(strip("2026-12-13"));
+	expect(day("Sunday, 13 December 2026")).toHaveFocus();
+	await user.keyboard("{ArrowRight}");
+	rerender(strip("2026-12-14"));
+	expect(day("Monday, 14 December 2026")).toHaveFocus();
+	expect(screen.getAllByRole("radio")[0]).toHaveAttribute("value", "2026-12-14");
+	// A rejected move is forgotten once another key is pressed or focus moves on.
+	await user.keyboard("{ArrowRight}a");
+	rerender(strip("2026-12-15"));
+	expect(day("Monday, 14 December 2026")).toHaveFocus();
+	await user.keyboard("{ArrowRight}");
+	await user.click(document.body);
+	rerender(strip("2026-12-16"));
+	expect(document.body).toHaveFocus();
+});
+
 it("mirrors left and right in right-to-left layouts and starts the week on the given day", async () => {
 	const user = userEvent.setup();
 	render(

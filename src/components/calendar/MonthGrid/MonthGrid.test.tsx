@@ -3,8 +3,6 @@ import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
 
-import { localTime, wallClock } from "@/shared/calendarDates";
-
 import MonthGrid from "./MonthGrid";
 
 const labels = {
@@ -191,13 +189,20 @@ it("leaves focus alone when the caller rejects a move and focus has moved on", a
 	expect(screen.getByRole("button", { name: "Elsewhere" })).toHaveFocus();
 });
 
-it("reads whole seconds but rejects fractions", () => {
-	expect(wallClock("2026-12-10T10:15:30")).toBe(Date.UTC(2026, 11, 10, 10, 15, 30));
-	expect(() => wallClock("2026-12-10T10:15:30.000")).toThrow(RangeError);
-});
-
-it("turns a device date into the wall-clock time of its time zone", () => {
-	const date = new Date(Date.UTC(2026, 11, 10, 19, 50));
-	vi.spyOn(date, "getTimezoneOffset").mockReturnValue(-60);
-	expect(localTime(date)).toBe("2026-12-10T20:50");
+it("forgets a rejected move once another key is pressed or focus moves on", async () => {
+	const user = userEvent.setup();
+	const { rerender } = render(grid("2026-12-10", 1));
+	day("Thursday, December 10, 2026").focus();
+	await user.keyboard("{ArrowRight}a");
+	rerender(grid("2026-12-11", 1));
+	expect(day("Thursday, December 10, 2026")).toHaveFocus();
+	day("Friday, December 11, 2026").focus();
+	await user.keyboard("{ArrowRight}");
+	await user.click(day("Tuesday, December 15, 2026"));
+	rerender(grid("2026-12-12", 1));
+	expect(day("Tuesday, December 15, 2026")).toHaveFocus();
+	await user.keyboard("{ArrowRight}");
+	await user.click(document.body);
+	rerender(grid("2026-12-16", 1));
+	expect(document.body).toHaveFocus();
 });

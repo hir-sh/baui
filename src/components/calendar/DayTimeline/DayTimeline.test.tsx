@@ -132,7 +132,7 @@ it("shows a calendar day as cards under a week strip and steps one day at a time
 				views: { name: "View", day: "Day", month: "Month", previousDay: "Previous day", nextDay: "Next day" },
 			}}
 			lang="en-GB"
-			now="2026-12-10T20:50"
+			now="2026-12-10T20:50:30"
 			onSlotSelect={slot}
 			onViewChange={change}
 		/>,
@@ -144,7 +144,7 @@ it("shows a calendar day as cards under a week strip and steps one day at a time
 		screen.getByRole("radio", { name: "Thursday, 10 December 2026, 5 events" }),
 	);
 	expect(document.querySelectorAll(".baui-event[data-variant=card]")).toHaveLength(5);
-	expect(screen.getByText("20:50")).toBeVisible();
+	expect(screen.getByText("20:50")).toHaveAttribute("dateTime", "2026-12-10T20:50:30");
 	await user.click(screen.getByRole("button", { name: "Next day" }));
 	expect(screen.getByRole("heading", { name: "Fri 11 Dec" })).toBeVisible();
 	expect(screen.queryByText("20:50")).not.toBeInTheDocument();

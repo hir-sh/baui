@@ -1,9 +1,10 @@
-import { type ComponentPropsWithRef, type KeyboardEvent, useId, useState } from "react";
+import { type ComponentPropsWithRef, type KeyboardEvent, useEffect, useId, useState } from "react";
 
-import { addDays, isoDay, localTime, moveStripDay, startOfWeek, wallClock, weekIndex } from "@/shared/calendarDates";
+import { useControlled } from "@/hooks/useControlled";
+import { addDays, dateFormat, dayOf, deviceTime, moveStripDay, startOfWeek, wallClock } from "@/shared/calendarDates";
 import { eventsOn, joinLabel, placeEvents } from "@/shared/calendarEvents";
 import { classes } from "@/shared/classes";
-import { shortcut } from "@/shared/rove";
+import { followsMove, forgetMove, pendMove, shortcut } from "@/shared/rove";
 import type { CalendarEvent, EventCalendarLabels } from "@/types/calendar";
 
 type WeekStripProps = Omit<ComponentPropsWithRef<"fieldset">, "children" | "defaultValue" | "onChange"> & {
@@ -27,15 +28,11 @@ type WeekStripProps = Omit<ComponentPropsWithRef<"fieldset">, "children" | "defa
 
 const none: readonly CalendarEvent[] = [];
 
-const names = (lang: string) => {
-	const format = (options: Intl.DateTimeFormatOptions) =>
-		new Intl.DateTimeFormat(lang, { calendar: "gregory", timeZone: "UTC", ...options });
-	return {
-		full: format({ dateStyle: "full" }),
-		weekday: format({ weekday: "short" }),
-		day: format({ day: "numeric" }),
-	};
-};
+const names = (lang: string) => ({
+	full: dateFormat(lang, { dateStyle: "full" }),
+	weekday: dateFormat(lang, { weekday: "short" }),
+	day: dateFormat(lang, { day: "numeric" }),
+});
 
 interface DayProps {
 	day: string;
@@ -62,6 +59,9 @@ const weekDay = ({ count, day, format, group, index, label, onKey, onSelect, sel
 				name={group}
 				type="radio"
 				value={day}
+				onBlur={(event) => {
+					forgetMove(event.currentTarget, "fieldset");
+				}}
 				onChange={() => {
 					onSelect(day);
 				}}
@@ -80,6 +80,17 @@ const weekDay = ({ count, day, format, group, index, label, onKey, onSelect, sel
 	);
 };
 
+/** Focus follows a keyboard move once the caller selects the requested day, unless focus has moved on. */
+const useFollowKeys = (group: string, selected: string) => {
+	useEffect(() => {
+		const input = document.querySelector<HTMLInputElement>(`input[name="${group}"]:checked`);
+		const strip = input?.closest("fieldset");
+		if (input && strip && followsMove(strip, selected)) {
+			input.focus();
+		}
+	}, [group, selected]);
+};
+
 /** One week of day pills with event dots. Name it with aria-label or aria-labelledby. */
 const WeekStrip = ({
 	className,
@@ -94,24 +105,19 @@ const WeekStrip = ({
 	...props
 }: WeekStripProps) => {
 	const groupId = useId();
-	const [clock] = useState(() => localTime(new Date()));
-	const today = isoDay(wallClock(now ?? clock));
-	const [own, setOwn] = useState(() => defaultDate ?? today);
-	const selected = isoDay(wallClock(date ?? own));
-	const select = (next: string) => {
-		setOwn(next);
-		onDateChange?.(next);
-	};
+	const [clock] = useState(deviceTime);
+	const today = dayOf(now ?? clock);
+	const [value, select] = useControlled(date, () => defaultDate ?? today, onDateChange);
+	const selected = dayOf(value);
+	useFollowKeys(groupId, selected);
 	const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
 		const rtl = event.currentTarget.matches(":dir(rtl)");
 		const next = shortcut(event)
 			? undefined
 			: moveStripDay(event.currentTarget.value, event.key, { rtl, weekStartsOn });
+		pendMove(event.currentTarget.closest("fieldset"), next);
 		if (next !== undefined) {
 			event.preventDefault();
-			// Pills keep their place across weeks, so focus moves to the place the new day takes.
-			const strip = event.currentTarget.closest(".baui-week-strip");
-			strip?.querySelectorAll("input")[weekIndex(next, weekStartsOn)]?.focus();
 			select(next);
 		}
 	};
