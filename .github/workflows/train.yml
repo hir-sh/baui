@@ -1,0 +1,42 @@
+name: Train
+
+# Each merge to main and each finished check run moves the next waiting pull request onto main.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [Quality, Review]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: train
+  cancel-in-progress: false
+
+jobs:
+  rebase:
+    # Off until the owner sets up the train app. See docs/github.md.
+    if: vars.TRAIN_CLIENT_ID != ''
+    environment: train
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A push with GitHub's own token starts no workflows, so the rebased head would get no checks.
+      - name: Sign in as the train app
+        id: train
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.TRAIN_CLIENT_ID }}
+          private-key: ${{ secrets.TRAIN_KEY }}
+          permission-checks: read
+          permission-contents: write
+          permission-pull-requests: write
+      - run: node tools/ci/train.js
+        env:
+          GH_TOKEN: ${{ steps.train.outputs.token }}
