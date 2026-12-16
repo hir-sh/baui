@@ -53,7 +53,7 @@
 	"components/feedback/Drawer/index.d.ts": "export { default } from \"./Drawer.js\";",
 	"components/feedback/EmptyState/EmptyState.d.ts": "import type { ComponentPropsWithRef } from \"react\";\ndeclare const EmptyState: ({ className, ...props }: ComponentPropsWithRef<\"div\">) => import(\"react\").JSX.Element;\nexport default EmptyState;",
 	"components/feedback/EmptyState/index.d.ts": "export { default } from \"./EmptyState.js\";",
-	"components/feedback/Popover/Popover.d.ts": "import type { ComponentPropsWithRef } from \"react\";\ndeclare const Popover: ({ className, popover, ...props }: ComponentPropsWithRef<\"section\"> & {\n    id: string;\n}) => import(\"react\").JSX.Element;\nexport default Popover;",
+	"components/feedback/Popover/Popover.d.ts": "import { type ComponentPropsWithRef } from \"react\";\ntype PopoverProps = ComponentPropsWithRef<\"section\"> & {\n    id: string;\n    open?: boolean;\n    onOpenChange?: (open: boolean) => void;\n};\ndeclare const Popover: ({ className, onOpenChange, onToggle, open, popover, ref, ...props }: PopoverProps) => import(\"react\").JSX.Element;\nexport default Popover;",
 	"components/feedback/Popover/index.d.ts": "export { default } from \"./Popover.js\";",
 	"components/feedback/Progress/Progress.d.ts": "import { type ComponentPropsWithRef, type ReactNode } from \"react\";\ntype ProgressProps = ComponentPropsWithRef<\"progress\"> & {\n    label?: ReactNode;\n    valueLabel?: ReactNode;\n    formatOptions?: Intl.NumberFormatOptions | undefined;\n};\ndeclare const Progress: ({ className, formatOptions, id, label, valueLabel, ...props }: ProgressProps) => import(\"react\").JSX.Element;\nexport default Progress;",
 	"components/feedback/Progress/index.d.ts": "export { default } from \"./Progress.js\";",
