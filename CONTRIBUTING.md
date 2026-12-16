@@ -15,6 +15,22 @@ AI agents build, review and release BAUI, and the gates below apply to every cha
 - [Delivery](.agents/skills/baui-delivery/SKILL.md) describes review and handoff. UI work also follows [forma-design](.agents/skills/forma-design/SKILL.md) and [baui-native](.agents/skills/baui-native/SKILL.md).
 - From an agent, run `pnpm run --silent catalog` to look up exports, or `node tools/catalog/cli.js --mcp` for the MCP tool.
 
+## Parallel work
+
+Several agents can work at once, each in its own worktree. These rules keep them from blocking each other.
+
+- Start each task in its own worktree from `origin/main`, e.g. `git worktree add -b feat/menu ../baui-menu origin/main`, then run `pnpm install` there before any long check. Never link `node_modules` from another worktree: pnpm commands reinstall through the link and change that worktree's install while its checks run.
+- Run heavy commands through `tools/sensors/heavy.sh`: `git push` (its hook runs the full verify), `pnpm run verify`, browser, visual and mutation runs, and Storybook builds. All worktrees share its slots, two by default (`BAUI_HEAVY_SLOTS`), first come first served.
+- Keep each pull request to one area. A bundle waits for its slowest review, and its fixes rerun the whole verify.
+- Leave a pull request that is only behind `main` to the [Train](.github/workflows/train.yml) workflow, which rebases one at a time on GitHub. Rebase locally only to resolve conflicts.
+- For conflicts in generated files, take `main`'s side, then regenerate and review:
+    - `src/tokens/index.ts`: `pnpm run tokens`.
+    - `api/public.json` and `api/catalog.json`: `node tools/build.ts && node tools/pack.ts --update-api`.
+    - The `components` list in `README.md`: `pnpm run docs:overview`.
+- Leave the [size limits](docs/package-checks.md) alone in feature pull requests. They catch bloat, not growth, and the owner decides on raising them.
+- When `main` fails, or a test fails only sometimes, fix it first in its own `hotfix/` pull request. A fix inside a feature pull request waits for that pull request's review.
+- Keep each pull request watched until it merges and its release publishes, so a failed check, a conflict or a review wakes its author.
+
 ## Test paths
 
 - Group components by purpose, like [Checkbox](src/components/forms/Checkbox). Each `src/components/group/Name/` contains `Name.tsx`, `index.ts`, `Name.css`, `Name.test.tsx` and `Name.spec.ts`. Export the public API through `src/index.ts`.
