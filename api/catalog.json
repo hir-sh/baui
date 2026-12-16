@@ -622,7 +622,7 @@
 					"name": "remaining",
 					"optional": true,
 					"type": "((left: number) => ReactNode) | undefined",
-					"description": "Characters left when field.maxLength is set, e.g. (left) => `${left} left`. Uses field.value when controlled."
+					"description": "Characters left, never below 0, when field.maxLength is set, e.g. (left) => `${left} left`. Uses field.value when controlled."
 				}
 			],
 			"native": [

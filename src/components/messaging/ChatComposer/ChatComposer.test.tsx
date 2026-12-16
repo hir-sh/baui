@@ -56,7 +56,7 @@ it("sends only line breaks typed with Enter, not composed text, Shift+Enter or E
 	const keys = vi.fn();
 	const composer = (enter: boolean, handled = false) => (
 		<ChatComposer
-			attachments={<input aria-label="Caption" />}
+			attachments={<textarea aria-label="Caption" />}
 			field={{
 				enterKeyHint: "done",
 				name: "body",
@@ -213,6 +213,15 @@ it("counts a controlled draft and omits notes it cannot show", () => {
 	);
 	expect(screen.getByText("15 left").parentElement?.children).toHaveLength(1);
 	expect(screen.getByRole("textbox")).toHaveAccessibleDescription("15 left");
+	// A controlled value can be longer than maxLength, since the browser limits only what people type.
+	rerender(
+		<ChatComposer
+			field={{ maxLength: 3, name: "body", onChange: () => undefined, value: "Ready" }}
+			label="Message"
+			remaining={(left) => `${String(left)} left`}
+		/>,
+	);
+	expect(screen.getByText("0 left")).toBeInTheDocument();
 	rerender(
 		<ChatComposer
 			field={{ maxLength: 10, name: "body" }}

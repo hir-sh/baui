@@ -22,7 +22,7 @@ type ComposerProps = ComponentPropsWithRef<"form"> & {
 	attachments?: ReactNode;
 	/** Help below the field, read with it. */
 	hint?: ReactNode;
-	/** Characters left when field.maxLength is set, e.g. (left) => `${left} left`. Uses field.value when controlled. */
+	/** Characters left, never below 0, when field.maxLength is set, e.g. (left) => `${left} left`. Uses field.value when controlled. */
 	remaining?: (left: number) => ReactNode;
 };
 
@@ -71,7 +71,7 @@ const ChatComposer = ({
 	...props
 }: ComposerProps) => {
 	const draft = useDraft(field, submitOnEnter);
-	const left = field.maxLength === undefined ? undefined : remaining?.(field.maxLength - draft.length);
+	const left = field.maxLength === undefined ? undefined : remaining?.(Math.max(0, field.maxLength - draft.length));
 	const ids = noteIds(draft.id, hint, left, field["aria-describedby"]);
 	const submit = (event: SubmitEvent<HTMLFormElement>) => {
 		if (sending === true) {
