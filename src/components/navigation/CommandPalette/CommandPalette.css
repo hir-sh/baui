@@ -1,12 +1,18 @@
-/* Dialog's styles load later, so these overrides need its class too. */
+/*
+ * Dialog's styles load later, so these overrides need its class too. The corner follows the
+ * search field from the inside out: the padding and the 1px border plus the field's curve.
+ */
 .baui-dialog.baui-command-palette {
 	/* Sit high so the search field stays put while results grow below it. */
 	--baui-palette-top: min(12dvh, calc(var(--baui-space-48) * 2));
+	--baui-shape-inset: calc(var(--baui-pad) + 1px);
+	--baui-shape-inner: var(--baui-curve-field);
 	grid-template-rows: auto minmax(0, 1fr);
 	inline-size: 36rem;
 	max-block-size: calc(100dvh - var(--baui-palette-top) - var(--baui-space-16));
 	margin-block-start: var(--baui-palette-top);
 	overflow: hidden;
+	border-radius: var(--baui-surface-radius);
 }
 
 .baui-command-search {
@@ -17,8 +23,6 @@
 	& > .baui-input {
 		flex: 1;
 		text-overflow: ellipsis;
-		border-radius: var(--baui-pill);
-		corner-shape: var(--baui-pill-shape);
 	}
 }
 
@@ -48,8 +52,13 @@
 	color: var(--baui-mute);
 }
 
-/* A narrow palette, as at 200% zoom, moves the hint below the label instead of squeezing it. */
+/*
+ * A narrow palette, as at 200% zoom, moves the hint below the label instead of squeezing it.
+ * The row's corner follows the key cap in its hint: the padding plus the cap's 6px curve.
+ */
 .baui-command {
+	--baui-shape-inset: var(--baui-space-14);
+	--baui-shape-inner: var(--baui-space-6);
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-2) var(--baui-space-12);
@@ -64,7 +73,7 @@
 	cursor: pointer;
 	background: transparent;
 	border: 0;
-	border-radius: var(--baui-radius);
+	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
 
 	& > .baui-icon {
