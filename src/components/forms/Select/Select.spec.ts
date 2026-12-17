@@ -1,6 +1,7 @@
-import { checkTarget } from "@e2e/checks";
+import { checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
@@ -104,4 +105,89 @@ test("a placeholder reads muted until a choice replaces it, also without scripts
 		await expect(region).toHaveValue("");
 		await expect(region).toHaveCSS("color", ink);
 	}
+});
+
+const orders = h(
+	FilterBar,
+	{ "aria-label": "Orders" },
+	h(Select, { "aria-label": "Status" }, h("option", null, "Pending"), h("option", null, "Paid")),
+	h(Select, { "aria-label": "Filter", icon: h(Icon), variant: "filter" }, h("option", null, "Pending")),
+);
+
+// Base-select draws the plain select's chevron and tells both triggers that their list is open. Other browsers
+// keep their own arrow and menu, so there the test checks the compact trigger's chevron at rest only.
+const checkTurns = async (status: Locator, filter: Locator, mark: Locator) => {
+	if (!(await status.evaluate(() => CSS.supports("appearance", "base-select")))) {
+		return;
+	}
+	expect(await chevron(status, "::picker-icon")).toEqual({ rotate: "none", shared: true });
+	await status.click();
+	await expect.poll(async () => (await chevron(status, "::picker-icon")).rotate).toBe("180deg");
+	await status.page().keyboard.press("Escape");
+	await filter.click();
+	await expect.poll(async () => (await chevron(mark)).rotate).toBe("180deg");
+	await filter.page().keyboard.press("Escape");
+};
+
+test("plain and compact selects draw the shared chevron and turn it while their list is open", async ({
+	colorScheme,
+	page,
+}) => {
+	const range = h(
+		Select,
+		{ "aria-label": "Range", icon: h(Icon), variant: "period" },
+		h("option", null, "Last 7 days"),
+	);
+	await openUI(page, h(Panel, null, orders, range), colorScheme);
+	const [status, filter] = [
+		page.getByRole("combobox", { name: "Status" }),
+		page.getByRole("combobox", { name: "Filter" }),
+	];
+	const [mark, period] = [
+		page.locator("[data-variant=filter] > .baui-chevron"),
+		page.locator(".baui-chevron").last(),
+	];
+	expect(await chevron(mark)).toEqual({ rotate: "none", shared: true });
+	// A narrow period trigger hides its start icon but keeps the chevron.
+	await expect(period).toBeVisible();
+	expect(await chevron(period)).toEqual({ rotate: "none", shared: true });
+	await checkTurns(status, filter, mark);
+});
+
+// How far the middle of a control's label ink sits below the control's middle, in CSS pixels. It reads the
+// first 24 pixel columns of the label and compares each row with a row of plain fill above the label.
+const inkOffset = async (control: Locator) => {
+	const start = await control.evaluate((element) => parseFloat(getComputedStyle(element).paddingInlineStart));
+	const shot = await control.screenshot({ scale: "css" });
+	return control.page().evaluate(
+		async ({ data, from }) => {
+			const image = new Image();
+			image.src = `data:image/png;base64,${data}`;
+			await image.decode();
+			const canvas = document.createElement("canvas");
+			[canvas.width, canvas.height] = [image.width, image.height];
+			const context = canvas.getContext("2d");
+			context?.drawImage(image, 0, 0);
+			const pixels = context?.getImageData(from, 0, 24, image.height).data ?? [];
+			const fill = Math.floor(image.height * 0.15) * 96;
+			const channels = [...pixels.keys()].filter((index) => index % 4 !== 3);
+			const rows = new Set(
+				channels
+					.filter((index) => Math.abs((pixels[index] ?? 0) - (pixels[fill + (index % 4)] ?? 0)) > 40)
+					.map((index) => Math.floor(index / 96)),
+			);
+			return (Math.min(...rows) + Math.max(...rows) + 1) / 2 - image.height / 2;
+		},
+		{ data: shot.toString("base64"), from: Math.ceil(start) },
+	);
+};
+
+test("a plain select centers its label like a compact select", async ({ colorScheme, page }) => {
+	// Firefox lays a native select out in the fallback font when the test loads its fonts late. The comparison
+	// only needs one font that both selects lay out and draw with, so it uses the system font.
+	await openUI(page, h(Panel, { style: { fontFamily: "sans-serif" } }, orders), colorScheme);
+	await page.mouse.move(0, 0);
+	const plain = await inkOffset(page.getByRole("combobox", { name: "Status" }));
+	const compact = await inkOffset(page.getByRole("combobox", { name: "Filter" }));
+	expect(Math.abs(plain - compact)).toBeLessThanOrEqual(1);
 });

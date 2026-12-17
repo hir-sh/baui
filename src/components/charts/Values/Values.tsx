@@ -26,7 +26,10 @@ const Values = ({
 	}
 	return (
 		<details>
-			<summary>{detailsLabel}</summary>
+			<summary>
+				{detailsLabel}
+				<span aria-hidden="true" className="baui-chevron" />
+			</summary>
 			<table>
 				<caption className="baui-sr">{caption}</caption>
 				<thead>

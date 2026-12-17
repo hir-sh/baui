@@ -20,6 +20,10 @@
 	font-weight: var(--baui-weight-450);
 	line-height: var(--baui-leading);
 	letter-spacing: var(--baui-field-tracking);
+
+	/* One field's rings share a width and place. Hover, focus and errors only switch them on and color them. */
+	outline: var(--baui-space-2) none var(--baui-focus);
+	outline-offset: 0;
 	background-color: var(--baui-soft);
 	border: 1px solid transparent;
 	border-radius: var(--baui-radius);
@@ -30,17 +34,22 @@
 		opacity: 1;
 	}
 
+	/* Pointing shows the focus ring, so hover, press and focus read as one step. */
 	@media (hover: hover) {
 		&:where(:enabled:not([readonly])):hover {
-			background-color: var(--baui-hover);
+			outline-style: solid;
 		}
 	}
 
-	&:focus-visible,
-	&:not(select):focus {
-		outline: var(--baui-space-2) solid var(--baui-focus);
-		outline-offset: 0;
+	/* Focus changes the fill too, so it remains distinct when the pointer stays on the field. */
+	&:focus {
+		outline-style: solid;
 		background-color: var(--baui-panel);
+	}
+
+	/* Every select takes the hover fill instead. Period triggers rest on the panel color, so it would not mark their focus. */
+	&:is(select):focus {
+		background-color: var(--baui-hover);
 	}
 
 	&[readonly] {
@@ -49,12 +58,20 @@
 		border-style: dashed;
 	}
 
+	/* The error ring takes the focus ring's place, so the two never show together. */
 	&:is([aria-invalid="true"], :user-invalid) {
-		border-color: var(--baui-red);
+		outline-style: solid;
+		outline-color: var(--baui-red);
 	}
 
+	/* System colors keep hover and focus alike and errors apart from both. */
 	@media (forced-colors: active) {
+		outline-color: Highlight;
 		border-color: CanvasText;
+
+		&:is([aria-invalid="true"], :user-invalid) {
+			outline-color: Mark;
+		}
 	}
 }
 

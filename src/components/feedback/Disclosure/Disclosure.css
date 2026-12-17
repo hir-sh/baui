@@ -27,26 +27,11 @@
 	display: none;
 }
 
-.baui-disclosure > summary::after {
-	flex: none;
-	inline-size: var(--baui-space-8);
-	block-size: var(--baui-space-8);
-	content: "";
-	border-right: var(--baui-space-2) solid;
-	border-bottom: var(--baui-space-2) solid;
-	rotate: 45deg;
-}
-
-.baui-disclosure[open] > summary::after {
-	rotate: 225deg;
+/* The shared chevron turns while the content is open. */
+.baui-disclosure[open] > summary > .baui-chevron {
+	rotate: 180deg;
 }
 
 .baui-disclosure > div {
 	padding: var(--baui-space-16);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	.baui-disclosure > summary::after {
-		transition: rotate var(--baui-move);
-	}
 }

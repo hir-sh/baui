@@ -103,3 +103,16 @@ export const checkAnchored = async (overlay: Locator, anchor: Locator, centered 
 	}
 	return gap === below ? "bottom" : "top";
 };
+
+/** Whether an element or one of its pseudo-elements draws the shared chevron at its size, and how far it is turned. */
+export const chevron = (target: Locator, pseudo: string | null = null) =>
+	target.evaluate((element, part) => {
+		const probe = document.body.appendChild(document.createElement("b"));
+		probe.style.cssText = "display: block; inline-size: var(--baui-chevron-size); mask-image: var(--baui-chevron)";
+		const token = getComputedStyle(probe);
+		const style = getComputedStyle(element, part);
+		const sizes = [style.width, style.height];
+		const shared = style.maskImage === token.maskImage && sizes.every((size) => size === token.width);
+		probe.remove();
+		return { rotate: style.rotate, shared };
+	}, pseudo);

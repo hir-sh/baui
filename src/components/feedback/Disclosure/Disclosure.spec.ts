@@ -1,4 +1,4 @@
-import { checkTarget } from "@e2e/checks";
+import { checkTarget, chevron } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -19,4 +19,14 @@ test("a native accordion switches by keyboard and keeps long summaries readable"
 	await delivered.press("Space");
 	await expect(page.getByText("Two orders")).toBeHidden();
 	await expect(page.getByText("ثلاثة طلبات")).toBeVisible();
+});
+
+test("the summary shows Select's chevron and turns it while the content is open", async ({ colorScheme, page }) => {
+	await openUI(page, h(Disclosure, { summary: "Delivery" }, "Three working days"), colorScheme);
+	const summary = page.getByText("Delivery");
+	const mark = summary.locator(".baui-chevron");
+	expect(await chevron(mark)).toEqual({ rotate: "none", shared: true });
+	await summary.click();
+	await expect(page.getByText("Three working days")).toBeVisible();
+	await expect.poll(async () => (await chevron(mark)).rotate).toBe("180deg");
 });

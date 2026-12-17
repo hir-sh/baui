@@ -145,6 +145,7 @@ const Suggestions = ({
 	loadingLabel,
 	onBlur,
 	onChange,
+	onClick,
 	onKeyDown,
 	onOptionSelect,
 	options,
@@ -155,7 +156,7 @@ const Suggestions = ({
 }: SuggestionsProps) => {
 	const generatedId = useId();
 	const id = listProps?.id ?? generatedId;
-	const handlers = { onBlur, onChange, onKeyDown };
+	const handlers = { onBlur, onChange, onClick, onKeyDown };
 	const combo = useSuggestions({ filter, handlers, onOptionSelect, options, ref });
 	const message = note({ ...combo, emptyLabel, loading, loadingLabel });
 	const expanded = combo.visible || message !== undefined;
@@ -175,6 +176,7 @@ const Suggestions = ({
 				{...(combo.enhanced ? field : { list: id })}
 				{...combo.events}
 			/>
+			<span aria-hidden="true" className="baui-chevron" />
 			{popup({ ...combo, id, label, listProps, message, options: combo.enhanced ? combo.options : options })}
 			<VisuallyHidden>
 				<output>{announcement(message, combo, resultsLabel)}</output>
