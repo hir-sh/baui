@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Corner check fixtures</title>
+		<link rel="stylesheet" href="../../src/tokens/theme.css" />
+		<link rel="stylesheet" href="../../src/tokens/shape.css" />
+		<link rel="stylesheet" href="shapes.css" />
+	</head>
+	<body>
+		<main>
+			<h1>Corners</h1>
+			<section id="good" aria-label="Shapes that follow Forma">
+				<div class="baui-tile"><div class="baui-tile-image"></div></div>
+				<div class="baui-track"><span class="baui-segment"></span></div>
+				<div class="baui-dock">
+					<span class="baui-segment"></span><span class="baui-segment"></span
+					><span class="baui-segment"></span>
+				</div>
+				<input class="baui-field" aria-label="Name" />
+				<select class="baui-select" aria-label="Period">
+					<option>Week</option>
+				</select>
+				<p class="baui-note"><kbd class="baui-cap">Esc</kbd> closes the dialog.</p>
+			</section>
+			<section id="bad" aria-label="Shapes that break Forma">
+				<div class="baui-row"><div class="baui-row-icon"></div></div>
+				<div class="baui-cut"></div>
+				<input class="baui-pill-field" aria-label="Search" />
+			</section>
+		</main>
+	</body>
+</html>

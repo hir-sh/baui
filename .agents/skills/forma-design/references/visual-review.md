@@ -13,7 +13,7 @@
 
 ## Judgment checklist
 
-Measured rules fail `verify` on their own. Check these by eye, since no measurement covers them:
+Measured rules fail `verify` on their own, and [design checks](../../../../docs/design-checks.md) lists which rule is measured where. Check these by eye, since no measurement covers them:
 
 - **Hierarchy:** the page reads as context, answer, explanation, evidence, then work. It has one `h1`. Tiles lead with the value, then label and change. Each group offers one clear next action. A card holds one question. Strong color sits in one area at a time. Labels share left edges and amounts share right edges. An active filter stays visible and clearable.
 - **Layout:** the narrow layout came first. Columns, navigation position and the 96rem centered page follow the viewport table. Panels respond to their own width. Short phones lose top space and chart height first. The phone header holds only brand, theme, notifications and avatar. Swipe areas snap natively and never auto-advance.
