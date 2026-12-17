@@ -186,9 +186,11 @@ spinner. In a button, keep visible text such as "Saving" beside it.'), [Status](
 It takes the width of its container, not of the draft."), [ChatLog](src/components/messaging/ChatLog "Name the keyboard-scrollable log and append messages in chronological order.
 Headings between messages mark dates. Set aria-busy while earlier messages load.
 It takes the width of its container, not of its messages."), [ChatMessage](src/components/messaging/ChatMessage "One message in a ChatLog. Set aria-busy while its text streams in."), [Inbox](src/components/messaging/Inbox "List InboxThread links in reading order. Name the list with aria-labelledby."), [InboxThread](src/components/messaging/InboxThread "Use children for the preview and aria-current for the open conversation.")
-- **Media:** [Audio](src/components/media/Audio "Native audio player with a required captions track. Pass more languages as track children.
-Add a visible transcript beside it for browsers without audio text tracks."), [Avatar](src/components/media/Avatar "Portrait, or initials on a tinted circle. The ref, image attributes and events reach the image only while it shows."), [IconTile](src/components/media/IconTile "Tinted square around one line icon. Leads a list row or a card."), [Video](src/components/media/Video "Native video that plays inline, with a required captions track.
-Pass more languages, sources and descriptions as children.")
+- **Media:** [Audio](src/components/media/Audio "Audio player with a required captions track. Pass labels for Forma controls, which replace the
+browser's once scripts run. Pass more languages as track children. Add a visible transcript
+beside it, since browsers do not show captions for audio."), [Avatar](src/components/media/Avatar "Portrait, or initials on a tinted circle. The ref, image attributes and events reach the image only while it shows."), [IconTile](src/components/media/IconTile "Tinted square around one line icon. Leads a list row or a card."), [Video](src/components/media/Video "Video that plays inline, with a required captions track. Pass labels for Forma controls below
+the picture, which replace the browser's once scripts run. Pass more languages, sources and
+descriptions as children. The captions toggle shows the track marked default.")
 - **Calendar:** [EventCalendar](src/components/calendar/EventCalendar "Month calendar of typed events with a category filter, day lists and keyboard navigation.")
 
 <!-- components:end -->
