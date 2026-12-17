@@ -1,7 +1,7 @@
 import ts from "typescript";
 
 import { checkComponents } from "./components.ts";
-import { checkImport, isPure, isTokens, moduleName, type Report } from "./imports.ts";
+import { checkImport, isHooks, isPure, isTokens, moduleName, type Report } from "./imports.ts";
 import { checkMarkup } from "./markup.ts";
 import { checkStyles, declarations, stylesheet } from "./styles.ts";
 
@@ -30,14 +30,20 @@ const unbound = (node: ts.Node, checker: ts.TypeChecker) => {
 	return checker.getSymbolAtLocation(node)?.declarations === undefined;
 };
 
-const checkGlobal = (node: ts.Node, checker: ts.TypeChecker, fail: (rule: string, fix: string) => void) => {
+// Hooks may use React, so only the pure layers report the React global.
+const checkGlobal = (
+	node: ts.Node,
+	checker: ts.TypeChecker,
+	fail: (rule: string, fix: string) => void,
+	allowReact: boolean,
+) => {
 	if (!ts.isIdentifier(node)) {
 		return;
 	}
 	if (globals.has(node.text) && unbound(node, checker)) {
 		fail("no-browser", "Move browser access to a component. Pass plain values to helpers.");
 	}
-	if (node.text === "React" && unbound(node, checker)) {
+	if (!allowReact && node.text === "React" && unbound(node, checker)) {
 		fail("no-react", "Move React code to a component.");
 	}
 };
@@ -78,10 +84,24 @@ const layoutScript = (node: ts.Node, checker: ts.TypeChecker) => {
 
 const jsx = (node: ts.Node) => ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node);
 
+// Layers below components never touch the browser or render. Only hooks may use React.
+const checkLayer = (
+	node: ts.Node,
+	checker: ts.TypeChecker,
+	fail: (rule: string, fix: string) => void,
+	hook: boolean,
+) => {
+	checkGlobal(node, checker, fail, hook);
+	if (jsx(node)) {
+		fail(hook ? "no-jsx" : "no-react", "Move JSX to a component.");
+	}
+};
+
 const checkScript = (source: ts.SourceFile, tokens: ReadonlySet<string>, checker: ts.TypeChecker, report: Report) => {
 	const file = source.fileName;
 	const fixture = /\.(?:test\.tsx|spec\.ts|stories\.tsx)$/u.test(file);
 	const pure = isPure(file);
+	const hook = isHooks(file);
 	if (!pure && !fixture) {
 		checkComponents(source, checker, report);
 	}
@@ -98,11 +118,8 @@ const checkScript = (source: ts.SourceFile, tokens: ReadonlySet<string>, checker
 		const fail = (rule: string, fix: string) => {
 			report(line(), rule, fix);
 		};
-		if (pure) {
-			checkGlobal(node, checker, fail);
-		}
-		if (pure && jsx(node)) {
-			report(line(), "no-react", "Move JSX to a component.");
+		if (pure || hook) {
+			checkLayer(node, checker, fail, hook);
 		}
 		if (layoutScript(node, checker)) {
 			report(line(), "native-layout", "Use CSS media or container queries for layout.");

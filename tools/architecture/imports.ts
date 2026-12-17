@@ -10,6 +10,9 @@ export const isTokens = (path: string) => layer(path) === "tokens";
 
 export const isPure = (path: string) => isTokens(path) || layer(path) === "shared";
 
+// Generic React hooks sit between the pure layers and components.
+export const isHooks = (path: string) => layer(path) === "hooks";
+
 const targetPath = (file: string, specifier: string) => {
 	if (specifier.startsWith(".")) {
 		return posix.join(posix.dirname(file), specifier);
@@ -39,6 +42,9 @@ const wrongLayer = (file: string, target: string) => {
 	}
 	if (isPure(file)) {
 		return !isPure(target);
+	}
+	if (isHooks(file)) {
+		return !isPure(target) && !isHooks(target);
 	}
 	return layer(file) === "components" && layer(target) === "index";
 };
