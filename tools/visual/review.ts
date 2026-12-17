@@ -55,7 +55,8 @@ const reveal = async (page: Page, name: string) => {
 		// On phones the sidebar's items wait in its drawer.
 		await page.locator("#storybook-root .baui-sidebar-open").click();
 	}
-	await probe.waitFor();
+	// Browsers hide audio without controls. Its player shows in its place.
+	await (name === "Audio" ? probe.locator("..") : probe).waitFor();
 };
 
 const open = async (page: Page, url: string, name: string, profile: Profile) => {

@@ -58,8 +58,8 @@
 		{
 			"name": "Audio",
 			"runtime": true,
-			"description": "Native audio player with a required captions track. Pass more languages as track children.\nAdd a visible transcript beside it for browsers without audio text tracks.",
-			"signature": "({ captions, children, className, ...props }: ClassAttributes<HTMLAudioElement> & AudioHTMLAttributes<HTMLAudioElement> & { captions: Captions; }) => Element",
+			"description": "Audio player with a required captions track. Pass labels for Forma controls, which replace the\nbrowser's once scripts run. Pass more languages as track children. Add a visible transcript\nbeside it, since browsers do not show captions for audio.",
+			"signature": "({ captions, children, className, labels, playerProps, ...props }: ClassAttributes<HTMLAudioElement> & AudioHTMLAttributes<HTMLAudioElement> & { captions: Captions; labels?: MediaLabels; playerProps?: PlayerProps; }) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "captions",
@@ -86,6 +86,50 @@
 							"description": ""
 						}
 					]
+				},
+				{
+					"name": "labels",
+					"optional": true,
+					"type": "MediaLabels | undefined",
+					"description": "Names for play, pause, the timeline and mute. Without them the browser's controls stay.",
+					"fields": [
+						{
+							"name": "play",
+							"optional": false,
+							"type": "string",
+							"description": "Names the button that starts playback, such as \"Play\"."
+						},
+						{
+							"name": "pause",
+							"optional": false,
+							"type": "string",
+							"description": "Names the same button while the media plays, such as \"Pause\"."
+						},
+						{
+							"name": "seek",
+							"optional": false,
+							"type": "string",
+							"description": "Names the slider that moves through the recording, such as \"Seek\"."
+						},
+						{
+							"name": "mute",
+							"optional": false,
+							"type": "string",
+							"description": "Names the toggle that silences the sound, such as \"Mute\". It reads as pressed while muted."
+						},
+						{
+							"name": "position",
+							"optional": true,
+							"type": "(elapsed: string, total: string) => string",
+							"description": "Reads the slider's place in words, such as (elapsed, total) => `${elapsed} of ${total}`. Defaults to elapsed / total."
+						}
+					]
+				},
+				{
+					"name": "playerProps",
+					"optional": true,
+					"type": "PlayerProps | undefined",
+					"description": "Style the panel that holds the player once labels are given. Media props and ref stay on the media element."
 				}
 			],
 			"native": [
@@ -17002,8 +17046,8 @@
 		{
 			"name": "Video",
 			"runtime": true,
-			"description": "Native video that plays inline, with a required captions track.\nPass more languages, sources and descriptions as children.",
-			"signature": "({ captions, children, className, ...props }: ClassAttributes<HTMLVideoElement> & VideoHTMLAttributes<HTMLVideoElement> & { captions: Captions; }) => Element",
+			"description": "Video that plays inline, with a required captions track. Pass labels for Forma controls below\nthe picture, which replace the browser's once scripts run. Pass more languages, sources and\ndescriptions as children. The captions toggle shows the track marked default.",
+			"signature": "({ captions, children, className, labels, playerProps, ...props }: ClassAttributes<HTMLVideoElement> & VideoHTMLAttributes<HTMLVideoElement> & { captions: Captions; labels?: VideoLabels; playerProps?: PlayerProps; }) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "captions",
@@ -17030,6 +17074,62 @@
 							"description": ""
 						}
 					]
+				},
+				{
+					"name": "labels",
+					"optional": true,
+					"type": "VideoLabels | undefined",
+					"description": "Names for play, pause, the timeline, mute, captions and full screen. Without them the browser's controls stay.",
+					"fields": [
+						{
+							"name": "play",
+							"optional": false,
+							"type": "string",
+							"description": "Names the button that starts playback, such as \"Play\"."
+						},
+						{
+							"name": "pause",
+							"optional": false,
+							"type": "string",
+							"description": "Names the same button while the media plays, such as \"Pause\"."
+						},
+						{
+							"name": "seek",
+							"optional": false,
+							"type": "string",
+							"description": "Names the slider that moves through the recording, such as \"Seek\"."
+						},
+						{
+							"name": "mute",
+							"optional": false,
+							"type": "string",
+							"description": "Names the toggle that silences the sound, such as \"Mute\". It reads as pressed while muted."
+						},
+						{
+							"name": "position",
+							"optional": true,
+							"type": "(elapsed: string, total: string) => string",
+							"description": "Reads the slider's place in words, such as (elapsed, total) => `${elapsed} of ${total}`. Defaults to elapsed / total."
+						},
+						{
+							"name": "captions",
+							"optional": false,
+							"type": "string",
+							"description": "Names the toggle that shows the captions over the picture, such as \"Captions\"."
+						},
+						{
+							"name": "fullscreen",
+							"optional": false,
+							"type": "string",
+							"description": "Names the toggle that fills the screen with the player, such as \"Full screen\"."
+						}
+					]
+				},
+				{
+					"name": "playerProps",
+					"optional": true,
+					"type": "PlayerProps | undefined",
+					"description": "Style the panel that holds the player once labels are given. Media props and ref stay on the media element."
 				}
 			],
 			"native": [

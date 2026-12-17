@@ -1,7 +1,8 @@
 import { example, translated } from "@stories/example";
-import { player, track } from "@stories/media";
+import { arabicLabels, labels, player, track } from "@stories/media";
 
 import Text from "@/components/foundations/Text";
+import Panel from "@/components/layout/Panel";
 import Stack from "@/components/layout/Stack";
 
 import Audio from "./Audio";
@@ -10,13 +11,19 @@ export default { title: "Media/Audio", component: Audio };
 
 export const Playground = example(
 	"Audio",
-	{ ...player, src: "./chime.wav", captions: { ...track, src: "./chime.vtt" } },
+	{ ...player, "aria-label": "Voice note", src: "./chime.wav", captions: { ...track, src: "./chime.vtt" }, labels },
 	(props) => (
-		<Stack>
-			<Audio {...props} />
-			<Text>{props.lang === "ar" ? "النص: ثلاث نغمات متصاعدة." : "Transcript: Three rising notes."}</Text>
-		</Stack>
+		<Panel style={{ maxInlineSize: "32rem" }}>
+			<Stack>
+				<Audio {...props} />
+				<Text size="sm" tone="muted">
+					{props.lang === "ar" ? "النص: ثلاث نغمات متصاعدة." : "Transcript: Three rising notes."}
+				</Text>
+			</Stack>
+		</Panel>
 	),
 );
 
-export const Translated = translated(Playground, { "aria-label": "صوت تنبيه وصول طلب جديد" });
+export const Translated = translated(Playground, { ...arabicLabels, "aria-label": "صوت تنبيه وصول طلب جديد" });
+
+export const BrowserControls = { ...Playground, args: { ...Playground.args, labels: undefined } };
