@@ -3,7 +3,7 @@
 	gap: var(--baui-space-10);
 	align-items: center;
 	min-inline-size: var(--baui-target);
-	min-block-size: var(--baui-target);
+	min-block-size: var(--baui-choice-row);
 	font-size: var(--baui-text-lg);
 
 	& input {
@@ -28,13 +28,18 @@
 	}
 }
 
-/* Leave the native indicator and focus ring visible inside the larger hit area. */
-.baui-choice:where(:not(.baui-segmented *, :has(> input[type="checkbox"]:not([role="switch"])))) {
-	border-radius: var(--baui-radius);
-
-	@media (prefers-reduced-motion: no-preference) {
-		transition: background-color var(--baui-fast);
-	}
+/*
+ * Frame the control and its label evenly. The control sits as far from the side edge of the hover
+ * fill as from its top and bottom, and a wrapped label keeps the same space above and below. The
+ * fill stays inside the row, so a scroll container never clips it. The native indicator and focus
+ * ring stay visible inside the larger hit area.
+ */
+.baui-choice:where(:not(.baui-segmented *)) {
+	--baui-shape-inset: var(--baui-choice-inset);
+	--baui-shape-inner: var(--baui-choice-curve);
+	padding: calc((var(--baui-choice-row) - max(1lh, var(--baui-choice-control))) / 2) var(--baui-choice-inset);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
 
 	@media (hover: hover) {
 		&:has(:enabled):hover {
@@ -45,11 +50,19 @@
 	&:has(:enabled):active {
 		background-color: var(--baui-pressed);
 	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition: background-color var(--baui-fast);
+	}
 }
 
 /* Without notes the wrapper leaves the row in the parent's layout, for example a segmented track. */
 .baui-choice-field {
-	--baui-choice-indent: calc(var(--baui-space-20) + var(--baui-space-10));
+	--baui-choice-row: var(--baui-target);
+	--baui-choice-control: var(--baui-space-20);
+	--baui-choice-curve: calc(var(--baui-choice-control) / 2);
+	--baui-choice-inset: calc((var(--baui-choice-row) - var(--baui-choice-control)) / 2);
+	--baui-choice-indent: calc(var(--baui-choice-inset) + var(--baui-choice-control) + var(--baui-space-10));
 	display: contents;
 
 	&:has(> small) {
@@ -59,7 +72,7 @@
 	}
 
 	&:has([role="switch"]) {
-		--baui-choice-indent: 0;
+		--baui-choice-indent: var(--baui-choice-inset);
 	}
 
 	&:has(input[hidden]) {
@@ -68,7 +81,7 @@
 
 	/* Indent the notes to the label text and pull them into the row's tap area. */
 	& > small {
-		padding-inline-start: var(--baui-choice-indent);
+		padding-inline: var(--baui-choice-indent) var(--baui-choice-inset);
 	}
 
 	& > .baui-choice + small {

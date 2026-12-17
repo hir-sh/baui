@@ -66,3 +66,17 @@ export const checkReducedMotion = async (control: Locator) => {
 	await expect(control).toHaveCSS("animation-name", "none");
 	expect(await control.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
 };
+
+// Hover fills show only where people can hover. Forced colors repaint every fill as the canvas.
+export const checkHoverFill = async (target: Locator) => {
+	const { forced, hovers } = await target.page().evaluate(() => ({
+		forced: matchMedia("(forced-colors: active)").matches,
+		hovers: matchMedia("(hover: hover)").matches,
+	}));
+	const fill = () => target.evaluate((element) => getComputedStyle(element).backgroundColor);
+	const rest = await fill();
+	await target.hover();
+	if (!forced) {
+		await expect.poll(async () => (await fill()) !== rest).toBe(hovers);
+	}
+};

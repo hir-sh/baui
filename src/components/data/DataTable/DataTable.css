@@ -35,10 +35,6 @@
 
 		--baui-shape-inner: var(--baui-curve-header);
 		corner-shape: var(--baui-card-shape);
-
-		&:where(:has(> button)) {
-			padding-block: 0;
-		}
 	}
 
 	& :where(thead th:first-child) {
@@ -71,31 +67,6 @@
 			gap: var(--baui-record-avatar-gap);
 			align-items: center;
 		}
-	}
-
-	& :where(th) > button {
-		min-inline-size: var(--baui-target);
-		min-block-size: var(--baui-target);
-		padding-inline: var(--baui-space-8);
-		color: inherit;
-		overflow-wrap: normal;
-		outline-offset: calc(-1 * var(--baui-space-3));
-		background: transparent;
-		border: 0;
-
-		--baui-shape-inner: var(--baui-curve-tile);
-		border-radius: var(--baui-surface-radius);
-	}
-
-	@media (hover: hover) {
-		& :where(th) > button:enabled:hover {
-			color: var(--baui-ink);
-			background: var(--baui-hover);
-		}
-	}
-
-	& :where(th) > button:enabled:active {
-		background: var(--baui-pressed);
 	}
 
 	& :where(tbody tr:has(> :first-child input[type="checkbox"]:not([role="switch"]):checked)) {

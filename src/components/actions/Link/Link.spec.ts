@@ -1,8 +1,10 @@
 import { activateFirst } from "@e2e/activate";
-import { checkFocus } from "@e2e/checks";
+import { checkFocus, checkHoverFill } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
+
+import Input from "@/components/forms/Input";
 
 import Link from "./Link";
 
@@ -34,4 +36,38 @@ test("a new-tab link names its behavior and mirrors its arrow", async ({ colorSc
 	await expect(arabic.locator("svg")).toHaveCSS("scale", "-1 1");
 	await page.keyboard.press("Tab");
 	await checkFocus(help);
+});
+
+test("a text link turns the field focus color on hover without a fill, unlike a button link", async ({
+	colorScheme,
+	page,
+}) => {
+	const content = h(
+		"div",
+		null,
+		h(Input, { "aria-label": "Order number", type: "search" }),
+		h("p", null, h(Link, { href: "#orders" }, "View orders")),
+		h(Link, { href: "#new", variant: "secondary" }, "New order"),
+	);
+	await openUI(page, content, colorScheme);
+	const field = page.getByRole("searchbox", { name: "Order number" });
+	await field.focus();
+	const ring = await field.evaluate((input) => getComputedStyle(input).outlineColor);
+	const text = page.getByRole("link", { name: "View orders" });
+	const ink = await text.evaluate((link) => getComputedStyle(link).color);
+	// Forced colors keep link text in the system link color.
+	const hovers = await page.evaluate(() => matchMedia("(hover: hover) and (forced-colors: none)").matches);
+	await text.hover();
+	await expect(text).toHaveCSS("color", hovers ? ring : ink);
+	await expect(text).toHaveCSS("background-color", /^rgba\(\d+, \d+, \d+, 0\)$/u);
+	await expect(text).toHaveCSS("text-decoration-line", "underline");
+	// Without a fill to hold, the text starts on the link's own edge.
+	const offset = await text.evaluate((link) => {
+		const range = document.createRange();
+		range.selectNodeContents(link);
+		return range.getBoundingClientRect().left - link.getBoundingClientRect().left;
+	});
+	expect(offset, "Space before the link text").toBeCloseTo(0, 0);
+	await checkHoverFill(page.getByRole("link", { name: "New order" }));
+	await expect(text).toHaveCSS("color", ink);
 });

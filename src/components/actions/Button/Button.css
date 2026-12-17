@@ -30,13 +30,14 @@
 		border: 1px solid ButtonText;
 	}
 
+	/* Only button-styled actions fill on hover. A plain text link changes color instead. */
 	@media (hover: hover) {
-		&:where(:enabled:not([aria-disabled="true"]), :any-link):hover {
+		&:where(.baui-action):where(:enabled:not([aria-disabled="true"]), :any-link):hover {
 			background: var(--baui-action-hover);
 		}
 	}
 
-	&:where(:enabled:not([aria-disabled="true"]), :any-link):active {
+	&:where(.baui-action):where(:enabled:not([aria-disabled="true"]), :any-link):active {
 		background: var(--baui-action-pressed);
 	}
 
@@ -61,8 +62,7 @@ form .baui-action:where(:not(.baui-icon-button)) {
 }
 
 .baui-action[data-variant="secondary"],
-.baui-action[data-variant="quiet"],
-.baui-link {
+.baui-action[data-variant="quiet"] {
 	color: var(--baui-ink);
 	background: transparent;
 
