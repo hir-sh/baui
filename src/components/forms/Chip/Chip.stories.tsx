@@ -2,6 +2,7 @@ import { example, translated } from "@stories/example";
 
 import ChipGroup from "@/components/forms/ChipGroup";
 import Icon from "@/components/foundations/Icon";
+import { tones } from "@/shared/tones";
 
 import Chip from "./Chip";
 
@@ -47,3 +48,16 @@ export const Playground = example(
 );
 
 export const Translated = translated(Playground, { children: "بانتظار الرد" });
+
+/** One chip per tone. The checked ones keep the dark fill, whatever their tone. */
+export const Tones = {
+	render: () => (
+		<ChipGroup aria-label="Tones">
+			{tones.map((tone, index) => (
+				<Chip key={tone} defaultChecked={index % 4 === 3} name="tone" tone={tone} value={tone}>
+					{tone}
+				</Chip>
+			))}
+		</ChipGroup>
+	),
+};
