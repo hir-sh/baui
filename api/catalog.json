@@ -959,7 +959,7 @@
 			"name": "Chip",
 			"runtime": true,
 			"description": "A filter or answer that people toggle. A native checkbox or radio keeps keys and forms working.",
-			"signature": "({ children, count, icon, labelProps, type, ...props }: ChipProps) => Element",
+			"signature": "({ children, count, icon, labelProps, tone, type, ...props }: ChipProps) => Element",
 			"properties": [
 				{
 					"name": "children",
@@ -984,6 +984,12 @@
 					"optional": true,
 					"type": "ReactNode",
 					"description": "Number after the text, such as 2 waiting messages; 0 shows too. Pass plain text: screen readers read it last."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "ToneName | undefined",
+					"description": "Category color, such as blue for every chip, event and tile about posts. It tints the chip at rest. A checked chip\nkeeps the dark fill, so its state never depends on the color."
 				},
 				{
 					"name": "labelProps",

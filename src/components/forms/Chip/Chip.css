@@ -75,6 +75,26 @@
 		--baui-chip-fill: var(--baui-action-pressed);
 	}
 
+	/*
+	 * A tone tints the chip at rest, with the tone's ink for text and icon. Checked chips keep the dark fill above,
+	 * so a picked chip differs from the others in lightness, not only in hue.
+	 */
+	&[data-tone]:not(:has(:checked)) {
+		--baui-chip-fill: var(--baui-tone-surface);
+		--baui-chip-ink: var(--baui-tone-ink);
+	}
+
+	/* Hover and press add ink to the tone. A press adds twice as much, like --baui-pressed after --baui-hover. */
+	@media (hover: hover) {
+		&[data-tone]:where(:has(:enabled:not(:checked))):hover {
+			--baui-chip-fill: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 9%);
+		}
+	}
+
+	&[data-tone]:where(:has(:enabled:not(:checked))):active {
+		--baui-chip-fill: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 18%);
+	}
+
 	/* A required group left empty, or one you mark invalid, gets a red edge inside each chip. */
 	&:has(:user-invalid, [aria-invalid="true"]) {
 		box-shadow: inset 0 0 0 var(--baui-space-2) var(--baui-red);

@@ -67,3 +67,20 @@ it("picks one radio chip and keeps the ref, icon, language and label props", asy
 	expect(screen.getByRole("radio", { name: "Late" })).toBeChecked();
 	expect(price).not.toBeChecked();
 });
+
+it("marks a toned chip for its tone and leaves other chips plain", () => {
+	render(
+		<ChipGroup aria-label="Kind">
+			<Chip labelProps={{ title: "Posts and threads" }} name="kind" tone="blue" value="posts">
+				Posts
+			</Chip>
+			<Chip name="kind" value="pages">
+				Pages
+			</Chip>
+		</ChipGroup>,
+	);
+	const posts = screen.getByRole("checkbox", { name: "Posts" }).parentElement;
+	expect(posts).toHaveAttribute("data-tone", "blue");
+	expect(posts).toHaveAttribute("title", "Posts and threads");
+	expect(screen.getByRole("checkbox", { name: "Pages" }).parentElement).not.toHaveAttribute("data-tone");
+});

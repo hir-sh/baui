@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import { classes } from "@/shared/classes";
+import type { ToneName } from "@/shared/tones";
 
 type ChipProps = Omit<ComponentPropsWithRef<"input">, "type" | "children"> & {
 	/** Chip text, such as "Waiting". The whole chip toggles it. */
@@ -11,13 +12,24 @@ type ChipProps = Omit<ComponentPropsWithRef<"input">, "type" | "children"> & {
 	icon?: ReactNode;
 	/** Number after the text, such as 2 waiting messages; 0 shows too. Pass plain text: screen readers read it last. */
 	count?: ReactNode;
+	/**
+	 * Category color, such as blue for every chip, event and tile about posts. It tints the chip at rest. A checked chip
+	 * keeps the dark fill, so its state never depends on the color.
+	 */
+	tone?: ToneName;
 	/** Style or reference the whole chip. Input props and ref stay on the control. */
 	labelProps?: Omit<ComponentPropsWithRef<"label">, "htmlFor" | "children">;
 };
 
 /** A filter or answer that people toggle. A native checkbox or radio keeps keys and forms working. */
-const Chip = ({ children, count, icon, labelProps, type = "checkbox", ...props }: ChipProps) => (
-	<label dir={props.dir} lang={props.lang} {...labelProps} className={classes("baui-chip", labelProps?.className)}>
+const Chip = ({ children, count, icon, labelProps, tone, type = "checkbox", ...props }: ChipProps) => (
+	<label
+		data-tone={tone}
+		dir={props.dir}
+		lang={props.lang}
+		{...labelProps}
+		className={classes("baui-chip", labelProps?.className)}
+	>
 		<input {...props} type={type} />
 		{icon}
 		<span>{children}</span>
