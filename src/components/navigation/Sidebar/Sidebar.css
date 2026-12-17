@@ -1,0 +1,169 @@
+/*
+ * On phones only the menu button shows, and the panel opens over the page as a drawer from the
+ * inline-start edge. From 39rem the panel stands beside the page, sticky in the viewport. Only the collapsed
+ * panel names the rail container. A narrow drawer still needs every link at large text sizes.
+ */
+.baui-sidebar {
+	min-inline-size: 0;
+	color: var(--baui-ink);
+}
+
+.baui-sidebar-panel {
+	box-sizing: border-box;
+	flex-direction: column;
+	gap: var(--baui-space-12);
+	container-type: inline-size;
+	color: inherit;
+	background: var(--baui-panel);
+	border: 0;
+}
+
+.baui-sidebar-panel:popover-open {
+	--baui-shape-inset: var(--baui-space-16);
+	--baui-shape-inner: calc(var(--baui-target) / 2);
+	inset-block: 0;
+	inset-inline: 0 auto;
+	display: flex;
+	inline-size: min(20rem, 100% - min(12.5%, var(--baui-space-48)));
+	block-size: 100dvh;
+	padding: max(var(--baui-space-16), env(safe-area-inset-top)) var(--baui-space-16)
+		max(var(--baui-space-16), env(safe-area-inset-bottom));
+	margin: 0;
+	container-name: baui-sidebar-drawer;
+	overflow: hidden;
+	border-start-end-radius: var(--baui-surface-radius);
+	border-end-end-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+	box-shadow: var(--baui-floating-shadow);
+}
+
+.baui-sidebar-panel::backdrop {
+	background: var(--baui-backdrop);
+}
+
+.baui-sidebar-head {
+	display: flex;
+	gap: var(--baui-space-4);
+	align-items: center;
+}
+
+.baui-sidebar-brand {
+	display: flex;
+	flex: 1;
+	gap: var(--baui-space-10);
+	align-items: center;
+	min-inline-size: 0;
+	min-block-size: var(--baui-target);
+	padding-inline: var(--baui-space-8);
+	font-weight: var(--baui-weight-640);
+	line-height: var(--baui-tight);
+
+	& > :first-child {
+		flex: none;
+	}
+}
+
+/* The drawer closes with its own button. Beside the page the menu button shows or hides the labels. */
+.baui-sidebar-panel:not(:popover-open) .baui-sidebar-close,
+.baui-sidebar-panel:popover-open .baui-sidebar-toggle {
+	display: none;
+}
+
+/* Without scripts the menu button could not change anything, so the labels stay. */
+@media (scripting: none) {
+	.baui-sidebar-toggle {
+		display: none;
+	}
+}
+
+.baui-sidebar-list {
+	display: grid;
+	gap: var(--baui-space-2);
+	padding: 0;
+	margin: 0;
+	color: var(--baui-mute);
+	list-style: none;
+}
+
+/* The links scroll between the head and the footer. The padding keeps focus rings inside. */
+.baui-sidebar-panel > .baui-sidebar-list {
+	flex: 1 1 auto;
+	align-content: start;
+	min-block-size: 0;
+	padding: var(--baui-space-6);
+	margin: calc(-1 * var(--baui-space-6));
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.baui-sidebar-footer {
+	padding-inline: var(--baui-space-8);
+}
+
+@media (width >= 39rem) {
+	.baui-sidebar {
+		position: sticky;
+		inset-block-start: var(--baui-space-16);
+		align-self: start;
+	}
+
+	.baui-sidebar-open {
+		display: none;
+	}
+
+	.baui-sidebar-panel:not(:popover-open) {
+		--baui-shape-inset: var(--baui-space-8);
+		--baui-shape-inner: calc(var(--baui-target) / 2);
+		position: static;
+		display: flex;
+		inline-size: 16rem;
+		max-inline-size: 100%;
+		block-size: auto;
+		max-block-size: calc(100dvh - 2 * var(--baui-space-16));
+		padding: var(--baui-space-8);
+		margin: 0;
+		overflow: hidden;
+		border-radius: var(--baui-surface-radius);
+		corner-shape: var(--baui-card-shape);
+		box-shadow: var(--baui-shadow);
+	}
+
+	/* The rail fits one target between the paddings. */
+	@media (scripting: enabled) {
+		:where(.baui-sidebar[data-collapsed="true"]) .baui-sidebar-panel:not(:popover-open) {
+			inline-size: calc(var(--baui-target) + 2 * var(--baui-space-8));
+			container-name: baui-sidebar-panel;
+		}
+	}
+}
+
+@container baui-sidebar-panel (width < 8rem) {
+	.baui-sidebar-head {
+		flex-direction: column;
+	}
+
+	.baui-sidebar-brand {
+		justify-content: center;
+		padding: 0;
+
+		& > :not(:first-child) {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+
+	.baui-sidebar-footer {
+		display: none;
+	}
+}
+
+/* Forced colors drop the panel fill, so the panel keeps an outline. It takes no room from the rail. */
+@media (forced-colors: active) {
+	.baui-sidebar-panel {
+		outline: 1px solid CanvasText;
+		outline-offset: -1px;
+	}
+}

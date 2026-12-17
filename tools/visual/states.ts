@@ -143,6 +143,10 @@ const differences = (
 
 const compare = async (target: Locator, base: string, limit: number, checks: Checks) => {
 	const page = target.page();
+	// The open drawer covers its own trigger. Capture the trigger closed, then reveal the drawer for its items.
+	if (await target.evaluate((node) => node.matches(".baui-sidebar-open:has(+ :popover-open)"))) {
+		await page.keyboard.press("Escape");
+	}
 	await park(page);
 	const hit = await pointer(target);
 	const hidden = await target.evaluate((node) => node.matches(".baui-skip-link,.baui-chart-details"));

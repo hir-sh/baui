@@ -50,6 +50,9 @@ const reveal = async (page: Page, name: string) => {
 		await page.getByRole("tooltip").waitFor();
 	} else if (name === "SkipLink") {
 		await probe.focus();
+	} else if (["SidebarGroup", "SidebarLink"].includes(name) && !(await probe.isVisible())) {
+		// On phones the sidebar's items wait in its drawer.
+		await page.locator("#storybook-root .baui-sidebar-open").click();
 	}
 	await probe.waitFor();
 };
