@@ -25,8 +25,8 @@ Several agents can work at once, each in its own worktree. These rules keep them
 - Leave a pull request that is only behind `main` to the [Train](.github/workflows/train.yml) workflow, which rebases one at a time on GitHub. Rebase locally only to resolve conflicts.
 - For conflicts in generated files, take `main`'s side, then regenerate and review:
     - `src/tokens/index.ts`: `pnpm run tokens`.
-    - `api/public.json` and `api/catalog.json`: `node tools/build.ts && node tools/pack.ts --update-api`.
-    - The `components` list in `README.md`: `pnpm run docs:overview`.
+    - `api/public.json`, `api/catalog.json` and the `components` list in `README.md`: `node tools/build.ts && node tools/pack.ts --update-api`.
+    - Only the `components` list in `README.md`: `pnpm run docs:overview`.
 - Leave the [size limits](docs/package-checks.md) alone in feature pull requests. They catch bloat, not growth, and the owner decides on raising them.
 - When `main` fails, or a test fails only sometimes, fix it first in its own `hotfix/` pull request. A fix inside a feature pull request waits for that pull request's review.
 - Keep each pull request watched until it merges and its release publishes, so a failed check, a conflict or a review wakes its author.
@@ -65,6 +65,7 @@ Use [focused checks](docs/sensors.md) during edits. The commit hook checks the w
 | Signal                                           | Where to look                                                                                   |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | Types, lint, formatting, dead code or test paths | Run `pnpm run check`. Each tool prints the file and rule. Use `pnpm run format` for formatting. |
+| Stale component list in `README.md`              | Run `pnpm run docs:overview` and commit `README.md`.                                            |
 | Copied blocks                                    | `reports/duplicates/jscpd-report.json`                                                          |
 | Missing tests                                    | `coverage/index.html` shows the lines and branches.                                             |
 | Package                                          | [Package checks](docs/package-checks.md) explain the archive, public API and size reports.      |
@@ -75,7 +76,7 @@ Use [focused checks](docs/sensors.md) during edits. The commit hook checks the w
 
 The README's component overview and images come from the code. Refresh them instead of editing them by hand.
 
-- `pnpm run docs:overview` rewrites the list between the `components` markers in `README.md` from `src/index.ts` and the [catalog](api/catalog.json). Run it after adding, moving or describing a component, once the catalog is current.
+- `pnpm run docs:overview` rewrites the list between the `components` markers in `README.md` from `src/index.ts` and the [catalog](api/catalog.json). `node tools/pack.ts --update-api` runs it too, right after it refreshes the catalog, so adding, moving or describing a component updates the list in the same step. `pnpm run check` fails while the list is stale.
 - `pnpm run docs:screenshots` builds Storybook and captures the README images into [docs/images](docs/images) in light and dark with Chromium. The shot list sits at the top of [the script](tools/docs/screenshots.ts). Run it after a visible change to the Forma dashboard or a pictured component. Review every image before you commit it, and keep the folder well under 1 MB.
 
 ## Trunk and releases

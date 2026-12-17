@@ -8,6 +8,7 @@ import attw from "@arethetypeswrong/cli/package.json" with { type: "json" };
 import { publint } from "publint";
 import { formatMessage } from "publint/utils";
 
+import { syncReadme } from "./docs/readme.ts";
 import { updateApi } from "./package/api.ts";
 import { checkConsumer } from "./package/consumer.ts";
 import { checkThemes } from "./package/lightning.ts";
@@ -87,6 +88,8 @@ try {
 	const pkg = packageManifest();
 	if (process.argv.includes("--update-api")) {
 		updateApi();
+		// The README lists every component with its catalog description, so refresh it with the catalog.
+		await syncReadme("write");
 	}
 	const archive = pack(root, pkg);
 	await lint(archive);
