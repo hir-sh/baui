@@ -2,9 +2,12 @@ import { bounds } from "@e2e/bounds";
 import { checkFocus } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
 
+import Select from "@/components/forms/Select";
+import Suggestions from "@/components/forms/Suggestions";
+import Textarea from "@/components/forms/Textarea";
 import Icon from "@/components/foundations/Icon";
 
 import Input from "./Input";
@@ -71,4 +74,98 @@ test("a search field keeps its slots clear of the text at the plain field height
 		const plain = browserPage.getByRole("textbox", { name: "Order number" });
 		expect((await bounds(search)).height).toBeCloseTo((await bounds(plain)).height, 1);
 	}
+});
+
+interface Look {
+	border: string;
+	fill: string;
+	ring: { color: string; offset: string; style: string; width: string };
+	shadow: string;
+}
+
+// The ring is the outline. The fill is the control's background and its wrapper's.
+const look = (control: Locator) =>
+	control.evaluate((element): Look => {
+		const style = getComputedStyle(element);
+		const wrapper = element.parentElement ? getComputedStyle(element.parentElement).backgroundColor : "";
+		return {
+			border: style.borderTopColor,
+			fill: `${style.backgroundColor} ${wrapper}`,
+			ring: {
+				color: style.outlineColor,
+				offset: style.outlineOffset,
+				style: style.outlineStyle,
+				width: style.outlineWidth,
+			},
+			shadow: style.boxShadow,
+		};
+	});
+
+// Rest, hover where the device can hover, and focus, each with the pointer and focus elsewhere first.
+const states = async (control: Locator, hovers: boolean) => {
+	const page = control.page();
+	await page.mouse.move(0, 0);
+	const rest = await look(control);
+	if (hovers) {
+		await control.hover();
+	}
+	const hovered = await look(control);
+	await page.mouse.move(0, 0);
+	await control.focus();
+	const focused = await look(control);
+	await control.blur();
+	return { focused, hovered, rest };
+};
+
+const labels = ["text", "email", "number", "date", "search", "password", "textarea", "suggestions", "select", "period"];
+
+const fields = (invalid: boolean) => {
+	const props = (label: string) => ({ "aria-invalid": invalid, "aria-label": `${label}${invalid ? " error" : ""}` });
+	return [
+		...labels.slice(0, 6).map((type) => h(Input, { ...props(type), key: type, type })),
+		h(Textarea, { ...props("textarea"), key: "textarea" }),
+		h(Suggestions, { ...props("suggestions"), key: "suggestions", options: [{ value: "Freiburg" }] }),
+		h(Select, { ...props("select"), key: "select" }, h("option", null, "Pending")),
+		h(Select, { ...props("period"), icon: glass, key: "period", variant: "period" }, h("option", null, "Week")),
+	];
+};
+
+// The control itself, not the suggestion list that shares its name.
+const control = (page: Page, name: string) => page.locator(`:is(input, select, textarea)[aria-label="${name}"]`);
+
+// The theme's error color, or the system mark color that forced colors use for errors.
+const errorColor = (page: Page) =>
+	page.locator("main").evaluate((main) => {
+		const probe = main.appendChild(document.createElement("i"));
+		probe.style.outlineColor = matchMedia("(forced-colors: active)").matches ? "Mark" : "var(--baui-red)";
+		const { outlineColor } = getComputedStyle(probe);
+		probe.remove();
+		return outlineColor;
+	});
+
+test("hover shows the focus ring, and an error ring takes its place at the same width on every field", async ({
+	colorScheme,
+	page,
+}) => {
+	const reply = h("form", null, h(Textarea, { "aria-label": "Reply", required: true }), h("button", null, "Send"));
+	await openUI(page, h("div", null, ...fields(false), ...fields(true), reply), colorScheme);
+	const hovers = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+	const red = await errorColor(page);
+	for (const label of labels) {
+		const valid = await states(control(page, label), hovers);
+		expect([valid.rest.ring.style, valid.focused.ring.style], label).toEqual(["none", "solid"]);
+		// Hover draws the focus ring and changes nothing else.
+		expect(valid.hovered.ring, label).toEqual(hovers ? valid.focused.ring : valid.rest.ring);
+		expect(valid.hovered.fill, label).toBe(valid.rest.fill);
+		// One error ring at rest, on hover and with focus, as wide as the focus ring, and no red border or shadow.
+		const invalid = await states(control(page, `${label} error`), hovers);
+		expect([invalid.hovered.ring, invalid.focused.ring], label).toEqual([invalid.rest.ring, invalid.rest.ring]);
+		expect(invalid.rest.ring, label).toEqual({ ...valid.focused.ring, color: red });
+		expect([invalid.rest.border, invalid.rest.shadow], label).toEqual([valid.rest.border, valid.rest.shadow]);
+	}
+	// A required reply sent empty gets the same error ring in place of the focus ring.
+	const marked = await states(control(page, "textarea error"), false);
+	await page.getByRole("button", { name: "Send" }).click();
+	await expect(page.getByLabel("Reply")).toBeFocused();
+	expect((await look(page.getByLabel("Reply"))).ring).toEqual(marked.focused.ring);
 });

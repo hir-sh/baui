@@ -11,7 +11,11 @@
 	}
 }
 
+/* The table toggle shows the shared chevron after its label in place of the browser's triangle. */
 .baui-chart summary {
+	display: flex;
+	gap: var(--baui-space-8);
+	align-items: center;
 	min-block-size: var(--baui-target);
 	padding: var(--baui-space-12);
 	font-size: var(--baui-text-md);
@@ -28,6 +32,14 @@
 	&:active {
 		background: var(--baui-pressed);
 	}
+
+	&::-webkit-details-marker {
+		display: none;
+	}
+}
+
+.baui-chart [open] > summary > .baui-chevron {
+	rotate: 180deg;
 }
 
 .baui-chart table {

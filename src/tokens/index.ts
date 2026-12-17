@@ -39,6 +39,8 @@ export const tokens = {
 	"--baui-chart-tip-radius": "var(--baui-chart-tip-radius)",
 	"--baui-chart-top": "var(--baui-chart-top)",
 	"--baui-chat-tint": "var(--baui-chat-tint)",
+	"--baui-chevron": "var(--baui-chevron)",
+	"--baui-chevron-size": "var(--baui-chevron-size)",
 	"--baui-corner-scale": "var(--baui-corner-scale)",
 	"--baui-curve": "var(--baui-curve)",
 	"--baui-curve-callout": "var(--baui-curve-callout)",

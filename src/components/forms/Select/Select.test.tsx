@@ -28,6 +28,10 @@ it("keeps the icon decorative and forwards the ref and form attributes to the na
 	expect(period.parentElement).toHaveAttribute("data-variant", "period");
 	expect(period.parentElement).toHaveAttribute("dir", "rtl");
 	expect(period.previousElementSibling).toHaveAttribute("aria-hidden", "true");
+	// The default indicator is the shared chevron, drawn by the stylesheet like every other open and closed marker.
+	expect(period.nextElementSibling).toHaveClass("baui-chevron");
+	expect(period.nextElementSibling).toHaveAttribute("aria-hidden", "true");
+	expect(period.parentElement?.querySelectorAll("svg")).toHaveLength(1);
 	expect(screen.getByRole("form")).toHaveFormValues({ range: "week" });
 });
 

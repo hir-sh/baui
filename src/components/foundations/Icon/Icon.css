@@ -9,3 +9,20 @@
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
+
+/* The one open and closed indicator, drawn in the text color. Controls place it and turn it while open. */
+.baui-chevron {
+	display: block;
+	flex: none;
+	inline-size: var(--baui-chevron-size);
+	block-size: var(--baui-chevron-size);
+	forced-color-adjust: none;
+	background-color: currentcolor;
+	mask: var(--baui-chevron) center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.baui-chevron {
+		transition: rotate var(--baui-move) ease-out;
+	}
+}

@@ -23,4 +23,8 @@
 	--baui-period-narrow-start: 0.55rem;
 	--baui-period-narrow-end: 1.45rem;
 	--baui-period-narrow-text: 0.82rem;
+
+	/* The one open and closed indicator. Controls draw it as a mask in their text color and turn it while open. */
+	--baui-chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+	--baui-chevron-size: 0.95rem;
 }

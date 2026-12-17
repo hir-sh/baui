@@ -1,7 +1,9 @@
-import { checkFocus, checkTarget } from "@e2e/checks";
+import { bounds } from "@e2e/bounds";
+import { checkFocus, checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
-import { buildSync } from "esbuild";
+import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Field from "@/components/forms/Field";
@@ -33,29 +35,26 @@ test("the free text fallback keeps native validation and reset with scripts off"
 	}
 });
 
+// Render a form with these children once scripts load, as an app does.
+const mountForm = (page: Page, colorScheme: string | null | undefined, children: string) =>
+	mountUI(
+		page,
+		`import Select from "./src/components/forms/Select";
+		import Suggestions from "./src/components/forms/Suggestions";
+		render(h("form", { "aria-label": "Delivery" }, ${children}));`,
+		colorScheme,
+	);
+
 test("React offers filtered options, keyboard and pointer choice in a right-to-left field", async ({
 	colorScheme,
 	page,
 }) => {
-	await openUI(page, h("form", { "aria-label": "Delivery", id: "root" }), colorScheme);
-	const bundle = buildSync({
-		bundle: true,
-		write: false,
-		minify: true,
-		stdin: {
-			resolveDir: process.cwd(),
-			contents: `import { createRoot } from 'react-dom/client';
-				import { createElement } from 'react';
-				import Suggestions from './src/components/forms/Suggestions';
-				createRoot(document.getElementById('root')).render(createElement(Suggestions, {
-					'aria-label': 'مدينة التسليم', dir: 'rtl', lang: 'ar', name: 'city', emptyLabel: 'لا توجد مدينة مطابقة',
-					options: [{ value: 'الإسكندرية' }, { value: 'الإسماعيلية' }, { value: 'القاهرة' }],
-				}));`,
-		},
-	});
-	for (const file of bundle.outputFiles) {
-		await page.addScriptTag({ content: file.text });
-	}
+	await mountForm(
+		page,
+		colorScheme,
+		`h(Suggestions, { 'aria-label': 'مدينة التسليم', dir: 'rtl', lang: 'ar', name: 'city',
+		emptyLabel: 'لا توجد مدينة مطابقة', options: [{ value: 'الإسكندرية' }, { value: 'الإسماعيلية' }, { value: 'القاهرة' }] })`,
+	);
 	const city = page.getByRole("combobox", { name: "مدينة التسليم" });
 	await city.fill("الإس");
 	const options = page.getByRole("option");
@@ -82,4 +81,93 @@ test("React offers filtered options, keyboard and pointer choice in a right-to-l
 	await city.press("Escape");
 	await expect(city).toHaveAttribute("aria-expanded", "false");
 	await expect(city).toHaveValue("الإ");
+});
+
+const list = ["border-radius", "padding", "background-color", "border-top", "box-shadow"];
+const row = ["border-radius", "padding", "background-color", "min-height", "font-size", "font-weight", "color"];
+
+// The computed values of these properties on an element or one of its pseudo-elements.
+const surface = (target: Locator, keys: string[], pseudo: string | null = null) =>
+	target.evaluate(
+		(element, [names, part]) => {
+			const style = getComputedStyle(element, part);
+			return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
+		},
+		[keys, pseudo] as const,
+	);
+
+const ring = (target: Locator) =>
+	target.evaluate((element) => {
+		const { outlineColor, outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(element);
+		return [outlineColor, outlineOffset, outlineStyle, outlineWidth].join(" ");
+	});
+
+const pressAt = (page: Page, touch: boolean, x: number, y: number) =>
+	touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+
+interface Shown {
+	list: Record<string, string>;
+	ring: string;
+	row: Record<string, string>;
+}
+
+// Base-select pickers show Select's own list, which the suggestion list matches. Other browsers keep their menu.
+const checkLikePicker = async (select: Locator, shown: Shown) => {
+	if (!(await select.evaluate(() => CSS.supports("appearance", "base-select")))) {
+		return;
+	}
+	await select.focus();
+	await select.press("Enter");
+	const option = select.page().getByRole("option", { name: "South" });
+	await option.focus();
+	expect(shown).toEqual({
+		list: await surface(select, list, "::picker(select)"),
+		ring: await ring(option),
+		row: await surface(option, row),
+	});
+	await select.page().keyboard.press("Escape");
+};
+
+test("the field shows Select's chevron, opens from it and lists options like Select's picker", async ({
+	colorScheme,
+	hasTouch,
+	page,
+}) => {
+	await mountForm(
+		page,
+		colorScheme,
+		`h(Select, { 'aria-label': 'Warehouse' }, h('option', null, 'North'), h('option', null, 'South')),
+		h(Suggestions, { 'aria-label': 'City', options: [{ value: 'Freiburg' }, { value: 'Hamburg' }] })`,
+	);
+	const [city, mark] = [page.getByRole("combobox", { name: "City" }), page.locator(".baui-suggest > .baui-chevron")];
+	expect(await chevron(mark)).toEqual({ rotate: "none", shared: true });
+	// A press on the chevron reaches the field and opens the list, by mouse or touch.
+	const box = await bounds(mark);
+	await pressAt(page, hasTouch, box.left + box.width / 2, box.top + box.height / 2);
+	await expect(city).toBeFocused();
+	await expect(page.getByRole("listbox")).toBeVisible();
+	await expect.poll(async () => (await chevron(mark)).rotate).toBe("180deg");
+	await city.press("ArrowDown");
+	const active = page.getByRole("option", { name: "Freiburg" });
+	const shown = {
+		list: await surface(page.locator(".baui-suggest-popup"), list),
+		ring: await ring(active),
+		row: await surface(active, row),
+	};
+	await city.press("Escape");
+	await checkLikePicker(page.getByRole("combobox", { name: "Warehouse" }), shown);
+});
+
+test("a read-only field shows no chevron, because its list never opens", async ({ colorScheme, hasTouch, page }) => {
+	await mountForm(
+		page,
+		colorScheme,
+		"h(Suggestions, { 'aria-label': 'City', defaultValue: 'Freiburg', options: [{ value: 'Freiburg' }], readOnly: true })",
+	);
+	const city = page.getByRole("combobox", { name: "City" });
+	await expect(page.locator(".baui-suggest > .baui-chevron")).toBeHidden();
+	const box = await bounds(city);
+	await pressAt(page, hasTouch, box.right - 24, box.top + box.height / 2);
+	await expect(city).toBeFocused();
+	await expect(city).toHaveAttribute("aria-expanded", "false");
 });

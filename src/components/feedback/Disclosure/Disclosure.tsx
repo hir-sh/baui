@@ -55,7 +55,10 @@ const Disclosure = ({
 			open={open ?? initial}
 			onToggle={chain(report, onToggle)}
 		>
-			<summary {...summaryProps}>{summary}</summary>
+			<summary {...summaryProps}>
+				{summary}
+				<span aria-hidden="true" className="baui-chevron" />
+			</summary>
 			<div>{children}</div>
 		</details>
 	);

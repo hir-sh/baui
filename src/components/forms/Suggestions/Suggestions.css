@@ -1,5 +1,17 @@
 .baui-suggestions {
 	text-overflow: ellipsis;
+
+	/* Before scripts load, the browser's list button opens the datalist. It shows Select's chevron. */
+	&::-webkit-calendar-picker-indicator {
+		inline-size: var(--baui-chevron-size);
+		block-size: var(--baui-chevron-size);
+		margin: 0;
+		cursor: pointer;
+		forced-color-adjust: none;
+		background: currentcolor;
+		opacity: 1;
+		mask: var(--baui-chevron) center / contain no-repeat;
+	}
 }
 
 /* The list opens under the field and above the content that follows it. */
@@ -7,22 +19,51 @@
 	position: relative;
 	display: grid;
 	min-inline-size: 0;
+
+	/* With scripts the field owns the list and shows the shared chevron where the list button was. Presses on it reach the field. */
+	& > .baui-chevron {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-end: var(--baui-space-16);
+		margin-block: auto;
+		pointer-events: none;
+	}
+
+	&:has(> [aria-expanded="true"]) > .baui-chevron {
+		rotate: 180deg;
+	}
+
+	&:has(> :disabled) > .baui-chevron {
+		opacity: 0.65;
+	}
+
+	/* The browser draws its own list button before scripts load, and a read-only field has no list to open. */
+	&:has(> :is([list], [readonly])) > .baui-chevron {
+		display: none;
+	}
+
+	& > .baui-suggestions:not([list], [readonly]) {
+		padding-inline-end: calc(var(--baui-space-16) + var(--baui-chevron-size) + var(--baui-space-8));
+	}
 }
 
-/* Options have the text field's curve, and the list wraps them with its border and padding. */
+/* The list looks like Select's picker: the same surface, corner, padding and gap to the field. Its padding is the
+   shape inset, which leaves out the 1px border so the corner matches the picker's. */
 .baui-suggest-popup:not([hidden]) {
-	--baui-inner-curve: var(--baui-space-14);
-	--baui-shape-inset: calc(var(--baui-space-1) + var(--baui-space-6));
+	--baui-shape-inset: var(--baui-space-6);
+	--baui-shape-inner: var(--baui-curve-field);
 	position: absolute;
 	inset-block-start: calc(100% + var(--baui-space-10));
 	inset-inline: 0;
 	z-index: 5;
 	display: grid;
 	max-block-size: min(20rem, 50vh);
-	padding: var(--baui-space-6);
+	padding: var(--baui-shape-inset);
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	font-size: var(--baui-text-body);
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-500);
+	color: var(--baui-ink);
 	background: var(--baui-panel);
 	border: 1px solid var(--baui-line);
 	border-radius: var(--baui-surface-radius);
@@ -30,7 +71,7 @@
 	box-shadow: var(--baui-floating-shadow);
 
 	& > p {
-		padding: var(--baui-space-8) var(--baui-space-10);
+		padding: var(--baui-button-gap) var(--baui-space-14);
 		color: var(--baui-mute);
 	}
 }
@@ -38,36 +79,38 @@
 /* Browsers hide a datalist and style options for menus. Show the list as plain rows. */
 .baui-suggest-popup datalist {
 	display: grid;
+	gap: var(--baui-option-gap);
 }
 
-/* Border, padding and 10 px line option text up with the field's own 16 px padding. */
+/* Rows match Select's options: size, padding, curve, hover fill and the keyboard ring. */
 .baui-suggest-popup option {
+	--baui-shape-inner: var(--baui-curve-field);
 	display: flex;
 	align-items: center;
 	min-block-size: var(--baui-target);
-	padding: var(--baui-space-8) var(--baui-space-10);
+	padding: var(--baui-button-gap) var(--baui-space-14);
 	font: inherit;
 	color: inherit;
 	overflow-wrap: anywhere;
 	white-space: normal;
 	cursor: pointer;
-	border-radius: calc(var(--baui-inner-curve) * var(--baui-corner-scale));
+	background-color: var(--baui-panel);
+	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
 
 	@media (hover: hover) {
 		&:hover {
-			background: var(--baui-hover);
+			background-color: var(--baui-hover);
 		}
 	}
 
-	/* The active option is the selected one. */
+	/* The active option is the selected one. It takes the ring a focused Select option shows. */
 	&:checked {
-		font-weight: var(--baui-weight-560);
-		background: var(--baui-pressed);
+		outline: var(--baui-space-2) solid var(--baui-focus);
+		outline-offset: calc(-1 * var(--baui-space-3));
 
 		@media (forced-colors: active) {
-			outline: var(--baui-space-2) solid Highlight;
-			outline-offset: calc(var(--baui-space-2) * -1);
+			outline-color: Highlight;
 		}
 	}
 }
