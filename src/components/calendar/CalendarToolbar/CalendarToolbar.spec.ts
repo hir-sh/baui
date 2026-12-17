@@ -14,6 +14,8 @@ const toolbar = (dir: "ltr" | "rtl", title: string) =>
 			level: 2,
 			title,
 			titleId: `title-${dir}`,
+			view: "month",
+			onViewChange: () => undefined,
 			onMove: () => undefined,
 		}),
 	);

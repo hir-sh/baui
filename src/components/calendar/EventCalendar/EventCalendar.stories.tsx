@@ -63,7 +63,9 @@ export const Playground = example(
 		onDateChange: logged("onDateChange"),
 		onHiddenCategoriesChange: logged("onHiddenCategoriesChange"),
 		onSlotSelect: logged("onSlotSelect"),
+		onViewChange: logged("onViewChange"),
 	},
 );
 
-export const Translated = translated(Playground, { lang: "ar-EG", weekStartsOn: 6 });
+// The Arabic example opens on the day timeline, so reviews cover both views.
+export const Translated = translated(Playground, { lang: "ar-EG", weekStartsOn: 6, defaultView: "day" });

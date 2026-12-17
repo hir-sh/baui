@@ -2,17 +2,20 @@ import { type ComponentPropsWithRef, type ReactNode, useId, useState } from "rea
 
 import CalendarToolbar from "@/components/calendar/CalendarToolbar";
 import CategoryFilter from "@/components/calendar/CategoryFilter";
+import DayTimeline from "@/components/calendar/DayTimeline";
 import EventItem from "@/components/calendar/EventItem";
 import MonthGrid from "@/components/calendar/MonthGrid";
+import WeekStrip from "@/components/calendar/WeekStrip";
 import Panel from "@/components/layout/Panel";
 import { useControlled } from "@/hooks/useControlled";
-import { addMonths, isoDay, localTime, wallClock } from "@/shared/calendarDates";
+import { addDays, addMonths, dateFormat, dayOf, deviceTime } from "@/shared/calendarDates";
 import { eventsOn, eventTime, joinLabel, type Placed, placeEvents } from "@/shared/calendarEvents";
 import { classes } from "@/shared/classes";
 import type {
 	CalendarCategory,
 	CalendarEvent,
 	CalendarSlot,
+	CalendarView,
 	EventActions,
 	EventCalendarLabels,
 } from "@/types/calendar";
@@ -33,6 +36,12 @@ type EventCalendarProps = Omit<ComponentPropsWithRef<"section">, "children" | "o
 		defaultDate?: string;
 		/** Called with the ISO date chosen by a click, a key or the toolbar. */
 		onDateChange?: (date: string) => void;
+		/** Period to show. The day view lists one day as a timeline under a week strip. Name its step buttons with labels.views. */
+		view?: CalendarView;
+		/** Initial view when view is not controlled. Defaults to month. A day view needs labels.views to name its step buttons. */
+		defaultView?: CalendarView;
+		/** Called with the view chosen in the view switch, which needs labels.views. */
+		onViewChange?: (view: CalendarView) => void;
 		/** Category ids whose events are hidden. */
 		hiddenCategories?: readonly string[];
 		/** Initial hidden categories when hiddenCategories is not controlled. */
@@ -61,18 +70,19 @@ type Renderer = EventActions & Pick<EventCalendarProps, "categories" | "labels" 
 
 const renderer = ({ categories, labels, lang, ...actions }: Renderer) => {
 	const kinds = new Map(categories.map((category) => [category.id, category]));
-	return (entry: Placed<CalendarEvent>, row: boolean) => {
+	return (entry: Placed<CalendarEvent>, variant: "card" | "chip" | "row") => {
 		const category = kinds.get(entry.event.category);
 		const time = eventTime(entry, lang, labels.allDay);
 		return (
 			<EventItem
 				key={entry.event.id}
 				{...actions}
+				card={variant === "card"}
 				category={category}
 				event={entry.event}
 				label={joinLabel(lang, [entry.event.title, time, category?.label ?? ""])}
-				tabIndex={row ? undefined : -1}
-				time={row ? time : undefined}
+				tabIndex={variant === "chip" ? -1 : undefined}
+				time={variant === "row" ? time : undefined}
 			/>
 		);
 	};
@@ -84,6 +94,7 @@ const useCalendar = ({
 	date,
 	defaultDate,
 	defaultHiddenCategories = none,
+	defaultView = "month",
 	eventHref,
 	events,
 	hiddenCategories,
@@ -93,28 +104,77 @@ const useCalendar = ({
 	onEventSelect,
 	onHiddenCategoriesChange,
 	onSlotSelect,
+	onViewChange,
 	renderEvent,
+	view,
 	weekStartsOn = 1,
 	...native
 }: Omit<EventCalendarProps, Owned>) => {
-	const [clock] = useState(() => localTime(new Date()));
-	const today = isoDay(wallClock(now ?? clock));
+	const [clock] = useState(deviceTime);
+	const current = now ?? clock;
+	const today = dayOf(current);
 	const [value, select] = useControlled(date, () => defaultDate ?? today, onDateChange);
 	const [hidden, hide] = useControlled(hiddenCategories, () => defaultHiddenCategories, onHiddenCategoriesChange);
+	const [shown, show] = useControlled(view, () => defaultView, onViewChange);
+	const visible = events.filter((event) => !hidden.includes(event.category));
 	return {
 		native,
+		current,
 		today,
-		selected: isoDay(wallClock(value)),
+		selected: dayOf(value),
 		select,
 		hidden,
 		hide,
-		placed: placeEvents(events.filter((event) => !hidden.includes(event.category))),
+		shown,
+		show,
+		visible,
+		placed: placeEvents(visible),
 		actions: { eventHref, onEventSelect, renderEvent },
 		grid: { max: Math.max(2, maxEventsPerDay), onSlotSelect, weekStartsOn },
 	};
 };
 
-/** Month calendar of typed events with a category filter, day lists and keyboard navigation. */
+type Calendar = ReturnType<typeof useCalendar>;
+
+const titleOf = (lang: string, day: string, view: CalendarView) =>
+	dateFormat(
+		lang,
+		view === "day" ? { weekday: "short", day: "numeric", month: "short" } : { month: "long", year: "numeric" },
+	).format(Date.parse(day));
+
+type Day = Calendar &
+	Pick<EventCalendarProps, "labels" | "lang"> & { item: ReturnType<typeof renderer>; titleId: string };
+
+const dayView = ({ current, grid, item, labels, lang, placed, select, selected, titleId, today, visible }: Day) => (
+	<>
+		<WeekStrip
+			aria-labelledby={titleId}
+			date={selected}
+			events={visible}
+			labels={labels}
+			lang={lang}
+			now={current}
+			weekStartsOn={grid.weekStartsOn}
+			onDateChange={select}
+		/>
+		<DayTimeline
+			day={selected}
+			entries={eventsOn(placed, selected)}
+			item={(entry) => item(entry, "card")}
+			labels={labels}
+			lang={lang}
+			now={selected === today ? current : undefined}
+			onCreate={
+				grid.onSlotSelect &&
+				(() => {
+					grid.onSlotSelect?.({ start: selected, end: addDays(selected, 1), allDay: true });
+				})
+			}
+		/>
+	</>
+);
+
+/** Calendar of typed events with a category filter, a month grid with day lists, a day timeline and keyboard navigation. */
 const EventCalendar = ({
 	actions,
 	categories,
@@ -125,39 +185,41 @@ const EventCalendar = ({
 	...props
 }: EventCalendarProps) => {
 	const titleId = useId();
-	const { hidden, hide, native, placed, select, selected, today, ...calendar } = useCalendar(props);
+	const calendar = useCalendar(props);
+	const { hidden, hide, native, placed, select, selected, show, shown, today } = calendar;
 	const item = renderer({ ...calendar.actions, categories, labels, lang });
-	const title = new Intl.DateTimeFormat(lang, {
-		calendar: "gregory",
-		month: "long",
-		timeZone: "UTC",
-		year: "numeric",
-	}).format(Date.parse(selected));
+	const move = shown === "day" ? addDays : addMonths;
 	return (
 		<Panel {...native} aria-labelledby={titleId} className={classes("baui-event-calendar", className)} lang={lang}>
 			<CalendarToolbar
 				labels={labels}
 				level={headingLevel}
-				title={title}
+				title={titleOf(lang, selected, shown)}
 				titleId={titleId}
+				view={shown}
 				onMove={(step) => {
-					select(step === 0 ? today : addMonths(selected, step));
+					select(step === 0 ? today : move(selected, step));
 				}}
+				onViewChange={show}
 			>
 				{actions}
 			</CalendarToolbar>
 			<CategoryFilter categories={categories} hidden={hidden} label={labels.categories} onChange={hide} />
-			<MonthGrid
-				{...calendar.grid}
-				date={selected}
-				events={(day, row) => eventsOn(placed, day).map((entry) => item(entry, row))}
-				labelledBy={titleId}
-				labels={labels}
-				lang={lang}
-				level={dayLevels[headingLevel]}
-				today={today}
-				onDateChange={select}
-			/>
+			{shown === "day" ? (
+				dayView({ ...calendar, item, labels, lang, titleId })
+			) : (
+				<MonthGrid
+					{...calendar.grid}
+					date={selected}
+					events={(day, row) => eventsOn(placed, day).map((entry) => item(entry, row ? "row" : "chip"))}
+					labelledBy={titleId}
+					labels={labels}
+					lang={lang}
+					level={dayLevels[headingLevel]}
+					today={today}
+					onDateChange={select}
+				/>
+			)}
 		</Panel>
 	);
 };

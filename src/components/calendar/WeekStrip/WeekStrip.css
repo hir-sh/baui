@@ -1,0 +1,127 @@
+/* Pills share the row equally. A pill only grows when its weekday needs the room, and large
+   text or long names make the strip scroll, never the page. The padding keeps edge focus rings inside. */
+.baui-week-strip {
+	--baui-week-ring: calc(var(--baui-space-3) + var(--baui-space-2));
+	display: flex;
+	gap: var(--baui-space-4);
+	justify-content: space-between;
+	min-inline-size: 0;
+	padding: var(--baui-week-ring);
+	margin: calc(-1 * var(--baui-week-ring));
+	overflow-x: auto;
+	border: 0;
+}
+
+.baui-week-day {
+	position: relative;
+	display: grid;
+	flex: 1 1 0;
+	max-inline-size: var(--baui-week-day-max);
+	min-block-size: var(--baui-week-day-size);
+	padding-block: var(--baui-space-8);
+	color: var(--baui-ink);
+	cursor: pointer;
+	background: var(--baui-soft);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
+
+	/* The radio covers its pill, so taps, clicks and hover reach it directly. */
+	& input {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		margin: 0;
+		appearance: none;
+		cursor: inherit;
+		border-radius: inherit;
+		opacity: 0;
+	}
+
+	& > span {
+		display: grid;
+		gap: var(--baui-space-4);
+		place-content: center;
+		justify-items: center;
+		font-variant-numeric: tabular-nums;
+		line-height: var(--baui-tight);
+		white-space: nowrap;
+
+		& > :first-child {
+			padding-inline: var(--baui-space-2);
+			font-size: var(--baui-text-xs);
+			color: var(--baui-mute);
+		}
+
+		& > :nth-child(2) {
+			font-size: var(--baui-text-md);
+			font-weight: var(--baui-weight-640);
+		}
+
+		/* The dot row holds the pill's minimum width, so a longer weekday can still widen the pill. */
+		& > :last-child {
+			display: flex;
+			gap: var(--baui-space-2);
+			justify-content: center;
+			min-inline-size: var(--baui-week-day-min);
+			block-size: var(--baui-week-dot);
+		}
+
+		& > :last-child > span {
+			inline-size: var(--baui-week-dot);
+			background: currentcolor;
+			border-radius: 50%;
+		}
+	}
+
+	&:has(:focus-visible) {
+		outline: var(--baui-space-3) solid var(--baui-focus);
+		outline-offset: var(--baui-space-2);
+	}
+
+	&:has([aria-current="date"]) {
+		box-shadow: inset 0 0 0 var(--baui-space-2) var(--baui-action);
+	}
+
+	/* The fill and ink fade between rest, hover and the selected day. */
+	@media (prefers-reduced-motion: no-preference) {
+		transition:
+			background-color var(--baui-fast),
+			color var(--baui-fast);
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			background: var(--baui-hover);
+		}
+	}
+
+	&:has(:checked) {
+		color: var(--baui-inverse);
+		background: var(--baui-action);
+
+		& > span > :first-child {
+			color: inherit;
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				background: var(--baui-action-hover);
+			}
+		}
+	}
+
+	@media (forced-colors: active) {
+		border: 1px solid CanvasText;
+
+		&:has([aria-current="date"]) {
+			border-width: var(--baui-space-3);
+		}
+
+		&:has(:checked) {
+			color: HighlightText;
+			forced-color-adjust: none;
+			background: Highlight;
+		}
+	}
+}

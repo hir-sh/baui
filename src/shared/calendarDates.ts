@@ -14,6 +14,9 @@ export const wallClock = (value: string) => {
 
 export const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
 
+/** ISO date of a wall-clock date or date-time, such as 2026-12-10 for 2026-12-10T09:30. */
+export const dayOf = (value: string) => isoDay(wallClock(value));
+
 export const startOfDay = (time: number) => Math.floor(time / dayLength) * dayLength;
 
 export const addDays = (day: string, count: number) => isoDay(wallClock(day) + count * dayLength);
@@ -26,8 +29,15 @@ export const addMonths = (day: string, count: number) => {
 	return isoDay(Date.UTC(date.getUTCFullYear(), month, Math.min(date.getUTCDate(), last)));
 };
 
-const startOfWeek = (day: string, weekStartsOn: number) =>
-	addDays(day, -((new Date(wallClock(day)).getUTCDay() - weekStartsOn + 7) % 7));
+/** Place of day in its week, from 0 to 6. */
+const weekIndex = (day: string, weekStartsOn: number) => (new Date(wallClock(day)).getUTCDay() - weekStartsOn + 7) % 7;
+
+/** First day of the week that holds day. */
+export const startOfWeek = (day: string, weekStartsOn: number) => addDays(day, -weekIndex(day, weekStartsOn));
+
+/** Intl date format in the Gregorian calendar at UTC, since calendar values are wall-clock times read as UTC. */
+export const dateFormat = (lang: string, options: Intl.DateTimeFormatOptions) =>
+	new Intl.DateTimeFormat(lang, { calendar: "gregory", timeZone: "UTC", ...options });
 
 /**
  * Long, short and narrow weekday names of one week from weekStartsOn. Short is undefined in locales
@@ -35,7 +45,7 @@ const startOfWeek = (day: string, weekStartsOn: number) =>
  */
 export const weekdayNames = (lang: string, weekStartsOn: number) => {
 	const week = (weekday: "long" | "short" | "narrow") => {
-		const names = new Intl.DateTimeFormat(lang, { calendar: "gregory", timeZone: "UTC", weekday });
+		const names = dateFormat(lang, { weekday });
 		// 1 January 2023 was a Sunday, so day 1 + n is weekday n.
 		return Array.from({ length: 7 }, (_, index) => names.format(Date.UTC(2023, 0, 1 + weekStartsOn + index)));
 	};
@@ -67,13 +77,16 @@ const steps = new Map([
 	["ArrowRight", 1],
 ]);
 
-/** Date reached by a grid key, or undefined for other keys. Arrows follow the reading direction. */
-export const moveDay = (day: string, key: string, options: { rtl: boolean; shift: boolean; weekStartsOn: number }) => {
+/**
+ * Date reached by a grid key, or undefined for other keys. Arrows follow the reading direction, and Shift
+ * turns Page keys into year steps.
+ */
+export const moveDay = (day: string, key: string, options: { rtl: boolean; shift?: boolean; weekStartsOn: number }) => {
 	const step = steps.get(key);
 	if (step !== undefined) {
 		return addDays(day, options.rtl && Math.abs(step) === 1 ? -step : step);
 	}
-	const months = options.shift ? 12 : 1;
+	const months = options.shift === true ? 12 : 1;
 	const moves = new Map([
 		["Home", () => startOfWeek(day, options.weekStartsOn)],
 		["End", () => addDays(startOfWeek(day, options.weekStartsOn), 6)],
@@ -83,6 +96,21 @@ export const moveDay = (day: string, key: string, options: { rtl: boolean; shift
 	return moves.get(key)?.();
 };
 
-/** Local wall-clock time of a device date, in the calendar's format. */
-export const localTime = (date: Date) =>
-	new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+const stripSteps = new Map([
+	["ArrowUp", -1],
+	["ArrowDown", 1],
+	["PageUp", -7],
+	["PageDown", 7],
+]);
+
+/** Date reached by a key in a row of days: Up and Down step a day like radios, Page keys a week. */
+export const moveStripDay = (day: string, key: string, options: { rtl: boolean; weekStartsOn: number }) => {
+	const step = stripSteps.get(key);
+	return step === undefined ? moveDay(day, key, options) : addDays(day, step);
+};
+
+/** Local wall-clock time of the device clock, in the calendar's format. */
+export const deviceTime = () => {
+	const date = new Date();
+	return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+};

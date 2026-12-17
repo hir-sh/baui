@@ -217,23 +217,29 @@ it("creates an all-day slot from a day list", async () => {
 	expect(slot).toHaveBeenCalledExactlyOnceWith({ start: "2026-12-24", end: "2026-12-25", allDay: true });
 });
 
-it("starts on the device's current date and localizes the grid", () => {
-	vi.useFakeTimers({ now: new Date(2027, 2, 3, 23, 30), toFake: ["Date"] });
+it("starts on the device's wall-clock date and localizes the grid", () => {
+	// One hour east of UTC, so the device clock already reads 4 March.
+	const offset = vi.spyOn(Date.prototype, "getTimezoneOffset").mockReturnValue(-60);
+	vi.useFakeTimers({ now: Date.UTC(2027, 2, 3, 23, 30), toFake: ["Date"] });
 	act(() => {
 		render(<EventCalendar categories={[]} events={[]} labels={labels} lang="de-DE" weekStartsOn={0} />);
 	});
 	vi.useRealTimers();
+	offset.mockRestore();
 	expect(screen.getByRole("heading", { name: "März 2027" })).toBeInTheDocument();
 	expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Sonntag");
-	expect(screen.getByRole("button", { name: "Mittwoch, 3. März 2027, 0 events" })).toHaveAttribute(
+	expect(screen.getByRole("button", { name: "Donnerstag, 4. März 2027, 0 events" })).toHaveAttribute(
 		"aria-current",
 		"date",
 	);
 	expect(screen.getAllByRole("cell")).toHaveLength(35);
 });
 
-it.each(["2026-02-30", "2026-12-10T25:00", "2026-12", "10.12.2026"])("rejects the invalid date %s", (value) => {
-	expect(() =>
-		renderToStaticMarkup(<EventCalendar categories={[]} date={value} events={[]} labels={labels} lang="en" />),
-	).toThrow(`Calendar dates use YYYY-MM-DD or YYYY-MM-DDTHH:mm, not ${value}`);
-});
+it.each(["2026-02-30", "2026-12-10T25:00", "2026-12-10T10:15:30.000", "2026-12", "10.12.2026"])(
+	"rejects the invalid date %s",
+	(value) => {
+		expect(() =>
+			renderToStaticMarkup(<EventCalendar categories={[]} date={value} events={[]} labels={labels} lang="en" />),
+		).toThrow(`Calendar dates use YYYY-MM-DD or YYYY-MM-DDTHH:mm, not ${value}`);
+	},
+);

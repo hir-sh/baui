@@ -1,0 +1,149 @@
+import { type ComponentPropsWithRef, type KeyboardEvent, useEffect, useId, useState } from "react";
+
+import { useControlled } from "@/hooks/useControlled";
+import { addDays, dateFormat, dayOf, deviceTime, moveStripDay, startOfWeek, wallClock } from "@/shared/calendarDates";
+import { eventsOn, joinLabel, placeEvents } from "@/shared/calendarEvents";
+import { classes } from "@/shared/classes";
+import { followsMove, forgetMove, pendMove, shortcut } from "@/shared/rove";
+import type { CalendarEvent, EventCalendarLabels } from "@/types/calendar";
+
+type WeekStripProps = Omit<ComponentPropsWithRef<"fieldset">, "children" | "defaultValue" | "onChange"> & {
+	/** BCP 47 language for weekday and date names. Set dir on a parent for right-to-left text. */
+	lang: string;
+	/** Translated event count for each day's accessible name. */
+	labels: Pick<EventCalendarLabels, "events">;
+	/** Events that mark their days with up to three dots. Malformed dates throw a RangeError. */
+	events?: readonly CalendarEvent[];
+	/** Selected ISO date, such as 2026-12-10. The strip shows its week. */
+	date?: string;
+	/** Initial date when date is not controlled. Defaults to today. */
+	defaultDate?: string;
+	/** Called with the ISO date chosen by a tap or a key. Page keys and arrows past the ends change the week. */
+	onDateChange?: (date: string) => void;
+	/** Current wall-clock time, such as 2026-12-10T09:30. Pass it when rendering on a server. Defaults to the device clock. */
+	now?: string;
+	/** First weekday, from 0 for Sunday to 6 for Saturday. */
+	weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+};
+
+const none: readonly CalendarEvent[] = [];
+
+const names = (lang: string) => ({
+	full: dateFormat(lang, { dateStyle: "full" }),
+	weekday: dateFormat(lang, { weekday: "short" }),
+	day: dateFormat(lang, { day: "numeric" }),
+});
+
+interface DayProps {
+	day: string;
+	count: number;
+	format: ReturnType<typeof names>;
+	group: string;
+	/** Place in the week. Inputs keep it across weeks, so focus survives a week change. */
+	index: number;
+	label: string;
+	selected: boolean;
+	today: boolean;
+	onKey: (event: KeyboardEvent<HTMLInputElement>) => void;
+	onSelect: (day: string) => void;
+}
+
+const weekDay = ({ count, day, format, group, index, label, onKey, onSelect, selected, today }: DayProps) => {
+	const time = wallClock(day);
+	return (
+		<label key={index} className="baui-week-day">
+			<input
+				aria-current={today ? "date" : undefined}
+				aria-label={label}
+				checked={selected}
+				name={group}
+				type="radio"
+				value={day}
+				onBlur={(event) => {
+					forgetMove(event.currentTarget, "fieldset");
+				}}
+				onChange={() => {
+					onSelect(day);
+				}}
+				onKeyDown={onKey}
+			/>
+			<span aria-hidden="true">
+				<span>{format.weekday.format(time)}</span>
+				<span>{format.day.format(time)}</span>
+				<span>
+					{Array.from({ length: Math.min(count, 3) }, (_, dot) => (
+						<span key={dot} />
+					))}
+				</span>
+			</span>
+		</label>
+	);
+};
+
+/** Focus follows a keyboard move once the caller selects the requested day, unless focus has moved on. */
+const useFollowKeys = (group: string, selected: string) => {
+	useEffect(() => {
+		const input = document.querySelector<HTMLInputElement>(`input[name="${group}"]:checked`);
+		const strip = input?.closest("fieldset");
+		if (input && strip && followsMove(strip, selected)) {
+			input.focus();
+		}
+	}, [group, selected]);
+};
+
+/** One week of day pills with event dots. Name it with aria-label or aria-labelledby. */
+const WeekStrip = ({
+	className,
+	date,
+	defaultDate,
+	events = none,
+	labels,
+	lang,
+	now,
+	onDateChange,
+	weekStartsOn = 1,
+	...props
+}: WeekStripProps) => {
+	const groupId = useId();
+	const [clock] = useState(deviceTime);
+	const today = dayOf(now ?? clock);
+	const [value, select] = useControlled(date, () => defaultDate ?? today, onDateChange);
+	const selected = dayOf(value);
+	useFollowKeys(groupId, selected);
+	const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
+		const rtl = event.currentTarget.matches(":dir(rtl)");
+		const next = shortcut(event)
+			? undefined
+			: moveStripDay(event.currentTarget.value, event.key, { rtl, weekStartsOn });
+		pendMove(event.currentTarget.closest("fieldset"), next);
+		if (next !== undefined) {
+			event.preventDefault();
+			select(next);
+		}
+	};
+	const placed = placeEvents(events);
+	const format = names(lang);
+	const first = startOfWeek(selected, weekStartsOn);
+	return (
+		<fieldset {...props} className={classes("baui-week-strip", className)} lang={lang}>
+			{Array.from({ length: 7 }, (_, index) => {
+				const day = addDays(first, index);
+				const count = eventsOn(placed, day).length;
+				return weekDay({
+					count,
+					day,
+					format,
+					group: groupId,
+					index,
+					label: joinLabel(lang, [format.full.format(wallClock(day)), labels.events(count)]),
+					onKey,
+					onSelect: select,
+					selected: day === selected,
+					today: day === today,
+				});
+			})}
+		</fieldset>
+	);
+};
+
+export default WeekStrip;
