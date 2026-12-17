@@ -32,20 +32,15 @@ afterEach(() => {
 const cities = [{ value: "Freiburg" }, { value: "Frankfurt", label: "Frankfurt am Main" }, { value: "Hamburg" }];
 const selected = () => screen.getAllByRole<HTMLOptionElement>("option").map((option) => option.selected);
 const status = () => screen.getByRole("status").textContent;
-const stop = (event: { preventDefault: () => void }) => {
+const stop = vi.fn((event: { preventDefault: () => void }) => {
 	event.preventDefault();
-};
+});
 
 it("keeps the native datalist until scripts load, then hydrates into a combobox", () => {
 	const [list, handleMouseDown] = [createRef<HTMLDataListElement>(), vi.fn()];
-	const tree = (
-		<Suggestions
-			aria-label="To"
-			listProps={{ ref: list, id: "to", onMouseDown: handleMouseDown }}
-			options={[{ value: "BER", label: "Berlin" }, { value: "Ulm" }]}
-			type="search"
-		/>
-	);
+	const listProps = { ref: list, id: "to", onMouseDown: handleMouseDown };
+	const routes = [{ value: "BER", label: "Berlin" }, { value: "Ulm" }];
+	const tree = <Suggestions aria-label="To" listProps={listProps} options={routes} type="search" />;
 	const container = document.body.appendChild(document.createElement("div"));
 	container.innerHTML = renderToString(tree);
 	const to = within(container).getByRole<HTMLInputElement>("combobox", { name: "To" });
@@ -88,17 +83,9 @@ it("keeps refs, classes and free text and matches in the form's language once sc
 it("filters as you type, announces the count and moves through options with wrapping arrows", async () => {
 	const user = userEvent.setup();
 	const [handleChange, handleSelect] = [vi.fn(), vi.fn()];
-	render(
-		<div lang="de">
-			<Suggestions
-				aria-label="City"
-				options={cities}
-				resultsLabel={(count) => `${String(count)} Städte`}
-				onChange={handleChange}
-				onOptionSelect={handleSelect}
-			/>
-		</div>,
-	);
+	const resultsLabel = (count: number) => `${String(count)} Städte`;
+	const handlers = { onChange: handleChange, onOptionSelect: handleSelect };
+	render(<Suggestions aria-label="City" lang="de" options={cities} resultsLabel={resultsLabel} {...handlers} />);
 	const city = screen.getByRole("combobox", { name: "City" });
 	await user.type(city, "FR");
 	expect(city).toHaveAttribute("aria-expanded", "true");
@@ -139,8 +126,7 @@ it("matches in the field's language, ignoring case, accents and spaces around th
 
 it("opens with Alt+Down, closes with Escape, Alt+Up or blur and leaves other keys alone", async () => {
 	const user = userEvent.setup();
-	const handleSubmit = vi.fn(stop);
-	const handleBlur = vi.fn();
+	const [handleSubmit, handleBlur] = [vi.fn(stop), vi.fn()];
 	render(
 		<form aria-label="Search" onSubmit={handleSubmit}>
 			<Suggestions aria-label="Store" options={cities} onBlur={handleBlur} />
@@ -148,7 +134,7 @@ it("opens with Alt+Down, closes with Escape, Alt+Up or blur and leaves other key
 		</form>,
 	);
 	const store = screen.getByRole("combobox", { name: "Store" });
-	await user.click(store);
+	await user.tab();
 	await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
 	expect(store).toHaveAttribute("aria-expanded", "true");
 	expect(selected()).toEqual([false, false, false]);
@@ -157,15 +143,14 @@ it("opens with Alt+Down, closes with Escape, Alt+Up or blur and leaves other key
 	await user.keyboard("{Alt>}{ArrowUp}{/Alt}");
 	expect(prevented).toHaveBeenLastCalledWith(false);
 	await user.keyboard("{ArrowUp}");
+	await user.click(store);
 	expect(selected()).toEqual([false, false, true]);
 	await user.keyboard("{Escape}");
 	expect(store).toHaveAttribute("aria-expanded", "false");
 	expect(prevented).toHaveBeenLastCalledWith(true);
 	await user.keyboard("{Escape}");
 	expect(prevented).toHaveBeenLastCalledWith(false);
-	for (const modifier of ["Control", "Meta", "Shift"]) {
-		await user.keyboard(`{${modifier}>}{ArrowDown}{/${modifier}}`);
-	}
+	await user.keyboard("{Control>}{ArrowDown}{/Control}{Meta>}{ArrowDown}{/Meta}{Shift>}{ArrowDown}{/Shift}");
 	fireEvent.keyDown(store, { key: "ArrowDown", isComposing: true });
 	expect(store).toHaveAttribute("aria-expanded", "false");
 	await user.keyboard("{ArrowDown}");
@@ -178,11 +163,12 @@ it("opens with Alt+Down, closes with Escape, Alt+Up or blur and leaves other key
 	expect(handleSubmit).toHaveBeenCalledOnce();
 });
 
-it("lets the caller take a key and chooses with the pointer without moving focus", async () => {
+it("opens on a press, lets the caller take a key and chooses with the pointer without moving focus", async () => {
 	const user = userEvent.setup();
-	render(<Suggestions aria-label="City" options={cities} onKeyDown={stop} />);
+	render(<Suggestions aria-label="City" options={cities} onClick={stop} onKeyDown={stop} />);
 	const city = screen.getByRole("combobox", { name: "City" });
 	await user.click(city);
+	expect([city.getAttribute("aria-expanded"), stop.mock.calls.length]).toEqual(["true", 1]);
 	fireEvent.change(city, { target: { value: "burg" } });
 	await user.keyboard("{ArrowDown}{Enter}");
 	expect(city).not.toHaveAttribute("aria-activedescendant");
@@ -247,4 +233,17 @@ it("names the list like the field unless you name it", () => {
 	expect(lists[0]?.children).toHaveLength(3);
 	expect(lists[2]).toHaveAccessibleName("Stop");
 	expect(screen.getByRole("combobox", { name: "Region" })).toHaveAttribute("autocomplete", "address-level2");
+});
+
+it("keeps a read-only field closed on click and arrow keys while forwarding both events", async () => {
+	const user = userEvent.setup();
+	const events = vi.fn();
+	render(<Suggestions aria-label="City" options={cities} readOnly onClick={events} onKeyDown={events} />);
+	const city = screen.getByRole("combobox");
+	await user.click(city);
+	expect(city).toHaveAttribute("aria-expanded", "false");
+	await user.keyboard("{ArrowDown}{Enter}");
+	expect(city).toHaveValue("");
+	expect(city).toHaveAttribute("aria-expanded", "false");
+	expect(events).toHaveBeenCalledTimes(3);
 });

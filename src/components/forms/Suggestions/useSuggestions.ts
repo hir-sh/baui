@@ -2,6 +2,7 @@ import {
 	type ChangeEvent,
 	type InputHTMLAttributes,
 	type KeyboardEvent,
+	type MouseEvent,
 	type Ref,
 	useCallback,
 	useState,
@@ -24,7 +25,12 @@ const enter = (input: HTMLInputElement, value: string) => {
 
 // Leave keys to the caller, to editing shortcuts and to input methods that are still composing text.
 const ignored = (event: KeyboardEvent<HTMLInputElement>) =>
-	event.defaultPrevented || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.shiftKey;
+	event.currentTarget.readOnly ||
+	event.defaultPrevented ||
+	event.nativeEvent.isComposing ||
+	event.ctrlKey ||
+	event.metaKey ||
+	event.shiftKey;
 
 interface Keys {
 	choose: (option: Suggestion) => void;
@@ -86,7 +92,7 @@ const useField = (ref: Ref<HTMLInputElement> | undefined) => {
 
 interface Options {
 	filter: boolean | undefined;
-	handlers: Pick<InputHTMLAttributes<HTMLInputElement>, "onBlur" | "onChange" | "onKeyDown">;
+	handlers: Pick<InputHTMLAttributes<HTMLInputElement>, "onBlur" | "onChange" | "onClick" | "onKeyDown">;
 	onOptionSelect: ((value: string) => void) | undefined;
 	options: readonly Suggestion[];
 	ref: Ref<HTMLInputElement> | undefined;
@@ -127,6 +133,12 @@ export const useSuggestions = ({ filter = true, handlers, onOptionSelect, option
 		onChange: chain((event: ChangeEvent<HTMLInputElement>) => {
 			show(event.currentTarget.value, undefined);
 		}, handlers.onChange),
+		// A press on the field or its chevron opens the list, like the browser's list button before scripts load.
+		onClick: chain((event: MouseEvent<HTMLInputElement>) => {
+			if (!open && !event.currentTarget.readOnly) {
+				show(event.currentTarget.value, undefined);
+			}
+		}, handlers.onClick),
 		onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
 			handlers.onKeyDown?.(event);
 			const key = event.altKey ? `Alt+${event.key}` : event.key;
