@@ -1,0 +1,176 @@
+/*
+ * The player's own controls on a soft surface. Audio is a pill group around its round buttons.
+ * Video is a card around the picture, with the controls below it, so they never cover captions.
+ */
+.baui-player {
+	--baui-shape-inset: var(--baui-space-6);
+	--baui-shape-inner: calc(var(--baui-target) / 2);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-space-8);
+	min-inline-size: 0;
+	padding: var(--baui-space-6);
+	container-type: inline-size;
+	background: var(--baui-soft);
+	border-radius: var(--baui-group-radius);
+	corner-shape: var(--baui-pill-shape);
+
+	&:has(> .baui-video) {
+		--baui-shape-inset: var(--baui-space-8);
+		--baui-shape-inner: var(--baui-curve-photo);
+		padding: var(--baui-space-8);
+		border-radius: var(--baui-surface-radius);
+		corner-shape: var(--baui-card-shape);
+	}
+
+	/* The browser hides audio without controls. The component's own display would show it again. */
+	& > .baui-audio:not([controls]) {
+		display: none;
+	}
+
+	& > .baui-video {
+		background: var(--baui-hover);
+	}
+
+	/* The whole player fills the screen, so its controls stay below the picture. */
+	&:fullscreen {
+		grid-template-rows: minmax(0, 1fr) auto;
+		padding: var(--baui-pad);
+		border-radius: 0;
+
+		& > .baui-video {
+			block-size: 100%;
+		}
+	}
+}
+
+/*
+ * The timeline takes the free space. When it would get too narrow, the toggles wrap to the end of
+ * their own row. A very narrow player, as with large text, stacks controls in tab order.
+ */
+.baui-player-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	align-items: center;
+
+	& .baui-icon-button {
+		inline-size: var(--baui-target);
+		block-size: var(--baui-target);
+	}
+}
+
+.baui-player-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-4);
+	justify-content: flex-end;
+	margin-inline-start: auto;
+}
+
+@container (width < 14rem) {
+	.baui-player-tools {
+		flex-basis: 100%;
+	}
+
+	.baui-player-timeline {
+		flex-basis: 100%;
+	}
+}
+
+/* The slider spans the timeline. Elapsed time sits under its start and the total under its end. */
+.baui-player-timeline {
+	display: grid;
+	flex: 1 1 7rem;
+	grid-template-columns: 1fr auto;
+	gap: var(--baui-space-8);
+	min-inline-size: 0;
+	font-size: var(--baui-text-xs);
+	font-weight: var(--baui-weight-560);
+	font-variant-numeric: tabular-nums;
+	line-height: var(--baui-tight);
+	color: var(--baui-mute);
+}
+
+.baui-player-seek {
+	--baui-player-done: 0%;
+	grid-column: 1 / -1;
+	inline-size: 100%;
+	block-size: var(--baui-space-24);
+	margin: 0;
+	accent-color: var(--baui-primary);
+	cursor: pointer;
+
+	/* The focus ring follows the pill track. */
+	border-radius: var(--baui-pill);
+
+	/* A pill track that fills with the primary color up to a round thumb, like a point on a chart. */
+	@media (forced-colors: none) {
+		/* A panel ring sets the thumb off the filled track. */
+		--baui-player-thumb: inset 0 0 0 var(--baui-space-3) var(--baui-panel);
+		appearance: none;
+		background: transparent;
+
+		&::-webkit-slider-runnable-track {
+			block-size: var(--baui-space-6);
+			background: linear-gradient(
+				to right,
+				var(--baui-primary) var(--baui-player-done),
+				var(--baui-metric-track) var(--baui-player-done)
+			);
+			border-radius: var(--baui-pill);
+		}
+
+		&:dir(rtl)::-webkit-slider-runnable-track {
+			background: linear-gradient(
+				to left,
+				var(--baui-primary) var(--baui-player-done),
+				var(--baui-metric-track) var(--baui-player-done)
+			);
+		}
+
+		&::-webkit-slider-thumb {
+			inline-size: var(--baui-space-18);
+			block-size: var(--baui-space-18);
+			margin-block-start: calc((var(--baui-space-6) - var(--baui-space-18)) / 2);
+			appearance: none;
+			background: var(--baui-primary);
+			border-radius: 50%;
+			box-shadow: var(--baui-player-thumb);
+		}
+
+		&::-moz-range-track {
+			block-size: var(--baui-space-6);
+			background: var(--baui-metric-track);
+			border-radius: var(--baui-pill);
+		}
+
+		&::-moz-range-progress {
+			block-size: var(--baui-space-6);
+			background: var(--baui-primary);
+			border-radius: var(--baui-pill);
+		}
+
+		&::-moz-range-thumb {
+			inline-size: var(--baui-space-18);
+			block-size: var(--baui-space-18);
+			background: var(--baui-primary);
+			border: 0;
+			border-radius: 50%;
+			box-shadow: var(--baui-player-thumb);
+		}
+
+		/* The thumb gains the halo of a hovered chart point. */
+		@media (hover: hover) {
+			&:hover {
+				--baui-player-thumb:
+					inset 0 0 0 var(--baui-space-3) var(--baui-panel),
+					0 0 0 var(--baui-space-4) color-mix(in srgb, var(--baui-primary) 18%, transparent);
+			}
+		}
+	}
+}
+
+.baui-player-timeline > span:last-child {
+	text-align: end;
+}

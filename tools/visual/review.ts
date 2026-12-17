@@ -51,7 +51,8 @@ const reveal = async (page: Page, name: string) => {
 	} else if (name === "SkipLink") {
 		await probe.focus();
 	}
-	await probe.waitFor();
+	// Browsers hide audio without controls. Its player shows in its place.
+	await (name === "Audio" ? probe.locator("..") : probe).waitFor();
 };
 
 const open = async (page: Page, url: string, name: string, profile: Profile) => {

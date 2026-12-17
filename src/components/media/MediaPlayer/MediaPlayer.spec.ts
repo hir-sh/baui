@@ -1,0 +1,108 @@
+import { bounds } from "@e2e/bounds";
+import { checkTarget } from "@e2e/checks";
+import { expect, test } from "@e2e/fixture";
+import { checkFill, press, seekStart, serve } from "@e2e/media";
+import { mountUI } from "@e2e/mount";
+import { openUI } from "@e2e/ui";
+import { createElement as h } from "react";
+
+import Audio from "@/components/media/Audio";
+
+const labels = { play: "Play", pause: "Pause", seek: "Seek", mute: "Mute" };
+const captions = { label: "English", srcLang: "en", src: "/chime.vtt" };
+
+test("Forma controls play, seek and mute the audio element by keyboard or touch", async ({
+	colorScheme,
+	hasTouch,
+	page,
+}) => {
+	await serve(page);
+	await mountUI(
+		page,
+		`import Audio from "./src/components/media/Audio";
+		render(h(Audio, { "aria-label": "Voice note", src: "/chime.wav", preload: "auto",
+			captions: ${JSON.stringify(captions)}, labels: ${JSON.stringify(labels)} }));`,
+		colorScheme,
+	);
+	const group = page.getByRole("group", { name: "Voice note" });
+	const audio = group.locator("audio");
+	const play = group.getByRole("button", { name: "Play" });
+	const slider = group.getByRole("slider", { name: "Seek" });
+	const mute = group.getByRole("button", { name: "Mute" });
+	await expect(audio).toBeHidden();
+	await expect(audio).not.toHaveAttribute("controls");
+	await checkTarget(play, 44);
+	await checkTarget(mute, 44);
+	await expect(slider).toHaveAttribute("aria-valuetext", /^0:00 \/ 0:01$/u);
+
+	await press(play, hasTouch, "Enter");
+	await expect(group.getByRole("button", { name: "Pause" })).toBeVisible();
+	// The recording is short, so it ends and the button offers to play again.
+	await expect(play).toBeVisible();
+	await expect.poll(async () => audio.evaluate((element: HTMLAudioElement) => element.ended)).toBe(true);
+	await expect(slider).toHaveAttribute("aria-valuetext", "0:01 / 0:01");
+
+	await seekStart(slider, hasTouch);
+	await expect.poll(async () => audio.evaluate((element: HTMLAudioElement) => element.currentTime)).toBe(0);
+	await expect(slider).toHaveAttribute("aria-valuetext", "0:00 / 0:01");
+
+	await press(mute, hasTouch, "Space");
+	await expect(mute).toHaveAttribute("aria-pressed", "true");
+	expect(await audio.evaluate((element: HTMLAudioElement) => element.muted)).toBe(true);
+
+	// When the controls stack, focus must still move down the panel.
+	await group.evaluate((panel) => {
+		panel.style.inlineSize = "10rem";
+	});
+	const position = await bounds(slider);
+	expect((await bounds(play)).bottom).toBeLessThanOrEqual(position.top);
+	expect(position.bottom).toBeLessThanOrEqual((await bounds(mute)).top);
+});
+
+test("keeps the browser's controls until scripts run", async ({ colorScheme, noScripts, page }) => {
+	const view = h(Audio, { "aria-label": "Voice note", captions, labels, preload: "none" });
+	// Axe runs on the page with scripts, so both pages show the server markup.
+	for (const browser of [noScripts, page]) {
+		await openUI(browser, view, colorScheme);
+		await expect(browser.getByLabel("Voice note")).toBeVisible();
+		await expect(browser.getByLabel("Voice note")).toHaveAttribute("controls", "");
+		await expect(browser.getByRole("button")).toHaveCount(0);
+		await expect(browser.getByRole("group")).toHaveCount(0);
+	}
+});
+
+test("in a right-to-left page, the video's toggles show captions and fill the screen with the player", async ({
+	colorScheme,
+	page,
+}) => {
+	const arabic = { play: "تشغيل", pause: "إيقاف مؤقت", seek: "موضع التشغيل", mute: "كتم الصوت" };
+	const names = { ...arabic, captions: "الترجمة المكتوبة", fullscreen: "ملء الشاشة" };
+	await serve(page);
+	await mountUI(
+		page,
+		`import Video from "./src/components/media/Video";
+		render(h("div", { dir: "rtl", lang: "ar" }, h(Video, { "aria-label": "إيرادات الأسبوع", src: "/chart.webm",
+			captions: { label: "العربية", srcLang: "ar", src: "/chart.vtt" }, labels: ${JSON.stringify(names)} })));`,
+		colorScheme,
+	);
+	const group = page.getByRole("group", { name: "إيرادات الأسبوع" });
+	const video = group.locator("video");
+	const toggle = group.getByRole("button", { name: "الترجمة المكتوبة" });
+	const mode = async () => video.evaluate((element: HTMLVideoElement) => element.textTracks[0]?.mode);
+	// The play button leads the row from the right.
+	const [play, mute] = await Promise.all([
+		bounds(group.getByRole("button", { name: "تشغيل" })),
+		bounds(group.getByRole("button", { name: "كتم الصوت" })),
+	]);
+	expect(play.right).toBeGreaterThan(mute.right);
+
+	await expect(toggle).toHaveAttribute("aria-pressed", "false");
+	await toggle.click();
+	await expect.poll(mode).toBe("showing");
+	await expect(toggle).toHaveAttribute("aria-pressed", "true");
+	await toggle.click();
+	await expect.poll(mode).toBe("hidden");
+	await expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+	await checkFill(page, group.getByRole("button", { name: "ملء الشاشة" }), "إيرادات الأسبوع");
+});
