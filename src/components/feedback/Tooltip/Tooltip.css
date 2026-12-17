@@ -51,9 +51,8 @@
 	box-shadow: var(--baui-tooltip-shadow);
 }
 
-/* Without anchor positioning the native popover stays centered in the viewport.
-   These rules match the shared LTR rule in Popover.css and come later, so the tip keeps its side.
-   The center column keeps right-to-left tips beside their trigger in Firefox, which mirrors span-all. */
+/* Without anchor positioning the native popover stays centered in the viewport. As in Popover.css,
+   only matching directions use a full-width area, which Firefox mirrors otherwise. */
 @supports (position-area: top span-all) and (justify-self: anchor-center) {
 	.baui-tooltip:popover-open[data-side] {
 		inset: auto;
@@ -69,5 +68,14 @@
 
 	.baui-tooltip:popover-open[data-side="bottom"] {
 		position-area: bottom center;
+	}
+
+	:where(:root:dir(ltr)) .baui-tooltip:popover-open:dir(ltr),
+	:where(:root:dir(rtl)) .baui-tooltip:popover-open:dir(rtl) {
+		position-area: top span-all;
+
+		&:where([data-side="bottom"]) {
+			position-area: bottom span-all;
+		}
 	}
 }

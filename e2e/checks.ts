@@ -80,3 +80,26 @@ export const checkHoverFill = async (target: Locator) => {
 		await expect.poll(async () => (await fill()) !== rest).toBe(hovers);
 	}
 };
+
+// The overlay sits just below or above its anchor and overlaps it along the line, in either
+// direction. An overlay centered in the viewport fails the gap check. With centered, it also
+// centers on the anchor. Reads layout only, so it works on pages without scripts. Returns the
+// side the overlay took.
+export const checkAnchored = async (overlay: Locator, anchor: Locator, centered = false) => {
+	await expect(overlay).toBeInViewport({ ratio: 1 });
+	const [box, target] = await Promise.all([overlay.boundingBox(), anchor.boundingBox()]);
+	if (!box || !target) {
+		throw new Error("Overlay or anchor is not rendered");
+	}
+	const below = box.y - target.y - target.height;
+	const gap = Math.max(below, target.y - box.y - box.height);
+	expect(gap, "Gap between the anchor and the overlay").toBeGreaterThanOrEqual(0);
+	expect(gap, "Gap between the anchor and the overlay").toBeLessThan(16);
+	expect(box.x, "The overlay overlaps its anchor along the line").toBeLessThan(target.x + target.width);
+	expect(box.x + box.width, "The overlay overlaps its anchor along the line").toBeGreaterThan(target.x);
+	if (centered) {
+		const offset = box.x + box.width / 2 - target.x - target.width / 2;
+		expect(Math.abs(offset), "The overlay centers on its anchor").toBeLessThan(1);
+	}
+	return gap === below ? "bottom" : "top";
+};
