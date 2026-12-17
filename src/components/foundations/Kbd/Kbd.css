@@ -6,6 +6,8 @@
 
 	/* Derive the cap from the text color so it shows on any surface, such as inside a button. */
 	&:not(:has(.baui-kbd)) {
+		/* A key cap is a small surface: its own 6px curve, smoothed like a card. */
+		--baui-shape-inner: var(--baui-space-6);
 		display: inline-block;
 		min-inline-size: 1.75em;
 		padding: 0 var(--baui-space-6);
@@ -16,7 +18,8 @@
 		background: color-mix(in srgb, currentcolor 7%, transparent);
 		border: 1px solid color-mix(in srgb, currentcolor 24%, transparent);
 		border-block-end-width: var(--baui-space-2);
-		border-radius: var(--baui-space-6);
+		border-radius: var(--baui-surface-radius);
+		corner-shape: var(--baui-card-shape);
 	}
 
 	@media (forced-colors: active) {
