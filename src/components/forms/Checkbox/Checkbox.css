@@ -1,8 +1,8 @@
 /* Center the box on the first line so long labels wrap beside it. */
 .baui-choice:has(> [type="checkbox"]:where(:not([role="switch"]))) {
 	--baui-box: var(--baui-panel);
+	--baui-choice-curve: var(--baui-space-5);
 	align-items: start;
-	padding-block: calc((var(--baui-target) - 1lh) / 2);
 
 	& > input {
 		margin-block: calc((1lh - var(--baui-space-20)) / 2);

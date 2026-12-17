@@ -1,3 +1,38 @@
+/* Inset a sort button by the same space on every side of the header strip, like a segment in its track. */
+.baui-table :where(thead th:has(> button)) {
+	padding: var(--baui-space-4);
+}
+
+.baui-table :where(th) > button {
+	min-inline-size: var(--baui-target);
+	min-block-size: var(--baui-target);
+	padding-inline: var(--baui-space-8);
+	color: inherit;
+	overflow-wrap: normal;
+	outline-offset: calc(-1 * var(--baui-space-3));
+	background: transparent;
+	border: 0;
+
+	--baui-shape-inner: calc(var(--baui-curve-header) - var(--baui-space-4));
+	border-radius: var(--baui-surface-radius);
+
+	/* Keep the label on the column's text edge once wide cells pad further. */
+	@container (width >= 57rem) {
+		padding-inline: var(--baui-space-12);
+	}
+
+	@media (hover: hover) {
+		&:enabled:hover {
+			color: var(--baui-ink);
+			background: var(--baui-hover);
+		}
+	}
+
+	&:enabled:active {
+		background: var(--baui-pressed);
+	}
+}
+
 .baui-table :where([aria-sort] > button)::after,
 .baui-sort-header:not([aria-sort]) > button::after {
 	content: " ↕" / "";
