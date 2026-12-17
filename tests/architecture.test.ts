@@ -23,6 +23,42 @@ it("allows public composition, private helpers within a component and pure lower
 	expect(checkSources(files)).toEqual([]);
 });
 
+const hook = "src/hooks/useValue.ts";
+
+it("lets generic hooks use React, lower layers and other hooks, and components use hooks", () => {
+	const files = new Map([
+		[
+			hook,
+			`import { type ReactNode, useState } from 'react'; import { wrap } from '@/shared/rove'; import '@/tokens'; import { useOther } from './useOther'; export const useValue = (label: ReactNode) => [useState(wrap), useOther(), React.Children.count(label)]`,
+		],
+		[field, `import { useValue } from '@/hooks/useValue'; const Field = () => <input />; export default Field`],
+	]);
+	expect(checkSources(files)).toEqual([]);
+});
+
+it.each([
+	[hook, `import Button from '@/components/actions/Button'`, "layer"],
+	[hook, `import type { CalendarEvent } from '@/types/calendar'`, "layer"],
+	[hook, `import 'baui'`, "layer"],
+	[shared, `import { useValue } from '@/hooks/useValue'`, "layer"],
+	[tokens, `import { useValue } from '../hooks/useValue.js'`, "layer"],
+	[hook, "export const useRoot = () => document.body", "no-browser"],
+	[hook, "export const Field = () => createElement('input')", "component-file"],
+	[hook, "export default function useValue() {}", "component-file"],
+] as const)("keeps hooks generic: reports %s:1 for %s", (file, source, rule) => {
+	const errors = checkSources(new Map([[file, source]]));
+	expect(errors).toHaveLength(1);
+	expect(errors[0]).toContain(`${file}:1 [${rule}] `);
+});
+
+it("reports JSX in a hook file, which is also no component path", () => {
+	const view = "src/hooks/useView.tsx";
+	expect(checkSources(new Map([[view, "export const useView = () => <br />"]]))).toEqual([
+		expect.stringContaining(`${view}:1 [component-path] `),
+		expect.stringContaining(`${view}:1 [no-jsx] `),
+	]);
+});
+
 it.each([
 	[field, `import Choice from '@/components/Choice'`, "component-api"],
 	[field, `import Choice from '@/components/forms/Choice/'`, "import-path"],

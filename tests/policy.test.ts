@@ -55,6 +55,18 @@ it.each([
 	expect(checkSource(path, "", files)).toEqual([expect.stringContaining(`${path}:`)]);
 });
 
+it.each([
+	["src/hooks/useControlled.ts", []],
+	["src/hooks/controlled.ts", ["src/hooks/controlled.ts: name generic hooks src/hooks/useName.ts"]],
+	["src/hooks/use.ts", ["src/hooks/use.ts: name generic hooks src/hooks/useName.ts"]],
+	["src/hooks/useView.tsx", ["src/hooks/useView.tsx: name generic hooks src/hooks/useName.ts"]],
+	["src/hooks/useValue.css", ["src/hooks/useValue.css: name generic hooks src/hooks/useName.ts"]],
+	["src/hooks/useControlled.test.ts", ["src/hooks/useControlled.test.ts: name generic hooks src/hooks/useName.ts"]],
+	["src/hooks/forms/useField.ts", ["src/hooks/forms/useField.ts: name generic hooks src/hooks/useName.ts"]],
+])("names generic hooks after the hook: %s", (path, errors) => {
+	expect(checkSource(path, "", none)).toEqual(errors);
+});
+
 it("allows typed helpers but rejects untyped library code", () => {
 	expect(checkSource("src/index.ts", "", none)).toEqual([]);
 	expect(checkSource("src/util.js", "", none)).toEqual(["src/util.js: use TypeScript or plain CSS for library code"]);

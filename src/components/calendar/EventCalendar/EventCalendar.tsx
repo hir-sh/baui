@@ -5,6 +5,7 @@ import CategoryFilter from "@/components/calendar/CategoryFilter";
 import EventItem from "@/components/calendar/EventItem";
 import MonthGrid from "@/components/calendar/MonthGrid";
 import Panel from "@/components/layout/Panel";
+import { useControlled } from "@/hooks/useControlled";
 import { addMonths, isoDay, localTime, wallClock } from "@/shared/calendarDates";
 import { eventsOn, eventTime, joinLabel, type Placed, placeEvents } from "@/shared/calendarEvents";
 import { classes } from "@/shared/classes";
@@ -51,15 +52,6 @@ type EventCalendarProps = Omit<ComponentPropsWithRef<"section">, "children" | "o
 		/** Called from a day's list to create an event on that day. Needs labels.newEvent. */
 		onSlotSelect?: (slot: CalendarSlot) => void;
 	};
-
-const useControlled = <T,>(value: T | undefined, initial: () => T, onChange?: (next: T) => void) => {
-	const [own, setOwn] = useState(initial);
-	const update = (next: T) => {
-		setOwn(next);
-		onChange?.(next);
-	};
-	return [value ?? own, update] as const;
-};
 
 const none: readonly string[] = [];
 

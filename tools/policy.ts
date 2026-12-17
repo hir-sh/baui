@@ -25,6 +25,21 @@ const componentFiles = (path: string, files: ReadonlySet<string>) => {
 		.map((entry) => `${path}: missing ${entry}`);
 };
 
+// Components and their tests live in their folders. Generic hooks are flat files named after the hook.
+const placement = (path: string, extension: string, files: ReadonlySet<string>) => {
+	if (path.startsWith("src/components/")) {
+		return componentFiles(path, files);
+	}
+	if (path.startsWith("src/hooks/")) {
+		const hook = /^use[A-Z][a-zA-Z0-9]*\.ts$/u.test(posix.relative("src/hooks", path));
+		return hook ? [] : [`${path}: name generic hooks src/hooks/useName.ts`];
+	}
+	if (extension === ".tsx" || /\.(?:test|spec)\.ts$/u.test(path)) {
+		return [`${path}: keep components and their tests in src/components/group/Name/`];
+	}
+	return [];
+};
+
 export const checkSource = (path: string, text: string, files: ReadonlySet<string>): string[] => {
 	const errors: string[] = [];
 	const extension = extname(path);
@@ -37,10 +52,6 @@ export const checkSource = (path: string, text: string, files: ReadonlySet<strin
 	if (extension === ".css" && text.trimEnd().split("\n").length > 250) {
 		errors.push(`${path}: split stylesheets over 250 lines`);
 	}
-	if (path.startsWith("src/components/")) {
-		errors.push(...componentFiles(path, files));
-	} else if (extension === ".tsx" || /\.(?:test|spec)\.ts$/u.test(path)) {
-		errors.push(`${path}: keep components and their tests in src/components/group/Name/`);
-	}
+	errors.push(...placement(path, extension, files));
 	return errors;
 };
