@@ -14,7 +14,6 @@ test("a narrow overview simplifies the plot and keeps every value in reach", asy
 	const chart = page.getByRole("figure", { name: series.summary });
 	await expect(chart.locator(".baui-chart-line")).toBeVisible();
 	await expect(chart.locator(".baui-chart-comparison")).toBeHidden();
-	await expect(chart.locator(".baui-chart-peak b")).toBeHidden();
 	await expect(chart.locator(".baui-chart-ticks span:visible")).toHaveText(["Mon", "Fri"]);
 	await chart.locator("summary").click();
 	await expect(chart.getByRole("rowheader")).toHaveCount(5);
@@ -49,12 +48,10 @@ test("a wide phone still shows one trend and exposes the details link on focus",
 	const link = chart.getByRole("link", { name: series.detailsLabel });
 	await expect(chart.locator(".baui-chart-line")).toBeVisible();
 	await expect(chart.locator(".baui-chart-comparison")).toBeHidden();
-	await expect(chart.locator(".baui-chart-peak b")).toBeHidden();
 	await expect(chart.locator(".baui-chart-plot")).toHaveCSS("height", "200px");
 	await link.focus();
 	await expect(link).toBeFocused();
 	await expect(link).toHaveCSS("clip-path", "none");
 	await page.setViewportSize({ width: 624, height: 880 });
 	await expect(chart.locator(".baui-chart-comparison")).toBeVisible();
-	await expect(chart.locator(".baui-chart-peak b")).toBeVisible();
 });

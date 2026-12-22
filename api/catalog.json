@@ -623,13 +623,13 @@
 					"name": "variant",
 					"optional": true,
 					"type": "\"line\" | \"bar\" | undefined",
-					"description": "Draw a line or bars. Bars leave out the peak label."
+					"description": "Draw a line or bars. Bars leave out the point readout."
 				},
 				{
 					"name": "overview",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": "Show only the main trend on phones. Hide the comparison and peak in narrow panels."
+					"description": "Show only the main trend on phones. Hide the comparison in narrow panels."
 				},
 				{
 					"name": "min",
@@ -659,7 +659,7 @@
 					"name": "peakIndex",
 					"optional": true,
 					"type": "number | undefined",
-					"description": "Zero-based index of the point to label on the main line."
+					"description": "Zero-based index of the point where the keyboard readout starts, such as the peak. Defaults to the first point."
 				},
 				{
 					"name": "summary",
@@ -701,7 +701,7 @@
 					"name": "formatValue",
 					"optional": true,
 					"type": "((value: number) => string) | undefined",
-					"description": "Format values for the peak label and the table, e.g. new Intl.NumberFormat(lang, { style: \"currency\", currency }).format."
+					"description": "Format values for the point readout and the table, e.g. new Intl.NumberFormat(lang, { style: \"currency\", currency }).format."
 				}
 			],
 			"native": [

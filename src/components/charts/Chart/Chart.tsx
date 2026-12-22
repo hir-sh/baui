@@ -1,5 +1,6 @@
 import Bars from "@/components/charts/Bars";
 import Lines from "@/components/charts/Lines";
+import Readout from "@/components/charts/Readout";
 import Values from "@/components/charts/Values";
 import { classes } from "@/shared/classes";
 import type { ChartProps, Plot } from "@/types/chart";
@@ -9,34 +10,8 @@ const position = (index: number, count: number, bars: boolean) =>
 
 const percent = (n: number) => `${String(Number(n.toFixed(3)))}%`;
 
-const peakAlignment = (share: number) => {
-	if (share < 0.2) {
-		return "start";
-	}
-	return share > 0.8 ? "end" : undefined;
-};
-
-const peakMarker = ({ data, height }: Plot, index = -1) => {
-	const point = data[index];
-	if (point === undefined) {
-		return undefined;
-	}
-	const fraction = position(index, data.length, false);
-	const level = height(point.value);
-	return {
-		align: peakAlignment(fraction),
-		raised: level > 88,
-		style: {
-			insetInlineStart: percent(100 * fraction),
-			insetBlockStart: percent(100 - level),
-			insetBlockEnd: 0,
-		},
-		value: point.value,
-	};
-};
-
 const tickLabels = (data: ChartProps["data"], bars: boolean) => (
-	<div className="baui-chart-ticks" data-bars={bars}>
+	<div aria-hidden="true" className="baui-chart-ticks" data-bars={bars}>
 		{data.map(({ label, tick }, index) => {
 			const style = { insetInlineStart: percent(100 * position(index, data.length, bars)) };
 			return (
@@ -122,19 +97,18 @@ const Chart = (options: ChartProps) => {
 	}
 	const height = scale(min, max);
 	const plot = { data, height, overview: overview === true, baseline: height(0) };
-	const peak = bars ? undefined : peakMarker(plot, peakIndex);
 	const values = { caption, columnLabel, comparisonLabel, data, detailsHref, detailsLabel, formatValue, valueLabel };
 	return (
 		<figure aria-label={summary} {...root} data-overview={overview} data-variant={variant}>
 			{seriesKey(legend, valueLabel, comparisonLabel)}
-			<div aria-hidden="true" className="baui-chart-graph" data-raised={peak?.raised}>
+			<div className="baui-chart-graph">
 				<div className="baui-chart-plot">
-					{axis(yTicks, plot.baseline)}
-					{graph(plot, bars)}
-					{peak !== undefined && (
-						<div className="baui-chart-peak" style={peak.style}>
-							<b data-align={peak.align}>{formatValue(peak.value)}</b>
-						</div>
+					<div aria-hidden="true" className="baui-chart-layers">
+						{axis(yTicks, plot.baseline)}
+						{graph(plot, bars)}
+					</div>
+					{!bars && (
+						<Readout formatValue={formatValue} label={valueLabel} plot={plot} start={peakIndex ?? 0} />
 					)}
 				</div>
 				{ticks(plot, bars)}
