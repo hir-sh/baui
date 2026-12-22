@@ -46,14 +46,64 @@
 	inline-size: 100%;
 	font-size: var(--baui-text-md);
 	text-align: end;
+	overflow-wrap: break-word;
 	table-layout: fixed;
 	border-spacing: 0;
+
+	/* In a narrow chart each date and amount stays on one line. While more columns follow, the table fades
+	   out at the edge of the chart. Its mask is wider than the table, so nothing fades at the end,
+	   without overflow or without scroll timelines. */
+	@container (width < 16rem) {
+		--baui-amounts-fade: var(--baui-space-24);
+		table-layout: auto;
+		mask: linear-gradient(to right, #000000 calc(100% - var(--baui-amounts-fade)), transparent) left no-repeat;
+		mask-size: calc(100% + var(--baui-amounts-fade)) 100%;
+
+		/* Written out, because Lightning CSS puts the timeline into the shorthand, where browsers reject it. */
+		animation-name: baui-amounts;
+		animation-timing-function: linear;
+		animation-timeline: --baui-amounts;
+
+		&:dir(rtl) {
+			mask-image: linear-gradient(to left, #000000 calc(100% - var(--baui-amounts-fade)), transparent);
+			mask-position: right;
+		}
+
+		& tbody > tr > * {
+			white-space: nowrap;
+		}
+	}
+}
+
+/* At large text sizes the table can be wider than the chart. It scrolls on its own, and the arrow keys
+   scroll it from the toggle. */
+.baui-chart details {
+	overflow-x: auto;
+	scroll-timeline: --baui-amounts inline;
+
+	@container (width < 20rem) {
+		& > summary {
+			outline-offset: calc(-1 * var(--baui-space-3));
+		}
+	}
+
+	@container (width < 7rem) {
+		& > summary {
+			gap: var(--baui-space-4);
+			padding-inline: var(--baui-space-4);
+		}
+	}
+}
+
+@keyframes baui-amounts {
+	from {
+		mask-size: 100cqi 100%;
+	}
 }
 
 .baui-chart :is(td, th) {
 	padding: var(--baui-space-10) var(--baui-space-6);
 	text-align: end;
-	overflow-wrap: anywhere;
 }
 
 .baui-chart th {

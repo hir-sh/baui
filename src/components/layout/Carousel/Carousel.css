@@ -71,6 +71,27 @@
 		font-weight: var(--baui-weight-560);
 		font-variant-numeric: tabular-nums;
 		color: var(--baui-mute);
+		overflow-wrap: break-word;
+	}
+
+	/* In a narrow row at a large text size the position takes a line of its own, so the buttons stay together. */
+	@container (width < 12rem) {
+		flex-wrap: wrap;
+
+		& > span {
+			flex: 1 0 100%;
+			max-inline-size: 100%;
+		}
+	}
+
+	/* Two buttons and their gap no longer fit at full size. */
+	@container (width < 7rem) {
+		& > .baui-icon-button {
+			inline-size: calc(50cqi - var(--baui-space-4));
+			min-inline-size: 0;
+			block-size: calc(50cqi - var(--baui-space-4));
+			min-block-size: 0;
+		}
 	}
 
 	/* In the first frame of a page that was hidden, the row is not measured yet. The controls take their

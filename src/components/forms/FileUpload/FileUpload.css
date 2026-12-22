@@ -85,7 +85,9 @@
 
 	& > ul {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--baui-space-8);
+		container-type: inline-size;
 		list-style: none;
 	}
 
@@ -139,12 +141,30 @@
 		& span {
 			font-size: var(--baui-text-md);
 			font-weight: var(--baui-weight-560);
-			overflow-wrap: anywhere;
 		}
 
 		& small {
 			font-size: var(--baui-text-sm);
 			color: var(--baui-mute);
+		}
+
+		/* At large text sizes on a phone the name and its messages take their own line below the icon. */
+		@container (width < 13rem) {
+			flex-wrap: wrap;
+			row-gap: 0;
+
+			&:has(> .baui-icon-button) {
+				padding-inline-end: var(--baui-space-14);
+			}
+
+			& > div {
+				flex-basis: 100%;
+				order: 1;
+			}
+
+			& > .baui-icon-button {
+				margin-inline: auto calc(var(--baui-space-4) - var(--baui-space-14));
+			}
 		}
 
 		& .baui-progress {

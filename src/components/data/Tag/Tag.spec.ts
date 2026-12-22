@@ -1,8 +1,11 @@
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
+
+import Panel from "@/components/layout/Panel";
 
 import Tag from "./Tag";
 
@@ -68,4 +71,12 @@ test("a plain tag matches the height of a badge", async ({ colorScheme, page }) 
 	);
 	expect(removable).toBe(plain);
 	await checkTarget(page.getByRole("button", { name: "Remove Paid" }), 24);
+});
+
+test("the remove control takes its own line before a word breaks at 200% text", async ({ colorScheme, page }) => {
+	const tag = h(Tag, { onRemove: () => undefined, removeLabel: "Remove" }, "Newsletter");
+	await openUI(page, h(Panel, null, tag), colorScheme);
+	await enlarge(page, 320);
+	await expect(page.getByRole("button", { name: "Remove" })).toBeVisible();
+	expect(await brokenWords(page.locator(".baui-tag"))).toEqual([]);
 });

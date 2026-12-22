@@ -24,6 +24,18 @@
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);
 
+	/* In a very narrow column the icon takes a line of its own before a word breaks. */
+	@container (width < 6rem) {
+		flex-wrap: wrap;
+		max-inline-size: 100%;
+
+		& > span {
+			flex: 1 1 min-content;
+			max-inline-size: 100%;
+			overflow-wrap: break-word;
+		}
+	}
+
 	@media (pointer: coarse) {
 		min-block-size: var(--baui-target);
 	}

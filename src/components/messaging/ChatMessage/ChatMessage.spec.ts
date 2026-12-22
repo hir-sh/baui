@@ -1,4 +1,5 @@
 import { bounds } from "@e2e/bounds";
+import { brokenWords, enlarge, lineCount } from "@e2e/brokenWords";
 import { checkReducedMotion } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -95,4 +96,29 @@ test("a streaming reply shows a caret that stops with reduced motion", async ({ 
 		.evaluate((element) => getComputedStyle(element, "::after").content);
 	expect(caret).toBe('""');
 	await checkReducedMotion(message);
+});
+
+test("a failed message and its explanation keep whole words at 200% text", async ({ colorScheme, page }) => {
+	const message = h(
+		ChatMessage,
+		{ error: "Not sent. Check your connection.", outgoing: true, sender: "You" },
+		"Address?",
+	);
+	await openUI(page, h(ChatLog, { "aria-label": "Order", style: { maxInlineSize: "5.5rem" } }, message), colorScheme);
+	await enlarge(page, 320);
+	expect(await brokenWords(page.getByRole("article"))).toEqual([]);
+});
+
+test("a time in a very narrow bubble stays whole at 200% text", async ({ colorScheme, page }) => {
+	const message = h(ChatMessage, { meta: h("time", null, "18:40"), sender: "Noor" }, "Hi");
+	await openUI(page, h(ChatLog, { "aria-label": "Order", style: { maxInlineSize: "3rem" } }, message), colorScheme);
+	await enlarge(page, 320);
+	const time = page.getByText("18:40");
+	expect(await lineCount(time)).toBe(1);
+	const words = await time.evaluate((element) => {
+		const range = document.createRange();
+		range.selectNodeContents(element);
+		return range.getBoundingClientRect().right;
+	});
+	expect(words).toBeLessThanOrEqual((await bounds(page.locator(".baui-chat-bubble"))).right);
 });

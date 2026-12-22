@@ -1,5 +1,6 @@
 import { activate } from "@e2e/activateChoice";
 import { bounds } from "@e2e/bounds";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
@@ -130,4 +131,20 @@ test("without scripts a show-modal button opens the palette and every result is 
 		await activate(result, hasTouch);
 		await expect(browser).toHaveURL(productsUrl);
 	}
+});
+
+test("results keep whole words and stay inside the palette at 200% text", async ({ colorScheme, page }) => {
+	const items = [
+		{ hint: "Open", href: "#order", icon: h("svg", { viewBox: "0 0 24 24" }), id: "order", label: "Notifications" },
+	];
+	const trigger = h(Button, { command: "show-modal", commandfor: "search" }, "Search");
+	const view = h(CommandPalette, { ...palette, groups: [{ items, label: "Conversations" }] });
+	await openUI(page, h("div", null, trigger, view), colorScheme);
+	await enlarge(page, 375);
+	await page.getByRole("button", { name: "Search" }).click();
+	const results = page.locator(".baui-command-results");
+	await expect(results).toBeVisible();
+	expect(await brokenWords(results)).toEqual([]);
+	await enlarge(page, 320);
+	expect(await results.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
 });

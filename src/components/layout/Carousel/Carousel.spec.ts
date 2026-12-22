@@ -1,5 +1,6 @@
 import { activate } from "@e2e/activateChoice";
 import { bounds } from "@e2e/bounds";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { arrows, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
@@ -163,5 +164,44 @@ test("without scripts the row still scrolls, with no buttons", async ({ colorSch
 		await slides.last().scrollIntoViewIfNeeded();
 		await expect(slides.last()).toBeInViewport();
 		await expect(slides.first()).not.toBeInViewport();
+	}
+});
+
+for (const [length, position] of [
+	["long", '"Slides " + first + " to " + last + " of " + count * 10'],
+	["short", 'first + " of " + count'],
+] as const) {
+	test(`a ${length} position keeps its numbers whole and the buttons together at 200% text`, async ({
+		colorScheme,
+		page,
+	}) => {
+		const code = `import Carousel from "./src/components/layout/Carousel";
+			const slides = Array.from({ length: 120 }, (_, index) => h("li", { key: index }, "Slide " + (index + 1)));
+			const position = (first, last, count) => ${position};
+			render(h(Carousel, { ...${JSON.stringify(labels)}, position }, slides));`;
+		await mountUI(page, code, colorScheme);
+		await enlarge(page, 320);
+		await expect(page.getByText(/of 120/u)).toBeVisible();
+		expect(await brokenWords(page.locator(".baui-carousel-controls"))).toEqual([]);
+		const buttons = ["Previous", "Next"].map(async (name) => bounds(page.getByRole("button", { name })));
+		const [previous, next] = await Promise.all(buttons);
+		expect(next?.top).toBe(previous?.top);
+	});
+}
+
+test("in a narrow card the controls and slides stay inside at 200% text", async ({ colorScheme, page }) => {
+	await mount(page, colorScheme);
+	await enlarge(page, 320);
+	const carousel = page.locator(".baui-carousel");
+	await carousel.evaluate((element) => {
+		element.style.width = "110px";
+	});
+	const next = page.getByRole("button", { name: "Next" });
+	await expect(next).toBeVisible();
+	const card = await bounds(carousel);
+	const parts = [page.getByRole("button", { name: "Previous" }), next, page.getByRole("listitem").first()];
+	for (const { left, right } of await Promise.all(parts.map(bounds))) {
+		expect(left).toBeGreaterThanOrEqual(card.left - 1);
+		expect(right).toBeLessThanOrEqual(card.right + 1);
 	}
 });

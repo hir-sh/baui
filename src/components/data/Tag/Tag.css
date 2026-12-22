@@ -1,6 +1,11 @@
 .baui-tag:has(> .baui-tag-remove) {
 	/* About the same gap as above and below the round control, so the ends stay concentric. */
 	padding-inline-end: var(--baui-space-2);
+
+	/* In a very narrow column the control takes a line of its own before a word breaks. */
+	@container (width < 6rem) {
+		flex-wrap: wrap;
+	}
 }
 
 .baui-tag-remove {

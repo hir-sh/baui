@@ -34,9 +34,11 @@
 	--baui-record-phone-pad: 0.8rem;
 	--baui-record-phone-gap: 0.15rem;
 	--baui-record-phone-label: 0.78rem;
-	--baui-badge-gap: 0.43rem;
+	--baui-badge-gap: min(0.43rem, max(6.88px, 3cqi));
 	--baui-badge-count: 1.25rem;
-	--baui-badge-pad: 0.3rem 0.7rem;
+
+	/* With larger text the ends of a pill grow only as far as the column has space for them. */
+	--baui-badge-pad: 0.3rem min(0.7rem, max(11.2px, 5cqi));
 	--baui-badge-compact-pad: 0.2rem 0.5rem;
 	--baui-badge-compact-text: 0.74rem;
 }

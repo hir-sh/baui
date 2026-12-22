@@ -180,6 +180,12 @@
 		gap: var(--baui-space-4);
 		padding-inline-end: 0;
 	}
+
+	/* The rows reach further out, so their words line up with the head and stay whole. */
+	.baui-sidebar-panel > .baui-sidebar-list {
+		padding-inline: var(--baui-space-4);
+		margin-inline: calc(-1 * var(--baui-space-12));
+	}
 }
 
 @container baui-sidebar-panel (width < 8rem) {

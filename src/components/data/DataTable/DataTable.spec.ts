@@ -1,8 +1,13 @@
+import { bounds } from "@e2e/bounds";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
+import Badge from "@/components/data/Badge";
+import Panel from "@/components/layout/Panel";
+import Avatar from "@/components/media/Avatar";
 
 import DataTable from "./DataTable";
 
@@ -48,8 +53,11 @@ test("table headers stay accessible when records switch from two to three lines"
 	await expect(table.getByText("Dec 6")).toBeHidden();
 	await expect(table.getByText("$120")).toHaveCSS("grid-row-start", "1");
 	const tiny = page.getByRole("table", { name: "14rem" });
-	await expect(tiny.getByText("$120")).toHaveCSS("grid-row-start", "3");
-	await expect(tiny.getByText("Paid")).toHaveCSS("grid-row-start", "3");
+	const [id, status, amount] = await Promise.all(
+		["#123", "Paid", "$120"].map(async (text) => bounds(tiny.getByText(text))),
+	);
+	expect(status?.top).toBeGreaterThanOrEqual(id?.bottom ?? Number.NaN);
+	expect(amount?.top).toBeLessThan(status?.bottom ?? Number.NaN);
 });
 
 test("narrow records keep a date action reachable with its column heading", async ({ colorScheme, page }) => {
@@ -163,3 +171,33 @@ test("busy rows read quieter until the update ends", async ({ colorScheme, page 
 	const ink = await cell("Orders").evaluate((element) => getComputedStyle(element).color);
 	await expect(cell("Updating")).not.toHaveCSS("color", ink);
 });
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`${dir} records keep names, order numbers, statuses and prices whole at 200% text`, async ({
+		colorScheme,
+		page,
+	}) => {
+		const cells = [
+			h("td", { "data-cell": "id", key: "id" }, "#1048"),
+			h(
+				"td",
+				{ "data-cell": "primary", key: "primary" },
+				h(Avatar, { alt: "", name: "Kim Gonzales" }),
+				"Gonzales",
+			),
+			h("td", { "data-cell": "secondary", key: "secondary" }, "Backpack"),
+			h("td", { "data-cell": "status", key: "status" }, h(Badge, { tone: "green" }, "Delivered")),
+			h("td", { "data-cell": "amount", key: "amount" }, "$1,449.00"),
+		];
+		const table = h(DataTable, { "aria-label": "Orders", compact: true }, h("tbody", null, h("tr", null, cells)));
+		await openUI(page, h(Panel, { dir }, table), colorScheme);
+		for (const width of [375, 320]) {
+			await enlarge(page, width);
+			expect(await brokenWords(page.getByRole("table")), `Broken at ${String(width)}px`).toEqual([]);
+			const spill = await page
+				.locator(".baui-table-scroll")
+				.evaluate((element) => element.scrollWidth - element.clientWidth);
+			expect(spill, `Wider than its panel at ${String(width)}px`).toBeLessThanOrEqual(0);
+		}
+	});
+}

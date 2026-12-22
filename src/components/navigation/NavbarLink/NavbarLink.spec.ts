@@ -1,9 +1,11 @@
 import { bounds } from "@e2e/bounds";
+import { brokenWords } from "@e2e/brokenWords";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Cluster from "@/components/layout/Cluster";
 import Navbar from "@/components/navigation/Navbar";
 
 import NavbarLink from "./NavbarLink";
@@ -93,4 +95,23 @@ test("in a top bar counts leave the icons level, and wrapped labels stay inside 
 	});
 	expect(past.length).toBeGreaterThan(4);
 	expect(Math.max(...past)).toBeLessThanOrEqual(0);
+});
+
+test("links that share a short top bar keep whole words", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 820, height: 700 });
+	const long = "Donaudampfschifffahrtsgesellschaft".repeat(5);
+	const links = [
+		h(NavbarLink, { active: true, href: "#new", key: "new" }, "New"),
+		h(NavbarLink, { href: "#audio", key: "audio" }, "Audio"),
+		h(NavbarLink, { count: 2, href: "#cart", key: "cart" }, "Cart"),
+	];
+	const bar = (more: typeof links) =>
+		h(Cluster, { justify: "between" }, "Store", h(Navbar, { "aria-label": "Store", position: "top" }, links, more));
+	await openUI(page, bar([]), colorScheme);
+	expect(await brokenWords(page.getByRole("navigation"))).toEqual([]);
+	// A word wider than the bar breaks inside its own link.
+	await openUI(page, bar([h(NavbarLink, { href: "#long", key: "long" }, long)]), colorScheme);
+	expect(await brokenWords(page.getByRole("navigation"))).toEqual([long]);
+	const [box, word] = await Promise.all([bounds(page.getByRole("navigation")), bounds(page.getByText(long))]);
+	expect(word.right).toBeLessThanOrEqual(box.right);
 });

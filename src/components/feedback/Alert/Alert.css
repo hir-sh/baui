@@ -19,6 +19,21 @@
 /* The dismiss button sits in the end corner. The text keeps clear of it. */
 .baui-notice:not(:empty):has(> .baui-notice-dismiss) {
 	padding-inline-end: calc(var(--baui-target) + var(--baui-space-8));
+
+	/* In a narrow notice the button shares the first row with the symbol, and the text gets the full width. */
+	@container (inline-size < 13rem) {
+		padding-inline-end: var(--baui-space-8);
+
+		&::before {
+			--baui-notice-spare: calc((var(--baui-target) - var(--baui-space-20)) / 2);
+			margin-block: calc(var(--baui-notice-spare) - var(--baui-space-8)) var(--baui-notice-spare);
+
+			/* An icon button is a little smaller on the narrowest phones. */
+			@media (width < 23rem) {
+				--baui-notice-spare: calc((var(--baui-space-44) - var(--baui-space-20)) / 2);
+			}
+		}
+	}
 }
 
 .baui-notice-dismiss {

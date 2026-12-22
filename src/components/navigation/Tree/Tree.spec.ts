@@ -1,8 +1,11 @@
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
+
+import Panel from "@/components/layout/Panel";
 
 import Tree from "./Tree";
 
@@ -75,4 +78,12 @@ test("right-to-left text mirrors the chevron and the arrows, and server markup s
 	);
 	await expect(noScripts.getByRole("treeitem", { name: "Totes" })).toHaveAttribute("aria-selected", "true");
 	await expect(noScripts.getByRole("treeitem", { name: "Duffels" })).toBeHidden();
+});
+
+test("nested labels stay inside their row and keep whole words at 200% text", async ({ colorScheme, page }) => {
+	await openUI(page, h(Panel, null, h(Tree, { "aria-label": "Categories", items })), colorScheme);
+	await enlarge(page, 320);
+	const tree = page.getByRole("tree");
+	expect(await brokenWords(tree)).toEqual([]);
+	expect(await tree.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
 });

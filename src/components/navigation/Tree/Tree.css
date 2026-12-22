@@ -1,7 +1,10 @@
 /* One row per item, indented by level. The chevron turns toward the reading direction while closed. */
 .baui-tree {
+	--baui-tree-indent: var(--baui-space-24);
+	--baui-tree-start: var(--baui-space-8);
 	--baui-tree-turn: -90deg;
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	padding: 0;
 	margin: 0;
 	list-style: none;
@@ -16,7 +19,7 @@
 		gap: var(--baui-space-8);
 		align-items: center;
 		min-block-size: var(--baui-target);
-		padding-inline: calc(var(--baui-space-8) + (var(--baui-tree-level) - 1) * var(--baui-space-24))
+		padding-inline: calc(var(--baui-tree-start) + (var(--baui-tree-level) - 1) * var(--baui-tree-indent))
 			var(--baui-space-12);
 		cursor: pointer;
 		border-radius: var(--baui-radius);
@@ -40,6 +43,18 @@
 
 		&[aria-disabled="true"] {
 			color: var(--baui-mute);
+		}
+
+		& > :last-child {
+			min-inline-size: 0;
+		}
+
+		/* At large text sizes on a phone the words need the room more than the indent does. */
+		@container (width < 9rem) {
+			--baui-tree-indent: var(--baui-space-8);
+			--baui-tree-start: var(--baui-space-4);
+			gap: var(--baui-space-4);
+			padding-inline-end: var(--baui-space-4);
 		}
 
 		&:where(:not([aria-expanded])) > .baui-tree-chevron {

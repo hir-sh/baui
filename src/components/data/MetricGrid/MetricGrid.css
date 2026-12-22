@@ -129,6 +129,60 @@
 	}
 }
 
+/* The tiles get compact when people compare all of them, and in any narrow column. */
+@container (width < 36rem) {
+	.baui-metric-grid:where(:has(.baui-compare :checked)) .baui-metric > div {
+		--baui-tile-pad: var(--baui-metric-compact-pad);
+		--baui-tile-side: var(--baui-tile-pad);
+		--baui-tile-curve: var(--baui-space-6);
+	}
+}
+
+@container (width < 10.5rem) or style(--baui-tile-pad: var(--baui-metric-compact-pad)) {
+	.baui-metric dt {
+		margin-inline-end: 0;
+		font-size: var(--baui-metric-compact-label);
+	}
+
+	.baui-metric :where(div:has(img)) > dd {
+		--baui-art-lane: 35cqi;
+	}
+
+	.baui-metric[data-tone="blue"] :where(div:has(img)) > dd {
+		--baui-art-lane: 39cqi;
+	}
+
+	.baui-metric dd:first-of-type {
+		--baui-metric-size: var(--baui-metric-compact-size);
+		margin-block: var(--baui-metric-compact-margin);
+	}
+
+	.baui-metric img {
+		inset-block-end: var(--baui-space-8);
+		inset-inline-end: 0.35rem;
+		inline-size: 33%;
+		max-inline-size: 5rem;
+		max-block-size: 4rem;
+	}
+
+	.baui-metric [data-trend] {
+		margin-block-end: 0;
+		font-size: var(--baui-metric-compact-delta);
+	}
+}
+
+/* At large text sizes on a phone the value needs the room more than a decorative illustration does. */
+@container (width < 6rem) {
+	.baui-metric dd,
+	.baui-metric[data-tone="blue"] :where(div:has(img)) > dd {
+		--baui-art-lane: 0cqi;
+	}
+
+	.baui-metric img {
+		display: none;
+	}
+}
+
 @keyframes baui-scroll {
 	to {
 		translate: 233.333%;

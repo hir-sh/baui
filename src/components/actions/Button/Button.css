@@ -26,6 +26,19 @@
 		font-size: var(--baui-text-control);
 	}
 
+	/* In a very narrow column an icon takes a line of its own before a word breaks. */
+	@container (width < 6rem) {
+		flex-wrap: wrap;
+		row-gap: 0;
+		padding-inline: var(--baui-space-6);
+	}
+
+	/* So does a shortcut in every column. */
+	&:has(> .baui-kbd) {
+		flex-wrap: wrap;
+		row-gap: 0;
+	}
+
 	@media (forced-colors: active) {
 		border: 1px solid ButtonText;
 	}

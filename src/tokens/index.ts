@@ -179,6 +179,7 @@ export const tokens = {
 	"--baui-shadow": "var(--baui-shadow)",
 	"--baui-shape-inner": "var(--baui-shape-inner)",
 	"--baui-shape-inset": "var(--baui-shape-inset)",
+	"--baui-side-max": "var(--baui-side-max)",
 	"--baui-soft": "var(--baui-soft)",
 	"--baui-space-1": "var(--baui-space-1)",
 	"--baui-space-10": "var(--baui-space-10)",

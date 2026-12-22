@@ -12,7 +12,7 @@
 	--baui-metric-size: clamp(2rem, 15cqi, 2.55rem);
 	--baui-metric-before: 0.35rem;
 	--baui-metric-after: var(--baui-space-14);
-	--baui-metric-delta-pad: 0.3rem 0.5rem;
+	--baui-metric-delta-pad: 0.3rem min(0.5rem, max(8px, 5cqi));
 	--baui-metric-delta-gap: 0.15rem;
 	--baui-metric-delta-tracking: -0.01em;
 	--baui-metric-compact-pad: 0.9rem;

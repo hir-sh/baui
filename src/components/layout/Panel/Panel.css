@@ -77,6 +77,18 @@
 			margin-block-start: calc(-1 * var(--baui-space-8));
 			margin-inline-end: calc(-1 * var(--baui-space-8));
 		}
+
+		/* At large text sizes on a phone the control takes a row of its own, so the content keeps its width. */
+		@container (width < 12rem) {
+			& > * {
+				grid-column: 1 / -1;
+			}
+
+			& > .baui-panel-dismiss {
+				grid-area: 1 / 1 / auto / -1;
+				justify-self: end;
+			}
+		}
 	}
 
 	@media (width < 39rem) {

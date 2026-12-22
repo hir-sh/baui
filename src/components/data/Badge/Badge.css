@@ -13,6 +13,12 @@
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);
 
+	/* In a very narrow column the dot or icon takes a line of its own before a word breaks. */
+	@container (width < 3.5rem) {
+		flex-wrap: wrap;
+		padding-inline: var(--baui-space-2);
+	}
+
 	&[data-variant="count"] {
 		justify-content: center;
 		min-inline-size: var(--baui-badge-count);
@@ -52,6 +58,11 @@
 	& > .baui-badge-icon svg {
 		inline-size: 100%;
 		block-size: 100%;
+	}
+
+	/* A full table scrolls, so its statuses keep their words. */
+	.baui-table:not([data-compact="true"]) & {
+		overflow-wrap: break-word;
 	}
 
 	@media (width < 39rem) {

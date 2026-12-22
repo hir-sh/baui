@@ -1,3 +1,4 @@
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -35,4 +36,19 @@ test("menu items keep long labels and checks inside the menu", async ({ colorSch
 	await expect(menu.getByRole("menuitem", { name: "حذف" })).toBeDisabled();
 	await page.keyboard.press("Tab");
 	await checkFocus(checked);
+});
+
+test("a menu keeps whole words at 200% text", async ({ colorScheme, page }) => {
+	const view = h(
+		"div",
+		null,
+		h("button", { "aria-haspopup": "menu", popoverTarget: "more", type: "button" }, "More"),
+		h(Menu, { id: "more", "aria-label": "More" }, h(MenuItem, { checked: true }, "Duplicate")),
+	);
+	await openUI(page, view, colorScheme);
+	await enlarge(page, 320);
+	await page.getByRole("button", { name: "More" }).click();
+	const menu = page.getByRole("menu");
+	await expect(menu).toBeVisible();
+	expect(await brokenWords(menu)).toEqual([]);
 });

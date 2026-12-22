@@ -37,9 +37,18 @@
 .baui-choice:where(:not(.baui-segmented *)) {
 	--baui-shape-inset: var(--baui-choice-inset);
 	--baui-shape-inner: var(--baui-choice-curve);
+
+	/* The control and its label take a line each before a word in the label breaks. */
+	flex-wrap: wrap;
 	padding: calc((var(--baui-choice-row) - max(1lh, var(--baui-choice-control))) / 2) var(--baui-choice-inset);
 	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
+
+	& > span {
+		flex: 1 1 min-content;
+		max-inline-size: 100%;
+		overflow-wrap: break-word;
+	}
 
 	@media (hover: hover) {
 		&:has(:enabled):hover {
@@ -61,7 +70,7 @@
 	--baui-choice-row: var(--baui-target);
 	--baui-choice-control: var(--baui-space-20);
 	--baui-choice-curve: calc(var(--baui-choice-control) / 2);
-	--baui-choice-inset: calc((var(--baui-choice-row) - var(--baui-choice-control)) / 2);
+	--baui-choice-inset: min((var(--baui-choice-row) - var(--baui-choice-control)) / 2, var(--baui-side-max));
 	--baui-choice-indent: calc(var(--baui-choice-inset) + var(--baui-choice-control) + var(--baui-space-10));
 	display: contents;
 
@@ -72,6 +81,10 @@
 	}
 
 	&:has([role="switch"]) {
+		--baui-choice-indent: var(--baui-choice-inset);
+	}
+
+	@container (width < 7rem) {
 		--baui-choice-indent: var(--baui-choice-inset);
 	}
 
