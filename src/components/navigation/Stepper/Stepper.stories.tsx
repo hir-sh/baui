@@ -12,7 +12,7 @@ const copy = {
 		cart: "السلة",
 		done: "مكتملة",
 		delivery: "تسليم الطلب إلى المنزل",
-		address: "شارع النخيل 4، الرياض",
+		address: "شارع النخيل ٤، الرياض",
 		pay: "الدفع",
 		declined: "رُفضت البطاقة",
 		review: "المراجعة",
@@ -29,7 +29,7 @@ const copy = {
 };
 
 export const Playground = example("Stepper", { ...flow, orientation: "horizontal" }, (props) => {
-	const text = props.lang === "ar" ? copy.ar : copy.en;
+	const text = props.lang?.startsWith("ar") === true ? copy.ar : copy.en;
 	return (
 		<Stepper {...props}>
 			<Step href="#cart" status="complete" statusLabel={text.done}>
@@ -46,4 +46,4 @@ export const Playground = example("Stepper", { ...flow, orientation: "horizontal
 	);
 });
 
-export const Translated = translated(Playground, { "aria-label": "خطوات إتمام عملية الشراء" });
+export const Translated = translated(Playground, { "aria-label": "خطوات إتمام عملية الشراء", lang: "ar-EG" });
