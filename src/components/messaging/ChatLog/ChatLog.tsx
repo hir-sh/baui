@@ -14,7 +14,8 @@ type LogProps = ComponentPropsWithRef<"div"> & {
 /**
  * Name the keyboard-scrollable log and append messages in chronological order.
  * Headings between messages mark dates. Set aria-busy while earlier messages load.
- * It takes the width of its container, not of its messages.
+ * It takes the width of its container, not of its messages. Its edges fade into the space above and below,
+ * so keep the gap that Chat gives it and put extra padding on the container.
  */
 const ChatLog = ({ children, className, earlier, followLatest, tabIndex = 0, typing, ...props }: LogProps) => (
 	<div

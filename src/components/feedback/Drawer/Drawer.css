@@ -80,6 +80,7 @@
 	gap: var(--baui-space-8);
 }
 
+/* The body scrolls and fades like a ChatLog, which holds the shared rule. */
 .baui-drawer-body {
 	display: grid;
 	flex: 0 1 auto;
@@ -88,11 +89,9 @@
 	align-content: start;
 	min-block-size: 0;
 
-	/* Room for focus rings inside the scrolling box. */
-	padding: var(--baui-space-4);
-	margin: calc(-1 * var(--baui-space-4));
-	overflow: auto;
-	overscroll-behavior: contain;
+	/* Room for focus rings beside the content. */
+	padding-inline: var(--baui-space-6);
+	margin-inline: calc(-1 * var(--baui-space-6));
 }
 
 /* One full-width row per action, as in a sheet's confirm and cancel pair. */

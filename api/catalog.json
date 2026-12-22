@@ -833,7 +833,7 @@
 		{
 			"name": "ChatLog",
 			"runtime": true,
-			"description": "Name the keyboard-scrollable log and append messages in chronological order.\nHeadings between messages mark dates. Set aria-busy while earlier messages load.\nIt takes the width of its container, not of its messages.",
+			"description": "Name the keyboard-scrollable log and append messages in chronological order.\nHeadings between messages mark dates. Set aria-busy while earlier messages load.\nIt takes the width of its container, not of its messages. Its edges fade into the space above and below,\nso keep the gap that Chat gives it and put extra padding on the container.",
 			"signature": "({ children, className, earlier, followLatest, tabIndex, typing, ...props }: LogProps) => Element",
 			"properties": [
 				{

@@ -70,13 +70,43 @@
 	}
 }
 
+/*
+ * A scroll area between two neighbors, here and as the body of a Drawer. It reaches into the gap on both
+ * sides and pads its content by the same amount, so its size covers the content alone. Content that scrolls
+ * into a gap fades out there. At either end the gap is blank, so the first and last line show in full.
+ */
+.baui-chat-log,
+.baui-drawer-body {
+	/* The rest of the gap holds the ring of a focused area, clear of its content and the neighbor. */
+	--baui-scroll-edge: calc(var(--baui-gap) - var(--baui-space-6));
+	box-sizing: content-box;
+	padding-block: var(--baui-scroll-edge);
+	margin-block: calc(-1 * var(--baui-scroll-edge));
+	overflow: auto;
+	overscroll-behavior: contain;
+	outline-offset: var(--baui-space-2);
+	scroll-padding-block: var(--baui-scroll-edge);
+
+	@media (forced-colors: none) {
+		mask-image: linear-gradient(
+			transparent,
+			black var(--baui-scroll-edge) calc(100% - var(--baui-scroll-edge)),
+			transparent
+		);
+	}
+
+	/* A fade could cover the focused control or the area's own ring, so it makes way for both. */
+	&:focus-visible,
+	&:has(:focus-visible) {
+		mask-image: none;
+	}
+}
+
 .baui-chat-log {
 	display: flex;
 	flex-direction: column;
 	max-block-size: 55dvh;
 	container-type: inline-size;
-	overflow: auto;
-	overscroll-behavior: contain;
 	border-radius: var(--baui-radius);
 
 	/* Reverse the scroll origin, not the messages or their reading order. */
