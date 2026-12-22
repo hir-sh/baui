@@ -2,6 +2,7 @@ import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 
 test("the comparison stays dashed and the readout is anchored to the curve", async ({ colorScheme, page }) => {
+	// The readout needs React in the page. Static markup from openUI never shows it.
 	await mountUI(
 		page,
 		`import Chart from "./src/components/charts/Chart";

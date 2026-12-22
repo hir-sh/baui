@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from "react";
 
+import { percent, position } from "@/shared/plot";
 import { rowSteps, shortcut } from "@/shared/rove";
 import type { Plot } from "@/types/chart";
 
@@ -13,8 +14,6 @@ interface ReadoutProps {
 	start: number;
 }
 
-const percent = (n: number) => `${String(Number(n.toFixed(3)))}%`;
-
 const alignment = (share: number) => {
 	if (share < 0.2) {
 		return "start";
@@ -23,11 +22,14 @@ const alignment = (share: number) => {
 };
 
 const marker = ({ data, height }: Plot, index: number | undefined) => {
-	const point = index === undefined ? undefined : data[index];
-	if (index === undefined || point === undefined) {
+	if (index === undefined) {
 		return undefined;
 	}
-	const share = data.length === 1 ? 0.5 : index / (data.length - 1);
+	const point = data[index];
+	if (point === undefined) {
+		return undefined;
+	}
+	const share = position(index, data.length);
 	const level = height(point.value);
 	return {
 		align: alignment(share),

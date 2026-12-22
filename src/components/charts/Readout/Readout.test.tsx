@@ -96,6 +96,14 @@ test("the slider follows a new peakIndex until the user picks a point", () => {
 	expect(slider).toHaveValue("1");
 });
 
+test("hides the readout when new data drops the point under the pointer", () => {
+	const { container, rerender } = render(<Chart {...series} />);
+	fireEvent.pointerEnter(zones(container)[4] ?? document.body);
+	expect(readout(container)).toHaveTextContent(/^Fri/u);
+	rerender(<Chart {...series} data={series.data.slice(0, 2)} />);
+	expect(readout(container)).toBeNull();
+});
+
 test("a press outside the plot leaves the slider, and a press on it keeps the slider", () => {
 	const { container } = render(
 		<>
