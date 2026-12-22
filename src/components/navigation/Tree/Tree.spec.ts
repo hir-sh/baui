@@ -1,4 +1,4 @@
-import { checkFocus, checkTarget } from "@e2e/checks";
+import { checkFocus, checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
@@ -27,7 +27,11 @@ const mount = async (page: Page, dir: "ltr" | "rtl", colorScheme: string | null 
 		render(h("div", { dir: ${JSON.stringify(dir)} }, h(Tree, { "aria-label": "Categories", items: ${JSON.stringify(items)} })));`,
 		colorScheme,
 	);
-const turn = async (row: Locator) => row.locator(".baui-chevron").evaluate((icon) => getComputedStyle(icon).rotate);
+const turn = async (row: Locator) => {
+	const { rotate, shared } = await chevron(row.locator(".baui-chevron"));
+	expect(shared).toBe(true);
+	return rotate;
+};
 
 test("arrow keys move through the tree, open branches and select", async ({ colorScheme, page }) => {
 	await mount(page, "ltr", colorScheme);

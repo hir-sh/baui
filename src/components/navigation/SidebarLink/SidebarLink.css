@@ -8,7 +8,7 @@
 	font-size: var(--baui-text-md);
 	line-height: var(--baui-tight);
 
-	& > span[aria-hidden] {
+	& > span[aria-hidden]:not(.baui-chevron) {
 		display: grid;
 		flex: none;
 		inline-size: var(--baui-space-18);
@@ -27,13 +27,13 @@
 	overflow-wrap: anywhere;
 }
 
-/* At large text sizes keep room for words before decorative icons. */
+/* At large text sizes keep room for words before decorative icons. A group keeps its chevron, which shows its state. */
 @container baui-sidebar-drawer (width < 12rem) {
 	:is(.baui-sidebar-link, .baui-sidebar-summary) {
 		gap: var(--baui-space-4);
 		padding-inline: var(--baui-space-8);
 
-		& > span[aria-hidden] {
+		& > span[aria-hidden]:not(.baui-chevron) {
 			display: none;
 		}
 	}
