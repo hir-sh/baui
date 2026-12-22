@@ -67,10 +67,13 @@
 	}
 }
 
+/* At large text sizes a name moves below its picture before it breaks inside a word. */
 .store .store-person {
 	display: flex;
+	flex-wrap: wrap;
 	gap: var(--baui-record-avatar-gap);
 	align-items: center;
+	overflow-wrap: break-word;
 }
 
 .store .store-wide {
