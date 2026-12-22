@@ -1,9 +1,16 @@
 import { useRef, useState } from "react";
 
 import * as Ui from "../src";
-import { money, orders, products, tones } from "./forma/data";
+import { en } from "./forma/copy/en";
+import { orders, states, total } from "./forma/data";
 
-const rows = orders.map(([id, customer, product, , status]) => ({ id, customer, status, price: products[product][2] }));
+const rows = orders.map((order) => ({
+	id: order.id,
+	customer: en.customers[order.customer],
+	state: order.state,
+	status: en.orders.states[order.state],
+	price: total(order),
+}));
 const pageSize = 4;
 interface Sort {
 	by: "id" | "price";
@@ -30,7 +37,7 @@ const list = (query: string, sort: Sort) => {
 		.sort((a, b) => (sort.direction === "ascending" ? a[sort.by] - b[sort.by] : b[sort.by] - a[sort.by]));
 };
 
-const row = ({ customer, id, price, status }: (typeof rows)[number]) => (
+const row = ({ customer, id, price, state, status }: (typeof rows)[number]) => (
 	<tr key={id}>
 		<th scope="row">
 			<b>{customer}</b>
@@ -38,9 +45,9 @@ const row = ({ customer, id, price, status }: (typeof rows)[number]) => (
 			<small>#{id}</small>
 		</th>
 		<td>
-			<strong>{money(price)}</strong>
+			<strong>{en.f.money(price)}</strong>
 			<br />
-			<Ui.Badge tone={tones[status]}>{status}</Ui.Badge>
+			<Ui.Badge tone={states[state]}>{status}</Ui.Badge>
 		</td>
 	</tr>
 );
@@ -75,10 +82,10 @@ const Empty = ({ reset }: { reset: () => void }) => (
 	</Ui.EmptyState>
 );
 
-const range = (start: number, visible: number, total: number) =>
-	total === 0
+const range = (start: number, visible: number, count: number) =>
+	count === 0
 		? "No matching orders"
-		: `Showing ${String(start + 1)} to ${String(start + visible)} of ${String(total)} orders`;
+		: `Showing ${String(start + 1)} to ${String(start + visible)} of ${String(count)} orders`;
 
 export const OrderSearch = () => {
 	const inputRef = useRef<HTMLInputElement>(null);

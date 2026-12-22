@@ -21,12 +21,13 @@ interface Shot {
 
 const forma = "layout-shell--forma";
 // Close-ups share one viewport width, so they appear at the same scale side by side.
-const detail = { width: 1024, height: 900 };
+// Below about 1100px the orders beside the sidebar turn from a table into a list.
+const detail = { width: 1100, height: 900 };
 const shots: Shot[] = [
 	{ name: "dashboard", story: forma, width: 1440, height: 900, scale: 1.5 },
 	{ name: "phone", story: forma, width: 390, height: 844 },
 	{ name: "forms", story: forma, ...detail, crop: ["#builder"] },
-	{ name: "table", story: forma, ...detail, crop: ["#orders"] },
+	{ name: "table", story: forma, ...detail, crop: ["#recent"] },
 	{ name: "chart", story: "charts-chart--playground", ...detail, crop: ["#storybook-root .baui-panel"] },
 	{
 		name: "overlay",

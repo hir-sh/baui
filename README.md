@@ -17,7 +17,7 @@
 
 <picture>
 	<source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.webp" />
-	<img align="right" width="230" alt="The same dashboard on a phone, with a bottom navigation bar." src="docs/images/phone-light.webp" />
+	<img align="right" width="230" alt="The same dashboard on a phone, with the menu behind a button in the header." src="docs/images/phone-light.webp" />
 </picture>
 
 - **One design language.** Every component follows [Forma](ref/design-rules.md): soft panels, pastel metrics, generous spacing and one consistent type scale, from phone to wide desktop.
@@ -127,7 +127,7 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 		<td width="50%">
 			<picture>
 				<source media="(prefers-color-scheme: dark)" srcset="docs/images/table-dark.webp" />
-				<img alt="Recent orders table with customer avatars, dates, status badges and amounts." src="docs/images/table-light.webp" />
+				<img alt="Recent orders table with customer avatars, products, status badges and amounts." src="docs/images/table-light.webp" />
 			</picture>
 		</td>
 	</tr>

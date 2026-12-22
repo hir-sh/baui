@@ -15,7 +15,19 @@ import Shell from "./Shell";
 
 export default { title: "Layout/Shell", component: Shell };
 
-export const Forma = { render: Store };
+/**
+ * The flagship: an online shop's back office that uses every public component. The sidebar and the search palette
+ * open its nine pages, from orders and stock to the calendar and the storefront. The direction toolbar switches it
+ * to Arabic.
+ */
+export const Forma = {
+	render: (_args: object, { globals }: { globals: Record<string, unknown> }) => (
+		<Store locale={globals["direction"] === "rtl" ? "ar" : "en"} />
+	),
+};
+
+/** The same store in Arabic, right to left, with Arabic digits, dates and plural forms. */
+export const FormaArabic = { ...Forma, name: "Forma Arabic", globals: { direction: "rtl" } };
 
 /** An example content-agents dashboard: what needs you, what comes next and how the agents are doing. */
 export const AgentsHome = { render: () => <Home /> };
