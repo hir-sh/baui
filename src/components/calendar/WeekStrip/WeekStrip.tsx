@@ -126,22 +126,24 @@ const WeekStrip = ({
 	const first = startOfWeek(selected, weekStartsOn);
 	return (
 		<fieldset {...props} className={classes("baui-week-strip", className)} lang={lang}>
-			{Array.from({ length: 7 }, (_, index) => {
-				const day = addDays(first, index);
-				const count = eventsOn(placed, day).length;
-				return weekDay({
-					count,
-					day,
-					format,
-					group: groupId,
-					index,
-					label: joinLabel(lang, [format.full.format(wallClock(day)), labels.events(count)]),
-					onKey,
-					onSelect: select,
-					selected: day === selected,
-					today: day === today,
-				});
-			})}
+			<div className="baui-week-days">
+				{Array.from({ length: 7 }, (_, index) => {
+					const day = addDays(first, index);
+					const count = eventsOn(placed, day).length;
+					return weekDay({
+						count,
+						day,
+						format,
+						group: groupId,
+						index,
+						label: joinLabel(lang, [format.full.format(wallClock(day)), labels.events(count)]),
+						onKey,
+						onSelect: select,
+						selected: day === selected,
+						today: day === today,
+					});
+				})}
+			</div>
 		</fieldset>
 	);
 };

@@ -57,7 +57,7 @@ test("days fit phones, mark today and the selection and select natively", async 
 			await checkTarget(day(name), 36);
 		}
 		// At normal text size a week fits on one row, even at 320 px.
-		expect(await target.locator("fieldset").evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+		expect(await target.locator(".baui-week-days").evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
 		await expect(day(/^Thursday/u).locator("[aria-hidden] > :last-child > span")).toHaveCount(3);
 		const [selected, rest] = [await fill(day(/^Thursday/u)), await fill(day(/^Friday/u))];
 		expect(selected).not.toBe(rest);
@@ -73,4 +73,67 @@ test("days fit phones, mark today and the selection and select natively", async 
 	await expect(sunday).toBeChecked();
 	await expect(sunday).toBeFocused();
 	await expect(page.locator("label", { has: sunday })).toHaveCSS("outline-width", /^(?!0px$).+px$/u);
+});
+
+// Where the selected day sits in the strip, and what the page did meanwhile.
+const place = (week: Locator) =>
+	week.evaluate((node) => {
+		const [view, day] = [node, node.querySelector(":checked")?.parentElement].map((box) =>
+			box?.getBoundingClientRect(),
+		);
+		return {
+			visible: view !== undefined && day !== undefined && day.left >= view.left && day.right <= view.right,
+			scrolls: node.scrollWidth > node.clientWidth,
+			page: node.ownerDocument.scrollingElement?.scrollTop,
+			focus: node.ownerDocument.activeElement?.tagName,
+		};
+	});
+
+const shown = { visible: true, scrolls: true, page: 0, focus: "BODY" };
+
+const large = (dir: string, date: string, hidden = false) =>
+	h(
+		"div",
+		{ dir, hidden, id: "view" },
+		h("style", null, "html { font-size: 200%; }"),
+		h("div", { style: { blockSize: "150vh" } }),
+		h(WeekStrip, { "aria-label": "This week", date, labels: { events: String }, lang: "en-GB", now: date }),
+	);
+
+test("at 200% text the selected day is in view from the start, and the page stays put", async ({
+	colorScheme,
+	noScripts,
+	page,
+}) => {
+	for (const target of [noScripts, page]) {
+		await target.setViewportSize({ width: 375, height: 700 });
+		for (const dir of ["ltr", "rtl"]) {
+			for (const date of ["2026-12-07", "2026-12-10", "2026-12-13"]) {
+				await openUI(target, large(dir, date), colorScheme);
+				await expect.poll(() => place(target.locator(".baui-week-days")), `${dir} ${date}`).toEqual(shown);
+			}
+		}
+	}
+});
+
+test("a strip in a page that starts hidden opens on its selected day and still scrolls freely", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 375, height: 700 });
+	await openUI(page, large("ltr", "2026-12-13", true), colorScheme);
+	await page.locator("#view").evaluate((view) => {
+		view.removeAttribute("hidden");
+	});
+	const week = page.locator(".baui-week-days");
+	await expect.poll(() => place(week)).toEqual(shown);
+	const settled = await week.evaluate(async (node) => {
+		await Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished));
+		node.scrollLeft = 0;
+		await new Promise((resolve) => {
+			requestAnimationFrame(() => requestAnimationFrame(resolve));
+		});
+		return node.scrollLeft;
+	});
+	expect(settled).toBe(0);
 });
