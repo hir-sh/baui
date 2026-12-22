@@ -3,6 +3,7 @@ import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
@@ -123,4 +124,47 @@ test("a tap or the keyboard picks the first open day", async ({ colorScheme, has
 	await activateFirst(first, hasTouch);
 	await expect(page.getByRole("status")).toHaveText("2026-12-03 to open");
 	await expect(first).toHaveAttribute("aria-pressed", "true");
+});
+
+// The painted part of a day, and the corners it rounds.
+const shape = (day: Locator) =>
+	day.evaluate((node) => {
+		const [box, style] = [node.getBoundingClientRect(), getComputedStyle(node)];
+		return {
+			start: box.left + Number.parseFloat(style.borderLeftWidth),
+			end: box.right - Number.parseFloat(style.borderRightWidth),
+			fill: style.backgroundClip,
+			rounded: [style.borderTopLeftRadius, style.borderTopRightRadius].map((radius) => radius !== "0px"),
+		};
+	});
+
+const december = { lang: "en-US", month: "2026-12" };
+
+test("days picked one by one stay apart from their neighbors", async ({ colorScheme, page }) => {
+	const renderDay = ({ day, label }: { day: string; label: string }) =>
+		h("button", { type: "button", "aria-label": label, "aria-pressed": day === "24" || day === "25" }, day);
+	await openUI(page, h(Calendar, { ...december, renderDay }), colorScheme);
+	const picked = page.getByRole("button", { pressed: true });
+	const [first, second] = [await shape(picked.first()), await shape(picked.last())];
+	expect(first.fill).toBe("padding-box");
+	expect(second.start - first.end).toBeGreaterThanOrEqual(3);
+	expect([...first.rounded, ...second.rounded]).toEqual([true, true, true, true]);
+});
+
+test("a two-day range joins into one shape within a week and splits at the week's end", async ({
+	colorScheme,
+	page,
+}) => {
+	for (const [start, end, joined] of [
+		["2026-12-24", "2026-12-25", true],
+		["2026-12-13", "2026-12-14", false],
+	] as const) {
+		const range = { selected: { start, end }, onSelectDate: () => undefined };
+		await openUI(page, h(Calendar, { ...december, ...range }), colorScheme);
+		const picked = page.getByRole("button", { pressed: true });
+		await expect(picked).toHaveText([start.slice(8), end.slice(8)]);
+		const [first, second] = [await shape(picked.first()), await shape(picked.last())];
+		expect(Math.abs(second.start - first.end) < 0.1).toBe(joined);
+		expect([...first.rounded, ...second.rounded]).toEqual([true, !joined, !joined, true]);
+	}
 });

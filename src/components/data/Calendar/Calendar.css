@@ -55,12 +55,15 @@
 }
 
 .baui-calendar td > div > :where(a, button, time) {
+	/* Neighbors keep the gap that rows have. It shrinks first where a day would get narrower than 2.5rem. */
+	--baui-calendar-gap: clamp(1px, 100cqi - 2.5rem, 2 * var(--baui-space-2));
 	display: grid;
 	place-content: center;
-	inline-size: 100%;
+	inline-size: calc(100cqi - var(--baui-calendar-gap));
 	min-inline-size: 0;
 	min-block-size: var(--baui-target);
 	padding: 0;
+	margin-inline: auto;
 	font-size: min(var(--baui-text-md), 65cqi);
 	color: inherit;
 	white-space: nowrap;
@@ -103,25 +106,47 @@
 	}
 }
 
-/* Days inside a range keep the band instead, and with it the hover and press feedback of any day. */
+/* Days inside a range keep the band instead, and with it the hover and press feedback of any day.
+   The clear border shows in forced colors and keeps the fills of neighbors further apart. */
 .baui-calendar td:not([data-range="inside"]) :is([aria-pressed="true"], [aria-current="page"]) {
 	font-weight: var(--baui-weight-620);
 	color: var(--baui-inverse);
 	background: var(--baui-action);
+	background-clip: padding-box;
 	border: 1px solid transparent;
 }
 
-/* Days in a range share a soft band. It rounds off at the range ends and at the week edges. */
+/* A two-day range has no band between its ends, so they join and round only their outer corners. */
+.baui-calendar [data-range="start"]:has(+ [data-range="end"]) > div > :where(a, button) {
+	inline-size: calc(100cqi - var(--baui-calendar-gap) / 2);
+	margin-inline-end: 0;
+	border-inline-end-width: 0;
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+
+.baui-calendar [data-range="start"] + [data-range="end"] > div > :where(a, button) {
+	inline-size: calc(100cqi - var(--baui-calendar-gap) / 2);
+	margin-inline-start: 0;
+	border-inline-start-width: 0;
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+}
+
+/* Days in a range share a soft band. It rounds off around the days at the range ends and the week edges. */
 .baui-calendar td[data-range]:not([data-range="only"]) {
+	--baui-shape-inset: var(--baui-space-2);
+	--baui-shape-inner: var(--baui-curve-field);
 	background: var(--baui-soft);
+	corner-shape: var(--baui-card-shape);
 }
 
 .baui-calendar td:is([data-range="start"], :first-child[data-range]) {
-	border-start-start-radius: var(--baui-radius);
-	border-end-start-radius: var(--baui-radius);
+	border-start-start-radius: var(--baui-surface-radius);
+	border-end-start-radius: var(--baui-surface-radius);
 }
 
 .baui-calendar td:is([data-range="end"], :last-child[data-range]) {
-	border-start-end-radius: var(--baui-radius);
-	border-end-end-radius: var(--baui-radius);
+	border-start-end-radius: var(--baui-surface-radius);
+	border-end-end-radius: var(--baui-surface-radius);
 }
