@@ -1,13 +1,16 @@
+/* One row reads as a pill. When segments wrap, the track's corners still follow them. */
 .baui-segmented {
+	--baui-shape-inset: var(--baui-space-4);
+	--baui-shape-inner: calc(var(--baui-target) / 2);
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-segment-gap);
 	inline-size: fit-content;
 	max-inline-size: 100%;
-	padding: var(--baui-space-4);
+	padding: var(--baui-shape-inset);
 	background: var(--baui-soft);
 	border: 0;
-	border-radius: var(--baui-pill);
+	border-radius: var(--baui-group-radius);
 	corner-shape: var(--baui-pill-shape);
 
 	& .baui-choice {
