@@ -22,8 +22,12 @@
 		background: transparent;
 
 		@media (width >= 39rem) {
-			background: var(--baui-panel);
+			background: var(--baui-raised);
 			box-shadow: var(--baui-shadow);
+
+			& > .baui-icon-button-count {
+				box-shadow: 0 0 0 var(--baui-space-2) var(--baui-raised);
+			}
 		}
 
 		&:has(+ :popover-open) {

@@ -29,6 +29,7 @@
 		--baui-focus-fill: var(--baui-accent-focus);
 		--baui-panel: var(--baui-accent-pressed);
 		--baui-soft: var(--baui-accent-pressed);
+		--baui-raised: var(--baui-accent-pressed);
 		--baui-hover: var(--baui-accent-hover);
 		--baui-pressed: var(--baui-accent-hover);
 		color: var(--baui-ink);
@@ -100,6 +101,7 @@
 			--baui-focus: CanvasText;
 			--baui-panel: Canvas;
 			--baui-soft: Canvas;
+			--baui-raised: Canvas;
 			--baui-hover: Canvas;
 			--baui-pressed: Canvas;
 			background: Canvas;

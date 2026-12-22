@@ -158,6 +158,7 @@ export const tokens = {
 	"--baui-product-tracking": "var(--baui-product-tracking)",
 	"--baui-pulse": "var(--baui-pulse)",
 	"--baui-radius": "var(--baui-radius)",
+	"--baui-raised": "var(--baui-raised)",
 	"--baui-record-avatar-gap": "var(--baui-record-avatar-gap)",
 	"--baui-record-avatar-gap-small": "var(--baui-record-avatar-gap-small)",
 	"--baui-record-gap": "var(--baui-record-gap)",
