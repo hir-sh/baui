@@ -19,10 +19,10 @@
 	gap: var(--baui-space-24);
 
 	& > .baui-product {
-		padding: var(--baui-space-16);
+		--baui-shape-inset: var(--baui-space-16);
+		padding: var(--baui-shape-inset);
 		background: var(--baui-soft);
 
-		--baui-shape-inset: var(--baui-space-16);
 		--baui-shape-inner: var(--baui-curve-photo);
 		border-radius: var(--baui-surface-radius);
 		corner-shape: var(--baui-card-shape);
@@ -38,14 +38,12 @@
 
 		& > .baui-product {
 			--baui-shape-inset: var(--baui-product-expanded-pad);
-			padding: var(--baui-product-expanded-pad);
 		}
 	}
 
 	@media (width < 23rem) {
 		& > .baui-product {
 			--baui-shape-inset: var(--baui-product-expanded-pad-small);
-			padding: var(--baui-product-expanded-pad-small);
 		}
 	}
 }
