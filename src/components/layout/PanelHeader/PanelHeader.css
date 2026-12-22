@@ -8,14 +8,21 @@
 	}
 
 	& > .baui-panel-subtitle {
+		margin-inline-end: auto;
 		font-size: var(--baui-text-md);
 		font-weight: var(--baui-weight-500);
 		color: var(--baui-mute);
 
 		& + * {
 			align-self: center;
-			margin-inline-start: auto;
 		}
+	}
+
+	/* A link that wraps starts on the title's edge, with its padding outside. Beside the title, it still ends the row. */
+	& > * + a.baui-action[data-variant="quiet"] {
+		max-inline-size: none;
+		margin-inline-start: calc(-1 * var(--baui-link-pad));
+		text-align: start;
 	}
 
 	@media (width >= 39rem) {
