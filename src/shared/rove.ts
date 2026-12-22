@@ -55,13 +55,14 @@ export const pendMove = (container: Element | null, next: string | undefined) =>
 
 /**
  * Whether focus follows the selected value: a key moved to it and focus is still inside the container or
- * nowhere. Each selection settles the pending move.
+ * nowhere. Each selection settles the pending move. In a shadow root the document's active element is only
+ * the host, so the container itself tells whether it holds focus.
  */
 export const followsMove = (container: Element, value: string) => {
 	const pending = container.getAttribute("data-pending");
 	container.removeAttribute("data-pending");
 	const { activeElement, body } = container.ownerDocument;
-	return pending === value && (activeElement === body || container.contains(activeElement));
+	return pending === value && (activeElement === body || container.matches(":focus-within"));
 };
 
 /** Forgets a pending move once focus leaves an item of the container and settles. */
