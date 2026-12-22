@@ -154,6 +154,18 @@ test("plain and compact selects draw the shared chevron and turn it while their 
 	await checkTurns(status, filter, mark);
 });
 
+test("a long label at double text size leaves the shared chevron its full size", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 375, height: 667 });
+	const long = h("option", null, "Choose a warehouse for the whole order");
+	await openUI(page, h(Panel, null, h(Select, { "aria-label": "Warehouse" }, long)), colorScheme);
+	await page.addStyleTag({ content: "html { font-size: 200% }" });
+	const select = page.getByRole("combobox", { name: "Warehouse" });
+	await expect(select).toBeInViewport({ ratio: 1 });
+	// Browsers without base-select keep their own arrow.
+	const drawn = await select.evaluate(() => CSS.supports("appearance", "base-select"));
+	expect(!drawn || (await chevron(select, "::picker-icon")).shared).toBe(true);
+});
+
 // How far the middle of a control's label ink sits below the control's middle, in CSS pixels. It reads the
 // first 24 pixel columns of the label and compares each row with a row of plain fill above the label.
 const inkOffset = async (control: Locator) => {

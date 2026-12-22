@@ -1,4 +1,4 @@
-import { checkFocus, checkTarget } from "@e2e/checks";
+import { checkFocus, checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -38,12 +38,12 @@ const toggleByKeyboard = async (page: Page, colorScheme: string | null | undefin
 	await expect(row).toHaveCSS(property, value);
 	await row.hover();
 	await expect(row).toHaveCSS(property, value);
-	const chevron = row.locator(".baui-sidebar-chevron");
-	await expect(chevron).toHaveCSS("transition-duration", media.reduced ? "0s" : "0.16s");
+	const mark = row.locator(".baui-sidebar-chevron");
+	await expect(mark).toHaveCSS("transition-duration", media.reduced ? "0s" : "0.16s");
 	await row.focus();
 	await page.keyboard.press("Enter");
 	await expect(returns).toBeVisible();
-	await expect(chevron).toHaveCSS("rotate", "180deg");
+	await expect(mark).toHaveCSS("rotate", "180deg");
 	await expect(row).not.toHaveCSS("color", inverse);
 	if (scripts) {
 		await checkTarget(row);
@@ -64,4 +64,25 @@ test("Enter and Space open and close a group with and without scripts", async ({
 	await expect(noScripts.getByRole("link", { name: "Returns" })).toBeHidden();
 	await toggleByKeyboard(page, colorScheme, media, true);
 	await expect(page.getByRole("link", { name: "Returns" })).toBeHidden();
+});
+
+test("a group keeps the shared chevron in the sidebar and in a narrow drawer at double text size", async ({
+	colorScheme,
+	page,
+}) => {
+	const group = h(SidebarGroup, { icon, label: "Orders" }, h(SidebarLink, { href: "#returns" }, "Returns"));
+	const names = { "aria-label": "Store", closeLabel: "Close menu", menuLabel: "Menu" };
+	await page.setViewportSize({ width: 1024, height: 768 });
+	await openUI(page, h(Sidebar, names, group), colorScheme);
+	const row = page.locator("summary", { hasText: "Orders" });
+	const mark = row.locator(".baui-chevron");
+	await expect(mark).toBeVisible();
+	expect((await chevron(mark)).shared).toBe(true);
+	await page.setViewportSize({ width: 320, height: 640 });
+	await page.addStyleTag({ content: "html { font-size: 200% }" });
+	await page.getByRole("button", { name: "Menu" }).click();
+	// The decorative icon makes room for the words. The chevron shows whether the group is open, so it stays.
+	await expect(row.locator("svg")).toBeHidden();
+	await expect(mark).toBeVisible();
+	expect((await chevron(mark)).shared).toBe(true);
 });
