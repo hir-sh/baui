@@ -215,3 +215,36 @@ test("an invalid chip shows its error ring on a hero card, and in a theme and an
 	expect(bands).toEqual([true, true, true, true, false, true]);
 	await page.emulateMedia({ forcedColors, reducedMotion });
 });
+
+test("an invalid field's ring shows on the nearest hero card or theme, light or dark", async ({
+	colorScheme,
+	forcedColors,
+	page,
+	reducedMotion,
+}) => {
+	const field = (name: string, props: object = {}) =>
+		h(Input, { "aria-invalid": true, "aria-label": name, ...props });
+	const card = (mode: "dark" | "light") =>
+		h(
+			Theme,
+			{ key: mode, mode },
+			h(Panel, null, field(mode), h(Panel, { variant: "hero" }, field(`${mode} hero`))),
+		);
+	// A field can start its own theme. Its ring still sits on the card.
+	const own = field("own", { "data-theme": "light" });
+	await openUI(page, h(Panel, { variant: "hero" }, field("outer"), own, card("light"), card("dark")), colorScheme);
+	// Forced colors draw every ring in one system color.
+	await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
+	const names = ["outer", "own", "light", "light hero", "dark", "dark hero"];
+	for (const name of names) {
+		const { behind, ring, text } = await page.getByLabel(name, { exact: true }).evaluate((element) => ({
+			behind: getComputedStyle(element.closest(".baui-panel") ?? element).backgroundColor,
+			ring: getComputedStyle(element).outlineColor,
+			text: getComputedStyle(element).color,
+		}));
+		expect(contrast(ring, behind), name).toBeGreaterThanOrEqual(3);
+		// Without a valid color the ring would take the text's.
+		expect(ring, name).not.toBe(text);
+	}
+	await page.emulateMedia({ forcedColors, reducedMotion });
+});
