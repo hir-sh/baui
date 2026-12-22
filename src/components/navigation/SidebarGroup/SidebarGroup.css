@@ -1,0 +1,68 @@
+.baui-sidebar-summary {
+	list-style: none;
+
+	&::-webkit-details-marker {
+		display: none;
+	}
+}
+
+.baui-sidebar-summary > .baui-sidebar-chevron {
+	flex: none;
+	inline-size: var(--baui-space-16);
+	block-size: var(--baui-space-16);
+}
+
+.baui-sidebar-group[open] > * > .baui-sidebar-chevron {
+	rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.baui-sidebar-chevron {
+		transition: rotate var(--baui-move);
+	}
+}
+
+/* Nested links start under the group's label, so the indent shows the level. */
+.baui-sidebar-group > .baui-sidebar-list {
+	padding-block-start: var(--baui-space-4);
+	padding-inline-start: calc(var(--baui-space-18) + var(--baui-space-12));
+}
+
+@container baui-sidebar-drawer (width < 12rem) {
+	.baui-sidebar-group > .baui-sidebar-list {
+		padding-inline-start: var(--baui-space-8);
+	}
+}
+
+@container baui-sidebar-panel (width < 8rem) {
+	.baui-sidebar-group > .baui-sidebar-list,
+	.baui-sidebar-summary > .baui-sidebar-chevron {
+		display: none;
+	}
+}
+
+/* While its links are out of view, in a closed group or the icon rail, the group stands in for the current page.
+   The panel outranks the hover fill that navigation links share. Forced colors drop the fill, so a frame marks it. */
+.baui-sidebar-panel
+	.baui-sidebar-group:where(:has(.baui-sidebar-link[aria-current]:not([aria-current="false"])))
+	> .baui-sidebar-summary {
+	&:where(.baui-sidebar-group:not([open]) > *) {
+		color: var(--baui-inverse);
+		background: var(--baui-action);
+	}
+
+	@container baui-sidebar-panel (width < 8rem) {
+		color: var(--baui-inverse);
+		background: var(--baui-action);
+	}
+
+	@media (forced-colors: active) {
+		&:where(.baui-sidebar-group:not([open]) > *) {
+			border: var(--baui-space-3) double Highlight;
+		}
+
+		@container baui-sidebar-panel (width < 8rem) {
+			border: var(--baui-space-3) double Highlight;
+		}
+	}
+}

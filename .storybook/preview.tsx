@@ -17,7 +17,10 @@ export default {
 		controls: { expanded: true },
 	},
 	decorators: [
-		(Story: ComponentType, { globals, name }: { globals: Record<string, unknown>; name: string }) => (
+		(
+			Story: ComponentType,
+			{ globals, name, title }: { globals: Record<string, unknown>; name: string; title: string },
+		) => (
 			<Theme
 				dir={globals["direction"] === "rtl" ? "rtl" : "ltr"}
 				mode={globals["mode"] === "dark" ? "dark" : "light"}
@@ -25,7 +28,12 @@ export default {
 					minHeight: "100dvh",
 					background: tokens["--baui-canvas"],
 					padding:
-						name === "Shell" || name === "Forma" || name.startsWith("Agents") ? 0 : tokens["--baui-inset"],
+						name === "Shell" ||
+						name === "Forma" ||
+						name.startsWith("Agents") ||
+						title === "Navigation/Sidebar"
+							? 0
+							: tokens["--baui-inset"],
 				}}
 			>
 				<Story />

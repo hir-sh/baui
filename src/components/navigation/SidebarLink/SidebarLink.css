@@ -1,0 +1,107 @@
+/* Links and group rows share one row: icon, label, then a group's chevron. PaginationLink.css adds the states. */
+:is(.baui-sidebar-link, .baui-sidebar-summary) {
+	display: flex;
+	gap: var(--baui-space-12);
+	align-items: center;
+	min-block-size: var(--baui-target);
+	padding: var(--baui-space-8) var(--baui-space-16);
+	font-size: var(--baui-text-md);
+	line-height: var(--baui-tight);
+
+	& > span[aria-hidden] {
+		display: grid;
+		flex: none;
+		inline-size: var(--baui-space-18);
+		block-size: var(--baui-space-18);
+	}
+
+	& > span > svg {
+		inline-size: 100%;
+		block-size: 100%;
+	}
+}
+
+.baui-sidebar-label {
+	flex: 1;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+/* At large text sizes keep room for words before decorative icons. */
+@container baui-sidebar-drawer (width < 12rem) {
+	:is(.baui-sidebar-link, .baui-sidebar-summary) {
+		gap: var(--baui-space-4);
+		padding-inline: var(--baui-space-8);
+
+		& > span[aria-hidden] {
+			display: none;
+		}
+	}
+}
+
+/* In the icon rail only the icon shows. The label stays the name and shows as a tooltip on hover and focus. */
+@container baui-sidebar-panel (width < 8rem) {
+	:is(.baui-sidebar-link, .baui-sidebar-summary) {
+		justify-content: center;
+		padding: 0;
+	}
+
+	.baui-sidebar-label {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		white-space: nowrap;
+		clip-path: inset(50%);
+	}
+}
+
+/* Anchored to the inline-end side of its row. Fixed, so the scrolling list does not clip it. */
+@supports (anchor-name: --baui-sidebar-tip) {
+	@container baui-sidebar-panel (width < 8rem) {
+		:is(.baui-sidebar-link, .baui-sidebar-summary):is(:hover, :focus-visible) {
+			anchor-name: --baui-sidebar-tip;
+			anchor-scope: --baui-sidebar-tip;
+		}
+
+		:where(.baui-sidebar-link, .baui-sidebar-summary):is(:hover, :focus-visible) > .baui-sidebar-label {
+			--baui-shape-inner: var(--baui-curve-callout);
+			position: fixed;
+			inset-block-start: anchor(center);
+			z-index: 10;
+			inline-size: max-content;
+			max-inline-size: 16rem;
+			block-size: auto;
+			padding: var(--baui-chart-peak-padding);
+			position-anchor: --baui-sidebar-tip;
+			font-size: var(--baui-chart-peak-text);
+			font-weight: var(--baui-weight-600);
+			line-height: var(--baui-chart-peak-leading);
+			color: var(--baui-inverse);
+			white-space: normal;
+			pointer-events: none;
+			background: var(--baui-action);
+			border: 1px solid transparent;
+			border-radius: var(--baui-surface-radius);
+			corner-shape: var(--baui-card-shape);
+			box-shadow: var(--baui-tooltip-shadow);
+			clip-path: none;
+			translate: 0 -50%;
+
+			&:dir(ltr) {
+				left: calc(anchor(right) + var(--baui-space-12));
+			}
+
+			&:dir(rtl) {
+				right: calc(anchor(left) + var(--baui-space-12));
+			}
+		}
+	}
+}
+
+/* Forced colors drop the current fill. A frame marks the current page, also where only the icon shows. */
+@media (forced-colors: active) {
+	.baui-sidebar-link[aria-current]:not([aria-current="false"]) {
+		border: var(--baui-space-3) double Highlight;
+	}
+}
