@@ -26,6 +26,7 @@
 		--baui-ink: var(--baui-accent-ink);
 		--baui-mute: var(--baui-accent-ink);
 		--baui-focus: var(--baui-accent-ink);
+		--baui-focus-fill: var(--baui-accent-focus);
 		--baui-panel: var(--baui-accent-pressed);
 		--baui-soft: var(--baui-accent-pressed);
 		--baui-hover: var(--baui-accent-hover);

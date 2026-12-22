@@ -26,6 +26,8 @@ test("period and filter triggers are flat at rest and keep native keyboard focus
 		await page.keyboard.press("Tab");
 		await expect(trigger).toBeFocused();
 		await expect(trigger).toHaveCSS("outline-style", "solid");
+		// Without it the browser paints a plate behind the label, over the focus fill.
+		await expect(trigger).toHaveCSS("forced-color-adjust", forced ? "none" : /^(?:auto)?$/u);
 	}
 });
 

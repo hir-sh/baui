@@ -13,6 +13,7 @@
 		font-weight: var(--baui-weight-560);
 		color: var(--baui-inverse);
 		cursor: inherit;
+		forced-color-adjust: auto;
 		background: var(--baui-action);
 		border: 0;
 		border-radius: var(--baui-pill);

@@ -94,6 +94,9 @@
 	--baui-accent: light-dark(#6c47e0, #7a58f0);
 	--baui-accent-hover: light-dark(#5a36cf, #6a47e2);
 	--baui-accent-pressed: light-dark(#4c2bb8, #5c39d2);
+
+	/* The focus fill of a field on the accent, which rests on the pressed color. */
+	--baui-accent-focus: color-mix(in srgb, var(--baui-accent-pressed) 65%, #000000);
 	--baui-accent-ink: #ffffff;
 }
 
