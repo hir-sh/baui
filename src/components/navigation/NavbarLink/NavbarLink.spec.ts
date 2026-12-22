@@ -1,3 +1,4 @@
+import { bounds } from "@e2e/bounds";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -16,4 +17,80 @@ test("sidebar icons keep a link name in the narrow rail", async ({ colorScheme, 
 	await checkFocus(settings);
 	await page.keyboard.press("Enter");
 	await expect(page).toHaveURL(/#settings$/u);
+});
+
+const mail = h("svg", { viewBox: "0 0 24 24" }, h("path", { d: "M4 6h16v12H4ZM4 7l8 6 8-6" }));
+
+// Where the count sits: its distance after the label in reading direction, and how far their middles differ.
+const place = async (link: Parameters<typeof bounds>[0], dir: string) => {
+	const label = await bounds(link.locator("span:not([aria-hidden])").first());
+	const count = await bounds(link.locator(".baui-navbar-count"));
+	return {
+		after: dir === "rtl" ? label.left - count.right : count.left - label.right,
+		drop: Math.abs((label.top + label.bottom - count.top - count.bottom) / 2),
+	};
+};
+
+// A bar at the top, with and without icons, and a dock whose links have no icon to carry the count.
+for (const [position, icon] of [
+	["top", mail],
+	["sticky", null],
+	["bottom", null],
+] as const) {
+	const bar = icon ? `${position} bar with icons` : `${position} bar`;
+
+	test(`on phones the count stays on its label's line in a ${bar}`, async ({ colorScheme, page }) => {
+		await page.setViewportSize({ width: 375, height: 667 });
+		const links = [
+			h(NavbarLink, { active: true, href: "#overview", icon, key: "overview" }, "Overview"),
+			h(NavbarLink, { count: 12, href: "#inbox", icon, key: "inbox" }, "Inbox"),
+			h(NavbarLink, { count: 128, href: "#analytics", icon, key: "analytics" }, "Analytics"),
+			h(NavbarLink, { href: "#products", icon, key: "products" }, "Products"),
+		];
+		for (const dir of ["ltr", "rtl"]) {
+			await openUI(page, h(Navbar, { "aria-label": "Store", position }, links), colorScheme, dir);
+			for (const size of ["100%", "200%"]) {
+				await page.addStyleTag({ content: `html { font-size: ${size} }` });
+				for (const name of ["Inbox 12", "Analytics 128"]) {
+					const link = page.getByRole("link", { name });
+					const { after, drop } = await place(link, dir);
+					expect(after, `${name}, ${dir} at ${size}`).toBeGreaterThan(0);
+					expect(drop, `${name}, ${dir} at ${size}`).toBeLessThan(1);
+					await checkTarget(link);
+				}
+			}
+		}
+	});
+}
+
+test("in a top bar counts leave the icons level, and wrapped labels stay inside its corners at 200% text", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	const links = [
+		h(NavbarLink, { active: true, href: "#overview", icon: mail, key: "overview" }, "Overview"),
+		h(NavbarLink, { count: 12, href: "#inbox", icon: mail, key: "inbox" }, "Inbox"),
+		h(NavbarLink, { count: 128, href: "#analytics", icon: mail, key: "analytics" }, "Analytics"),
+		h(NavbarLink, { href: "#products", icon: mail, key: "products" }, "Products"),
+	];
+	await openUI(page, h(Navbar, { "aria-label": "Store", position: "top" }, links), colorScheme);
+	const tops = await page
+		.locator(".baui-navbar-link > [aria-hidden]")
+		.evaluateAll((icons) => icons.map((icon) => icon.getBoundingClientRect().top));
+	expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(0.5);
+	await page.addStyleTag({ content: "html { font-size: 200% }" });
+	// How far each label's lower corners reach past the bar's round corners, in CSS pixels.
+	const past = await page.getByRole("navigation").evaluate((bar) => {
+		const box = bar.getBoundingClientRect();
+		const radius = Math.min(parseFloat(getComputedStyle(bar).borderEndStartRadius), box.height / 2);
+		return [...bar.querySelectorAll(".baui-navbar-link > span:not([aria-hidden])")].map((label) => {
+			const { bottom, left, right } = label.getBoundingClientRect();
+			const across = Math.max(box.left + radius - left, right - box.right + radius, 0);
+			const down = Math.max(bottom - box.bottom + radius, 0);
+			return Math.hypot(across, down) - radius;
+		});
+	});
+	expect(past.length).toBeGreaterThan(4);
+	expect(Math.max(...past)).toBeLessThanOrEqual(0);
 });

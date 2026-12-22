@@ -35,7 +35,10 @@ test("automatic navigation docks on phones and moves into the header on larger s
 	await expect(bar).toHaveCSS("height", phone ? "66px" : "56px");
 	const selected = bar.getByRole("link", { name: "Orders" });
 	await checkTarget(selected);
-	await expect(selected).toHaveCSS("flex-direction", phone ? "column" : "row");
+	const icon = await bounds(selected.locator("[aria-hidden]"));
+	const label = await bounds(selected.getByText("Orders"));
+	expect(icon.bottom <= label.top).toBe(phone);
+	expect(icon.right <= label.left).toBe(!phone);
 	await expect(selected).toHaveAttribute("aria-current", "page");
 });
 
