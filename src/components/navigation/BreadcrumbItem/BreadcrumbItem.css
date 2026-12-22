@@ -12,14 +12,20 @@
 
 .baui-breadcrumb li + li::before {
 	flex: none;
-	inline-size: var(--baui-space-6);
+	inline-size: var(--baui-chevron-size);
 	aspect-ratio: 1;
 	content: "";
-	border-block-start: 2px solid var(--baui-edge);
-	border-inline-end: 2px solid var(--baui-edge);
-	rotate: 45deg;
+	background-color: var(--baui-edge);
+	mask: var(--baui-chevron) center / contain no-repeat;
+	rotate: -90deg;
+
+	/* A forced background would match the page and hide the mark. */
+	@media (forced-colors: active) {
+		forced-color-adjust: none;
+		background-color: CanvasText;
+	}
 }
 
 .baui-breadcrumb:dir(rtl) li + li::before {
-	rotate: -45deg;
+	rotate: 90deg;
 }

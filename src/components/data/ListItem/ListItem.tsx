@@ -30,20 +30,7 @@ type ListItemProps = Omit<ComponentPropsWithRef<"li">, "onClick" | "title"> & {
 };
 
 // A function, so importing the module creates no element.
-const chevronIcon = () => (
-	<svg
-		aria-hidden="true"
-		className="baui-list-chevron"
-		fill="none"
-		stroke="currentColor"
-		strokeLinecap="round"
-		strokeLinejoin="round"
-		strokeWidth="2"
-		viewBox="0 0 24 24"
-	>
-		<path d="m9 6 6 6-6 6" />
-	</svg>
-);
+const chevronIcon = () => <span aria-hidden="true" className="baui-chevron baui-list-chevron" data-toward="end" />;
 
 // Wraps one optional part of the row, or renders nothing. The space before it keeps the words
 // of the row's name apart; flex and grid layouts drop it.

@@ -36,7 +36,7 @@ test("a native disclosure names the section, lists its links and passes native p
 	expect(summary?.tagName).toBe("SUMMARY");
 	expect(summary).toHaveClass("baui-sidebar-summary");
 	expect(screen.getByText("Orders icon").parentElement).toHaveAttribute("aria-hidden", "true");
-	expect(summary?.lastElementChild).toHaveClass("baui-icon", "baui-sidebar-chevron");
+	expect(summary?.lastElementChild).toHaveClass("baui-chevron", "baui-sidebar-chevron");
 	expect(summary?.lastElementChild).toHaveAttribute("aria-hidden", "true");
 	expect(details?.lastElementChild).toHaveClass("baui-sidebar-list");
 	expect(screen.getByRole("link", { hidden: true, name: "Returns" })).not.toBeVisible();

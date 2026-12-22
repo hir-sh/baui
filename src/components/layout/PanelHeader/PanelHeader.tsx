@@ -20,18 +20,7 @@ const PanelHeader = ({ children, className, link, subtitle, ...props }: PanelHea
 		{link !== undefined && (
 			<Link {...link} variant="quiet">
 				{link.children}
-				<svg
-					aria-hidden="true"
-					className="baui-panel-chevron"
-					fill="none"
-					stroke="currentColor"
-					strokeLinecap="round"
-					strokeLinejoin="round"
-					strokeWidth="2"
-					viewBox="0 0 24 24"
-				>
-					<path d="m9 6 6 6-6 6" />
-				</svg>
+				<span aria-hidden="true" className="baui-chevron" data-toward="end" />
 			</Link>
 		)}
 	</header>

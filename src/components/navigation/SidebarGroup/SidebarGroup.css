@@ -6,20 +6,8 @@
 	}
 }
 
-.baui-sidebar-summary > .baui-sidebar-chevron {
-	flex: none;
-	inline-size: var(--baui-space-16);
-	block-size: var(--baui-space-16);
-}
-
 .baui-sidebar-group[open] > * > .baui-sidebar-chevron {
 	rotate: 180deg;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	.baui-sidebar-chevron {
-		transition: rotate var(--baui-move);
-	}
 }
 
 /* Nested links start under the group's label, so the indent shows the level. */

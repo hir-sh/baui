@@ -1,6 +1,5 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 
-import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
 
 type SidebarGroupProps = ComponentPropsWithRef<"details"> & {
@@ -20,9 +19,7 @@ const SidebarGroup = ({ children, className, icon, label, ...props }: SidebarGro
 			<summary className="baui-sidebar-summary">
 				{icon && <span aria-hidden="true">{icon}</span>}
 				<span className="baui-sidebar-label">{label}</span>
-				<Icon className="baui-sidebar-chevron">
-					<path d="m6 9 6 6 6-6" />
-				</Icon>
+				<span aria-hidden="true" className="baui-chevron baui-sidebar-chevron" />
 			</summary>
 			<ul className="baui-sidebar-list">{children}</ul>
 		</details>

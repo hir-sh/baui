@@ -27,7 +27,7 @@ const mount = async (page: Page, dir: "ltr" | "rtl", colorScheme: string | null 
 		render(h("div", { dir: ${JSON.stringify(dir)} }, h(Tree, { "aria-label": "Categories", items: ${JSON.stringify(items)} })));`,
 		colorScheme,
 	);
-const turn = async (row: Locator) => row.locator("svg").evaluate((icon) => getComputedStyle(icon).rotate);
+const turn = async (row: Locator) => row.locator(".baui-chevron").evaluate((icon) => getComputedStyle(icon).rotate);
 
 test("arrow keys move through the tree, open branches and select", async ({ colorScheme, page }) => {
 	await mount(page, "ltr", colorScheme);

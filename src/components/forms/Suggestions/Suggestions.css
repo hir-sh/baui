@@ -7,7 +7,7 @@
 		block-size: var(--baui-chevron-size);
 		margin: 0;
 		cursor: pointer;
-		forced-color-adjust: none;
+		forced-color-adjust: var(--baui-chevron-adjust);
 		background: currentcolor;
 		opacity: 1;
 		mask: var(--baui-chevron) center / contain no-repeat;

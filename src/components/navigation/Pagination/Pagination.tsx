@@ -1,7 +1,6 @@
 import { type MouseEvent, type ReactNode, useId } from "react";
 
 import Select from "@/components/forms/Select";
-import Icon from "@/components/foundations/Icon";
 import PaginationLink from "@/components/navigation/PaginationLink";
 import { classes } from "@/shared/classes";
 import type { Navigation } from "@/types/navigation";
@@ -123,17 +122,7 @@ const control = (paging: Paging, item: Control) =>
 	paging.href === undefined ? button(paging, item) : link(paging, paging.href, item);
 
 // Built on render, so importing the package runs no code.
-const previous = () => (
-	<Icon>
-		<path d="m15 18-6-6 6-6" />
-	</Icon>
-);
-
-const next = () => (
-	<Icon>
-		<path d="m9 18 6-6-6-6" />
-	</Icon>
-);
+const arrow = (toward: "end" | "start") => <span aria-hidden="true" className="baui-chevron" data-toward={toward} />;
 
 // Previous, the pages around the current one with gaps, then next.
 const pages = (props: Paging) => {
@@ -153,9 +142,9 @@ const pages = (props: Paging) => {
 	const before = page > 1 ? page - 1 : undefined;
 	const after = page < count ? page + 1 : undefined;
 	return [
-		control(paging, { children: previous(), label: previousLabel, page: before, rel: "prev" }),
+		control(paging, { children: arrow("start"), label: previousLabel, page: before, rel: "prev" }),
 		...items,
-		control(paging, { children: next(), label: nextLabel, page: after, rel: "next" }),
+		control(paging, { children: arrow("end"), label: nextLabel, page: after, rel: "next" }),
 	];
 };
 

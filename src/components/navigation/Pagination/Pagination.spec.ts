@@ -43,7 +43,7 @@ test("a narrow right-to-left pager mirrors its arrows and keeps the range and pa
 	await expect(nav.getByRole("button", { name: "6" })).toHaveAttribute("aria-current", "page");
 	const next = nav.getByRole("button", { name: "الصفحة التالية" });
 	await checkTarget(next);
-	await expect(next.locator("svg")).toHaveCSS("scale", "-1 1");
+	await expect(next.locator(".baui-chevron")).toHaveCSS("rotate", "90deg");
 	await expect(nav.getByRole("combobox", { name: "لكل صفحة" })).toHaveValue("20");
 	const rows = await nav.evaluate((node) =>
 		[".baui-pagination-range", "button", ".baui-pagination-size"].map(

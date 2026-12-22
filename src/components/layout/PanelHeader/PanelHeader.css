@@ -17,15 +17,6 @@
 		}
 	}
 
-	& .baui-panel-chevron {
-		inline-size: var(--baui-space-16);
-		block-size: var(--baui-space-16);
-
-		&:dir(rtl) {
-			scale: -1 1;
-		}
-	}
-
 	@media (width >= 39rem) {
 		min-block-size: 2.625rem;
 		margin-block-end: var(--baui-space-16);
