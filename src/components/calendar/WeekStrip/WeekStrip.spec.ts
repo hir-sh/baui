@@ -1,7 +1,8 @@
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import WeekStrip from "./WeekStrip";
@@ -137,3 +138,46 @@ test("a strip in a page that starts hidden opens on its selected day and still s
 	});
 	expect(settled).toBe(0);
 });
+
+const inside = {
+	"a shadow root": {
+		code: `const host = document.querySelector("main").appendChild(document.createElement("div"));
+			const shadow = host.attachShadow({ mode: "open" });
+			shadow.append(document.querySelector("style").cloneNode(true));
+			render(createPortal(week, shadow));`,
+		find: (page: Page) => page.locator("main > div"),
+	},
+	"an iframe": {
+		code: `const frame = document.createElement("iframe");
+			frame.title = "Preview";
+			frame.srcdoc = '<!doctype html><html lang="en"><title>Preview</title><body></body></html>';
+			frame.addEventListener("load", () => render(createPortal(week, frame.contentDocument.body)));
+			document.querySelector("main").append(frame);`,
+		find: (page: Page) => page.frameLocator("iframe"),
+	},
+};
+
+for (const [name, { code, find }] of Object.entries(inside)) {
+	test(`focus follows the keys inside ${name}`, async ({ colorScheme, page }) => {
+		await mountUI(
+			page,
+			`import { createPortal } from "react-dom";
+			import WeekStrip from "./src/components/calendar/WeekStrip";
+			const labels = { events: (count) => count + " events" };
+			const week = h(WeekStrip, { "aria-label": "This week", defaultDate: "2026-12-10", labels, lang: "en-GB" });
+			${code}`,
+			colorScheme,
+		);
+		const day = (start: RegExp) => find(page).getByRole("radio", { name: start });
+		await day(/^Thursday/u).focus();
+		for (const [key, next] of [
+			["ArrowRight", /^Friday, 11/u],
+			["PageDown", /^Friday, 18/u],
+			["Home", /^Monday, 14/u],
+		] as const) {
+			await page.keyboard.press(key);
+			await expect(day(next)).toBeChecked();
+			await expect(day(next)).toBeFocused();
+		}
+	});
+}
