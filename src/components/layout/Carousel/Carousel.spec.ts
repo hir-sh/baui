@@ -1,6 +1,6 @@
 import { activate } from "@e2e/activateChoice";
 import { bounds } from "@e2e/bounds";
-import { checkTarget } from "@e2e/checks";
+import { arrows, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
@@ -60,6 +60,7 @@ test("the next slide peeks in and the buttons and arrow keys move one slide at a
 	await expect(position).toHaveText(/^1-[123] \/ 6$/u);
 	await expect(previous).toHaveAttribute("aria-disabled", "true");
 	await checkTarget(next, 44);
+	expect(await arrows(page.locator("body"))).toEqual(["90deg", "-90deg"]);
 	// The position counts the whole slides that fill the row, then the next one shows a strip of itself.
 	const shown = Number((await position.textContent())?.at(2));
 	const row = await bounds(track);
@@ -95,7 +96,7 @@ test("slides start at the right in RTL, where the arrows point the other way", a
 	const slides = page.getByRole("listitem");
 	const next = page.getByRole("button", { name: "Next" });
 	expect(await lead(track, slides.first(), "rtl")).toBeCloseTo(0, 0);
-	expect(await next.locator("svg").evaluate((icon) => getComputedStyle(icon).scale)).toBe("-1 1");
+	expect(await arrows(page.locator("body"))).toEqual(["-90deg", "90deg"]);
 	await activate(next, hasTouch);
 	await expect(page.getByText(/^2-\d \/ 6$/u)).toBeVisible();
 	await expect.poll(async () => lead(track, slides.nth(1), "rtl")).toBeCloseTo(0, 0);

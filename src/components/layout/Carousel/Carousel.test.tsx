@@ -73,8 +73,8 @@ it("scrolls only the row, one slide at a time, and shows the position", () => {
 	expect(screen.getByText("1-1/4")).toBeInTheDocument();
 	expect(previous).toHaveAttribute("aria-disabled", "true");
 	expect(next).toHaveAttribute("aria-disabled", "false");
-	expect(next.querySelector("path")).toHaveAttribute("d", "m9 6 6 6-6 6");
-	expect(previous.querySelector("path")).toHaveAttribute("d", "m15 6-6 6 6 6");
+	expect(next.querySelector(".baui-chevron")).toHaveAttribute("data-toward", "end");
+	expect(previous.querySelector(".baui-chevron")).toHaveAttribute("data-toward", "start");
 	fireEvent.click(previous);
 	expect(scrolled).not.toHaveBeenCalled();
 	fireEvent.click(next);
