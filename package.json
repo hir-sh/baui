@@ -53,6 +53,7 @@
 		"visual": "pnpm run storybook:build && node tools/storybook.ts --visual",
 		"docs:overview": "node tools/docs/overview.ts",
 		"docs:check": "node tools/docs/overview.ts --check",
+		"docs:showcase": "node tools/docs/showcase.ts",
 		"docs:screenshots": "pnpm run storybook:build && node tools/docs/screenshots.ts",
 		"format": "eslint . --fix --max-warnings 0 && stylelint '**/*.css' --fix --max-warnings 0 && prettier --write .",
 		"format:check": "prettier --check .",
@@ -70,7 +71,7 @@
 		"mutation:incremental": "node tools/sensors/cli.ts incremental",
 		"browsers:install": "playwright install --only-shell chromium firefox webkit",
 		"test:browser": "playwright test",
-		"check": "run-p --max-parallel 3 --continue-on-error format:check typecheck lint:* structure architecture duplicates deadcode coverage docs:check",
+		"check": "run-p --max-parallel 3 --continue-on-error format:check typecheck lint:* structure architecture duplicates deadcode coverage docs:check docs:showcase",
 		"verify": "node tools/sensors/verify.ts",
 		"verify:push": "node tools/sensors/push.ts"
 	},

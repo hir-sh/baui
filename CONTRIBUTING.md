@@ -35,6 +35,7 @@ Several agents can work at once, each in its own worktree. These rules keep them
 
 - Group components by purpose, like [Checkbox](src/components/forms/Checkbox). Each `src/components/group/Name/` contains `Name.tsx`, `index.ts`, `Name.css`, `Name.test.tsx` and `Name.spec.ts`. Export the public API through `src/index.ts`.
 - Add `Name.stories.tsx` beside each public component. Export `Playground` using the [Button example](src/components/actions/Button/Button.stories.tsx). [Check the controls](#storybook) after prop changes.
+- Use each public component in the [Forma showcase](stories/forma) where a shop's back office would need it, with English and Arabic copy. `pnpm run docs:showcase` reads the exports and names the ones it does not find.
 - Import `test` and `expect` from [the browser fixture](e2e/fixture.ts). It runs axe and checks page overflow after each test. Test open and error states before closing them.
 - Cover keyboard and touch behavior, focus return, long translations and both directions. Set the actual theme in the example under test. Browser color preference alone does not switch a light-default theme.
 - Use the [Forma review list](ref/design-rules.md#11-review-a-screen) for visual, screen reader and fallback checks. For native options, see [Modern CSS](https://github.com/mikezupper/modern-css-skill) and [Modern CSS and HTML](https://github.com/kemiljk/modern-css-html).
@@ -50,6 +51,7 @@ Keep stories beside their components and pass props through to the component. [R
 | Gate                                  | Blocks on                                                                                                           |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Static checks                         | Type errors, lint warnings, formatting drift, cycles, unused code or dependencies                                   |
+| Showcase                              | An exported component that the [Forma story](src/components/layout/Shell/Shell.stories.tsx) does not render         |
 | Size and complexity                   | Over 250 lines per source file, 60 nonblank lines per function, complexity above 8 or cognitive complexity above 10 |
 | Duplication                           | Any matching block of at least 6 lines and 50 tokens                                                                |
 | Coverage                              | Below 100% per file for lines, branches, functions or statements in library code and the source policy              |
@@ -66,6 +68,7 @@ Use [focused checks](docs/sensors.md) during edits. The commit hook checks the w
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | Types, lint, formatting, dead code or test paths | Run `pnpm run check`. Each tool prints the file and rule. Use `pnpm run format` for formatting. |
 | Stale component list in `README.md`              | Run `pnpm run docs:overview` and commit `README.md`.                                            |
+| Component missing from the Forma showcase        | Use it in `stories/forma`, then run `pnpm run docs:showcase`.                                   |
 | Copied blocks                                    | `reports/duplicates/jscpd-report.json`                                                          |
 | Missing tests                                    | `coverage/index.html` shows the lines and branches.                                             |
 | Package                                          | [Package checks](docs/package-checks.md) explain the archive, public API and size reports.      |
