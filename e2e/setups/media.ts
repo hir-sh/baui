@@ -2,13 +2,13 @@ import { fileURLToPath } from "node:url";
 
 import type { Locator, Page } from "@playwright/test";
 
-import { checkFocus } from "./checks.ts";
-import { expect } from "./fixture.ts";
+import { checkFocus } from "../checks.ts";
+import { expect } from "../fixture.ts";
 
 // The fixture page serves only what a test routes, so the story recordings are served by name.
 export const serve = async (page: Page) => {
 	for (const file of ["chime.wav", "chime.vtt", "chart.webm", "chart.vtt"]) {
-		const path = fileURLToPath(new URL(`../stories/assets/${file}`, import.meta.url));
+		const path = fileURLToPath(new URL(`../../stories/assets/${file}`, import.meta.url));
 		await page.route(`https://fixture.test/${file}`, (route) => route.fulfill({ path }));
 	}
 };

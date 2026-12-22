@@ -14512,7 +14512,7 @@
 		{
 			"name": "Sidebar",
 			"runtime": true,
-			"description": "Side navigation for an app with many sections. Put SidebarLink and SidebarGroup children in reading order and\nlabel the landmark. Give top-level items an icon for the rail. On phones a menu button opens it as a drawer,\nand in a Shell it shares the first row with a header right after it. Without scripts every label shows,\nand groups and the drawer still open.",
+			"description": "Side navigation for an app with many sections. Put SidebarLink and SidebarGroup children in reading order and\nlabel the landmark. Give top-level items an icon for the rail. On phones a menu button opens it as a drawer,\nand in a Shell it shares the first row with a header right after it. Without scripts the labels show, except\nwith \"auto\" on tablets while every group is closed. Groups and the drawer still open.",
 			"signature": "({ brand, children, className, closeLabel, collapsed, defaultCollapsed, footer, menuLabel, onCollapsedChange, ...props }: SidebarProps) => Element",
 			"properties": [
 				{
@@ -14548,14 +14548,14 @@
 				{
 					"name": "collapsed",
 					"optional": true,
-					"type": "boolean | undefined",
-					"description": "Show only icons on wider screens. Pair with onCollapsedChange."
+					"type": "boolean | \"auto\" | undefined",
+					"description": "Show only icons beside the page, always or with \"auto\" below 76rem. Store the state that onCollapsedChange reports."
 				},
 				{
 					"name": "defaultCollapsed",
 					"optional": true,
-					"type": "boolean | undefined",
-					"description": "Start as an icon rail without controlling the state afterwards."
+					"type": "boolean | \"auto\" | undefined",
+					"description": "Start as an icon rail without controlling the state afterwards. \"auto\" does so only below 76rem."
 				},
 				{
 					"name": "onCollapsedChange",

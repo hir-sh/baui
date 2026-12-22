@@ -1,4 +1,4 @@
-import { type FocusEvent, type MouseEvent, type ReactNode, useId } from "react";
+import { type FocusEvent, type MouseEvent, type ReactNode, useId, useState } from "react";
 
 import IconButton from "@/components/actions/IconButton";
 import Icon from "@/components/foundations/Icon";
@@ -6,6 +6,8 @@ import { useControlled } from "@/hooks/useControlled";
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
 import type { Navigation } from "@/types/navigation";
+
+type Collapsed = boolean | "auto";
 
 type SidebarProps = Navigation & {
 	/** Names the menu button, such as "Menu". It opens the drawer on phones and shows or hides the labels on wider screens. */
@@ -16,10 +18,10 @@ type SidebarProps = Navigation & {
 	brand?: ReactNode;
 	/** Content under the links, such as the account or a status card. Hidden in the icon rail. */
 	footer?: ReactNode;
-	/** Show only icons on wider screens. Pair with onCollapsedChange. */
-	collapsed?: boolean | undefined;
-	/** Start as an icon rail without controlling the state afterwards. */
-	defaultCollapsed?: boolean | undefined;
+	/** Show only icons beside the page, always or with "auto" below 76rem. Store the state that onCollapsedChange reports. */
+	collapsed?: boolean | "auto" | undefined;
+	/** Start as an icon rail without controlling the state afterwards. "auto" does so only below 76rem. */
+	defaultCollapsed?: boolean | "auto" | undefined;
 	/** Runs with the new state when the menu button or a group in the rail shows or hides the labels. */
 	onCollapsedChange?: ((collapsed: boolean) => void) | undefined;
 };
@@ -34,13 +36,20 @@ const glyph = (path: string) => (
 // still see the old state. The panel itself always knows. Browsers without popovers reject the selector.
 const isDrawer = (panel: HTMLElement) => "hidePopover" in panel && panel.matches(":popover-open");
 
+// With "auto" only CSS knows whether the rail shows. The menu button that reports a rail shows only there.
+const isRail = (panel: HTMLElement) =>
+	Array.from(panel.querySelectorAll('.baui-sidebar-toggle[aria-expanded="false"]')).some(
+		(button) => getComputedStyle(button).display !== "none",
+	);
+
 // The panel is a popover only on phones, where the menu button opens it as a drawer.
 // There a link or focus leaving the drawer closes it. In the icon rail a group opens
 // in the full sidebar, since the rail has no room for its links.
-const panelEvents = (rail: boolean, expand: () => void) => {
-	const widen = (event: MouseEvent, target: Element | undefined) => {
+const panelEvents = (rail: Collapsed, expand: () => void) => {
+	const widen = (event: MouseEvent<HTMLDivElement>, target: Element | undefined) => {
 		const group = target?.closest(".baui-sidebar-summary")?.parentElement;
-		if (rail && group instanceof HTMLDetailsElement) {
+		const narrow = rail === "auto" ? isRail(event.currentTarget) : rail;
+		if (narrow && group instanceof HTMLDetailsElement) {
 			event.preventDefault();
 			group.open = true;
 			expand();
@@ -65,11 +74,43 @@ const panelEvents = (rail: boolean, expand: () => void) => {
 
 const menu = "M4 7h16M4 12h16M4 17h16";
 
+interface ToggleProps {
+	label: string;
+	list: string;
+	rail: Collapsed;
+	onChange: (rail: boolean) => void;
+}
+
+// With "auto" there is one menu button for each state, and CSS shows the one that matches the panel.
+// Afterwards the pressed button stays, so it keeps focus.
+const Toggle = ({ label, list, onChange, rail }: ToggleProps) => {
+	const [pressed, setPressed] = useState(false);
+	return (rail === "auto" ? [false, true] : [rail]).map((collapsed) => {
+		const identity = rail === "auto" ? collapsed : pressed;
+		return (
+			<IconButton
+				key={String(identity)}
+				aria-controls={list}
+				aria-expanded={!collapsed}
+				aria-label={label}
+				className="baui-sidebar-toggle"
+				variant="quiet"
+				onClick={() => {
+					setPressed(identity);
+					onChange(!collapsed);
+				}}
+			>
+				{glyph(menu)}
+			</IconButton>
+		);
+	});
+};
+
 /**
  * Side navigation for an app with many sections. Put SidebarLink and SidebarGroup children in reading order and
  * label the landmark. Give top-level items an icon for the rail. On phones a menu button opens it as a drawer,
- * and in a Shell it shares the first row with a header right after it. Without scripts every label shows,
- * and groups and the drawer still open.
+ * and in a Shell it shares the first row with a header right after it. Without scripts the labels show, except
+ * with "auto" on tablets while every group is closed. Groups and the drawer still open.
  */
 const Sidebar = ({
 	brand,
@@ -84,7 +125,7 @@ const Sidebar = ({
 	...props
 }: SidebarProps) => {
 	const id = useId();
-	const [rail, change] = useControlled(collapsed, () => defaultCollapsed, onCollapsedChange);
+	const [rail, change] = useControlled<boolean, Collapsed>(collapsed, () => defaultCollapsed, onCollapsedChange);
 	const panel = panelEvents(rail, () => {
 		change(false);
 	});
@@ -95,18 +136,7 @@ const Sidebar = ({
 			</IconButton>
 			<div className="baui-sidebar-panel" id={`${id}-panel`} popover="auto" {...panel}>
 				<div className="baui-sidebar-head">
-					<IconButton
-						aria-controls={`${id}-list`}
-						aria-expanded={!rail}
-						aria-label={menuLabel}
-						className="baui-sidebar-toggle"
-						variant="quiet"
-						onClick={() => {
-							change(!rail);
-						}}
-					>
-						{glyph(menu)}
-					</IconButton>
+					<Toggle label={menuLabel} list={`${id}-list`} rail={rail} onChange={change} />
 					{filled(brand) && <div className="baui-sidebar-brand">{brand}</div>}
 					<IconButton
 						aria-label={closeLabel}
