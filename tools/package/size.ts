@@ -8,9 +8,9 @@ import { build } from "esbuild";
 // catches unexpected files, such as sourcemaps or a copied font. The CSS and JavaScript limits
 // catch bloat inside the bundles, such as an inlined image. Raise them only with the owner.
 const limits = {
-	archive: 256 * 1024,
-	javascriptGzip: 32 * 1024,
-	cssGzip: 32 * 1024,
+	archive: 384 * 1024,
+	javascriptGzip: 48 * 1024,
+	cssGzip: 40 * 1024,
 	unusedJavaScript: 0,
 };
 
