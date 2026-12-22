@@ -49,9 +49,10 @@ const loadFonts = (page: Page) =>
 		fonts.map(({ descriptors, path }) => ({ descriptors, path })),
 	);
 
-export const openUI = async (page: Page, node: ReactNode, colorScheme?: string | null) => {
+export const openUI = async (page: Page, node: ReactNode, colorScheme?: string | null, dir?: string) => {
 	const theme = colorScheme === "dark" ? "dark" : "light";
-	const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workspace</title><style>${styles} body{margin:0} main.baui{padding:var(--baui-space-16);background:var(--baui-panel);min-height:100dvh}</style></head><body><main class="baui" data-theme="${theme}"><h1>Workspace</h1>${renderToStaticMarkup(node)}</main></body></html>`;
+	const direction = dir === undefined ? "" : ` dir="${dir}"`;
+	const body = `<!doctype html><html lang="en"${direction}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workspace</title><style>${styles} body{margin:0} main.baui{padding:var(--baui-space-16);background:var(--baui-panel);min-height:100dvh}</style></head><body><main class="baui" data-theme="${theme}"><h1>Workspace</h1>${renderToStaticMarkup(node)}</main></body></html>`;
 	for (const { file, path } of fonts) {
 		await page.route(`https://fixture.test${path}`, (route) => route.fulfill({ path: fileURLToPath(file) }));
 	}

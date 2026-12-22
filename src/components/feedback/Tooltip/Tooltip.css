@@ -40,7 +40,7 @@
 	border: 0;
 }
 
-/* Match the chart callout. The transparent padding bridges the gap for pointers moving onto the tip. */
+/* Match the chart callout. */
 .baui-tooltip > span {
 	display: block;
 	padding: var(--baui-chart-peak-padding);
@@ -51,31 +51,69 @@
 	box-shadow: var(--baui-tooltip-shadow);
 }
 
-/* Without anchor positioning the native popover stays centered in the viewport. As in Popover.css,
-   only matching directions use a full-width area, which Firefox mirrors otherwise. */
+/* Keeps the tip open for pointers moving onto it. The box around it can let them through, so the
+   visible part bridges the gap itself, past its 1px border. */
+.baui-tooltip:popover-open > span {
+	position: relative;
+	pointer-events: auto;
+
+	&::before {
+		position: absolute;
+		inset: calc(-1px - var(--baui-space-8)) 0;
+		z-index: -1;
+		content: "";
+	}
+}
+
+/* A tip too wide to center on its trigger lines up with the near edge of the screen. The inset leaves
+   no room on the far side, so only the near edge fits. */
+@position-try --baui-tooltip-edge {
+	inset-inline: clamp(0px, 1000 * (anchor(center) - 50%), 100%) auto;
+	inline-size: max-content;
+	min-inline-size: 0;
+}
+
+/* Without anchor positioning the native popover stays centered in the viewport. */
 @supports (position-area: top span-all) and (justify-self: anchor-center) {
 	.baui-tooltip:popover-open[data-side] {
 		inset: auto;
 		justify-self: anchor-center;
 		inline-size: max-content;
-		max-inline-size: calc(100vw - 2 * var(--baui-space-12));
+		max-inline-size: calc(100% - 2 * var(--baui-space-12));
 		max-block-size: none;
 		margin: 0 var(--baui-space-12);
-		position-area: top center;
+		position-area: top span-all;
 		position-try-order: normal;
 		position-try-fallbacks: flip-block;
 	}
 
 	.baui-tooltip:popover-open[data-side="bottom"] {
-		position-area: bottom center;
+		position-area: bottom span-all;
 	}
 
-	:where(:root:dir(ltr)) .baui-tooltip:popover-open:dir(ltr),
-	:where(:root:dir(rtl)) .baui-tooltip:popover-open:dir(rtl) {
-		position-area: top span-all;
+	/* As in Popover.css, Firefox needs insets in mixed directions. The tip's length is unknown, so its
+	   transparent box spreads evenly to both sides of the trigger and centers the visible part. */
+	:where(:root:dir(ltr)) .baui-tooltip:popover-open:dir(rtl),
+	:where(:root:dir(rtl)) .baui-tooltip:popover-open:dir(ltr) {
+		inset-block: auto anchor(start);
+		inset-inline: max(0px, 2 * anchor(center) - 100%);
+		display: grid;
+		justify-content: center;
+		justify-self: auto;
+		inline-size: auto;
+		min-inline-size: max-content;
+		position-area: none;
+		position-anchor: auto;
+		position-try-fallbacks:
+			flip-block,
+			--baui-tooltip-edge,
+			flip-inline --baui-tooltip-edge,
+			flip-block --baui-tooltip-edge,
+			flip-block flip-inline --baui-tooltip-edge;
+		pointer-events: none;
 
 		&:where([data-side="bottom"]) {
-			position-area: bottom span-all;
+			inset-block: anchor(end) auto;
 		}
 	}
 }
