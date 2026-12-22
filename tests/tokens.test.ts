@@ -84,11 +84,13 @@ it("keeps text on every tone readable and its marks visible in both themes", () 
 		check(`${selector} solid on surface`, roles.get("--baui-tone-solid"), surface, 3);
 		check(`${selector} solid on panel`, roles.get("--baui-tone-solid"), panel, 3);
 	}
-	const accent = [...tones.values()].find((roles) => roles.has("--baui-accent"));
-	for (const fill of ["--baui-accent", "--baui-accent-hover", "--baui-accent-pressed"]) {
-		check(`${fill} under its text`, accent?.get("--baui-accent-ink"), accent?.get(fill), 4.5);
+	const roles = [...tones.values()].find((values) => values.has("--baui-accent"));
+	const accent = (name: string) => roles?.get(`--baui-accent${name}`);
+	for (const fill of ["", "-hover", "-pressed"]) {
+		check(`--baui-accent${fill} under its text`, accent("-ink"), accent(fill), 4.5);
 	}
-	check("accent on panel", accent?.get("--baui-accent"), panel, 3);
+	check("accent on panel", accent(""), panel, 3);
+	check("error ring on accent", accent("-red"), accent(""), 3);
 	const covered = named.flatMap(([selector]) =>
 		[...selector.matchAll(/data-tone="([a-z]+)"/gu)].map((match) => match[1]),
 	);

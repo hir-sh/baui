@@ -1,9 +1,16 @@
 import { bounds } from "@e2e/bounds";
+import { contrast } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
 import IconButton from "@/components/actions/IconButton";
+import Checkbox from "@/components/forms/Checkbox";
+import Field from "@/components/forms/Field";
+import Input from "@/components/forms/Input";
+import Segmented from "@/components/forms/Segmented";
+import Select from "@/components/forms/Select";
+import Textarea from "@/components/forms/Textarea";
 
 import Panel from "./Panel";
 
@@ -85,4 +92,71 @@ test("a hero card and a pending card keep readable text and a visible edge", asy
 		share.evaluate((element) => getComputedStyle(element).backgroundColor),
 	]);
 	expect(plate).not.toBe(icon);
+});
+
+test("an invalid field on a hero card shows one error ring and a message that read on the accent", async ({
+	colorScheme,
+	page,
+}) => {
+	const options = [{ label: "Last 7 days", value: "week" }];
+	const title = (label: string, error?: string) =>
+		h(Field, { error, key: label, label, children: (control) => h(Input, control) });
+	const fields = [
+		title("Title", "Add a title."),
+		h(Field, { error: "Add a note.", key: "note", label: "Note", children: (control) => h(Textarea, control) }),
+		h(Field, {
+			error: "Choose dates.",
+			key: "dates",
+			label: "Dates",
+			children: (control) => h(Select, { ...control, options }),
+		}),
+		h(Checkbox, { "aria-invalid": true, key: "copy", label: "Send a copy" }),
+	];
+	await openUI(page, h(Panel, { variant: "hero" }, title("Valid"), ...fields), colorScheme);
+	const hero = await page.locator(".baui-panel").evaluate((element) => getComputedStyle(element).backgroundColor);
+	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+	const ring = async (name: string) => {
+		const field = page.getByLabel(name);
+		await field.focus();
+		return field.evaluate((element) => {
+			const {
+				borderColor,
+				boxShadow,
+				outlineColor: color,
+				outlineStyle,
+				outlineWidth,
+			} = getComputedStyle(element);
+			return { color, rest: { borderColor, boxShadow, outlineStyle, outlineWidth } };
+		});
+	};
+	const focus = await ring("Valid");
+	// The error ring takes the focus ring's place at its width.
+	expect((await ring("Title")).rest).toEqual(focus.rest);
+	for (const name of ["Title", "Note", "Dates"]) {
+		const { color } = await ring(name);
+		expect(color, name).not.toBe(focus.color);
+		// Forced colors swap in the system's mark color.
+		expect(contrast(color, hero), name).toBeGreaterThanOrEqual(forced ? 1 : 3);
+	}
+	const box = await page.getByRole("checkbox").evaluate((element) => getComputedStyle(element).borderTopColor);
+	expect(contrast(box, hero)).toBeGreaterThanOrEqual(forced ? 1 : 3);
+	for (const message of [...(await page.getByRole("alert").all()), page.getByText("Send a copy")]) {
+		const ink = await message.evaluate((element) => getComputedStyle(element).color);
+		expect(contrast(ink, hero)).toBeGreaterThanOrEqual(4.5);
+	}
+});
+
+test("a checked segment on a hero card keeps its label readable", async ({ colorScheme, page }) => {
+	const options = [
+		{ label: "List", value: "list" },
+		{ label: "Grid", value: "grid" },
+	];
+	const views = h(Segmented, { "aria-label": "View", defaultValue: "list", name: "view", options });
+	await openUI(page, h(Panel, { variant: "hero" }, views), colorScheme);
+	const checked = page.locator(".baui-choice", { hasText: "List" });
+	const { backgroundColor, color } = await checked.evaluate((element) => {
+		const style = getComputedStyle(element);
+		return { backgroundColor: style.backgroundColor, color: style.color };
+	});
+	expect(contrast(color, backgroundColor)).toBeGreaterThanOrEqual(4.5);
 });
