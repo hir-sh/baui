@@ -165,6 +165,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | Main action is a filled button; reset is soft; navigation is a link        | Judgment   | Reviewer list                                                         |
 | Pick segments, switch, select or popover by task                           | Judgment   | Reviewer list                                                         |
 | Actions are 44px (desktop) or 48px (phone) tall                            | Rendered   | `checkTarget`; axe `target-size`                                      |
+| A field beside an action in a row is as tall as the action                 | Rendered   | Family (see below); `Field.spec.ts`                                   |
 | Leave space between neighbors so rings stay distinct                       | Rendered   | axe `target-size`. Judgment: ring overlap                             |
 | Button padding is 20px on desktop, 16px on phones                          | Write time | architecture `theme-value`. Judgment: amount                          |
 | Hover softens the fill without moving the control                          | Judgment   | Reviewer list                                                         |
@@ -195,7 +196,14 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | Errors sit next to the field, linked with `aria-describedby`               | Rendered   | axe ARIA reference rules. Judgment: placement                         |
 | Keep typed values after a failure; explain empty results                   | Judgment   | Reviewer list                                                         |
 
-**Family** covers Select, text fields, Textarea, choice rows and the labels that hovering brings up. Some members share fewer traits: pickers and summaries, such as Disclosure's, only the chevron, a combobox and a field with an icon or button all but the padding, and a switch row the radius and centering. Checkbox, radio, slider, color, file and image inputs outside a choice row are not compared. In FilterBar, Pagination and Toolbar, and right inside a Cluster or PanelHeader, a field is compared at the height of a Button.
+On its own a field is about 50px tall. In a row with an action it takes the action's height, not the other way around. So a button below a field in a form never grows.
+
+- An `Input`, `Select` or `Suggestions` does this in any row, right beside the action.
+- A labeled `Field` does it in `Cluster`, `FilterBar`, `Grid`, `PanelHeader`, `Toolbar` and a `Stack` with `rowAt`. CSS cannot tell a row of your own from a stacked form, so put a `Field` and its `Button` in a `Cluster`.
+
+<img src="design-checks/field-beside-action.webp" width="362" alt="An input, a select and a labeled field, each as tall as the button beside it. In a stack the field is taller than the button below it." />
+
+**Family** covers Select, text fields, Textarea, choice rows and the labels that hovering brings up. Some members share fewer traits: pickers and summaries, such as Disclosure's, only the chevron, a combobox and a field with an icon or button all but the padding, and a switch row the radius and centering. Checkbox, radio, slider, color, file and image inputs outside a choice row are not compared. A field beside an action is compared at the height of a Button.
 
 **State** tries the first visible Input, Textarea and Select of each kind, variant and state. It reads outlines on the field itself. One drawn on a wrapper counts as missing, and a second one there goes unseen.
 

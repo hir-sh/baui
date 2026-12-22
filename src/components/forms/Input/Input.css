@@ -23,6 +23,8 @@
 		--baui-field-height,
 		calc(var(--baui-text-body) * var(--baui-leading) + 2 * var(--baui-field-pad) + 2px)
 	);
+
+	/* Browsers center one line in that height, also in date fields, whose parts are taller than text. */
 	padding: 0 var(--baui-space-16);
 	font-size: var(--baui-text-body);
 	font-weight: var(--baui-weight-450);
@@ -93,16 +95,19 @@
 	}
 }
 
-/* Browsers center one line in the field height, also in date fields, whose parts are taller than text. */
+/* These hold several lines. */
 .baui-textarea,
 .baui-select {
 	padding-block: var(--baui-field-pad);
 }
 
-/* Beside actions a field takes their height, and so does a compact select outside a Field. Where a labeled Field
-   stands in a Cluster or PanelHeader, it keeps its own height. */
+/* Beside actions a field takes their height, not the other way around. CSS cannot tell a row from a column, and this way
+   a button below a field never grows. A plain Stack is left out, and a labeled Field, which mostly stands in a column,
+   joins only in the library's own rows. A compact select outside a Field always has this height. */
 :is(.baui-filters, .baui-pagination, .baui-toolbar),
-:is(.baui-cluster, .baui-panel-header) > :is(.baui-input, .baui-input-group, .baui-picker, .baui-select, .baui-suggest),
+:is(.baui-cluster, .baui-panel-header, :has(> .baui-action)):where(:not(.baui-stack:not([data-row])))
+	> :is(.baui-input, .baui-input-group, .baui-picker, .baui-select, .baui-suggest),
+:is(.baui-cluster, .baui-grid, .baui-panel-header, .baui-stack:where([data-row])):has(> .baui-action) > .baui-field,
 .baui-picker:not(.baui-field *) {
 	--baui-field-height: var(--baui-target);
 }
