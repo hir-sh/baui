@@ -1,6 +1,8 @@
 import { bounds } from "@e2e/bounds";
 import { checkFocus, checkTarget } from "@e2e/checks";
+import { contrast } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
+import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
@@ -120,4 +122,24 @@ test("a count sits in the upper end corner and joins the name", async ({ colorSc
 		await expect(count).toHaveCSS("outline-style", countOutline(await forcedColors(page)));
 		await checkTarget(button);
 	}
+});
+
+test("beside a page heading the button stands out in dark mode as much as in light mode", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const header = h(
+		"div",
+		{ style: { background: "var(--baui-canvas)", blockSize: 600, textAlign: "end" } },
+		h(IconButton, { "aria-label": "Add" }, h(Icon, null, h("path", { d: "M4 12h16M12 4v16" }))),
+	);
+	const standsOut = async (theme: "dark" | "light") => {
+		await openUI(page, header, theme);
+		const { left, top } = await bounds(page.getByRole("button", { name: "Add" }));
+		return contrast(await painted(page, left + 8, top + 22), await painted(page, left - 8, top + 22));
+	};
+	const dark = await standsOut("dark");
+	const light = await standsOut("light");
+	// Forced colors drop fills and draw a border instead.
+	expect(dark >= light || (await forcedColors(page)), `${String(dark)} in dark, ${String(light)} in light`).toBe(
+		true,
+	);
 });

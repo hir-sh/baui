@@ -74,6 +74,9 @@
 	--baui-mute: light-dark(#61636e, #b8b9c6);
 	--baui-panel: light-dark(#ffffff, #21232c);
 	--baui-soft: light-dark(#f5f6f8, #30323e);
+
+	/* Buttons on the page background. The dark panel color is too close to the header's gradient. */
+	--baui-raised: light-dark(var(--baui-panel), var(--baui-soft));
 	--baui-action: light-dark(#1b1b21, #fafaff);
 	--baui-inverse: light-dark(#ffffff, #16171d);
 	--baui-hover: light-dark(#ebedf1, #3c3f4d);
