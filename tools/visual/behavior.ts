@@ -1,5 +1,8 @@
 // Interaction rules: field states, hover insets, anchored overlays and a quiet first view.
 
+import { near, tolerance } from "./families.ts";
+import { px } from "./spacing.ts";
+
 export interface Rect {
 	left: number;
 	top: number;
@@ -27,14 +30,11 @@ export interface FieldStates {
 	error: string;
 }
 
-const tolerance = 0.5;
 // Hover padding may differ this much between opposite sides.
 const evenness = 2;
 // An overlay further than this from its trigger is not anchored to it.
 const reach = 24;
 
-const px = (value: number) => `${String(Math.round(value * 10) / 10)}px`;
-const near = (a: number, b: number, limit = tolerance) => Math.abs(a - b) <= limit;
 const describe = (rings: Ring[]) =>
 	rings.length === 0 ? "no outline" : rings.map((ring) => `${px(ring.width)} ${ring.kind} ${ring.color}`).join(" + ");
 const same = (a: Ring[], b: Ring[]) =>

@@ -14,7 +14,6 @@ const select: Metrics = {
 const member = (change: Partial<Member> = {}): Member => ({
 	...select,
 	label: "summary in details.baui-disclosure",
-	family: "trigger",
 	traits: ["chevron", "radius", "height", "padding", "centering"],
 	...change,
 });

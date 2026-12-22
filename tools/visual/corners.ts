@@ -1,6 +1,7 @@
 // Corner rules from ref/design-rules.md section 4, applied to the boxes readShapes reports.
-type Quad<T> = readonly [T, T, T, T];
+import { px } from "./spacing.ts";
 
+type Quad<T> = readonly [T, T, T, T];
 type Rect = Record<"bottom" | "left" | "right" | "top", number>;
 
 export interface Box {
@@ -65,7 +66,6 @@ const shapes: Record<Family, string[]> = {
 	circle: ["round", pillShape],
 };
 
-const px = (value: number) => `${String(Math.round(value * 10) / 10)}px`;
 const height = ({ rect }: Box) => rect.bottom - rect.top;
 const width = ({ rect }: Box) => rect.right - rect.left;
 const largest = ({ corners }: Shape) => Math.max(...order.map((corner) => corners[corner].x));

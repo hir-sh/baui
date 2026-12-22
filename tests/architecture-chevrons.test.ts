@@ -46,6 +46,9 @@ describe("drawsChevron", () => {
 		"6 9 12 15 18 9",
 		"m4 10 8 5 8-5",
 		"m6 9 6 6 6-6z",
+		"m6.3 9.1 5.7 5.7 5.7-5.7",
+		"M9.2 6.1l5.7 5.7-5.7 5.7",
+		"m6.1 9.2 5.7 5.7 5.7-5.7z",
 		"M7 10l5 5 5-5Z ",
 	])("finds a chevron in %s", (path) => {
 		expect(drawsChevron(path)).toBe(true);
@@ -64,6 +67,7 @@ describe("drawsChevron", () => {
 		"m6 9 6 6 6 6",
 		"m0 0 6 6-6 3",
 		"m0 0 6 6 3-6",
+		"m6.3 9.1 5.7 5.7 5.7-5.6",
 		"m6 9 6 6",
 		"",
 	])("passes %s", (path) => {
@@ -119,6 +123,29 @@ describe("the stylelint rule", () => {
 				"aspect-ratio: 1;\nborder-left: 2px solid;\nborder-top: 2px solid transparent;\nrotate: 45deg;",
 			),
 		).toEqual([]);
+	});
+});
+
+describe("the stylelint rule on borders drawn side by side", () => {
+	it.each([
+		"border-right: 0.125rem solid;\nborder-bottom: 0.125rem solid;",
+		"border-left: 2px solid rgb(0 0 0);\nborder-top: 2px solid rgb(0 0 0);",
+		"border-inline-end: 2px solid;\nborder-block-end: 2px solid;",
+		"border-inline-start-width: 2px;\nborder-block-start-width: 2px;",
+		"border: 2px solid transparent;\nborder-right-color: red;\nborder-bottom-color: red;",
+	])("finds two neighboring sides in %s", async (sides) => {
+		expect(await drawn(`aspect-ratio: 1;\n${sides}\nrotate: 45deg;`)).toEqual(["a turned border corner"]);
+	});
+
+	it.each([
+		"border-left: 2px solid;\nborder-right: 2px solid;",
+		"border-block-start: 2px solid;\nborder-block-end: 2px solid;",
+		"border-top-left-radius: 4px;\nborder-top-right-radius: 4px;",
+		"border-right-width: 2px;\nborder-right-style: solid;",
+		"border-top: 2px solid;\nborder-right: 2px solid;\nborder-bottom: 2px solid;",
+		"border-top: 2px solid;\nborder-right: 0px solid;",
+	])("passes sides that draw no corner, such as %s", async (sides) => {
+		expect(await drawn(`aspect-ratio: 1;\n${sides}\nrotate: 45deg;`)).toEqual([]);
 	});
 });
 
