@@ -1,4 +1,4 @@
-import { checkTarget } from "@e2e/checks";
+import { checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -34,6 +34,9 @@ test("previous and next point to their side in either direction and keep full ta
 	const x = async (button: typeof ltr) => (await button.boundingBox())?.x ?? Number.NaN;
 	expect(await x(previous(ltr))).toBeLessThan(await x(next(ltr)));
 	expect(await x(previous(rtl))).toBeGreaterThan(await x(next(rtl)));
-	await expect(previous(ltr).locator("svg")).toHaveCSS("scale", "none");
-	await expect(previous(rtl).locator("svg")).toHaveCSS("scale", "-1 1");
+	const mark = async (button: typeof ltr) => chevron(button.locator(".baui-chevron"));
+	expect(await mark(previous(ltr))).toEqual({ rotate: "90deg", shared: true });
+	expect(await mark(next(ltr))).toEqual({ rotate: "-90deg", shared: true });
+	expect(await mark(previous(rtl))).toEqual({ rotate: "-90deg", shared: true });
+	expect(await mark(next(rtl))).toEqual({ rotate: "90deg", shared: true });
 });
