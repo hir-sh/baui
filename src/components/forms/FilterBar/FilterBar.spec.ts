@@ -1,8 +1,15 @@
 import { activate } from "@e2e/activateChoice";
+import { bounds } from "@e2e/bounds";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
+
+import Button from "@/components/actions/Button";
+import Field from "@/components/forms/Field";
+import Input from "@/components/forms/Input";
+import Select from "@/components/forms/Select";
+import Cluster from "@/components/layout/Cluster";
 
 import FilterBar from "./FilterBar";
 
@@ -71,4 +78,28 @@ test("linked chips wrap in a narrow bar and remove filters without scripts", asy
 	await checkFocus(page.getByRole("link", { name: "مسح الكل" }));
 	await page.keyboard.press("Enter");
 	await expect(page).toHaveURL(/#all$/u);
+});
+
+test("fields in a row of actions are as tall as the actions", async ({ colorScheme, page }) => {
+	const options = [{ label: "Berlin", value: "Berlin" }];
+	const row = (name: string) => [
+		h(Input, { "aria-label": `${name} search`, key: "search", style: { inlineSize: "8rem" }, type: "search" }),
+		h(Input, { "aria-label": `${name} day`, key: "day", style: { inlineSize: "10rem" }, type: "date" }),
+		h(Select, { "aria-label": `${name} city`, key: "city", options }),
+		h(Select, { "aria-label": `${name} status`, icon: null, key: "status", options, variant: "filter" }),
+		h(Button, { "aria-label": `${name} apply`, key: "apply" }, "Apply"),
+	];
+	const field = h(Field, { label: "Orders", children: () => h(Cluster, null, row("Field")) });
+	const rows = [h(FilterBar, { key: "bar" }, row("Bar")), h(Cluster, { key: "row" }, row("Row")), field];
+	await openUI(page, h("div", null, ...rows), colorScheme);
+	for (const size of ["100%", "200%"]) {
+		await page.addStyleTag({ content: `html { font-size: ${size} }` });
+		for (const name of ["Bar", "Row", "Field"]) {
+			const { height } = await bounds(page.getByLabel(`${name} apply`));
+			for (const control of ["search", "day", "city", "status"]) {
+				const label = `${name} ${control}`;
+				expect((await bounds(page.getByLabel(label))).height, `${label} at ${size}`).toBeCloseTo(height, 1);
+			}
+		}
+	}
 });

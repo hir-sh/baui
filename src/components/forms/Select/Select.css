@@ -1,6 +1,6 @@
 .baui-select:where(:not([multiple], [size]:not([size="1"]))) {
 	inline-size: auto;
-	padding-block: var(--baui-space-8);
+	padding-block: var(--baui-space-6);
 	font-size: var(--baui-text-md);
 	font-weight: var(--baui-weight-560);
 	font-variant-numeric: tabular-nums;
@@ -114,10 +114,6 @@
 			rotate: 180deg;
 		}
 	}
-}
-
-.baui-field .baui-select {
-	inline-size: 100%;
 }
 
 /* The trigger is as wide as its longest option, up to its container, and short options share one width. Base-select

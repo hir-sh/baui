@@ -32,6 +32,10 @@
 		--baui-raised: var(--baui-accent-pressed);
 		--baui-hover: var(--baui-accent-hover);
 		--baui-pressed: var(--baui-accent-hover);
+
+		/* A chip's fill can be as light as the ring's red, so a band of the accent sets them apart. */
+		--baui-chip-ring: var(--baui-accent-red);
+		--baui-chip-gap: var(--baui-accent);
 		color: var(--baui-ink);
 		background: var(--baui-accent);
 		box-shadow: none;

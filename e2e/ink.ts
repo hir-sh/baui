@@ -1,28 +1,49 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+
+// The size of a screenshot and its pixels, each as red, green and blue.
+const readShot = async (page: Page, shot: Buffer) => {
+	const { data, height, width } = await page.evaluate(async (source) => {
+		const image = new Image();
+		image.src = `data:image/png;base64,${source}`;
+		await image.decode();
+		const canvas = document.createElement("canvas");
+		[canvas.width, canvas.height] = [image.width, image.height];
+		const context = canvas.getContext("2d");
+		context?.drawImage(image, 0, 0);
+		return {
+			data: [...(context?.getImageData(0, 0, image.width, image.height).data ?? [])],
+			height: image.height,
+			width: image.width,
+		};
+	}, shot.toString("base64"));
+	const pixels = Array.from({ length: width * height }, (_, index) => data.slice(index * 4, index * 4 + 3));
+	return { height, pixels, width };
+};
+
+const away = (one: number[], other: number[] = []) => one.map((value, index) => Math.abs(value - (other[index] ?? 0)));
 
 // The height of an element in CSS pixels, and its rows that hold ink between two columns. A row holds ink where it
 // differs from the plain fill near the top of the same columns.
 const inkRows = async (target: Locator, from: number, to: number) => {
-	const shot = await target.screenshot({ scale: "css" });
-	return target.page().evaluate(
-		async ({ data, start, width }) => {
-			const image = new Image();
-			image.src = `data:image/png;base64,${data}`;
-			await image.decode();
-			const canvas = document.createElement("canvas");
-			[canvas.width, canvas.height] = [image.width, image.height];
-			const context = canvas.getContext("2d");
-			context?.drawImage(image, 0, 0);
-			const pixels = width < 1 ? [] : (context?.getImageData(start, 0, width, image.height).data ?? []);
-			const fill = Math.floor(image.height * 0.15) * width * 4;
-			const channels = [...pixels.keys()].filter((index) => index % 4 !== 3);
-			const rows = channels
-				.filter((index) => Math.abs((pixels[index] ?? 0) - (pixels[fill + (index % 4)] ?? 0)) > 40)
-				.map((index) => Math.floor(index / 4 / width));
-			return { height: image.height, rows: [...new Set(rows)] };
-		},
-		{ data: shot.toString("base64"), start: Math.ceil(from), width: Math.floor(to) - Math.ceil(from) },
+	const { height, pixels, width } = await readShot(target.page(), await target.screenshot({ scale: "css" }));
+	const fill = pixels[Math.floor(height * 0.15) * width + Math.ceil(from)];
+	const rows = Array.from({ length: height }, (_, row) => row).filter((row) =>
+		pixels
+			.slice(row * width + Math.ceil(from), row * width + Math.floor(to))
+			.some((pixel) => Math.max(...away(pixel, fill)) > 40),
 	);
+	return { height, rows };
+};
+
+// The color in a square of the page that differs most from the fill in the square's corner. Thin lines need a page with
+// more device pixels, or no pixel shows their full color.
+export const inkColor = async (page: Page, { size, x, y }: { size: number; x: number; y: number }) => {
+	const clip = { height: size, width: size, x: x - size / 2, y: y - size / 2 };
+	const { pixels } = await readShot(page, await page.screenshot({ clip }));
+	const [fill] = pixels;
+	const strength = (pixel: number[]) => Math.hypot(...away(pixel, fill));
+	const [ink = []] = pixels.toSorted((one, other) => strength(other) - strength(one));
+	return `rgb(${ink.join(", ")})`;
 };
 
 // How far the middle of a control's label ink sits below the control's middle, in CSS pixels. It reads the
