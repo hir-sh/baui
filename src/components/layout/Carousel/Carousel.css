@@ -1,15 +1,26 @@
 /* Slides take the row minus a peek of the next one: one slide on phones, two or three on wider rows. */
 .baui-carousel {
 	display: grid;
-	gap: var(--baui-space-12);
 	min-inline-size: 0;
 	container-type: inline-size;
+}
+
+/* The row and its controls both need the number of slides shown. */
+.baui-carousel > * {
+	--baui-carousel-shown: 1;
+
+	@container (width >= 36rem) {
+		--baui-carousel-shown: 2;
+	}
+
+	@container (width >= 60rem) {
+		--baui-carousel-shown: 3;
+	}
 }
 
 .baui-carousel-track {
 	/* The peek shrinks with the row, so a narrow row at 200% zoom keeps room for the slide. */
 	--baui-carousel-peek: clamp(var(--baui-space-16), 12cqi, var(--baui-space-48));
-	--baui-carousel-shown: 1;
 	display: grid;
 	grid-auto-columns: calc(
 		(100% - var(--baui-carousel-peek) - var(--baui-item-gap) * (var(--baui-carousel-shown) - 1)) /
@@ -24,6 +35,7 @@
 	list-style: none;
 	scroll-snap-type: inline mandatory;
 	scrollbar-width: thin;
+	animation: baui-carousel-appear;
 
 	/* A single child, such as a Panel, fills its slide so the slides line up. */
 	& > li {
@@ -32,24 +44,26 @@
 		scroll-snap-align: start;
 	}
 
-	@container (width >= 36rem) {
-		--baui-carousel-shown: 2;
-	}
-
-	@container (width >= 60rem) {
-		--baui-carousel-shown: 3;
-	}
-
 	@media (prefers-reduced-motion: no-preference) {
 		scroll-behavior: smooth;
 	}
 }
 
+/* Lasts no time and changes nothing on screen. It starts whenever the row appears, which tells the
+   component to measure. */
+@keyframes baui-carousel-appear {
+	to {
+		visibility: visible;
+	}
+}
+
 .baui-carousel-controls {
+	--baui-carousel-count: 0;
 	display: flex;
 	gap: var(--baui-space-8);
 	align-items: center;
 	justify-content: end;
+	margin-block-start: var(--baui-space-12);
 
 	& > span {
 		margin-inline-end: auto;
@@ -57,6 +71,19 @@
 		font-weight: var(--baui-weight-560);
 		font-variant-numeric: tabular-nums;
 		color: var(--baui-mute);
+	}
+
+	/* In the first frame of a page that was hidden, the row is not measured yet. The controls take their
+	   room if there are more slides than fit, so nothing below moves. */
+	&[data-known="false"] {
+		--baui-carousel-more: clamp(0, var(--baui-carousel-count) - var(--baui-carousel-shown), 1);
+		max-block-size: calc(var(--baui-carousel-more) * 100vb);
+		margin-block-start: calc(var(--baui-carousel-more) * var(--baui-space-12));
+		overflow: clip;
+
+		& > span {
+			visibility: hidden;
+		}
 	}
 
 	& [aria-disabled="true"] {
