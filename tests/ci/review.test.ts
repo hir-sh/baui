@@ -60,7 +60,7 @@ const review = (step: string, extra: Record<string, string> = {}) =>
 			HEAD_SHA: reviewHead,
 			LIVE_HEADS: JSON.stringify([reviewHead]),
 			PR_NUMBER: "5",
-			REVIEW_MODEL: "claude-opus-5-5",
+			REVIEW_MODEL: "claude-opus-5-6",
 			RESPONSES: JSON.stringify({ [reviews]: [], [checkRuns]: {} }),
 			REVIEWER: "Gate-App[bot]",
 			...extra,
