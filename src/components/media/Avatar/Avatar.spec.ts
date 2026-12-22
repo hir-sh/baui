@@ -101,14 +101,18 @@ for (const dir of ["ltr", "rtl"]) {
 	});
 
 	test(`leaves no space in a table when hidden in ${dir}`, async ({ colorScheme, page }) => {
+		const styles = ".baui-avatar{display:none} [data-cell=primary]{--baui-cell-avatar:0rem}";
 		for (const width of ["26rem", "60rem"]) {
-			await openUI(page, customers(width, { hidden: true }), colorScheme, dir);
-			const label = await textBox(page.getByRole("columnheader", { name: "Customer" }));
-			for (const { name: person } of people) {
-				const row = page.getByRole("row", { name: person });
-				await expect(row.locator(".baui-avatar")).toBeHidden();
-				const name = await textBox(row.locator("[data-cell=primary]"));
-				expect(start(name, dir), `${person} against the column label`).toBeCloseTo(start(label, dir), 0);
+			for (const outside of ["", styles]) {
+				const table = customers(width, { hidden: outside === "" });
+				await openUI(page, h("div", null, h("style", null, outside), table), colorScheme, dir);
+				const label = await textBox(page.getByRole("columnheader", { name: "Customer" }));
+				for (const { name: person } of people) {
+					const row = page.getByRole("row", { name: person });
+					await expect(row.locator(".baui-avatar")).toBeHidden();
+					const name = await textBox(row.locator("[data-cell=primary]"));
+					expect(start(name, dir), `${person} against the column label`).toBeCloseTo(start(label, dir), 0);
+				}
 			}
 		}
 	});
