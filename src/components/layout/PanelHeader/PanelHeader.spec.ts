@@ -5,6 +5,8 @@ import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
+import Field from "@/components/forms/Field";
+import Input from "@/components/forms/Input";
 import Heading from "@/components/foundations/Heading";
 import Grid from "@/components/layout/Grid";
 import Panel from "@/components/layout/Panel";
@@ -107,4 +109,18 @@ test("a quiet link beside the title ends on the panel's edge", async ({ colorSch
 		const label = await textBounds(header.getByRole("link"));
 		expect(Math.abs(label.right - right)).toBeLessThanOrEqual(1);
 	}
+});
+
+test("on a phone the header's link stays beside a field", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 390, height: 800 });
+	const store = h(Field, {
+		children: (props) => h(Input, props),
+		label: "Store",
+		style: { inlineSize: "8rem" },
+	});
+	await openUI(page, h(PanelHeader, { link: { children: "All", href: "#all" } }, store), colorScheme);
+	const field = await bounds(page.locator(".baui-field"));
+	const all = await bounds(page.getByRole("link", { name: "All" }));
+	expect(all.left).toBeGreaterThan(field.right);
+	expect(all.bottom).toBeLessThanOrEqual(field.bottom);
 });
