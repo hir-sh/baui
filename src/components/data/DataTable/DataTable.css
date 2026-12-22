@@ -62,10 +62,10 @@
 	& :where([data-cell="primary"]) {
 		font-weight: var(--baui-record-primary-weight);
 
-		&:where(:has(> img:first-child)) {
-			display: flex;
-			gap: var(--baui-record-avatar-gap);
-			align-items: center;
+		/* An avatar places itself. Any other leading image stays in the line. */
+		& > :where(img:first-child) {
+			margin-inline-end: var(--baui-record-avatar-gap);
+			vertical-align: middle;
 		}
 	}
 
@@ -144,9 +144,23 @@
 			& [data-cell="primary"] {
 				grid-area: primary;
 				font-size: var(--baui-record-primary-text);
+
+				&:where(:has(> :is(img, .baui-avatar):first-child)) {
+					display: flex;
+					gap: var(--baui-record-avatar-gap);
+					align-items: center;
+					block-size: auto;
+				}
+
+				& > :where(:is(img, .baui-avatar):first-child) {
+					position: static;
+					margin: 0;
+				}
 			}
 
-			& :where(tr:has([data-cell="primary"] img)) :where([data-cell="secondary"], [data-cell="id"]) {
+			&
+				:where(tr:has([data-cell="primary"] :is(img, .baui-avatar)))
+				:where([data-cell="secondary"], [data-cell="id"]) {
 				padding-inline-start: var(--baui-record-indent);
 			}
 
