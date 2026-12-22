@@ -10,6 +10,8 @@ import sonar from "eslint-plugin-sonarjs";
 import sortDestructureKeys from "eslint-plugin-sort-destructure-keys";
 import ts from "typescript-eslint";
 
+import { jsxChevrons } from "./tools/architecture/chevrons.ts";
+
 export default defineConfig(
 	globalIgnores([
 		"ref/",
@@ -104,6 +106,12 @@ export default defineConfig(
 				},
 			],
 		},
+	},
+	{
+		files: ["src/**/*.{ts,tsx}"],
+		ignores: ["src/components/*/*/*.test.tsx", "src/components/*/*/*.spec.ts"],
+		plugins: { baui: { rules: { "no-drawn-chevron": jsxChevrons } } },
+		rules: { "baui/no-drawn-chevron": "error" },
 	},
 	{
 		files: ["src/**/*.{ts,tsx}"],
