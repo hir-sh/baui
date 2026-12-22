@@ -1,9 +1,13 @@
 import { useMemo, useSyncExternalStore } from "react";
 
+import { supported } from "@/shared/language";
+
 /** The player, its media element and what the controls show. The element and the document own every value. */
 export interface Playback {
 	frame: HTMLElement;
 	media: HTMLMediaElement;
+	/** The player's own language or the one it inherits from the page. */
+	lang: string | undefined;
 	paused: boolean;
 	muted: boolean;
 	time: number;
@@ -35,6 +39,7 @@ const captionTracks = (media: HTMLMediaElement) =>
 const read = (frame: HTMLElement, media: HTMLMediaElement): Playback => ({
 	frame,
 	media,
+	lang: frame.closest("[lang]")?.getAttribute("lang") ?? undefined,
 	paused: media.paused,
 	muted: media.muted,
 	time: media.currentTime,
@@ -67,10 +72,14 @@ const follow = (frame: HTMLElement | null) => {
 			}
 			media.textTracks.addEventListener("change", update, { signal });
 			document.addEventListener("fullscreenchange", update, { signal });
+			// No event reports a page that switches its language.
+			const language = new MutationObserver(update);
+			language.observe(document, { attributeFilter: ["lang"], subtree: true });
 			// Catch anything that changed between the render and now.
 			current = read(frame, media);
 			return () => {
 				listening.abort();
+				language.disconnect();
 			};
 		},
 		read: () => current,
@@ -131,8 +140,7 @@ export const toggleFill = (frame: HTMLElement) => {
 /** A time as the clock reads it, such as 1:05 or 1:02:05, in the digits of the page's language. */
 export const clock = (seconds: number, lang: string | undefined) => {
 	const whole = Math.floor(seconds);
-	// An empty HTML lang marks an unknown language. Intl expects an omitted locale instead.
-	const locale = lang === "" ? undefined : lang;
+	const locale = supported(lang);
 	const plain = new Intl.NumberFormat(locale);
 	const pair = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 });
 	const minutes = Math.floor(whole / 60);

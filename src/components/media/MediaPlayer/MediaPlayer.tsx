@@ -34,7 +34,6 @@ interface Own {
 
 interface Parts {
 	labels: MediaLabels | VideoLabels;
-	lang: string | undefined;
 	playback: Playback;
 }
 
@@ -63,9 +62,9 @@ const toggle = (label: string, pressed: boolean, path: string, onClick: () => vo
 );
 
 // The slider carries both times for assistive technology, so the visible ones are hidden from it.
-const timeline = ({ labels, lang, playback }: Parts) => {
-	const elapsed = clock(playback.time, lang);
-	const total = clock(playback.duration, lang);
+const timeline = ({ labels, playback }: Parts) => {
+	const elapsed = clock(playback.time, playback.lang);
+	const total = clock(playback.duration, playback.lang);
 	const share = playback.duration > 0 ? playback.time / playback.duration : 0;
 	// The fill reads the share as a custom property, since CSS cannot read the value attribute.
 	const done: CSSProperties & Record<"--baui-player-done", string> = {
@@ -157,7 +156,7 @@ const MediaPlayer = ({ children, labels, media: { dir, lang, ...media }, player 
 			{...(ready ? group(media) : {})}
 		>
 			{children({ controls: !ready })}
-			{ready && bar({ labels, lang, playback })}
+			{ready && bar({ labels, playback })}
 		</div>
 	);
 };
