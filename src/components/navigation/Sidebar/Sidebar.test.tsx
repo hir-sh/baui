@@ -31,14 +31,17 @@ const toggle = () => {
 const panel = () => screen.getAllByRole("list", hidden)[0]?.closest("[popover]");
 const group = () => screen.getByText("Orders").closest("details");
 
-// jsdom has no popovers. The panel reports its state through toggle events, as browsers do.
+// jsdom has no popovers, so the panel gets the state and the method that browsers give it.
 const drawer = (state: "open" | "closed") => {
 	const element = panel();
 	if (!element) {
 		throw new Error("Missing panel");
 	}
-	fireEvent(element, Object.assign(new Event("toggle"), { newState: state }));
-	return Object.assign(element, { hidePopover: vi.fn() });
+	const matches = element.matches.bind(element);
+	return Object.assign(element, {
+		hidePopover: vi.fn(),
+		matches: (selector: string) => (selector === ":popover-open" ? state === "open" : matches(selector)),
+	});
 };
 
 test("a named landmark holds the menu buttons, the brand, the list and the footer", () => {
@@ -140,6 +143,27 @@ test("in the icon rail a group shows the labels and opens, elsewhere it only tog
 	await user.click(screen.getByText("Orders"));
 	expect(group()).not.toHaveAttribute("open");
 	expect(change).toHaveBeenCalledOnce();
+});
+
+test("without popover support a group in the rail still shows the labels", async () => {
+	const user = userEvent.setup();
+	render(
+		<Sidebar {...names} defaultCollapsed>
+			{items}
+		</Sidebar>,
+	);
+	const element = panel();
+	const matches = element?.matches.bind(element);
+	Object.assign(element ?? {}, {
+		matches: (selector: string) => {
+			if (selector === ":popover-open") {
+				throw new SyntaxError("Unknown pseudo-class");
+			}
+			return matches?.(selector);
+		},
+	});
+	await user.click(screen.getByText("Orders"));
+	expect(toggle()).toHaveAttribute("aria-expanded", "true");
 });
 
 // React passes every group's toggle event up to the panel, and browsers give it a new state too.

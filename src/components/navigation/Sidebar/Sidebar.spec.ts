@@ -157,6 +157,18 @@ test("focus leaving the drawer closes it, so it never hides the focused control"
 	await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
 });
 
+// Browsers report an open drawer in a later task. This script leaves the drawer in the task that opens it.
+for (const leave of ["click", "focus"]) {
+	test(`a link ${leave} and a move back to the menu close the drawer as it opens`, async ({ colorScheme, page }) => {
+		await page.setViewportSize(phone);
+		await mount(page, "ltr", colorScheme);
+		const script = `const [menu, link] = document.querySelectorAll(".baui-sidebar-open, .baui-sidebar-panel a");
+			menu.click(); const open = link.matches(":popover-open a"); link.${leave}(); menu.focus(); open;`;
+		expect(await page.evaluate(script)).toBe(true);
+		await expect(panel(page)).toBeHidden();
+	});
+}
+
 test("beside the page the menu button switches to an icon rail with tooltips and a group restores the labels", async ({
 	colorScheme,
 	page,
