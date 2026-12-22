@@ -21,9 +21,9 @@ type Series =
 
 export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 	Series & {
-		/** Draw a line or bars. Bars leave out the peak label. */
+		/** Draw a line or bars. Bars leave out the point readout. */
 		variant?: "line" | "bar";
-		/** Show only the main trend on phones. Hide the comparison and peak in narrow panels. */
+		/** Show only the main trend on phones. Hide the comparison in narrow panels. */
 		overview?: boolean;
 		/** Lower bound for signed data. Defaults to zero. Keep zero inside the scale. */
 		min?: number;
@@ -33,7 +33,7 @@ export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 		yTicks: readonly string[];
 		/** Show the series names above the plot. Omit when using an external legend. */
 		legend?: boolean;
-		/** Zero-based index of the point to label on the main line. */
+		/** Zero-based index of the point where the keyboard readout starts, such as the peak. Defaults to the first point. */
 		peakIndex?: number;
 		/** Describe the period, total, comparison and peak. Also shown for empty data, e.g. "Loading revenue" while data loads. */
 		summary: string;
@@ -47,7 +47,7 @@ export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 		columnLabel: string;
 		/** Name of the main series, used in the legend and the values table, e.g. "Revenue". */
 		valueLabel: string;
-		/** Format values for the peak label and the table, e.g. new Intl.NumberFormat(lang, { style: "currency", currency }).format. */
+		/** Format values for the point readout and the table, e.g. new Intl.NumberFormat(lang, { style: "currency", currency }).format. */
 		formatValue?: (value: number) => string;
 	};
 

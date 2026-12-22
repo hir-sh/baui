@@ -61,12 +61,12 @@ test("names the figure with the summary and keeps native attributes, refs and st
 	const plot = figure.querySelector(".baui-chart-graph .baui-chart-plot");
 	expect(plot?.querySelector(".baui-chart-zero")).toBeNull();
 	expect(figure.querySelector("figcaption")).toBeNull();
-	expect(plot?.parentElement).toHaveAttribute("aria-hidden", "true");
-	expect(plot?.querySelector(".baui-chart-axis")).toHaveTextContent("0 W100 W200 W");
-	const marker = plot?.querySelector(".baui-chart-peak");
-	expect(marker).toHaveStyle({ insetBlockStart: "20%", insetBlockEnd: "0", insetInlineStart: "50%" });
-	expect(marker).toHaveTextContent("160 W");
-	expect(marker?.firstElementChild).not.toHaveAttribute("data-align");
+	const layers = plot?.querySelector(".baui-chart-layers");
+	expect(layers).toHaveAttribute("aria-hidden", "true");
+	expect(layers?.querySelector(".baui-chart-axis")).toHaveTextContent("0 W100 W200 W");
+	expect(figure.querySelector(".baui-chart-ticks")).toHaveAttribute("aria-hidden", "true");
+	expect(plot?.querySelector(".baui-chart-readout")).toBeNull();
+	expect(plot).toContainElement(screen.getByRole("slider", { name: series.valueLabel }));
 });
 
 test("places only selected ticks at sample positions or at grouped bar centers", () => {
@@ -89,28 +89,13 @@ test("places only selected ticks at sample positions or at grouped bar centers",
 		["Fri", "major", "90%"],
 	]);
 	expect(screen.getByRole("figure")).toHaveAttribute("data-variant", "bar");
-	expect(container.querySelector(".baui-chart-peak")).toBeNull();
+	expect(container.querySelector(".baui-chart-scrub")).toBeNull();
 	expect(container.querySelector("rect")).toBeInTheDocument();
 });
 
-test.each([
-	[0, "start", "0%", "true"],
-	[1, null, "20%", "false"],
-	[4, null, "80%", "false"],
-	[5, "end", "100%", "true"],
-] as const)("keeps the peak label in bounds at sample %i", (peakIndex, alignment, x, raised) => {
-	const data = [200, 176, 160, 80, 120, 190].map((value) => ({ label: String(value), value }));
-	const { container } = render(<Chart {...labels} data={data} peakIndex={peakIndex} />);
-	expect(container.querySelector(".baui-chart-graph")).toHaveAttribute("data-raised", raised);
-	const marker = container.querySelector(".baui-chart-peak");
-	expect(marker).toHaveStyle({ insetInlineStart: x });
-	expect(marker?.querySelector("b")?.getAttribute("data-align")).toBe(alignment);
-});
-
-test("centers a lone sample and omits an unspecified peak", () => {
+test("centers the tick of a lone sample", () => {
 	const { container } = render(<Chart {...labels} data={[{ label: "Fri", tick: "major", value: 0 }]} />);
 	expect(container.querySelector(".baui-chart-ticks span")).toHaveStyle({ insetInlineStart: "50%" });
-	expect(container.querySelector(".baui-chart-peak")).toBeNull();
 });
 
 test("shows the caller's empty state instead of axes or a disclosure", () => {

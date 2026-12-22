@@ -1,10 +1,10 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { labels, series } from "@tests/chartData";
 import { expect, test } from "vitest";
 
 import Chart from "@/components/charts/Chart";
 
-test("places the overview peak and the filled line on the same seven-day scale", () => {
+test("places the readout and the filled line on the same seven-day scale", () => {
 	const data = [3100, 4230, 3680, 5240, 4150, 4550, 4936].map((value, index) => ({ label: String(index), value }));
 	const { container } = render(<Chart {...labels} data={data} max={6000} peakIndex={3} overview />);
 	expect(container.querySelector("svg")).toHaveAttribute("viewBox", "0 0 780 240");
@@ -13,7 +13,8 @@ test("places the overview peak and the filled line on the same seven-day scale",
 		expect.stringContaining("M0 116 C43.3333 89.73 86.6667 70.80 130"),
 	);
 	expect(container.querySelector("path[fill]")).toHaveAttribute("d", expect.stringContaining("780 42.56 V240 H0Z"));
-	expect(container.querySelector(".baui-chart-peak")).toHaveStyle({
+	fireEvent.focus(screen.getByRole("slider"));
+	expect(container.querySelector(".baui-chart-readout")).toHaveStyle({
 		insetInlineStart: "50%",
 		insetBlockStart: "12.667%",
 	});
@@ -33,11 +34,10 @@ test("draws a monotone cubic through every point with a flat plateau and a close
 	);
 });
 
-test("a constant series stays horizontal without a peak or invalid tangents", () => {
+test("a constant series stays horizontal without invalid tangents", () => {
 	const data = ["Mon", "Tue", "Wed"].map((label) => ({ label, value: 100 }));
 	const { container } = render(<Chart {...labels} data={data} />);
 	expect(container.querySelector(".baui-chart-line")).toHaveAttribute("d", "M0 50 C1 50 2 50 3 50 C4 50 5 50 6 50");
-	expect(container.querySelector(".baui-chart-peak")).toBeNull();
 });
 
 test("each area references its own vertical gradient", () => {

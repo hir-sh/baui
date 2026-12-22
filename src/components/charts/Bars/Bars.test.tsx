@@ -52,7 +52,7 @@ test("keeps grouped bars and the phone trend aligned with their own overview tic
 		"d",
 		expect.stringContaining("M0 192"),
 	);
-	expect(container.querySelector(".baui-chart-peak")).toBeNull();
+	expect(container.querySelector(".baui-chart-scrub")).toBeNull();
 });
 
 test("leaves room between both bars in each slot of a two-week overview", () => {

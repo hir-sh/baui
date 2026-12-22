@@ -1,0 +1,76 @@
+/* A dashed guide from the point down to the axis, with the point's dot at its top. */
+.baui-chart-readout {
+	position: absolute;
+	pointer-events: none;
+	border-inline-start: 1px dashed var(--baui-primary);
+
+	&::before {
+		position: absolute;
+		box-sizing: content-box;
+		inline-size: 0.68rem;
+		aspect-ratio: 1;
+		content: "";
+		background: var(--baui-primary);
+		border: 3px solid var(--baui-panel);
+		border-radius: 50%;
+		box-shadow: 0 0 0 var(--baui-space-4) color-mix(in srgb, var(--baui-primary) 18%, transparent);
+		translate: -53% -50%;
+	}
+
+	&:dir(rtl)::before {
+		translate: 53% -50%;
+	}
+}
+
+/* The label is a Tooltip tip. Its transparent block padding counts toward the gap to the point. */
+.baui-chart-readout > .baui-tooltip {
+	position: absolute;
+	inset-block-end: calc(100% + var(--baui-chart-peak-gap) - var(--baui-space-8));
+	inline-size: max-content;
+	max-inline-size: 12rem;
+	translate: -50%;
+
+	&:dir(rtl) {
+		translate: 50%;
+	}
+
+	& > span {
+		display: flex;
+		gap: var(--baui-space-6);
+	}
+
+	&[data-align] {
+		translate: none;
+	}
+
+	&[data-align="start"] {
+		inset-inline-start: calc(-1 * var(--baui-space-16));
+	}
+
+	&[data-align="end"] {
+		inset-inline-end: calc(-1 * var(--baui-space-16));
+	}
+}
+
+/* High points leave no room above, so their label hangs below the dot. */
+.baui-chart-readout[data-below="true"] > .baui-tooltip {
+	inset-block: calc(var(--baui-chart-peak-gap) - var(--baui-space-8)) auto;
+}
+
+/* One column per point, each reaching halfway to its neighbors. The label focuses the slider. */
+.baui-chart-scrub {
+	position: absolute;
+	inset: 0;
+	display: grid;
+
+	&:has(:focus-visible) {
+		outline: var(--baui-space-3) solid var(--baui-focus);
+		outline-offset: var(--baui-space-3);
+	}
+}
+
+@media (scripting: none) {
+	.baui-chart-scrub {
+		display: none;
+	}
+}

@@ -68,6 +68,11 @@
 	min-block-size: var(--baui-chart-overview-height);
 }
 
+.baui-chart-layers {
+	position: absolute;
+	inset: 0;
+}
+
 .baui-chart-plot svg,
 .baui-chart-axis {
 	position: absolute;
@@ -115,85 +120,12 @@
 	translate: -50%;
 }
 
-.baui-chart-peak {
-	position: absolute;
-	border-inline-start: 1px dashed var(--baui-primary);
-}
-
-.baui-chart-peak::before {
-	position: absolute;
-	box-sizing: content-box;
-	inline-size: 0.68rem;
-	aspect-ratio: 1;
-	content: "";
-	background: var(--baui-primary);
-	border: 3px solid var(--baui-panel);
-	border-radius: 50%;
-	box-shadow: 0 0 0 var(--baui-space-4) color-mix(in srgb, var(--baui-primary) 18%, transparent);
-	translate: -53% -50%;
-}
-
-.baui-chart-peak b {
-	position: absolute;
-	inset-block-end: calc(100% + var(--baui-chart-peak-gap));
-	inline-size: max-content;
-	max-inline-size: 8rem;
-	padding: var(--baui-chart-peak-padding);
-	font-size: var(--baui-chart-peak-text);
-	font-weight: var(--baui-weight-600);
-	line-height: var(--baui-chart-peak-leading);
-	color: var(--baui-inverse);
-	text-align: center;
-	background: var(--baui-action);
-
-	--baui-shape-inner: var(--baui-curve-callout);
-	border-radius: var(--baui-surface-radius);
-	corner-shape: var(--baui-card-shape);
-	box-shadow: var(--baui-tooltip-shadow);
-	translate: -50%;
-}
-
-.baui-chart-peak b:where(:not([data-align]))::after {
-	position: absolute;
-	inset-block-end: -0.17rem;
-	left: 50%;
-	inline-size: var(--baui-space-8);
-	aspect-ratio: 1;
-	content: "";
-	background: inherit;
-
-	--baui-shape-inner: var(--baui-chart-tip-radius);
-	border-radius: var(--baui-surface-radius);
-	rotate: 45deg;
-	translate: -50%;
-}
-
 .baui-chart:dir(rtl) svg {
 	scale: -1 1;
 }
 
-.baui-chart:dir(rtl) :where(.baui-chart-ticks span, .baui-chart-peak b) {
+.baui-chart:dir(rtl) .baui-chart-ticks span {
 	translate: 50%;
-}
-
-.baui-chart:dir(rtl) .baui-chart-peak::before {
-	translate: 53% -50%;
-}
-
-.baui-chart-graph[data-raised="true"] {
-	padding-block-start: var(--baui-space-48);
-}
-
-.baui-chart-peak b[data-align] {
-	translate: none;
-}
-
-.baui-chart-peak b[data-align="start"] {
-	inset-inline-start: calc(-1 * var(--baui-space-16));
-}
-
-.baui-chart-peak b[data-align="end"] {
-	inset-inline-end: calc(-1 * var(--baui-space-16));
 }
 
 @container (width < 36rem) {
@@ -209,14 +141,7 @@
 			padding-block-start: var(--baui-chart-overview-top);
 		}
 
-		&
-			:where(
-				.baui-chart-peak,
-				.baui-chart-comparison,
-				.baui-chart-bars,
-				.baui-chart-ticks[data-bars="true"],
-				.baui-chart-key
-			) {
+		& :where(.baui-chart-comparison, .baui-chart-bars, .baui-chart-ticks[data-bars="true"], .baui-chart-key) {
 			display: none;
 		}
 
@@ -233,7 +158,7 @@
 }
 
 @container (width < 20rem) {
-	.baui-chart[data-overview="true"] :where(.baui-chart-peak, .baui-chart-comparison),
+	.baui-chart[data-overview="true"] .baui-chart-comparison,
 	.baui-chart[data-overview="true"][data-variant="line"] :where(.baui-chart-key) {
 		display: none;
 	}

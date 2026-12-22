@@ -135,7 +135,7 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 		<td width="50%">
 			<picture>
 				<source media="(prefers-color-scheme: dark)" srcset="docs/images/chart-dark.webp" />
-				<img alt="Line chart comparing revenue with the previous week, with a highlighted peak." src="docs/images/chart-light.webp" />
+				<img alt="Line chart comparing revenue with the previous week." src="docs/images/chart-light.webp" />
 			</picture>
 		</td>
 		<td width="50%">
