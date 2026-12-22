@@ -1,4 +1,4 @@
-import { type FocusEvent, type MouseEvent, type ReactNode, type ToggleEvent, useId, useRef } from "react";
+import { type FocusEvent, type MouseEvent, type ReactNode, useId } from "react";
 
 import IconButton from "@/components/actions/IconButton";
 import Icon from "@/components/foundations/Icon";
@@ -30,11 +30,14 @@ const glyph = (path: string) => (
 	</Icon>
 );
 
+// Browsers send toggle events in a later task, so a press or focus change right after opening could
+// still see the old state. The panel itself always knows. Browsers without popovers reject the selector.
+const isDrawer = (panel: HTMLElement) => "hidePopover" in panel && panel.matches(":popover-open");
+
 // The panel is a popover only on phones, where the menu button opens it as a drawer.
 // There a link or focus leaving the drawer closes it. In the icon rail a group opens
 // in the full sidebar, since the rail has no room for its links.
-const usePanel = (rail: boolean, expand: () => void) => {
-	const openRef = useRef(false);
+const panelEvents = (rail: boolean, expand: () => void) => {
 	const widen = (event: MouseEvent, target: Element | undefined) => {
 		const group = target?.closest(".baui-sidebar-summary")?.parentElement;
 		if (rail && group instanceof HTMLDetailsElement) {
@@ -46,24 +49,18 @@ const usePanel = (rail: boolean, expand: () => void) => {
 	const onClick = (event: MouseEvent<HTMLDivElement>) => {
 		// The innermost element the click passed through.
 		const target = event.nativeEvent.composedPath().find((node) => node instanceof Element);
-		if (!openRef.current) {
+		if (!isDrawer(event.currentTarget)) {
 			widen(event, target);
 		} else if (target?.closest("a")) {
 			event.currentTarget.hidePopover();
 		}
 	};
 	const onBlur = ({ currentTarget, relatedTarget }: FocusEvent<HTMLDivElement>) => {
-		if (openRef.current && relatedTarget !== null && !currentTarget.contains(relatedTarget)) {
+		if (relatedTarget !== null && !currentTarget.contains(relatedTarget) && isDrawer(currentTarget)) {
 			currentTarget.hidePopover();
 		}
 	};
-	// React passes each group's toggle event up to here too. Only the panel's own tells the drawer state.
-	const onToggle = ({ currentTarget, newState, target }: ToggleEvent<HTMLDivElement>) => {
-		if (target === currentTarget) {
-			openRef.current = newState === "open";
-		}
-	};
-	return { onBlur, onClick, onToggle };
+	return { onBlur, onClick };
 };
 
 const menu = "M4 7h16M4 12h16M4 17h16";
@@ -88,7 +85,7 @@ const Sidebar = ({
 }: SidebarProps) => {
 	const id = useId();
 	const [rail, change] = useControlled(collapsed, () => defaultCollapsed, onCollapsedChange);
-	const panel = usePanel(rail, () => {
+	const panel = panelEvents(rail, () => {
 		change(false);
 	});
 	return (
