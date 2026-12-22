@@ -5,12 +5,17 @@ import { openUI } from "@e2e/ui";
 import type { Locator } from "@playwright/test";
 import { type ComponentProps, createElement as h } from "react";
 
+import Button from "@/components/actions/Button";
 import Combobox from "@/components/forms/Combobox";
 import Input from "@/components/forms/Input";
 import Select from "@/components/forms/Select";
 import Suggestions from "@/components/forms/Suggestions";
 import Textarea from "@/components/forms/Textarea";
 import Theme from "@/components/foundations/Theme";
+import Cluster from "@/components/layout/Cluster";
+import Grid from "@/components/layout/Grid";
+import PanelHeader from "@/components/layout/PanelHeader";
+import Stack from "@/components/layout/Stack";
 
 import Field from "./Field";
 
@@ -125,4 +130,66 @@ test("fields share one height, whatever their type, the text size and the theme"
 	}
 	// A theme's field padding reaches every field.
 	expect((heights[2] ?? 0) - (heights[0] ?? 0)).toBeCloseTo(2 * (1.2 - 0.78) * 16, 0);
+});
+
+const input = (name: string) => h(Input, { "aria-label": name, key: name, style: { inlineSize: "8rem" } });
+const send = (name: string) => h(Button, { "aria-label": `Send ${name}`, key: "send" }, "Send");
+
+const pair = (label: string, extra: { error?: string; help?: string } = {}) => [
+	h(Field, { ...extra, key: "field", label, children: (props) => h(Input, props) }),
+	send(label),
+];
+
+// A labeled field and a button in each of the library's rows.
+const rows = (note: string, extra: { error?: string; help?: string } = {}) => [
+	h(Cluster, { key: "cluster" }, pair(`Cluster${note}`, extra)),
+	h(Grid, { columns: 2, key: "grid" }, pair(`Grid${note}`, extra)),
+	h(PanelHeader, { key: "header" }, pair(`Header${note}`, extra)),
+	h(Stack, { key: "stack", rowAt: "sm" }, pair(`Stack${note}`, extra)),
+];
+
+test("a field beside a button takes its height, and a button on its own keeps it", async ({ colorScheme, page }) => {
+	const flex = (alignItems: string) => ({ style: { alignItems, display: "flex", gap: "1rem" } });
+	const own = [
+		h("div", { key: "center", ...flex("center") }, input("Center"), send("Center")),
+		h("div", { key: "end", ...flex("end") }, input("End"), send("End")),
+	];
+	const label = "Labeled";
+	const labeled = h(Field, { key: label, label, children: (props) => h(Input, props) });
+	const column = h(Stack, null, labeled, input("Bare"), send("Column"));
+	const height = async (name: string) => (await bounds(page.getByLabel(name, { exact: true }))).height;
+	for (const width of [390, 1280]) {
+		await page.setViewportSize({ width, height: 800 });
+		await openUI(page, h("div", null, own, rows(""), column, send("Alone")), colorScheme);
+		const alone = await height("Send Alone");
+		for (const name of ["Center", "End", "Cluster", "Grid", "Header", "Stack"]) {
+			expect([await height(name), await height(`Send ${name}`)], `${name} at ${String(width)}`).toEqual([
+				alone,
+				alone,
+			]);
+		}
+		// In a column the button stays as it is, and so do the fields above it.
+		expect(await height("Send Column")).toBe(alone);
+		expect(await height(label)).toBeGreaterThan(alone);
+		expect(await height("Bare")).toBeCloseTo(await height(label), 1);
+	}
+});
+
+test("in a row an action stays beside the control when help or an error appears", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const help = rows(" help", { help: "Five digits" });
+	const error = rows(" error", { error: "Enter five digits" });
+	const groups = [rows(""), help, error].map((group, index) => h("div", { key: index }, group));
+	// Help in one row of a grid leaves the next row alone.
+	const grid = h(Grid, { columns: 2 }, ...pair("First", { help: "Five digits" }), ...pair("Second"));
+	await openUI(page, h("div", null, groups, grid), colorScheme);
+	const middle = async (name: string) => {
+		const { height, top } = await bounds(page.getByLabel(name, { exact: true }));
+		return top + height / 2;
+	};
+	const names = ["Cluster", "Grid", "Header", "Stack"].flatMap((row) => [row, `${row} help`, `${row} error`]);
+	for (const name of [...names, "First", "Second"]) {
+		const gap = Math.abs((await middle(name)) - (await middle(`Send ${name}`)));
+		expect(gap, name).toBeLessThanOrEqual(3);
+	}
 });
