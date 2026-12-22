@@ -28,17 +28,32 @@
 	}
 }
 
-/* Without anchor positioning the native popover stays centered in the viewport. Firefox mirrors an
-   anchored popover whose direction differs from the page, so mixed directions stay centered too. */
-@supports (position-area: block-end span-inline-end) {
-	:where(:root:dir(ltr)) .baui-menu:popover-open:dir(ltr),
-	:where(:root:dir(rtl)) .baui-menu:popover-open:dir(rtl) {
-		inset: auto;
+/* A menu too wide for either side of its trigger is centered below it. One too tall for the room above
+   and below sits at the bottom of the screen, where the whole menu fits. */
+@position-try --baui-menu-wide {
+	inset-inline: 0;
+	margin-inline: auto;
+}
+
+@position-try --baui-menu-low {
+	inset: auto 0 0;
+	margin-inline: auto;
+}
+
+/* Without anchor positioning the native popover stays centered in the viewport. Anchored insets work
+   in every mix of page and menu direction, while Firefox mirrors a position-area if the two differ.
+   Chromium tries five fallbacks at most. */
+@supports (position-anchor: auto) and (inset-inline-start: anchor(self-start)) {
+	.baui-menu:popover-open {
+		inset-block: anchor(end) auto;
+		inset-inline: anchor(self-start) auto;
 		margin: var(--baui-space-10) 0;
-		position-area: block-end span-inline-end;
+		position-anchor: auto;
 		position-try-fallbacks:
 			flip-inline,
 			flip-block,
-			flip-block flip-inline;
+			flip-block flip-inline,
+			--baui-menu-wide,
+			--baui-menu-low;
 	}
 }
