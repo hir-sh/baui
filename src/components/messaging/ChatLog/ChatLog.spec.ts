@@ -1,6 +1,7 @@
 import { bounds } from "@e2e/bounds";
 import { checkFocus, checkReducedMotion } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
+import { checkRing, checkScrollFade, tall } from "@e2e/scrollFade";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
@@ -74,4 +75,28 @@ test("dates divide the history and typing activity follows the newest reply", as
 		(await bounds(history.getByText("Yes", { exact: true }))).bottom,
 	);
 	await checkReducedMotion(typing);
+});
+
+test("the log fades its messages at an edge only while more wait behind it", async ({ colorScheme, page }) => {
+	for (const followLatest of [true, false]) {
+		await openUI(
+			page,
+			h(
+				ChatLog,
+				{ "aria-label": "Order", followLatest, style: { maxHeight: "16rem" } },
+				h("div", { "data-testid": "messages", style: tall }),
+			),
+			colorScheme,
+		);
+		const log = page.getByRole("log");
+		await checkScrollFade(log);
+		// The focused log shows its whole ring instead, and the messages stay where they are.
+		await log.evaluate((element) => {
+			element.scrollTop /= 2;
+		});
+		const before = await bounds(page.getByTestId("messages"));
+		await page.keyboard.press("Tab");
+		await checkRing(log);
+		expect(await bounds(page.getByTestId("messages"))).toEqual(before);
+	}
 });
