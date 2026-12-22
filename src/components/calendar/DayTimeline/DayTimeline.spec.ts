@@ -2,13 +2,13 @@ import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Locator } from "@playwright/test";
-import { createElement as h } from "react";
+import { type ComponentProps, createElement as h } from "react";
 
 import EventCalendar from "@/components/calendar/EventCalendar";
 
 const at = (id: string, start: string, category: string) => ({ id, title: id, start, end: start, category });
 
-const day = h(EventCalendar, {
+const props: ComponentProps<typeof EventCalendar> = {
 	categories: [
 		{ id: "post", label: "Post", tone: "blue" },
 		{ id: "story", label: "Story", tone: "pink" },
@@ -35,7 +35,8 @@ const day = h(EventCalendar, {
 	},
 	lang: "en-GB",
 	now: "2026-12-10T20:50",
-});
+};
+const day = h(EventCalendar, props);
 
 // Categories tint their cards. Forced colors replace every fill with the system canvas.
 const checkFills = async (cards: Locator) => {
@@ -89,3 +90,19 @@ test("at double text size every card keeps room for its title and the page never
 		0,
 	);
 });
+
+for (const [lang, times] of [
+	["en-US", ["9:30 AM", "1:00 PM"]],
+	["de-DE", ["09:30", "13:00"]],
+	["ar-EG", ["٩:٣٠ ص", "١:٠٠ م"]],
+] as const) {
+	test(`times read the same beside a card and in its name in ${lang}`, async ({ colorScheme, page }) => {
+		const events = [at("Launch", "2026-12-10T09:30", "post"), at("Recap", "2026-12-10T13:00", "story")];
+		await openUI(page, h(EventCalendar, { ...props, events, lang, now: "2026-12-11T08:00" }), colorScheme);
+		const rows = page.locator(".baui-day-timeline > ol > li");
+		await expect(rows.locator("> span")).toHaveText([...times]);
+		for (const [index, time] of times.entries()) {
+			await expect(rows.nth(index).getByRole("link")).toContainText(time);
+		}
+	});
+}
