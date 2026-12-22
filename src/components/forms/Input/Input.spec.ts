@@ -227,3 +227,18 @@ test("focus fills every field in a color apart from rest and hover that keeps it
 		expect(readable, `${name} text`).toBeGreaterThanOrEqual(4.5);
 	}
 });
+
+test("a press on the slot after a search field keeps the text", async ({ colorScheme, page }) => {
+	const field = h(Input, {
+		"aria-label": "Search",
+		defaultValue: "Berlin",
+		end: h("kbd", null, "⌘K"),
+		type: "search",
+	});
+	await openUI(page, field, colorScheme);
+	const search = page.getByLabel("Search");
+	await search.focus();
+	const slot = await bounds(page.locator(".baui-input-end"));
+	await page.mouse.click(slot.left + 2, slot.top + slot.height / 2);
+	await expect(search).toHaveValue("Berlin");
+});

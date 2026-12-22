@@ -1,4 +1,6 @@
 .baui-suggestions {
+	/* The clear button ends before the chevron, so a press on the chevron still opens the list. */
+	--baui-clear-end: 0;
 	text-overflow: ellipsis;
 
 	/* Before scripts load, the browser's list button opens the datalist. It shows Select's chevron. */

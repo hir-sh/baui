@@ -95,3 +95,25 @@ test("tints toned chips at rest and keeps the dark fill once checked", async ({
 	await expect(posts).toHaveCSS("border-top-width", "1px");
 	await page.emulateMedia({ forcedColors, reducedMotion });
 });
+
+test("the count stands in parentheses, which look like no digit in any script", async ({ colorScheme, page }) => {
+	const chips = h(
+		ChipGroup,
+		{ "aria-label": "الحالة", dir: "rtl", lang: "ar" },
+		h(Chip, { children: "مفتوح", count: "٥", name: "state", value: "open" }),
+		h(Chip, { children: "مدفوع", count: 12, name: "state", value: "paid" }),
+	);
+	await openUI(page, chips, colorScheme);
+	const drawn = await page
+		.locator(".baui-chip-count")
+		.evaluateAll((counts) =>
+			counts.map((count) => ["::before", "::after"].map((part) => getComputedStyle(count, part).content)),
+		);
+	// The empty text after the slash keeps them out of the name.
+	expect(drawn).toEqual([
+		['"(" / ""', '")" / ""'],
+		['"(" / ""', '")" / ""'],
+	]);
+	await expect(page.getByRole("checkbox", { name: "مفتوح ٥", exact: true })).toBeVisible();
+	await expect(page.getByRole("checkbox", { name: "مدفوع 12", exact: true })).toBeVisible();
+});

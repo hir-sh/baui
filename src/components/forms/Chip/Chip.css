@@ -1,3 +1,10 @@
+/* An invalid chip's ring, and a band inside it. A hero panel sets both for its chips. Where the theme colors start
+   again, so do these. */
+:where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
+	--baui-chip-ring: var(--baui-red);
+	--baui-chip-gap: transparent;
+}
+
 /* A native checkbox or radio covers the chip, so clicks, keys and forms behave as usual. */
 .baui-chip {
 	--baui-chip-fill: var(--baui-soft);
@@ -41,13 +48,17 @@
 		inline-size: var(--baui-space-16);
 	}
 
-	/* The dot only separates the count visually. Screen readers read the text, then the number. */
+	/* The parentheses only set the count apart visually. Unlike a dot or a bar, they look like no digit in any script,
+	   and they mirror in right-to-left text. Screen readers read the text, then the number. */
 	& > .baui-chip-count {
 		font-variant-numeric: tabular-nums;
 
 		&::before {
-			margin-inline-end: var(--baui-space-6);
-			content: "·" / "";
+			content: "(" / "";
+		}
+
+		&::after {
+			content: ")" / "";
 		}
 	}
 
@@ -97,7 +108,9 @@
 
 	/* A required group left empty, or one you mark invalid, gets a red edge inside each chip. */
 	&:has(:user-invalid, [aria-invalid="true"]) {
-		box-shadow: inset 0 0 0 var(--baui-space-2) var(--baui-red);
+		box-shadow:
+			inset 0 0 0 var(--baui-space-2) var(--baui-chip-ring),
+			inset 0 0 0 var(--baui-space-4) var(--baui-chip-gap);
 	}
 
 	&:has(:disabled) {
