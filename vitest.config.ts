@@ -22,7 +22,7 @@ export default defineConfig({
 				"tools/bump.ts",
 				"tools/version.ts",
 				"tools/ci/shard.ts",
-				"tools/docs/readme.ts",
+				"tools/docs/{readme,rendered}.ts",
 				"tools/agents/{metrics,report,transcript}.ts",
 				"tools/visual/{corners,references,spacing,tints}.ts",
 				"tools/catalog/{init,kit,lookup,mcp}.js",
