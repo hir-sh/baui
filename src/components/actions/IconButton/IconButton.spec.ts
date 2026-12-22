@@ -1,12 +1,13 @@
 import { bounds } from "@e2e/bounds";
 import { checkFocus, checkTarget } from "@e2e/checks";
-import { contrast } from "@e2e/color";
+import { contrast, distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
 
+import Select from "@/components/forms/Select";
 import Icon from "@/components/foundations/Icon";
 
 import IconButton from "./IconButton";
@@ -142,4 +143,28 @@ test("beside a page heading the button stands out in dark mode as much as in lig
 	expect(dark >= light || (await forcedColors(page)), `${String(dark)} in dark, ${String(light)} in light`).toBe(
 		true,
 	);
+});
+
+test("a period picker beside the button shares its fill, and its focus stands out", async ({ page, reducedMotion }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	// Reduced motion shows the focus fill at once.
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	const picker = h(
+		Select,
+		{ "aria-label": "Period", icon: null, variant: "period" },
+		h("option", null, "Last 7 days"),
+	);
+	const fill = (target: Locator) => target.evaluate((element) => getComputedStyle(element).backgroundColor);
+	// Light comes last: in forced colors axe reads the theme's own text color, not the black that a dark page shows.
+	for (const theme of ["dark", "light"] as const) {
+		await openUI(page, h("div", null, picker, h(IconButton, { "aria-label": "Add" }, "+")), theme);
+		const period = page.getByLabel("Period");
+		const rest = await fill(page.locator(".baui-picker"));
+		expect(rest, theme).toBe(await fill(page.getByRole("button", { name: "Add" })));
+		await period.focus();
+		expect(distance(await fill(period), rest), `Focus fill in ${theme}`).toBeGreaterThanOrEqual(30);
+		// Hover shows the same ring, as the Input spec checks for every field.
+		await expect(period).toHaveCSS("outline-style", "solid");
+	}
+	await page.emulateMedia({ reducedMotion });
 });

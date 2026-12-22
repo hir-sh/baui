@@ -206,7 +206,7 @@
 		--baui-picker-label: 7.65em;
 		--baui-picker-start: var(--baui-select-start);
 		font-size: var(--baui-text-control);
-		background: var(--baui-panel);
+		background: var(--baui-raised);
 
 		@media (width < 39rem) {
 			--baui-chevron-end: 0.7rem;
