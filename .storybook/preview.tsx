@@ -29,7 +29,7 @@ export default {
 					background: tokens["--baui-canvas"],
 					padding:
 						name === "Shell" ||
-						name === "Forma" ||
+						name.startsWith("Forma") ||
 						name.startsWith("Agents") ||
 						title === "Navigation/Sidebar"
 							? 0

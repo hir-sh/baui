@@ -1,123 +1,155 @@
 import * as Ui from "../../src";
-import { image, periods } from "./data";
+import { image, navigation, type Page } from "./data";
+import { icon } from "./icons";
+import { useCopy } from "./locale";
+import { useRail } from "./page";
+import { Search } from "./Search";
+import { useShop } from "./shop";
 
-export const icon = (name: string) => (
-	<Ui.Icon>
-		<use href={`./forma-icons.svg#${name}`} />
-	</Ui.Icon>
+const logo = (
+	<svg aria-hidden="true" className="store-logo" viewBox="0 0 36 36">
+		<path d="M3 13 8 4q1-2 4-2h23l-5 9q-1 2-4 2ZM2 26l5-9q1-2 4-2h16l-5 9q-1 2-4 2Z" />
+		<path d="M2 28h13l-3 5q-1 2-4 2H0Z" />
+	</svg>
 );
 
-const destinations = [
-	["Overview", "grid"],
-	["Analytics", "stats"],
-	["Orders", "bag"],
-	["Products", "package"],
-] as const;
+// Beside the page on wider screens, only icons on tablets, and a drawer behind the header's menu button on phones.
+export const Navigation = ({ page }: { page: Page }) => {
+	const t = useCopy();
+	const { paused } = useShop();
+	const rail = useRail();
+	const link = (id: Page, symbol?: string) => (
+		<Ui.SidebarLink key={id} active={id === page} href={`#${id}`} icon={symbol === undefined ? null : icon(symbol)}>
+			{t.nav[id]}
+		</Ui.SidebarLink>
+	);
+	return (
+		<Ui.Sidebar
+			aria-label={t.nav.label}
+			brand={
+				<>
+					{logo}
+					<span className="store-wordmark">{t.header.brand}</span>
+				</>
+			}
+			closeLabel={t.nav.closeMenu}
+			footer={
+				<Ui.Badge icon={icon(paused ? "clock" : "check")} tone={paused ? "warning" : "success"}>
+					{paused ? t.nav.closed : t.nav.open}
+				</Ui.Badge>
+			}
+			menuLabel={t.nav.menu}
+			{...rail}
+		>
+			{navigation.map((section) =>
+				"page" in section ? (
+					link(section.page, section.symbol)
+				) : (
+					<Ui.SidebarGroup
+						key={section.group}
+						icon={icon(section.symbol)}
+						label={t.nav[section.group]}
+						open={section.pages.includes(page)}
+					>
+						{section.pages.map((id) => link(id))}
+					</Ui.SidebarGroup>
+				),
+			)}
+		</Ui.Sidebar>
+	);
+};
 
-const Navigation = () => (
-	<Ui.Navbar aria-label="Store">
-		{destinations.map(([name, symbol]) => (
-			<Ui.NavbarLink key={name} href={`#${name.toLowerCase()}`} icon={icon(symbol)}>
-				{name}
-				<Ui.VisuallyHidden className="current"> (current)</Ui.VisuallyHidden>
-			</Ui.NavbarLink>
-		))}
-	</Ui.Navbar>
-);
+const Updates = () => {
+	const t = useCopy();
+	return (
+		<Ui.Popover aria-label={t.header.notifications} id="updates">
+			<Ui.Heading>{t.header.notifications}</Ui.Heading>
+			{t.header.updates.map(({ text, when }) => (
+				<p key={text}>
+					{text}
+					<br />
+					<small>{when}</small>
+				</p>
+			))}
+		</Ui.Popover>
+	);
+};
 
-const Account = () => (
-	<Ui.Cluster className="store-actions">
-		<Ui.IconButton aria-label="Display settings" className="desktop" popoverTarget="preferences">
-			{icon("gear")}
-		</Ui.IconButton>
-		<Ui.Popover aria-labelledby="settings-title" id="preferences">
-			<Ui.Heading id="settings-title">Display settings</Ui.Heading>
-			<Ui.Switch label="Show illustrations" name="illustrations" defaultChecked />
-			<Ui.Switch label="Show customer photos" name="portraits" defaultChecked />
-		</Ui.Popover>
-		<label className="store-mode">
-			<input aria-label="Reverse color scheme" className="baui-sr" type="checkbox" />
-			{icon("moon")}
-			{icon("sun")}
-		</label>
-		<Ui.IconButton aria-label="Notifications, two updates" className="store-alert" popoverTarget="updates">
-			{icon("bell")}
-		</Ui.IconButton>
-		<Ui.Popover aria-label="Notifications" id="updates">
-			<Ui.Heading>Notifications</Ui.Heading>
+const Profile = () => {
+	const t = useCopy();
+	return (
+		<Ui.Popover aria-label={t.header.profile} id="profile">
+			<Ui.Heading>{t.header.name}</Ui.Heading>
 			<p>
-				Order #1048 was delivered.
-				<br />
-				<small>10 minutes ago</small>
-			</p>
-			<p>
-				AirPods Max passed 120 sales this month.
-				<br />
-				<small>1 hour ago</small>
-			</p>
-		</Ui.Popover>
-		<Ui.IconButton aria-label="Your profile" popoverTarget="profile">
-			<Ui.Avatar alt="" src={image("profile")} />
-		</Ui.IconButton>
-		<Ui.Popover aria-label="Your profile" id="profile">
-			<Ui.Heading>Olivia Brooks</Ui.Heading>
-			<p>
-				Store administrator
+				{t.header.role}
 				<br />
 				<small>olivia@forma.example</small>
 			</p>
+			<Ui.Divider />
+			<Ui.Link
+				href="#settings"
+				variant="quiet"
+				onClick={({ currentTarget }) => {
+					currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+				}}
+			>
+				{t.nav.settings} {icon("arrow")}
+			</Ui.Link>
 			<Ui.Button className="phone" popoverTarget="preferences" variant="secondary">
-				Display settings
+				{t.header.display}
+			</Ui.Button>
+			<Ui.Button
+				className="phone"
+				command="show-modal"
+				commandfor="search"
+				startIcon={icon("search")}
+				variant="secondary"
+			>
+				{t.search.label}
 			</Ui.Button>
 		</Ui.Popover>
-	</Ui.Cluster>
-);
+	);
+};
 
-export const Header = () => (
-	<header className="store-bar">
-		<a aria-label="Forma home" className="store-brand" href="#overview">
-			<svg aria-hidden="true" viewBox="0 0 36 36">
-				<path d="M3 13 8 4q1-2 4-2h23l-5 9q-1 2-4 2ZM2 26l5-9q1-2 4-2h16l-5 9q-1 2-4 2Z" />
-				<path d="M2 28h13l-3 5q-1 2-4 2H0Z" />
-			</svg>
-			Forma
-		</a>
-		<Navigation />
-		<Account />
-	</header>
-);
-
-export const Title = () => (
-	<Ui.Cluster className="store-title" justify="between">
-		<Ui.Heading level={1}>
-			<span className="home-only">
-				<span className="desktop">Store overview</span>
-				<span className="phone">Overview</span>
-			</span>
-			{destinations.slice(1).map(([name]) => (
-				<span key={name} className={`${name.toLowerCase()}-only`}>
-					{name}
-				</span>
-			))}
-		</Ui.Heading>
-		<Ui.Cluster className="store-range">
-			<Ui.Select aria-label="Reporting period" icon={icon("cal")} name="period" variant="period">
-				<option value="fortnight">{periods.fortnight.range}</option>
-				<option value="week">{periods.week.range}</option>
-			</Ui.Select>
-			{Object.entries(periods).map(([key, { href }]) => (
-				<Ui.Link
-					key={key}
-					aria-label="Export revenue as CSV"
-					className={`export ${key}`}
-					download={`revenue-${key}.csv`}
-					href={href}
-					variant="primary"
-				>
-					{icon("download")}
-					<span className="desktop">Export</span>
-				</Ui.Link>
-			))}
+const Account = () => {
+	const t = useCopy();
+	return (
+		<Ui.Cluster className="store-actions">
+			<Search />
+			<Ui.IconButton aria-label={t.header.display} className="desktop" popoverTarget="preferences">
+				{icon("gear")}
+			</Ui.IconButton>
+			<Ui.Popover aria-labelledby="settings-title" id="preferences">
+				<Ui.Heading id="settings-title">{t.header.display}</Ui.Heading>
+				<Ui.Switch label={t.header.illustrations} name="illustrations" defaultChecked />
+				<Ui.Switch label={t.header.portraits} name="portraits" defaultChecked />
+			</Ui.Popover>
+			<label className="store-mode">
+				<input aria-label={t.header.scheme} className="baui-sr" type="checkbox" />
+				{icon("moon")}
+				{icon("sun")}
+			</label>
+			<Ui.IconButton aria-label={t.header.alerts} className="store-alert" popoverTarget="updates">
+				{icon("bell")}
+			</Ui.IconButton>
+			<Updates />
+			<Ui.IconButton aria-label={t.header.profile} popoverTarget="profile">
+				<Ui.Avatar alt="" src={image("profile")} />
+			</Ui.IconButton>
+			<Profile />
 		</Ui.Cluster>
-	</Ui.Cluster>
-);
+	);
+};
+
+export const Header = () => {
+	const t = useCopy();
+	return (
+		<header className="store-bar">
+			<a aria-label={t.header.home} className="store-brand" href="#overview">
+				{logo}
+				<span className="store-wordmark">{t.header.brand}</span>
+			</a>
+			<Account />
+		</header>
+	);
+};

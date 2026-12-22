@@ -1,49 +1,12 @@
-/* Keep native history, anchor navigation, form state and keyboard controls. */
-.store > .baui-skip-link {
-	display: none;
-}
-
-.store:where(:not(:has(.baui-dashboard > :target, .store-report:target))) > [href="#main"],
-.store:where(:has([id="analytics"]:target)) > [href="#analytics"],
-.store:where(:has([id="orders"]:target)) > [href="#orders"],
-.store:where(:has([id="products"]:target)) > [href="#products"],
-.store:where(:has(.store-report:target)) > [href="#builder"] {
-	display: inline-flex;
-}
-
-.store :is(.analytics-only, .products-only, .orders-only, .current),
-.store:has(.baui-dashboard > :target) :where(.home-only, .baui-dashboard > :not(:target)),
-.store .baui-dashboard > :where([id="analytics"], [id="products"]):not(:target),
-.store-orders:not(:target) .store-back,
-.store:where(:has([id="orders"]:target)) .store-range,
-.store:where(:has([id="products"]:target)) .export,
+/* Links, history, form state and keyboard controls stay native. Each page is a fragment target. */
+.store .store-page:not(:target),
+.store:has(.store-page:target) :where(.home-only, .baui-dashboard > :not(:target)),
+.store:where(:not([data-page="overview"], [data-page="analytics"])) .store-range,
 .store:where(:has([name="illustrations"]:not(:checked))) .baui-metric img,
-.store:where(:has([name="portraits"]:not(:checked))) .baui-table img,
+.store:where(:has([name="portraits"]:not(:checked))) img.store-portrait,
 .store:where(:has([value="week"]:checked)) .fortnight,
 .store:where(:not(:has([value="week"]:checked))) .week {
 	display: none;
-}
-
-.store:where(:has([id="analytics"]:target)) h1 .analytics-only,
-.store:where(:has([id="products"]:target)) h1 .products-only,
-.store:where(:has([id="orders"]:target)) h1 .orders-only {
-	display: inline;
-}
-
-.store:where(:not(:has(.baui-dashboard > :target))) nav [href="#overview"],
-.store:where(:has([id="analytics"]:target)) nav [href="#analytics"],
-.store:where(:has([id="orders"]:target)) nav [href="#orders"],
-.store:where(:has([id="products"]:target)) nav [href="#products"] {
-	color: var(--baui-inverse);
-	background: var(--baui-action);
-
-	& .current {
-		display: inline;
-	}
-
-	@media (forced-colors: active) {
-		text-decoration: underline;
-	}
 }
 
 .store .baui-dashboard:has(> :target) {
@@ -64,11 +27,7 @@
 	scroll-margin-block-start: 20rem;
 }
 
-.store-back svg {
-	rotate: 180deg;
-}
-
-.store a:dir(rtl) svg {
+.store a:not(:where(.store-brand)):dir(rtl) svg {
 	scale: -1 1;
 }
 
@@ -111,16 +70,10 @@
 	gap: 1.25rem;
 }
 
-/* Only the overview can omit the date. Keep it with its order in the full list. */
-.store-orders:target [data-cell="date"] {
-	display: table-cell;
-	grid-column: 1/-1;
-}
-
-.store-orders:not(:target) tr:nth-child(n + 6),
-.store-orders:where(:has(option:nth-child(2):checked)) tr[data-state]:not([data-state="Delivered"]),
-.store-orders:where(:has(option:nth-child(3):checked)) tr[data-state]:not([data-state="Pending"]),
-.store-orders:where(:has(option:nth-child(4):checked)) tr[data-state]:not([data-state="Shipped"]) {
+.store-orders:where(:has(option[value="delivered"]:checked)) tr[data-state]:not([data-state="delivered"]),
+.store-orders:where(:has(option[value="pending"]:checked)) tr[data-state]:not([data-state="pending"]),
+.store-orders:where(:has(option[value="shipped"]:checked)) tr[data-state]:not([data-state="shipped"]),
+.store-orders:where(:has(option[value="refunded"]:checked)) tr[data-state]:not([data-state="refunded"]) {
 	display: none;
 }
 
@@ -140,24 +93,13 @@
 }
 
 @media (width < 39rem) {
-	.baui:has(> .store)::after {
-		position: fixed;
-		inset: auto 0 0;
-		z-index: 4;
-		block-size: calc(max(1rem, env(safe-area-inset-bottom)) + 1.5rem);
-		pointer-events: none;
-		content: "";
-		background-color: inherit;
-		mask-image: linear-gradient(transparent, black 82%);
-	}
-
-	.store-sales:not(:target) :is(.baui-chart-key, .baui-segmented),
-	.store-orders:where(:not(:target):has([value="all"]:checked)) .baui-picker,
-	.store-orders:where(:not(:target):has([value="all"]:checked)) tr:nth-child(n + 4) {
+	.store-sales:not([id="revenue-detail"]) :is(.baui-chart-key, .baui-segmented),
+	.store-orders:where(:has([value="all"]:checked)) .baui-picker,
+	.store-orders:where(:has([value="all"]:checked)) tr:nth-child(n + 4) {
 		display: none;
 	}
 
-	.store-orders:where(:not(:target)) .store-filters {
+	.store-orders .store-filters {
 		display: contents;
 	}
 

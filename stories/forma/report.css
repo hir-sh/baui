@@ -30,10 +30,6 @@
 .store-report form > .baui-cluster {
 	gap: 0.7rem;
 	margin-block-start: 1rem;
-
-	& small {
-		margin-inline-end: auto;
-	}
 }
 
 .store-report label:has(:focus-visible) {
@@ -142,10 +138,6 @@
 
 	.store-report form > .baui-cluster {
 		justify-content: start;
-	}
-
-	.store-report form small {
-		flex-basis: 100%;
 	}
 }
 
