@@ -63,15 +63,20 @@
 	}
 }
 
+/* With "auto" there is a menu button for each state. The one that matches the panel shows. */
+:where([data-collapsed="auto"]) .baui-sidebar-toggle:where([aria-expanded="false"]) {
+	display: none;
+}
+
 /* The drawer closes with its own button. Beside the page the menu button shows or hides the labels. */
 .baui-sidebar-panel:not(:popover-open) .baui-sidebar-close,
 .baui-sidebar-panel:popover-open .baui-sidebar-toggle {
 	display: none;
 }
 
-/* Without scripts the menu button could not change anything, so the labels stay. */
+/* Without scripts the menu button could not change anything. */
 @media (scripting: none) {
-	.baui-sidebar-toggle {
+	.baui-sidebar-panel .baui-sidebar-toggle {
 		display: none;
 	}
 }
@@ -173,6 +178,22 @@
 	}
 }
 
+/* With "auto" tablets start with the rail. Its buttons need scripts to show the labels. Without them an open group
+   does it, and a sidebar without groups keeps them. */
+@media (39rem <= width < 76rem) {
+	:where(.baui-sidebar[data-collapsed="auto"]) .baui-sidebar-panel:not(:popover-open) {
+		inline-size: calc(var(--baui-target) + 2 * var(--baui-space-8));
+		container-name: baui-sidebar-panel;
+
+		@media (scripting: none) {
+			&:where(:has(.baui-sidebar-group[open]), :not(:has(.baui-sidebar-group))) {
+				inline-size: 16rem;
+				container-name: none;
+			}
+		}
+	}
+}
+
 /* At large text sizes the brand name moves under the logo before its words break. */
 @container baui-sidebar-drawer (width < 12rem) {
 	.baui-sidebar-brand {
@@ -206,8 +227,13 @@
 		}
 	}
 
-	.baui-sidebar-footer {
+	.baui-sidebar-footer,
+	:where([data-collapsed="auto"]) .baui-sidebar-toggle:where([aria-expanded="true"]) {
 		display: none;
+	}
+
+	:where([data-collapsed="auto"]) .baui-sidebar-toggle:where([aria-expanded="false"]) {
+		display: inline-flex;
 	}
 }
 

@@ -126,6 +126,46 @@ test("a controlled sidebar follows its prop and a default only sets the start", 
 	expect(toggle()).toHaveAttribute("aria-expanded", "false");
 });
 
+test("an automatic rail has a menu button for each state, and the pressed one stays with the focus", async () => {
+	const user = userEvent.setup();
+	for (const [index, collapsed] of [true, false].entries()) {
+		const change = vi.fn();
+		const { unmount } = render(
+			<Sidebar {...names} defaultCollapsed="auto" onCollapsedChange={change}>
+				{items}
+			</Sidebar>,
+		);
+		expect(screen.getByRole("navigation")).toHaveAttribute("data-collapsed", "auto");
+		const pressed = screen.getAllByRole("button", { ...hidden, name: "Menu" })[index + 1];
+		await user.click(pressed ?? document.body);
+		expect(change).toHaveBeenCalledExactlyOnceWith(collapsed);
+		expect(screen.getAllByRole("button", { ...hidden, name: "Menu" })).toHaveLength(2);
+		expect(toggle()).toBe(pressed);
+		expect(pressed).toHaveAttribute("aria-expanded", String(!collapsed));
+		await user.click(toggle());
+		expect(toggle()).toBe(pressed);
+		unmount();
+	}
+});
+
+test("a controlled automatic rail reports the change and waits for the prop", async () => {
+	const user = userEvent.setup();
+	const change = vi.fn();
+	const sidebar = (collapsed: boolean | "auto") => (
+		<Sidebar {...names} collapsed={collapsed} onCollapsedChange={change}>
+			{items}
+		</Sidebar>
+	);
+	const { rerender } = render(sidebar("auto"));
+	await user.click(screen.getByText("Orders"));
+	expect(change).toHaveBeenCalledExactlyOnceWith(false);
+	expect(group()).toHaveAttribute("open");
+	expect(screen.getByRole("navigation")).toHaveAttribute("data-collapsed", "auto");
+	rerender(sidebar(false));
+	expect(screen.getByRole("navigation")).toHaveAttribute("data-collapsed", "false");
+	expect(screen.getAllByRole("button", { ...hidden, name: "Menu" })).toHaveLength(2);
+});
+
 test("in the icon rail a group shows the labels and opens, elsewhere it only toggles", async () => {
 	const user = userEvent.setup();
 	const change = vi.fn();
