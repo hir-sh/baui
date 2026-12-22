@@ -1,4 +1,4 @@
-/* One link height for the links and the docked link group's corner, so the two stay concentric. */
+/* One link height for the links and the corner of the bar or docked link group, so the two stay concentric. */
 .baui-navbar,
 .baui-navbar-link {
 	--baui-dock-link: 3.375rem;
@@ -8,14 +8,15 @@
 	--baui-shape-inner: calc(var(--baui-dock-link) / 2);
 }
 
+/* The icon takes a row of its own, so the label and its count share the next one while they fit. */
 .baui-navbar-link {
 	position: relative;
 	display: flex;
 	flex: 1 0 var(--baui-target);
-	flex-direction: column;
-	gap: var(--baui-dock-gap);
+	flex-wrap: wrap;
+	gap: var(--baui-dock-gap) var(--baui-space-4);
+	place-content: center;
 	align-items: center;
-	justify-content: center;
 	min-block-size: var(--baui-dock-link);
 	padding-inline: var(--baui-space-2);
 	font-size: var(--baui-text-xs);
@@ -27,6 +28,7 @@
 		flex: none;
 		inline-size: var(--baui-space-20);
 		block-size: var(--baui-space-20);
+		margin-inline: calc(50% - var(--baui-space-10));
 	}
 
 	& svg {
@@ -35,7 +37,7 @@
 	}
 
 	@media (width >= 39rem) {
-		flex-direction: row;
+		flex-wrap: nowrap;
 		gap: var(--baui-space-8);
 		min-block-size: var(--baui-target);
 		padding-inline: var(--baui-button-gap);
@@ -44,6 +46,7 @@
 
 		& > [aria-hidden] {
 			inline-size: var(--baui-space-18);
+			margin-inline: 0;
 		}
 	}
 
@@ -54,6 +57,25 @@
 
 	@media (width >= 69rem) {
 		padding-inline: min(1.4vw, var(--baui-space-24));
+	}
+}
+
+/* A count needs room beside its label, so links in a bar with counts take their own width instead of equal shares. */
+@media (width < 39rem) {
+	:where(.baui-navbar:has(.baui-navbar-count)) .baui-navbar-link {
+		flex: 1 1 auto;
+	}
+
+	/* Links wrap in large text, so the bar's corner follows the link pills instead of the bar's whole height. */
+	.baui-navbar:is([data-position="top"], [data-position="sticky"]) {
+		--baui-shape-inset: var(--baui-space-6);
+		--baui-shape-inner: calc(var(--baui-dock-link) / 2);
+		border-radius: var(--baui-group-radius);
+	}
+
+	/* A count is taller than its label's line. Its own margins keep the icons in the row level. */
+	.baui-navbar-count {
+		margin-block: calc(-1 * var(--baui-space-4));
 	}
 }
 
@@ -79,6 +101,16 @@
 		--baui-shape-inner: calc(max(44px, var(--baui-space-32)) / 2);
 	}
 
+	/* A label with a count may need more than half the dock. Two columns that fit their links still keep two rows. */
+	.baui-navbar .baui-navbar-links:has(.baui-navbar-count) {
+		display: grid;
+		grid-template-columns: auto auto;
+	}
+
+	.baui-navbar-link:where(:last-child:nth-child(odd)) {
+		grid-column: 1 / -1;
+	}
+
 	.baui-navbar-link {
 		flex-basis: calc(50% - var(--baui-space-1));
 		min-block-size: max(44px, var(--baui-space-32));
@@ -93,12 +125,16 @@
 @container baui-sidebar (width >= 0) {
 	.baui-navbar-link {
 		flex: none;
-		flex-direction: row;
+		flex-wrap: nowrap;
 		gap: var(--baui-space-8);
 		justify-content: start;
 		padding-inline: var(--baui-space-16);
 		font-size: var(--baui-text-md);
 		text-align: start;
+
+		& > [aria-hidden] {
+			margin-inline: 0;
+		}
 	}
 
 	.baui-navbar-count {
@@ -113,12 +149,20 @@
 	}
 }
 
-/* Where only the icon shows, the count sits on its upper corner. */
-@container baui-dock (width >= 0) {
-	.baui-navbar-count {
-		position: absolute;
-		inset-block-start: var(--baui-space-4);
-		inset-inline-start: calc(50% + var(--baui-space-4));
+/* On a dock icon and in the icon rail the count sits on the upper corner. Docks too short or narrow for icons
+   keep it beside the label. */
+@container baui-dock (width >= 13.75rem) {
+	@media (height >= 32rem) {
+		.baui-navbar-link:where(:has(> [aria-hidden])) {
+			flex: 1 0 var(--baui-target);
+		}
+
+		.baui-navbar-link > [aria-hidden] ~ .baui-navbar-count {
+			position: absolute;
+			inset-block-start: var(--baui-space-4);
+			inset-inline-start: calc(50% + var(--baui-space-4));
+			margin-block: 0;
+		}
 	}
 }
 
@@ -127,6 +171,7 @@
 		position: absolute;
 		inset-block-start: var(--baui-space-2);
 		inset-inline-end: var(--baui-space-2);
+		margin-block: 0;
 	}
 }
 
