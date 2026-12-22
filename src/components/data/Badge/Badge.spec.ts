@@ -1,9 +1,10 @@
-import { brokenWords, enlarge } from "@e2e/brokenWords";
+import { brokenWords, enlarge, textPastBox } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
 import DataTable from "@/components/data/DataTable";
+import Chip from "@/components/forms/Chip";
 import Panel from "@/components/layout/Panel";
 import { tones } from "@/shared/tones";
 
@@ -65,3 +66,33 @@ test("a status keeps whole words beside its dot or below its icon at 200% text",
 	await enlarge(page, 320);
 	expect(await brokenWords(page.locator(".baui-panel").first())).toEqual([]);
 });
+
+const statuses = [
+	["ltr", "Pending", "Delivered"],
+	["rtl", "معلّق", "تم التسليم"],
+] as const;
+
+for (const [dir, ...labels] of statuses) {
+	test(`${dir} pills keep their text inside in a compact table row at 200% text`, async ({ colorScheme, page }) => {
+		const rows = labels.map((label) =>
+			h(
+				"tr",
+				{ key: label },
+				h("td", { "data-cell": "primary" }, "Avery Lee"),
+				h("td", { "data-cell": "id" }, "#1042"),
+				h("td", { "data-cell": "status" }, h(Badge, { tone: "green" }, label)),
+				h("td", { "data-cell": "amount" }, "$49"),
+			),
+		);
+		const table = h(DataTable, { "aria-label": "Orders", compact: true }, h("tbody", null, rows));
+		const chips = labels.map((label) => h(Chip, { children: label, key: label }));
+		await openUI(page, h(Panel, { dir }, table, h("div", { style: { display: "flex" } }, chips)), colorScheme);
+		for (const width of [375, 320]) {
+			await enlarge(page, width);
+			const pills = page.locator(".baui-badge, .baui-chip");
+			await expect(pills).toHaveCount(4);
+			expect(Math.max(...(await textPastBox(pills))), `Outside at ${String(width)}px`).toBeLessThanOrEqual(0);
+			expect(await brokenWords(page.getByRole("table")), `Broken at ${String(width)}px`).toEqual([]);
+		}
+	});
+}

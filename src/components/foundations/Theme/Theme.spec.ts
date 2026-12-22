@@ -1,4 +1,4 @@
-import { enlarge } from "@e2e/brokenWords";
+import { enlarge, textPastBox } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { series } from "@tests/chartData";
@@ -87,12 +87,5 @@ test("a word longer than its line breaks inside its own box at 200% text", async
 	await enlarge(page, 320);
 	const texts = page.getByText(word);
 	await expect(texts).toHaveCount(4);
-	const spills = await texts.evaluateAll((elements) =>
-		elements.map((element) => {
-			const range = document.createRange();
-			range.selectNodeContents(element);
-			return range.getBoundingClientRect().right - element.getBoundingClientRect().right;
-		}),
-	);
-	expect(Math.max(...spills)).toBeLessThanOrEqual(0);
+	expect(Math.max(...(await textPastBox(texts)))).toBeLessThanOrEqual(0);
 });

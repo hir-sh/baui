@@ -34,10 +34,13 @@ const clippedBy = (element: Element) => {
 	for (let parent = element.parentElement; parent; parent = parent.parentElement) {
 		const box = parent.getBoundingClientRect();
 		const { overflowX, overflowY } = getComputedStyle(parent);
-		if (overflowX !== "visible" && clipsX(box.left + parent.clientLeft, parent.clientWidth)) {
+		// clientWidth and clientHeight are rounded, so take borders and scrollbars off the exact box.
+		const width = box.width - (parent.offsetWidth - parent.clientWidth);
+		const height = box.height - (parent.offsetHeight - parent.clientHeight);
+		if (overflowX !== "visible" && clipsX(box.left + parent.clientLeft, width)) {
 			return parent.outerHTML;
 		}
-		if (overflowY !== "visible" && clipsY(box.top + parent.clientTop, parent.clientHeight)) {
+		if (overflowY !== "visible" && clipsY(box.top + parent.clientTop, height)) {
 			return parent.outerHTML;
 		}
 	}
