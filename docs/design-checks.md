@@ -197,7 +197,11 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 
 **Family** covers Select, text fields, Textarea, choice rows and the labels that hovering brings up. Some members share fewer traits: pickers and summaries, such as Disclosure's, only the chevron, a combobox and a field with an icon or button all but the padding, and a switch row the radius and centering. Checkbox, radio, slider, color, file and image inputs outside a choice row are not compared.
 
-**State, Hover and Overlay** try the first visible control of each kind, variant and state. They read outlines and fills on the control itself and its two nearest parents, not on pseudo-elements. A calendar day may leave free space below its date. Overlay opens what a `popovertarget` button controls. Dialogs, and drawers as tall as the screen at one of its sides, cover the page on purpose, so it skips them.
+**State** tries the first visible Input, Textarea and Select of each kind, variant and state. It reads outlines on the field itself. One drawn on a wrapper counts as missing, and a second one there goes unseen.
+
+**Hover** tries the first visible control of each kind, variant and state. It reads fills on the control and its two nearest parents. A calendar day may leave free space below its date. Neither State nor Hover reads pseudo-elements.
+
+**Overlay** opens what each visible, enabled `popovertarget` button controls. Dialogs, and drawers as tall as the screen at one of its sides, cover the page on purpose, so it skips them.
 
 **Rest** passes a story that sets `open`, `defaultOpen`, `highlighted` or `defaultHighlighted`.
 

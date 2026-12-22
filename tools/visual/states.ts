@@ -1,5 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
+import { park } from "./members.ts";
+
 const controls =
 	":is(a[href],button,input,textarea,select,summary,[tabindex],[contenteditable=true]):not(:disabled,[inert] *,[tabindex='-1']):visible";
 
@@ -24,15 +26,6 @@ const candidates = (nodes: Element[]) => {
 		seen.add(variant);
 		const label = node.getAttribute("aria-label") ?? node.closest("label")?.textContent ?? node.textContent;
 		return [{ index, label: label.trim().slice(0, 60) || node.localName, variant }];
-	});
-};
-
-const park = async (page: Page) => {
-	await page.mouse.move(0, 0);
-	await page.evaluate(() => {
-		if (document.activeElement instanceof HTMLElement) {
-			document.activeElement.blur();
-		}
 	});
 };
 

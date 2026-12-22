@@ -1,6 +1,8 @@
 // Look-alike controls match their family reference: Select for select-like triggers, Input for
 // text fields, Checkbox for choice rows and Tooltip for hover readouts, like a chart's.
 
+import { px } from "./spacing.ts";
+
 export interface Metrics {
 	label: string;
 	// What draws the chevron, like "svg m6 9 6 6 6-6 15x15", or "none".
@@ -19,17 +21,15 @@ export interface Metrics {
 export type Trait = "centering" | "chevron" | "height" | "padding" | "radius";
 
 export interface Member extends Metrics {
-	family: string;
 	// The traits this member shares with its reference.
 	traits: readonly Trait[];
 }
 
-const tolerance = 0.5;
+export const tolerance = 0.5;
 // Text may sit this far off the center of its box.
 const centered = 1;
 
-const px = (value: number) => `${String(Math.round(value * 10) / 10)}px`;
-const near = (a: number, b: number, limit = tolerance) => Math.abs(a - b) <= limit;
+export const near = (a: number, b: number, limit = tolerance) => Math.abs(a - b) <= limit;
 const corner = (value: number) => (value < 0 ? "a pill radius" : `a ${px(value)} radius`);
 
 // A label that wraps keeps the corner of one line, which is round enough for a pill of one line.

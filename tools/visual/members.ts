@@ -137,7 +137,7 @@ export const inspectFamilies = async (root: Locator, reference: Reference) => {
 		const expected = reference(family);
 		for (const node of expected ? await mark(root, selector) : []) {
 			if (expected && (await node.isVisible())) {
-				issues.push(...checkFamily({ ...(await measure(node)), family, traits }, expected));
+				issues.push(...checkFamily({ ...(await measure(node)), traits }, expected));
 			}
 		}
 	}
@@ -182,9 +182,7 @@ export const inspectReadouts = async (root: Locator, hover: () => Promise<void>,
 	const issues: string[] = [];
 	for (const index of Array.from({ length: count }).keys()) {
 		const member = await measure(root.locator(`[data-readout="${String(index)}"]`));
-		issues.push(
-			...(expected ? checkFamily({ ...member, family: "readout", traits: ["chevron", ...shape] }, expected) : []),
-		);
+		issues.push(...(expected ? checkFamily({ ...member, traits: ["chevron", ...shape] }, expected) : []));
 	}
 	return issues;
 };

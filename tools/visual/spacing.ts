@@ -20,7 +20,7 @@ export interface Spacing {
 	margins: readonly Margin[];
 }
 
-const px = (value: number) => `${String(Math.round(value * 10) / 10)}px`;
+export const px = (value: number) => `${String(Math.round(value * 10) / 10)}px`;
 
 export const checkSpacing = ({ gaps, margins, rem, steps }: Spacing) => {
 	// Half a pixel at the default root. Fluid tokens and rounding land within it.

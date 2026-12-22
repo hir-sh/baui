@@ -29,6 +29,9 @@ const points = (path: string) => {
 	return /[^lm\d\s.,-]/iu.test(path) ? [] : found;
 };
 
+// Adding up decimals like 9.1 and 5.7 leaves tiny differences.
+const equal = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+
 // Three points whose two strokes mirror each other draw a chevron. Closed, they fill a triangle: a caret
 // when its tip is a right angle, or a sharper shape like a play icon, which passes.
 export const drawsChevron = (path: string) => {
@@ -36,9 +39,9 @@ export const drawsChevron = (path: string) => {
 	const found = points(open);
 	const at = (index: number) => Number(found.flat()[index]);
 	const [a, b, c, d] = [at(2) - at(0), at(3) - at(1), at(4) - at(2), at(5) - at(3)];
-	const mirrored = (a === -c && b === d) || (a === c && b === -d);
-	const caret = open === path || Math.abs(a) === Math.abs(b);
-	return found.length === 3 && a * b !== 0 && mirrored && caret;
+	const mirrored = (equal(a, -c) && equal(b, d)) || (equal(a, c) && equal(b, -d));
+	const caret = open === path || equal(Math.abs(a), Math.abs(b));
+	return found.length === 3 && !equal(a * b, 0) && mirrored && caret;
 };
 
 // The paths inside an inline svg, as in url("data:image/svg+xml,<svg>...</svg>").
@@ -62,17 +65,22 @@ const square = ({ value }: Shape) => {
 const turnedSquare = (shape: Shape) =>
 	square(shape) && /\b(?:45|135|225|315)deg/u.test(shape.value("rotate", "transform"));
 
+const detail = /-(?:color|style|width)$/u;
+const across = ["border-top", "border-bottom", "border-block-start", "border-block-end"];
+const along = ["border-left", "border-right", "border-inline-start", "border-inline-end"];
+
 // Two neighboring sides, drawn one by one or as a width like "0 2px 2px 0".
 const corner = ({ decls, value }: Shape) => {
-	const sides = decls.filter(
-		(decl) =>
-			/^border-(?:top|right|bottom|left|inline|block)/u.test(decl.prop) &&
-			!/\b0\b|none|transparent/u.test(decl.value),
+	const drawn = new Set(
+		decls
+			.filter((decl) => !/^0(?!\.)|none|transparent/u.test(decl.value))
+			.map((decl) => decl.prop.replace(detail, "")),
 	);
+	const one = (sides: string[]) => sides.filter((side) => drawn.has(side)).length === 1;
 	const [top, right, bottom, left] = value("border-width")
 		.split(" ")
 		.map((width) => width === "0");
-	return sides.length === 2 || (left !== undefined && top !== bottom && left !== right);
+	return (one(across) && one(along)) || (left !== undefined && top !== bottom && left !== right);
 };
 
 // Arrowheads and triangles, written as a character or as a CSS escape like "\\25be".
