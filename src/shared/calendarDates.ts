@@ -40,6 +40,16 @@ export const dateFormat = (lang: string, options: Intl.DateTimeFormatOptions) =>
 	new Intl.DateTimeFormat(lang, { calendar: "gregory", timeZone: "UTC", ...options });
 
 /**
+ * Intl format for a time as the locale writes it, such as 1:00 PM or 09:30, with date parts in front if given.
+ * Intl takes no date parts beside timeStyle, so only the hour's digits come from there.
+ */
+export const timeFormat = (lang: string, dates: Intl.DateTimeFormatOptions = {}) => {
+	const one = dateFormat(lang, { timeStyle: "short" }).formatToParts(Date.UTC(2023, 0, 1, 1));
+	const padded = one.some(({ type, value }) => type === "hour" && value.length > 1);
+	return dateFormat(lang, { ...dates, hour: padded ? "2-digit" : "numeric", minute: "2-digit" });
+};
+
+/**
  * Long, short and narrow weekday names of one week from weekStartsOn. Short is undefined in locales
  * that write some short names as whole words, as Arabic and Hindi do, so headers fall back to narrow.
  */

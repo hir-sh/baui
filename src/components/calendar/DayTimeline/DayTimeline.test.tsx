@@ -80,6 +80,26 @@ it("puts the current time first when every event is later", () => {
 	expect(rows().map((row) => row.textContent)).toEqual(["08:00", "11:30Launch"]);
 });
 
+it.each([
+	["en-US", ["9:30 AMLaunch", "1:00 PMRecap"]],
+	["de-DE", ["09:30Launch", "13:00Recap"]],
+	["ar-EG", ["٩:٣٠ صLaunch", "١:٠٠ مRecap"]],
+])("writes the hour with a leading zero only where the locale does: %s", (lang, texts) => {
+	render(
+		<DayTimeline
+			day="2026-12-10"
+			entries={eventsOn(
+				placeEvents([at("Launch", "2026-12-10T09:30"), at("Recap", "2026-12-10T13:00")]),
+				"2026-12-10",
+			)}
+			item={(entry) => <li key={entry.event.id}>{entry.event.title}</li>}
+			labels={{ allDay: "All day", noEvents: "Nothing planned" }}
+			lang={lang}
+		/>,
+	);
+	expect(rows().map((row) => row.textContent)).toEqual(texts);
+});
+
 it("offers to plan an event only with both its text and its handler, and adds no empty list", () => {
 	const empty = { day: "2026-12-11", entries: [], item: () => null, lang: "en-GB" };
 	const { rerender } = render(

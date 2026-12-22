@@ -1,4 +1,4 @@
-import { dateFormat, dayLength, isoDay, startOfDay, wallClock } from "./calendarDates";
+import { dateFormat, dayLength, isoDay, startOfDay, timeFormat, wallClock } from "./calendarDates";
 
 interface Timed {
 	start: string;
@@ -44,7 +44,7 @@ export const eventTime = <E extends Timed>(item: Placed<E>, lang: string, allDay
 			: dateFormat(lang, { month: "short", day: "numeric" }).formatRange(wallClock(first), wallClock(last));
 	}
 	const dates: Intl.DateTimeFormatOptions = first === last ? {} : { month: "short", day: "numeric" };
-	const time = dateFormat(lang, { ...dates, hour: "numeric", minute: "2-digit" });
+	const time = timeFormat(lang, dates);
 	return item.end - item.start > 1 ? time.formatRange(item.start, item.end) : time.format(item.start);
 };
 
