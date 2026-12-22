@@ -36,12 +36,15 @@ const families: readonly { family: string; selector: string; traits: readonly Tr
 	{ family: "choice", selector: "label.baui-choice:has([role=switch])", traits: ["radius", "centering"] },
 ];
 
-// Fields that stand in a row of actions. A labeled Field in a Cluster or PanelHeader keeps its own height, and so does a
-// field for several lines.
+// Fields that take the height of the actions beside them, as docs/design-checks.md says. A field for several lines
+// keeps its own height.
+const row = ":is(.baui-cluster, .baui-panel-header, :has(> .baui-action):not(.baui-stack:not([data-row])))";
+const labeled = ":is(.baui-cluster, .baui-grid, .baui-panel-header, .baui-stack[data-row]):has(> .baui-action)";
 const besideActions = [
 	":is(.baui-filters, .baui-pagination, .baui-toolbar) :is(input, select)",
-	":is(.baui-cluster, .baui-panel-header) > :is(input, select)",
-	":is(.baui-cluster, .baui-panel-header) > :is(.baui-input-group, .baui-suggest) :is(input, select)",
+	`${row} > :is(input, select)`,
+	`${row} > :is(.baui-input-group, .baui-suggest) :is(input, select)`,
+	`${labeled} > .baui-field :is(input, select)`,
 ].join(", ");
 
 type Reference = (family: string) => Metrics | undefined;
