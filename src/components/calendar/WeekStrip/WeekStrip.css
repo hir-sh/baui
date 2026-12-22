@@ -1,17 +1,28 @@
-/* Days share the row equally. A day only grows when its weekday needs the room, and large
-   text or long names make the strip scroll, never the page. The padding keeps edge focus rings inside,
-   and a width set on the strip counts only the days. */
 .baui-week-strip {
+	min-inline-size: 0;
+	border: 0;
+}
+
+/* Days share the row equally. A day only grows when its weekday needs the room, and large
+   text or long names make the row scroll, never the page. The padding keeps edge focus rings inside.
+   The row is its own box, since scroll snapping does not work in a fieldset. */
+.baui-week-days {
 	--baui-week-ring: calc(var(--baui-space-3) + var(--baui-space-2));
-	box-sizing: content-box;
 	display: flex;
 	gap: var(--baui-space-4);
 	justify-content: space-between;
-	min-inline-size: 0;
 	padding: var(--baui-week-ring);
 	margin: calc(-1 * var(--baui-week-ring));
 	overflow-x: auto;
-	border: 0;
+	scroll-snap-type: inline mandatory;
+}
+
+/* For a moment after the row appears or a day is selected, that day is the only one to snap to. So it scrolls
+   into view without scripts, focus or moving the page, and then the row scrolls freely. */
+@keyframes baui-week-show {
+	from {
+		scroll-snap-align: center;
+	}
 }
 
 .baui-week-day {
@@ -24,10 +35,7 @@
 	color: var(--baui-ink);
 	cursor: pointer;
 	background: var(--baui-soft);
-
-	/* The curve of a day in the month grid. */
-	--baui-shape-inner: var(--baui-space-12);
-	border-radius: var(--baui-surface-radius);
+	border-radius: var(--baui-day-radius);
 	corner-shape: var(--baui-card-shape);
 
 	/* The radio covers its day, so taps, clicks and hover reach it directly. */
@@ -104,6 +112,7 @@
 	&:has(:checked) {
 		color: var(--baui-inverse);
 		background: var(--baui-action);
+		animation: baui-week-show var(--baui-fast);
 
 		& > span > :first-child {
 			color: inherit;
