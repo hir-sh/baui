@@ -30,13 +30,6 @@
 	display: inline;
 }
 
-/* Without photos, names and details move back to the edge. */
-.store:where(:has([name="portraits"]:not(:checked))) .baui-table [data-cell] {
-	--baui-cell-avatar: 0rem;
-	--baui-record-indent: 0rem;
-	block-size: auto;
-}
-
 .store:where(:not(:has(.baui-dashboard > :target))) nav [href="#overview"],
 .store:where(:has([id="analytics"]:target)) nav [href="#analytics"],
 .store:where(:has([id="orders"]:target)) nav [href="#orders"],
@@ -55,6 +48,16 @@
 
 .store .baui-dashboard:has(> :target) {
 	grid-template-columns: minmax(0, 1fr);
+}
+
+/* In rows that hide a photo, names and details move back to the edge. Initials keep their space. */
+.store:where(:has([name="portraits"]:not(:checked)))
+	.baui-table
+	:where(tr:has([data-cell="primary"] img))
+	> [data-cell] {
+	--baui-cell-avatar: 0rem;
+	--baui-record-indent: 0rem;
+	block-size: auto;
 }
 
 .store .baui-panel {
