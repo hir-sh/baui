@@ -1,4 +1,5 @@
 import { expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
@@ -51,4 +52,28 @@ test("dates keep their own line in every column at 200% text and mark today and 
 	const selected = page.locator("td[data-selected=true]");
 	await expect(selected).toHaveCSS(forced ? "border-top-style" : "box-shadow", forced ? "double" : /inset/u);
 	await expect(today.locator("span")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});
+
+test("focus follows the keys inside a shadow root, also into another month", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import { createPortal } from "react-dom";
+		import EventCalendar from "./src/components/calendar/EventCalendar";
+		import { calendarLabels, categories, events } from "./stories/calendar";
+		const calendar = { categories, defaultDate: "2026-12-10", events, labels: calendarLabels, lang: "en-US" };
+		const host = document.querySelector("main").appendChild(document.createElement("div"));
+		const shadow = host.attachShadow({ mode: "open" });
+		shadow.append(document.querySelector("style").cloneNode(true));
+		render(createPortal(h(EventCalendar, calendar), shadow));`,
+		colorScheme,
+	);
+	const day = (date: string) => page.locator(`main > div [data-day="${date}"]`);
+	await day("2026-12-10").focus();
+	for (const [key, next] of [
+		["ArrowRight", "2026-12-11"],
+		["PageDown", "2027-01-11"],
+	] as const) {
+		await page.keyboard.press(key);
+		await expect(day(next)).toBeFocused();
+	}
 });
