@@ -1,5 +1,5 @@
 import { activateFirst } from "@e2e/activate";
-import { bounds } from "@e2e/bounds";
+import { bounds, inline, textBounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -70,5 +70,41 @@ test("titles share one line with or without a subtitle, a link or an action", as
 	for (const name of ["Subtitle", "Link", "Both", "Wrapped", "Wrapped subtitle"]) {
 		const distance = Math.abs((phone[name] ?? Number.NaN) - (phone["Plain"] ?? Number.NaN));
 		expect(distance, `${name} on a phone`).toBeLessThanOrEqual(1.5);
+	}
+});
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`a quiet link that wraps lines up with the title in ${dir}`, async ({ colorScheme, page }) => {
+		const cases = {
+			Action: h(PanelHeader, { link }, h(Heading, null, "Revenue"), h(Button, null, "Add")),
+			Long: h(PanelHeader, { link: { ...link, children: "Open the full report" } }, h(Heading, null, "Revenue")),
+			Plain: h(PanelHeader, { link }, h(Heading, null, "Revenue")),
+			Subtitle: h(PanelHeader, { link, subtitle: "This week" }, h(Heading, null, "Revenue")),
+		};
+		const examples = Object.entries(cases).map(([name, header]) =>
+			h(Panel, { "aria-label": name, key: name, style: { maxWidth: "11rem" } }, header),
+		);
+		await openUI(page, h("div", null, h("style", null, "html{font-size:200%}"), examples), colorScheme, dir);
+		for (const name of Object.keys(cases)) {
+			const panel = page.getByRole("region", { name });
+			const title = await textBounds(panel.getByRole("heading"));
+			const wrapped = await textBounds(panel.getByRole("link"));
+			expect(wrapped.top, `${name}: the link wraps`).toBeGreaterThan(title.bottom);
+			// Forced colors add a border of 1px.
+			const distance = inline(wrapped, dir).start - inline(title, dir).start;
+			expect(Math.abs(distance), `${name}: link against the title`).toBeLessThanOrEqual(1);
+		}
+	});
+}
+
+test("a quiet link beside the title ends on the panel's edge", async ({ colorScheme, page }) => {
+	const headers = [undefined, "Week"].map((subtitle) =>
+		h(PanelHeader, { key: subtitle, link, subtitle }, h(Heading, null, "Sales")),
+	);
+	await openUI(page, h("div", null, headers), colorScheme);
+	for (const header of await page.locator(".baui-panel-header").all()) {
+		const { right } = await bounds(header);
+		const label = await textBounds(header.getByRole("link"));
+		expect(Math.abs(label.right - right)).toBeLessThanOrEqual(1);
 	}
 });
