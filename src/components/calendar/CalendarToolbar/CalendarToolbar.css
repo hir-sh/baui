@@ -21,8 +21,4 @@
 	& > * {
 		flex: none;
 	}
-
-	& .baui-icon:dir(rtl) {
-		scale: -1 1;
-	}
 }

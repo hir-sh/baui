@@ -5,7 +5,6 @@ import IconButton from "@/components/actions/IconButton";
 import Radio from "@/components/forms/Radio";
 import Segmented from "@/components/forms/Segmented";
 import Heading from "@/components/foundations/Heading";
-import Icon from "@/components/foundations/Icon";
 import type { CalendarView, EventCalendarLabels } from "@/types/calendar";
 
 interface CalendarToolbarProps {
@@ -77,9 +76,7 @@ const CalendarToolbar = ({
 						onMove(-1);
 					}}
 				>
-					<Icon>
-						<path d="m15 18-6-6 6-6" />
-					</Icon>
+					<span aria-hidden="true" className="baui-chevron" data-toward="start" />
 				</IconButton>
 				<IconButton
 					aria-label={day?.nextDay ?? labels.next}
@@ -88,9 +85,7 @@ const CalendarToolbar = ({
 						onMove(1);
 					}}
 				>
-					<Icon>
-						<path d="m9 18 6-6-6-6" />
-					</Icon>
+					<span aria-hidden="true" className="baui-chevron" data-toward="end" />
 				</IconButton>
 			</div>
 			{viewSwitch({ labels, name: switchId, onViewChange, view })}
