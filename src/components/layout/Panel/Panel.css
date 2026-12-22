@@ -35,6 +35,16 @@
 		background: var(--baui-accent);
 		box-shadow: none;
 
+		/* An invalid field's outline takes a red that shows on the accent. */
+		& :is(input, textarea, select, .baui-upload) {
+			--baui-red: var(--baui-accent-red);
+		}
+
+		/* No red is readable there, so the text about it takes the ink. A checked segment keeps its own color. */
+		& :where(small[role="alert"], .baui-field-required, .baui-choice, .baui-upload-error) {
+			color: var(--baui-ink);
+		}
+
 		/* Plain links keep their underline and take the accent ink. */
 		& :where(a) {
 			color: inherit;

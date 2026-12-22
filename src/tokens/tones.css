@@ -98,6 +98,9 @@
 	/* The focus fill of a field on the accent, which rests on the pressed color. */
 	--baui-accent-focus: color-mix(in srgb, var(--baui-accent-pressed) 65%, #000000);
 	--baui-accent-ink: #ffffff;
+
+	/* The error ring of a field on the accent. */
+	--baui-accent-red: light-dark(#ffafa2, #ffc9bf);
 }
 
 /* Forced colors replace tints. Marks and outlines that read these roles stay visible. */

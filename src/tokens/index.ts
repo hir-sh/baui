@@ -5,6 +5,7 @@ export const tokens = {
 	"--baui-accent-hover": "var(--baui-accent-hover)",
 	"--baui-accent-ink": "var(--baui-accent-ink)",
 	"--baui-accent-pressed": "var(--baui-accent-pressed)",
+	"--baui-accent-red": "var(--baui-accent-red)",
 	"--baui-action": "var(--baui-action)",
 	"--baui-action-hover": "var(--baui-action-hover)",
 	"--baui-action-pressed": "var(--baui-action-pressed)",
