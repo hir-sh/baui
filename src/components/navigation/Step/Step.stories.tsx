@@ -17,7 +17,7 @@ export const Playground = example(
 		statusLabel: "Completed",
 	},
 	(props) => (
-		<Stepper {...flow}>
+		<Stepper {...flow} dir={props.dir} lang={props.lang}>
 			{cart(props.lang)}
 			<Step {...props} />
 			{pay(props.lang)}
@@ -27,6 +27,7 @@ export const Playground = example(
 
 export const Translated = translated(Playground, {
 	children: "تحديد عنوان التسليم",
-	description: "شارع النخيل 4، الرياض",
+	description: "شارع النخيل ٤، الرياض",
+	lang: "ar-EG",
 	statusLabel: "مكتملة",
 });
