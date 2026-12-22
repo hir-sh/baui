@@ -11,6 +11,7 @@
 
 :is(.baui-navbar, .baui-breadcrumb, .baui-pagination, .baui-stepper) a,
 .baui-pagination > button,
+:is(.baui-sidebar-link, .baui-sidebar-summary),
 .baui-skip-link {
 	font-weight: var(--baui-weight-560);
 	color: inherit;
@@ -33,6 +34,7 @@
 }
 
 :is(.baui-navbar, .baui-pagination) a[aria-current]:not([aria-current="false"]),
+.baui-sidebar-link[aria-current]:not([aria-current="false"]),
 .baui-pagination > button[aria-current="page"],
 .baui-stepper :where(li)[aria-current="step"] .baui-step-mark,
 .baui-skip-link:focus {

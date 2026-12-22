@@ -1,9 +1,16 @@
-:is(.baui-navbar, .baui-pagination, .baui-breadcrumb)[data-theme="dark"] {
+:is(.baui-navbar, .baui-pagination, .baui-breadcrumb, .baui-sidebar)[data-theme="dark"] {
 	color-scheme: dark;
 }
 
-:is(.baui-navbar, .baui-pagination, .baui-breadcrumb)[data-theme="light"] {
+:is(.baui-navbar, .baui-pagination, .baui-breadcrumb, .baui-sidebar)[data-theme="light"] {
 	color-scheme: light;
+}
+
+/* Forced colors swap the theme for the reader's palette. Keep the page's scheme, so the colors that browsers leave unforced, such as the text fill, match it. */
+@media (forced-colors: active) {
+	:is(.baui-navbar, .baui-pagination, .baui-breadcrumb, .baui-sidebar)[data-theme] {
+		color-scheme: inherit;
+	}
 }
 
 :is(.baui-breadcrumb ol, .baui-pagination, .baui-stepper) {
