@@ -1,7 +1,6 @@
 import { type ComponentPropsWithRef, type CSSProperties, type SyntheticEvent, useCallback, useState } from "react";
 
 import IconButton from "@/components/actions/IconButton";
-import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
 
 import { measure, type Place, travel } from "./place";
@@ -22,11 +21,7 @@ type CarouselProps = ComponentPropsWithRef<"section"> & {
 // Every key is present, possibly undefined, as the component passes its props on.
 type Controls = { [Key in "nextLabel" | "position" | "previousLabel"]: CarouselProps[Key] } & { place: Place };
 
-const chevron = (path: string) => (
-	<Icon>
-		<path d={path} />
-	</Icon>
-);
+const chevron = (toward: "end" | "start") => <span aria-hidden="true" className="baui-chevron" data-toward={toward} />;
 
 // Until a hidden page opens, CSS compares the slide count with the slides per row to keep the room.
 const counted = (count: number): CSSProperties & Record<"--baui-carousel-count", number> => ({
@@ -48,7 +43,7 @@ const controls = ({ nextLabel, place, position, previousLabel }: Controls) =>
 							travel(place.track, -1);
 						}}
 					>
-						{chevron("m15 6-6 6 6 6")}
+						{chevron("start")}
 					</IconButton>
 					<IconButton
 						aria-disabled={place.end}
@@ -57,7 +52,7 @@ const controls = ({ nextLabel, place, position, previousLabel }: Controls) =>
 							travel(place.track, 1);
 						}}
 					>
-						{chevron("m9 6 6 6-6 6")}
+						{chevron("end")}
 					</IconButton>
 				</>
 			)}

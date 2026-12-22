@@ -96,8 +96,4 @@
 			opacity: 1;
 		}
 	}
-
-	& .baui-icon:dir(rtl) {
-		scale: -1 1;
-	}
 }

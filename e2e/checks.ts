@@ -124,3 +124,11 @@ export const chevron = (target: Locator, pseudo: string | null = null) =>
 		probe.remove();
 		return { rotate: style.rotate, shared };
 	}, pseudo);
+
+/** How far each arrow in a control is turned, in reading order, once all of them draw the shared chevron. */
+export const arrows = async (control: Locator) => {
+	const marks = await control.locator(".baui-chevron").all();
+	const drawn = await Promise.all(marks.map(async (mark) => chevron(mark)));
+	expect(drawn.every(({ shared }) => shared)).toBe(true);
+	return drawn.map(({ rotate }) => rotate);
+};
