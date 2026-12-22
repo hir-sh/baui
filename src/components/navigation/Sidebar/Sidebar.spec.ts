@@ -1,48 +1,22 @@
 import { bounds } from "@e2e/bounds";
+import { lineCount } from "@e2e/brokenWords";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
-import { mountUI } from "@e2e/mount";
+import { markup, mount, names, panel, summary } from "@e2e/setups/sidebar";
 import { openUI } from "@e2e/ui";
 import { createElement as h, Fragment } from "react";
 
-import SidebarGroup from "@/components/navigation/SidebarGroup";
 import SidebarLink from "@/components/navigation/SidebarLink";
 
 import Sidebar from "./Sidebar";
 
 type Page = Parameters<typeof openUI>[0];
 type Locator = Parameters<typeof checkTarget>[0];
-const names = { "aria-label": "Store", closeLabel: "Close menu", menuLabel: "Menu" };
 const phone = { width: 375, height: 667 };
+const tablet = { width: 1024, height: 768 };
 const wide = { width: 1280, height: 800 };
 
-// The same sidebar as markup for pages without React, and as code for pages that run it.
-const markup = (collapsed: boolean) => {
-	const icon = h("svg", { viewBox: "0 0 24 24" }, h("circle", { cx: 12, cy: 12, r: 8 }));
-	return h(
-		Sidebar,
-		{ ...names, defaultCollapsed: collapsed },
-		h(SidebarLink, { href: "#home", icon }, "Home"),
-		h(SidebarGroup, { icon, label: "Orders" }, h(SidebarLink, { active: true, href: "#returns" }, "Returns")),
-		h(SidebarGroup, { icon, label: "Products" }, h(SidebarLink, { href: "#catalog" }, "Catalog")),
-	);
-};
-const mount = async (page: Page, dir: "ltr" | "rtl", colorScheme: string | null | undefined, collapsed = false) =>
-	mountUI(
-		page,
-		`import Sidebar from "./src/components/navigation/Sidebar";
-		import SidebarGroup from "./src/components/navigation/SidebarGroup";
-		import SidebarLink from "./src/components/navigation/SidebarLink";
-		const icon = h("svg", { viewBox: "0 0 24 24" }, h("circle", { cx: 12, cy: 12, r: 8 }));
-		render(h("div", { dir: ${JSON.stringify(dir)} }, h(Sidebar, ${JSON.stringify({ ...names, defaultCollapsed: collapsed })},
-			h(SidebarLink, { href: "#home", icon }, "Home"),
-			h(SidebarGroup, { icon, label: "Orders" }, h(SidebarLink, { active: true, href: "#returns" }, "Returns")),
-			h(SidebarGroup, { icon, label: "Products" }, h(SidebarLink, { href: "#catalog" }, "Catalog")))));`,
-		colorScheme,
-	);
-const panel = (page: Page) => page.locator(".baui-sidebar-panel");
 const press = async (target: Locator, touch: boolean) => (touch ? target.tap() : target.click());
-const summary = (page: Page, label: string) => page.locator("summary", { hasText: label });
 // How a row shows the current page: the action fill, or a frame where forced colors drop fills.
 const mark = async (row: Locator) =>
 	row.evaluate((node) => {
@@ -56,7 +30,7 @@ test("on phones the menu button opens a drawer that Escape, the close button and
 	page,
 }) => {
 	await page.setViewportSize(phone);
-	await mount(page, "ltr", colorScheme, true);
+	await mount(page, colorScheme, { defaultCollapsed: true });
 	const menu = page.getByRole("button", { name: "Menu" });
 	await checkTarget(menu);
 	await menu.focus();
@@ -85,17 +59,16 @@ test("on phones the menu button opens a drawer that Escape, the close button and
 	expect(new URL(page.url()).hash).toBe("#returns");
 });
 
-test("at double text size a narrow drawer keeps labels and nested links even after collapsing the rail", async ({
-	colorScheme,
-	page,
-}) => {
+test("at double text size a narrow drawer keeps labels and nested links", async ({ colorScheme, page }) => {
 	await page.setViewportSize(phone);
-	await mount(page, "ltr", colorScheme, true);
-	await page.addStyleTag({ content: "html { font-size: 200% }" });
-	await page.getByRole("button", { name: "Menu" }).click();
-	await expect(summary(page, "Orders").locator(".baui-sidebar-label")).toHaveCSS("clip-path", "none");
-	await summary(page, "Orders").click();
-	await expect(page.getByRole("link", { name: "Returns" })).toBeVisible();
+	for (const defaultCollapsed of [true, "auto"] as const) {
+		await mount(page, colorScheme, { defaultCollapsed });
+		await page.addStyleTag({ content: "html { font-size: 200% }" });
+		await page.getByRole("button", { name: "Menu" }).click();
+		await expect(summary(page, "Orders").locator(".baui-sidebar-label")).toHaveCSS("clip-path", "none");
+		await summary(page, "Orders").click();
+		await expect(page.getByRole("link", { name: "Returns" })).toBeVisible();
+	}
 });
 
 test("at double text size the brand name moves under the logo instead of breaking", async ({ colorScheme, page }) => {
@@ -108,14 +81,8 @@ test("at double text size the brand name moves under the logo instead of breakin
 	await openUI(page, h(Sidebar, { ...names, brand: h(Fragment, {}, logo, h("span", {}, "Studio")) }), colorScheme);
 	await page.addStyleTag({ content: "html { font-size: 200% }" });
 	await page.getByRole("button", { name: "Menu" }).click();
-	const name = page.getByText("Studio");
-	await expect(name).toBeVisible();
-	const lines = await name.evaluate((node) => {
-		const text = document.createRange();
-		text.selectNodeContents(node);
-		return text.getClientRects().length;
-	});
-	expect(lines).toBe(1);
+	await expect(page.getByText("Studio")).toBeVisible();
+	expect(await lineCount(page.getByText("Studio"))).toBe(1);
 });
 
 test("a shade marks links below the fold until the last one shows", async ({ colorScheme, page }) => {
@@ -148,7 +115,7 @@ test("a shade marks links below the fold until the last one shows", async ({ col
 
 test("focus leaving the drawer closes it, so it never hides the focused control", async ({ colorScheme, page }) => {
 	await page.setViewportSize(phone);
-	await mount(page, "ltr", colorScheme);
+	await mount(page, colorScheme);
 	await page.getByRole("button", { name: "Menu" }).click();
 	await page.getByRole("link", { name: "Home" }).focus();
 	await page.keyboard.press("Shift+Tab");
@@ -161,7 +128,7 @@ test("focus leaving the drawer closes it, so it never hides the focused control"
 for (const leave of ["click", "focus"]) {
 	test(`a link ${leave} and a move back to the menu close the drawer as it opens`, async ({ colorScheme, page }) => {
 		await page.setViewportSize(phone);
-		await mount(page, "ltr", colorScheme);
+		await mount(page, colorScheme);
 		const script = `const [menu, link] = document.querySelectorAll(".baui-sidebar-open, .baui-sidebar-panel a");
 			menu.click(); const open = link.matches(":popover-open a"); link.${leave}(); menu.focus(); open;`;
 		expect(await page.evaluate(script)).toBe(true);
@@ -174,7 +141,7 @@ test("beside the page the menu button switches to an icon rail with tooltips and
 	page,
 }) => {
 	await page.setViewportSize(wide);
-	await mount(page, "ltr", colorScheme);
+	await mount(page, colorScheme);
 	await expect(page.getByRole("button", { name: "Close menu" })).toBeHidden();
 	expect((await bounds(panel(page))).width).toBe(256);
 	// An open group shows its current page. The rail hides that link, so the group marks it instead.
@@ -212,7 +179,7 @@ test("beside the page the menu button switches to an icon rail with tooltips and
 
 test("right-to-left text puts the rail tooltip and the drawer on the other side", async ({ colorScheme, page }) => {
 	await page.setViewportSize(wide);
-	await mount(page, "rtl", colorScheme, true);
+	await mount(page, colorScheme, { defaultCollapsed: true }, "rtl");
 	const home = page.getByRole("link", { name: "Home" });
 	await home.hover();
 	const [link, label] = [await bounds(home), await bounds(home.locator(".baui-sidebar-label"))];
@@ -225,7 +192,7 @@ test("right-to-left text puts the rail tooltip and the drawer on the other side"
 // Server markup on both pages: only the page with scripts can show the rail. Its menu button waits for them.
 const nativeActions = async (page: Page, colorScheme: string | null | undefined, scripts: boolean) => {
 	await page.setViewportSize(wide);
-	await openUI(page, markup(true), colorScheme);
+	await openUI(page, markup({ defaultCollapsed: true }), colorScheme);
 	await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(scripts ? 1 : 0);
 	expect((await panel(page).boundingBox())?.width).toBe(scripts ? 60 : 256);
 	await page.setViewportSize(phone);
@@ -246,4 +213,37 @@ test("without scripts every label shows beside the page, and groups and the draw
 	await nativeActions(noScripts, colorScheme, false);
 	await nativeActions(page, colorScheme, true);
 	await expect(noScripts.getByRole("link", { name: "Catalog" })).toBeVisible();
+});
+
+test("an automatic rail shows between phones and 76rem until someone shows or hides the labels", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize(wide);
+	await mount(page, colorScheme, { defaultCollapsed: "auto" });
+	const width = async () => (await bounds(panel(page))).width;
+	for (const [viewport, expected] of [
+		[1216, 256],
+		[1215, 60],
+		[624, 60],
+	] as const) {
+		await page.setViewportSize({ ...tablet, width: viewport });
+		expect(await width(), `at ${String(viewport)}px`).toBe(expected);
+		await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(1);
+		await expect(page.getByRole("button", { name: "Menu", expanded: expected === 256 })).toBeVisible();
+	}
+	await page.setViewportSize(tablet);
+	await checkTarget(page.getByRole("link", { name: "Home" }));
+	await checkState(page);
+	const menu = page.getByRole("button", { name: "Menu" });
+	await menu.focus();
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("button", { name: "Menu", expanded: true })).toBeFocused();
+	expect(await width()).toBe(256);
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("button", { name: "Menu", expanded: false })).toBeFocused();
+	expect(await width()).toBe(60);
+	// The choice also holds at widths that start with labels.
+	await page.setViewportSize(wide);
+	expect(await width()).toBe(60);
 });

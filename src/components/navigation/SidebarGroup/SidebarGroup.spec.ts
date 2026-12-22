@@ -1,6 +1,7 @@
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
+import { markup, mount, names, panel, summary } from "@e2e/setups/sidebar";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
@@ -72,7 +73,6 @@ test("a group keeps the shared chevron in the sidebar and in a narrow drawer at 
 	page,
 }) => {
 	const group = h(SidebarGroup, { icon, label: "Orders" }, h(SidebarLink, { href: "#returns" }, "Returns"));
-	const names = { "aria-label": "Store", closeLabel: "Close menu", menuLabel: "Menu" };
 	await page.setViewportSize({ width: 1024, height: 768 });
 	await openUI(page, h(Sidebar, names, group), colorScheme);
 	const row = page.locator("summary", { hasText: "Orders" });
@@ -96,7 +96,6 @@ for (const dir of ["ltr", "rtl"]) {
 			h(SidebarLink, { href: "#inventory" }, "Inventory"),
 			h(SidebarGroup, { label: "Collections" }, h(SidebarLink, { href: "#summer" }, "Summer")),
 		);
-		const names = { "aria-label": "Store", closeLabel: "Close menu", menuLabel: "Menu" };
 		await openUI(page, h("div", { dir }, h(Sidebar, names, products)), colorScheme);
 		await enlarge(page, 320);
 		await page.getByRole("button", { name: "Menu" }).click();
@@ -104,3 +103,40 @@ for (const dir of ["ltr", "rtl"]) {
 		expect(await brokenWords(page.locator(".baui-sidebar-panel"))).toEqual([]);
 	});
 }
+
+test("a group in the automatic rail shows the labels and stays open at every width", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1024, height: 768 });
+	await mount(page, colorScheme, { defaultCollapsed: "auto" });
+	await summary(page, "Orders").click();
+	await expect(page.getByRole("link", { name: "Returns" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Menu", expanded: true })).toBeVisible();
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await expect(page.getByRole("link", { name: "Returns" })).toBeVisible();
+});
+
+// Scripts let the menu button and a press on a group show the labels. Without them the open group or the sidebar does.
+test("with an open group the automatic rail stays on tablets with scripts and shows the labels without", async ({
+	colorScheme,
+	noScripts,
+	page,
+}) => {
+	const width = async (at: Page) => (await panel(at).boundingBox())?.width;
+	for (const [at, expected] of [
+		[page, 60],
+		[noScripts, 256],
+	] as const) {
+		await at.setViewportSize({ width: 1024, height: 768 });
+		await openUI(at, markup({ defaultCollapsed: "auto" }, true), colorScheme);
+		expect(await width(at)).toBe(expected);
+	}
+	await expect(noScripts.getByRole("button", { name: "Menu" })).toHaveCount(0);
+	await expect(noScripts.getByRole("link", { name: "Returns" })).toBeVisible();
+	await summary(noScripts, "Orders").click();
+	expect(await width(noScripts)).toBe(60);
+	await summary(noScripts, "Products").click();
+	await expect(noScripts.getByRole("link", { name: "Catalog" })).toBeVisible();
+	expect(await width(noScripts)).toBe(256);
+	const plain = h(SidebarLink, { href: "#home", icon }, "Home");
+	await openUI(noScripts, h(Sidebar, { ...names, defaultCollapsed: "auto" }, plain), colorScheme);
+	expect(await width(noScripts)).toBe(256);
+});

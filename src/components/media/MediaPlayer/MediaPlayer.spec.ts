@@ -1,8 +1,8 @@
 import { bounds } from "@e2e/bounds";
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
-import { checkFill, press, seekStart, serve } from "@e2e/media";
 import { mountUI } from "@e2e/mount";
+import { checkFill, press, seekStart, serve } from "@e2e/setups/media";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
