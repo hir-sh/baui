@@ -7,7 +7,9 @@
 	border-radius: var(--baui-surface-radius);
 }
 
-/* Wide panels keep the day's week and events together instead of stretching a short list. */
+/* The day view fills the panel, or up to --baui-day-view-max if an app sets one, and the week's days share
+   that width. */
 .baui-event-calendar > :is(.baui-week-strip, .baui-day-timeline) {
+	--baui-week-day-max: 100%;
 	max-inline-size: var(--baui-day-view-max);
 }
