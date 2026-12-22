@@ -159,7 +159,7 @@
 			}
 
 			&
-				:where(tr:has([data-cell="primary"] :is(img, .baui-avatar)))
+				:where(tr:has([data-cell="primary"] :is(img, .baui-avatar):not([hidden])))
 				:where([data-cell="secondary"], [data-cell="id"]) {
 				padding-inline-start: var(--baui-record-indent);
 			}

@@ -29,13 +29,13 @@ const people = [
 	{ name: "Noor Haddad", src },
 ] as const;
 
-const customers = (width: string, compact = false) => {
+const customers = (width: string, { compact = false, hidden = false } = {}) => {
 	const head = ["Customer", "Product", "Amount"].map((label) => h("th", { key: label, scope: "col" }, label));
 	const rows = people.map(({ name, ...avatar }) =>
 		h(
 			"tr",
 			{ key: name },
-			h("td", { "data-cell": "primary" }, h(Avatar, { alt: "", name, ...avatar }), name),
+			h("td", { "data-cell": "primary" }, h(Avatar, { alt: "", hidden, name, ...avatar }), name),
 			h("td", { "data-cell": "secondary" }, "Bag"),
 			h("td", { "data-cell": "amount", style: { height: compact ? undefined : "8rem" } }, "$10"),
 		),
@@ -58,6 +58,9 @@ const textBox = (cell: Locator) =>
 		return { left, middle: top + height / 2, right };
 	});
 
+// Distance from the page's start side, so both directions compare the same way.
+const start = ({ left, right }: { left: number; right: number }, dir: string) => (dir === "rtl" ? -right : left);
+
 const measure = async (row: Locator) => {
 	const avatar = await bounds(row.locator(".baui-avatar"));
 	const name = await textBox(row.locator("[data-cell=primary]"));
@@ -66,7 +69,7 @@ const measure = async (row: Locator) => {
 		gap: Math.max(name.left - avatar.right, avatar.left - name.right),
 		name: name.middle,
 		other: (await textBox(row.locator("[data-cell=secondary]"))).middle,
-		sides: [avatar.left, avatar.right],
+		portrait: avatar,
 	};
 };
 
@@ -77,26 +80,36 @@ for (const dir of ["ltr", "rtl"]) {
 			const label = await textBox(page.getByRole("columnheader", { name: "Customer" }));
 			for (const { name: person } of people) {
 				const row = page.getByRole("row", { name: person });
-				const { avatar, gap, name, other, sides } = await measure(row);
+				const { avatar, gap, name, other, portrait } = await measure(row);
 				expect(Math.abs(name - other), `${person} against the next cell`).toBeLessThanOrEqual(1);
 				expect(Math.abs(avatar - other), `Avatar of ${person} against the next cell`).toBeLessThanOrEqual(1.5);
 				expect(gap, `Space beside every line of ${person}`).toBeCloseTo(10.4, 0);
-				expect(sides[dir === "rtl" ? 1 : 0], "Avatar against the column label").toBeCloseTo(
-					dir === "rtl" ? label.right : label.left,
-					0,
-				);
+				expect(start(portrait, dir), "Avatar against the column label").toBeCloseTo(start(label, dir), 0);
 				await expect(row.locator("[data-cell=primary]")).toHaveCSS("display", "table-cell");
 			}
 		}
 	});
 
 	test(`stays beside the name in compact records in ${dir}`, async ({ colorScheme, page }) => {
-		await openUI(page, customers("20rem", true), colorScheme, dir);
+		await openUI(page, customers("20rem", { compact: true }), colorScheme, dir);
 		for (const { name: person } of people) {
 			const { avatar, gap, name, other } = await measure(page.getByRole("row", { name: person }));
 			expect(Math.abs(name - avatar), `${person} against the avatar`).toBeLessThanOrEqual(1.5);
 			expect(gap, `Space beside every line of ${person}`).toBeCloseTo(10.4, 0);
 			expect(other, "Details below the name").toBeGreaterThan(name);
+		}
+	});
+
+	test(`leaves no space in a table when hidden in ${dir}`, async ({ colorScheme, page }) => {
+		for (const width of ["26rem", "60rem"]) {
+			await openUI(page, customers(width, { hidden: true }), colorScheme, dir);
+			const label = await textBox(page.getByRole("columnheader", { name: "Customer" }));
+			for (const { name: person } of people) {
+				const row = page.getByRole("row", { name: person });
+				await expect(row.locator(".baui-avatar")).toBeHidden();
+				const name = await textBox(row.locator("[data-cell=primary]"));
+				expect(start(name, dir), `${person} against the column label`).toBeCloseTo(start(label, dir), 0);
+			}
 		}
 	});
 }
