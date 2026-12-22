@@ -1,4 +1,4 @@
-import { checkAnchored } from "@e2e/checks";
+import { checkAnchored, directions } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
@@ -50,15 +50,13 @@ const order = (dir: "ltr" | "rtl") =>
 		h(Popover, { id: `delivery-${dir}`, "aria-label": copy[dir].name }, h("p", null, copy[dir].text)),
 	);
 
-// Chromium and WebKit center the panel on its opener. Firefox does so only where the panel's
-// direction matches the page's. Returns the side each panel took.
-const openEach = async (page: Page, root: "ltr" | "rtl") => {
-	const centers = (dir: string) => dir === root || page.context().browser()?.browserType().name() !== "firefox";
+// Each panel centers on its opener. Returns the side each panel took.
+const openEach = async (page: Page) => {
 	const sides = [];
 	for (const dir of ["ltr", "rtl"] as const) {
 		const opener = page.getByRole("button", { name: copy[dir].name });
 		await opener.click();
-		sides.push(await checkAnchored(page.getByRole("region", { name: copy[dir].name }), opener, centers(dir)));
+		sides.push(await checkAnchored(page.getByRole("region", { name: copy[dir].name }), opener, true));
 		await page.keyboard.press("Escape");
 		await expect(opener).toBeFocused();
 	}
@@ -74,13 +72,59 @@ test("popover opens beside its button in either direction, with or without scrip
 	for (const browser of [noScripts, page]) {
 		await openUI(browser, view, colorScheme);
 		await browser.bringToFront();
-		expect(await openEach(browser, "ltr")).toEqual(["bottom", "bottom"]);
+		expect(await openEach(browser)).toEqual(["bottom", "bottom"]);
 	}
 	// A right-to-left page, with a left-to-right row inside it.
 	await page.locator("html").evaluate((root) => {
 		root.setAttribute("dir", "rtl");
 	});
-	expect(await openEach(page, "rtl")).toEqual(["bottom", "bottom"]);
+	expect(await openEach(page)).toEqual(["bottom", "bottom"]);
+});
+
+// Openers along the bottom of the screen: at both edges and in the middle.
+const days = ["Mon", "Tue", "Wed"];
+const bar = (dir: string) =>
+	h(
+		"div",
+		{
+			dir,
+			style: {
+				position: "fixed",
+				insetInline: "1rem",
+				insetBlockEnd: "1rem",
+				display: "flex",
+				justifyContent: "space-between",
+			},
+		},
+		days.map((day) =>
+			h(
+				"div",
+				{ key: day },
+				h("button", { popoverTarget: day, type: "button" }, day),
+				h(Popover, { id: day, "aria-label": day }, h("p", null, copy.ltr.text)),
+			),
+		),
+	);
+
+test("popover opens above a button at the bottom of the screen in every mix of directions, with or without scripts", async ({
+	colorScheme,
+	noScripts,
+	page,
+}) => {
+	for (const browser of [noScripts, page]) {
+		for (const [root, dir] of directions) {
+			await openUI(browser, bar(dir), colorScheme, root);
+			await browser.bringToFront();
+			for (const day of days) {
+				const opener = browser.getByRole("button", { name: day });
+				await opener.click();
+				const panel = browser.getByRole("region", { name: day });
+				expect(await checkAnchored(panel, opener, day === "Tue"), `${dir} in ${root}`).toBe("top");
+				await browser.keyboard.press("Escape");
+				await expect(panel).toBeHidden();
+			}
+		}
+	}
 });
 
 test("popover opened from state sits beside its button", async ({ colorScheme, page }) => {

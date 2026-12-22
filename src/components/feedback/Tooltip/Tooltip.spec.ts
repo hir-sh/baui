@@ -1,4 +1,4 @@
-import { checkAnchored, checkTarget } from "@e2e/checks";
+import { checkAnchored, checkTarget, directions } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
@@ -71,17 +71,27 @@ const row = (dir: "ltr" | "rtl") =>
 		createElement(Tooltip, { side: tips[dir].side, tip: tips[dir].tip }, tips[dir].name),
 	);
 
-// Chromium and WebKit center the tip on its trigger. Firefox does so only where the tip's
-// direction matches the page's. Returns the side each tip took.
-const openEach = async (page: Page, root: "ltr" | "rtl", open: (trigger: Locator) => Promise<void>) => {
-	const centers = (dir: string) => dir === root || page.context().browser()?.browserType().name() !== "firefox";
+// The box around a tip is transparent and can be wider than the part people see.
+const checkTip = (tip: Locator, trigger: Locator, centered: boolean) =>
+	checkAnchored(tip, trigger, centered, tip.locator("> span"));
+
+const boxOf = async (part: Locator) => {
+	const box = await part.boundingBox();
+	if (!box) {
+		throw new Error("Tip or trigger is not rendered");
+	}
+	return box;
+};
+
+// Each tip centers on its trigger. Returns the side each tip took.
+const openEach = async (page: Page, open: (trigger: Locator) => Promise<void>) => {
 	const sides = [];
 	for (const dir of ["ltr", "rtl"] as const) {
 		const trigger = page.getByRole("button", { name: tips[dir].name });
 		await open(trigger);
 		const tip = page.getByRole("tooltip");
 		await expect(tip).toHaveText(tips[dir].tip);
-		sides.push(await checkAnchored(tip, trigger, centers(dir)));
+		sides.push(await checkTip(tip, trigger, true));
 		await page.keyboard.press("Escape");
 		await expect(tip).toBeHidden();
 	}
@@ -107,13 +117,13 @@ test("the tip keeps to its preferred side beside its trigger in either direction
 	for (const browser of [noScripts, page]) {
 		await openUI(browser, view, colorScheme);
 		await browser.bringToFront();
-		expect(await openEach(browser, "ltr", press)).toEqual(preferred);
+		expect(await openEach(browser, press)).toEqual(preferred);
 	}
 	// A right-to-left page, with a left-to-right row inside it.
 	await page.locator("html").evaluate((root) => {
 		root.setAttribute("dir", "rtl");
 	});
-	expect(await openEach(page, "rtl", press)).toEqual(preferred);
+	expect(await openEach(page, press)).toEqual(preferred);
 });
 
 test("React anchors hover and keyboard tips in either direction", async ({ colorScheme, page }) => {
@@ -127,11 +137,82 @@ test("React anchors hover and keyboard tips in either direction", async ({ color
 			row("rtl", ${JSON.stringify(tips.rtl.name)}, "bottom", ${JSON.stringify(tips.rtl.tip)})));`,
 		colorScheme,
 	);
-	expect(await openEach(page, "ltr", (trigger) => trigger.hover())).toEqual(preferred);
+	expect(await openEach(page, (trigger) => trigger.hover())).toEqual(preferred);
 	await page.locator("html").evaluate((root) => {
 		root.setAttribute("dir", "rtl");
 	});
 	// Move the pointer away so only focus shows the tips. Tab reaches the left-to-right trigger first.
 	await page.mouse.move(0, 0);
-	expect(await openEach(page, "rtl", () => page.keyboard.press("Tab"))).toEqual(preferred);
+	expect(await openEach(page, () => page.keyboard.press("Tab"))).toEqual(preferred);
+});
+
+// Triggers along one edge of the screen: at both ends and in the middle.
+const bar = (dir: string, side: "top" | "bottom") =>
+	createElement(
+		"div",
+		{
+			dir,
+			style: {
+				position: "fixed",
+				insetInline: "1rem",
+				[side === "top" ? "insetBlockStart" : "insetBlockEnd"]: "0.25rem",
+				display: "flex",
+				justifyContent: "space-between",
+			},
+		},
+		["Net", "Tax", "Sum"].map((name) => createElement(Tooltip, { key: name, side, tip: tips.ltr.tip }, name)),
+	);
+
+for (const [side, other] of [
+	["top", "bottom"],
+	["bottom", "top"],
+] as const) {
+	test(`a tip without room at the ${side} of the screen flips in every mix of directions, with or without scripts`, async ({
+		colorScheme,
+		noScripts,
+		page,
+	}) => {
+		for (const browser of [noScripts, page]) {
+			for (const [root, dir] of directions) {
+				await openUI(browser, bar(dir, side), colorScheme, root);
+				await browser.bringToFront();
+				for (const name of ["Net", "Tax", "Sum"]) {
+					const trigger = browser.getByRole("button", { name });
+					await press(trigger);
+					const tip = browser.getByRole("tooltip");
+					expect(await checkTip(tip, trigger, name === "Tax"), `${dir} in ${root}`).toBe(other);
+					await browser.keyboard.press("Escape");
+					await expect(tip).toBeHidden();
+				}
+			}
+		}
+	});
+}
+
+test("a tip stays open while the pointer moves onto it and leaves the page beside it usable", async ({
+	colorScheme,
+	page,
+}) => {
+	await mountUI(
+		page,
+		`import Tooltip from "./src/components/feedback/Tooltip";
+		render(h("div", { dir: "rtl", style: { display: "flex", justifyContent: "center", paddingBlock: "5rem" } },
+			h(Tooltip, { tip: "After tax" }, "Total")));`,
+		colorScheme,
+	);
+	const trigger = page.getByRole("button", { name: "Total" });
+	const tip = page.getByRole("tooltip");
+	await trigger.hover();
+	const [from, to] = [await boxOf(trigger), await boxOf(tip.locator("> span"))];
+	const x = from.x + from.width / 2;
+	// One pixel at a time, so the pointer crosses the gap instead of skipping it.
+	for (let y = from.y + 2; y > to.y + to.height / 2; y -= 1) {
+		await page.mouse.move(x, y);
+	}
+	await expect(tip).toBeVisible();
+	const beside = await page.evaluate(
+		([left, top]) => document.elementFromPoint(left, top)?.closest('[role="tooltip"]') ?? null,
+		[to.x - 4, to.y + to.height / 2] as const,
+	);
+	expect(beside, "The page beside the tip takes the pointer").toBeNull();
 });
