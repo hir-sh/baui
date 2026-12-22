@@ -24,6 +24,8 @@ const size = (scrollWidth: number, clientWidth = 400) => {
 	vi.spyOn(HTMLUListElement.prototype, "scrollWidth", "get").mockReturnValue(scrollWidth);
 	vi.spyOn(HTMLUListElement.prototype, "clientWidth", "get").mockReturnValue(clientWidth);
 };
+// React listens for the prefixed name here, as jsdom has no AnimationEvent.
+const appear = () => fireEvent(track(), new Event("webkitAnimationStart", { bubbles: true }));
 const scrolled = vi.fn();
 const style = document.createElement("style");
 
@@ -155,6 +157,23 @@ it("measures again when a pointer reaches the row, as a resize can change what f
 	size(400);
 	fireEvent.pointerEnter(track());
 	expect(screen.queryByText("1-1/4")).not.toBeInTheDocument();
+});
+
+it("keeps room for the controls of a hidden row and measures it when it appears", () => {
+	size(0, 0);
+	view({ ...labels, position: range });
+	const controls = document.querySelector(".baui-carousel-controls");
+	expect(controls).toHaveAttribute("data-known", "false");
+	expect(controls).toHaveStyle({ "--baui-carousel-count": "4" });
+	expect(screen.getByRole("button", { name: "Previous" })).toHaveAttribute("aria-disabled", "true");
+	expect(screen.getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "false");
+	size(1236, 612);
+	appear();
+	expect(controls).toHaveAttribute("data-known", "true");
+	expect(screen.getByText("1-2/4")).toBeInTheDocument();
+	size(612, 612);
+	appear();
+	expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
 
 it("treats a row without a gap as slides side by side", () => {

@@ -1,4 +1,4 @@
-import { type ComponentPropsWithRef, type SyntheticEvent, useCallback, useState } from "react";
+import { type ComponentPropsWithRef, type CSSProperties, type SyntheticEvent, useCallback, useState } from "react";
 
 import IconButton from "@/components/actions/IconButton";
 import Icon from "@/components/foundations/Icon";
@@ -28,11 +28,16 @@ const chevron = (path: string) => (
 	</Icon>
 );
 
+// Until a hidden page opens, CSS compares the slide count with the slides per row to keep the room.
+const counted = (count: number): CSSProperties & Record<"--baui-carousel-count", number> => ({
+	"--baui-carousel-count": count,
+});
+
 // Without a position or both labels there is nothing to show, so no empty grid item adds a gap.
 // aria-disabled keeps focus on a button that reaches the end, where disabled would drop it.
 const controls = ({ nextLabel, place, position, previousLabel }: Controls) =>
 	position === undefined && (previousLabel === undefined || nextLabel === undefined) ? null : (
-		<div className="baui-carousel-controls">
+		<div className="baui-carousel-controls" data-known={place.known} style={counted(place.count)}>
 			{position === undefined ? null : <span>{position(place.first, place.last, place.count)}</span>}
 			{previousLabel === undefined || nextLabel === undefined ? null : (
 				<>
@@ -87,7 +92,8 @@ const Carousel = ({
 		};
 	}, []);
 	// A resize can change what fits without a scroll, so measure again when a pointer reaches the row.
-	// Keyboard focus that moves into a slide scrolls the row, which measures too.
+	// Keyboard focus that moves into a slide scrolls the row, which measures too. A row that was hidden
+	// has no size on mount. Its CSS animation starts whenever it appears.
 	const update = (event: SyntheticEvent<HTMLUListElement>) => {
 		setPlace(measure(event.currentTarget));
 	};
@@ -99,6 +105,7 @@ const Carousel = ({
 				aria-label={props["aria-label"]}
 				className="baui-carousel-track"
 				tabIndex={tabIndex}
+				onAnimationStart={update}
 				onPointerEnter={update}
 				onScroll={update}
 			>

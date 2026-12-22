@@ -104,6 +104,48 @@ test("slides start at the right in RTL, where the arrows point the other way", a
 	await expect.poll(async () => lead(track, slides.first(), "rtl")).toBeCloseTo(0, 0);
 });
 
+// Opens the hidden page and returns where the text below the row sits in each of the next frames.
+const open = (page: Page) =>
+	page.evaluate(async () => {
+		const [view, below] = [document.querySelector("#view"), document.querySelector("#below")];
+		view?.removeAttribute("hidden");
+		const tops = [];
+		for (let frame = 0; frame < 12; frame += 1) {
+			await new Promise((resolve) => {
+				requestAnimationFrame(resolve);
+			});
+			tops.push(Math.round(below?.getBoundingClientRect().top ?? Number.NaN));
+		}
+		return tops;
+	});
+
+for (const { buttons, count, outcome } of [
+	{ buttons: 2, count: 6, outcome: "with its buttons and position" },
+	{ buttons: 0, count: 1, outcome: "without buttons, as its only slide fits" },
+]) {
+	test(`a row in a page that starts hidden opens ${outcome} and does not shift the page`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await mountUI(
+			page,
+			`import Carousel from "./src/components/layout/Carousel";
+			import Panel from "./src/components/layout/Panel";
+			const slides = ${JSON.stringify(names.slice(0, count))}.map((name) => h("li", { key: name }, h(Panel, null, name)));
+			const position = (first, last, count) => first + "-" + last + " / " + count;
+			render(h("div", { id: "view", hidden: true },
+				h(Carousel, { ...${JSON.stringify(labels)}, position }, slides),
+				h("p", { id: "below" }, "Orders")));`,
+			colorScheme,
+		);
+		const tops = await open(page);
+		await expect(page.getByRole("button")).toHaveCount(buttons);
+		await expect(page.getByText(/^1-[123] \/ 6$/u).filter({ visible: true })).toHaveCount(buttons / 2);
+		const settled = Math.round((await bounds(page.locator("#below"))).top);
+		expect(new Set(tops), "The text below the row stays in place").toEqual(new Set([settled]));
+	});
+}
+
 test("without scripts the row still scrolls, with no buttons", async ({ colorScheme, noScripts, page }) => {
 	const view = h(
 		Carousel,
