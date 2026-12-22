@@ -30,6 +30,30 @@ test("the icon stays centered with a visible focus ring", async ({ page }) => {
 	await captureFocus(button);
 });
 
+test("a button with the shared chevron is as large as one with an icon", async ({ colorScheme, page }) => {
+	const mark = h("span", { "aria-hidden": true, className: "baui-chevron" });
+	const buttons = h(
+		"div",
+		null,
+		h(IconButton, { "aria-label": "Add" }, h(Icon)),
+		h(IconButton, { "aria-label": "Next" }, mark),
+	);
+	await openUI(page, buttons, colorScheme);
+	// A narrow phone, a phone and a desktop each have their own size.
+	for (const [width, size] of [
+		[360, 44],
+		[390, 48],
+		[1024, 44.8],
+	] as const) {
+		await page.setViewportSize({ width, height: 640 });
+		for (const name of ["Add", "Next"]) {
+			const box = await page.getByRole("button", { name }).boundingBox();
+			expect(box?.width).toBeCloseTo(size, 0);
+			expect(box?.height).toBeCloseTo(size, 0);
+		}
+	}
+});
+
 test("an icon-only action has a square touch target and visible keyboard focus", async ({
 	colorScheme,
 	noScripts,

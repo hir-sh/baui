@@ -4,7 +4,7 @@
 	block-size: var(--baui-target);
 	padding: 0;
 
-	&:where(:has(> svg, > img)) {
+	&:where(:has(> svg, > img, > .baui-chevron)) {
 		@media (width >= 39rem) {
 			inline-size: 2.8rem;
 			block-size: 2.8rem;
