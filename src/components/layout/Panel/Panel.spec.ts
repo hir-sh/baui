@@ -3,15 +3,18 @@ import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { contrast } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import IconButton from "@/components/actions/IconButton";
 import Checkbox from "@/components/forms/Checkbox";
+import Chip from "@/components/forms/Chip";
 import Field from "@/components/forms/Field";
 import Input from "@/components/forms/Input";
 import Segmented from "@/components/forms/Segmented";
 import Select from "@/components/forms/Select";
 import Textarea from "@/components/forms/Textarea";
+import Theme from "@/components/foundations/Theme";
 
 import Panel from "./Panel";
 
@@ -170,4 +173,45 @@ test("a narrow attention card gives its text the full width at 200% text", async
 	expect(await brokenWords(region)).toEqual([]);
 	const [button, words] = await Promise.all([bounds(region.getByRole("button")), bounds(region.getByText(message))]);
 	expect(words.top).toBeGreaterThanOrEqual(button.bottom);
+});
+
+// An invalid chip's colors, and the fill of the nearest panel or theme behind it.
+const readChips = (page: Page) =>
+	page.locator(".baui-chip").evaluateAll((nodes) =>
+		nodes.map((node) => {
+			const { backgroundColor, boxShadow, color } = getComputedStyle(node);
+			const [ring = "", band = ""] = boxShadow.split(/ 0px 0px 0px \dpx inset,? ?/u);
+			const surface = node.parentElement?.closest(".baui-panel, .baui") ?? node;
+			return { backgroundColor, band, behind: getComputedStyle(surface).backgroundColor, color, ring };
+		}),
+	);
+
+test("an invalid chip shows its error ring on a hero card, and in a theme and another hero card inside it", async ({
+	colorScheme,
+	forcedColors,
+	page,
+	reducedMotion,
+}) => {
+	const chip = (name: string, props: object = {}) =>
+		h(Chip, { "aria-invalid": true, "aria-label": name, children: name, key: name, ...props });
+	const chips = [
+		chip("Paid", { defaultChecked: true }),
+		chip("Late", { tone: "blue" }),
+		chip("Lost", { tone: "red" }),
+	];
+	const nested = h(Theme, { mode: "light" }, chip("Nested"), h(Panel, { variant: "hero" }, chip("Inner")));
+	await openUI(page, h(Panel, { variant: "hero" }, chip("Open"), ...chips, nested), colorScheme);
+	// Forced colors drop shadows and draw a border in the system's mark color, which Chip's own styles cover.
+	// Reduced motion skips the fill transition that leaving them would start.
+	await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
+	const read = await readChips(page);
+	for (const { backgroundColor, behind, color, ring } of read) {
+		// The red tone's text is not the ring's red.
+		expect(contrast(color, backgroundColor)).toBeGreaterThanOrEqual(4.5);
+		expect(contrast(ring, behind)).toBeGreaterThanOrEqual(3);
+	}
+	// On a hero card a band of its color sets the ring apart from the fill. In the theme between them there is none.
+	const bands = read.map(({ band, behind }) => band === behind);
+	expect(bands).toEqual([true, true, true, true, false, true]);
+	await page.emulateMedia({ forcedColors, reducedMotion });
 });

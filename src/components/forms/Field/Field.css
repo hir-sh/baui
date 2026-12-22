@@ -6,6 +6,10 @@
 	font-size: var(--baui-text-field);
 	font-weight: var(--baui-weight-500);
 
+	& .baui-select {
+		inline-size: 100%;
+	}
+
 	& .baui-field-required {
 		margin-inline-start: var(--baui-space-2);
 		color: var(--baui-red);

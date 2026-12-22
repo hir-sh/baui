@@ -1,4 +1,7 @@
 .baui-input {
+	/* The width of a search field's clear button, and the margin that lines its cross up with the padding. */
+	--baui-clear-size: clamp(var(--baui-space-24), 25%, var(--baui-target));
+	--baui-clear-end: calc((var(--baui-chevron-size) - var(--baui-clear-size)) / 2);
 	max-inline-size: 100%;
 	accent-color: var(--baui-action);
 
@@ -14,8 +17,13 @@
 	inline-size: 100%;
 	min-inline-size: 0;
 	max-inline-size: 100%;
-	min-block-size: var(--baui-target);
-	padding: var(--baui-field-pad) var(--baui-space-16);
+
+	/* One line of text with the field padding and border, whatever the field's type. */
+	min-block-size: var(
+		--baui-field-height,
+		calc(var(--baui-text-body) * var(--baui-leading) + 2 * var(--baui-field-pad) + 2px)
+	);
+	padding: 0 var(--baui-space-16);
 	font-size: var(--baui-text-body);
 	font-weight: var(--baui-weight-450);
 	line-height: var(--baui-leading);
@@ -85,6 +93,20 @@
 	}
 }
 
+/* Browsers center one line in the field height, also in date fields, whose parts are taller than text. */
+.baui-textarea,
+.baui-select {
+	padding-block: var(--baui-field-pad);
+}
+
+/* Beside actions a field takes their height, and so does a compact select outside a Field. Where a labeled Field
+   stands in a Cluster or PanelHeader, it keeps its own height. */
+:is(.baui-filters, .baui-pagination, .baui-toolbar),
+:is(.baui-cluster, .baui-panel-header) > :is(.baui-input, .baui-input-group, .baui-picker, .baui-select, .baui-suggest),
+.baui-picker:not(.baui-field *) {
+	--baui-field-height: var(--baui-target);
+}
+
 /* The hidden placeholder option reads muted on the trigger. A real empty choice and the options in the list keep the ink color. */
 .baui-select:where(:has(> option[value=""][hidden]:checked)) {
 	color: var(--baui-mute);
@@ -100,6 +122,28 @@
 
 .baui-input:is([type="range"], [type="color"]) {
 	padding: var(--baui-space-4);
+}
+
+/* The browser's own button clears a search field. It shows a cross drawn like the shared chevron, in line with the
+   field's padding, and takes presses around it, less far in a narrow field. It fits inside the border of the lowest
+   field. WebKit would draw it paler than the text. Firefox has no button. There Escape clears the field. */
+.baui-input::-webkit-search-cancel-button {
+	align-self: center;
+	inline-size: var(--baui-clear-size);
+	block-size: calc(var(--baui-target) - 2px);
+	margin-inline-end: var(--baui-clear-end);
+	appearance: none;
+	cursor: pointer;
+	forced-color-adjust: var(--baui-chevron-adjust);
+	background: currentcolor;
+	opacity: 1;
+	mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 6 12 12M18 6 6 18'/></svg>")
+		center / var(--baui-chevron-size) no-repeat;
+}
+
+/* The button does nothing in these fields, but WebKit draws it, and an empty one would lose room for its placeholder. */
+.baui-input:is(:disabled, [readonly], :placeholder-shown)::-webkit-search-cancel-button {
+	display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -142,7 +186,9 @@
 		padding-inline-start: calc(var(--baui-space-16) + var(--baui-space-20) + var(--baui-space-8));
 	}
 
+	/* A search field's clear button ends before the slot. */
 	&:has(> .baui-input-end) > .baui-input {
+		--baui-clear-end: 0;
 		padding-inline-end: calc(var(--baui-target) + var(--baui-space-8));
 	}
 

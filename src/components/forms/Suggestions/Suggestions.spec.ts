@@ -1,6 +1,8 @@
 import { bounds } from "@e2e/bounds";
 import { checkFocus, checkTarget, chevron } from "@e2e/checks";
+import { distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
+import { inkColor } from "@e2e/ink";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
 import type { Locator, Page } from "@playwright/test";
@@ -39,7 +41,8 @@ test("the free text fallback keeps native validation and reset with scripts off"
 const mountForm = (page: Page, colorScheme: string | null | undefined, children: string) =>
 	mountUI(
 		page,
-		`import Select from "./src/components/forms/Select";
+		`import Button from "./src/components/actions/Button";
+		import Select from "./src/components/forms/Select";
 		import Suggestions from "./src/components/forms/Suggestions";
 		render(h("form", { "aria-label": "Delivery" }, ${children}));`,
 		colorScheme,
@@ -181,4 +184,66 @@ test("the open list has a name and passes the accessibility scan", async ({ colo
 	await page.getByRole("combobox", { name: "City" }).press("ArrowDown");
 	// The list stays open for the scan that follows every test.
 	await expect(page.getByRole("group", { name: "Cities" }).getByRole("option")).toBeVisible();
+});
+
+// The cross takes the text color. Its target ends before the chevron and is as large as an action's.
+const pressCross = async (page: Page, city: Locator, touch: boolean) => {
+	const [box, arrow] = [await bounds(city), await bounds(page.locator(".baui-suggest > .baui-chevron"))];
+	const reset = await bounds(page.getByRole("button", { name: "Reset" }));
+	const middle = { x: arrow.left - 8 - reset.height / 2, y: box.top + box.height / 2 };
+	const ink = await city.evaluate((element) => getComputedStyle(element).color);
+	expect(distance(await inkColor(page, { ...middle, size: 16 }), ink), "Color of the cross").toBeLessThan(10);
+	await pressAt(page, touch, arrow.left + 2, middle.y);
+	await expect(city, "A press on the chevron keeps the text").toHaveValue("Freiburg");
+	await pressAt(page, touch, middle.x - 14, middle.y + 14);
+};
+
+// Firefox draws no button in a search field. Its Escape clears the text.
+const clear = {
+	chromium: pressCross,
+	firefox: (_: Page, city: Locator) => city.press("Escape"),
+	webkit: pressCross,
+};
+
+test.describe("on a screen with three device pixels per pixel", () => {
+	test.use({ deviceScaleFactor: 3 });
+
+	test("a search field shows the shared cross and clears without selecting the text", async ({
+		browserName,
+		colorScheme,
+		hasTouch,
+		page,
+	}) => {
+		await mountForm(
+			page,
+			colorScheme,
+			`h(Suggestions, { 'aria-label': 'City', defaultValue: 'Freiburg', options: [{ value: 'Freiburg' }],
+			type: 'search' }), h(Button, { type: 'reset' }, 'Reset')`,
+		);
+		const city = page.getByRole("combobox", { name: "City" });
+		await city.focus();
+		await clear[browserName](page, city, hasTouch);
+		await expect(city).toHaveValue("");
+		await expect(city).toBeFocused();
+		await city.press("Escape");
+		await expect(city).toHaveAttribute("aria-expanded", "false");
+	});
+});
+
+test("an empty search field leaves its placeholder all the room", async ({ colorScheme, page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await mountForm(
+		page,
+		colorScheme,
+		`h(Suggestions, { 'aria-label': 'City', options: [], placeholder: 'Search for a city',
+		style: { inlineSize: '9rem' }, type: 'search' })`,
+	);
+	const city = page.getByRole("combobox", { name: "City" });
+	await city.focus();
+	const search = await city.screenshot();
+	// A text field has no clear button, so it shows the most of the placeholder.
+	await city.evaluate((input) => {
+		input.setAttribute("type", "text");
+	});
+	expect(search.equals(await city.screenshot()), "The placeholder is cut off earlier").toBe(true);
 });
