@@ -41,15 +41,25 @@
 		}
 	}
 
-	/* Focus changes the fill too, so it remains distinct when the pointer stays on the field. */
-	&:focus {
+	/* Hover shows the same ring, so the fill marks focus, also under the pointer or an error ring. Browsers paint no fill
+	   behind a slider, so its track takes the ring's color. The select in the list lifts this rule above the clear fill
+	   of compact triggers and the read-only fill. */
+	&:is(:focus, select:focus) {
+		accent-color: var(--baui-focus);
 		outline-style: solid;
-		background-color: var(--baui-panel);
-	}
+		background-color: var(--baui-focus-fill);
 
-	/* Every select takes the hover fill instead. Period triggers rest on the panel color, so it would not mark their focus. */
-	&:is(select):focus {
-		background-color: var(--baui-hover);
+		/* Forced colors drop the fill, and only a field that takes typing shows a caret. The others mix some selection
+		   color into the canvas. Without their own system colors the browser would paint a plate behind the text. */
+		@media (forced-colors: active) {
+			&:read-only {
+				--baui-focus-fill: color-mix(in srgb, Highlight 25%, Canvas);
+				--baui-mute: CanvasText;
+				color: CanvasText;
+				accent-color: CanvasText;
+				forced-color-adjust: none;
+			}
+		}
 	}
 
 	&[readonly] {
