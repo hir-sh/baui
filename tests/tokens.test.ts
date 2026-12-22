@@ -116,3 +116,12 @@ it("declares the accent on every theme element and replaces it there in forced c
 	expect(accent.plain).toEqual(scopes(colorScope));
 	expect(accent.forced).toEqual(expect.arrayContaining(accent.plain));
 });
+
+it("starts the error colors of hero panels again wherever the theme colors start again", () => {
+	const reset = [...rules("src/components/layout/Panel/Panel.css")].find(
+		([selector, values]) => selector.startsWith(":where(") && values.has("--baui-error-ring"),
+	);
+	// Fields with their own theme are left out.
+	const found = scopes(reset?.[0] ?? "").map((scope) => scope.replace(/:not\(.*\)$/u, ""));
+	expect(found).toEqual(scopes(colorScope).filter((scope) => scope !== ":root"));
+});
