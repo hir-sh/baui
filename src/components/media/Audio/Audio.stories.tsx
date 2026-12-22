@@ -17,13 +17,17 @@ export const Playground = example(
 			<Stack>
 				<Audio {...props} />
 				<Text size="sm" tone="muted">
-					{props.lang === "ar" ? "النص: ثلاث نغمات متصاعدة." : "Transcript: Three rising notes."}
+					{props.lang === "ar-EG" ? "النص: ثلاث نغمات متصاعدة." : "Transcript: Three rising notes."}
 				</Text>
 			</Stack>
 		</Panel>
 	),
 );
 
-export const Translated = translated(Playground, { ...arabicLabels, "aria-label": "صوت تنبيه وصول طلب جديد" });
+export const Translated = translated(Playground, {
+	...arabicLabels,
+	lang: "ar-EG",
+	"aria-label": "صوت تنبيه وصول طلب جديد",
+});
 
 export const BrowserControls = { ...Playground, args: { ...Playground.args, labels: undefined } };

@@ -23,7 +23,11 @@ export const Playground = example(
 	),
 );
 
-export const Translated = translated(Playground, { ...arabicVideoLabels, "aria-label": "عرض تطور إيرادات المتجر" });
+export const Translated = translated(Playground, {
+	...arabicVideoLabels,
+	lang: "ar-EG",
+	"aria-label": "عرض تطور إيرادات المتجر",
+});
 
 export const NotLoaded = { ...Playground, args: { ...Playground.args, preload: "none" } };
 

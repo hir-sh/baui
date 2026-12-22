@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { captions, fire, handled, labels, model, shape } from "@tests/media";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -123,6 +123,23 @@ it("reads the position with the caller's words and the page language's digits", 
 	expect(screen.getByRole("group")).not.toHaveAttribute("aria-label");
 });
 
+it("follows the language the player inherits until it goes", async () => {
+	const media = model();
+	const player = <Audio ref={media.attach} captions={captions} labels={labels} title="Note" />;
+	const { container, unmount } = render(<section lang="ar-EG">{player}</section>);
+	media.state.duration = 65;
+	fire(media.element(), "durationchange");
+	const read = () => screen.getByRole("slider").getAttribute("aria-valuetext");
+	expect(read()).toBe("٠:٠٠ / ١:٠٥");
+	container.querySelector("section")?.setAttribute("lang", "en");
+	await waitFor(() => {
+		expect(read()).toBe("0:00 / 1:05");
+	});
+	const stop = vi.spyOn(MutationObserver.prototype, "disconnect");
+	unmount();
+	expect(stop).toHaveBeenCalled();
+});
+
 it("names the group like the media element and keeps a live stream's slider at its start", () => {
 	const media = model();
 	render(
@@ -177,7 +194,9 @@ it("stops following the media element once the player goes", () => {
 });
 
 it("reads times as a clock in the page's digits", () => {
+	// An empty or malformed page language falls back to the browser's instead of throwing.
 	expect(clock(65, "")).toBe(clock(65, undefined));
+	expect(clock(65, "en_US")).toBe(clock(65, undefined));
 	expect(clock(0, "en")).toBe("0:00");
 	expect(clock(59.9, "en")).toBe("0:59");
 	expect(clock(605, "en")).toBe("10:05");

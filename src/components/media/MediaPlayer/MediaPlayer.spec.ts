@@ -116,3 +116,33 @@ test("in a right-to-left page, the video's toggles show captions and fill the sc
 
 	await checkFill(page, group.getByRole("button", { name: "ملء الشاشة" }), "إيرادات الأسبوع");
 });
+
+test("the times follow the language of the page and keep their reading order", async ({ colorScheme, page }) => {
+	await serve(page);
+	await mountUI(
+		page,
+		`import Audio from "./src/components/media/Audio";
+		render(h(Audio, { "aria-label": "Voice note", src: "/chime.wav", preload: "auto",
+			captions: ${JSON.stringify(captions)}, labels: ${JSON.stringify(labels)} }));`,
+		colorScheme,
+	);
+	const slider = page.getByRole("slider", { name: "Seek" });
+	await expect(slider).toHaveAttribute("aria-valuetext", "0:00 / 0:01");
+	// The page changes its language while the player is paused, so no media event reports it.
+	await page.evaluate(() => {
+		Object.assign(document.documentElement, { dir: "rtl", lang: "ar-EG" });
+	});
+	await expect(slider).toHaveAttribute("aria-valuetext", "٠:٠٠ / ٠:٠١");
+	const [elapsed, total] = [page.getByText("٠:٠٠", { exact: true }), page.getByText("٠:٠١", { exact: true })];
+	expect((await bounds(elapsed)).left).toBeGreaterThan((await bounds(total)).right);
+	// The hour or minute stays left of the seconds, as every clock with these digits reads.
+	const order = await total.evaluate((element) =>
+		[0, 1, 2, 3].map((index) => {
+			const digit = document.createRange();
+			digit.setStart(element.firstChild ?? element, index);
+			digit.setEnd(element.firstChild ?? element, index + 1);
+			return digit.getBoundingClientRect().left;
+		}),
+	);
+	expect(order).toEqual([...order].sort((a, b) => a - b));
+});
