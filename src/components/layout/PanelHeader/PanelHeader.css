@@ -13,19 +13,26 @@
 		color: var(--baui-mute);
 
 		& + * {
+			align-self: center;
 			margin-inline-start: auto;
 		}
 	}
 
 	@media (width >= 39rem) {
-		min-block-size: 2.625rem;
+		min-block-size: var(--baui-target);
 		margin-block-end: var(--baui-space-16);
+
+		/* Center the first line of every title on a control's height, so neighboring panels share one line. */
+		& > :where(h1, h2, h3, h4, h5, h6):first-child {
+			align-self: baseline;
+			padding-block-start: calc((var(--baui-target) - 1lh) / 2);
+		}
 	}
 
 	@media (width < 39rem) {
 		row-gap: var(--baui-space-20);
 
-		& > h2 {
+		& > :is(h2, .baui-panel-subtitle) {
 			text-box: trim-both cap alphabetic;
 		}
 
