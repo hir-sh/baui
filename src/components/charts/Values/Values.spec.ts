@@ -1,5 +1,5 @@
 import { brokenWords, enlarge, lineCount } from "@e2e/brokenWords";
-import { checkTarget, chevron } from "@e2e/checks";
+import { checkFocus, checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
@@ -34,9 +34,10 @@ test("keyboard and pointer users can inspect exact readings without scripts", as
 	const toggle = page.locator("summary");
 	await checkTarget(toggle);
 	await toggle.focus();
+	await checkFocus(toggle);
 	await page.keyboard.press("Space");
 	await expect(page.getByRole("table", { name: series.caption })).toBeVisible();
-	await expect(toggle).toBeFocused();
+	await checkFocus(toggle);
 	await openUI(noScripts, node, colorScheme);
 	await openTable(noScripts, hasTouch);
 	await expect(noScripts.getByRole("rowheader", { name: "Wed" })).toBeVisible();
@@ -69,10 +70,14 @@ test("the table keeps dates and amounts whole at 200% text and scrolls from the 
 		colorScheme,
 	);
 	await enlarge(page);
-	await page.locator("summary").focus();
+	const toggle = page.locator("summary");
+	await toggle.focus();
+	await toggle.scrollIntoViewIfNeeded();
+	await checkFocus(toggle);
 	await page.keyboard.press("Space");
 	const table = page.getByRole("table", { name: series.caption });
 	await expect(table).toBeVisible();
+	await checkFocus(toggle);
 	const cells = await table.locator("tbody > tr > *").all();
 	expect(Math.max(...(await Promise.all(cells.map(lineCount))))).toBe(1);
 	expect(await brokenWords(table)).toEqual([]);

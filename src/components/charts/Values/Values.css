@@ -75,13 +75,13 @@
 	}
 }
 
-/* At large text sizes the table can be wider than the chart. It scrolls on its own, and the arrow keys
-   scroll it from the toggle. */
+/* At large text sizes the table can be wider than a narrow chart. It scrolls on its own, and the arrow keys
+   scroll it from the toggle. A scroll box cuts off the toggle's focus ring, so the ring moves inside. */
 .baui-chart details {
-	overflow-x: auto;
-	scroll-timeline: --baui-amounts inline;
-
 	@container (width < 20rem) {
+		overflow-x: auto;
+		scroll-timeline: --baui-amounts inline;
+
 		& > summary {
 			outline-offset: calc(-1 * var(--baui-space-3));
 		}
