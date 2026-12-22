@@ -153,3 +153,62 @@ test("Focus follows into another month when the caller accepts the move later", 
 	await expect(page.getByRole("heading", { name: "January 2027" })).toBeVisible();
 	await checkFocus(page.getByRole("button", { name: "Sunday, January 10, 2027, 0 events" }));
 });
+
+const dayView = (dir: string, max?: string) =>
+	h(
+		"div",
+		{ dir, style: max === undefined ? {} : { "--baui-day-view-max": max } },
+		h(EventCalendar, {
+			...props,
+			defaultDate: "2026-12-10",
+			defaultView: "day",
+			labels: {
+				...texts,
+				more: String,
+				events: String,
+				views: { name: "View", day: "Day", month: "Month", previousDay: "Previous day", nextDay: "Next day" },
+			},
+		}),
+	);
+
+// Distance of an element's sides from the left and right content edges of its panel.
+const insets = (element: Locator) =>
+	element.evaluate((node) => {
+		const panel = node.closest(".baui-event-calendar") ?? node;
+		const { paddingLeft, paddingRight } = getComputedStyle(panel);
+		const box = node.getBoundingClientRect();
+		const start = panel.getBoundingClientRect().left + panel.clientLeft;
+		return {
+			left: Math.round(Math.abs(box.left - start - Number.parseFloat(paddingLeft))),
+			right: Math.round(Math.abs(start + panel.clientWidth - Number.parseFloat(paddingRight) - box.right)),
+		};
+	});
+
+test("The day view fills a wide panel", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await openUI(page, dayView("ltr"), colorScheme);
+	const cards = page.locator(".baui-event > span");
+	await expect(cards).toHaveCount(4);
+	for (const card of await cards.all()) {
+		expect((await insets(card)).right).toBe(0);
+	}
+});
+
+test("The week's outer days line up with the timeline, also under an app's own width limit", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	for (const [dir, max] of [["ltr"], ["rtl"], ["ltr", "30rem"], ["rtl", "30rem"]] as const) {
+		await openUI(page, dayView(dir, max), colorScheme);
+		const timeline = await insets(page.locator(".baui-day-timeline"));
+		expect(timeline.left === 0 && timeline.right === 0).toBe(max === undefined);
+		const week = page.locator(".baui-week-day");
+		await expect(week).toHaveCount(7);
+		const days = await Promise.all((await week.all()).map(insets));
+		expect({
+			left: Math.min(...days.map((day) => day.left)),
+			right: Math.min(...days.map((day) => day.right)),
+		}).toEqual(timeline);
+	}
+});

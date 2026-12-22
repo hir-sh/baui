@@ -1,7 +1,9 @@
 /* Days share the row equally. A day only grows when its weekday needs the room, and large
-   text or long names make the strip scroll, never the page. The padding keeps edge focus rings inside. */
+   text or long names make the strip scroll, never the page. The padding keeps edge focus rings inside,
+   and a width set on the strip counts only the days. */
 .baui-week-strip {
 	--baui-week-ring: calc(var(--baui-space-3) + var(--baui-space-2));
+	box-sizing: content-box;
 	display: flex;
 	gap: var(--baui-space-4);
 	justify-content: space-between;
