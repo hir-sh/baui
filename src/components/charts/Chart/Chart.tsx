@@ -3,12 +3,8 @@ import Lines from "@/components/charts/Lines";
 import Readout from "@/components/charts/Readout";
 import Values from "@/components/charts/Values";
 import { classes } from "@/shared/classes";
+import { percent, position } from "@/shared/plot";
 import type { ChartProps, Plot } from "@/types/chart";
-
-const position = (index: number, count: number, bars: boolean) =>
-	bars || count === 1 ? (index + 0.5) / count : index / (count - 1);
-
-const percent = (n: number) => `${String(Number(n.toFixed(3)))}%`;
 
 const tickLabels = (data: ChartProps["data"], bars: boolean) => (
 	<div aria-hidden="true" className="baui-chart-ticks" data-bars={bars}>
