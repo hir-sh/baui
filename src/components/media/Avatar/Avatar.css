@@ -1,5 +1,4 @@
 .baui-avatar {
-	--baui-avatar-size: var(--baui-space-32);
 	flex: none;
 	inline-size: var(--baui-avatar-size);
 	block-size: var(--baui-avatar-size);
@@ -7,15 +6,24 @@
 	background: var(--baui-soft);
 	border-radius: 50%;
 
-	&[data-size="sm"] {
+	/* A table cell reads the size of its avatar to reserve the space. */
+	&,
+	:where([data-cell="primary"]):has(> &) {
+		--baui-avatar-size: var(--baui-space-32);
+	}
+
+	&[data-size="sm"],
+	:where([data-cell="primary"]):has(> &[data-size="sm"]) {
 		--baui-avatar-size: var(--baui-space-24);
 	}
 
-	&[data-size="lg"] {
+	&[data-size="lg"],
+	:where([data-cell="primary"]):has(> &[data-size="lg"]) {
 		--baui-avatar-size: var(--baui-space-40);
 	}
 
-	&[data-size="xl"] {
+	&[data-size="xl"],
+	:where([data-cell="primary"]):has(> &[data-size="xl"]) {
 		--baui-avatar-size: var(--baui-space-48);
 	}
 
@@ -33,11 +41,36 @@
 		}
 	}
 
+	/* A flex cell would not center in its row, so the cell adds the avatar's space to its own padding. */
+	.baui-table [data-cell="primary"]:where(:has(> &:first-child)) {
+		--baui-cell-avatar: calc(var(--baui-avatar-size) + var(--baui-record-avatar-gap));
+		position: relative;
+		box-sizing: content-box;
+		block-size: var(--baui-avatar-size);
+		padding-inline-start: calc(var(--baui-space-8) + var(--baui-cell-avatar));
+
+		@container (width >= 57rem) {
+			padding-inline-start: calc(var(--baui-space-16) + var(--baui-cell-avatar));
+		}
+	}
+
+	.baui-table [data-cell="primary"] > &:where(:first-child) {
+		position: absolute;
+		inset-block: var(--baui-table-pad);
+		margin-block: auto;
+		margin-inline: calc(-1 * var(--baui-cell-avatar)) 0;
+	}
+
+	.baui-table :where(tr:nth-last-child(1 of :not([hidden]))) > [data-cell="primary"] > & {
+		inset-block-end: var(--baui-space-4);
+	}
+
 	.baui-table [data-cell="primary"] > &:where(img) {
 		background: transparent;
 	}
 
-	.baui-table [data-cell="primary"] > & {
+	.baui-table [data-cell="primary"] > &,
+	.baui-table :where([data-cell="primary"]):has(> &) {
 		@container (width < 15.5rem) {
 			--baui-avatar-size: 1.65rem;
 		}

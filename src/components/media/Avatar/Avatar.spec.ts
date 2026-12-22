@@ -1,6 +1,10 @@
+import { bounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
+
+import DataTable from "@/components/data/DataTable";
 
 import Avatar from "./Avatar";
 
@@ -14,3 +18,85 @@ test("a wide portrait is cropped to a circle without stretching", async ({ color
 	await expect(portrait).toHaveCSS("width", "32px");
 	await expect(portrait).toHaveCSS("height", "32px");
 });
+
+const src = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="teal"/></svg>')}`;
+const people = [
+	{ name: "Avery Lee", src },
+	{ name: "Mia Chen", size: "sm", src },
+	{ name: "Kai Reed", size: "xl", src },
+	{ name: "Sam Rivera" },
+	{ name: "Alexandria Montgomery of the northern warehouse", src },
+	{ name: "Noor Haddad", src },
+] as const;
+
+const customers = (width: string, compact = false) => {
+	const head = ["Customer", "Product", "Amount"].map((label) => h("th", { key: label, scope: "col" }, label));
+	const rows = people.map(({ name, ...avatar }) =>
+		h(
+			"tr",
+			{ key: name },
+			h("td", { "data-cell": "primary" }, h(Avatar, { alt: "", name, ...avatar }), name),
+			h("td", { "data-cell": "secondary" }, "Bag"),
+			h("td", { "data-cell": "amount", style: { height: compact ? undefined : "8rem" } }, "$10"),
+		),
+	);
+	const scrollProps = { style: { maxWidth: "100%", width } };
+	return h(
+		DataTable,
+		{ "aria-label": "Customers", compact, scrollProps },
+		h("thead", null, h("tr", null, head)),
+		h("tbody", null, rows),
+	);
+};
+
+// The text itself, since a cell's own box can fill the row while its content sits off center.
+const textBox = (cell: Locator) =>
+	cell.evaluate((element) => {
+		const range = document.createRange();
+		range.selectNodeContents(element.lastChild ?? element);
+		const { height, left, right, top } = range.getBoundingClientRect();
+		return { left, middle: top + height / 2, right };
+	});
+
+const measure = async (row: Locator) => {
+	const avatar = await bounds(row.locator(".baui-avatar"));
+	const name = await textBox(row.locator("[data-cell=primary]"));
+	return {
+		avatar: avatar.top + avatar.height / 2,
+		gap: Math.max(name.left - avatar.right, avatar.left - name.right),
+		name: name.middle,
+		other: (await textBox(row.locator("[data-cell=secondary]"))).middle,
+		sides: [avatar.left, avatar.right],
+	};
+};
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`centers with the name in tall table rows in ${dir}`, async ({ colorScheme, page }) => {
+		for (const width of ["26rem", "60rem"]) {
+			await openUI(page, customers(width), colorScheme, dir);
+			const label = await textBox(page.getByRole("columnheader", { name: "Customer" }));
+			for (const { name: person } of people) {
+				const row = page.getByRole("row", { name: person });
+				const { avatar, gap, name, other, sides } = await measure(row);
+				expect(Math.abs(name - other), `${person} against the next cell`).toBeLessThanOrEqual(1);
+				expect(Math.abs(avatar - other), `Avatar of ${person} against the next cell`).toBeLessThanOrEqual(1.5);
+				expect(gap, `Space beside every line of ${person}`).toBeCloseTo(10.4, 0);
+				expect(sides[dir === "rtl" ? 1 : 0], "Avatar against the column label").toBeCloseTo(
+					dir === "rtl" ? label.right : label.left,
+					0,
+				);
+				await expect(row.locator("[data-cell=primary]")).toHaveCSS("display", "table-cell");
+			}
+		}
+	});
+
+	test(`stays beside the name in compact records in ${dir}`, async ({ colorScheme, page }) => {
+		await openUI(page, customers("20rem", true), colorScheme, dir);
+		for (const { name: person } of people) {
+			const { avatar, gap, name, other } = await measure(page.getByRole("row", { name: person }));
+			expect(Math.abs(name - avatar), `${person} against the avatar`).toBeLessThanOrEqual(1.5);
+			expect(gap, `Space beside every line of ${person}`).toBeCloseTo(10.4, 0);
+			expect(other, "Details below the name").toBeGreaterThan(name);
+		}
+	});
+}
