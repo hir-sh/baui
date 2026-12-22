@@ -16,15 +16,6 @@
 		border: 0;
 	}
 
-	/* The arrows point the way the pages run. */
-	& .baui-icon {
-		inline-size: var(--baui-space-18);
-
-		&:dir(rtl) {
-			scale: -1 1;
-		}
-	}
-
 	/* An arrow at the first or last page keeps its place, so the pages never shift. It does not react to the pointer. */
 	& > [aria-disabled="true"] {
 		cursor: not-allowed;

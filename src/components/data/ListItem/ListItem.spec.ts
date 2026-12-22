@@ -42,8 +42,8 @@ test("a long linked row wraps its text, keeps its badge whole and flips the chev
 		page
 			.getByRole("list", { name })
 			.locator(".baui-list-chevron")
-			.evaluate((icon) => getComputedStyle(icon).scale);
-	expect([await flip("ltr"), await flip("rtl")]).toEqual(["none", "-1 1"]);
+			.evaluate((icon) => getComputedStyle(icon).rotate);
+	expect([await flip("ltr"), await flip("rtl")]).toEqual(["-90deg", "90deg"]);
 });
 
 test("a narrow row puts its badge under the text and keeps the chevron at the end", async ({ colorScheme, page }) => {

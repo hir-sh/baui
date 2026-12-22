@@ -16,9 +16,26 @@
 	flex: none;
 	inline-size: var(--baui-chevron-size);
 	block-size: var(--baui-chevron-size);
-	forced-color-adjust: none;
+	forced-color-adjust: var(--baui-chevron-adjust);
 	background-color: currentcolor;
 	mask: var(--baui-chevron) center / contain no-repeat;
+}
+
+/* Points along the line, such as to the next page or a linked row, and mirrors in right-to-left text. */
+.baui-chevron[data-toward="end"] {
+	rotate: -90deg;
+
+	&:dir(rtl) {
+		rotate: 90deg;
+	}
+}
+
+.baui-chevron[data-toward="start"] {
+	rotate: 90deg;
+
+	&:dir(rtl) {
+		rotate: -90deg;
+	}
 }
 
 @media (prefers-reduced-motion: no-preference) {

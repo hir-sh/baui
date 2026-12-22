@@ -16,3 +16,15 @@ test("decorative line art keeps its size and follows the control color", async (
 	const foreground = await close.evaluate((element) => getComputedStyle(element).color);
 	await expect(drawing.locator("path")).toHaveCSS("stroke", foreground);
 });
+
+test("a chevron keeps the text color when the system forces its own", async ({ colorScheme, forcedColors, page }) => {
+	// A light theme under a dark palette, where the theme's ink would vanish.
+	await page.emulateMedia({ colorScheme: "dark", forcedColors: "active" });
+	const chevron = h("span", { "aria-hidden": true, className: "baui-chevron" });
+	await openUI(page, h("button", { type: "button" }, "Details", chevron), "light");
+	const button = page.getByRole("button", { name: "Details" });
+	const ink = await button.evaluate((element) => getComputedStyle(element).color);
+	await expect(button.locator(".baui-chevron")).toHaveCSS("background-color", ink);
+	// The accessibility scan after the test reads the theme's own colors.
+	await page.emulateMedia({ colorScheme, forcedColors });
+});

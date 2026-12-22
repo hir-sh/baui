@@ -27,7 +27,7 @@ it("adds a subtitle after the heading and a named link with a hidden chevron", (
 	const header = screen.getByRole("heading", { name: "This week" }).parentElement;
 	const link = screen.getByRole("link", { name: "Calendar" });
 	expect(link).toHaveAttribute("href", "/calendar");
-	expect(link.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+	expect(link.querySelector(".baui-chevron")).toHaveAttribute("aria-hidden", "true");
 	expect(header?.children[1]).toHaveTextContent("1 to 7 Dec");
 	expect(header?.lastElementChild).toBe(link);
 });

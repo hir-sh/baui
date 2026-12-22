@@ -40,6 +40,7 @@ export const tokens = {
 	"--baui-chart-top": "var(--baui-chart-top)",
 	"--baui-chat-tint": "var(--baui-chat-tint)",
 	"--baui-chevron": "var(--baui-chevron)",
+	"--baui-chevron-adjust": "var(--baui-chevron-adjust)",
 	"--baui-chevron-size": "var(--baui-chevron-size)",
 	"--baui-corner-scale": "var(--baui-corner-scale)",
 	"--baui-curve": "var(--baui-curve)",

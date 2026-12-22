@@ -235,7 +235,7 @@ it("shows an icon per item and leaves keys from nested content alone", () => {
 			]}
 		/>,
 	);
-	expect(item("Docs").querySelectorAll("svg")).toHaveLength(2);
+	expect(item("Docs").querySelectorAll(".baui-chevron, svg")).toHaveLength(2);
 	expect(screen.getByTestId("folder").nextElementSibling).toHaveTextContent("Docs");
 	expect(fireEvent.keyDown(screen.getByText("Docs"), { key: "ArrowRight" })).toBe(true);
 	expect(item("Docs")).toHaveAttribute("aria-expanded", "false");
@@ -246,5 +246,5 @@ it("renders the open items and the selection in server markup", () => {
 		<Tree aria-label="Categories" defaultExpanded={["bags"]} defaultValue="totes" items={items} />,
 	);
 	expect(markup.match(/hidden=""/gu)).toHaveLength(1);
-	expect(markup).toMatch(/aria-selected="true"[^>]*tabindex="0"[^>]*><svg/u);
+	expect(markup).toMatch(/aria-selected="true"[^>]*tabindex="0"[^>]*><span aria-hidden="true" class="baui-chevron/u);
 });

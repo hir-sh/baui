@@ -8,7 +8,6 @@ import {
 	useState,
 } from "react";
 
-import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
 
 import { branch, flatten, type Row, type TreeItem } from "./flatten";
@@ -136,11 +135,7 @@ const onRowKey =
 		actions[move.kind]();
 	};
 
-const chevron = () => (
-	<Icon className="baui-tree-chevron">
-		<path d="m6 9 6 6 6-6" />
-	</Icon>
-);
+const chevron = () => <span aria-hidden="true" className="baui-chevron baui-tree-chevron" />;
 
 /**
  * Shows a hierarchy to pick from, such as product categories, folders or teams. Arrow keys move,

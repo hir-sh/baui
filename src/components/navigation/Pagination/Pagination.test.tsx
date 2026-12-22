@@ -179,8 +179,8 @@ it("keeps the same arrows while paging, so focus stays on them", async () => {
 	};
 	render(<Pager />);
 	const forward = screen.getByRole("button", { name: "Next" });
-	expect(forward.querySelector("svg")).not.toBeNull();
-	expect(screen.getByRole("button", { name: "Previous" }).querySelector("svg")).not.toBeNull();
+	expect(forward.querySelector(".baui-chevron")).not.toBeNull();
+	expect(screen.getByRole("button", { name: "Previous" }).querySelector(".baui-chevron")).not.toBeNull();
 	await user.click(forward);
 	await user.click(forward);
 	expect(screen.getByRole("button", { name: "3" })).toHaveAttribute("aria-current", "page");
