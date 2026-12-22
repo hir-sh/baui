@@ -1,12 +1,20 @@
 import stylelint from "stylelint";
 import { expect, it } from "vitest";
 
+import settings from "../../.stylelintrc.json" with { type: "json" };
+import chevrons from "../../tools/architecture/chevrons.ts";
+
+// The config names its own rule by path. Stylelint would load that file outside Vitest, and coverage
+// cannot merge the two copies, so the test passes the rule itself.
+const config = { ...settings, plugins: [chevrons] };
+
 // Runs the repository's stylelint config on one declaration in a component file, for the color rules.
 const rejects = async (declaration: string) => {
 	const { results } = await stylelint.lint({
 		code: `.baui-card {\n\t${declaration};\n}\n`,
 		codeFilename: "src/components/data/Card/Card.css",
-		configFile: ".stylelintrc.json",
+		config,
+		configBasedir: process.cwd(),
 	});
 	return (results[0]?.warnings ?? []).some(({ rule }) => rule === "declaration-property-value-disallowed-list");
 };

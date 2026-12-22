@@ -24,7 +24,8 @@ export default defineConfig({
 				"tools/ci/shard.ts",
 				"tools/docs/{readme,rendered}.ts",
 				"tools/agents/{metrics,report,transcript}.ts",
-				"tools/visual/{corners,references,spacing,tints}.ts",
+				"tools/architecture/chevrons.ts",
+				"tools/visual/{behavior,corners,families,references,spacing,tints}.ts",
 				"tools/catalog/{init,kit,lookup,mcp}.js",
 			],
 			exclude: [

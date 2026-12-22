@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Interaction check fixtures</title>
+		<link rel="stylesheet" href="../../src/tokens/theme.css" />
+		<link rel="stylesheet" href="behavior.css" />
+	</head>
+	<body>
+		<main class="baui">
+			<h1>Interaction</h1>
+			<section id="good" class="baui-good" aria-label="Interaction states that follow Forma">
+				<input class="baui-input" aria-label="Order number" />
+				<input class="baui-input" type="checkbox" aria-label="Gift" />
+				<span class="baui-input-group"
+					><input class="baui-input" aria-label="Search" style="padding-inline-start: 2.5rem"
+				/></span>
+				<div class="baui-error"><input class="baui-input" aria-label="Email" aria-invalid="true" /></div>
+				<div class="baui-chart-graph"><span class="baui-readout">$28</span></div>
+				<div class="baui-hint">
+					<button class="baui-tab" type="button">Export</button><span class="baui-readout">As a file</span>
+				</div>
+			</section>
+			<section id="rows" class="baui-good" aria-label="Hover fills that follow Forma">
+				<a class="baui-row" href="#orders">Orders</a>
+				<div class="baui-spoken">
+					<a class="baui-row" href="#new">New <span>Three orders are waiting for you</span></a>
+				</div>
+				<div class="baui-marked"><a class="baui-row" href="#late">Late</a></div>
+				<a class="baui-row baui-branch" href="#bags"><span class="baui-chevron"></span>Bags</a>
+				<div class="baui-labeled">
+					<a class="baui-row" href="#plans">Plans <b>New</b></a>
+				</div>
+				<div class="baui-strip baui-full"><a class="baui-row" href="#returns">Returns</a></div>
+				<table>
+					<tbody>
+						<tr>
+							<td class="baui-day"><button type="button">12</button></td>
+						</tr>
+					</tbody>
+				</table>
+				<div class="baui-strip"><button class="baui-sort" type="button">Price</button></div>
+			</section>
+			<section id="popups" class="baui-good" aria-label="Popups that follow Forma">
+				<button class="baui-tab" type="button" popovertarget="drawer">Menu</button>
+				<div id="drawer" class="baui-panel baui-drawer" popover>Covers the page</div>
+				<div class="baui-tabs" role="tablist" aria-label="Orders">
+					<button class="baui-tab" type="button" aria-selected="true" role="tab">Open</button>
+					<button class="baui-tab" type="button" aria-selected="false" role="tab" tabindex="-1">Sent</button>
+				</div>
+				<button class="baui-trigger" type="button" popovertarget="near">Details</button>
+				<div id="near" class="baui-panel" popover>Next to its button</div>
+			</section>
+			<section id="bad" class="baui-bad" aria-label="Interaction states that break Forma">
+				<input class="baui-input" aria-label="Customer" />
+				<a class="baui-row" href="#customers">Customers</a>
+				<div class="baui-strip"><button class="baui-sort" type="button">Plan</button></div>
+				<div class="baui-chart-graph"><span class="baui-readout">$42</span></div>
+				<a class="baui-row" href="#delete" data-variant="ghost">Delete</a>
+				<div class="baui-tabs" role="tablist" aria-label="Orders">
+					<button class="baui-tab" type="button" aria-selected="true" role="tab">Paid</button>
+					<button class="baui-tab" type="button" aria-selected="false" role="tab" tabindex="-1">Late</button>
+				</div>
+				<button class="baui-trigger baui-covered" type="button" popovertarget="over">Filter</button>
+				<div id="over" class="baui-panel baui-over" popover>On top of its button</div>
+				<button class="baui-trigger" type="button" popovertarget="far">More</button>
+				<div id="far" class="baui-panel" popover>Away from its button</div>
+				<p class="baui-tip" role="tooltip">Shown at rest</p>
+			</section>
+		</main>
+	</body>
+</html>

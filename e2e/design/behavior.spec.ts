@@ -1,0 +1,80 @@
+import type { Page } from "@playwright/test";
+
+import { inspectBehavior } from "../../tools/visual/interact.ts";
+import { inspectFamilies, inspectQuiet, measure } from "../../tools/visual/members.ts";
+import { expect, openFixture, test } from "../fixture.ts";
+
+// Opens the examples. The good field and value are the references the others are compared with.
+const openExamples = async (page: Page) => {
+	// Forced colors repaint hover fills and outlines, which these rules measure.
+	await page.emulateMedia({ forcedColors: "none" });
+	await openFixture(page, new URL("./behavior.html", import.meta.url), [
+		new URL("./behavior.css", import.meta.url),
+		new URL("../../src/tokens/theme.css", import.meta.url),
+	]);
+	const good = page.locator("#good");
+	const references = new Map([
+		["readout", await measure(good.locator(".baui-readout").first())],
+		["field", await measure(good.locator(".baui-input").first())],
+	]);
+	const reference = (family: string) => references.get(family);
+	const restore = async () => page.mouse.move(0, 0);
+	return {
+		good,
+		rows: page.locator("#rows"),
+		popups: page.locator("#popups"),
+		bad: page.locator("#bad"),
+		reference,
+		context: { all: true, reference, restore },
+	};
+};
+
+test("interaction checks pass states that follow Forma", async ({ page }) => {
+	const { context, good, reference } = await openExamples(page);
+	expect(await inspectQuiet(good)).toEqual([]);
+	expect(await inspectFamilies(good, reference)).toEqual([]);
+	expect(await inspectBehavior(good, context)).toEqual([]);
+});
+
+test("interaction checks pass hover fills with even room", async ({ page }) => {
+	const { context, rows } = await openExamples(page);
+	expect(await inspectBehavior(rows, context)).toEqual([]);
+});
+
+test("interaction checks pass popups beside their button and a drawer", async ({ page }) => {
+	const { context, popups } = await openExamples(page);
+	expect(await inspectBehavior(popups, context)).toEqual([]);
+});
+
+test("interaction checks name states that break Forma", async ({ page }) => {
+	const { bad, context, reference } = await openExamples(page);
+	expect(await inspectQuiet(bad)).toEqual([
+		"Rest: p.baui-tip shows before any interaction. Open it on interaction or from a prop.",
+	]);
+	expect(await inspectFamilies(bad, reference)).toEqual([
+		"Family: input.baui-input in section.baui-bad has 4px 16px 12px 16px padding, not 8px 16px 8px 16px, unlike input.baui-input in section.baui-good.",
+		"Family: input.baui-input in section.baui-bad sets its text 4px above the middle. Center it.",
+	]);
+	expect(await inspectBehavior(bad, context)).toEqual([
+		expect.stringMatching(
+			/^State: input\.baui-input in section\.baui-bad shows no outline on hover and 2px outline .+ on focus\./u,
+		),
+		"State: input.baui-input in section.baui-bad has a 1px error outline when invalid. Use the focus outline's 2px.",
+		"State: input.baui-input in section.baui-bad has a 1px error outline when invalid and hovered. Use the focus outline's 2px.",
+		expect.stringMatching(
+			/^State: input\.baui-input in section\.baui-bad shows 2px outline .+ \+ 1px border .+ when invalid and focused\./u,
+		),
+		expect.stringMatching(
+			/^Hover: a\.baui-row in section\.baui-bad content touches the edge of its hover background \([\d.]+px 12px [\d.]+px 0px\)\./u,
+		),
+		"Hover: button.baui-sort in div.baui-strip's cell content touches the edge of its hover background (0px 4px 0px 4px). Keep room on every side.",
+		'Family: span.baui-readout in div.baui-chart-graph draws its chevron as glyph "" 8x8, not none, has a 12px radius, not a 8px radius, unlike span.baui-readout in div.baui-chart-graph.',
+		// Another variant of the row, and a tab that only the pointer reaches.
+		expect.stringMatching(/^Hover: a\.baui-row in section\.baui-bad content .+ \([\d.]+px 0px [\d.]+px 0px\)\./u),
+		expect.stringMatching(/^Hover: button\.baui-tab in div\.baui-tabs content .+ \([\d.]+px 0px [\d.]+px 0px\)\./u),
+		"Overlay: button.baui-trigger in section.baui-bad opens on top of its trigger. Anchor it beside the trigger.",
+		expect.stringMatching(
+			/^Overlay: button\.baui-trigger in section\.baui-bad opens .+ from its trigger\. Anchor it to the trigger\.$/u,
+		),
+	]);
+});

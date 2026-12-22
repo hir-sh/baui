@@ -1,0 +1,243 @@
+/* Good fields share one outline for hover and focus, and swap its color when invalid. Bad ones
+   fill on hover, and add a thin red border to the focus outline when invalid. */
+.baui-input {
+	display: block;
+	inline-size: 12rem;
+	padding: 0.5rem 1rem;
+	margin-block-end: 1rem;
+	font: inherit;
+	border: 1px solid var(--baui-edge);
+}
+
+/* The bad field's text sits above the middle. */
+.baui-bad .baui-input {
+	padding-block: 0.25rem 0.75rem;
+}
+
+.baui-good .baui-input:is(:hover, :focus) {
+	outline: 2px solid var(--baui-focus);
+}
+
+.baui-good .baui-input[aria-invalid="true"] {
+	outline: 2px solid var(--baui-red);
+}
+
+.baui-bad .baui-input:hover {
+	background: var(--baui-hover);
+}
+
+.baui-bad .baui-input:focus {
+	outline: 2px solid var(--baui-focus);
+}
+
+.baui-bad .baui-input[aria-invalid="true"] {
+	border-color: var(--baui-red);
+}
+
+/* Good rows and sort buttons fill with room on every side. Bad ones touch the edge. */
+.baui-row,
+.baui-sort,
+.baui-tab {
+	display: inline-block;
+	padding: 0.75rem;
+	font: inherit;
+	line-height: 1.5rem;
+	color: inherit;
+	background: transparent;
+	border: 0;
+}
+
+.baui-row:hover,
+.baui-sort:hover {
+	background: var(--baui-hover);
+}
+
+.baui-bad .baui-row {
+	padding-inline-start: 0;
+}
+
+/* One variant of a good row can be bad, and so can a tab that only the pointer reaches. */
+.baui-bad .baui-row[data-variant="ghost"] {
+	padding: 0.75rem 0;
+}
+
+.baui-bad .baui-tab {
+	padding-inline: 0;
+}
+
+.baui-tab:not([aria-selected="true"]):hover {
+	background: var(--baui-hover);
+}
+
+.baui-strip {
+	display: flex;
+	padding: 0.25rem;
+	margin-block: 1rem;
+	background: var(--baui-soft);
+}
+
+.baui-bad .baui-strip {
+	padding-block: 0;
+}
+
+/* Text for screen readers takes no room, and a painted label counts with its padding. */
+.baui-spoken span {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.baui-labeled b {
+	display: inline-block;
+	padding-block: 0.5rem;
+	background: var(--baui-panel);
+}
+
+/* A stripe along one side takes up its own room. */
+.baui-marked {
+	position: relative;
+	inline-size: fit-content;
+}
+
+.baui-marked::before {
+	position: absolute;
+	inset-block: 0.75rem;
+	inset-inline-start: 0.25rem;
+	inline-size: 0.25rem;
+	content: "";
+	background: var(--baui-red);
+}
+
+.baui-marked .baui-row {
+	padding-inline-start: 1.25rem;
+}
+
+/* The chevron's box is wider than its strokes, so less padding before it looks even. */
+.baui-branch {
+	padding-inline-start: 0.5rem;
+}
+
+.baui-chevron {
+	display: inline-block;
+	inline-size: 1rem;
+	block-size: 1rem;
+	margin-inline-end: 0.5rem;
+	vertical-align: middle;
+	background: currentcolor;
+}
+
+/* A row may fill its cell to every edge, and a calendar day starts with its date. */
+.baui-full {
+	padding: 0;
+}
+
+.baui-full .baui-row {
+	flex: 1;
+}
+
+.baui-day {
+	inline-size: 4rem;
+	block-size: 5rem;
+	padding: 0.5rem;
+	vertical-align: top;
+	text-align: center;
+}
+
+.baui-day:hover {
+	background: var(--baui-hover);
+}
+
+.baui-day button {
+	padding: 0;
+	font: inherit;
+	background: none;
+	border: 0;
+}
+
+/* Both charts show a value on hover. The bad one is rounder than the tooltip and has a tail. */
+.baui-chart-graph {
+	inline-size: 12rem;
+	block-size: 4rem;
+}
+
+.baui-readout {
+	position: relative;
+	display: inline-block;
+	visibility: hidden;
+	padding: 0.25rem 0.5rem;
+	background: var(--baui-soft);
+	border-radius: 0.5rem;
+}
+
+.baui-bad .baui-readout {
+	border-radius: 0.75rem;
+
+	&::after {
+		position: absolute;
+		inline-size: 0.5rem;
+		block-size: 0.5rem;
+		content: "";
+		background: inherit;
+	}
+}
+
+/* An unpainted strip that keeps the value open on the way to it is no tail. */
+.baui-good .baui-readout::before {
+	position: absolute;
+	inset: -0.5rem 0;
+	content: "";
+}
+
+.baui-hint:hover .baui-readout,
+.baui-chart-graph:hover .baui-readout {
+	visibility: visible;
+}
+
+/* The buttons sit above the page. The good panel opens under its button, the bad one at the bottom. */
+.baui {
+	padding-block-start: 5rem;
+}
+
+.baui-trigger {
+	position: fixed;
+	inset-block-start: 1rem;
+	inset-inline-start: 1rem;
+	block-size: 2.5rem;
+	font: inherit;
+}
+
+.baui-bad .baui-trigger {
+	inset-inline-start: 10rem;
+}
+
+.baui-panel {
+	position: fixed;
+	inset: 3.75rem auto auto 1rem;
+	padding: 0.5rem;
+	margin: 0;
+	font: inherit;
+}
+
+.baui-bad .baui-panel {
+	inset: auto auto 1rem 1rem;
+}
+
+/* This panel opens on top of its button. It is as tall as a drawer, but at neither side. */
+.baui-bad .baui-covered {
+	inset-inline-start: 16rem;
+}
+
+.baui-bad .baui-over {
+	inset: 0 1rem;
+	inline-size: auto;
+	block-size: 100dvh;
+}
+
+/* A drawer fills the height of the screen and covers its button. */
+.baui-good .baui-drawer {
+	inset: 0 auto 0 0;
+	inline-size: 80%;
+	block-size: 100dvh;
+}

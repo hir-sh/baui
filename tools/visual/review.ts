@@ -8,6 +8,8 @@ import { checkConsumer } from "./consumer.ts";
 import { compare, gallery } from "./gallery.ts";
 import { inspectSpacing } from "./gaps.ts";
 import { checkIcons } from "./icons.ts";
+import { inspectBehavior, reveal } from "./interact.ts";
+import { inspectFamilies, inspectQuiet, measureReferences } from "./members.ts";
 import { inspectTints } from "./paint.ts";
 import { checkWidths } from "./references.ts";
 import { dropCornerShape, inspectCorners } from "./shapes.ts";
@@ -41,24 +43,6 @@ interface Profile {
 	large?: boolean;
 }
 
-const reveal = async (page: Page, name: string) => {
-	const probe = page.locator("#storybook-root .story-probe").first();
-	await probe.waitFor({ state: "attached" });
-	if (["CommandPalette", "Dialog", "Drawer", "Menu", "MenuItem", "Popover", "Toast"].includes(name)) {
-		await page.locator("#storybook-root button").first().click();
-	} else if (name === "Tooltip") {
-		await probe.hover();
-		await page.getByRole("tooltip").waitFor();
-	} else if (name === "SkipLink") {
-		await probe.focus();
-	} else if (["SidebarGroup", "SidebarLink"].includes(name) && !(await probe.isVisible())) {
-		// On phones the sidebar's items wait in its drawer.
-		await page.locator("#storybook-root .baui-sidebar-open").click();
-	}
-	// Browsers hide audio without controls. Its player shows in its place.
-	await (name === "Audio" ? probe.locator("..") : probe).waitFor();
-};
-
 const open = async (page: Page, url: string, name: string, profile: Profile) => {
 	const { height, large, mode, rtl, width } = profile;
 	await page.setViewportSize({ width, height });
@@ -74,6 +58,8 @@ const open = async (page: Page, url: string, name: string, profile: Profile) => 
 			document.documentElement.style.fontSize = "200%";
 		}
 	}, large);
+	// Before reveal opens anything on purpose.
+	const quiet = await inspectQuiet(page.locator("#storybook-root"));
 	await reveal(page, name);
 	if (name !== "Tooltip") {
 		await page.mouse.move(0, 0);
@@ -82,6 +68,7 @@ const open = async (page: Page, url: string, name: string, profile: Profile) => 
 		await document.fonts.ready;
 		await Promise.all(Array.from(document.images, (image) => image.decode()));
 	});
+	return quiet;
 };
 
 const inspect = async (page: Page, mode: Profile["mode"]) => {
@@ -127,32 +114,64 @@ const checkImages = (images: string[]) => {
 	}
 };
 
-const capture = async (page: Page, base: string, story: Story, profiles: readonly Profile[]) => {
+// Measures each family's reference once per profile.
+const readReferences = async (page: Page, base: string, profiles: readonly Profile[]) => {
+	const found = new Map<string, Awaited<ReturnType<typeof measureReferences>>>();
+	for (const profile of profiles) {
+		const visit = async (id: string, name: string) =>
+			open(page, `${base}iframe.html?viewMode=story&id=${id}`, name, profile);
+		found.set(filename(profile), await measureReferences(page, visit));
+	}
+	return found;
+};
+
+interface Target {
+	base: string;
+	story: Story;
+	folder: string;
+	known: Awaited<ReturnType<typeof readReferences>>;
+}
+
+// One capture of a story with every check that runs on it.
+const shoot = async (page: Page, { base, folder, known, story }: Target, profile: Profile) => {
 	const { id, name, translated } = story;
+	const { mode, rtl, width } = profile;
+	const example = rtl === true ? translated : id;
+	const url = `${base}iframe.html?viewMode=story&id=${example}`;
+	const file = filename(profile);
+	const root = page.locator("#storybook-root");
+	const restore = async () => reveal(page, name);
+	const reference = (family: string) => known.get(file)?.get(family);
+	try {
+		const quiet = await open(page, url, name, profile);
+		await checkConsumer(page, name, rtl === true);
+		await page.screenshot({ path: `${folder}/${file}`, fullPage: true, animations: "disabled" });
+		const checks = await inspect(page, mode);
+		checks.issues.push(...quiet, ...(await inspectFamilies(root, reference)));
+		// Field states and hover insets on a phone and a desktop, overlays in both directions.
+		if ([390, 1440].includes(width) || rtl === true) {
+			checks.issues.push(...(await inspectBehavior(root, { all: rtl !== true, reference, restore })));
+		}
+		const states = [390, 1440].includes(width)
+			? await captureStates(page, `${folder}/${file.slice(0, -4)}`, checks, restore)
+			: [];
+		// Draws the page as a browser without corner-shape would, so it runs after the other checks.
+		await page.evaluate(dropCornerShape);
+		checks.issues.push(...(await inspectCorners(root, true)));
+		return { file, example, issues: [...new Set(checks.issues)], manual: checks.manual, states };
+	} catch (error) {
+		throw new Error(`Could not capture ${name}/${file} at ${url}`, { cause: error });
+	}
+};
+
+const capture = async (page: Page, target: Omit<Target, "folder">, profiles: readonly Profile[]) => {
+	const { name } = target.story;
 	const folder = `reports/visual/${profiles === standard ? "all/" : ""}${name}`;
 	rmSync(folder, { recursive: true, force: true });
 	mkdirSync(folder, { recursive: true });
 	const shots = [];
 	for (const profile of profiles) {
-		const { mode, rtl, width } = profile;
-		const example = rtl === true ? translated : id;
-		const url = `${base}iframe.html?viewMode=story&id=${example}`;
-		const file = filename(profile);
-		try {
-			await open(page, url, name, profile);
-			await checkConsumer(page, name, rtl === true);
-			await page.screenshot({ path: `${folder}/${file}`, fullPage: true, animations: "disabled" });
-			const checks = await inspect(page, mode);
-			const states = [390, 1440].includes(width)
-				? await captureStates(page, `${folder}/${file.slice(0, -4)}`, checks, async () => reveal(page, name))
-				: [];
-			// Draws the page as a browser without corner-shape would, so it runs after the other checks.
-			await page.evaluate(dropCornerShape);
-			checks.issues.push(...(await inspectCorners(page.locator("#storybook-root"), true)));
-			shots.push({ file, example, ...checks, states });
-		} catch (error) {
-			throw new Error(`Could not capture ${name}/${file} at ${url}`, { cause: error });
-		}
+		shots.push(await shoot(page, { ...target, folder }, profile));
 	}
 	writeFileSync(`${folder}/review.json`, JSON.stringify(shots, null, 2));
 	gallery(folder, shots);
@@ -202,12 +221,14 @@ export const review = async (newPage: () => Promise<Page>, base: string, stories
 	if (!selected) {
 		rmSync(output, { force: true });
 	}
+	const first = await newPage();
+	const known = await readReferences(first, base, profiles).finally(async () => first.context().close());
 	// A fresh context per story keeps each capture independent of the stories before it.
 	const evidence = await inLanes(workers(1, 0.25), chosen, () => async (story) => {
 		const page = await newPage();
 		page.setDefaultTimeout(10000);
 		try {
-			return await capture(page, base, story, profiles);
+			return await capture(page, { base, story, known }, profiles);
 		} finally {
 			await page.context().close();
 		}
