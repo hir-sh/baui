@@ -1,3 +1,4 @@
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -86,3 +87,20 @@ test("a group keeps the shared chevron in the sidebar and in a narrow drawer at 
 	await expect(mark).toBeVisible();
 	expect((await chevron(mark)).shared).toBe(true);
 });
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`labels in a narrow ${dir} drawer keep whole words at 200% text`, async ({ colorScheme, page }) => {
+		const products = h(
+			SidebarGroup,
+			{ icon, label: "Products", open: true },
+			h(SidebarLink, { href: "#inventory" }, "Inventory"),
+			h(SidebarGroup, { label: "Collections" }, h(SidebarLink, { href: "#summer" }, "Summer")),
+		);
+		const names = { "aria-label": "Store", closeLabel: "Close menu", menuLabel: "Menu" };
+		await openUI(page, h("div", { dir }, h(Sidebar, names, products)), colorScheme);
+		await enlarge(page, 320);
+		await page.getByRole("button", { name: "Menu" }).click();
+		await expect(page.getByText("Collections")).toBeVisible();
+		expect(await brokenWords(page.locator(".baui-sidebar-panel"))).toEqual([]);
+	});
+}

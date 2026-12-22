@@ -55,7 +55,7 @@
 .baui-chat-bubble {
 	min-inline-size: 0;
 	max-inline-size: 100%;
-	padding: var(--baui-space-10) var(--baui-space-14);
+	padding: var(--baui-space-10) min(var(--baui-space-14), var(--baui-side-max));
 	background: var(--baui-soft);
 	border: 1px solid transparent;
 	border-radius: var(--baui-radius);
@@ -91,6 +91,11 @@
 	& > header bdi {
 		font-weight: var(--baui-weight-620);
 		color: var(--baui-ink);
+	}
+
+	/* A time never breaks. The padding has room for a digit more. */
+	& > header time {
+		overflow-wrap: normal;
 	}
 }
 
@@ -148,6 +153,17 @@
 		content: "";
 		background-color: currentcolor;
 		mask: var(--baui-chat-error-icon) center / contain no-repeat;
+	}
+
+	/* At large text sizes on a phone the text continues below the symbol. */
+	@container (width < 10rem) {
+		display: block;
+
+		&::before {
+			display: inline-block;
+			margin-inline-end: var(--baui-space-6);
+			vertical-align: top;
+		}
 	}
 
 	@media (forced-colors: active) {

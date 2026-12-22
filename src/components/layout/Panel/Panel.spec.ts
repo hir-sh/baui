@@ -1,4 +1,5 @@
 import { bounds } from "@e2e/bounds";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { contrast } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -159,4 +160,14 @@ test("a checked segment on a hero card keeps its label readable", async ({ color
 		return { backgroundColor: style.backgroundColor, color: style.color };
 	});
 	expect(contrast(color, backgroundColor)).toBeGreaterThanOrEqual(4.5);
+});
+
+test("a narrow attention card gives its text the full width at 200% text", async ({ colorScheme, page }) => {
+	const message = "The password changed, so bookings wait.";
+	await openUI(page, h(Panel, { "aria-label": "Mail", dismiss: close }, h("p", null, message)), colorScheme);
+	await enlarge(page, 320);
+	const region = page.getByRole("region", { name: "Mail" });
+	expect(await brokenWords(region)).toEqual([]);
+	const [button, words] = await Promise.all([bounds(region.getByRole("button")), bounds(region.getByText(message))]);
+	expect(words.top).toBeGreaterThanOrEqual(button.bottom);
 });

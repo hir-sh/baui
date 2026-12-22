@@ -16,6 +16,18 @@
 	font-size: var(--baui-text-lg);
 }
 
+/* At large text sizes on a phone the avatar moves above, so names and dates keep their width. */
+@container (width < 13rem) {
+	.baui-thread {
+		flex-wrap: wrap;
+	}
+
+	.baui-thread-content {
+		flex-basis: 100%;
+		order: 1;
+	}
+}
+
 .baui-thread-heading,
 .baui-chat-message > header {
 	display: flex;

@@ -1,10 +1,12 @@
 import { bounds } from "@e2e/bounds";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkReducedMotion } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { checkRing, checkScrollFade, tall } from "@e2e/scrollFade";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Panel from "@/components/layout/Panel";
 import ChatMessage from "@/components/messaging/ChatMessage";
 
 import ChatLog from "./ChatLog";
@@ -99,4 +101,11 @@ test("the log fades its messages at an edge only while more wait behind it", asy
 		await checkRing(log);
 		expect(await bounds(page.getByTestId("messages"))).toEqual(before);
 	}
+});
+
+test("the day and the typing note keep whole words at 200% text", async ({ colorScheme, page }) => {
+	const log = h(ChatLog, { "aria-label": "Order", typing: "Avery is typing" }, h("h2", null, "Yesterday"));
+	await openUI(page, h(Panel, null, log), colorScheme);
+	await enlarge(page, 320);
+	expect(await brokenWords(page.getByRole("log"))).toEqual([]);
 });

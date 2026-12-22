@@ -27,26 +27,6 @@
 		color: var(--baui-mute);
 	}
 
-	& :where(thead th) {
-		padding-block: var(--baui-table-header-pad);
-		font-size: var(--baui-table-label);
-		font-weight: var(--baui-table-header-weight);
-		background: var(--baui-soft);
-
-		--baui-shape-inner: var(--baui-curve-header);
-		corner-shape: var(--baui-card-shape);
-	}
-
-	& :where(thead th:first-child) {
-		border-start-start-radius: var(--baui-surface-radius);
-		border-end-start-radius: var(--baui-surface-radius);
-	}
-
-	& :where(thead th:last-child) {
-		border-start-end-radius: var(--baui-surface-radius);
-		border-end-end-radius: var(--baui-surface-radius);
-	}
-
 	& :where(tr > :last-child, [data-cell="amount"]) {
 		text-align: end;
 	}
@@ -181,34 +161,65 @@
 				grid-area: 1 / amount;
 				font-size: var(--baui-record-text);
 				font-weight: var(--baui-weight-620);
+				overflow-wrap: break-word;
 			}
 		}
 
+		/* In a narrow column a cell takes its own line before a word or an amount in it breaks. */
 		@container (width < 15.5rem) {
-			& :where(tbody tr) {
-				grid-template-areas: "primary primary" "secondary id" "status amount";
-				gap: var(--baui-space-8) var(--baui-record-gap-small);
+			& :where(tbody tr:not([hidden])) {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0 var(--baui-record-gap-small);
+
+				/* The status and the amount start a new line. */
+				&::before {
+					flex-basis: 100%;
+					order: -1;
+					content: "";
+				}
 			}
 
-			& [data-cell="primary"] {
-				gap: var(--baui-record-avatar-gap-small);
-			}
-
-			& :is([data-cell="id"], [data-cell="secondary"]) {
+			& :where(tbody tr > *) {
+				flex: none;
+				max-inline-size: 100%;
 				padding: 0;
+				margin-block-start: var(--baui-space-8);
+			}
+
+			& :is([data-cell="primary"], [colspan]) {
+				flex-basis: 100%;
+				gap: var(--baui-record-avatar-gap-small);
+				order: -4;
+				margin-block-start: 0;
+			}
+
+			& [data-cell="secondary"] {
+				flex: 1 1 0;
+				order: -3;
+				overflow-wrap: break-word;
 			}
 
 			& [data-cell="id"] {
-				text-align: end;
+				order: -2;
+				margin-inline-start: auto;
 			}
 
 			& [data-cell="status"] {
-				grid-area: 3/1;
 				text-align: start;
 			}
 
 			& [data-cell="amount"] {
-				grid-area: 3/2;
+				order: 1;
+				margin-inline-start: auto;
+			}
+		}
+
+		/* The name goes below its picture. */
+		@container (width < 10rem) {
+			& [data-cell="primary"] {
+				flex-direction: column;
+				align-items: start;
 			}
 		}
 

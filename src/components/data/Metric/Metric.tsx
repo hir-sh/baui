@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
+import type { ComponentPropsWithRef, CSSProperties, ReactElement, ReactNode } from "react";
 
 import { classes } from "@/shared/classes";
 
@@ -31,6 +31,20 @@ type MetricProps = Omit<ComponentPropsWithRef<"dl">, "children"> & {
 const moods = { positive: "success", negative: "danger", neutral: undefined } as const;
 const expected = { up: "positive", down: "negative", flat: "neutral" } as const;
 
+// CSS cannot count characters, so pass the length of the longest word or number. It sizes the value to
+// stay on one line. A separator takes about half the room of a digit. Other nodes keep the full size,
+// and so does a word that would get too small to read. It breaks instead.
+const longest = 20;
+const fitted = (value: ReactNode): (CSSProperties & Record<"--baui-metric-length", number>) | undefined => {
+	if (typeof value !== "string" && typeof value !== "number") {
+		return undefined;
+	}
+	const parts = String(value).split(/[ \n]/u);
+	const lengths = parts.map((part) => part.length - part.replace(/[^.,:'’٫٬]/gu, "").length / 2);
+	const length = Math.max(1, ...lengths);
+	return length > longest ? undefined : { "--baui-metric-length": length, overflowWrap: "normal" };
+};
+
 /** Pass formatted values, a decorative image URL and a trend label including direction and period. */
 const Metric = ({ className, icon, image, label, tone, trend, value, ...props }: MetricProps) => (
 	<dl {...props} className={classes("baui-metric", className)} data-tone={tone}>
@@ -43,7 +57,7 @@ const Metric = ({ className, icon, image, label, tone, trend, value, ...props }:
 				)}
 				{label}
 			</dt>
-			<dd>
+			<dd style={fitted(value)}>
 				{value}
 				{image !== undefined && <img alt="" src={image} />}
 			</dd>

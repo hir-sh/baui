@@ -1,5 +1,7 @@
 import { resolve } from "node:path";
 
+import { bounds } from "@e2e/bounds";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -92,7 +94,7 @@ test("a drop zone hides the browser's own text and opens the picker from its hin
 	);
 });
 
-test("React lists picked files and moves focus as each one is removed", async ({ colorScheme, page }) => {
+const choose = async (page: Page, colorScheme: string | null | undefined, names: string[]) => {
 	await openUI(page, h("div", { id: "root" }), colorScheme);
 	const bundle = buildSync({
 		bundle: true,
@@ -114,9 +116,15 @@ test("React lists picked files and moves focus as each one is removed", async ({
 		await page.addScriptTag({ content: file.text });
 	}
 	const target = page.getByLabel("Receipts", { exact: true });
-	const file = (name: string) => ({ name, mimeType: "application/pdf", buffer: Buffer.alloc(1500) });
-	await target.setInputFiles([file("a-very-long-receipt-name-from-the-scanner-2026-03-31.pdf"), file("b.pdf")]);
-	const rows = page.getByRole("list", { name: "Selected receipts" }).getByRole("listitem");
+	await target.setInputFiles(
+		names.map((name) => ({ name, mimeType: "application/pdf", buffer: Buffer.alloc(1500) })),
+	);
+	return { rows: page.getByRole("list", { name: "Selected receipts" }).getByRole("listitem"), target };
+};
+
+test("React lists picked files and moves focus as each one is removed", async ({ colorScheme, page }) => {
+	const names = ["a-very-long-receipt-name-from-the-scanner-2026-03-31.pdf", "b.pdf"];
+	const { rows, target } = await choose(page, colorScheme, names);
 	await expect(rows).toHaveCount(2);
 	await expect(rows.first()).toContainText("كيلوبايت");
 	// Only the first error is announced, but every file's error looks the same, unlike the size line.
@@ -136,4 +144,13 @@ test("React lists picked files and moves focus as each one is removed", async ({
 	await page.keyboard.press("Enter");
 	await expect(target).toBeFocused();
 	await expect(rows).toHaveCount(0);
+});
+
+test("file names and sizes stay whole on a phone at 200% text", async ({ colorScheme, page }) => {
+	const { rows } = await choose(page, colorScheme, ["receipt.pdf"]);
+	await enlarge(page, 320);
+	await expect(rows).toContainText("is over 1 kB.");
+	expect(await brokenWords(rows)).toEqual([]);
+	const [row, text] = await Promise.all([bounds(rows), bounds(rows.locator("div").first())]);
+	expect(text.left - row.left, "The text has the same room on both sides").toBeCloseTo(row.right - text.right, 0);
 });

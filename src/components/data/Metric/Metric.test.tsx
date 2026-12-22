@@ -73,3 +73,25 @@ it("leads the label with a hidden icon and colors a change by its meaning, not i
 	expect(change()).toHaveAttribute("data-tone", "danger");
 	expect(screen.getByRole("term").children).toHaveLength(0);
 });
+
+it.each([
+	{ length: "3", value: 417 },
+	{ length: "6.5", value: "$24,860" },
+	{ length: "8", value: "USD 1.248.600" },
+	{ length: "11", value: "Outstanding\n2 orders" },
+	{ length: "20", value: "Subscriptionsrenewed" },
+	{ length: "1", value: "" },
+])("sizes $value by its longest word, with half the room for separators", ({ length, value }) => {
+	render(<Metric label="Revenue" value={value} />);
+	const style = screen.getByRole("definition").style;
+	expect(style.getPropertyValue("--baui-metric-length")).toBe(length);
+	expect(style.overflowWrap).toBe("normal");
+});
+
+it.each([
+	{ name: "with its own markup", value: <strong>$24,860</strong> },
+	{ name: "with a word too long to shrink", value: "Subscriptions-renewed" },
+])("leaves the size of a value $name to the styles", ({ value }) => {
+	render(<Metric label="Revenue" value={value} />);
+	expect(screen.getByRole("definition")).not.toHaveAttribute("style");
+});

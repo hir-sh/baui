@@ -1,8 +1,12 @@
 import { activate } from "@e2e/activateChoice";
+import { bounds } from "@e2e/bounds";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
+
+import Panel from "@/components/layout/Panel";
 
 import Checkbox from "./Checkbox";
 
@@ -49,4 +53,21 @@ test("a long right-to-left label wraps beside the box and keeps its error", asyn
 	await checkFocus(box);
 	await page.keyboard.press("Space");
 	await expect(box).toBeChecked();
+});
+
+test("a label moves under its box before a word breaks at 200% text", async ({ colorScheme, page }) => {
+	const label = "Order number";
+	await openUI(page, h(Panel, null, h(Checkbox, { label })), colorScheme);
+	await enlarge(page, 320);
+	const name = page.getByText(label);
+	expect(await brokenWords(name)).toEqual([]);
+	const [words, box] = await Promise.all([bounds(name), bounds(page.getByRole("checkbox", { name: label }))]);
+	expect(words.top).toBeGreaterThanOrEqual(box.bottom);
+});
+
+test("a note below a label keeps whole words at 200% text", async ({ colorScheme, page }) => {
+	const choice = h(Checkbox, { description: "Only unopened items", label: "Refund" });
+	await openUI(page, h(Panel, null, choice), colorScheme);
+	await enlarge(page, 320);
+	expect(await brokenWords(page.getByText("Only unopened items"))).toEqual([]);
 });

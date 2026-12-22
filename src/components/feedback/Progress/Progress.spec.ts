@@ -1,7 +1,11 @@
+import { bounds } from "@e2e/bounds";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkReducedMotion } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
+
+import Panel from "@/components/layout/Panel";
 
 import Progress from "./Progress";
 
@@ -31,4 +35,24 @@ test("a labelled bar reads its value, and an unknown amount sweeps only when mot
 	await expect(bar).toHaveCSS("animation-name", forced ? "none" : "baui-sweep");
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await checkReducedMotion(bar);
+});
+
+test("the reading moves under the name before a word breaks at 200% text", async ({ colorScheme, page }) => {
+	const bar = h(Progress, { label: "Packing orders", max: 30, value: 18 });
+	await openUI(page, h(Panel, null, bar), colorScheme);
+	await enlarge(page, 320);
+	expect(await brokenWords(page.locator(".baui-gauge"))).toEqual([]);
+	const [name, reading] = await Promise.all([
+		bounds(page.getByText("Packing orders")),
+		bounds(page.getByText("60%")),
+	]);
+	expect(reading.top).toBeGreaterThanOrEqual(name.bottom);
+});
+
+test("a label longer than the row breaks instead of widening the page", async ({ colorScheme, page }) => {
+	const bar = h(Progress, { label: "Donaudampfschifffahrtsgesellschaft".repeat(2), max: 30, value: 18 });
+	await openUI(page, h("div", { style: { display: "grid" } }, bar), colorScheme);
+	await enlarge(page, 320);
+	const wider = await page.evaluate(() => document.body.scrollWidth - document.documentElement.clientWidth);
+	expect(wider).toBeLessThanOrEqual(0);
 });

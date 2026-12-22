@@ -39,14 +39,21 @@
 	@media (width >= 39rem) {
 		flex-wrap: nowrap;
 		gap: var(--baui-space-8);
+		max-inline-size: 100%;
 		min-block-size: var(--baui-target);
 		padding-inline: var(--baui-button-gap);
 		font-size: var(--baui-text-control);
 		line-height: var(--baui-leading);
+		overflow-wrap: break-word;
 
 		& > [aria-hidden] {
 			inline-size: var(--baui-space-18);
 			margin-inline: 0;
+		}
+
+		/* Equal shares never get narrower than a word. Only a word wider than the bar breaks. */
+		& > span:not([aria-hidden], .baui-navbar-count) {
+			min-inline-size: 0;
 		}
 	}
 

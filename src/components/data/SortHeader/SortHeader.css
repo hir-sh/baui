@@ -1,3 +1,26 @@
+/* Plain header cells look the same, so a table can mix both. */
+.baui-table {
+	& :where(thead th) {
+		padding-block: var(--baui-table-header-pad);
+		font-size: var(--baui-table-label);
+		font-weight: var(--baui-table-header-weight);
+		background: var(--baui-soft);
+
+		--baui-shape-inner: var(--baui-curve-header);
+		corner-shape: var(--baui-card-shape);
+	}
+
+	& :where(thead th:first-child) {
+		border-start-start-radius: var(--baui-surface-radius);
+		border-end-start-radius: var(--baui-surface-radius);
+	}
+
+	& :where(thead th:last-child) {
+		border-start-end-radius: var(--baui-surface-radius);
+		border-end-end-radius: var(--baui-surface-radius);
+	}
+}
+
 /* Inset a sort button by the same space on every side of the header strip, like a segment in its track. */
 .baui-table :where(thead th:has(> button)) {
 	padding: var(--baui-space-4);

@@ -1,10 +1,13 @@
 import { activate } from "@e2e/activateChoice";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
+
+import Panel from "@/components/layout/Panel";
 
 import Tabs from "./Tabs";
 
@@ -84,4 +87,15 @@ test("server markup shows the selected panel with and without scripts", async ({
 	for (const tab of await page.getByRole("tab").all()) {
 		await checkTarget(tab);
 	}
+});
+
+test("tab names keep whole words at 200% text", async ({ colorScheme, page }) => {
+	const tabs = [
+		{ id: "shipping", label: "Shipping", panel: "Tomorrow" },
+		{ id: "returns", label: "Returns", panel: "Two" },
+	];
+	await openUI(page, h(Panel, null, h(Tabs, { "aria-label": "Order", items: tabs })), colorScheme);
+	await enlarge(page, 320);
+	await expect(page.getByText("Shipping")).toBeVisible();
+	expect(await brokenWords(page.locator(".baui-tabs"))).toEqual([]);
 });

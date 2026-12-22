@@ -23,6 +23,7 @@
 		--baui-tile-pad: var(--baui-metric-pad);
 		--baui-tile-side: var(--baui-space-24);
 		--baui-tile-curve: var(--baui-inner-curve);
+		--baui-art-lane: 0cqi;
 		--baui-art-width: 34%;
 		--baui-art-max: 7.5rem;
 		--baui-art-end: 1.2rem;
@@ -43,6 +44,11 @@
 		border-radius: var(--baui-surface-radius);
 		corner-shape: var(--baui-card-shape);
 		isolation: isolate;
+	}
+
+	/* Reserve the illustration lane without changing the container used by cqi. */
+	& > div:has(img) {
+		--baui-art-lane: 45cqi;
 	}
 
 	&[data-tone="neutral"] > div {
@@ -73,14 +79,22 @@
 	}
 
 	& dd:first-of-type {
+		/* The longest word or number shrinks to stay whole. A digit takes a little over half an em. Before the
+		   value gets smaller than its label, it reaches over the illustration. */
+		--baui-metric-length: 1;
+		--baui-metric-em: calc(1.8 / var(--baui-metric-length));
+		--baui-metric-fit: max(
+			(100cqi - var(--baui-art-lane)) * var(--baui-metric-em),
+			min(var(--baui-metric-compact-label), 100cqi * var(--baui-metric-em))
+		);
 		margin-block: var(--baui-metric-before) var(--baui-metric-after);
-		font: var(--baui-weight-580) var(--baui-metric-size) / var(--baui-metric-leading) var(--baui-display-font);
+		font: var(--baui-weight-580) min(var(--baui-metric-size), var(--baui-metric-fit)) / var(--baui-metric-leading)
+			var(--baui-display-font);
 		letter-spacing: var(--baui-metric-tracking);
 	}
 
-	/* Reserve the illustration lane without changing the container used by cqi. */
-	& :where(div:has(img)) > :is(dt, dd) {
-		margin-inline-end: var(--baui-art-lane, 45%);
+	& :is(dt, dd) {
+		margin-inline-end: var(--baui-art-lane);
 	}
 
 	& img {
@@ -143,7 +157,7 @@
 
 	@media (width < 23rem) {
 		& > div {
-			--baui-tile-side: var(--baui-space-18);
+			--baui-tile-side: min(var(--baui-space-18), var(--baui-side-max));
 		}
 	}
 
@@ -166,10 +180,13 @@
 		}
 
 		&[data-tone="blue"] > div {
-			--baui-art-lane: 35%;
 			--baui-art-width: 31%;
 			--baui-art-end: 2%;
 			--baui-art-bottom: 11%;
+		}
+
+		&[data-tone="blue"] > div:has(img) {
+			--baui-art-lane: 35cqi;
 		}
 
 		& [data-trend] {
@@ -195,9 +212,12 @@
 		}
 
 		&[data-tone="blue"] > div {
-			--baui-art-lane: 45%;
 			--baui-art-width: 35%;
 			--baui-art-end: 6%;
+		}
+
+		&[data-tone="blue"] > div:has(img) {
+			--baui-art-lane: 45cqi;
 		}
 	}
 
@@ -205,46 +225,5 @@
 		& > div {
 			border: 1px solid CanvasText;
 		}
-	}
-}
-
-@container (width < 36rem) {
-	.baui-metric-grid:where(:has(.baui-compare :checked)) .baui-metric > div {
-		--baui-tile-pad: var(--baui-metric-compact-pad);
-		--baui-tile-side: var(--baui-tile-pad);
-		--baui-tile-curve: var(--baui-space-6);
-	}
-}
-
-@container (width < 10.5rem) or style(--baui-tile-pad: var(--baui-metric-compact-pad)) {
-	.baui-metric dt {
-		margin-inline-end: 0;
-		font-size: var(--baui-metric-compact-label);
-	}
-
-	.baui-metric :where(div:has(img)) > dd {
-		margin-inline-end: 35%;
-	}
-
-	.baui-metric[data-tone="blue"] :where(div:has(img)) > dd {
-		margin-inline-end: 39%;
-	}
-
-	.baui-metric dd:first-of-type {
-		margin-block: var(--baui-metric-compact-margin);
-		font-size: var(--baui-metric-compact-size);
-	}
-
-	.baui-metric img {
-		inset-block-end: var(--baui-space-8);
-		inset-inline-end: 0.35rem;
-		inline-size: 33%;
-		max-inline-size: 5rem;
-		max-block-size: 4rem;
-	}
-
-	.baui-metric [data-trend] {
-		margin-block-end: 0;
-		font-size: var(--baui-metric-compact-delta);
 	}
 }

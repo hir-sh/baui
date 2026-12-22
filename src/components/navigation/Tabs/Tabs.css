@@ -27,7 +27,7 @@
 		justify-content: center;
 		min-inline-size: var(--baui-target);
 		min-block-size: var(--baui-target);
-		padding: 0 var(--baui-space-16);
+		padding: 0 min(var(--baui-space-16), var(--baui-side-max));
 		font-size: var(--baui-text-md);
 		font-weight: var(--baui-weight-560);
 		line-height: var(--baui-tight);

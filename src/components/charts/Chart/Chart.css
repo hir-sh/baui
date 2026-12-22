@@ -104,6 +104,7 @@
 }
 
 .baui-chart-ticks {
+	--baui-chart-tick-shift: -50%;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	min-block-size: var(--baui-space-20);
@@ -117,20 +118,57 @@
 	inline-size: max-content;
 	max-inline-size: min(25%, 4rem);
 	overflow-wrap: anywhere;
-	translate: -50%;
+	translate: var(--baui-chart-tick-shift);
 }
 
 .baui-chart:dir(rtl) svg {
 	scale: -1 1;
 }
 
-.baui-chart:dir(rtl) .baui-chart-ticks span {
-	translate: 50%;
+.baui-chart:dir(rtl) .baui-chart-ticks {
+	--baui-chart-tick-shift: 50%;
 }
 
 @container (width < 36rem) {
 	.baui-chart-ticks [data-tick="minor"] {
 		display: none;
+	}
+}
+
+/* At large text sizes on a phone the labels between the first and the last major one have no room to stay on
+   one line. Three fit a little longer than four. */
+@container (width < 14rem) {
+	.baui-chart-ticks:where(:has(:nth-child(4 of [data-tick="major"])))
+		:where([data-tick="major"] ~ [data-tick="major"]:has(~ [data-tick="major"])) {
+		display: none;
+	}
+
+	.baui-chart-ticks span {
+		max-inline-size: 33%;
+	}
+}
+
+/* Only the first and the last date stay here, at the ends of the plot. Long ones also use the room below the axis. */
+@container (width < 10rem) {
+	.baui-chart-ticks:where(:has([data-tick="major"] ~ [data-tick="major"])) {
+		display: flex;
+		gap: var(--baui-space-12);
+		align-self: end;
+		justify-content: space-between;
+		inline-size: max-content;
+		min-inline-size: calc(100% + var(--baui-chart-end));
+		max-inline-size: 100cqi;
+		margin-inline-end: calc(-1 * var(--baui-chart-end));
+
+		& span {
+			position: static;
+			max-inline-size: none;
+			translate: none;
+		}
+
+		& :where([data-tick="major"] ~ [data-tick="major"]:has(~ [data-tick="major"])) {
+			display: none;
+		}
 	}
 }
 

@@ -21,7 +21,7 @@
 
 		&::before,
 		&::after {
-			flex: 1 1 var(--baui-space-16);
+			flex: 1 1 0;
 			content: "";
 			border-block-start: 1px solid var(--baui-line);
 		}
@@ -49,6 +49,11 @@
 	border: 1px solid transparent;
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);
+
+	/* In a very narrow column the dots take a line of their own before a word breaks. */
+	@container (width < 7rem) {
+		flex-wrap: wrap;
+	}
 
 	&::before {
 		flex: none;

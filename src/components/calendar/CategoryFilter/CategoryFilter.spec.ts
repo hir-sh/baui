@@ -1,8 +1,11 @@
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
+
+import Panel from "@/components/layout/Panel";
 
 import CategoryFilter from "./CategoryFilter";
 
@@ -48,4 +51,17 @@ test("chips toggle natively with a tap, click or Space and cross out hidden cate
 	await expect(page.locator("label", { has: site })).toHaveCSS("outline-width", /^(?!0px$).+px$/u);
 	await page.keyboard.press("Space");
 	await expect(site).not.toBeChecked();
+});
+
+test("a category moves its icon above before its name breaks at 200% text", async ({ colorScheme, page }) => {
+	const category = { icon: h("svg", { viewBox: "0 0 24 24" }), id: "sale", label: "Sales", tone: "blue" } as const;
+	const names = h(CategoryFilter, {
+		categories: [category, { ...category, id: "site", label: "Shipping" }],
+		hidden: [],
+		label: "Show categories",
+		onChange: () => undefined,
+	});
+	await openUI(page, h(Panel, null, names), colorScheme);
+	await enlarge(page, 320);
+	expect(await brokenWords(page.locator(".baui-panel"))).toEqual([]);
 });

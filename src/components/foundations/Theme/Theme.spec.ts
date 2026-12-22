@@ -1,3 +1,4 @@
+import { enlarge } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { series } from "@tests/chartData";
@@ -5,6 +6,7 @@ import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
 import Chart from "@/components/charts/Chart";
+import Badge from "@/components/data/Badge";
 import Heading from "@/components/foundations/Heading";
 
 import Theme from "./Theme";
@@ -69,4 +71,28 @@ test("app classes and variables stay separate and app overrides win", async ({ p
 	await expect(save).toHaveCSS("background-color", background);
 	await expect(save).not.toHaveCSS("min-height", "150px");
 	await expect(page.getByRole("button", { name: "Edit" })).toHaveCSS("border-radius", "3px");
+});
+
+test("a word longer than its line breaks inside its own box at 200% text", async ({ colorScheme, page }) => {
+	const word = "Aufmerksamkeitsdefizitstörungen";
+	const parts = h(
+		"div",
+		{ style: { display: "flex", flexWrap: "wrap", gap: "0.5rem" } },
+		h(Heading, null, word),
+		h("p", null, word),
+		h(Badge, { tone: "green" }, word),
+		h(Button, null, word),
+	);
+	await openUI(page, parts, colorScheme);
+	await enlarge(page, 320);
+	const texts = page.getByText(word);
+	await expect(texts).toHaveCount(4);
+	const spills = await texts.evaluateAll((elements) =>
+		elements.map((element) => {
+			const range = document.createRange();
+			range.selectNodeContents(element);
+			return range.getBoundingClientRect().right - element.getBoundingClientRect().right;
+		}),
+	);
+	expect(Math.max(...spills)).toBeLessThanOrEqual(0);
 });

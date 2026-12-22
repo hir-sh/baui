@@ -1,6 +1,9 @@
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement } from "react";
+
+import MetricGrid from "@/components/data/MetricGrid";
 
 import Metric from "./Metric";
 
@@ -28,4 +31,53 @@ test("the illustration leaves room for a translated RTL title and a large amount
 		return element.getBoundingClientRect().left - image.getBoundingClientRect().right;
 	});
 	expect(gap).toBeGreaterThan(0);
+});
+
+for (const { art, tile } of [
+	{ art: {}, tile: "a plain tile" },
+	{
+		art: { image: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='50' height='50'/>" },
+		tile: "a tile with an illustration",
+	},
+]) {
+	test(`large amounts stay whole and inside ${tile} at 200% text`, async ({ colorScheme, page }) => {
+		const amounts = ["$24,860", "$1,248,600.50", "٢٤٬٨٦٠"];
+		const metrics = amounts.map((value) => createElement(Metric, { ...art, key: value, label: "Revenue", value }));
+		await openUI(
+			page,
+			createElement(MetricGrid, { "aria-label": "Sales", compareLabel: "Compare all" }, metrics),
+			colorScheme,
+		);
+		for (const width of [375, 320]) {
+			await enlarge(page, width);
+			expect(await brokenWords(page.locator(".baui-metrics")), `Broken at ${String(width)}px`).toEqual([]);
+			const tiles = await page.locator(".baui-metric dd").evaluateAll((values) =>
+				values.map((value) => {
+					const words = document.createRange();
+					words.selectNodeContents(value.firstChild ?? value);
+					const text = words.getBoundingClientRect();
+					const edge = value.closest("dl")?.getBoundingClientRect() ?? text;
+					return Math.min(text.left - edge.left, edge.right - text.right);
+				}),
+			);
+			expect(Math.min(...tiles), `Cut off at ${String(width)}px`).toBeGreaterThan(8);
+			const [amount, name] = await Promise.all(
+				[page.getByText("$24,860"), page.getByRole("term").first()].map((text) =>
+					text.evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
+				),
+			);
+			expect(amount, "The amount stays larger than its label").toBeGreaterThan(name ?? 0);
+		}
+	});
+}
+
+test("labels and changes stay whole at 200% text", async ({ colorScheme, page }) => {
+	const trend = { direction: "up", label: "Up 8.2%", value: "8.2%" } as const;
+	const metrics = ["Customers", "Conversion"].map((label) =>
+		createElement(Metric, { key: label, label, trend, value: "298" }),
+	);
+	const grid = createElement(MetricGrid, { "aria-label": "Sales", compareLabel: "Compare all" }, metrics);
+	await openUI(page, grid, colorScheme);
+	await enlarge(page, 320);
+	expect(await brokenWords(page.locator(".baui-metrics"))).toEqual([]);
 });

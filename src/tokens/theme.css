@@ -26,6 +26,9 @@
 	--baui-space-40: 2.5rem;
 	--baui-space-44: 2.75rem;
 	--baui-space-48: 3rem;
+
+	/* The most side padding that a narrow column has room for. It never limits text at its normal size. */
+	--baui-side-max: max(18px, 6cqi);
 	--baui-item-gap: clamp(0.625rem, 2.7vw, 0.75rem);
 	--baui-gap: clamp(1rem, 1.45vw, 1.5rem);
 	--baui-pad: clamp(1.25rem, 6.4vw, 1.5rem);

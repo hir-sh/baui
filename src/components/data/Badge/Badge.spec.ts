@@ -1,7 +1,10 @@
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import DataTable from "@/components/data/DataTable";
+import Panel from "@/components/layout/Panel";
 import { tones } from "@/shared/tones";
 
 import Badge from "./Badge";
@@ -48,4 +51,17 @@ test("every tone reads on its tint, and an icon or a count replaces the dot", as
 	const count = await page.getByText("12").boundingBox();
 	expect(count?.height).toBeLessThan(28);
 	expect(count?.width).toBeGreaterThanOrEqual(count?.height ?? 0);
+});
+
+test("a status keeps whole words beside its dot or below its icon at 200% text", async ({ colorScheme, page }) => {
+	const badges = h(
+		Panel,
+		null,
+		h(Badge, { tone: "green" }, "Delivered"),
+		h(Panel, null, h(Badge, { icon: check, tone: "amber" }, "Agent")),
+		h(DataTable, null, h("tbody", null, h("tr", null, h("td", null, h(Badge, { tone: "green" }, "Delivered"))))),
+	);
+	await openUI(page, badges, colorScheme);
+	await enlarge(page, 320);
+	expect(await brokenWords(page.locator(".baui-panel").first())).toEqual([]);
 });

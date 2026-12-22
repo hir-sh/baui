@@ -1,7 +1,11 @@
+import { bounds } from "@e2e/bounds";
+import { enlarge, lineCount } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
-import { series } from "@tests/chartData";
+import { labels, series } from "@tests/chartData";
 import { createElement } from "react";
+
+import Panel from "@/components/layout/Panel";
 
 import Chart from "./Chart";
 
@@ -54,4 +58,57 @@ test("a wide phone still shows one trend and exposes the details link on focus",
 	await expect(link).toHaveCSS("clip-path", "none");
 	await page.setViewportSize({ width: 624, height: 880 });
 	await expect(chart.locator(".baui-chart-comparison")).toBeVisible();
+});
+
+const november = ["28 Nov", "29 Nov", "30 Nov", "1 Dec", "2 Dec"];
+const december = ["Dec 1", "Dec 5", "Dec 9", "Dec 14", "Dec 15"];
+
+for (const { dates, dir, major } of [
+	{ dates: november, dir: "ltr", major: ["28 Nov", "30 Nov", "2 Dec"] },
+	{ dates: november, dir: "rtl", major: ["28 Nov", "30 Nov", "2 Dec"] },
+	{ dates: december, dir: "ltr", major: ["Dec 1", "Dec 5", "Dec 9", "Dec 14"] },
+]) {
+	const count = String(major.length);
+
+	test(`${count} dates below the plot stay whole and apart in ${dir} at 200% text`, async ({ colorScheme, page }) => {
+		const data = dates.map((label) => ({
+			comparison: 20,
+			label,
+			tick: major.includes(label) ? ("major" as const) : ("minor" as const),
+			value: 40,
+		}));
+		await openUI(page, createElement(Panel, { dir }, createElement(Chart, { ...series, data })), colorScheme);
+		const ticks = page.locator(".baui-chart-ticks");
+		for (const width of [375, 320]) {
+			await enlarge(page, width);
+			const shown = ticks.locator("span:visible");
+			// The first and the last major date always show, so the period stays readable.
+			await expect(shown.first()).toHaveText(major[0] ?? "");
+			await expect(shown.last()).toHaveText(major.at(-1) ?? "");
+			const visible = await shown.all();
+			const lines = await Promise.all(visible.map(lineCount));
+			expect(Math.max(...lines), `A date splits at ${String(width)}px`).toBe(1);
+			const boxes = await Promise.all(visible.map(bounds));
+			const edges = boxes.toSorted((one, other) => one.left - other.left);
+			const gaps = edges.slice(1).map((box, index) => box.left - (edges[index]?.right ?? 0));
+			expect(Math.min(...gaps), `Labels overlap at ${String(width)}px`).toBeGreaterThanOrEqual(0);
+			const chart = await bounds(page.locator(".baui-chart"));
+			const [left, right] = [edges.at(0)?.left, edges.at(-1)?.right];
+			expect(left, `Leaves the chart at ${String(width)}px`).toBeGreaterThanOrEqual(chart.left - 1);
+			expect(right, `Leaves the chart at ${String(width)}px`).toBeLessThanOrEqual(chart.right + 1);
+		}
+	});
+}
+
+test("labels longer than half the chart break instead of overlapping at 200% text", async ({ colorScheme, page }) => {
+	const data = ["Wednesday", "Thursday", "Friday"].map((label) => ({ label, tick: "major" as const, value: 40 }));
+	const chart = createElement(Chart, { ...labels, data, formatValue: String });
+	await openUI(page, createElement(Panel, null, chart), colorScheme);
+	await enlarge(page, 320);
+	const [first, last] = await Promise.all(
+		["Wednesday", "Friday"].map(async (text) => bounds(page.locator(".baui-chart-ticks").getByText(text))),
+	);
+	expect(last?.left).toBeGreaterThanOrEqual(first?.right ?? Number.NaN);
+	const panel = await bounds(page.locator(".baui-panel"));
+	expect(last?.right).toBeLessThanOrEqual(panel.right);
 });

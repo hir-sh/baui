@@ -4,7 +4,7 @@
 	align-items: center;
 	inline-size: 100%;
 	min-block-size: var(--baui-target);
-	padding: var(--baui-button-gap) var(--baui-space-14);
+	padding: var(--baui-button-gap) min(var(--baui-space-14), var(--baui-side-max));
 	font-weight: var(--baui-weight-500);
 	text-align: start;
 	background: transparent;

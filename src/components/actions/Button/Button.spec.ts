@@ -1,3 +1,4 @@
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -5,6 +6,8 @@ import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Icon from "@/components/foundations/Icon";
+import Kbd from "@/components/foundations/Kbd";
+import Panel from "@/components/layout/Panel";
 
 import Button from "./Button";
 
@@ -74,4 +77,19 @@ test("a busy action keeps its size, name and focus ring while it shows progress"
 	await page.keyboard.press("Tab");
 	await page.keyboard.press("Tab");
 	await checkFocus(busy);
+});
+
+test("an icon or a shortcut takes its own line before the label breaks at 200% text", async ({ colorScheme, page }) => {
+	const buttons = h(
+		Panel,
+		null,
+		h(Button, null, "Subscribe"),
+		h(Button, null, h(Icon), "Archive"),
+		h(Button, null, "Search", h(Kbd, null, "Ctrl + K")),
+	);
+	await openUI(page, buttons, colorScheme);
+	for (const width of [375, 320]) {
+		await enlarge(page, width);
+		expect(await brokenWords(page.locator(".baui-panel")), `Broken at ${String(width)}px`).toEqual([]);
+	}
 });

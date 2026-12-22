@@ -1,3 +1,4 @@
+import { brokenWords, enlarge, lineCount } from "@e2e/brokenWords";
 import { checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -6,6 +7,7 @@ import { series } from "@tests/chartData";
 import { createElement } from "react";
 
 import Chart from "@/components/charts/Chart";
+import Panel from "@/components/layout/Panel";
 
 const openTable = async (page: Page, touch: boolean) => {
 	await page.bringToFront();
@@ -53,4 +55,36 @@ test("the table toggle shows Select's chevron in place of the browser's triangle
 	await openTable(page, hasTouch);
 	await expect(page.getByRole("table", { name: series.caption })).toBeVisible();
 	await expect.poll(async () => (await chevron(mark)).rotate).toBe("180deg");
+});
+
+test("the table keeps dates and amounts whole at 200% text and scrolls from the toggle", async ({
+	colorScheme,
+	page,
+}) => {
+	const data = ["Dec 1", "Dec 14"].map((label, index) => ({ comparison: 20 + index, label, value: 40 + index }));
+	const formatValue = (value: number) => `USD ${String(value)},860.50`;
+	await openUI(
+		page,
+		createElement(Panel, null, createElement(Chart, { ...series, columnLabel: "December", data, formatValue })),
+		colorScheme,
+	);
+	await enlarge(page);
+	await page.locator("summary").focus();
+	await page.keyboard.press("Space");
+	const table = page.getByRole("table", { name: series.caption });
+	await expect(table).toBeVisible();
+	const cells = await table.locator("tbody > tr > *").all();
+	expect(Math.max(...(await Promise.all(cells.map(lineCount))))).toBe(1);
+	expect(await brokenWords(table)).toEqual([]);
+	// The table fades out at the edge of the chart while more columns follow, and shows its last column in full.
+	await expect(table).toHaveCSS("mask-size", /^calc\(0% \+ /u);
+	const details = page.locator("details");
+	const scrolled = () => details.evaluate((element) => element.scrollLeft);
+	expect(await scrolled()).toBe(0);
+	await page.keyboard.press("ArrowRight");
+	await expect.poll(scrolled).toBeGreaterThan(0);
+	await details.evaluate((element) => {
+		element.scrollLeft = element.scrollWidth;
+	});
+	await expect(table).toHaveCSS("mask-size", /^calc\(100% \+ /u);
 });

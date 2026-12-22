@@ -1,8 +1,12 @@
 import { activate } from "@e2e/activateChoice";
+import { bounds } from "@e2e/bounds";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
+
+import Panel from "@/components/layout/Panel";
 
 import Switch from "./Switch";
 
@@ -32,3 +36,17 @@ test("keeps a long RTL label clickable across the switch row", async ({ colorSch
 	await activate(page.getByText(label), hasTouch);
 	await expect(page.getByRole("switch", { name: label })).toBeChecked();
 });
+
+for (const { label, width } of [
+	{ label: "Remind customers", width: 375 },
+	{ label: "Weekly summary by email", width: 320 },
+]) {
+	test(`the switch moves under "${label}" before a word breaks at 200% text`, async ({ colorScheme, page }) => {
+		await openUI(page, h(Panel, null, h(Switch, { label })), colorScheme);
+		await enlarge(page, width);
+		const name = page.getByText(label);
+		expect(await brokenWords(name)).toEqual([]);
+		const [words, control] = await Promise.all([bounds(name), bounds(page.getByRole("switch", { name: label }))]);
+		expect(control.top).toBeGreaterThanOrEqual(words.bottom);
+	});
+}

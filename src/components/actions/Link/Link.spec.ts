@@ -1,10 +1,15 @@
 import { activateFirst } from "@e2e/activate";
+import { bounds } from "@e2e/bounds";
+import { enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkHoverFill } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
 import Input from "@/components/forms/Input";
+import Heading from "@/components/foundations/Heading";
+import Panel from "@/components/layout/Panel";
+import PanelHeader from "@/components/layout/PanelHeader";
 
 import Link from "./Link";
 
@@ -71,3 +76,20 @@ test("a text link turns the field focus color on hover without a fill, unlike a 
 	await checkHoverFill(page.getByRole("link", { name: "New order" }));
 	await expect(text).toHaveCSS("color", ink);
 });
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`${dir} panel links keep the arrow beside their label at 200% text`, async ({ colorScheme, page }) => {
+		const arrowIcon = h("svg", { "aria-hidden": true, className: "baui-icon", viewBox: "0 0 24 24" });
+		const details = h(Link, { href: "#details", variant: "quiet" }, "Open the full report ", arrowIcon);
+		await openUI(
+			page,
+			h(Panel, { dir, style: { maxWidth: "8rem" } }, h(PanelHeader, null, h(Heading, null, "Sales"), details)),
+			colorScheme,
+		);
+		await enlarge(page, 320);
+		const link = page.getByRole("link", { name: "Open the full report" });
+		const [arrow, box] = await Promise.all([bounds(link.locator("svg")), bounds(link)]);
+		// An arrow on a line of its own sits below the middle.
+		expect(Math.abs((arrow.top + arrow.bottom - box.top - box.bottom) / 2)).toBeLessThan(1);
+	});
+}

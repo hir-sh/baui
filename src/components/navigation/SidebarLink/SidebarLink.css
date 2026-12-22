@@ -24,7 +24,6 @@
 .baui-sidebar-label {
 	flex: 1;
 	min-inline-size: 0;
-	overflow-wrap: anywhere;
 }
 
 /* At large text sizes keep room for words before decorative icons. A group keeps its chevron, which shows its state. */
