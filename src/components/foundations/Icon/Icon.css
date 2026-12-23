@@ -43,3 +43,36 @@
 		transition: rotate var(--baui-move) ease-out;
 	}
 }
+
+/* Browsers without base-select, such as Firefox, set a Select's own arrow close to the edge, and its label above the
+   middle when one font family has several files. Without the native look the label is centered, and the arrow takes the
+   shared chevron's place and shape. A background image has no text color and a mask would hide the label, so two
+   strokes draw it. Without the native look Firefox also cuts letters off at the line height, so the line is taller.
+   Firefox drops the strokes in forced colors, so its own look stays there. */
+@supports not ((appearance: base-select) and selector(::picker(select))) {
+	@media (forced-colors: none) {
+		select.baui-select:where(:not([multiple], [size]:not([size="1"]))) {
+			--baui-side: right;
+			--baui-stroke: transparent 37%, currentcolor 46% 54%, transparent 63%;
+			--baui-arm: calc(var(--baui-chevron-size) / 3);
+			--baui-middle: calc(var(--baui-space-16) + var(--baui-chevron-size) / 2);
+			--baui-overlap: calc(var(--baui-chevron-size) * 0.036);
+			padding-inline-end: calc(var(--baui-space-24) + var(--baui-chevron-size));
+			text-overflow: ellipsis;
+			line-height: var(--baui-space-28);
+			appearance: none;
+			background-image:
+				linear-gradient(to top var(--baui-side), var(--baui-stroke)),
+				linear-gradient(to bottom var(--baui-side), var(--baui-stroke));
+			background-repeat: no-repeat;
+			background-position:
+				var(--baui-side) calc(var(--baui-middle) - var(--baui-overlap)) center,
+				var(--baui-side) calc(var(--baui-middle) + var(--baui-overlap) - var(--baui-arm)) center;
+			background-size: var(--baui-arm) var(--baui-arm);
+
+			&:dir(rtl) {
+				--baui-side: left;
+			}
+		}
+	}
+}
