@@ -135,3 +135,26 @@ export const arrows = async (control: Locator) => {
 	expect(drawn.every(({ shared }) => shared)).toBe(true);
 	return drawn.map(({ rotate }) => rotate);
 };
+
+// The computed values of these properties on an element or one of its pseudo-elements.
+export const surface = (target: Locator, keys: string[], pseudo: string | null = null) =>
+	target.evaluate(
+		(element, [names, part]) => {
+			const style = getComputedStyle(element, part);
+			return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
+		},
+		[keys, pseudo] as const,
+	);
+
+const list = ["border-radius", "padding", "background-color", "border-top", "box-shadow"];
+const row = ["border-radius", "padding", "background-color", "min-height", "font-size", "font-weight", "color"];
+const ring = ["outline-color", "outline-offset", "outline-style", "outline-width"];
+
+/** What an open list and its active option look like, to compare the lists of two fields. */
+export const optionLook = async (popup: Locator, active: Locator, pseudo: string | null = null) => ({
+	list: await surface(popup, list, pseudo),
+	ring: await surface(active, ring),
+	row: await surface(active, row),
+});
+
+export type OptionLook = Awaited<ReturnType<typeof optionLook>>;

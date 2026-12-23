@@ -7,6 +7,7 @@ import { arabic } from "./names";
 
 const f = formats("ar-EG");
 const order = (id: number) => `الطلب #${f.code(id)}`;
+const states = { delivered: "تم التسليم", pending: "قيد الانتظار", shipped: "تم الشحن", refunded: "مسترد" };
 
 const store = {
 	f,
@@ -107,14 +108,8 @@ const store = {
 		filter: "تصفية حسب حالة الطلب",
 		allStates: "كل الحالات",
 		viewAll: "عرض كل الطلبات",
-		states: { delivered: "تم التسليم", pending: "قيد الانتظار", shipped: "تم الشحن", refunded: "مسترد" },
-		filters: {
-			all: "الكل",
-			pending: "قيد الانتظار",
-			shipped: "تم الشحن",
-			delivered: "تم التسليم",
-			refunded: "مسترد",
-		},
+		states,
+		filters: { all: "الكل", ...states },
 		id: "رقم الطلب",
 		customer: "العميل",
 		product: "المنتج",

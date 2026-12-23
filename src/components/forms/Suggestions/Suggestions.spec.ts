@@ -1,5 +1,5 @@
 import { bounds } from "@e2e/bounds";
-import { checkFocus, checkTarget, chevron } from "@e2e/checks";
+import { checkFocus, checkTarget, chevron, type OptionLook, optionLook, surface } from "@e2e/checks";
 import { distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { inkColor } from "@e2e/ink";
@@ -86,36 +86,11 @@ test("React offers filtered options, keyboard and pointer choice in a right-to-l
 	await expect(city).toHaveValue("الإ");
 });
 
-const list = ["border-radius", "padding", "background-color", "border-top", "box-shadow"];
-const row = ["border-radius", "padding", "background-color", "min-height", "font-size", "font-weight", "color"];
-
-// The computed values of these properties on an element or one of its pseudo-elements.
-const surface = (target: Locator, keys: string[], pseudo: string | null = null) =>
-	target.evaluate(
-		(element, [names, part]) => {
-			const style = getComputedStyle(element, part);
-			return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
-		},
-		[keys, pseudo] as const,
-	);
-
-const ring = (target: Locator) =>
-	target.evaluate((element) => {
-		const { outlineColor, outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(element);
-		return [outlineColor, outlineOffset, outlineStyle, outlineWidth].join(" ");
-	});
-
 const pressAt = (page: Page, touch: boolean, x: number, y: number) =>
 	touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
 
-interface Shown {
-	list: Record<string, string>;
-	ring: string;
-	row: Record<string, string>;
-}
-
 // Base-select pickers show Select's own list, which the suggestion list matches. Other browsers keep their menu.
-const checkLikePicker = async (select: Locator, shown: Shown) => {
+const checkLikePicker = async (select: Locator, shown: OptionLook) => {
 	if (!(await select.evaluate(() => CSS.supports("appearance", "base-select")))) {
 		return;
 	}
@@ -123,11 +98,7 @@ const checkLikePicker = async (select: Locator, shown: Shown) => {
 	await select.press("Enter");
 	const option = select.page().getByRole("option", { name: "South" });
 	await option.focus();
-	expect(shown).toEqual({
-		list: await surface(select, list, "::picker(select)"),
-		ring: await ring(option),
-		row: await surface(option, row),
-	});
+	expect(shown).toEqual(await optionLook(select, option, "::picker(select)"));
 	await select.page().keyboard.press("Escape");
 };
 
@@ -152,11 +123,7 @@ test("the field shows Select's chevron, opens from it and lists options like Sel
 	await expect.poll(async () => (await chevron(mark)).rotate).toBe("180deg");
 	await city.press("ArrowDown");
 	const active = page.getByRole("option", { name: "Freiburg" });
-	const shown = {
-		list: await surface(page.locator(".baui-suggest-popup"), list),
-		ring: await ring(active),
-		row: await surface(active, row),
-	};
+	const shown = await optionLook(page.locator(".baui-suggest-popup"), active);
 	await city.press("Escape");
 	await checkLikePicker(page.getByRole("combobox", { name: "Warehouse" }), shown);
 });
