@@ -51,11 +51,12 @@
 	border-radius: calc(var(--baui-space-6) * var(--baui-corner-scale));
 }
 
-/* As wide as the bar it cuts, and four pixels high at any width. */
+/* As wide as the bar it cuts, and four pixels high at any width. It prints as the bar does. */
 .baui-chart-bars .baui-chart-cut {
 	inset-block-start: 3%;
 	align-self: start;
 	block-size: calc(3% + 4px);
+	print-color-adjust: exact;
 	background: var(--baui-panel);
 	border-radius: 0;
 	clip-path: polygon(0 calc(100% - 4px), 100% 0, 100% 4px, 0 100%);

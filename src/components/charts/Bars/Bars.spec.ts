@@ -1,7 +1,7 @@
 import { bounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
-import { channels, series } from "@tests/chartData";
+import { channels, series, unscaled } from "@tests/chartData";
 import { createElement } from "react";
 
 import Chart from "@/components/charts/Chart";
@@ -87,4 +87,14 @@ test("grouped bars keep one width and one gap in a narrow chart", async ({ color
 	expect(sizes).toHaveLength(14);
 	expect(new Set(sizes).size, sizes.join(", ")).toBe(1);
 	expect(sizes[0]).toMatch(/^(?<width>[1-9]) \k<width> \k<width> (?<gap>[1-9]) \k<gap>$/u);
+});
+
+test("a bar cut off by the scale prints with its gap", async ({ colorScheme, page }) => {
+	const data = [400, 100].map((value, index) => ({ label: `Day ${String(index + 1)}`, value }));
+	await openUI(page, createElement(Chart, { ...unscaled, data, max: 100, variant: "bar" }), colorScheme);
+	await expect(page.locator(".baui-chart-cut")).toHaveCount(1);
+	// Browsers leave a background out in print without this setting.
+	for (const mark of await page.locator(".baui-chart-bars > div > span").all()) {
+		await expect(mark).toHaveCSS("print-color-adjust", "exact");
+	}
 });
