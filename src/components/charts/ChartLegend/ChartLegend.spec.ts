@@ -36,6 +36,6 @@ test("long names wrap beside their sample in a narrow panel", async ({ colorSche
 	for (const item of await page.getByRole("listitem").all()) {
 		const [box, sample] = await Promise.all([bounds(item), bounds(item.locator("svg"))]);
 		expect(box.right).toBeLessThanOrEqual(list.right + 0.5);
-		expect(sample.width).toBeCloseTo(31, 0);
+		expect(sample.width).toBeCloseTo(20, 0);
 	}
 });

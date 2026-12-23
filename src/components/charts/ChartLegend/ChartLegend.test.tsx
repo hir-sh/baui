@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { expect, test } from "vitest";
 
-import { seriesTones } from "@/shared/tones";
+import { seriesTones } from "@/shared/series";
 
 import ChartLegend from "./ChartLegend";
 
@@ -30,29 +30,20 @@ test("lists a value and its comparison with samples that assistive technology sk
 test("series without a tone take the next free one, so no two look alike", () => {
 	const series = ["Online", "Shops", "Phone", "Other"].map((label) => ({ key: label, label }));
 	const { rerender } = render(<ChartLegend series={series} />);
-	expect(tones()).toEqual(["lavender", "yellow", "pink", "sky"]);
+	expect(tones()).toEqual(["lavender", "amber", "indigo", "pink"]);
 	const [online, shops, phone, other] = series;
 	if (!online || !shops || !phone || !other) {
 		throw new Error("The legend needs four series");
 	}
-	rerender(<ChartLegend series={[online, { ...shops, tone: "pink" }, phone, { ...other, tone: "lavender" }]} />);
-	expect(tones()).toEqual(["yellow", "pink", "sky", "lavender"]);
-	const nine = Array.from({ length: 9 }, (_, index) => ({ key: String(index), label: String(index) }));
-	rerender(<ChartLegend series={nine} variant="bar" />);
-	expect(tones(), "Starts over past eight").toEqual([
-		"lavender",
-		"yellow",
-		"pink",
-		"sky",
-		"lime",
-		"blue",
-		"peach",
-		"mint",
-		"lavender",
-	]);
+	rerender(<ChartLegend series={[online, { ...shops, tone: "indigo" }, phone, { ...other, tone: "lavender" }]} />);
+	expect(tones()).toEqual(["amber", "indigo", "pink", "lavender"]);
+	const many = Array.from({ length: 13 }, (_, index) => ({ key: String(index), label: String(index) }));
+	rerender(<ChartLegend series={many} variant="bar" />);
+	expect(new Set(tones()).size, "Every tone has its turn").toBe(12);
+	expect(tones(), "Starts over past twelve").toEqual([...seriesTones, "lavender"]);
 	const claimed = seriesTones.map((tone) => ({ key: tone, label: tone, tone }));
 	rerender(<ChartLegend series={[...claimed, { key: "comparison", label: "Partners" }]} />);
-	expect(tones().at(-1), "Starts over when the caller has claimed all eight").toBe("lavender");
+	expect(tones().at(-1), "Starts over when the caller has claimed all twelve").toBe("lavender");
 });
 
 test("passes native attributes, a ref and styling to the list", () => {
