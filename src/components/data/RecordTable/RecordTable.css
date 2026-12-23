@@ -1,5 +1,74 @@
-/* A row's checkbox and its actions. Their press areas hang into the padding, so the marks meet the text edges. */
+/* Dense rows, where a row ends, its picture, its checkbox and its actions. Press areas hang into the padding, so the marks meet the text edges. */
 .baui-table {
+	/* Long tables fit more rows. Closer rows need a line between them, which would bend at a round corner. */
+	&:where([data-dense="true"]) {
+		--baui-table-height: 3.25rem;
+		--baui-table-pad: var(--baui-space-8);
+		--baui-table-text: var(--baui-text-md);
+		--baui-table-line: 1px solid var(--baui-line);
+		--baui-table-start: 0rem;
+		--baui-table-end: 0rem;
+		--baui-table-avatar: var(--baui-space-32);
+		--baui-record-picture: 2.25rem;
+	}
+
+	& :where(tr > :last-child:not(:only-child), [data-cell="amount"], [data-align="end"]) {
+		--baui-table-field-align: end;
+		text-align: end;
+	}
+
+	/* A record has no cells side by side, so its row takes the line. */
+	& :where(tbody tr:not([hidden]) ~ tr, tbody tr:not([hidden]) ~ tr > *) {
+		border-block-start: var(--baui-table-line, 0);
+	}
+
+	@media (forced-colors: active) {
+		& :where([aria-busy="true"] > :is(tbody, tfoot)) {
+			color: GrayText;
+		}
+	}
+
+	& :where([data-cell="primary"]) {
+		font-weight: var(--baui-record-primary-weight);
+	}
+
+	/* A picture before the name. A flex cell would not center in its row, so the cell adds the space of a shown picture to its own padding. */
+	& [data-cell="primary"]:where(:has(> :is(img, .baui-avatar):first-child:not([hidden]))) {
+		--baui-cell-avatar: calc(var(--baui-avatar-size) + var(--baui-record-avatar-gap));
+		position: relative;
+		box-sizing: content-box;
+		block-size: var(--baui-avatar-size);
+		padding-inline-start: calc(var(--baui-table-lead) + var(--baui-cell-avatar));
+	}
+
+	& [data-cell="primary"] > :where(:is(img, .baui-avatar):first-child) {
+		position: absolute;
+		inset-block: var(--baui-table-pad);
+		margin-block: auto;
+		margin-inline: calc(-1 * var(--baui-cell-avatar)) 0;
+	}
+
+	& :where(tr:has(> [data-cell="primary"] > img:first-child:not([hidden], .baui-avatar))) {
+		--baui-table-height: calc(var(--baui-record-picture) + 2 * var(--baui-table-pad));
+		--baui-record-indent: calc(var(--baui-record-picture) + var(--baui-record-avatar-gap));
+	}
+
+	& :where([data-cell="primary"]:has(> img:first-child:not(.baui-avatar))) {
+		--baui-avatar-size: var(--baui-record-picture);
+	}
+
+	& :where([data-cell="primary"] > img:first-child:not(.baui-avatar)) {
+		inline-size: var(--baui-avatar-size);
+		block-size: var(--baui-avatar-size);
+		object-fit: cover;
+		border-radius: var(--baui-row-radius);
+		corner-shape: var(--baui-card-shape);
+	}
+
+	& :where([data-cell="primary"] > .baui-avatar:is(img)) {
+		background: transparent;
+	}
+
 	& [data-cell="select"],
 	& [data-cell="actions"] {
 		inline-size: 1%;
@@ -8,18 +77,6 @@
 
 	& :where([data-cell="select"]) {
 		padding-inline: var(--baui-space-16);
-	}
-
-	/* Controls need the last row as tall as the others, and so does the fill of a selected row. */
-	& :where(tbody tr:has(> [data-cell="select"], > [data-cell="actions"], > * > :is(.baui-action, input)) > *) {
-		padding-block-end: var(--baui-table-pad);
-	}
-
-	&
-		:where(tr:has(> [data-cell="select"], > [data-cell="actions"], > * > :is(.baui-action, input)))
-		> [data-cell="primary"]
-		> .baui-avatar {
-		inset-block-end: var(--baui-table-pad);
 	}
 
 	& [data-cell="select"] :where(.baui-choice) {
@@ -55,63 +112,10 @@
 	}
 }
 
-/* A checked first cell selects its row. Selected rows that follow each other share one shape, without lines between them. */
-.baui-table :where(tbody tr:has(> :first-child input[type="checkbox"]:not([role="switch"]):checked)) {
-	--baui-table-row: var(--baui-hover);
-	--baui-table-start: var(--baui-radius);
-	--baui-table-end: var(--baui-radius);
-	background: var(
-		--baui-table-record,
-		linear-gradient(var(--baui-table-row), var(--baui-table-row)) center / calc(100% - 2 * var(--baui-radius))
-			no-repeat
-	);
-	border-radius: var(--baui-table-start) var(--baui-table-start) var(--baui-table-end) var(--baui-table-end);
-	corner-shape: var(--baui-card-shape);
-
-	&:where(:has(+ tr > :first-child input[type="checkbox"]:not([role="switch"]):checked)) {
-		--baui-table-end: 0rem;
-	}
-
-	& + & {
-		--baui-table-start: 0rem;
-	}
-
-	&,
-	& + tr {
-		--baui-table-line: transparent;
-	}
-
-	/* A table row cannot have corners, so its cells take the fill. The one of the row closes the seams between them. */
-	& > * {
-		background: var(--baui-table-columns, var(--baui-table-row));
-		corner-shape: inherit;
-
-		/* Controls answer the pointer one step darker than the row. */
-		& > :not([popover], dialog) {
-			--baui-hover: var(--baui-pressed);
-		}
-	}
-
-	& > :first-child {
-		border-start-start-radius: var(--baui-table-start);
-		border-end-start-radius: var(--baui-table-end);
-	}
-
-	& > :last-child {
-		border-start-end-radius: var(--baui-table-start);
-		border-end-end-radius: var(--baui-table-end);
-	}
-}
-
 @container (width < 44rem) {
-	.baui-table :where(tfoot) {
-		margin-block-start: var(--baui-row-pad);
-	}
-
 	/* Records with controls. The checkbox and the actions get a column of their own beside the lines. */
 	.baui-table[data-compact="controls"] {
 		--baui-row-pad: var(--baui-record-pad);
-		--baui-table-side: var(--baui-space-8);
 
 		@media (width < 39rem) {
 			@container (width >= 15.5rem) {
@@ -119,30 +123,19 @@
 			}
 		}
 
-		& :is(tbody, tfoot) {
-			row-gap: 0;
-			margin: 0;
-		}
-
-		& :where(:is(tbody, tfoot) tr:not([hidden])) {
-			padding: var(--baui-row-pad) var(--baui-table-hang);
-		}
-
-		/* Both sit on the first line. Their press areas hang into the space around it. */
 		& :is(tbody, tfoot) :is([data-cell="select"], [data-cell="actions"]) {
 			inline-size: auto;
 			padding: 0;
-			margin-block: calc((var(--baui-space-20) - var(--baui-target)) / 2);
 		}
 
 		& :is(tbody, tfoot) [data-cell="select"] {
-			grid-area: 1 / span 1 / auto / primary-start;
+			grid-area: 1 / span 1 / -1 / primary-start;
 			min-inline-size: var(--baui-space-20);
 			margin-inline-end: var(--baui-space-8);
 		}
 
 		& :is(tbody, tfoot) [data-cell="actions"] {
-			grid-area: 1 / amount-end / auto / span 1;
+			grid-area: 1 / amount-end / -1 / span 1;
 			min-inline-size: calc(var(--baui-target) - var(--baui-table-hang));
 		}
 

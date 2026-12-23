@@ -16,7 +16,7 @@
 /* In rows that hide a photo, names and details move back to the edge. Initials keep their space. */
 .store:where(:has([name="portraits"]:not(:checked)))
 	.baui-table
-	:where(tr:has([data-cell="primary"] img))
+	:where(tr:has([data-cell="primary"] .store-portrait))
 	> [data-cell] {
 	--baui-cell-avatar: 0rem;
 	--baui-record-indent: 0rem;

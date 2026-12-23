@@ -9,7 +9,7 @@
 	/* A table cell reads the size of its avatar to reserve the space. */
 	&,
 	:where([data-cell="primary"]):has(> &) {
-		--baui-avatar-size: var(--baui-space-32);
+		--baui-avatar-size: var(--baui-table-avatar, var(--baui-space-32));
 	}
 
 	&[data-size="sm"],
@@ -38,41 +38,6 @@
 
 		@media (forced-colors: active) {
 			border: 1px solid CanvasText;
-		}
-	}
-
-	/* A flex cell would not center in its row, so the cell adds a shown avatar's space to its own padding. */
-	.baui-table [data-cell="primary"]:where(:has(> &:first-child:not([hidden]))) {
-		--baui-cell-avatar: calc(var(--baui-avatar-size) + var(--baui-record-avatar-gap));
-		position: relative;
-		box-sizing: content-box;
-		block-size: var(--baui-avatar-size);
-		padding-inline-start: calc(var(--baui-space-8) + var(--baui-cell-avatar));
-
-		@container (width >= 57rem) {
-			padding-inline-start: calc(var(--baui-space-16) + var(--baui-cell-avatar));
-		}
-	}
-
-	.baui-table [data-cell="primary"] > &:where(:first-child) {
-		position: absolute;
-		inset-block: var(--baui-table-pad);
-		margin-block: auto;
-		margin-inline: calc(-1 * var(--baui-cell-avatar)) 0;
-	}
-
-	.baui-table :where(tr:nth-last-child(1 of :not([hidden]))) > [data-cell="primary"] > & {
-		inset-block-end: var(--baui-space-4);
-	}
-
-	.baui-table [data-cell="primary"] > &:where(img) {
-		background: transparent;
-	}
-
-	.baui-table [data-cell="primary"] > &,
-	.baui-table :where([data-cell="primary"]):has(> &) {
-		@container (width < 15.5rem) {
-			--baui-avatar-size: 1.65rem;
 		}
 	}
 }

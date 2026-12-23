@@ -29,9 +29,9 @@ const columnsOf = (t: Copy): Ui.DataGridColumn<Item>[] => {
 			header: levels.product,
 			value: ({ id }) => t.products.names[id],
 			cell: ({ id }) => (
-				<span className="store-person">
-					<img alt="" className="store-thumb" src={image(id)} /> <span>{t.products.names[id]}</span>
-				</span>
+				<>
+					<img alt="" src={image(id)} /> {t.products.names[id]}
+				</>
 			),
 			footer: levels.total,
 			rowHeader: true,

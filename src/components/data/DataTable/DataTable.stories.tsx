@@ -26,6 +26,9 @@ export const Playground = example("DataTable", { compact: true }, (props) => (
 
 export const Translated = translated(Playground);
 
+/** Closer rows for long tables. */
+export const Dense = example("DataTable", { compact: true, dense: true }, Playground.render);
+
 export const Busy = { ...example("DataTable", { "aria-busy": true }, Playground.render), name: "Busy" };
 
 const selectAll = (

@@ -117,9 +117,9 @@ for (const dir of ["ltr", "rtl"]) {
 			expect(starts, "Reading order").toEqual([...starts].sort((a, b) => a - b));
 			expect(edges[0]?.end, "Room before the photo").toBeLessThan((edges[1]?.start ?? 0) - 4);
 			expect(edges[0]?.start, "In line with the header").toBeCloseTo(inline(await bounds(all), dir).start, 0);
-			const first = await middle(photo);
-			expect(Math.abs((await middle(box)) - first), "Checkbox on the first line").toBeLessThanOrEqual(1);
-			expect(Math.abs((await middle(action)) - first), "Actions on the first line").toBeLessThanOrEqual(1);
+			const center = await middle(row);
+			expect(Math.abs((await middle(box)) - center), "Centered checkbox").toBeLessThanOrEqual(1);
+			expect(Math.abs((await middle(action)) - center), "Centered actions").toBeLessThanOrEqual(1);
 			const press = inline(await bounds(row.locator(".baui-choice")), dir);
 			expect(press.end, "Press area clear of the photo").toBeLessThan(edges[1]?.start ?? 0);
 			expect(await smallest([action, row.locator(".baui-choice")]), "Touch target").toBeGreaterThanOrEqual(44);

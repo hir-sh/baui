@@ -132,7 +132,7 @@ for (const dir of ["ltr", "rtl"]) {
 }
 
 test("rows show below the header, but not behind its rounded corners", async ({ colorScheme, page }) => {
-	await openUI(page, stock({ stickyHeader: true }), colorScheme);
+	await openUI(page, stock({ dense: true, stickyHeader: true }), colorScheme);
 	const header = await bounds(page.locator("thead"));
 	const line = (await bounds(page.locator("tbody tr").nth(1))).top;
 	const corner = () => painted(page, Math.ceil(header.left), Math.floor(header.bottom) - 3);
