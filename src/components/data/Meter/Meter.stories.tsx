@@ -1,5 +1,7 @@
 import { example, translated } from "@stories/example";
 
+import Stack from "@/components/layout/Stack";
+
 import Meter from "./Meter";
 
 export default { title: "Data/Meter", component: Meter };
@@ -61,4 +63,30 @@ export const Limit = {
 export const LimitTranslated = {
 	...translated(Limit, { label: "الاستخدام الأسبوعي", limitLabel: "الحد ٨٠٪" }),
 	name: "Limit translated",
+};
+
+const pages = [
+	["Pricing", 4820],
+	["Getting started", 3910],
+	["Changelog", 1480],
+	["Security and compliance", 620],
+] as const;
+
+/** Horizontal bars that rank items. Every bar shares the scale of the first, which has the highest value. */
+export const Ranking = {
+	render: () => (
+		<div style={{ maxInlineSize: "32rem" }}>
+			<Stack>
+				{pages.map(([label, views]) => (
+					<Meter
+						key={label}
+						label={label}
+						max={pages[0][1]}
+						value={views}
+						valueLabel={`${views.toLocaleString("en-US")} views`}
+					/>
+				))}
+			</Stack>
+		</div>
+	),
 };
