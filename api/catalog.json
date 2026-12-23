@@ -23,7 +23,7 @@
 					"name": "actions",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Buttons or links after the message, such as one that fixes the problem. In a narrow alert they stand below it."
+					"description": "Buttons or links below the message, such as one that fixes the problem."
 				},
 				{
 					"name": "dismissLabel",
@@ -176,7 +176,7 @@
 				{
 					"name": "tone",
 					"optional": true,
-					"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
+					"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | undefined",
 					"description": "Tint behind the initials. Defaults to a stable tone picked from the name."
 				}
 			],
@@ -326,7 +326,7 @@
 						{
 							"name": "tone",
 							"optional": true,
-							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
+							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | undefined",
 							"description": "Color and pattern. By default each part takes the next tone of a Chart with the same number of series."
 						},
 						{
@@ -900,7 +900,7 @@
 						{
 							"name": "tone",
 							"optional": true,
-							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
+							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | undefined",
 							"description": "Color and pattern. By default each series takes the next tone in an order that also works for color-blind readers. Set it where series come and go, so each keeps its look, and use each tone once."
 						}
 					],
@@ -1460,7 +1460,7 @@
 						{
 							"name": "tone",
 							"optional": true,
-							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
+							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | undefined",
 							"description": "Color and pattern. By default each series takes the next tone in an order that also works for color-blind readers. Set it where series come and go, so each keeps its look, and use each tone once."
 						}
 					],
@@ -2488,7 +2488,7 @@
 		{
 			"name": "CommandPalette",
 			"runtime": true,
-			"description": "Search pages and actions from anywhere, in a modal with grouped results. Arrow keys move between\nthe search field and the results. Enter in the field opens the marked result: the one under the pointer,\nelse the first. Searching needs scripts; without them every result is a link to Tab to, and actions do nothing.",
+			"description": "Search pages and actions from anywhere, in a modal with grouped results. Arrow keys move between\nthe search field and the results, and Enter in the field opens the first result. Searching needs\nscripts; without them every result is a link to Tab to, and actions do nothing.",
 			"signature": "({ className, closeLabel, empty, filter, groups, onClose, onKeyDown, onQueryChange, onSelect, placeholder, shortcut, ...props }: CommandPaletteProps) => Element",
 			"properties": [
 				{
@@ -2733,6 +2733,12 @@
 							"optional": true,
 							"type": "string | undefined",
 							"description": "Takes the place of range while aria-busy is set, such as \"Loading orders\"."
+						},
+						{
+							"name": "none",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "The one line in the table when there are no rows and empty is not set, such as \"No orders yet\". Also announced. Without it the line is range with zeros, so set one of the two."
 						}
 					]
 				},
@@ -2747,6 +2753,12 @@
 					"optional": true,
 					"type": "readonly number[] | undefined",
 					"description": "Choices for the page size picker. It also needs labels.pageSize."
+				},
+				{
+					"name": "dense",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Closer rows with lines between them, for long tables."
 				},
 				{
 					"name": "scrollProps",
@@ -3178,6 +3190,12 @@
 					"optional": true,
 					"type": "string | undefined",
 					"description": "Takes the place of range while aria-busy is set, such as \"Loading orders\"."
+				},
+				{
+					"name": "none",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "The one line in the table when there are no rows and empty is not set, such as \"No orders yet\". Also announced. Without it the line is range with zeros, so set one of the two."
 				}
 			],
 			"native": []
@@ -3207,13 +3225,19 @@
 			"name": "DataTable",
 			"runtime": true,
 			"description": "Supply a caption or accessible name. For compact records, mark cells with data-cell=\"id\", \"primary\", \"secondary\", \"date\", \"status\" or \"amount\". Mark the date header too. Compact previews hide static dates on narrow screens. With compact=\"controls\", a date with a sort button or an action stays visible. Mark the column of row checkboxes with data-cell=\"select\", with visually hidden labels, and the column of row buttons or menus with data-cell=\"actions\", in the header too. Any other column can be a data-cell=\"field\" with its name in data-label, which gives it a line of its own in the record. Set data-align=\"end\" on the header and the cells of a column of numbers. Put totals in a tfoot with the same markers. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status message. A checked checkbox in a row's first cell marks the row as selected.",
-			"signature": "({ compact, scrollProps, stickyColumn, stickyHeader, ...props }: TableProps) => Element",
+			"signature": "({ compact, dense, scrollProps, stickyColumn, stickyHeader, ...props }: TableProps) => Element",
 			"properties": [
 				{
 					"name": "compact",
 					"optional": true,
 					"type": "boolean | \"controls\" | undefined",
 					"description": "Reflow rows marked with data-cell into compact records when the table is narrow. A header with sort buttons or a checkbox keeps its columns, unless you set \"controls\": then these controls stay above the records."
+				},
+				{
+					"name": "dense",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Closer rows with lines between them, for long tables."
 				},
 				{
 					"name": "stickyHeader",
@@ -3255,8 +3279,14 @@
 			"name": "DescriptionList",
 			"runtime": true,
 			"description": "Show read-only facts about one record, such as an order summary. Wrap one dt and its dd\nelements in each div. Keep terms short and put values in the details.",
-			"signature": "({ className, layout, ...props }: DescriptionListProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ align, className, layout, ...props }: DescriptionListProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
+				{
+					"name": "align",
+					"optional": true,
+					"type": "\"end\" | \"start\" | undefined",
+					"description": "Set end for amounts in rows, such as an order summary, so they end in one line at the edge."
+				},
 				{
 					"name": "layout",
 					"optional": true,
@@ -4477,7 +4507,7 @@
 					"name": "start",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Content before the value: an icon, or short text such as a currency sign. Clicks on it reach the field."
+					"description": "Icon-sized content before the value, such as a magnifier or a currency sign. Clicks on it reach the field."
 				},
 				{
 					"name": "end",
@@ -4597,7 +4627,7 @@
 					"name": "variant",
 					"optional": true,
 					"type": "\"cards\" | \"divided\" | undefined",
-					"description": "cards sets each row on its own panel. divided separates rows with lines, for a list inside a Panel."
+					"description": "Rows of cards have padding of their own, for a list on the page. divided starts the text at the edge, for a list inside a Panel."
 				}
 			],
 			"native": [
@@ -4821,7 +4851,7 @@
 			"name": "Meter",
 			"runtime": true,
 			"description": "Show a level such as storage usage. Set low, high and optimum, or a limit, to color poor levels. Use Progress for ongoing work.",
-			"signature": "({ className, formatOptions, id, label, limit, limitLabel, tone, valueLabel, ...props }: MeterProps) => Element",
+			"signature": "({ className, formatOptions, id, label, limit, limitLabel, valueLabel, ...props }: MeterProps) => Element",
 			"properties": [
 				{
 					"name": "value",
@@ -4858,12 +4888,6 @@
 					"optional": true,
 					"type": "ReactNode",
 					"description": "Note under the bar's end that describes the limit, such as \"Limit 80%\". Defaults to the formatted limit."
-				},
-				{
-					"name": "tone",
-					"optional": true,
-					"type": "ToneName | undefined",
-					"description": "Colors a good level, such as to match a category. It is dark by default. Poor levels stay amber and red."
 				}
 			],
 			"native": [
@@ -5015,7 +5039,7 @@
 			"name": "Navbar",
 			"runtime": true,
 			"description": "Label this landmark. Docked positions need 5.25rem plus the bottom safe gap in page and scroll padding.",
-			"signature": "({ brand, children, className, footer, position, variant, ...props }: NavbarProps) => Element",
+			"signature": "({ brand, children, className, footer, position, ...props }: NavbarProps) => Element",
 			"properties": [
 				{
 					"name": "data-theme",
@@ -5040,12 +5064,6 @@
 					"optional": true,
 					"type": "\"auto\" | \"top\" | \"bottom\" | \"sticky\" | \"auto-sidebar\" | \"sidebar\" | undefined",
 					"description": "auto docks below 39rem and becomes a top bar. auto-sidebar docks below 39rem and becomes a sidebar."
-				},
-				{
-					"name": "variant",
-					"optional": true,
-					"type": "\"docked\" | \"floating\" | undefined",
-					"description": "For the sidebar from 39rem: docked, the default, stands on the page at the start edge of the window, from top to bottom. floating is a rounded panel beside the page."
 				}
 			],
 			"native": [
@@ -5087,7 +5105,7 @@
 					"name": "count",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Short count after the label, such as 2 unread messages. Zero, false and empty render nothing. Sits on the icon where only icons show."
+					"description": "Short count after the label, such as 2 unread messages. Zero, false and empty render nothing. Sits on the icon in a dock or an icon-only sidebar."
 				},
 				{
 					"name": "countLabel",
@@ -5297,7 +5315,7 @@
 					"name": "tone",
 					"optional": true,
 					"type": "ToneName | undefined",
-					"description": "Tints a card. Use the status tone when something stopped or waits, sand for a note, else the tone of its subject."
+					"description": "Tints an attention card. Use the status tone when something stopped or waits, else the tone of its subject."
 				},
 				{
 					"name": "variant",
@@ -5333,7 +5351,7 @@
 					"name": "link",
 					"optional": true,
 					"type": "(ClassAttributes<HTMLAnchorElement> & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; } & { children: ReactNode; }) | undefined",
-					"description": "Trailing link with an arrow, such as { href: \"/posts\", children: \"All posts\" }.",
+					"description": "Trailing link with a chevron, such as { href: \"/posts\", children: \"All posts\" }.",
 					"fields": [
 						{
 							"name": "href",
@@ -5431,13 +5449,13 @@
 			"name": "Product",
 			"runtime": true,
 			"description": "Supply a decorative image URL, product name, supporting detail and formatted price.",
-			"signature": "({ className, detail, image, name, price, ...props }: ProductProps) => Element",
+			"signature": "({ className, detail, image, name, price, tone, ...props }: ProductProps) => Element",
 			"properties": [
 				{
 					"name": "detail",
 					"optional": false,
 					"type": "ReactNode",
-					"description": "Muted supporting line under the name, e.g. units sold."
+					"description": "Supporting line, such as units sold or what is in stock. A tile shows it below the picture."
 				},
 				{
 					"name": "image",
@@ -5455,7 +5473,13 @@
 					"name": "price",
 					"optional": false,
 					"type": "ReactNode",
-					"description": "Formatted price, shown stronger at the end of the row."
+					"description": "Formatted price. A tile shows it below the name, a row at its end."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "\"blue\" | \"lavender\" | \"mint\" | \"peach\" | undefined",
+					"description": "Tint of the tile, or of the picture in a row. By default neighbors take turns."
 				}
 			],
 			"native": [
@@ -5485,7 +5509,7 @@
 					"name": "expanded",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": "Show every product as a row on phones instead of the swipeable preview."
+					"description": "Show the whole catalog as a grid of tiles instead of short rows, which phones show as tiles to swipe through. A tile can take two columns with gridColumn \"span 2\" in its style."
 				},
 				{
 					"name": "bleed",
@@ -5515,7 +5539,7 @@
 			"name": "Progress",
 			"runtime": true,
 			"description": "Show the share of work done. Omit value while the amount is unknown to show an indeterminate bar.",
-			"signature": "({ className, formatOptions, id, label, tone, valueLabel, ...props }: ProgressProps) => Element",
+			"signature": "({ className, formatOptions, id, label, valueLabel, ...props }: ProgressProps) => Element",
 			"properties": [
 				{
 					"name": "label",
@@ -5534,12 +5558,6 @@
 					"optional": true,
 					"type": "NumberFormatOptions | undefined",
 					"description": "Number format for the value shown with label, in the lang locale. Defaults to a percent of max."
-				},
-				{
-					"name": "tone",
-					"optional": true,
-					"type": "ToneName | undefined",
-					"description": "Colors the amount done, such as to match a category. It is dark by default."
 				}
 			],
 			"native": [
@@ -5563,7 +5581,7 @@
 			"name": "ProgressCircle",
 			"runtime": true,
 			"description": "Shows how much of a known amount is done, as a compact ring for cards, rows and checklists.\nUse Progress for a full-width bar and Spinner when the amount is unknown.",
-			"signature": "({ className, max, style, tone, value, ...props }: ProgressCircleProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ className, max, style, value, ...props }: ProgressCircleProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "aria-label",
@@ -5582,12 +5600,6 @@
 					"optional": true,
 					"type": "number | undefined",
 					"description": "Defaults to 1, so pass 0.72 for 72%, or set max={100} to pass percentages."
-				},
-				{
-					"name": "tone",
-					"optional": true,
-					"type": "ToneName | undefined",
-					"description": "Colors the amount done, such as to match a category. It is dark by default."
 				}
 			],
 			"native": [
@@ -16511,7 +16523,7 @@
 			"name": "Sidebar",
 			"runtime": true,
 			"description": "Side navigation for an app with many sections. Put SidebarLink and SidebarGroup children in reading order and\nlabel the landmark. Give top-level items an icon for the rail. On phones a menu button opens it as a drawer,\nand in a Shell it shares the first row with a header right after it. Without scripts the labels show, except\nwith \"auto\" on tablets while every group is closed. Groups and the drawer still open.",
-			"signature": "({ actions, brand, children, className, closeLabel, collapsed, defaultCollapsed, footer, menuLabel, onCollapsedChange, pinned, search, variant, ...props }: SidebarProps) => Element",
+			"signature": "({ brand, children, className, closeLabel, collapsed, defaultCollapsed, footer, menuLabel, onCollapsedChange, ...props }: SidebarProps) => Element",
 			"properties": [
 				{
 					"name": "data-theme",
@@ -16538,40 +16550,16 @@
 					"description": "Logo first, then the product name in its own element. The icon rail keeps the logo."
 				},
 				{
-					"name": "actions",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "An IconButton or two beside the brand, for example to create something. The icon rail stacks them under the logo."
-				},
-				{
-					"name": "search",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "A Button above the links that opens the search, with startIcon and its shortcut in a Kbd as endIcon. It stays in view while the links scroll, and the icon rail keeps its icon."
-				},
-				{
 					"name": "footer",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Content under the links, such as a status card. Hidden in the icon rail."
-				},
-				{
-					"name": "pinned",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "SidebarLinks that stay in view at the very end, such as the profile with an Avatar as icon. A li with an IconButton shares the row of the link before it, such as notifications. For a menu use a li with a Button and startIcon. The icon rail keeps their icons."
-				},
-				{
-					"name": "variant",
-					"optional": true,
-					"type": "\"docked\" | \"floating\" | undefined",
-					"description": "docked, the default, stands on the page at the start edge of the window, from top to bottom. floating is a rounded panel beside the page. Phones show the drawer."
+					"description": "Content under the links, such as the account or a status card. Hidden in the icon rail."
 				},
 				{
 					"name": "collapsed",
 					"optional": true,
 					"type": "boolean | \"auto\" | undefined",
-					"description": "Show only icons beside the page, always or with \"auto\" below 76rem. Store the state that onCollapsedChange reports. Without onCollapsedChange the page alone decides, for example while its own list needs the room, and no menu button shows beside it."
+					"description": "Show only icons beside the page, always or with \"auto\" below 76rem. Store the state that onCollapsedChange reports."
 				},
 				{
 					"name": "defaultCollapsed",
@@ -16643,7 +16631,7 @@
 			"name": "SidebarLink",
 			"runtime": true,
 			"description": "One destination in a Sidebar or SidebarGroup. Supply a short label as children and mark the current page active.",
-			"signature": "({ active, children, className, count, countLabel, icon, ...props }: SidebarLinkProps) => Element",
+			"signature": "({ active, children, className, icon, ...props }: SidebarLinkProps) => Element",
 			"properties": [
 				{
 					"name": "href",
@@ -16656,18 +16644,6 @@
 					"optional": true,
 					"type": "boolean | undefined",
 					"description": ""
-				},
-				{
-					"name": "count",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "Short count after the label, such as 2 unread messages. Zero, false and empty render nothing. Sits on the icon where only icons show."
-				},
-				{
-					"name": "countLabel",
-					"optional": true,
-					"type": "string | undefined",
-					"description": "Replaces the spoken number when it alone is unclear, so include the number: \"2 unread\"."
 				},
 				{
 					"name": "icon",
@@ -16907,7 +16883,7 @@
 			"name": "Spinner",
 			"runtime": true,
 			"description": "Shows that work of unknown length is running. Use Progress when the amount done is known.\nSet aria-busy on the region that is loading, since screen readers may not announce a new\nspinner. In a button, keep visible text such as \"Saving\" beside it.",
-			"signature": "({ className, size, tone, ...props }: SpinnerProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ className, size, ...props }: SpinnerProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "aria-label",
@@ -16919,13 +16895,7 @@
 					"name": "size",
 					"optional": true,
 					"type": "\"large\" | undefined",
-					"description": "Large fills an empty panel. The default is as tall as the text around it, as in a button."
-				},
-				{
-					"name": "tone",
-					"optional": true,
-					"type": "ToneName | undefined",
-					"description": "Colors the arc. Without it the arc has the color of the text around it."
+					"description": "Large fills an empty panel in the primary color. The default follows the surrounding text, as in a button."
 				}
 			],
 			"native": [
@@ -17105,13 +17075,7 @@
 					"name": "type",
 					"optional": true,
 					"type": "\"number\" | \"search\" | \"url\" | \"text\" | \"email\" | \"tel\" | undefined",
-					"description": "A search field shows no chevron. Give it a magnifier as start."
-				},
-				{
-					"name": "start",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "Content before the text: an icon, or short text. Clicks on it reach the field."
+					"description": ""
 				},
 				{
 					"name": "options",
@@ -17594,7 +17558,7 @@
 		{
 			"name": "Toast",
 			"runtime": true,
-			"description": "Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,\nreplace children to announce the next message. While a modal dialog is open, the message moves into it and covers\nit, so its buttons keep working. It is dark in both themes.",
+			"description": "Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,\nreplace children to announce the next message. While a modal dialog is open, the message moves into it and covers\nit, so its buttons keep working.",
 			"signature": "({ action, actions, children, className, dismissLabel, duration, onDismiss, ref, toasts, tone, ...props }: ToastProps) => Element",
 			"properties": [
 				{
@@ -17651,7 +17615,7 @@
 					"name": "tone",
 					"optional": true,
 					"type": "MessageTone | undefined",
-					"description": "Adds a symbol in the color of its kind. Leave it out for a neutral message."
+					"description": "Tints the toast and adds a symbol, so its kind shows without color too. Leave it out for a neutral message."
 				}
 			],
 			"native": [
