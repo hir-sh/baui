@@ -1,6 +1,7 @@
 /* The visible title of a table looks like the title of a panel. */
 .baui-table caption:not(.baui-sr) {
 	padding-block-end: var(--baui-space-20);
+	padding-inline: var(--baui-table-edge);
 	font: var(--baui-weight-620) var(--baui-text-heading) / var(--baui-tight) var(--baui-display-font);
 	color: var(--baui-ink);
 	text-align: start;
@@ -17,78 +18,55 @@
 .baui-table {
 	--baui-table-header: static;
 
-	/* The fill of the row closes the seams between the cells. */
-	& :where(thead tr) {
-		background: linear-gradient(var(--baui-soft), var(--baui-soft)) center / calc(100% - 2 * var(--baui-radius))
-			no-repeat;
-	}
-
 	& :where(thead th) {
 		padding-block: var(--baui-table-header-pad);
 		font-size: var(--baui-table-label);
 		font-weight: var(--baui-table-header-weight);
-		background: var(--baui-soft);
 
-		--baui-shape-inner: var(--baui-curve-header);
-		corner-shape: var(--baui-card-shape);
-
-		/* Forced colors take the fill away. */
 		@media (forced-colors: active) {
 			border-block-end: 1px solid CanvasText;
 		}
 	}
-
-	& :where(thead th:first-child) {
-		border-start-start-radius: var(--baui-surface-radius);
-		border-end-start-radius: var(--baui-surface-radius);
-	}
-
-	& :where(thead th:last-child) {
-		border-start-end-radius: var(--baui-surface-radius);
-		border-end-end-radius: var(--baui-surface-radius);
-	}
 }
 
-/* Inset a sort button by the same space on every side of the header strip, like a segment in its track. */
-.baui-table :where(thead th:has(> button)) {
-	padding: var(--baui-space-4);
-}
-
-/* A button here reads like a plain header, and its label keeps to the text edge of the column. */
+/* A button here reads like a plain header. Its fill hangs into the space between the columns. */
 .baui-table :where(thead th) > button {
-	padding-inline: calc(var(--baui-table-side) - var(--baui-space-4));
+	inline-size: calc(100% + 2 * var(--baui-space-8));
+	max-inline-size: none;
+	padding-inline: var(--baui-space-8);
+	margin-inline: calc(-1 * var(--baui-space-8));
 	font-size: inherit;
 	font-weight: inherit;
+	vertical-align: top;
 	color: inherit;
 	overflow-wrap: normal;
 	outline-offset: calc(-1 * var(--baui-space-3));
 	background: transparent;
 	border: 0;
+	border-radius: var(--baui-radius);
 
-	--baui-shape-inner: calc(var(--baui-curve-header) - var(--baui-space-4));
-	border-radius: var(--baui-surface-radius);
-
-	/* With a mouse the strip is as high as one without buttons. */
+	/* With a mouse the header is as high as one without buttons. */
 	@media (width >= 39rem) and (pointer: fine) {
-		min-block-size: calc(2 * var(--baui-table-header-pad) + 1lh - 2 * var(--baui-space-4));
+		min-block-size: var(--baui-space-32);
+		margin-block: calc((1lh - var(--baui-space-32)) / 2);
 	}
 
 	@media (hover: hover) {
 		&:enabled:hover {
 			color: var(--baui-ink);
-			background: var(--baui-hover);
+			background: var(--baui-soft);
 		}
 	}
 
 	&:enabled:active {
-		background: var(--baui-pressed);
+		background: var(--baui-hover);
 	}
 }
 
 .baui-table :where(.baui-sort-header, [aria-sort]) > button {
 	--baui-sort-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4'/></svg>");
 	gap: var(--baui-space-4);
-	justify-content: start;
+	justify-content: var(--baui-table-field-align, start);
 	text-align: inherit;
 
 	&::after {
@@ -105,7 +83,7 @@
 
 .baui-table :where([aria-sort]) > button {
 	--baui-sort-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20V4M6 10l6-6 6 6'/></svg>");
-	font-weight: var(--baui-weight-620);
+	font-weight: var(--baui-weight-600);
 	color: var(--baui-ink);
 }
 
@@ -116,6 +94,59 @@
 /* Numbers end at the edge of their column. So does its name, with the arrow before it. */
 .baui-table :where(thead th:is(:last-child:not(:only-child), [data-cell="amount"], [data-align="end"])) {
 	--baui-sort-order: -1;
+}
+
+/* A table row cannot have corners, so its cells take the fill, and the row closes the seams between them. */
+.baui-table :where(tbody tr) {
+	background: linear-gradient(var(--baui-table-fill, transparent), var(--baui-table-fill, transparent)) center /
+		calc(100% - 2 * var(--baui-row-radius)) no-repeat;
+
+	& > * {
+		background: var(--baui-table-columns, var(--baui-table-fill, none));
+		corner-shape: var(--baui-card-shape);
+	}
+
+	& > :first-child {
+		border-start-start-radius: var(--baui-table-start);
+		border-end-start-radius: var(--baui-table-end);
+	}
+
+	& > :last-child {
+		border-start-end-radius: var(--baui-table-start);
+		border-end-end-radius: var(--baui-table-end);
+	}
+
+	@media (hover: hover) {
+		&:hover:where(:not(:has(> [colspan]))) {
+			--baui-table-fill: color-mix(in srgb, var(--baui-tile-fill) 60%, var(--baui-table-row));
+		}
+	}
+}
+
+/* A checked first cell selects its row. Selected rows that follow each other share one shape. */
+.baui-table :where(tbody tr:has(> :first-child input[type="checkbox"]:not([role="switch"]):checked)) {
+	&,
+	&:hover {
+		--baui-table-fill: var(--baui-tile-fill);
+	}
+
+	&:where(:has(+ tr > :first-child input[type="checkbox"]:not([role="switch"]):checked)) {
+		--baui-table-end: 0rem;
+	}
+
+	& + & {
+		--baui-table-start: 0rem;
+	}
+
+	&,
+	& + tr {
+		--baui-table-line: 0;
+	}
+
+	/* On this fill a button takes the color of the panel. */
+	& > * > :not([popover], dialog) {
+		--baui-soft: var(--baui-panel);
+	}
 }
 
 @container (width < 44rem) {
@@ -136,29 +167,22 @@
 			position: relative;
 			display: flex;
 			flex-wrap: wrap;
+			column-gap: var(--baui-space-16);
 			align-items: center;
-			padding: var(--baui-space-4) calc(var(--baui-table-hang) - var(--baui-space-4));
-			background: var(--baui-soft);
-
-			--baui-shape-inner: var(--baui-curve-header);
-			border-radius: var(--baui-surface-radius);
-			corner-shape: var(--baui-card-shape);
-
-			/* The checkbox stays at the start and the other controls at the end. */
-			&:where(:has(> [data-cell="select"])) {
-				justify-content: end;
-				padding-inline-start: var(--baui-space-4);
-			}
+			padding-inline: var(--baui-table-edge);
 		}
 
 		& thead th {
 			display: block;
 			inline-size: auto;
 			padding: 0;
-			background: transparent;
 			border: 0;
 
 			--baui-sort-order: 0;
+
+			& > button {
+				margin-block: 0;
+			}
 
 			&:not(
 				:has(:where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls]))
@@ -180,15 +204,8 @@
 
 		/* The end holds the whole press area, so a sort button wraps before it reaches the checkbox. */
 		& thead [data-cell="select"] {
-			padding-inline: calc(var(--baui-table-hang) - var(--baui-space-4))
-				calc((var(--baui-target) - var(--baui-space-20)) / 2);
+			padding-inline-end: var(--baui-table-hang);
 			margin-inline-end: auto;
-		}
-
-		@media (forced-colors: none) {
-			& :where(tbody tr:nth-child(1 of :not([hidden]))) {
-				border: 0;
-			}
 		}
 	}
 }
@@ -221,15 +238,6 @@
 				background: Canvas;
 				border-block-end: 1px solid CanvasText;
 			}
-		}
-	}
-}
-
-/* The controls above records wrap to as many as three lines. What gets focus in a record scrolls clear of all three. */
-@container (width < 44rem) {
-	:where(.baui-table-scroll[data-sticky-header]) > .baui-table[data-compact="controls"] {
-		& :where(tbody, tfoot) :where(a, button, input, select, textarea, summary, [tabindex]) {
-			scroll-margin-block-start: calc(2.5 * var(--baui-target));
 		}
 	}
 }

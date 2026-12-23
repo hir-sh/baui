@@ -32,10 +32,10 @@ const row = (name: string, index: number, checked = false) =>
 		h("td", { "data-cell": "amount" }, `$${String(120 + index * 900)}`),
 	);
 
-const orders = (width: string, selected: number[] = [], more: ReactNode = null) =>
+const orders = (width: string, selected: number[] = [], more: ReactNode = null, dense = false) =>
 	h(
 		DataTable,
-		{ "aria-label": "Orders", scrollProps: { style: { inlineSize: width } } },
+		{ "aria-label": "Orders", dense, scrollProps: { style: { inlineSize: width } } },
 		more,
 		h(
 			"thead",
@@ -85,10 +85,47 @@ test("a button in a cell adds no height, and rows, headers and the last row matc
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await openUI(page, orders("70rem"), colorScheme);
 	const rows = await Promise.all(names.map((name) => height(rowOf(page, name))));
-	expect(Math.max(...rows), "Avatar of 32px and its padding").toBeLessThanOrEqual(64);
+	expect(Math.max(...rows), "Avatar of 40px and its padding").toBeLessThanOrEqual(73);
 	expect(Math.max(...rows) - Math.min(...rows)).toBeLessThanOrEqual(1);
 	const area = page.locator(".baui-table-scroll");
 	expect(await area.evaluate((box) => box.scrollHeight - box.clientHeight), "Nothing sticks out").toBe(0);
+});
+
+test("dense rows are closer, with a line between them", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await openUI(page, orders("70rem", [], null, true), colorScheme);
+	expect(await height(rowOf(page, "Sam"))).toBeLessThanOrEqual(54);
+	const line = (name: string) =>
+		rowOf(page, name)
+			.getByText("City tote")
+			.evaluate((cell) => getComputedStyle(cell).borderTopStyle);
+	expect(await line("Avery"), "The first row has none").toBe("none");
+	expect(await line("Sam")).toBe("solid");
+});
+
+test("a photo before a name keeps its size, and the name stays beside it", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const src = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='60'/>";
+	const photo = h(
+		"td",
+		{ "data-cell": "primary" },
+		h("img", { alt: "", src }),
+		h("span", null, "City tote for long weekends"),
+	);
+	const cells = [photo, h("td", { "data-cell": "secondary" }, "Bags"), h("td", { "data-cell": "amount" }, "$120")];
+	const table = (width: string) =>
+		h(
+			DataTable,
+			{ "aria-label": width, compact: true, key: width, scrollProps: { style: { width } } },
+			h("tbody", null, h("tr", null, ...cells)),
+		);
+	await openUI(page, h("div", null, ["18rem", "30rem", "50rem"].map(table)), colorScheme);
+	for (const record of await page.getByRole("row").all()) {
+		const [picture, box] = [await bounds(record.locator("img")), await bounds(record)];
+		expect([picture.width, picture.height]).toEqual([60, 60]);
+		expect((await textBounds(record.locator("span"))).left - picture.right).toBeCloseTo(12, 0);
+		expect(Math.abs(picture.top + picture.bottom - box.top - box.bottom), "In the middle").toBeLessThanOrEqual(3);
+	}
 });
 
 test("selected rows stand apart from the header and from a pointer, and keep their fill", async ({
@@ -96,7 +133,7 @@ test("selected rows stand apart from the header and from a pointer, and keep the
 	page,
 }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
-	await openUI(page, orders("70rem", [1, 2]), colorScheme);
+	await openUI(page, h(Panel, null, orders("70rem", [1, 2])), colorScheme);
 	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
 	const fill = async (part: Locator, across = 0.7) => {
 		const { left, top, width } = await bounds(part);

@@ -1,4 +1,7 @@
+/* Roomy rows without lines. The text starts at the edge of the panel, and the fill of a row reaches past it. */
 .baui-table {
+	--baui-table-height: 4.5rem;
+	--baui-table-avatar: var(--baui-space-40);
 	inline-size: 100%;
 	font-size: var(--baui-table-text);
 	font-variant-numeric: tabular-nums;
@@ -11,43 +14,28 @@
 		--baui-table-side: var(--baui-space-16);
 	}
 
+	& :where(tbody, tfoot) > :where(tr) {
+		block-size: var(--baui-table-height);
+	}
+
 	& :where(th, td) {
+		--baui-table-lead: var(--baui-table-side);
 		padding: var(--baui-table-pad) var(--baui-table-side);
+		padding-inline-start: var(--baui-table-lead);
 		font-weight: var(--baui-weight-500);
 		text-align: inherit;
 	}
 
+	& :where(tr > :first-child) {
+		--baui-table-lead: var(--baui-table-edge);
+	}
+
+	& :where(tr > :last-child) {
+		padding-inline-end: var(--baui-table-edge);
+	}
+
 	& :where(thead th, [data-cell="date"], [aria-busy="true"] > :is(tbody, tfoot)) {
 		color: var(--baui-mute);
-	}
-
-	& :where(tr > :last-child:not(:only-child), [data-cell="amount"], [data-align="end"]) {
-		--baui-table-field-align: end;
-		text-align: end;
-	}
-
-	& :where(tbody tr:not([hidden]) ~ tr > *) {
-		border-block-start: 1px solid var(--baui-table-line, var(--baui-line));
-	}
-
-	& :where(tbody tr:nth-last-child(1 of :not([hidden])) > *) {
-		padding-block-end: var(--baui-space-4);
-	}
-
-	& :where([data-cell="primary"]) {
-		font-weight: var(--baui-record-primary-weight);
-
-		/* An avatar places itself. Any other leading image stays in the line. */
-		& > :where(img:first-child) {
-			margin-inline-end: var(--baui-record-avatar-gap);
-			vertical-align: middle;
-		}
-	}
-
-	@media (forced-colors: active) {
-		& :where([aria-busy="true"] > :is(tbody, tfoot)) {
-			color: GrayText;
-		}
 	}
 }
 
@@ -72,7 +60,7 @@
 			--baui-table-field: flex;
 			--baui-table-field-align: end;
 			--baui-table-columns: none;
-			--baui-table-record: var(--baui-hover);
+			--baui-table-height: var(--baui-row);
 			--baui-table-side: 0rem;
 			display: block;
 			overflow-wrap: anywhere;
@@ -92,21 +80,28 @@
 			& :is(tbody, tfoot) {
 				display: grid;
 				grid-template-columns: minmax(0, 1fr);
-				row-gap: var(--baui-row-pad);
 			}
 
 			& :where(:is(tbody, tfoot) tr:not([hidden])) {
+				position: relative;
 				display: grid;
 				grid-template-areas: "primary amount" "secondary status" "id status";
 				grid-template-columns: minmax(0, 1fr) fit-content(45%);
-				gap: var(--baui-record-gap) var(--baui-space-8);
+				gap: var(--baui-record-gap) var(--baui-space-12);
+				align-content: center;
 				align-items: center;
-				padding-block-start: var(--baui-row-pad);
+				block-size: auto;
+				min-block-size: var(--baui-table-height);
+				padding: var(--baui-row-pad) var(--baui-table-edge);
 				font-size: var(--baui-table-label);
-				border-block-start: 1px solid var(--baui-table-line, var(--baui-line));
+				background: var(--baui-table-fill, none);
+				border-radius: var(--baui-table-start) var(--baui-table-start) var(--baui-table-end)
+					var(--baui-table-end);
+				corner-shape: var(--baui-card-shape);
 			}
 
 			& :where(:is(tbody, tfoot) tr > *) {
+				--baui-table-lead: 0rem;
 				padding: 0;
 				border: 0;
 			}
@@ -121,25 +116,16 @@
 				text-align: start;
 			}
 
+			/* A picture stands beside all lines of its record. */
 			& [data-cell="primary"] {
+				position: static;
 				grid-area: primary;
+				block-size: auto;
 				font-size: var(--baui-record-primary-text);
-
-				&:where(:has(> :is(img, .baui-avatar):first-child)) {
-					display: flex;
-					gap: var(--baui-record-avatar-gap);
-					align-items: center;
-					block-size: auto;
-				}
-
-				& > :where(:is(img, .baui-avatar):first-child) {
-					position: static;
-					margin: 0;
-				}
 			}
 
 			&
-				:where(tr:has([data-cell="primary"] :is(img, .baui-avatar):not([hidden])))
+				:where(tr:has(> [data-cell="primary"] > :is(img, .baui-avatar):first-child:not([hidden])))
 				:where([data-cell="secondary"], [data-cell="id"], [data-cell="field"]) {
 				padding-inline-start: var(--baui-record-indent);
 			}
@@ -189,9 +175,22 @@
 
 			& :is([data-cell="primary"], [colspan]) {
 				flex-basis: 100%;
-				gap: var(--baui-record-avatar-gap-small);
 				order: -4;
 				margin-block-start: 0;
+
+				&:where(:has(> :is(img, .baui-avatar):first-child)) {
+					--baui-avatar-size: 1.65rem;
+					display: flex;
+					gap: var(--baui-record-avatar-gap-small);
+					align-items: center;
+					padding: 0;
+				}
+
+				& > :where(:is(img, .baui-avatar):first-child) {
+					--baui-avatar-size: 1.65rem;
+					position: static;
+					margin: 0;
+				}
 			}
 
 			& [data-cell="secondary"] {

@@ -2,8 +2,8 @@ import * as Ui from "../../src";
 import { type Order, products, states, total } from "./data";
 import { iso } from "./format";
 import { icon } from "./icons";
-import { useCopy } from "./locale";
-import { Person } from "./Portrait";
+import { customerName, useCopy } from "./locale";
+import { Portrait } from "./Portrait";
 import { useShop } from "./shop";
 
 /** The cells after the order number, shared by the overview and the full order list. */
@@ -12,7 +12,7 @@ export const OrderCells = ({ order }: { order: Order }) => {
 	return (
 		<>
 			<td data-cell="primary">
-				<Person customer={order.customer} />
+				<Portrait customer={order.customer} /> {customerName(t, order.customer)}
 			</td>
 			<td data-cell="secondary">{t.products.names[products[order.product]?.id ?? "case"]}</td>
 			<td data-cell="date">

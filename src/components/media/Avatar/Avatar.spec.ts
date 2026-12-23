@@ -83,20 +83,20 @@ for (const dir of ["ltr", "rtl"]) {
 				const { avatar, gap, name, other, portrait } = await measure(row);
 				expect(Math.abs(name - other), `${person} against the next cell`).toBeLessThanOrEqual(1);
 				expect(Math.abs(avatar - other), `Avatar of ${person} against the next cell`).toBeLessThanOrEqual(1.5);
-				expect(gap, `Space beside every line of ${person}`).toBeCloseTo(10.4, 0);
+				expect(gap, `Space beside every line of ${person}`).toBeCloseTo(12, 0);
 				expect(start(portrait, dir), "Avatar against the column label").toBeCloseTo(start(label, dir), 0);
 				await expect(row.locator("[data-cell=primary]")).toHaveCSS("display", "table-cell");
 			}
 		}
 	});
 
-	test(`stays beside the name in compact records in ${dir}`, async ({ colorScheme, page }) => {
+	test(`stays beside both lines in compact records in ${dir}`, async ({ colorScheme, page }) => {
 		await openUI(page, customers("20rem", { compact: true }), colorScheme, dir);
 		for (const { name: person } of people) {
 			const { avatar, gap, name, other } = await measure(page.getByRole("row", { name: person }));
-			expect(Math.abs(name - avatar), `${person} against the avatar`).toBeLessThanOrEqual(1.5);
-			expect(gap, `Space beside every line of ${person}`).toBeCloseTo(10.4, 0);
-			expect(other, "Details below the name").toBeGreaterThan(name);
+			expect(avatar, `Avatar of ${person} below the middle of the name`).toBeGreaterThan(name);
+			expect(avatar, `Avatar of ${person} above the middle of the details`).toBeLessThan(other);
+			expect(gap, `Space beside every line of ${person}`).toBeCloseTo(12, 0);
 		}
 	});
 

@@ -5,6 +5,15 @@
 	overflow-x: auto;
 	isolation: isolate;
 
+	/* On a panel the text meets the title, and the fill of a row reaches past both. */
+	:where(.baui-panel) & {
+		margin-inline: calc(-1 * var(--baui-table-edge));
+
+		&:last-child {
+			margin-block-end: calc(-1 * var(--baui-table-pad));
+		}
+	}
+
 	/* What gets focus scrolls clear of the parts that stay in view. */
 	&[data-sticky-header] {
 		scroll-padding-block-start: calc(var(--baui-target) + var(--baui-space-16));
@@ -93,26 +102,14 @@
 	}
 }
 
-/* A totals row. The last row above it is as tall as the others. Records drop the empty cells that only fill it. */
+/* A totals row. Records drop the empty cells that only fill it. */
 .baui-table {
-	& :where(tbody:has(~ tfoot) > tr > *) {
-		padding-block-end: var(--baui-table-pad);
-	}
-
-	& :where(tbody:has(~ tfoot) > tr) > [data-cell="primary"] > .baui-avatar {
-		inset-block-end: var(--baui-table-pad);
-	}
-
 	& :where(tfoot > tr > *) {
 		font-weight: var(--baui-weight-620);
 	}
 
 	& :where(tfoot > tr:first-child > *) {
 		border-block-start: 1px solid var(--baui-line);
-	}
-
-	& :where(tfoot > tr:last-child > *) {
-		padding-block-end: var(--baui-space-4);
 	}
 
 	& :where(tfoot > tr > :empty:not([hidden])) {
@@ -166,11 +163,6 @@
 	}
 }
 
-/* Cells that stay in view need the color of their row. A table outside a panel can set its own. */
-.baui-table > :where(thead) > :where(tr) > * {
-	--baui-table-row: var(--baui-soft);
-}
-
 /* A first column of checkboxes keeps the next column too. A cell across several columns scrolls along. With large text on a phone a kept column would cover the others, so all of them scroll. */
 @container (width >= 14em) {
 	:where(.baui-table-scroll:is([data-sticky-column="first"], [data-sticky-column="both"]))
@@ -187,7 +179,10 @@
 		position: var(--baui-table-columns, sticky);
 		inset-inline: 0;
 		z-index: 1;
-		background: var(--baui-table-row);
+		background: var(--baui-table-fill, var(--baui-table-row));
+
+		/* Nothing shows through a corner. */
+		border-radius: 0;
 
 		/* The checkboxes need a known width, so the next column stays right beside them. */
 		--baui-table-box: calc(var(--baui-space-20) + 2 * var(--baui-space-16));
@@ -208,7 +203,7 @@
 			inline-size: var(--baui-table-before);
 			pointer-events: none;
 			content: var(--baui-table-columns, "");
-			background: linear-gradient(to right, var(--baui-table-row), transparent);
+			background: linear-gradient(to right, var(--baui-table-fill, var(--baui-table-row)), transparent);
 
 			@media (forced-colors: active) {
 				inline-size: 1px;
@@ -223,6 +218,15 @@
 		&:last-child::after {
 			inset-inline: auto 100%;
 			inline-size: var(--baui-table-after);
+		}
+	}
+}
+
+/* The controls above records wrap to as many as three lines. What gets focus in a record scrolls clear of all three. */
+@container (width < 44rem) {
+	:where(.baui-table-scroll[data-sticky-header]) > .baui-table[data-compact="controls"] {
+		& :where(tbody, tfoot) :where(a, button, input, select, textarea, summary, [tabindex]) {
+			scroll-margin-block-start: calc(2.5 * var(--baui-target));
 		}
 	}
 }

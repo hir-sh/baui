@@ -146,22 +146,22 @@ const selectable = (busy: boolean) =>
 		),
 	);
 
-// Forced colors keep the alpha of a transparent fill but change its color.
-const clear = /, 0\)$/u;
-
 test("a checked first-cell checkbox fills its row, also without scripts", async ({ colorScheme, noScripts, page }) => {
 	for (const browserPage of [page, noScripts]) {
-		await openUI(browserPage, selectable(false), colorScheme);
+		await openUI(browserPage, h(Panel, null, selectable(false)), colorScheme);
 		const table = browserPage.getByRole("table", { name: "Orders" });
-		const avery = table.getByRole("cell", { name: "Select Avery" });
-		const sam = table.getByRole("cell", { name: "Select Sam" });
-		await expect(avery).toHaveCSS("background-color", clear);
+		const fill = async (name: string) => {
+			await browserPage.mouse.move(0, 0);
+			const cell = table.getByRole("cell", { name: `Select ${name}` });
+			return cell.evaluate((element) => getComputedStyle(element).backgroundColor);
+		};
+		const plain = await fill("Avery");
 		await table.getByRole("checkbox", { name: "Select Avery" }).check();
-		await expect(avery).not.toHaveCSS("background-color", clear);
+		await expect.poll(() => fill("Avery")).not.toBe(plain);
 		await table.getByRole("switch", { name: "Gift wrap for Sam" }).check();
-		await expect(sam).toHaveCSS("background-color", clear);
+		await expect.poll(() => fill("Sam")).toBe(plain);
 		await table.getByRole("checkbox", { name: "Select Avery" }).uncheck();
-		await expect(avery).toHaveCSS("background-color", clear);
+		await expect.poll(() => fill("Avery")).toBe(plain);
 	}
 });
 
