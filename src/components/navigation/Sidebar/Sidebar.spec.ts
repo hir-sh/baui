@@ -2,11 +2,10 @@ import { bounds } from "@e2e/bounds";
 import { lineCount } from "@e2e/brokenWords";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
+import { checkScrollFade, tall } from "@e2e/scrollFade";
 import { markup, mount, names, panel, summary } from "@e2e/setups/sidebar";
 import { openUI } from "@e2e/ui";
 import { createElement as h, Fragment } from "react";
-
-import SidebarLink from "@/components/navigation/SidebarLink";
 
 import Sidebar from "./Sidebar";
 
@@ -85,32 +84,13 @@ test("at double text size the brand name moves under the logo instead of breakin
 	expect(await lineCount(page.getByText("Studio"))).toBe(1);
 });
 
-test("a shade marks links below the fold until the last one shows", async ({ colorScheme, page }) => {
+test("the links fade out toward more of them and show in full at both ends", async ({ colorScheme, page }) => {
 	await page.setViewportSize(phone);
-	const links = Array.from({ length: 20 }, (_, index) =>
-		h(SidebarLink, { href: `#${String(index)}`, key: index }, `Section ${String(index + 1)}`),
-	);
-	await openUI(page, h(Sidebar, names, links), colorScheme);
+	await openUI(page, h(Sidebar, names, h("li", { style: tall })), colorScheme);
 	await page.getByRole("button", { name: "Menu" }).click();
 	const list = panel(page).getByRole("list");
-	// Compare the blank end of the list's bottom edge with the plain panel under it.
-	const strip = async (bottom: number) =>
-		page.screenshot({ clip: { x: (await bounds(list)).right - 30, y: bottom - 14, width: 8, height: 12 } });
-	const shaded = async () => {
-		const edge = await strip((await bounds(list)).bottom);
-		return !edge.equals(await strip((await bounds(panel(page))).bottom));
-	};
-	expect(await shaded()).toBe(true);
-	await list.evaluate((node) => {
-		node.scrollTop = node.scrollHeight;
-	});
-	await expect.poll(shaded).toBe(false);
-	await list.evaluate((node) => {
-		node.scrollTop = 0;
-	});
-	await expect.poll(shaded).toBe(true);
-	await page.setViewportSize({ ...phone, height: 1400 });
-	await expect.poll(shaded).toBe(false);
+	await expect(list).toBeVisible();
+	await checkScrollFade(list);
 });
 
 test("focus leaving the drawer closes it, so it never hides the focused control", async ({ colorScheme, page }) => {

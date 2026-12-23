@@ -1,0 +1,113 @@
+import { bounds, inline } from "@e2e/bounds";
+import { checkTarget } from "@e2e/checks";
+import { expect, test } from "@e2e/fixture";
+import { names, panel } from "@e2e/setups/sidebar";
+import { openUI } from "@e2e/ui";
+import { createElement as h, type ReactNode } from "react";
+
+import Button from "@/components/actions/Button";
+import IconButton from "@/components/actions/IconButton";
+import Shell from "@/components/layout/Shell";
+import Navbar from "@/components/navigation/Navbar";
+import NavbarLink from "@/components/navigation/NavbarLink";
+import Sidebar from "@/components/navigation/Sidebar";
+import SidebarLink from "@/components/navigation/SidebarLink";
+
+type Page = Parameters<typeof openUI>[0];
+const wide = { height: 800, width: 1280 };
+const icon = h("svg", { viewBox: "0 0 24 24" }, h("circle", { cx: 12, cy: 12, r: 8 }));
+const links = (count: number) =>
+	Array.from({ length: count }, (_, index) =>
+		h(SidebarLink, { href: `#${String(index)}`, icon, key: index }, `Section ${String(index + 1)}`),
+	);
+
+// The shell fills the window, as on a real page, and scrolls.
+const openShell = async (page: Page, sidebar: ReactNode, colorScheme: string | null | undefined, dir = "ltr") => {
+	const parts = [
+		h("header", { key: "header" }, "Header"),
+		h("section", { key: "page", style: { height: "200vh" } }, "Page"),
+		h("footer", { key: "footer" }, "Footer"),
+	];
+	await openUI(page, h(Shell, null, sidebar, parts), colorScheme, dir);
+	await page.addStyleTag({
+		content: "main.baui { padding: 0 } main.baui > h1 { position: absolute; clip-path: inset(50%) }",
+	});
+};
+
+const navbar = h(
+	Navbar,
+	{ "aria-label": "Store", position: "auto-sidebar" },
+	h(NavbarLink, { active: true, href: "#home", icon }, "Home"),
+);
+for (const [name, dir, sidebar, selector] of [
+	["a Sidebar", "ltr", h(Sidebar, names, links(2)), ".baui-sidebar-panel"],
+	["a Sidebar", "rtl", h(Sidebar, names, links(2)), ".baui-sidebar-panel"],
+	["a Navbar", "ltr", navbar, ".baui-navbar"],
+	["a Navbar", "rtl", navbar, ".baui-navbar"],
+] as const) {
+	test(`in a Shell ${name} keeps the start edge of the window while the page scrolls, ${dir}`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await page.setViewportSize(wide);
+		await openShell(page, sidebar, colorScheme, dir);
+		const surface = page.locator(selector);
+		const edge = inline({ left: 0, right: wide.width }, dir).start;
+		const start = async (text: string) => inline(await bounds(page.getByText(text, { exact: true })), dir).start;
+		expect(await bounds(surface)).toMatchObject({ height: wide.height, top: 0, width: 256 });
+		expect(inline(await bounds(surface), dir).start).toBeCloseTo(edge, 5);
+		await expect(surface).toHaveCSS("border-start-end-radius", "0px");
+		expect(await start("Header")).toBeGreaterThan(inline(await bounds(surface), dir).end);
+		await page.getByText("Footer").scrollIntoViewIfNeeded();
+		expect(await bounds(surface)).toMatchObject({ height: wide.height, top: 0 });
+		expect(await start("Footer")).toBeCloseTo(await start("Header"), 0);
+		// The page keeps its largest width and stands in the middle of the room beside the sidebar.
+		await page.setViewportSize({ ...wide, width: 2400 });
+		const column = await bounds(page.getByText("Footer"));
+		const middle = (column.left + column.right) / 2;
+		expect(column.width).toBeLessThan(1536);
+		expect(Math.abs(inline({ left: middle, right: middle }, dir).start)).toBeCloseTo(
+			dir === "rtl" ? 1072 : 1328,
+			0,
+		);
+	});
+}
+
+test("a floating sidebar in a Shell stays a rounded panel inside the page's gutters", async ({ colorScheme, page }) => {
+	await page.setViewportSize(wide);
+	await openShell(page, h(Sidebar, { ...names, variant: "floating" }, links(2)), colorScheme);
+	const box = await bounds(panel(page));
+	expect(box.left).toBeGreaterThan(0);
+	expect(box.top).toBeGreaterThan(0);
+	expect(box.height).toBeLessThan(wide.height);
+	await expect(panel(page)).not.toHaveCSS("border-start-end-radius", "0px");
+});
+
+for (const defaultCollapsed of [false, true]) {
+	const look = defaultCollapsed ? "icons in the rail" : "rows beside the labels";
+
+	test(`the buttons, the search and the pinned links stay in view as ${look}`, async ({ colorScheme, page }) => {
+		await page.setViewportSize({ ...wide, height: 600 });
+		const slots = {
+			actions: h(IconButton, { "aria-label": "Notifications" }, icon),
+			pinned: h(SidebarLink, { href: "#settings", icon }, "Settings"),
+			search: h(Button, { endIcon: h("kbd", {}, "/"), startIcon: icon }, "Search"),
+		};
+		await openShell(page, h(Sidebar, { ...names, ...slots, defaultCollapsed }, links(20)), colorScheme);
+		const search = page.getByRole("button", { name: "Search" });
+		const settings = page.getByRole("link", { name: "Settings" });
+		await page.getByRole("link", { name: "Section 20" }).scrollIntoViewIfNeeded();
+		for (const target of [page.getByRole("button", { name: "Notifications" }), search, settings]) {
+			await expect(target).toBeInViewport({ ratio: 1 });
+			await checkTarget(target);
+		}
+		const [button, link] = [await bounds(search), await bounds(settings)];
+		expect([button.left, button.right]).toEqual([link.left, link.right]);
+		expect(button.width < 50).toBe(defaultCollapsed);
+		// A low window, as at 200% zoom, scrolls the whole panel instead of squeezing the links.
+		await page.setViewportSize({ ...wide, height: 300 });
+		await expect(settings).not.toBeInViewport();
+		await settings.scrollIntoViewIfNeeded();
+		await expect(settings).toBeInViewport({ ratio: 1 });
+	});
+}

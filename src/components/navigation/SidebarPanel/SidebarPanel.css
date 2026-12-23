@@ -1,0 +1,235 @@
+/*
+ * The surface of Sidebar, and what a Navbar at the side shares with it.
+ *
+ * On phones only the menu button shows, and the panel opens over the page as a drawer from the
+ * inline-start edge. From 39rem the panel stands beside the page, sticky in the viewport. Only the collapsed
+ * panel names the rail container. A narrow drawer still needs every link at large text sizes.
+ */
+.baui-sidebar-panel {
+	box-sizing: border-box;
+	flex-direction: column;
+	gap: var(--baui-space-12);
+	container: baui-side / inline-size;
+	color: inherit;
+	background: var(--baui-panel);
+	border: 0;
+}
+
+.baui-sidebar-panel:popover-open {
+	--baui-shape-inset: var(--baui-space-16);
+	--baui-shape-inner: calc(var(--baui-target) / 2);
+	inset-block: 0;
+	inset-inline: 0 auto;
+	display: flex;
+	inline-size: min(20rem, 100% - min(12.5%, var(--baui-space-48)));
+	block-size: 100dvh;
+	padding: max(var(--baui-space-16), env(safe-area-inset-top)) var(--baui-space-16)
+		max(var(--baui-space-16), env(safe-area-inset-bottom));
+	margin: 0;
+	container-name: baui-side baui-sidebar-drawer;
+	overflow: hidden auto;
+	border-start-end-radius: var(--baui-surface-radius);
+	border-end-end-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+	box-shadow: var(--baui-floating-shadow);
+}
+
+.baui-sidebar-panel::backdrop {
+	background: var(--baui-backdrop);
+}
+
+@media (width >= 39rem) {
+	.baui-sidebar {
+		position: sticky;
+		inset-block-start: var(--baui-space-16);
+		align-self: start;
+	}
+
+	.baui-sidebar-open {
+		display: none;
+	}
+
+	.baui-sidebar-panel:not(:popover-open) {
+		--baui-shape-inset: var(--baui-space-8);
+		--baui-shape-inner: calc(var(--baui-target) / 2);
+		position: static;
+		display: flex;
+		inline-size: 16rem;
+		max-inline-size: 100%;
+		block-size: auto;
+		max-block-size: calc(100dvh - 2 * var(--baui-space-16));
+		padding: var(--baui-side-pad);
+		margin: 0;
+		overflow: hidden auto;
+		border-radius: var(--baui-surface-radius);
+		corner-shape: var(--baui-card-shape);
+		box-shadow: var(--baui-shadow);
+	}
+
+	/* The rail fits one target between the paddings. */
+	@media (scripting: enabled) {
+		:where(.baui-sidebar[data-collapsed="true"]) .baui-sidebar-panel:not(:popover-open) {
+			inline-size: calc(var(--baui-target) + 2 * var(--baui-side-pad) + var(--baui-side-line));
+			container-name: baui-side baui-sidebar baui-sidebar-panel;
+		}
+	}
+}
+
+/* With "auto" tablets start with the rail. Its buttons need scripts to show the labels. Without them an open group
+   does it, and a sidebar without groups keeps them. */
+@media (39rem <= width < 76rem) {
+	:where(.baui-sidebar[data-collapsed="auto"]) .baui-sidebar-panel:not(:popover-open) {
+		inline-size: calc(var(--baui-target) + 2 * var(--baui-side-pad) + var(--baui-side-line));
+		container-name: baui-side baui-sidebar baui-sidebar-panel;
+
+		@media (scripting: none) {
+			&:where(:has(.baui-sidebar-group[open]), :not(:has(.baui-sidebar-group))) {
+				inline-size: 16rem;
+				container-name: baui-side;
+			}
+		}
+	}
+}
+
+/*
+ * A docked sidebar, as a Shell gives it: it fills the start edge of the window from top to bottom, square and with a
+ * hairline toward the page. Beside it the page keeps its gutters and its width.
+ */
+@media (width >= 39rem) {
+	.baui-shell:has(
+		> :is(.baui-sidebar, .baui-navbar[data-position$="sidebar"]):where(:not([data-variant="floating"]))
+	) {
+		--baui-side-top: clamp(var(--baui-space-16), 1.75vw, var(--baui-space-32));
+		--baui-side-lift: calc(-1 * var(--baui-side-top)) calc(-1 * var(--baui-space-48));
+		grid-template-columns: auto minmax(0, calc(96rem - 2 * var(--baui-inset))) 0;
+		column-gap: var(--baui-inset);
+		justify-content: space-between;
+		max-inline-size: none;
+		padding-block-start: var(--baui-side-top);
+		padding-inline: 0;
+	}
+
+	:where(.baui-shell > *, [data-variant="docked"]):is(.baui-sidebar, .baui-navbar[data-position$="sidebar"]):where(
+			:not([data-variant="floating"])
+		) {
+		--baui-side-pad: var(--baui-space-12);
+		--baui-side-line: 1px;
+		position: sticky;
+		inset-block-start: 0;
+
+		/* Beside every row of the shell, so it stays in view to the end of the page. */
+		grid-row: 1 / span 9;
+		margin-block: var(--baui-side-lift, 0);
+
+		&.baui-navbar,
+		& > .baui-sidebar-panel:where(:not(:popover-open)) {
+			block-size: 100dvh;
+			max-block-size: none;
+			padding: var(--baui-side-top, var(--baui-space-16)) var(--baui-side-pad) var(--baui-side-pad);
+			border-inline-end: var(--baui-side-line) solid var(--baui-line);
+			border-radius: 0;
+			box-shadow: none;
+		}
+	}
+}
+
+/* The links scroll between the head and the footer. The padding keeps focus rings inside. */
+@container baui-side (width >= 0) {
+	:where(.baui-sidebar-panel) > .baui-sidebar-list,
+	.baui-navbar-links {
+		flex: 1 1 auto;
+		min-block-size: 0;
+		padding: var(--baui-space-6);
+		margin: calc(-1 * var(--baui-space-6));
+		overflow: auto;
+		overscroll-behavior: contain;
+		scroll-padding-block: var(--baui-space-32);
+	}
+}
+
+/*
+ * Lists that scroll: a sidebar's links and a row of tabs. Each fades out evenly at an edge with more behind it, and shows
+ * in full at its ends or when everything fits. Browsers without scroll timelines cut it off plainly.
+ */
+@property --baui-fade-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --baui-fade-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@keyframes baui-fade {
+	0% {
+		--baui-fade-end: 1.75rem;
+	}
+
+	15%,
+	85% {
+		--baui-fade-start: 1.75rem;
+		--baui-fade-end: 1.75rem;
+	}
+
+	100% {
+		--baui-fade-start: 1.75rem;
+	}
+}
+
+@media (forced-colors: none) {
+	:where(.baui-scroll-fade) {
+		--baui-fade-toward: to bottom;
+		mask-image: linear-gradient(
+			var(--baui-fade-toward),
+			transparent,
+			#000000 var(--baui-fade-start) calc(100% - var(--baui-fade-end)),
+			transparent
+		);
+
+		/* The rail's tooltips stand beside the list. */
+		mask-clip: no-clip;
+
+		/* Written out, because Lightning CSS puts the timeline into the shorthand, where browsers reject it. */
+		animation-name: baui-fade;
+		animation-timing-function: linear;
+		animation-timeline: scroll(self);
+	}
+}
+
+/* In the rail only the logo stays of the brand, and only the icon of a link or Button. The rest stays readable to screen
+   readers. */
+@container baui-sidebar (width < 8rem) {
+	:is(.baui-navbar-brand, .baui-sidebar-brand) {
+		justify-content: center;
+		padding: 0;
+	}
+
+	:is(.baui-navbar-brand, .baui-sidebar-brand, .baui-sidebar-search > *, .baui-sidebar-pinned > li > .baui-action)
+		> :not(:first-child),
+	.baui-navbar-link > span + span:not(.baui-badge) {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+}
+
+/* Forced colors drop the panel fill, so the panel keeps an outline. It takes no room from the rail. */
+@media (forced-colors: active) {
+	.baui-sidebar-panel,
+	.baui-navbar[data-position="sidebar"] {
+		outline: 1px solid CanvasText;
+		outline-offset: -1px;
+	}
+
+	@media (width >= 39rem) {
+		.baui-navbar[data-position="auto-sidebar"] {
+			outline: 1px solid CanvasText;
+			outline-offset: -1px;
+		}
+	}
+}

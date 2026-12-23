@@ -179,5 +179,7 @@ test("an automatic sidebar docks on phones, keeps icons on tablets and labels on
 	const side = await bounds(bar);
 	const content = await bounds(page.getByRole("heading", { name: "Today" }));
 	expect(content.left >= side.right).toBe(layout !== "dock");
-	expect(side.width === 64).toBe(layout === "rail");
+	expect(side.width === 69).toBe(layout === "rail");
+	// In a Shell the sidebar runs from the top of the window to its end.
+	expect(side.height === viewport?.height).toBe(layout !== "dock");
 });
