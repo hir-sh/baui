@@ -1,8 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { checkQuiet } from "./behavior.ts";
-import { checkFamily, type Metrics, type Trait } from "./families.ts";
-import { readChevron, readLabel, readLines, readMetrics } from "./probe.ts";
+import { besideAction, checkFamily, type Metrics, type Trait } from "./families.ts";
+import { readChevron, readLabel, readLines, readMetrics, readSpare } from "./probe.ts";
 
 const shape: Trait[] = ["radius", "height", "padding", "centering"];
 
@@ -36,12 +36,21 @@ const families: readonly { family: string; selector: string; traits: readonly Tr
 	{ family: "choice", selector: "label.baui-choice:has([role=switch])", traits: ["radius", "centering"] },
 ];
 
+// Fields that stand in a row of actions. A labeled Field in a Cluster or PanelHeader keeps its own height, and so does a
+// field for several lines.
+const besideActions = [
+	":is(.baui-filters, .baui-pagination, .baui-toolbar) :is(input, select)",
+	":is(.baui-cluster, .baui-panel-header) > :is(input, select)",
+	":is(.baui-cluster, .baui-panel-header) > :is(.baui-input-group, .baui-suggest) :is(input, select)",
+].join(", ");
+
 type Reference = (family: string) => Metrics | undefined;
 
 // The reference of each family: the first match in a story. Hover readouts, like a chart's, match Tooltip.
 const references = [
 	{ family: "trigger", story: "forms-select--placeholder", name: "Select", selector: "select.baui-select" },
 	{ family: "field", story: "forms-input--playground", name: "Input", selector: "input.baui-input" },
+	{ family: "action", story: "actions-button--playground", name: "Button", selector: ".baui-action" },
 	{ family: "choice", story: "forms-checkbox--playground", name: "Checkbox", selector: "label.baui-choice" },
 	{ family: "readout", story: "feedback-tooltip--playground", name: "Tooltip", selector: ".baui-tooltip > span" },
 ] as const;
@@ -112,10 +121,12 @@ const readOffset = (node: Element) => {
 
 export const measure = async (node: Locator): Promise<Metrics> => {
 	const metrics = await node.evaluate(readMetrics, await node.evaluate(readLines));
+	const spare = await node.evaluate(readSpare);
 	return {
 		label: await node.evaluate(readLabel),
 		chevron: await node.evaluate(readChevron),
 		...metrics,
+		padding: metrics.padding.map((value, index) => (index % 2 === 0 ? value + spare : value)),
 		centering: metrics.centering + (await node.evaluate(readOffset)),
 	};
 };
@@ -130,12 +141,19 @@ export const measureReferences = async (page: Page, visit: (id: string, name: st
 	return found;
 };
 
+// What a member is compared with: its family's reference, or for a field beside actions that reference at their height.
+const readExpected = async (node: Locator, family: string, reference: Reference) => {
+	const [own, action] = [reference(family), reference("action")];
+	const beside = family !== "choice" && (await node.evaluate((field, rows) => field.matches(rows), besideActions));
+	return own && action && beside ? besideAction(own, action, family === "field") : own;
+};
+
 // Compares each visible family member under root with its family's reference.
 export const inspectFamilies = async (root: Locator, reference: Reference) => {
 	const issues: string[] = [];
 	for (const { family, selector, traits } of families) {
-		const expected = reference(family);
-		for (const node of expected ? await mark(root, selector) : []) {
+		for (const node of reference(family) ? await mark(root, selector) : []) {
+			const expected = await readExpected(node, family, reference);
 			if (expected && (await node.isVisible())) {
 				issues.push(...checkFamily({ ...(await measure(node)), traits }, expected));
 			}
