@@ -179,7 +179,7 @@ it("pauses while the pointer or focus is inside and restarts the count after bot
 		<>
 			<button type="button">Orders</button>
 			<Toast
-				action={<button type="button">Undo</button>}
+				actions={<button type="button">Undo</button>}
 				dismissLabel="Dismiss"
 				duration={1000}
 				onBlur={onBlur}
@@ -229,7 +229,7 @@ it("offers an action and a named dismiss button", async () => {
 	);
 	expect(screen.getAllByRole("button")).toHaveLength(1);
 	rerender(
-		<Toast action={<button type="button">Undo</button>} dismissLabel="" onDismiss={onDismiss}>
+		<Toast actions={<button type="button">Undo</button>} dismissLabel="" onDismiss={onDismiss}>
 			Order archived
 		</Toast>,
 	);

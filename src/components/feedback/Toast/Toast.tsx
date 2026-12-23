@@ -13,7 +13,7 @@ import { useLayer } from "./useLayer";
 import { type ToastSource, useFocusReturn, useMessage } from "./useMessage";
 
 type ToastProps = ComponentPropsWithRef<"output"> & {
-	/** Shows messages from createToasts one after the other. While one shows, it replaces children, action and tone. */
+	/** Shows messages from createToasts one after the other. While one shows, it replaces children, actions and tone. */
 	toasts?: ToastSource | undefined;
 	/** Milliseconds until onDismiss runs, 6000 for messages from toasts unless set. The count pauses under the pointer, with keyboard focus inside and while the window is in the background, then restarts. */
 	duration?: number | undefined;
@@ -22,6 +22,8 @@ type ToastProps = ComponentPropsWithRef<"output"> & {
 	/** Accessible name of the dismiss button. Omit it or leave it empty to hide the button. */
 	dismissLabel?: string | undefined;
 	/** One short action for the message, such as an Undo Button. */
+	actions?: ReactNode;
+	/** The earlier name of actions, which still works. */
 	action?: ReactNode;
 	/** Tints the toast and adds a symbol, so its kind shows without color too. Leave it out for a neutral message. */
 	tone?: ToastOptions["tone"];
@@ -54,6 +56,7 @@ const dismissButton = (label: string, dismiss: () => void) => (
  */
 const Toast = ({
 	action,
+	actions = action,
 	children,
 	className,
 	dismissLabel,
@@ -95,7 +98,7 @@ const Toast = ({
 					    a held Enter from pressing the action of the next one. */}
 					<span key={shown.id}>
 						<span className="baui-toast-message">{shown.message}</span>
-						{shown.action ? actionButton(shown.action, dismiss) : shown.id === undefined && action}
+						{shown.action ? actionButton(shown.action, dismiss) : shown.id === undefined && actions}
 					</span>
 					{filled(dismissLabel) ? dismissButton(dismissLabel, dismiss) : null}
 				</>

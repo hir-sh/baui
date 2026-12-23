@@ -1,9 +1,10 @@
 import { filled } from "./content";
+import type { MessageTone } from "./tones";
 
 /** What a message can have besides its text. */
 export interface ToastOptions {
 	/** Tints the message and adds a symbol, so its kind shows without color too. Leave it out for a neutral one. */
-	tone?: "info" | "success" | "warning" | "error" | undefined;
+	tone?: MessageTone | undefined;
 	/** Milliseconds on screen instead of the Toast's own duration. Infinity keeps the message until someone dismisses it. */
 	duration?: number | undefined;
 	/** One button, such as Undo. Pressing it also removes the message. */

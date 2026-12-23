@@ -69,7 +69,7 @@ test("a queue advances on its own and waits under the pointer or keyboard focus"
 		const App = () => {
 			const [queue, setQueue] = useState(["Order archived", "Report sent", "Export ready", "Invoice paid"]);
 			return h(Toast, {
-				action: h("button", { type: "button" }, "Undo"),
+				actions: h("button", { type: "button" }, "Undo"),
 				dismissLabel: "Dismiss",
 				duration: 800,
 				onDismiss: () => setQueue(([, ...rest]) => rest),
@@ -216,9 +216,9 @@ test("a failure on a small phone keeps its words and buttons whole and the actio
 	colorScheme,
 	page,
 }) => {
-	const action = createElement(Button, { variant: "secondary" }, "Try again");
+	const actions = createElement(Button, { variant: "secondary" }, "Try again");
 	const message = "The report wasn’t sent. Check the connection.";
-	const toast = createElement(Toast, { action, dismissLabel: "Dismiss", tone: "error" }, message);
+	const toast = createElement(Toast, { actions, dismissLabel: "Dismiss", tone: "error" }, message);
 	await openUI(page, createElement("div", { dir: "rtl" }, toast), colorScheme);
 	const status = page.getByRole("status");
 	await page.setViewportSize({ width: 375, height: 667 });

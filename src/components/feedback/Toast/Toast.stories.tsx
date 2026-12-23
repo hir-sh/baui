@@ -19,16 +19,16 @@ export default { title: "Feedback/Toast", component: Toast };
 const toasts = createToasts<ReactNode>();
 const undo = fn();
 
-type Message = Pick<ComponentProps<typeof Toast>, "action" | "children" | "tone">;
+type Message = Pick<ComponentProps<typeof Toast>, "actions" | "children" | "tone">;
 
 const send =
-	({ action, children, tone }: Message) =>
+	({ actions, children, tone }: Message) =>
 	() => {
-		const label = typeof action === "string" ? action : "";
+		const label = typeof actions === "string" ? actions : "";
 		toasts.show(children, { tone, action: label === "" ? undefined : { label, onAction: undo } });
 	};
 
-const Notification = ({ action, children, tone, ...props }: ComponentProps<typeof Toast>) => {
+const Notification = ({ actions, children, tone, ...props }: ComponentProps<typeof Toast>) => {
 	const ar = props.lang === "ar";
 	return (
 		<Panel aria-labelledby="weekly" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "32rem" }}>
@@ -42,7 +42,7 @@ const Notification = ({ action, children, tone, ...props }: ComponentProps<typeo
 							forma.shop
 						</bdi>
 					</Text>
-					<Button onClick={send({ action, children, tone })}>{ar ? "إرسال التقرير" : "Send report"}</Button>
+					<Button onClick={send({ actions, children, tone })}>{ar ? "إرسال التقرير" : "Send report"}</Button>
 				</Cluster>
 			</Stack>
 			<Toast {...props} />
@@ -55,14 +55,14 @@ export const Playground = example(
 	{
 		toasts,
 		children: "Report sent",
-		action: "Undo",
+		actions: "Undo",
 		dismissLabel: "Dismiss",
 		duration: 6000,
 		onDismiss: fn(),
 	},
 	(props) => <Notification {...props} />,
 	{
-		action: { control: "text" },
+		actions: { control: "text" },
 		onDismiss: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } },
 		duration: { control: { type: "number", min: 1000, step: 1000 } },
 		toasts: choice("Store", toasts),
@@ -76,7 +76,7 @@ export const Translated = {
 		dir: "rtl",
 		lang: "ar",
 		children: "تم إرسال التقرير الأسبوعي إلى فريق المبيعات.",
-		action: "تراجع",
+		actions: "تراجع",
 		dismissLabel: "إغلاق الإشعار",
 	},
 };
@@ -88,7 +88,7 @@ export const Failed = {
 		...Playground.args,
 		tone: "error",
 		children: "The report wasn't sent. Check the connection.",
-		action: "Try again",
+		actions: "Try again",
 	},
 };
 
@@ -96,14 +96,14 @@ export const Failed = {
 export const AboveDrawer = {
 	...Playground,
 	args: { ...Playground.args, tone: "success" },
-	render: ({ action, children, tone, ...props }: ComponentProps<typeof Toast>) => (
+	render: ({ actions, children, tone, ...props }: ComponentProps<typeof Toast>) => (
 		<>
 			<Button command="show-modal" commandfor="report">
 				Open report
 			</Button>
 			<Drawer
 				closeLabel="Close"
-				footer={<Button onClick={send({ action, children, tone })}>Send report</Button>}
+				footer={<Button onClick={send({ actions, children, tone })}>Send report</Button>}
 				heading="Weekly report"
 				id="report"
 			>

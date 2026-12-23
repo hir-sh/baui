@@ -4,14 +4,14 @@
 		{
 			"name": "Alert",
 			"runtime": true,
-			"description": "Reserve assertive announcements for urgent errors and include a correction.",
+			"description": "Keep error and warning for urgent problems and include a correction. Use info or success for a banner that can wait,\nsuch as a trial that ends soon.",
 			"signature": "({ actions, children, className, dismissLabel, heading, onDismiss, tone, ...props }: AlertProps) => Element",
 			"properties": [
 				{
 					"name": "tone",
 					"optional": true,
-					"type": "\"error\" | \"warning\" | undefined",
-					"description": "Error, the default, or warning."
+					"type": "MessageTone | undefined",
+					"description": "Error, the default, and warning interrupt a screen reader. Info and success wait for a pause."
 				},
 				{
 					"name": "heading",
@@ -23,7 +23,7 @@
 					"name": "actions",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Buttons or links below the message that fix the problem."
+					"description": "Buttons or links below the message, such as one that fixes the problem."
 				},
 				{
 					"name": "dismissLabel",
@@ -14874,14 +14874,14 @@
 		{
 			"name": "Status",
 			"runtime": true,
-			"description": "Mount an empty output first, then update children for polite announcements.",
+			"description": "Mount an empty output first, then update children for polite announcements. Use Alert for a heading, actions or a dismiss button.",
 			"signature": "({ className, tone, ...props }: StatusProps) => Element",
 			"properties": [
 				{
 					"name": "tone",
 					"optional": true,
-					"type": "\"info\" | \"warning\" | \"success\" | undefined",
-					"description": ""
+					"type": "MessageTone | undefined",
+					"description": "Info, the default, success, warning or error. Each has its own symbol. All of them wait for a pause to be read out."
 				}
 			],
 			"native": [
@@ -15461,13 +15461,13 @@
 			"name": "Toast",
 			"runtime": true,
 			"description": "Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,\nreplace children to announce the next message. While a modal dialog is open, the message moves into it and covers\nit, so its buttons keep working.",
-			"signature": "({ action, children, className, dismissLabel, duration, onDismiss, ref, toasts, tone, ...props }: ToastProps) => Element",
+			"signature": "({ action, actions, children, className, dismissLabel, duration, onDismiss, ref, toasts, tone, ...props }: ToastProps) => Element",
 			"properties": [
 				{
 					"name": "toasts",
 					"optional": true,
 					"type": "ToastSource | undefined",
-					"description": "Shows messages from createToasts one after the other. While one shows, it replaces children, action and tone.",
+					"description": "Shows messages from createToasts one after the other. While one shows, it replaces children, actions and tone.",
 					"fields": [
 						{
 							"name": "current",
@@ -15502,15 +15502,21 @@
 					"description": "Accessible name of the dismiss button. Omit it or leave it empty to hide the button."
 				},
 				{
-					"name": "action",
+					"name": "actions",
 					"optional": true,
 					"type": "ReactNode",
 					"description": "One short action for the message, such as an Undo Button."
 				},
 				{
+					"name": "action",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "The earlier name of actions, which still works."
+				},
+				{
 					"name": "tone",
 					"optional": true,
-					"type": "\"error\" | \"info\" | \"warning\" | \"success\" | undefined",
+					"type": "MessageTone | undefined",
 					"description": "Tints the toast and adds a symbol, so its kind shows without color too. Leave it out for a neutral message."
 				}
 			],
@@ -15558,7 +15564,7 @@
 				{
 					"name": "tone",
 					"optional": true,
-					"type": "\"error\" | \"info\" | \"warning\" | \"success\" | undefined",
+					"type": "MessageTone | undefined",
 					"description": "Tints the message and adds a symbol, so its kind shows without color too. Leave it out for a neutral one."
 				},
 				{
@@ -15599,7 +15605,7 @@
 				{
 					"name": "tone",
 					"optional": true,
-					"type": "\"error\" | \"info\" | \"warning\" | \"success\" | undefined",
+					"type": "MessageTone | undefined",
 					"description": "Tints the message and adds a symbol, so its kind shows without color too. Leave it out for a neutral one."
 				},
 				{

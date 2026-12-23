@@ -75,7 +75,8 @@ Put a visible label above every field through `Field`. A placeholder is an examp
 - **Empty:** keep the filters visible, explain why nothing shows and offer the next action in an `EmptyState`, such as "Clear filters".
 - **Loading:** reserve the space with `Skeleton` and announce loading once on the region.
 - **Saved or changed:** confirm with a `Toast` message, with an Undo action where that is possible, or a `Status` close to the action.
-- **Errors:** use `Field`'s `error` for a field and `Alert` only for urgent problems that block the task.
+- **Errors:** use `Field`'s `error` for a field and `Alert` with its error or warning tone only for urgent problems that block the task.
+- **Notices:** use `Alert tone="info"` or `"success"` for a banner that can wait, such as a trial that ends soon, with a heading, one action and a dismiss button.
 - Try long names, large amounts, zero, negative changes and no results.
 
 ## Dark mode, languages and direction
