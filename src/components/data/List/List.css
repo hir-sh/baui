@@ -1,41 +1,44 @@
 .baui-list {
 	display: grid;
-	gap: var(--baui-space-8);
+	gap: var(--baui-space-4);
 	min-inline-size: 0;
 	padding: 0;
 	margin: 0;
 	list-style: none;
 
-	&[data-variant="cards"] > .baui-list-item {
-		background: var(--baui-panel);
-		box-shadow: var(--baui-shadow);
-
-		@media (forced-colors: active) {
-			border: 1px solid CanvasText;
-		}
-	}
-
 	&[data-variant="divided"] {
 		gap: 0;
 
-		& > :where(.baui-list-item) + .baui-list-item {
-			border-block-start: 1px solid var(--baui-line);
-		}
-
 		& > .baui-list-item {
 			--baui-list-side: 0rem;
-			column-gap: var(--baui-space-12);
-			border-radius: 0;
+			column-gap: var(--baui-space-16);
 		}
 
 		/* The text starts at the edge. Shadows widen the fill, so it keeps room beside the text without making the page scroll. */
 		& .baui-list-row::before {
-			border-radius: var(--baui-radius);
 			box-shadow:
-				calc(-1 * var(--baui-space-12)) 0 var(--baui-list-fill),
-				var(--baui-space-12) 0 var(--baui-list-fill);
+				calc(-1 * var(--baui-space-16)) 0 var(--baui-list-fill),
+				var(--baui-space-16) 0 var(--baui-list-fill);
 		}
 	}
+}
+
+/* Icons share one size, and an avatar is as large as an IconTile. */
+.baui-list-media > .baui-icon {
+	inline-size: var(--baui-row-icon);
+	block-size: var(--baui-row-icon);
+}
+
+.baui-list-media > .baui-avatar:not([data-size="lg"], [data-size="xl"]) {
+	--baui-avatar-size: var(--baui-space-40);
+}
+
+/* On the soft tile of a current row a button takes the color of the panel. */
+:where(.baui-panel, .baui-dialog, .baui-popover)
+	[data-selected]
+	> .baui-list-actions
+	> :where(:not([popover], dialog)) {
+	--baui-soft: var(--baui-panel);
 }
 
 .baui-list-group {

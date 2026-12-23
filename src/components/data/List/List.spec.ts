@@ -17,7 +17,7 @@ const rows = ["Morning post", "Lunch story", "Evening reel"].map((title) =>
 	h(ListItem, { description: "Waiting for your OK", key: title, title }),
 );
 
-test("cards stand apart and divided rows share one surface with lines between them", async ({ colorScheme, page }) => {
+test("cards stand apart and divided rows touch", async ({ colorScheme, page }) => {
 	const lists = h(
 		"div",
 		null,
@@ -28,11 +28,9 @@ test("cards stand apart and divided rows share one surface with lines between th
 	const cards = page.getByRole("list", { name: "Tomorrow" }).getByRole("listitem");
 	const divided = page.getByRole("list", { name: "Settings" }).getByRole("listitem");
 	const [first, second] = await Promise.all([bounds(cards.nth(0)), bounds(cards.nth(1))]);
-	expect(second.top - first.bottom).toBe(8);
+	expect(second.top - first.bottom).toBe(4);
 	const [above, below] = await Promise.all([bounds(divided.nth(0)), bounds(divided.nth(1))]);
 	expect(below.top).toBeCloseTo(above.bottom, 2);
-	await expect(divided.nth(1)).toHaveCSS("border-top-style", "solid");
-	await expect(divided.nth(0)).toHaveCSS("border-top-style", "none");
 	const footer = await bounds(page.getByRole("link", { name: "Show 3 more" }));
 	expect(footer.top).toBeGreaterThan((await bounds(cards.nth(2))).bottom);
 });
@@ -45,7 +43,7 @@ test("a divided row fills past its text when hovered, without making the page wi
 	await openUI(page, h(Panel, null, list), colorScheme);
 	const { left, right, top } = await bounds(page.getByRole("listitem").first());
 	const fill = (x: number) => painted(page, x, top + 24);
-	const rest = await fill(left - 6);
+	const rest = await fill(left - 20);
 	await page.mouse.move(left + 100, top + 5);
 	const paints = await page.evaluate(
 		() => matchMedia("(hover: hover)").matches && !matchMedia("(forced-colors: active)").matches,
@@ -53,7 +51,7 @@ test("a divided row fills past its text when hovered, without making the page wi
 	for (const x of [left - 6, right + 6]) {
 		expect((await fill(x)) !== rest, `Fill at ${String(x)}`).toBe(paints);
 	}
-	expect(await fill(left - 16), "The panel keeps its own surface").toBe(rest);
+	expect(await fill(left - 20), "The panel keeps its own surface").toBe(rest);
 	// A press above the action, outside the button's own box, still opens the row.
 	const target = await page.evaluate(
 		([x, y]) =>
@@ -152,8 +150,7 @@ test("the current row keeps its fill under the pointer", async ({ colorScheme, p
 	await page.getByRole("link", { name: "Lunch story" }).hover();
 	expect(await fill("Lunch story")).toBe(current);
 	await page.getByRole("link", { name: "Morning post" }).hover();
-	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
-	expect((await fill("Morning post")) === current, "Hover is a step lighter than the current row").toBe(forced);
+	expect(await fill("Morning post"), "Hover is a step lighter than the current row").not.toBe(current);
 });
 
 for (const dir of ["ltr", "rtl"]) {

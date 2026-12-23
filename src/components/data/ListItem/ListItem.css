@@ -1,13 +1,9 @@
 .baui-list-item {
-	--baui-list-side: var(--baui-space-12);
+	--baui-list-side: var(--baui-space-18);
 	position: relative;
 	min-inline-size: 0;
 	container-type: inline-size;
-
-	/* Inside out: the row inset plus the corner of a medium IconTile. */
-	--baui-shape-inset: var(--baui-space-12);
-	--baui-shape-inner: var(--baui-space-10);
-	border-radius: var(--baui-surface-radius);
+	border-radius: var(--baui-row-radius);
 	corner-shape: var(--baui-card-shape);
 
 	/* The row and its actions share a line while the text keeps a readable width. */
@@ -18,12 +14,11 @@
 		align-items: center;
 	}
 
-	/* A pill marks attention in the space beside the content, so the row keeps its place. It ends before the corners start and
-	   comes last, so no fill covers it. */
+	/* A pill marks attention in the space beside the content. It comes last, so no fill covers it. */
 	&[data-tone]::after {
 		position: absolute;
 		inset-block: clamp(var(--baui-space-12), 25%, var(--baui-space-20));
-		inset-inline-start: calc(var(--baui-list-side) - var(--baui-space-8));
+		inset-inline-start: calc(var(--baui-list-side) - var(--baui-space-12));
 		inline-size: var(--baui-space-4);
 		pointer-events: none;
 		content: "";
@@ -32,8 +27,8 @@
 	}
 
 	&[data-selected] {
-		--baui-list-fill: var(--baui-hover);
-		--baui-list-weight: var(--baui-weight-620);
+		--baui-list-fill: var(--baui-tile-fill);
+		--baui-list-weight: var(--baui-weight-600);
 	}
 
 	/* Muted, not faded, so a disabled link turned plain text keeps readable contrast. */
@@ -72,8 +67,8 @@
 	align-items: center;
 	inline-size: 100%;
 	min-inline-size: 0;
-	min-block-size: var(--baui-target);
-	padding: var(--baui-space-12) var(--baui-list-side);
+	min-block-size: var(--baui-row);
+	padding: var(--baui-space-8) var(--baui-list-side);
 	margin: 0;
 	font: inherit;
 	color: inherit;
@@ -84,9 +79,18 @@
 	border-radius: inherit;
 	corner-shape: inherit;
 
-	/* Room for the media, the padding and the stripe, so the text beside the actions stays readable. */
+	/* Room for the media and the padding, so the text beside the actions stays readable. */
 	&:where(:has(> .baui-list-media)) {
-		flex-basis: calc(11rem + 3 * var(--baui-list-side));
+		flex-basis: calc(12rem + 3 * var(--baui-list-side));
+	}
+
+	/* The space around a picture is the same on three sides. */
+	&:where(:has(> .baui-list-media > img:not(.baui-avatar))) {
+		padding-block: var(--baui-space-12);
+
+		&:where(:not([data-tone] > *)) {
+			padding-inline-start: min(var(--baui-list-side), var(--baui-space-12));
+		}
 	}
 
 	&:disabled {
@@ -98,7 +102,7 @@
 
 		@media (hover: hover) {
 			&:where(:not([data-selected] > *)):hover {
-				--baui-list-fill: var(--baui-soft);
+				--baui-list-fill: color-mix(in srgb, var(--baui-tile-fill) 55%, transparent);
 			}
 		}
 
@@ -124,24 +128,19 @@
 	max-inline-size: calc(100% - 2 * var(--baui-list-side));
 	margin: var(--baui-space-12) var(--baui-list-side);
 	margin-inline-start: auto;
-
-	/* On a selected row a button takes the surface below it, and its hover one step more than the row. */
-	[data-selected] > & > :where(:not([popover], dialog)) {
-		--baui-soft: var(--baui-panel);
-		--baui-hover: var(--baui-pressed);
-	}
 }
 
 .baui-list-media {
 	display: flex;
 	grid-area: media;
-	margin-inline-end: var(--baui-space-12);
+	margin-inline-end: var(--baui-space-16);
 
-	& > img {
-		inline-size: var(--baui-space-48);
+	& > img:not(.baui-avatar) {
+		inline-size: 3.75rem;
 		aspect-ratio: 1;
 		object-fit: cover;
-		border-radius: var(--baui-surface-radius);
+		border-radius: var(--baui-row-radius);
+		corner-shape: var(--baui-card-shape);
 	}
 }
 
@@ -154,9 +153,10 @@
 	overflow-wrap: anywhere;
 }
 
-.baui-list-title {
-	font-size: var(--baui-text-lg);
-	font-weight: var(--baui-list-weight, var(--baui-weight-560));
+.baui-list-title,
+.baui-list-text > .baui-choice-field > .baui-choice {
+	font-size: var(--baui-text-body);
+	font-weight: var(--baui-list-weight, var(--baui-weight-580));
 	color: var(--baui-list-ink, var(--baui-ink));
 }
 
@@ -176,11 +176,6 @@
 	& > * {
 		margin-inline: calc(-1 * var(--baui-choice-inset));
 	}
-
-	& > .baui-choice {
-		font-weight: var(--baui-list-weight, var(--baui-weight-560));
-		color: var(--baui-list-ink, var(--baui-ink));
-	}
 }
 
 .baui-list-trailing {
@@ -188,8 +183,8 @@
 	grid-area: trailing;
 	gap: var(--baui-space-8);
 	align-items: center;
-	margin-inline-start: var(--baui-space-12);
-	font-size: var(--baui-text-sm);
+	margin-inline-start: var(--baui-space-16);
+	font-size: var(--baui-text-md);
 	color: var(--baui-mute);
 }
 
@@ -215,7 +210,6 @@
 	}
 }
 
-/* Beside actions a row is narrower than its item, so the trailing part goes under the text sooner. */
 @container (width < 34rem) {
 	.baui-list-row:where(:has(+ .baui-list-actions)) {
 		grid-template: "media text chevron" "media trailing chevron" / auto minmax(0, 1fr) auto;
