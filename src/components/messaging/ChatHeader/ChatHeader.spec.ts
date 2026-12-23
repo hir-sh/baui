@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, inline } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -6,6 +6,7 @@ import { createElement as h } from "react";
 import Badge from "@/components/data/Badge";
 import Avatar from "@/components/media/Avatar";
 import Chat from "@/components/messaging/Chat";
+import InboxStepLink from "@/components/messaging/InboxStepLink";
 
 import ChatHeader from "./ChatHeader";
 
@@ -63,4 +64,38 @@ test("moves the channel under the name in a narrow conversation", async ({ color
 	const channel = await bounds(page.getByText("Narrow email"));
 	expect(channel.top).toBeGreaterThanOrEqual(subtitle.bottom);
 	expect(channel.left).toBeCloseTo(subtitle.left, 0);
+});
+
+test("the way back, the name and a link to the details share one row on a phone", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 360, height: 700 });
+	const header = (dir: "ltr" | "rtl") =>
+		h(
+			Chat,
+			{ "aria-labelledby": dir, dir },
+			h(
+				ChatHeader,
+				{
+					avatar: h(Avatar, { alt: "", name: "Ada Lee", size: "lg" }),
+					back: h(InboxStepLink, { "aria-label": `Back ${dir}`, href: "#list", to: "list" }),
+					name: `Ada Lee ${dir}`,
+					nameId: dir,
+					subtitle: "Order #1042",
+				},
+				h(InboxStepLink, { href: "#details", to: "details" }, `Orders ${dir}`),
+			),
+		);
+	await openUI(page, h("div", null, header("ltr"), header("rtl")), colorScheme);
+	for (const dir of ["ltr", "rtl"]) {
+		const [back, name, details] = await Promise.all([
+			bounds(page.getByRole("link", { name: `Back ${dir}` })),
+			bounds(page.getByRole("heading", { name: `Ada Lee ${dir}` })),
+			bounds(page.getByRole("link", { name: `Orders ${dir}` })),
+		]);
+		expect(inline(back, dir).end).toBeLessThan(inline(name, dir).start);
+		expect(inline(name, dir).end).toBeLessThanOrEqual(inline(details, dir).start);
+		for (const link of [back, details]) {
+			expect(link.top).toBeLessThan(name.bottom);
+			expect(link.bottom).toBeGreaterThan(name.top);
+		}
+	}
 });

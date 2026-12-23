@@ -11,6 +11,8 @@ type ChatHeaderProps = ComponentPropsWithRef<"header"> & {
 	nameId?: string;
 	/** Heading level of the name. Use 2 under the page title. */
 	level?: 2 | 3 | 4;
+	/** Way back to the list on a phone, such as an InboxStepLink, before the portrait. */
+	back?: ReactNode;
 	/** Portrait before the name. Use alt="" because the name is visible. */
 	avatar?: ReactNode;
 	/** One line under the name, such as who they are or the order they ask about. */
@@ -18,8 +20,19 @@ type ChatHeaderProps = ComponentPropsWithRef<"header"> & {
 };
 
 /** Top of a Chat: who the conversation is with, above a hairline. Pass a Badge with the channel or a few actions as children. */
-const ChatHeader = ({ avatar, children, className, level = 2, name, nameId, subtitle, ...props }: ChatHeaderProps) => (
+const ChatHeader = ({
+	avatar,
+	back,
+	children,
+	className,
+	level = 2,
+	name,
+	nameId,
+	subtitle,
+	...props
+}: ChatHeaderProps) => (
 	<header {...props} className={classes("baui-chat-header", className)}>
+		{back}
 		{avatar}
 		<div className="baui-chat-header-body">
 			<div className="baui-chat-header-text">

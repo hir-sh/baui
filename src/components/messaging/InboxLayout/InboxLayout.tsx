@@ -1,0 +1,44 @@
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from "react";
+
+import { classes } from "@/shared/classes";
+import { filled } from "@/shared/content";
+
+type LayoutProps = ComponentPropsWithRef<"div"> & {
+	/** The list, such as a Panel with a heading and an Inbox. */
+	list: ReactNode;
+	/** More about the person, such as a Panel with their orders. */
+	details?: ReactNode;
+	/** The part a phone shows while the address names none. Set it to "chat" on a page that opens one conversation. */
+	step?: "chat" | "details" | "list";
+	/** Height of the conversation, and of the list beside it, such as "calc(100dvh - 9rem)" below a page header. Defaults to the window without the page's gaps and a Shell's dock. */
+	height?: string;
+};
+
+const part = (name: LayoutProps["step"], open: LayoutProps["step"], content: ReactNode) =>
+	filled(content) && (
+		<div className="baui-inbox-part" data-open={name === open || undefined} data-part={name}>
+			{content}
+		</div>
+	);
+
+/**
+ * An Inbox, the open Chat as children and details about the person, side by side where they fit.
+ * A phone shows one of them at a time, a tablet the list with the conversation or the details. Give each part an id,
+ * link the threads to the conversation and lead back with an InboxStepLink. This works without scripts and with
+ * the browser's back button.
+ */
+const InboxLayout = ({ children, className, details, height, list, step = "list", style, ...props }: LayoutProps) => {
+	const size: (CSSProperties & Record<"--baui-inbox-height", string>) | undefined =
+		height === undefined ? undefined : { ...style, "--baui-inbox-height": height };
+	return (
+		<div {...props} className={classes("baui-inbox-layout", className)} style={size ?? style}>
+			<div className="baui-inbox-parts">
+				{part("list", step, list)}
+				{part("chat", step, children)}
+				{part("details", step, details)}
+			</div>
+		</div>
+	);
+};
+
+export default InboxLayout;

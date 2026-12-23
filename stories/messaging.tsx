@@ -107,3 +107,107 @@ export const Replies = (props: ComponentProps<typeof Ui.ChatComposer>) => {
 		</>
 	);
 };
+
+const Customer = ({ text }: { text: Words }) => (
+	<Ui.Panel aria-labelledby="customer-name" id="customer">
+		<Ui.Stack>
+			<Ui.InboxStepLink href="#chat" to="chat">
+				{text.conversation}
+			</Ui.InboxStepLink>
+			<Ui.Avatar alt="" size="xl" src="./forma/maya.webp" />
+			<Ui.Heading id="customer-name">{text.name}</Ui.Heading>
+			<Ui.DescriptionList>
+				{text.facts.map(([term, fact]) => (
+					<div key={term}>
+						<dt>{term}</dt>
+						<dd>{fact}</dd>
+					</div>
+				))}
+			</Ui.DescriptionList>
+		</Ui.Stack>
+	</Ui.Panel>
+);
+
+const Conversations = ({ text }: { text: Words }) => (
+	<Ui.Panel id="conversations">
+		<Ui.PanelHeader>
+			<Ui.Heading id="conversations-title">{text.title}</Ui.Heading>
+		</Ui.PanelHeader>
+		<Ui.Inbox aria-labelledby="conversations-title">
+			{text.threads.map(([sender, meta, preview, photo], index) => (
+				<Ui.InboxThread
+					key={sender}
+					aria-current={index === 0 ? "true" : undefined}
+					avatar={portrait(photo)}
+					href="#chat"
+					meta={meta}
+					sender={sender}
+					status={index === 1 && <Ui.Badge tone="warning">{text.waiting}</Ui.Badge>}
+				>
+					{preview}
+				</Ui.InboxThread>
+			))}
+		</Ui.Inbox>
+	</Ui.Panel>
+);
+
+interface Words {
+	title: string;
+	back: string;
+	conversation: string;
+	customer: string;
+	name: string;
+	order: string;
+	waiting: string;
+	facts: [term: string, fact: string][];
+	threads: [sender: string, meta: string, preview: string, photo: string][];
+}
+
+const words: Record<"ar" | "en", Words> = {
+	en: {
+		title: "Conversations",
+		back: "All conversations",
+		conversation: "Conversation",
+		customer: "Customer",
+		name: "Avery Lee",
+		order: "Order #1042",
+		waiting: "Waiting for you",
+		facts: [
+			["Email", "avery@example.com"],
+			["Orders", "7"],
+			["Customer since", "March 2024"],
+		],
+		threads: [
+			["Avery Lee", "09:02", "Can I still change the delivery address?", "maya"],
+			["Noah Kim", "08:40", "Can I swap the size before it ships?", "noah"],
+			["Sophia Patel", "08:12", "Thanks for the update.", "sophia"],
+		],
+	},
+	ar: {
+		title: "المحادثات",
+		back: "كل المحادثات",
+		conversation: "المحادثة",
+		customer: "العميلة",
+		name: "ليلى حسن",
+		order: "الطلب رقم ١٠٤٢",
+		waiting: "بانتظار ردك",
+		facts: [
+			["البريد الإلكتروني", "layla@example.com"],
+			["الطلبات", "٧"],
+			["عميلة منذ", "مارس ٢٠٢٤"],
+		],
+		threads: [
+			["ليلى حسن", "٠٩:٠٢", "هل يمكنني تغيير عنوان التسليم؟", "maya"],
+			["نوح كريم", "٠٨:٤٠", "هل يمكنني تغيير المقاس قبل الشحن؟", "noah"],
+			["صوفيا باتل", "٠٨:١٢", "شكرًا على التوضيح.", "sophia"],
+		],
+	},
+};
+
+const parts = (text: Words) => ({
+	...text,
+	details: <Customer text={text} />,
+	list: <Conversations text={text} />,
+});
+/** The list and the customer for an InboxLayout, with the words its conversation needs. */
+export const inboxParts = { en: parts(words.en), ar: parts(words.ar) };

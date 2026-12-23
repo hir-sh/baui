@@ -1,4 +1,4 @@
-import { type RefObject, useRef } from "react";
+import { type ReactNode, type RefObject, useRef } from "react";
 
 import * as Ui from "../../../src";
 import { now } from "../data";
@@ -139,16 +139,19 @@ const Suggestion = ({ field, onDraft, onSend, onSettle }: SuggestionProps) => {
 	);
 };
 
-const Header = ({ customer }: { customer: Thread }) => {
+const Header = ({ back, customer, more }: Pick<ConversationProps, "back" | "customer" | "more">) => {
 	const t = useCopy();
 	const order = about[customer];
 	return (
 		<Ui.ChatHeader
 			avatar={<Portrait customer={customer} size="lg" />}
+			back={back}
 			name={t.customers[customer]}
 			nameId="chat-title"
 			subtitle={order !== undefined && t.orders.order(order)}
-		/>
+		>
+			{more}
+		</Ui.ChatHeader>
 	);
 };
 
@@ -174,9 +177,13 @@ const Messages = ({ customer, loaded }: { customer: Thread; loaded: boolean }) =
 };
 
 interface ConversationProps {
+	/** Link to the threads on a phone. */
+	back: ReactNode;
 	customer: Thread;
 	draft: string;
 	earlier: ReturnType<typeof useRequest>;
+	/** Link to the customer where there is no room beside the messages. */
+	more: ReactNode;
 	sent: readonly string[];
 	/** Whether a suggested reply still waits for the merchant. */
 	suggested: boolean;
@@ -186,14 +193,14 @@ interface ConversationProps {
 }
 
 /** One customer's messages with a reply field. Drafts and sent replies stay with their thread. */
-export const Conversation = ({ customer, draft, earlier, sent, suggested, ...on }: ConversationProps) => {
+export const Conversation = ({ back, customer, draft, earlier, more, sent, suggested, ...on }: ConversationProps) => {
 	const t = useCopy();
 	const fieldRef = useRef<HTMLTextAreaElement>(null);
 	const long = customer === "sophia";
 	const loaded = earlier.state === "done";
 	return (
 		<Ui.Chat aria-labelledby="chat-title">
-			<Header customer={customer} />
+			<Header back={back} customer={customer} more={more} />
 			<Ui.ChatLog
 				aria-label={t.chat.log(t.customers[customer])}
 				earlier={long && !loaded && <Earlier {...earlier} />}

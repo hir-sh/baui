@@ -1,0 +1,75 @@
+.baui-inbox-layout {
+	--baui-inbox-height: max(32rem, 100dvh - 2 * var(--baui-gap) - var(--baui-shell-bottom));
+	min-inline-size: 0;
+	container: baui-inbox / inline-size;
+}
+
+.baui-inbox-parts {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-gap);
+	align-items: start;
+
+	@container baui-inbox (width >= 39rem) {
+		grid-template-columns: clamp(15rem, 34cqi, 20rem) minmax(0, 1fr);
+	}
+
+	@container baui-inbox (width >= 64rem) {
+		&:has(> [data-part="details"]) {
+			grid-template-columns: clamp(15rem, 26cqi, 20rem) minmax(0, 1fr) clamp(15rem, 23cqi, 18rem);
+		}
+	}
+}
+
+/* A part is open when the address names something in it. While it names none, the step is. */
+.baui-inbox-part {
+	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	min-inline-size: 0;
+
+	/* The conversation keeps its reply field in view and scrolls its messages. */
+	&[data-part="chat"] {
+		block-size: var(--baui-inbox-height);
+
+		& > :where(.baui-chat) > .baui-chat-log {
+			flex: 1 1 auto;
+			max-block-size: none;
+		}
+	}
+
+	/* The address leads here, so the part fills the window with the same gap above and below. */
+	& > :where(:target) {
+		scroll-margin-block-start: var(--baui-gap);
+	}
+
+	@container baui-inbox (width < 39rem) {
+		&:not(:where(:has(:target), .baui-inbox-parts:not(:has(:target)) > [data-open])) {
+			display: none;
+		}
+	}
+
+	/* The details take the place of the conversation until all three fit. */
+	@container baui-inbox (39rem <= width < 64rem) {
+		&[data-part="details"]:not(:where(:has(:target), .baui-inbox-parts:not(:has(:target)) > [data-open])),
+		&[data-part="chat"]:where(:has(+ [data-part="details"] :target)),
+		&[data-part="chat"]:where(.baui-inbox-parts:not(:has(:target)) > :has(+ [data-open])) {
+			display: none;
+		}
+	}
+
+	@container baui-inbox (width >= 39rem) {
+		&[data-part="list"] {
+			block-size: var(--baui-inbox-height);
+
+			/* A long list scrolls beside the conversation. */
+			& > .baui-panel {
+				overflow: auto;
+				overscroll-behavior: contain;
+			}
+		}
+
+		&[data-part="details"] {
+			align-self: stretch;
+		}
+	}
+}
