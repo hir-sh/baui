@@ -1,0 +1,112 @@
+// @vitest-environment node
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import ts from "typescript";
+import { afterAll, expect, it } from "vitest";
+
+import { inspectApi } from "../../tools/package/api.ts";
+import { compareTypes } from "../../tools/package/types.ts";
+
+const cwd = mkdtempSync(join(tmpdir(), "package-types-"));
+afterAll(() => {
+	rmSync(cwd, { recursive: true, force: true });
+});
+
+const dist = join(cwd, "dist");
+const entry = join(dist, "index.d.ts");
+mkdirSync(dist);
+writeFileSync(join(cwd, "package.json"), JSON.stringify({ type: "module" }));
+
+const inspect = (previous: string) =>
+	inspectApi(dist, entry, JSON.stringify({ "index.d.ts": previous }), ["lib.es5.d.ts"]);
+
+const same = (type: string) => [type, type, true] as const;
+
+// Each generic type before and after a release, with whether code written for the old one still compiles.
+const generics = [
+	same("Same<Row> { value?: (row: Row) => string }"),
+	same("Linked<Row, Column extends Same<Row>> { row: Row; column: Column }"),
+	same("Keyed<Row, Key extends keyof Row = keyof Row> { row: Row; key: Key }"),
+	same("Private<Row, Item extends Hidden<Row>> { row: Row; item: Item }"),
+	["Renamed<Row> { value: Row }", "Renamed<Item> { value: Item }", true],
+	["Grown<Row> { value: Row }", "Grown<Row> { value: Row; width?: string }", true],
+	["Defaulted<Row> { value: Row }", "Defaulted<Row, Key = string> { value: Row; key?: Key }", true],
+	["Opened { value: string }", "Opened<Value = string> { value: Value }", true],
+	[
+		"Wider<Key extends string = string> { key: Key }",
+		"Wider<Key extends string | number = string> { key: Key }",
+		true,
+	],
+	["Unlimited<Key extends string> { key: Key }", "Unlimited<Key> { key: Key }", true],
+	[
+		"Loosened<Row, Key extends keyof Row> { row: Row; key: Key }",
+		'Loosened<Row, Key extends keyof Row | "all"> { row: Row; key: Key }',
+		true,
+	],
+	["Shrunk<Row> { value: Row; width?: string }", "Shrunk<Row> { value: Row }", false],
+	["Swapped<Row> { value: (row: Row) => string }", "Swapped<Row> { value: (row: Row[]) => string }", false],
+	["Reordered<Row, Key> { row: Row; key: Key }", "Reordered<Key, Row> { row: Row; key: Key }", false],
+	["Required<Row> { value: Row }", "Required<Row, Key> { value: Row; key?: Key }", false],
+	["Closed<Value = string> { value: Value }", "Closed { value: string }", false],
+	["Explicit<Key = string> { key: Key }", "Explicit<Key> { key: Key }", false],
+	["Changed<Key = string> { key: Key }", "Changed<Key = number> { key: Key }", false],
+	["Narrower<Key extends string> { key: Key }", 'Narrower<Key extends "id"> { key: Key }', false],
+	["Limited<Row> { value: Row }", "Limited<Row extends object> { value: Row }", false],
+	[
+		"Tied<Row, Key extends string> { row: Row; key: Key }",
+		"Tied<Row, Key extends keyof Row> { row: Row; key: Key }",
+		false,
+	],
+] as const;
+
+it("compares generic types by their use, not by the names of their parameters", () => {
+	const declare = (side: 0 | 1) =>
+		["interface Hidden<Row> { row: Row }", ...generics.map((item) => `export interface ${item[side]}`)].join("\n");
+	writeFileSync(entry, `${declare(1)}\nexport type Alias<Row> = { value: Row[] };\nexport {};`);
+	const previous = `${declare(0)}\nexport type Alias<Row> = { value: Row };\nexport {};`;
+	const broken = generics.filter(([, , fits]) => !fits).map(([before]) => before.split(/\W/u)[0]);
+	expect(inspect(previous).changes.sort()).toEqual(["Alias", ...broken].sort());
+});
+
+const grid = (value: string, props: string) => `
+	/** One column of a grid. */
+	export interface Column<Row> { id: string; value?: (row: Row) => ${value} }
+	declare const Grid: <Row>(props: { columns: readonly Column<Row>[]; rows: readonly Row[]${props} }) => void;
+	export { Grid };
+`;
+
+it("accepts a new prop of a generic component and lists its props", () => {
+	writeFileSync(entry, grid("string", "; title?: string"));
+	const { catalog, changes } = inspect(grid("string", ""));
+	expect(changes).toEqual([]);
+	expect(catalog.exports.find((item) => item.name === "Grid")?.properties).toMatchObject([
+		{
+			name: "columns",
+			type: "readonly Column<Row>[]",
+			fields: [{ name: "id" }, { name: "value", optional: true }],
+		},
+		{ name: "rows", type: "readonly Row[]" },
+		{ name: "title", optional: true },
+	]);
+});
+
+it("reports a generic component that lost a prop and a column type that returns less", () => {
+	writeFileSync(entry, grid("string", ""));
+	expect(inspect(grid("string | number", "; title?: string")).changes.sort()).toEqual(["Column", "Grid"]);
+});
+
+it("stops when the new types don't load, instead of accepting them", () => {
+	writeFileSync(entry, "export interface Column<Row> { value: Row }");
+	const program = ts.createProgram([entry], { lib: ["lib.es5.d.ts"], module: ts.ModuleKind.NodeNext, types: [] });
+	const checker = program.getTypeChecker();
+	const source = program.getSourceFile(entry);
+	const module = source && checker.getSymbolAtLocation(source);
+	const api = (module ? checker.getExportsOfModule(module) : []).map((target) => ({
+		name: target.name,
+		target,
+		type: checker.getDeclaredTypeOfSymbol(target),
+	}));
+	expect(() => compareTypes(program, api, api, join(dist, "missing.d.ts"))).toThrow("missing.js");
+});
