@@ -1,5 +1,6 @@
 import { activateFirst } from "@e2e/activate";
-import { checkTarget } from "@e2e/checks";
+import { bounds } from "@e2e/bounds";
+import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
@@ -108,8 +109,8 @@ test("keyboard users pick a range while days before min stay out of reach", asyn
 	await expect(page.getByRole("button", { name: "Thursday, December 3, 2026" })).toBeFocused();
 	await page.keyboard.press("Enter");
 	await expect(state).toHaveText("2026-12-03 to open");
-	await page.keyboard.press("Tab");
-	await page.keyboard.press("Tab");
+	await page.keyboard.press("ArrowRight");
+	await page.keyboard.press("ArrowRight");
 	await page.keyboard.press("Space");
 	await expect(state).toHaveText("2026-12-03 to 2026-12-05");
 	const inside = page.getByRole("cell").filter({ has: page.getByRole("button", { name: /December 4,/u }) });
@@ -117,6 +118,70 @@ test("keyboard users pick a range while days before min stay out of reach", asyn
 	await expect(page.getByRole("button", { pressed: true })).toHaveCount(3);
 	await expect(page.getByRole("button", { name: /December 2,/u })).toBeDisabled();
 });
+
+const press = (button: Locator, touch: boolean) => (touch ? button.tap() : button.click());
+
+// An app that shows the next month a moment later, as one that loads closed days would.
+const monthPicker = (dir: string) => `import { useState } from "react";
+	import Calendar from "./src/components/data/Calendar";
+	import Panel from "./src/components/layout/Panel";
+	const App = () => {
+		const [month, setMonth] = useState("2026-12");
+		return h(Panel, { dir: "${dir}" }, h(Calendar, {
+			lang: "en-US", min: "2026-12-03", month, nextLabel: "Next month", previousLabel: "Previous month",
+			selected: "2026-12-30", onMonthChange: (next) => setTimeout(setMonth, 50, next), onSelectDate: () => undefined,
+		}));
+	};
+	render(h(App));`;
+
+for (const [dir, forward, back] of [
+	["ltr", "ArrowRight", "ArrowLeft"],
+	["rtl", "ArrowLeft", "ArrowRight"],
+] as const) {
+	test(`keys cross into the next month in ${dir} and focus follows unless it moved on`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await mountUI(page, monthPicker(dir), colorScheme);
+		const day = (name: string) => page.getByRole("button", { name });
+		await day("Wednesday, December 30, 2026").focus();
+		await page.keyboard.press(forward);
+		await checkFocus(day("Thursday, December 31, 2026"));
+		await page.keyboard.press(forward);
+		// Another key before the month appears must not lose focus.
+		await page.keyboard.press("Shift");
+		await checkFocus(day("Friday, January 1, 2027"));
+		await page.keyboard.press(back);
+		await checkFocus(day("Thursday, December 31, 2026"));
+		await page.keyboard.press("PageDown");
+		const next = page.getByRole("button", { name: "Next month" });
+		await next.focus();
+		await expect(page.getByRole("table", { name: "January 2027" })).toBeVisible();
+		await expect(next).toBeFocused();
+	});
+
+	test(`month buttons work by touch, stop at min and stay together at 200% text in ${dir}`, async ({
+		colorScheme,
+		hasTouch,
+		page,
+	}) => {
+		await mountUI(page, monthPicker(dir), colorScheme);
+		const [previous, next] = [page.getByLabel("Previous month"), page.getByLabel("Next month")];
+		await expect(previous).toBeDisabled();
+		await press(next, hasTouch);
+		await expect(page.getByRole("table", { name: "January 2027" })).toBeVisible();
+		await expect(previous).toBeEnabled();
+		await page.evaluate(() => {
+			document.documentElement.style.fontSize = "200%";
+		});
+		for (const width of [320, 375, 430]) {
+			await page.setViewportSize({ width, height: 700 });
+			const [one, two] = [await bounds(previous), await bounds(next)];
+			expect(one.top, `${String(width)}px`).toBe(two.top);
+			expect(Math.min(one.width, two.width), `${String(width)}px`).toBeGreaterThanOrEqual(44);
+		}
+	});
+}
 
 test("a tap or the keyboard picks the first open day", async ({ colorScheme, hasTouch, page }) => {
 	await mountUI(page, rangePicker, colorScheme);

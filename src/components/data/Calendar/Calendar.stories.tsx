@@ -55,13 +55,19 @@ export const Translated = {
 	args: { ...Playground.args, dir: "rtl", lang: "ar-EG", weekStartsOn: 6, caption: "مواعيد التسليم في ديسمبر ٢٠٢٦" },
 };
 
-// The picker keeps the range in React state, as an app would.
-const Booking = ({ onSelectDate, selected, ...props }: ComponentProps<typeof Calendar>) => {
+// The picker keeps the range and the month in React state, as an app would.
+const Booking = ({ month, onMonthChange, onSelectDate, selected, ...props }: ComponentProps<typeof Calendar>) => {
 	const [range, setRange] = useState(selected);
+	const [shown, setShown] = useState(month);
 	return (
 		<Calendar
 			{...props}
+			month={shown}
 			selected={range}
+			onMonthChange={(next) => {
+				setShown(next);
+				onMonthChange?.(next);
+			}}
 			onSelectDate={(date, next) => {
 				setRange(next);
 				onSelectDate?.(date, next);
@@ -70,15 +76,18 @@ const Booking = ({ onSelectDate, selected, ...props }: ComponentProps<typeof Cal
 	);
 };
 
-/** Days become buttons. Pick a start and an end date between min and max. Sundays are closed. */
+/** Days become buttons. Pick a start and an end date between min and max, in this month or a later one. Sundays are closed. */
 export const Range = {
 	...Playground,
 	args: {
 		...defaults,
 		isDateDisabled: sundays,
-		max: "2026-12-30",
+		max: "2027-02-26",
 		min: "2026-12-03",
+		nextLabel: "Next month",
+		onMonthChange: fn(),
 		onSelectDate: fn(),
+		previousLabel: "Previous month",
 		selected: { start: "2026-12-10", end: "2026-12-15" },
 		today: "2026-12-07",
 	},
