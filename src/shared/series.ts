@@ -1,13 +1,36 @@
 import { known, tidy } from "@/shared/scale";
-import { seriesTones, type Tone } from "@/shared/tones";
+import type { Tone } from "@/shared/tones";
+
+/** A tone of a chart: a named tone, or the deep indigo that only charts have. */
+export type SeriesTone = Tone | "indigo";
+
+/**
+ * Tones for the series of a chart, in order. Neighbors differ in lightness as well as hue, so they stay apart in
+ * both themes with each kind of color blindness, and so do any two of the first six. The colors sit in
+ * src/tokens/internal.css.
+ */
+export const seriesTones: readonly SeriesTone[] = [
+	"lavender",
+	"amber",
+	"indigo",
+	"pink",
+	"mint",
+	"sky",
+	"peach",
+	"blue",
+	"lime",
+	"red",
+	"yellow",
+	"green",
+];
 
 export interface ChartSeries {
 	/** Finds the amounts of this series in the values of each point. */
 	key: string;
 	/** Name in the legend, the readout and the table, e.g. "Online store". */
 	label: string;
-	/** Color and pattern. By default each series takes the next tone in an order that also works for color-blind readers. Set it where series come and go, so each keeps its look, and use each tone once. */
-	tone?: Tone | undefined;
+	/** Color. By default each series takes the next tone in an order that also works for color-blind readers. The first two follow the theme's primary and secondary color. Set it where series come and go, so each keeps its color, and use each tone once. */
+	tone?: SeriesTone | undefined;
 }
 
 /** A reading. One without a value leaves a gap. */
@@ -20,7 +43,7 @@ export type FormatAmount = (value: Amount) => string;
 export interface NamedSeries {
 	key: string;
 	name: string;
-	tone?: Tone | undefined;
+	tone?: SeriesTone | undefined;
 }
 
 export interface PlotSeries extends NamedSeries {

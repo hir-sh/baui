@@ -110,7 +110,7 @@ const channels = {
 	],
 };
 
-/** Each series has its own color and dash. The readout lists them all. */
+/** Each series has its own color. High contrast, forced colors and print add a pattern. The readout lists them all. */
 export const SeveralSeries = {
 	render: () => (
 		<Panel>

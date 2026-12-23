@@ -28,7 +28,7 @@
 	box-sizing: content-box;
 	inline-size: 0.68rem;
 	aspect-ratio: 1;
-	background: var(--baui-primary);
+	background: var(--baui-chart-mark);
 	border: 3px solid var(--baui-panel);
 	border-radius: 50%;
 	box-shadow: 0 0 0 var(--baui-space-4) color-mix(in srgb, var(--baui-primary) 18%, transparent);
@@ -42,13 +42,11 @@
 .baui-chart-dot.baui-chart-comparison,
 .baui-chart-dot[data-tone] {
 	inline-size: 0.5rem;
-	background: var(--baui-secondary);
 	box-shadow: none;
 }
 
 /* Points of several series often sit close together. */
 .baui-chart-dot[data-tone] {
-	background: var(--baui-tone-solid);
 	border-width: 2px;
 }
 
@@ -102,17 +100,13 @@
 	font-weight: var(--baui-weight-500);
 }
 
-/* The samples keep the colors of the plot, on a chip or in a rim in the color of the panel. */
-.baui-chart-rows .baui-chart-fill {
-	margin-inline: var(--baui-space-3);
-	box-shadow: 0 0 0 var(--baui-space-2) var(--baui-panel);
-}
-
-.baui-chart-rows .baui-chart-swatch:not(.baui-chart-fill) {
-	box-sizing: content-box;
-	padding: var(--baui-space-2) var(--baui-space-3);
-	background: var(--baui-panel);
-	border-radius: var(--baui-space-4);
+/* Without relative colors, a sample keeps the color of the plot. */
+@supports (color: oklch(from red l c h)) {
+	@media (forced-colors: none) {
+		.baui-chart-rows :is(.baui-chart-fill, .baui-chart-line, .baui-chart-comparison) {
+			--baui-chart-mark: var(--baui-chart-series-inverse);
+		}
+	}
 }
 
 :where(.baui-chart-rows > :nth-child(2n + 3)) {
@@ -160,7 +154,7 @@
 	}
 
 	:where(.baui-chart-rows > :nth-child(2n + 3)) {
-		padding-inline-start: calc(var(--baui-space-12) + 2 * var(--baui-space-3) + var(--baui-space-4));
+		padding-inline-start: calc(var(--baui-space-12) + var(--baui-space-4));
 	}
 
 	.baui-chart-rows .baui-chart-swatch {
@@ -202,8 +196,16 @@
 	.baui-chart-dot {
 		--baui-panel: Canvas;
 		--baui-primary: CanvasText;
-		--baui-secondary: LinkText;
-		--baui-tone-solid: CanvasText;
+		--baui-chart-mark: CanvasText;
 		forced-color-adjust: none;
 	}
 }
+	/* The text of a comparison has the class of its line, which keeps its own color. */
+	.baui-chart-rows > .baui-chart-comparison {
+		forced-color-adjust: auto;
+	}
+
+
+		&.baui-chart-comparison {
+			--baui-chart-mark: LinkText;
+		}

@@ -1,6 +1,8 @@
 import { bounds } from "@e2e/bounds";
+import { contrast } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
+import type { Locator } from "@playwright/test";
 
 test("the list never covers the points it reads out", async ({ colorScheme, page }) => {
 	await mountUI(
@@ -101,5 +103,47 @@ test("the label of a bar stands clear of its slot, whichever side has room", asy
 			await bounds(page.locator(".baui-chart-pair > span").last()),
 		];
 		expect(value.left - day.right).toBeGreaterThan(4);
+	}
+});
+
+// Fills in red, green and blue. The samples have oklch colors, which a canvas converts.
+const fills = (locator: Locator) =>
+	locator.evaluateAll((elements) =>
+		elements.map((element) => {
+			const context = document.createElement("canvas").getContext("2d");
+			if (!context) {
+				throw new Error("The browser has no canvas");
+			}
+			context.fillStyle = getComputedStyle(element).backgroundColor;
+			context.fillRect(0, 0, 1, 1);
+			return `rgb(${[...context.getImageData(0, 0, 1, 1).data].slice(0, 3).join(", ")})`;
+		}),
+	);
+
+test("the samples and the text of the readout stand out from its label", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import Chart from "./src/components/charts/Chart";
+		import { seriesTones } from "./src/shared/series";
+		import { channels, series } from "./tests/chartData";
+		const tones = seriesTones.map((tone) => ({ key: tone, label: tone, tone }));
+		const values = Object.fromEntries(seriesTones.map((tone) => [tone, 10]));
+		render(h("div", null,
+			h(Chart, { ...channels, series: tones, data: [{ label: "Mon", values }], variant: "bar" }),
+			h(Chart, { ...series, variant: "bar" })));`,
+		colorScheme,
+	);
+	for (const [index, count] of [12, 2].entries()) {
+		await page.locator(".baui-chart").nth(index).locator(".baui-chart-scrub > span").first().hover();
+		const samples = page.locator(".baui-chart-rows .baui-chart-swatch");
+		await expect(samples).toHaveCount(count);
+		const [label = ""] = await fills(page.locator(".baui-chart-readout .baui-tooltip > span"));
+		for (const color of await fills(samples)) {
+			expect(contrast(color, label), `${color} on ${label}`).toBeGreaterThanOrEqual(3);
+		}
+		const inks = await page
+			.locator(".baui-chart-rows > span")
+			.evaluateAll((texts) => texts.slice(1).map((text) => getComputedStyle(text).color));
+		expect(new Set(inks).size, "Every name and value has one color").toBe(1);
 	}
 });

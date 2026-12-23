@@ -4,14 +4,13 @@ import Swatch from "@/components/charts/Swatch";
 import { classes } from "@/shared/classes";
 import { percent } from "@/shared/plot";
 import { known } from "@/shared/scale";
-import { type PlotSeries, plotted, sum } from "@/shared/series";
-import type { Tone } from "@/shared/tones";
+import { type PlotSeries, plotted, type SeriesTone, sum } from "@/shared/series";
 
 interface BreakdownItem {
 	/** Unique name of the part, e.g. "Online store". */
 	label: string;
-	/** Color and pattern. By default each part takes the next tone of a Chart with the same number of series. */
-	tone?: Tone | undefined;
+	/** Color. By default each part takes the next tone of a Chart with the same number of series. */
+	tone?: SeriesTone | undefined;
 	/** Amount, zero or more. */
 	value: number;
 }
