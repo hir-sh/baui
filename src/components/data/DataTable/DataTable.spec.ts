@@ -153,8 +153,8 @@ test("a checked first-cell checkbox fills its row, also without scripts", async 
 	for (const browserPage of [page, noScripts]) {
 		await openUI(browserPage, selectable(false), colorScheme);
 		const table = browserPage.getByRole("table", { name: "Orders" });
-		const avery = table.getByRole("row", { name: /Avery/u });
-		const sam = table.getByRole("row", { name: /Sam/u });
+		const avery = table.getByRole("cell", { name: "Select Avery" });
+		const sam = table.getByRole("cell", { name: "Select Sam" });
 		await expect(avery).toHaveCSS("background-color", clear);
 		await table.getByRole("checkbox", { name: "Select Avery" }).check();
 		await expect(avery).not.toHaveCSS("background-color", clear);
