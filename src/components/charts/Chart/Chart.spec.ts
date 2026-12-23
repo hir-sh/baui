@@ -142,3 +142,24 @@ for (const variant of ["line", "bar"] as const) {
 		await expect(page.getByRole("cell", { name: "400", exact: true })).toBeVisible();
 	});
 }
+
+test("a gap shows which bars go on beyond the scale", async ({ colorScheme, page }) => {
+	const data = [400, 100, 40].map((value, index) => ({ label: `Day ${String(index + 1)}`, value }));
+	await openUI(page, createElement(Chart, { ...unscaled, data, max: 100, variant: "bar" }), colorScheme);
+	const plot = await bounds(page.locator(".baui-chart-plot"));
+	// The colors down the middle of a bar, from the top of the plot. A run of one color counts once.
+	const down = async (slot: number) => {
+		const x = plot.left + (plot.width * (slot + 0.5)) / 3;
+		const colors: string[] = [];
+		for (let y = 3; y < plot.height / 8; y += 1) {
+			colors.push(await painted(page, x, plot.top + y));
+		}
+		return colors.filter((color, index) => color !== colors[index - 1]);
+	};
+	const [cut, whole] = [await down(0), await down(1)];
+	const surface = await painted(page, plot.left + plot.width / 3, plot.top + 6);
+	expect(whole, "A bar that ends at the edge is one piece").toHaveLength(1);
+	expect([cut.at(0), cut.at(-1)]).toEqual([whole[0], whole[0]]);
+	expect(cut).toContain(surface);
+	expect(surface).not.toBe(whole[0]);
+});
