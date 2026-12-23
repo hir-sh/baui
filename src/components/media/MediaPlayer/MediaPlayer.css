@@ -45,13 +45,19 @@
 
 /*
  * The timeline takes the free space. When it would get too narrow, the toggles wrap to the end of
- * their own row, and then the timeline does. The controls keep their tab order.
+ * their own row, and then the timeline does. The controls keep their tab order. On a phone the
+ * timeline of a video stands above the buttons, so all of them fit in one row.
  */
 .baui-player-bar {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-8);
 	align-items: center;
+
+	/* A video fills its place, so its controls can respond to their own width. */
+	.baui-video + & {
+		container: baui-player / inline-size;
+	}
 
 	& .baui-icon-button {
 		inline-size: var(--baui-target);
@@ -65,6 +71,12 @@
 	gap: var(--baui-space-4);
 	justify-content: flex-end;
 	margin-inline-start: auto;
+
+	/* A quiet fill marks what is on. A ring would look like focus. */
+	& > .baui-action[aria-pressed="true"] {
+		background: var(--baui-pressed);
+		box-shadow: none;
+	}
 }
 
 /* The slider spans the timeline. Elapsed time sits under its start and the total under its end. */
@@ -79,6 +91,22 @@
 	font-variant-numeric: tabular-nums;
 	line-height: var(--baui-tight);
 	color: var(--baui-mute);
+
+	/* On a phone the timeline is one line above the buttons, with a time at each end of the slider. */
+	@container baui-player (12rem <= width < 24rem) {
+		display: flex;
+		flex-basis: 100%;
+		align-items: center;
+		order: -1;
+
+		& > span {
+			flex: none;
+		}
+
+		& > span:first-of-type {
+			order: -1;
+		}
+	}
 }
 
 .baui-player-seek {

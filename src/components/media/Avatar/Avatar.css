@@ -35,7 +35,7 @@
 	&[data-tone] {
 		display: inline-grid;
 		place-items: center;
-		font: var(--baui-weight-620) calc(var(--baui-avatar-size) * 0.38) / 1 var(--baui-body-font);
+		font: var(--baui-weight-620) max(var(--baui-space-10), var(--baui-avatar-size) * 0.38) / 1 var(--baui-body-font);
 		color: var(--baui-tone-ink);
 		letter-spacing: 0;
 		user-select: none;
