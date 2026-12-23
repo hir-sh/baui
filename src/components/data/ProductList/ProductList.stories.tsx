@@ -14,4 +14,7 @@ export const Playground = example("ProductList", { expanded: false, bleed: false
 	</Panel>
 ));
 
+/** The whole catalog as tiles. */
+export const Expanded = example("ProductList", { expanded: true }, Playground.render);
+
 export const Translated = translated(Playground);

@@ -54,7 +54,7 @@ const rows = ["Blue cap", "Green bag"].map((name) =>
 const third = h(Product, { detail: "8 sold", image: photo, name: "Jug", price: "€9" });
 
 for (const dir of ["ltr", "rtl"]) {
-	test(`expanded rows share the edges of a narrow panel in ${dir}`, async ({ colorScheme, page }) => {
+	test(`expanded tiles share the edges of a narrow panel in ${dir}`, async ({ colorScheme, page }) => {
 		const panel = h(
 			Panel,
 			{ "aria-label": "Products", style: { maxWidth: "20rem" } },
@@ -63,41 +63,49 @@ for (const dir of ["ltr", "rtl"]) {
 		);
 		await openUI(page, panel, colorScheme, dir);
 		const list = inline(await bounds(page.getByRole("list", { name: "All" })), dir);
-		for (const row of await page.getByRole("listitem").all()) {
-			const image = inline(await bounds(row.locator("img")), dir);
-			const price = inline(await bounds(row.locator("strong")), dir);
-			expect(image.start, "Start of the row").toBeCloseTo(list.start, 0);
-			expect(price.end, "End of the row").toBeCloseTo(list.end, 0);
-		}
+		const [first, last] = await Promise.all(
+			[page.getByRole("listitem").first(), page.getByRole("listitem").last()].map(async (tile) =>
+				inline(await bounds(tile), dir),
+			),
+		);
+		expect(first?.start, "Start of the first tile").toBeCloseTo(list.start, 0);
+		expect(last?.end, "End of the last tile").toBeCloseTo(list.end, 0);
 	});
 }
 
-test("expanded rows outside a panel keep their fill and padding", async ({ colorScheme, page }) => {
+test("the name, the price and the detail of an expanded tile frame its picture", async ({ colorScheme, page }) => {
 	await openUI(page, h(ProductList, { "aria-label": "All", expanded: true }, rows), colorScheme);
 	const row = page.getByRole("listitem").first();
-	const { left } = await bounds(row);
-	expect((await bounds(row.locator("img"))).left - left).toBeGreaterThan(8);
-	await expect(row).not.toHaveCSS("background-color", /, 0\)$/u);
+	const tile = await bounds(row);
+	const name = await bounds(row.getByText("Blue cap"));
+	const price = await bounds(row.locator("strong"));
+	const picture = await bounds(row.locator("img"));
+	const detail = await bounds(row.locator("small"));
+	expect(name.left - tile.left, "Room at the side").toBeGreaterThan(8);
+	expect(price.top).toBeGreaterThanOrEqual(name.bottom - 1);
+	expect(picture.top).toBeGreaterThanOrEqual(price.bottom - 1);
+	expect(detail.top).toBeGreaterThanOrEqual(picture.bottom - 1);
+	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+	const tint = await row.evaluate((element) => getComputedStyle(element).backgroundImage);
+	expect(tint === "none", "Only forced colors remove the tint").toBe(forced);
 });
 
-test("a wide panel shows the expanded rows in two columns with the same gap on both sides", async ({
+test("a wide panel shows the expanded tiles beside each other with the same gap on both sides", async ({
 	colorScheme,
 	page,
 }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
 	const panel = h(
 		Panel,
-		{ "aria-label": "Products", style: { width: "46rem" } },
+		{ "aria-label": "Products", style: { width: "38rem" } },
 		h(ProductList, { "aria-label": "All", expanded: true }, rows, third),
 	);
 	await openUI(page, panel, colorScheme);
-	const gaps = await page.getByRole("listitem").evaluateAll((items) => {
-		const [first, second, last] = items.map((item) => item.getBoundingClientRect());
-		return first && second && last
-			? { across: second.left - first.right, down: last.top - first.bottom, step: second.top - first.top }
-			: undefined;
-	});
-	expect(gaps).toEqual({ across: 12, down: 12, step: 0 });
+	const tiles = page.getByRole("listitem");
+	const [first, second, last] = [await bounds(tiles.nth(0)), await bounds(tiles.nth(1)), await bounds(tiles.nth(2))];
+	expect(second.top).toBe(first.top);
+	expect(second.left - first.right).toBeGreaterThan(8);
+	expect(last.top - first.bottom).toBeCloseTo(second.left - first.right, 0);
 });
 
 for (const dir of ["ltr", "rtl"]) {
@@ -121,7 +129,7 @@ for (const dir of ["ltr", "rtl"]) {
 		expect(Math.abs(row.start - frame.start), "Start").toBeLessThanOrEqual(1);
 		expect(Math.abs(frame.end - row.end), "End").toBeLessThanOrEqual(1);
 		const title = await measure(page.getByRole("heading", { name: "Top products" }));
-		const picture = await measure(list.locator("img").first());
-		expect(picture.start).toBeCloseTo(title.start, 0);
+		const tile = await measure(list.getByRole("listitem").first());
+		expect(tile.start).toBeCloseTo(title.start, 0);
 	});
 }

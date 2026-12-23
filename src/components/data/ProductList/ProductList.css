@@ -1,47 +1,29 @@
+/* A short list with a row for each product. On phones it is a row of tiles to swipe through. */
 .baui-products {
 	display: grid;
 	flex: 1;
 	grid-template-columns: minmax(0, 1fr);
-	grid-auto-rows: 1fr;
-	gap: var(--baui-item-gap);
+	gap: var(--baui-gap);
+	align-content: start;
 
 	@media (39rem <= width < 58rem) {
 		@container (width >= 33rem) {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: var(--baui-pad);
+			column-gap: var(--baui-space-32);
 		}
 	}
 }
 
+/* The whole catalog as tiles of one height. */
 .baui-products[data-expanded="true"] {
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-	grid-auto-rows: auto;
-	column-gap: var(--baui-item-gap);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+	grid-auto-rows: 1fr;
 
-	& > .baui-product {
-		--baui-shape-inset: var(--baui-space-16);
-		padding: var(--baui-shape-inset);
-		background: var(--baui-soft);
+	@media (width >= 39rem) {
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
 
-		--baui-shape-inner: var(--baui-curve-photo);
-		border-radius: var(--baui-surface-radius);
-		corner-shape: var(--baui-card-shape);
-
-		@container (width < 21rem) {
-			padding-inline: 0;
-			background: transparent;
-		}
-	}
-
-	@media (width < 39rem) {
 		& > .baui-product {
-			--baui-shape-inset: var(--baui-product-expanded-pad);
-		}
-	}
-
-	@media (width < 23rem) {
-		& > .baui-product {
-			--baui-shape-inset: var(--baui-product-expanded-pad-small);
+			min-block-size: 24rem;
 		}
 	}
 }
@@ -49,8 +31,11 @@
 @media (width < 39rem) {
 	.baui-products:not([data-expanded="true"]) {
 		--baui-bleed: 0rem;
-		--baui-product-pad: var(--baui-space-12);
-		display: flex;
+		grid-template-rows: auto auto minmax(6rem, 1fr) auto;
+		grid-template-columns: none;
+		grid-auto-columns: min(100%, max(9.75rem, 50% - var(--baui-gap)));
+		grid-auto-flow: column;
+		row-gap: 0;
 		padding-inline: var(--baui-bleed);
 		margin-inline: calc(-1 * var(--baui-bleed));
 		overflow-x: auto;
@@ -60,55 +45,20 @@
 		scroll-padding-inline: var(--baui-bleed);
 		scrollbar-width: none;
 
-		/* In a panel the row runs to its edges. The tiles have the panel's color, so their pictures start at the title's edge. */
+		/* In a panel the tiles start at the title and run to the panel's edge. */
 		&:where(.baui-panel > *) {
 			--baui-bleed: var(--baui-pad);
-			--baui-product-pad: 0rem;
 		}
 
 		&:where([data-bleed="true"]) {
 			--baui-bleed: var(--baui-inset);
-			--baui-product-pad: var(--baui-space-12);
 		}
 
-		& > :where(.baui-product) {
-			display: flex;
-			flex: 0 0 min(100%, max(9.75rem, 50% - var(--baui-item-gap)));
-			flex-direction: column;
-			gap: var(--baui-space-8);
-			align-items: stretch;
-			padding: var(--baui-product-pad);
+		/* Neighbors share their lines, so the prices and the pictures align below names of any length. */
+		& > .baui-product {
+			grid-template-rows: subgrid;
+			grid-row: 1/-1;
 			scroll-snap-align: start;
-			background: var(--baui-panel);
-
-			--baui-shape-inset: var(--baui-product-pad);
-			--baui-shape-inner: var(--baui-curve-tile);
-			border-radius: var(--baui-surface-radius);
-			corner-shape: var(--baui-card-shape);
-		}
-
-		& :where(.baui-product) > img {
-			inline-size: 100%;
-			block-size: 5rem;
-			padding: var(--baui-product-tile-photo-pad);
-
-			--baui-shape-inner: var(--baui-curve-tile);
-			border-radius: var(--baui-surface-radius);
-		}
-
-		& :where(.baui-product) > :is(div, strong) {
-			padding-inline: var(--baui-space-4);
-			font-size: var(--baui-product-tile-text);
-		}
-
-		& small {
-			margin-block-start: var(--baui-product-tile-detail-gap);
-		}
-
-		& strong {
-			margin-block-start: auto;
-			font-size: var(--baui-product-tile-price);
-			text-align: start;
 		}
 	}
 }

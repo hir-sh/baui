@@ -1,71 +1,144 @@
+/* A tinted tile: the name and the price at the top, a large picture, and the detail below it. */
 .baui-product {
+	--baui-tone: var(--baui-lavender);
 	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) fit-content(38%);
-	gap: var(--baui-product-gap);
-	align-items: center;
+	grid-template: "name" auto "price" auto "picture" minmax(6rem, 1fr) "detail" auto / minmax(0, 1fr);
+	gap: var(--baui-space-2);
 	min-inline-size: 0;
-	font-size: var(--baui-record-text);
-	font-weight: var(--baui-weight-580);
-	letter-spacing: var(--baui-product-tracking);
+	min-block-size: 14rem;
+	padding: var(--baui-pad);
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-560);
+	background: var(--baui-product-tint);
+	border-radius: var(--baui-panel-radius);
+	corner-shape: var(--baui-card-shape);
 
-	--baui-tile: var(--baui-photo-lavender);
+	--baui-product-tint: linear-gradient(
+		150deg,
+		color-mix(in srgb, var(--baui-tone) 57%, var(--baui-panel)),
+		var(--baui-tone)
+	);
 
+	/* Two tiles beside each other on a phone have less room inside. */
+	@media (width < 39rem) {
+		--baui-text-heading: var(--baui-text-body);
+		padding: var(--baui-space-20) min(var(--baui-space-20), var(--baui-side-max));
+	}
+
+	/* Neighbors differ, unless the product names its own tone. */
 	&:nth-child(4n + 2) {
-		--baui-tile: var(--baui-photo-peach);
+		--baui-tone: var(--baui-blue);
 	}
 
 	&:nth-child(4n + 3) {
-		--baui-tile: var(--baui-photo-blue);
+		--baui-tone: var(--baui-mint);
 	}
 
 	&:nth-child(4n) {
-		--baui-tile: var(--baui-photo-mint);
+		--baui-tone: var(--baui-peach);
 	}
 
-	& > img {
-		inline-size: 3.38rem;
-		aspect-ratio: 1;
-		padding: var(--baui-photo-pad);
-		object-fit: contain;
-		background: var(--baui-tile);
+	&[data-tone="lavender"] {
+		--baui-tone: var(--baui-lavender);
+	}
 
-		--baui-shape-inner: var(--baui-curve-photo);
-		border-radius: var(--baui-surface-radius);
-		corner-shape: var(--baui-card-shape);
+	&[data-tone="blue"] {
+		--baui-tone: var(--baui-blue);
+	}
+
+	&[data-tone="mint"] {
+		--baui-tone: var(--baui-mint);
+	}
+
+	&[data-tone="peach"] {
+		--baui-tone: var(--baui-peach);
+	}
+
+	/* The picture fills the room that the text leaves. */
+	& > img {
+		grid-area: picture;
+		inline-size: 100%;
+		block-size: 0;
+		min-block-size: 100%;
+		object-fit: contain;
+	}
+
+	& > div {
+		display: contents;
+	}
+
+	& > div > span {
+		grid-area: name;
+		min-inline-size: 0;
+		font: var(--baui-weight-620) var(--baui-text-heading) / var(--baui-tight) var(--baui-display-font);
+		letter-spacing: var(--baui-tracking-heading);
+		overflow-wrap: anywhere;
 	}
 
 	& small {
-		display: block;
-		margin-block-start: var(--baui-product-detail-gap);
-		letter-spacing: var(--baui-product-detail-tracking);
+		grid-area: detail;
+		font-size: inherit;
+		font-weight: inherit;
+		color: inherit;
 	}
 
 	& strong {
-		font-weight: var(--baui-weight-620);
+		grid-area: price;
+		font-weight: inherit;
 		font-variant-numeric: tabular-nums;
-		text-align: end;
 	}
 
-	@container (width < 21rem) {
-		gap: var(--baui-product-gap-compact);
-		font-size: var(--baui-text-md);
+	@media (forced-colors: active) {
+		border: 1px solid CanvasText;
+	}
+}
+
+/* A row of a short list on larger screens. The tint stays behind the picture. */
+@media (width >= 39rem) {
+	:where(.baui-products:not([data-expanded="true"])) > .baui-product {
+		grid-template: "picture name price" 1fr "picture detail price" 1fr / auto minmax(0, 1fr) fit-content(38%);
+		column-gap: var(--baui-space-16);
+		min-block-size: 0;
+		padding: 0;
+		background: none;
+		border: 0;
+		border-radius: 0;
 
 		& > img {
-			inline-size: 2.8rem;
+			inline-size: 3.75rem;
+			block-size: 3.75rem;
+			min-block-size: 0;
+			padding: var(--baui-space-4);
+			background: var(--baui-product-tint);
+			border-radius: var(--baui-row-radius);
+			corner-shape: var(--baui-card-shape);
 		}
-	}
 
-	@container (width < 15.5rem) {
-		grid-template-columns: auto minmax(0, 1fr);
-		gap: var(--baui-space-4) var(--baui-record-avatar-gap);
+		& > div > span {
+			align-self: end;
+			font: var(--baui-weight-580) var(--baui-text-body) / var(--baui-leading) var(--baui-body-font);
+			letter-spacing: inherit;
+		}
 
-		& > img {
-			grid-row: span 2;
+		& small {
+			font-weight: var(--baui-weight-500);
+			color: var(--baui-mute);
 		}
 
 		& strong {
-			grid-column: 2;
-			text-align: start;
+			align-self: center;
+			font-size: var(--baui-text-body);
+			font-weight: var(--baui-weight-580);
+			text-align: end;
+		}
+
+		/* A narrow column has no room for the price beside the name. */
+		@container (width < 15.5rem) {
+			grid-template: "picture name" auto "picture price" auto "picture detail" auto / auto minmax(0, 1fr);
+
+			& strong {
+				text-align: start;
+			}
 		}
 	}
 }
