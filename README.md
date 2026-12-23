@@ -150,7 +150,7 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 
 <!-- components:start -->
 
-98 components. Hover a name for its usage note, or open it for the source and stories.
+100 components. Hover a name for its usage note, or open it for the source and stories.
 
 - **Foundations:** [Heading](src/components/foundations/Heading "Use level 1 for the page title. Panel headings default to level 2."), [Icon](src/components/foundations/Icon "Decorative line art. Pass SVG children and put the accessible name on the enclosing control."), [Kbd](src/components/foundations/Kbd "A key people press, such as Esc. For a combination, nest one Kbd per key inside an outer Kbd,
 as HTML does: Ctrl + K. Write the key names in the reader's language and platform."), [Text](src/components/foundations/Text 'Style inline copy; lines makes it a block. Use tabular for aligned numbers and tone="muted" for supporting text.'), [Theme](src/components/foundations/Theme "Scope typography and the color scheme. Set lang and dir on this boundary or on html."), [VisuallyHidden](src/components/foundations/VisuallyHidden "Supplemental text for assistive technology. Keep interactive content outside.")
@@ -195,12 +195,19 @@ spinner. In a button, keep visible text such as "Saving" beside it.'), [Status](
 replace children to announce the next message. While a modal dialog is open, the message moves into it and covers
 it, so its buttons keep working. It is dark in both themes."), [Tooltip](src/components/feedback/Tooltip "Use a short label or named icon as children. Put optional help in tip.")
 - **Messaging:** [Chat](src/components/messaging/Chat "Compose a heading, ChatLog and ChatComposer inside a named conversation."), [ChatComposer](src/components/messaging/ChatComposer "Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children.
+They share one frame with the field: the send button ends its last row, and buttons before it start the row.
 It takes the width of its container, not of the draft."), [ChatHeader](src/components/messaging/ChatHeader "Top of a Chat: who the conversation is with, above a hairline. Pass a Badge with the channel or a few actions as children."), [ChatLog](src/components/messaging/ChatLog "Name the keyboard-scrollable log and append messages in chronological order.
 Headings between messages mark dates. Set aria-busy while earlier messages load.
+Messages of one person in a row stand close together and show the name, portrait and a repeated time or status once.
 It takes the width of its container, not of its messages. Its edges fade into the space above and below,
-so keep the gap that Chat gives it and put extra padding on the container."), [ChatMessage](src/components/messaging/ChatMessage "One message in a ChatLog. Set aria-busy while its text streams in."), [Inbox](src/components/messaging/Inbox "List InboxThread links in reading order. Name the list with aria-labelledby and set aria-busy while threads load.
+so keep the gap that Chat gives it and put extra padding on the container."), [ChatMessage](src/components/messaging/ChatMessage "One message in a ChatLog. Set aria-busy while its text streams in.
+The log moves messages of one person in a row together. Screen readers still hear the name and time of each one."), [Inbox](src/components/messaging/Inbox "List InboxThread links in reading order. Name the list with aria-labelledby and set aria-busy while threads load.
 Up and Down, Home and End move focus between the threads, and Tab still reaches each one.
-It takes the width of its container, not of its threads."), [InboxThread](src/components/messaging/InboxThread "One conversation in an Inbox. Use children for the preview and aria-current for the open one.")
+It takes the width of its container, not of its threads."), [InboxLayout](src/components/messaging/InboxLayout "An Inbox, the open Chat as children and details about the person, side by side where they fit.
+A phone shows one of them at a time, a tablet the list with the conversation or the details. Give each part an id,
+link the threads to the conversation and lead back with an InboxStepLink. This works without scripts and with
+the browser's back button."), [InboxStepLink](src/components/messaging/InboxStepLink "Link between the parts of an InboxLayout. It shows only while the part it opens is out of view.
+Write where it leads as children, or name an icon alone with aria-label."), [InboxThread](src/components/messaging/InboxThread "One conversation in an Inbox. Use children for the preview and aria-current for the open one.")
 - **Media:** [Audio](src/components/media/Audio "Audio player with a required captions track. Pass labels for Forma controls, which replace the
 browser's once scripts run. Pass more languages as track children. Add a visible transcript
 beside it, since browsers do not show captions for audio."), [Avatar](src/components/media/Avatar "Portrait, or initials on a tinted circle. The ref, image attributes and events reach the image only while it shows."), [IconTile](src/components/media/IconTile "Tinted square around one line icon. Leads a list row or a card."), [Video](src/components/media/Video "Video that plays inline, with a required captions track. Pass labels for Forma controls below

@@ -4,6 +4,9 @@ const f = formats("en-US");
 
 export const chat = {
 	messages: "Messages",
+	back: "All messages",
+	conversation: "Conversation",
+	customer: "Customer",
 	unread: "Unread",
 	unreadCount: (count: number) => `${f.count(count)} unread`,
 	states: { waiting: "Waiting for you", solved: "Solved" },

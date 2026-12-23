@@ -4,6 +4,9 @@ const f = formats("ar-EG");
 
 export const chat = {
 	messages: "الرسائل",
+	back: "كل الرسائل",
+	conversation: "المحادثة",
+	customer: "العميل",
 	unread: "غير مقروءة",
 	unreadCount: (count: number) =>
 		plural(f, count, {

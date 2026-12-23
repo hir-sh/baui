@@ -1,0 +1,37 @@
+/* The arrow of a way back lines up with the text below it, and the hover fill reaches outside. A link to the details ends
+   its row like any quiet link. */
+.baui-inbox-step {
+	flex: none;
+	justify-self: start;
+	max-inline-size: none;
+
+	&:where(:not([data-to="details"])) {
+		margin-inline-start: calc(-1 * var(--baui-link-pad));
+	}
+
+	/* An arrow alone keeps its fill clear of the portrait after it. */
+	&.baui-icon-button[data-to] {
+		--baui-link-pad: calc((var(--baui-target) - var(--baui-chevron-size)) / 2);
+		inline-size: var(--baui-target);
+		block-size: var(--baui-target);
+		margin-inline-end: calc(-1 * var(--baui-space-8));
+	}
+
+	& > .baui-chevron {
+		rotate: 90deg;
+
+		&:dir(rtl) {
+			rotate: -90deg;
+		}
+	}
+
+	@container baui-inbox (width >= 39rem) {
+		&[data-to="list"] {
+			display: none;
+		}
+	}
+
+	@container baui-inbox (width >= 64rem) {
+		display: none;
+	}
+}

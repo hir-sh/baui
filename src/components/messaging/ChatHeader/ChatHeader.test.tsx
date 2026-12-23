@@ -32,6 +32,16 @@ it("names the conversation with the person, then who they are and the end conten
 	expect(screen.getByText("Email").parentElement).toHaveClass("baui-chat-header-end");
 });
 
+it("starts with the way back, before the portrait and the name", () => {
+	const { container } = render(
+		<ChatHeader avatar={<span>AL</span>} back={<a href="#list">Conversations</a>} name="Ada Lang" />,
+	);
+	expect(container.querySelector("header")).toHaveTextContent(/^ConversationsALAda Lang$/u);
+	expect(container.querySelector("header")?.firstElementChild).toBe(
+		screen.getByRole("link", { name: "Conversations" }),
+	);
+});
+
 it("sets the heading level and leaves out empty lines", () => {
 	render(
 		<ChatHeader level={3} name="Support" subtitle={null}>

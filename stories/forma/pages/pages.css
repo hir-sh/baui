@@ -164,10 +164,6 @@
 }
 
 /* Customers */
-.store .store-messages {
-	align-items: start;
-}
-
 .store .store-loading {
 	display: flex;
 	gap: 0.75rem;
@@ -222,23 +218,5 @@
 
 	.store .store-shop {
 		grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
-	}
-
-	.store .store-messages {
-		grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
-	}
-
-	.store .store-customer {
-		grid-column: 1 / -1;
-	}
-}
-
-@container baui-shell (width >= 70rem) {
-	.store .store-messages {
-		grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr) minmax(15rem, 18rem);
-	}
-
-	.store .store-customer {
-		grid-column: auto;
 	}
 }

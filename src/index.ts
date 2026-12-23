@@ -80,6 +80,8 @@ export { default as ChatHeader } from "./components/messaging/ChatHeader";
 export { default as ChatLog } from "./components/messaging/ChatLog";
 export { default as ChatMessage } from "./components/messaging/ChatMessage";
 export { default as Inbox } from "./components/messaging/Inbox";
+export { default as InboxLayout } from "./components/messaging/InboxLayout";
+export { default as InboxStepLink } from "./components/messaging/InboxStepLink";
 export { default as InboxThread } from "./components/messaging/InboxThread";
 export { default as Breadcrumb } from "./components/navigation/Breadcrumb";
 export { default as BreadcrumbItem } from "./components/navigation/BreadcrumbItem";

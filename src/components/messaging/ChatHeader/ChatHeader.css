@@ -25,11 +25,20 @@
 	gap: var(--baui-space-8) var(--baui-item-gap);
 	align-items: center;
 	min-inline-size: 0;
+
+	/* On a phone the name still stands between the way back and a link at the end. */
+	.baui-inbox-step ~ & {
+		flex-basis: 8rem;
+	}
 }
 
 .baui-chat-header-text {
 	flex: 1 1 10rem;
 	min-inline-size: 0;
+
+	.baui-inbox-step ~ .baui-chat-header-body > & {
+		flex-basis: 5.5rem;
+	}
 
 	& > p {
 		margin: var(--baui-space-2) 0 0;
