@@ -194,20 +194,20 @@ test("a plain select centers its label like a compact select", async ({ colorSch
 	expect(Math.abs(plain - compact)).toBeLessThanOrEqual(1);
 });
 
-test("a long label widens a compact trigger and stays clear of the chevron", async ({ colorScheme, page }) => {
-	const labels = { ltr: "December 1 to December 14, 2026", rtl: "من 1 ديسمبر إلى 14 ديسمبر 2026" };
-	const rows = (["filter", "period"] as const).flatMap((variant) =>
-		(["ltr", "rtl"] as const).map((dir) => row(variant, dir, labels[dir])),
-	);
-	// Firefox may lay a native select out in the fallback font, so the label is measured in one system font.
-	await openUI(page, h(Panel, { style: { fontFamily: "sans-serif" } }, rows), colorScheme);
-	await page.mouse.move(0, 0);
-	for (const name of ["filter ltr", "period ltr", "filter rtl", "period rtl"]) {
-		const { hidden, stray } = await labelFit(page.getByTestId(name));
-		expect(hidden, `${name} hides part of its label`).toBeLessThanOrEqual(1);
-		expect(stray, `${name} draws its label past its box`).toEqual([]);
-	}
-});
+for (const variant of ["filter", "period"] as const) {
+	test(`a long ${variant} label widens its trigger and clears the chevron`, async ({ colorScheme, page }) => {
+		const labels = { ltr: "December 1 to December 14, 2026", rtl: "من 1 ديسمبر إلى 14 ديسمبر 2026" };
+		const rows = (["ltr", "rtl"] as const).map((dir) => row(variant, dir, labels[dir]));
+		// Firefox may lay a native select out in the fallback font, so the label is measured in one system font.
+		await openUI(page, h(Panel, { style: { fontFamily: "sans-serif" } }, rows), colorScheme);
+		await page.mouse.move(0, 0);
+		for (const name of [`${variant} ltr`, `${variant} rtl`]) {
+			const { hidden, stray } = await labelFit(page.getByTestId(name));
+			expect(hidden, `${name} hides part of its label`).toBeLessThanOrEqual(1);
+			expect(stray, `${name} draws its label past its box`).toEqual([]);
+		}
+	});
+}
 
 test("a compact trigger keeps its width for every option and stretches in a field", async ({ colorScheme, page }) => {
 	const field = h(Field, {
