@@ -1,7 +1,13 @@
 import type { Locator, Page } from "@playwright/test";
 
+interface Shot {
+	height: number;
+	pixels: number[][];
+	width: number;
+}
+
 // The size of a screenshot and its pixels, each as red, green and blue.
-const readShot = async (page: Page, shot: Buffer) => {
+const readShot = async (page: Page, shot: Buffer): Promise<Shot> => {
 	const { data, height, width } = await page.evaluate(async (source) => {
 		const image = new Image();
 		image.src = `data:image/png;base64,${source}`;
@@ -22,17 +28,18 @@ const readShot = async (page: Page, shot: Buffer) => {
 
 const away = (one: number[], other: number[] = []) => one.map((value, index) => Math.abs(value - (other[index] ?? 0)));
 
-// The height of an element in CSS pixels, and its rows that hold ink between two columns. A row holds ink where it
-// differs from the plain fill near the top of the same columns.
-const inkRows = async (target: Locator, from: number, to: number) => {
-	const { height, pixels, width } = await readShot(target.page(), await target.screenshot({ scale: "css" }));
+// An element in CSS pixels.
+const shoot = async (target: Locator) => readShot(target.page(), await target.screenshot({ scale: "css" }));
+
+// The rows that hold ink between two columns. A row holds ink where it differs from the plain fill near the top of the
+// same columns.
+const inkRows = ({ height, pixels, width }: Shot, from: number, to: number) => {
 	const fill = pixels[Math.floor(height * 0.15) * width + Math.ceil(from)];
-	const rows = Array.from({ length: height }, (_, row) => row).filter((row) =>
+	return Array.from({ length: height }, (_, row) => row).filter((row) =>
 		pixels
 			.slice(row * width + Math.ceil(from), row * width + Math.floor(to))
 			.some((pixel) => Math.max(...away(pixel, fill)) > 40),
 	);
-	return { height, rows };
 };
 
 // The color in a square of the page that differs most from the fill in the square's corner. Thin lines need a page with
@@ -50,8 +57,9 @@ export const inkColor = async (page: Page, { size, x, y }: { size: number; x: nu
 // first 24 pixel columns of the label.
 export const inkOffset = async (control: Locator) => {
 	const start = await control.evaluate((element) => parseFloat(getComputedStyle(element).paddingInlineStart));
-	const { height, rows } = await inkRows(control, start, Math.ceil(start) + 24);
-	return (Math.min(...rows) + Math.max(...rows) + 1) / 2 - height / 2;
+	const shot = await shoot(control);
+	const rows = inkRows(shot, start, Math.ceil(start) + 24);
+	return (Math.min(...rows) + Math.max(...rows) + 1) / 2 - shot.height / 2;
 };
 
 // Columns of the row that a label must leave blank: from its own box to the chevron's stroke, and past the trigger.
@@ -97,11 +105,10 @@ const compactParts = (row: Element) => {
 // outside the label's box.
 export const labelFit = async (row: Locator) => {
 	const { areas, hidden, ltr, width } = await row.evaluate(compactParts);
-	const stray: number[] = [];
-	for (const [from, to] of areas) {
-		const { height, rows } = await (ltr ? inkRows(row, from, to) : inkRows(row, width - to, width - from));
-		// Forced colors draw a border at the top and bottom.
-		stray.push(...rows.filter((y) => y > 2 && y < height - 3));
-	}
-	return { hidden, stray };
+	const shot = await shoot(row);
+	const rows = areas.flatMap(([from, to]) =>
+		ltr ? inkRows(shot, from, to) : inkRows(shot, width - to, width - from),
+	);
+	// Forced colors draw a border at the top and bottom.
+	return { hidden, stray: rows.filter((y) => y > 2 && y < shot.height - 3) };
 };
