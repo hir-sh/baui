@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { type RefObject, useState } from "react";
 
 import * as Ui from "../../../src";
 import { type Order, shippingPrice, total } from "../data";
 import { customerName, useCopy } from "../locale";
-import { closeDialog } from "../page";
 import { toasts } from "../shop";
 import type { Orders } from "./useOrders";
 
@@ -52,15 +51,15 @@ const Amount = ({ all, onChange, order }: AmountProps) => {
 };
 
 /** Gives the money back, in full or only for shipping. The button always names the chosen amount. */
-export const Refund = ({ change, order }: OrderProps) => {
+export const Refund = ({ change, order, titleRef }: OrderProps & { titleRef: RefObject<HTMLElement | null> }) => {
 	const t = useCopy();
 	const [all, setAll] = useState(true);
 	const amount = t.f.price(all ? full(order) : shippingPrice);
-	// The toast stands on the page, so the drawer closes too. It closes last, which returns focus to the order.
 	const finish = () => {
 		change([order.id], all ? "refunded" : "shipping refunded");
 		toasts.show(all ? t.refund.done(order.id) : t.refund.shippingDone(order.id), { tone: "success" });
-		closeDialog("order");
+		// A full refund turns off the button that opened this dialog, so the drawer's title takes the focus.
+		titleRef.current?.focus();
 	};
 	return (
 		<Ui.Dialog
