@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
+import { bounds } from "./bounds.ts";
 import { expect } from "./fixture.ts";
 
 export const setTheme = async (page: Page, theme: "dark" | "light") => {
@@ -18,6 +19,25 @@ export const checkTarget = async (target: Locator, minimum = 44) => {
 		return Math.min(width, height);
 	});
 	expect(size, `Smallest target dimension: ${target.toString()}`).toBeGreaterThanOrEqual(minimum);
+};
+
+type Box = Awaited<ReturnType<typeof bounds>>;
+
+// Two controls that belong together stay on one line at 200% text on a phone.
+export const checkPair = async (
+	page: Page,
+	[first, second]: [Locator, Locator],
+	check: (boxes: [Box, Box], width: string) => Promise<void> | void,
+) => {
+	await page.evaluate(() => {
+		document.documentElement.style.fontSize = "200%";
+	});
+	for (const width of [320, 375, 430]) {
+		await page.setViewportSize({ width, height: 700 });
+		const boxes: [Box, Box] = [await bounds(first), await bounds(second)];
+		expect(boxes[0].top, `${String(width)}px`).toBe(boxes[1].top);
+		await check(boxes, `${String(width)}px`);
+	}
 };
 
 // Check the outline against the viewport and each ancestor's scrollport, per axis.
