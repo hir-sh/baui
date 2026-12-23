@@ -36,7 +36,7 @@
 	}
 
 	& label:where(:has(:checked), :has(~ label :checked)) {
-		color: var(--baui-primary);
+		color: var(--baui-ink);
 
 		& .baui-icon {
 			fill: currentcolor;
@@ -54,7 +54,7 @@
 		}
 
 		&:where(:hover:not(:disabled)) label:where(:hover, :has(~ label:hover)) {
-			color: var(--baui-primary);
+			color: var(--baui-ink);
 
 			& .baui-icon {
 				fill: currentcolor;

@@ -23,6 +23,11 @@ test("moves focus and selection together across full-size segments", async ({ co
 	await expect(bars).toBeChecked();
 	await expect(bars).toBeFocused();
 	await expect(line).not.toBeChecked();
+	const fills = await group
+		.locator(".baui-choice")
+		.evaluateAll((segments) => segments.map((node) => getComputedStyle(node).backgroundColor));
+	expect(fills[0], "Only the chosen segment has a fill").toMatch(/, 0\)$/u);
+	expect(fills[1]).not.toBe(fills[0]);
 });
 
 test("segments from data keep native keyboard selection without scripts, right to left", async ({
