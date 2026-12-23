@@ -1,6 +1,7 @@
 import { type ComponentPropsWithRef, type Ref, useCallback, useEffect, useRef } from "react";
 
 import { classes } from "@/shared/classes";
+import { chain, direct } from "@/shared/events";
 
 type PopoverProps = ComponentPropsWithRef<"section"> & {
 	/** Match the id to the opener's popoverTarget. */
@@ -63,10 +64,14 @@ const Popover = ({ className, onOpenChange, onToggle, open, popover = "auto", re
 			popover={popover}
 			{...props}
 			ref={attach}
-			onToggle={(event) => {
-				onToggle?.(event);
-				onOpenChange?.(event.newState === "open");
-			}}
+			onToggle={chain(
+				(event) => {
+					onToggle?.(event);
+				},
+				direct((event) => {
+					onOpenChange?.(event.newState === "open");
+				}),
+			)}
 		/>
 	);
 };

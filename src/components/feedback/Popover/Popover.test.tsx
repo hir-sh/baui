@@ -145,3 +145,15 @@ it("passes the panel to object and callback refs", () => {
 	expect(callbackRef).toHaveBeenLastCalledWith(panel);
 	expect(objectRef.current).toBeNull();
 });
+
+it("reports nothing when an overlay inside it opens or closes", () => {
+	const onOpenChange = vi.fn();
+	render(
+		<Popover aria-label="Filters" id="filters" onOpenChange={onOpenChange}>
+			<Popover aria-label="Help" id="help" />
+		</Popover>,
+	);
+	toggle(screen.getByLabelText("Help"), "open");
+	toggle(screen.getByLabelText("Help"), "closed");
+	expect(onOpenChange).not.toHaveBeenCalled();
+});

@@ -111,3 +111,15 @@ it("starts arrow keys from either end when the menu itself has focus", () => {
 	fireEvent.keyDown(menu, { key: "ArrowDown" });
 	expect(screen.getByRole("menuitem", { name: "Edit" })).toHaveFocus();
 });
+
+it("leaves the focus to a popup that opens inside it", () => {
+	render(
+		<Menu aria-label="Order actions" id="actions">
+			{actions}
+			{/* React only listens for toggle on elements with a popover attribute. */}
+			<div data-testid="hint" popover="manual" />
+		</Menu>,
+	);
+	open(screen.getByTestId("hint"));
+	expect(document.body).toHaveFocus();
+});

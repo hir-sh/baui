@@ -103,3 +103,33 @@ test("React state opens a modal, focuses the chosen control and hears every way 
 		await expect(edit).toBeFocused();
 	}
 });
+
+test("Escape closes only the inner of two dialogs that React keeps open", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import { useState } from "react";
+		import Dialog from "./src/components/feedback/Dialog";
+		const App = () => {
+			const [order, setOrder] = useState(false);
+			const [refund, setRefund] = useState(false);
+			return h("div", null,
+				h("button", { type: "button", onClick: () => setOrder(true) }, "Order"),
+				h(Dialog, { "aria-label": "Order", modal: true, open: order, onOpenChange: setOrder },
+					h("button", { type: "button", onClick: () => setRefund(true) }, "Refund"),
+					h(Dialog, { "aria-label": "Refund", modal: true, open: refund, onOpenChange: setRefund },
+						h("button", { type: "button" }, "Confirm"))));
+		};
+		render(h(App));`,
+		colorScheme,
+	);
+	const order = page.getByRole("dialog", { name: "Order" });
+	const refund = page.getByRole("dialog", { name: "Refund" });
+	await page.getByRole("button", { name: "Order" }).click();
+	await order.getByRole("button", { name: "Refund" }).click();
+	await expect(refund).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(refund).toBeHidden();
+	await expect(order).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(order).toBeHidden();
+});
