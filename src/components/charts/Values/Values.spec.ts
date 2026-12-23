@@ -1,3 +1,4 @@
+import { bounds, inline } from "@e2e/bounds";
 import { brokenWords, enlarge, lineCount } from "@e2e/brokenWords";
 import { checkFocus, checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
@@ -58,10 +59,7 @@ test("the table toggle shows Select's chevron in place of the browser's triangle
 	await expect.poll(async () => (await chevron(mark)).rotate).toBe("180deg");
 });
 
-test("the table keeps dates and amounts whole at 200% text and scrolls from the toggle", async ({
-	colorScheme,
-	page,
-}) => {
+test("the table keeps dates and amounts whole at 200% text and scrolls sideways", async ({ colorScheme, page }) => {
 	const data = ["Dec 1", "Dec 14"].map((label, index) => ({ comparison: 20 + index, label, value: 40 + index }));
 	const formatValue = (value: number) => `USD ${String(value)},860.50`;
 	await openUI(
@@ -79,19 +77,34 @@ test("the table keeps dates and amounts whole at 200% text and scrolls from the 
 	await page.keyboard.press("Space");
 	const table = page.getByRole("table", { name: series.caption });
 	await expect(table).toBeVisible();
-	await checkFocus(toggle);
 	const cells = await table.locator("tbody > tr > *").all();
 	expect(Math.max(...(await Promise.all(cells.map(lineCount))))).toBe(1);
 	expect(await brokenWords(table)).toEqual([]);
-	// The table fades out at the edge of the chart while more columns follow, and shows its last column in full.
-	await expect(table).toHaveCSS("mask-size", /^calc\(0% \+ /u);
-	const details = page.locator("details");
-	const scrolled = () => details.evaluate((element) => element.scrollLeft);
+	const area = page.locator("details .baui-table-scroll");
+	await area.focus();
+	const scrolled = () => area.evaluate((element) => element.scrollLeft);
 	expect(await scrolled()).toBe(0);
 	await page.keyboard.press("ArrowRight");
 	await expect.poll(scrolled).toBeGreaterThan(0);
-	await details.evaluate((element) => {
-		element.scrollLeft = element.scrollWidth;
-	});
-	await expect(table).toHaveCSS("mask-size", /^calc\(100% \+ /u);
 });
+
+for (const dir of ["ltr", "rtl"] as const) {
+	test(`the toggle is as wide as its label, which lines up with the title (${dir})`, async ({
+		colorScheme,
+		page,
+	}) => {
+		const title = createElement("h2", null, "Power this week");
+		await openUI(page, createElement(Panel, { dir }, title, createElement(Chart, series)), colorScheme);
+		const toggle = page.locator("summary");
+		const [heading, chart, button] = [
+			inline(await bounds(page.getByRole("heading", { name: "Power this week" })), dir),
+			await bounds(page.locator(".baui-chart")),
+			await bounds(toggle),
+		];
+		const padding = await toggle.evaluate((element) =>
+			Number.parseFloat(getComputedStyle(element).paddingInlineStart),
+		);
+		expect(inline(button, dir).start + padding).toBeCloseTo(heading.start, 0);
+		expect(button.width).toBeLessThan(chart.width / 1.5);
+	});
+}

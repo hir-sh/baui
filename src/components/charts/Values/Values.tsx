@@ -1,4 +1,5 @@
 import Link from "@/components/actions/Link";
+import DataTable from "@/components/data/DataTable";
 import type { FormatAmount } from "@/shared/series";
 import type { ChartProps, Plot } from "@/types/chart";
 
@@ -22,13 +23,13 @@ const Values = ({ caption, columnLabel, detailsHref = "", detailsLabel, format, 
 				{detailsLabel}
 				<span aria-hidden="true" className="baui-chevron" />
 			</summary>
-			<table>
+			<DataTable>
 				<caption className="baui-sr">{caption}</caption>
 				<thead>
 					<tr>
 						<th scope="col">{columnLabel}</th>
 						{rows.map(({ key, name }) => (
-							<th key={key} scope="col">
+							<th key={key} data-align="end" scope="col">
 								{name}
 							</th>
 						))}
@@ -39,12 +40,14 @@ const Values = ({ caption, columnLabel, detailsHref = "", detailsLabel, format, 
 						<tr key={label}>
 							<th scope="row">{label}</th>
 							{rows.map(({ amounts, key }) => (
-								<td key={key}>{format(amounts[index])}</td>
+								<td key={key} data-align="end">
+									{format(amounts[index])}
+								</td>
 							))}
 						</tr>
 					))}
 				</tbody>
-			</table>
+			</DataTable>
 		</details>
 	);
 };
