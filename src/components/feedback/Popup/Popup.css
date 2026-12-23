@@ -1,0 +1,4 @@
+/* Popover and Menu stack their content. Closed, the browser hides them. */
+:is(.baui-menu, .baui-popover):popover-open {
+	display: grid;
+}

@@ -13,9 +13,16 @@
 	}
 }
 
-.baui-dialog[open],
-.baui-popover:popover-open {
+.baui-dialog[open] {
 	display: grid;
+}
+
+@position-try --baui-popover-tall {
+	inset: 0;
+	justify-self: center;
+	max-block-size: calc(100% - var(--baui-space-24));
+	margin-block: auto;
+	position-area: none;
 }
 
 /* Without anchor positioning the native popover stays centered in the viewport. */
@@ -29,6 +36,19 @@
 		position-area: bottom span-all;
 		position-try-order: most-height;
 		position-try-fallbacks: flip-block;
+	}
+
+	/* A preferred side comes first, however much room there is on the other. A panel that fits on neither
+	   takes the middle of the screen. */
+	.baui-popover:popover-open[data-side] {
+		max-block-size: none;
+		position-area: bottom span-all;
+		position-try-order: normal;
+		position-try-fallbacks: flip-block, --baui-popover-tall;
+	}
+
+	.baui-popover:popover-open[data-side="top"] {
+		position-area: top span-all;
 	}
 
 	/* Firefox mirrors the alignment when the panel's direction differs from the page's. There the insets

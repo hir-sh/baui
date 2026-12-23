@@ -1,3 +1,4 @@
+import { bounds } from "@e2e/bounds";
 import { checkAnchored, directions } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
@@ -169,4 +170,52 @@ test("a popover that closes leaves the sidebar's drawer and the section around i
 	await expect(opener).toBeFocused();
 	await page.keyboard.press("Escape");
 	await expect(opener).toBeHidden();
+});
+
+test("a preferred side wins over the roomier one and gives way when the panel does not fit", async ({
+	colorScheme,
+	page,
+}) => {
+	const place = (side: "bottom" | "top", offset: string, lines: number) =>
+		openUI(
+			page,
+			h(
+				"div",
+				{ style: { insetBlockStart: offset, insetInline: 0, position: "fixed", textAlign: "center" } },
+				h("button", { popoverTarget: "rates", type: "button" }, "Rates"),
+				h(
+					Popover,
+					{ "aria-label": "Rates", id: "rates", side },
+					h("div", { style: { blockSize: `${String(lines)}rem` } }, "Standard delivery takes three days."),
+				),
+			),
+			colorScheme,
+		);
+	const panel = page.getByRole("region", { name: "Rates" });
+	const button = page.getByRole("button", { name: "Rates" });
+	const open = async () => {
+		await button.click();
+		await expect(panel).toBeInViewport({ ratio: 1 });
+		return checkAnchored(panel, button, true);
+	};
+	await page.setViewportSize({ width: 390, height: 700 });
+	await place("top", "40%", 6);
+	expect(await open()).toBe("top");
+	await place("bottom", "60%", 6);
+	expect(await open()).toBe("bottom");
+	await place("top", "4%", 6);
+	expect(await open()).toBe("bottom");
+	// Taller than either side, the panel stays whole in the middle of the screen.
+	for (const width of [390, 1000]) {
+		await page.setViewportSize({ width, height: 700 });
+		await place("top", "45%", 34);
+		await button.evaluate((node) => {
+			node.style.float = "inline-start";
+		});
+		await button.click();
+		await expect(panel).toBeInViewport({ ratio: 1 });
+		const box = await bounds(panel);
+		expect((box.left + box.right) / 2).toBeCloseTo(width / 2, 0);
+		expect((box.top + box.bottom) / 2).toBeCloseTo(350, 0);
+	}
 });
