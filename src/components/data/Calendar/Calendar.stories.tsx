@@ -46,6 +46,7 @@ export const Playground = example(
 			options: ["None", "Sundays"],
 			mapping: { None: undefined, Sundays: sundays },
 		},
+		onMonthChange: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } },
 		onSelectDate: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } },
 	},
 );
