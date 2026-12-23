@@ -7,6 +7,7 @@ import { createElement as h } from "react";
 import Heading from "@/components/foundations/Heading";
 import Panel from "@/components/layout/Panel";
 import Stack from "@/components/layout/Stack";
+import Avatar from "@/components/media/Avatar";
 import InboxThread from "@/components/messaging/InboxThread";
 
 import Inbox from "./Inbox";
@@ -60,5 +61,25 @@ test("threads in a panel line up with its heading and keep their fill inside it"
 			expect(row.left).toBeGreaterThan(panel.left);
 			expect(row.right).toBeLessThan(panel.right);
 		}
+	}
+});
+
+test("a picture has one size in every row, and the row stands clear of it", async ({ colorScheme, page }) => {
+	const row = (sender: string, size: "sm" | "xl") =>
+		h(
+			InboxThread,
+			{ avatar: h(Avatar, { alt: "", name: sender, size }), count: 3, href: `#${sender}`, sender },
+			"Hello",
+		);
+	await openUI(page, h(Inbox, { "aria-label": "Support" }, row("Ada", "sm"), row("Ben", "xl")), colorScheme);
+	for (const sender of ["Ada", "Ben"]) {
+		const link = page.getByRole("link", { name: new RegExp(sender, "u") });
+		const [thread, picture, count] = await Promise.all([
+			bounds(link),
+			bounds(link.locator(".baui-avatar")),
+			bounds(link.locator(".baui-thread-count")),
+		]);
+		expect([thread.height, picture.width, picture.height, count.height].map(Math.round)).toEqual([84, 60, 60, 26]);
+		expect(picture.left - thread.left).toBeCloseTo(picture.top - thread.top, 0);
 	}
 });
