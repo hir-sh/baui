@@ -1,5 +1,5 @@
 import { bounds, inline } from "@e2e/bounds";
-import { distance } from "@e2e/color";
+import { contrast, distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
@@ -8,6 +8,8 @@ import { createElement as h } from "react";
 import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
 import Badge from "@/components/data/Badge";
+import Toast from "@/components/feedback/Toast";
+import Text from "@/components/foundations/Text";
 import Theme from "@/components/foundations/Theme";
 import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
@@ -66,5 +68,45 @@ test("a quiet dismiss button ends on the content's edge and leaves the lines bel
 		expect(inline(icon, dir).end).toBeCloseTo(inline(text, dir).end, 0);
 		const line = await bounds(page.getByText("Draft"));
 		expect(inline(line, dir).end).toBeLessThan(inline(icon, dir).end);
+	}
+});
+
+test("a tinted card runs from a light to the full tint, with every line in ink", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 800, height: 1400 });
+	await page.emulateMedia({ forcedColors: "none" });
+	const lines = h("p", null, h(Text, null, "Lune vase"), h(Text, { tone: "muted" }, "4 left"));
+	const cards = (["lavender", "mint", "peach", "blue", "sand"] as const).map((tone) =>
+		h(Panel, { "aria-label": tone, key: tone, style: { blockSize: "12rem" }, tone }, lines),
+	);
+	await openUI(page, h("div", null, h(Panel, { "aria-label": "plain" }, "Orders"), cards), colorScheme);
+	const plain = await bounds(page.getByRole("region", { name: "plain" }));
+	const white = await painted(page, plain.right - 30, plain.top + 30);
+	for (const card of await page.locator("[data-tone]:has(p)").all()) {
+		const name = (await card.getAttribute("aria-label")) ?? "";
+		const { bottom, left, right, top } = await bounds(card);
+		const start = await painted(page, left + 16, top + 16);
+		const end = await painted(page, right - 16, bottom - 16);
+		expect(distance(start, white), `${name} at the start`).toBeGreaterThan(8);
+		expect(distance(end, white), `${name} at the end`).toBeGreaterThan(distance(start, white) * 1.4);
+		const ink = await card.evaluate((element) => getComputedStyle(element).color);
+		await expect(card.getByText("4 left")).toHaveCSS("color", ink);
+	}
+});
+
+test("a toast is dark on light and dark pages, and its action stands out", async ({ page }) => {
+	await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
+	const actions = h(Button, { variant: "secondary" }, "Undo");
+	for (const theme of ["light", "dark"] as const) {
+		await openUI(page, h(Toast, { actions, tone: "error" }, "Order archived"), theme);
+		const toast = page.getByRole("status");
+		const { bottom, left, top } = await bounds(toast);
+		const middle = (top + bottom) / 2;
+		const fill = await painted(page, left + 8, middle);
+		const ink = await toast.evaluate((element) => getComputedStyle(element).color);
+		expect(contrast(fill, "rgb(0 0 0)"), `${theme} fill`).toBeLessThan(2);
+		expect(contrast(ink, fill), `${theme} text`).toBeGreaterThan(7);
+		expect(distance(fill, await painted(page, left - 8, middle)), `${theme} page`).toBeGreaterThan(20);
+		const undo = await bounds(page.getByRole("button", { name: "Undo" }));
+		expect(distance(await painted(page, undo.left + 8, middle), fill), `${theme} action`).toBeGreaterThan(20);
 	}
 });

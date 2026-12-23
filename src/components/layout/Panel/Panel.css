@@ -15,42 +15,6 @@
 	--baui-off-hover: var(--baui-switch-off);
 }
 
-/* What stands on these surfaces takes the soft fill instead of the page's raised one, also in a theme of its own. */
-:where(
-	.baui-panel,
-	.baui-dialog,
-	.baui-popover,
-	.baui-menu,
-	.baui-suggest-popup,
-	.baui-command-palette,
-	.baui-toast,
-	.baui-notice,
-	.baui-metric,
-	.baui-navbar,
-	.baui-sidebar-panel,
-	.baui-list[data-variant="cards"]
-) {
-	&,
-	& :where(.baui, [data-theme]) {
-		--baui-control: initial;
-		--baui-control-hover: initial;
-		--baui-control-pressed: initial;
-		--baui-control-icon: initial;
-		--baui-control-shadow: initial;
-		--baui-badge-fill: initial;
-	}
-}
-
-/* A toned Panel, Alert, Status and Toast share one recipe: the tone's surface, no edge, buttons that add ink to the
-   tint, as a toned Chip does, and badges on the panel color, so one of the same tone stays visible. */
-:where(.baui-panel:not([data-variant="pending"], [data-variant="hero"]), .baui-notice, .baui-toast)[data-tone] {
-	--baui-control: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 7%);
-	--baui-control-hover: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 13%);
-	--baui-control-pressed: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 20%);
-	--baui-control-icon: var(--baui-control);
-	--baui-badge-fill: var(--baui-panel);
-}
-
 .baui-panel {
 	min-inline-size: 0;
 	padding: var(--baui-pad);
@@ -64,16 +28,35 @@
 	--baui-shape-inner: var(--baui-curve-field);
 	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
-	box-shadow: var(--baui-shadow);
 
 	&:has(> :is(.baui-chart, .baui-products)) {
 		display: flex;
 		flex-direction: column;
 	}
 
-	&[data-tone]:not([data-variant="pending"], [data-variant="hero"]) {
-		background: var(--baui-tone-surface);
-		box-shadow: none;
+	/* A soft gradient from a light to the full tint. */
+	&[data-tone]:where(:not([data-variant="pending"], [data-variant="hero"])) {
+		--baui-tint: var(--baui-tone-surface);
+		background: linear-gradient(
+			150deg,
+			color-mix(in srgb, var(--baui-tint) 55%, var(--baui-panel)),
+			color-mix(in srgb, var(--baui-tint), var(--baui-tone-solid) 6%)
+		);
+	}
+
+	/* The badges of these tones are paler than their cards. */
+	&:is([data-tone="blue"], [data-tone="info"]) {
+		--baui-tint: var(--baui-blue);
+	}
+
+	&[data-tone="lavender"] {
+		--baui-tint: var(--baui-lavender);
+	}
+
+	/* Text on a tint is ink, the quiet lines too. */
+	&[data-tone]:not([data-variant="pending"], [data-variant="hero"])
+		:where(small, .baui-panel-subtitle, .baui-text[data-tone="muted"]) {
+		color: inherit;
 	}
 
 	/* Text and controls on the accent read its ink. Secondary and raised fills step darker. */
@@ -99,7 +82,6 @@
 		--baui-error-gap: var(--baui-accent);
 		color: var(--baui-ink);
 		background: var(--baui-accent);
-		box-shadow: none;
 
 		/* An invalid field's outline takes the red that shows on the nearest hero panel or theme. */
 		& :is(input, textarea, select, .baui-upload) {
@@ -165,38 +147,38 @@
 	&[data-variant="pending"] {
 		padding: calc(var(--baui-pad) - var(--baui-space-2));
 		border: var(--baui-space-2) dashed var(--baui-edge);
-		box-shadow: none;
 
 		&[data-tone] {
 			border-color: var(--baui-tone-edge);
 		}
 	}
 
+	/* The control stands at the end of the first line, which makes room for it. The rest keeps the full width. */
 	&:has(> .baui-panel-dismiss) {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		column-gap: var(--baui-space-12);
+		grid-template-columns: minmax(0, 1fr);
 		align-content: start;
 
-		& > * {
-			grid-column: 1;
-		}
-
 		& > .baui-panel-dismiss {
-			grid-area: 1 / 2 / span 2;
-			margin-block-start: calc(-1 * var(--baui-space-8));
-			margin-inline-end: calc(-1 * var(--baui-space-8));
+			grid-area: 1 / 1;
+			place-self: start end;
+
+			/* Button.css lets a quiet one reach further, so its cross ends the line. */
+			&:not(:where(:has(> .baui-action[data-variant="quiet"]))) {
+				margin-block-start: calc(-1 * var(--baui-space-8));
+				margin-inline-end: calc(-1 * var(--baui-space-8));
+			}
 		}
 
 		/* At large text sizes on a phone the control takes a row of its own, so the content keeps its width. */
-		@container (width < 12rem) {
-			& > * {
-				grid-column: 1 / -1;
+		@container (width >= 12rem) {
+			& > :first-child {
+				grid-area: 1 / 1;
 			}
 
-			& > .baui-panel-dismiss {
-				grid-area: 1 / 1 / auto / -1;
-				justify-self: end;
+			& > :where(:first-child:not(.baui-stack)),
+			:where(&) > .baui-stack:first-child > :first-child {
+				margin-inline-end: var(--baui-target);
 			}
 		}
 	}
@@ -205,7 +187,6 @@
 		&:has(> .baui-products[data-bleed="true"]:where(:not([data-expanded="true"]))) {
 			padding: 0;
 			background: transparent;
-			box-shadow: none;
 		}
 
 		&:has(> .baui-chart[data-overview="true"]) {

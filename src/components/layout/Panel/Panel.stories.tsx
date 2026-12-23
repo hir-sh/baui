@@ -4,8 +4,12 @@ import { list, report } from "@stories/layout";
 
 import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
+import Heading from "@/components/foundations/Heading";
 import Icon from "@/components/foundations/Icon";
+import Text from "@/components/foundations/Text";
+import Cluster from "@/components/layout/Cluster";
 import Dashboard from "@/components/layout/Dashboard";
+import Grid from "@/components/layout/Grid";
 import Stack from "@/components/layout/Stack";
 
 import Panel from "./Panel";
@@ -50,5 +54,25 @@ export const Attention = {
 				<p>The agent drafts Friday's post tonight.</p>
 			</Panel>
 		</Dashboard>
+	),
+};
+
+/** Five soft tints for the cards of an overview. Sand suits notes. */
+export const Tints = {
+	render: () => (
+		<Grid>
+			{(["lavender", "mint", "peach", "blue", "sand"] as const).map((tone) => (
+				<Panel key={tone} aria-labelledby={`${tone}-title`} tone={tone}>
+					<Stack>
+						<Heading id={`${tone}-title`}>Lune vase</Heading>
+						<Text tone="muted">4 left, gone by Friday</Text>
+						<Cluster>
+							<Button>Order 40</Button>
+							<Button variant="secondary">Not yet</Button>
+						</Cluster>
+					</Stack>
+				</Panel>
+			))}
+		</Grid>
 	),
 };
