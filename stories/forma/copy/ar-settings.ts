@@ -1,5 +1,5 @@
 import { arabicLabels, arabicVideoLabels } from "../../media";
-import { formats } from "../format";
+import { formats, plural } from "../format";
 
 const f = formats("ar-EG");
 
@@ -68,6 +68,36 @@ export const settings = {
 			{ action: "سطر جديد في الرد", keys: ["Shift", "Enter"] },
 			{ action: "الشهر التالي في التقويم", keys: ["Page Down"] },
 		],
+	},
+	newOrder: {
+		title: "طلب جديد",
+		customerPlaceholder: "ابحث عن عميل",
+		productPlaceholder: "ابحث عن منتج",
+		customers: (count: number) =>
+			plural(f, count, {
+				one: "عميل واحد",
+				two: "عميلان",
+				few: "# عملاء",
+				many: "# عميلًا",
+				other: "# عميل",
+			}),
+		noCustomer: "لا يوجد عميل مطابق",
+		noProduct: "لا يوجد منتج مطابق",
+		quantity: "الكمية",
+		notes: "ملاحظات التغليف",
+		notesHelp: "تظهر للفريق على قسيمة التغليف.",
+		notesPlaceholder: "أضف ملاحظة",
+		noNote: "لا توجد ملاحظة مطابقة",
+		noteOptions: [
+			{ value: "fragile", label: "قابل للكسر" },
+			{ value: "gift", label: "تغليف كهدية" },
+			{ value: "no-invoice", label: "بدون فاتورة داخل الطرد" },
+			{ value: "signature", label: "يلزم التوقيع عند الاستلام" },
+		],
+		remove: (label: string) => `إزالة ${label}`,
+		cancel: "إلغاء",
+		save: "إنشاء الطلب",
+		saved: (id: number, name: string) => `تم إنشاء الطلب #${f.code(id)} للعميل ${name}`,
 	},
 	report: {
 		title: "إنشاء تقرير",

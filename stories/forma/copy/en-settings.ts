@@ -1,4 +1,7 @@
 import { labels, videoLabels } from "../../media";
+import { formats, plural } from "../format";
+
+const f = formats("en-US");
 
 export const settings = {
 	player: { audio: labels, video: videoLabels },
@@ -65,6 +68,29 @@ export const settings = {
 			{ action: "New line in a reply", keys: ["Shift", "Enter"] },
 			{ action: "Next month in the calendar", keys: ["Page Down"] },
 		],
+	},
+	newOrder: {
+		title: "New order",
+		customerPlaceholder: "Search customers",
+		productPlaceholder: "Search products",
+		customers: (count: number) => plural(f, count, { one: "# customer", other: "# customers" }),
+		noCustomer: "No matching customers",
+		noProduct: "No matching products",
+		quantity: "Quantity",
+		notes: "Packing notes",
+		notesHelp: "The team sees them on the packing slip.",
+		notesPlaceholder: "Add a note",
+		noNote: "No matching notes",
+		noteOptions: [
+			{ value: "fragile", label: "Fragile" },
+			{ value: "gift", label: "Gift wrap" },
+			{ value: "no-invoice", label: "No invoice in the parcel" },
+			{ value: "signature", label: "Signature required" },
+		],
+		remove: (label: string) => `Remove ${label}`,
+		cancel: "Cancel",
+		save: "Create order",
+		saved: (id: number, name: string) => `Order #${String(id)} created for ${name}`,
 	},
 	report: {
 		title: "Create a report",

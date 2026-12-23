@@ -1,6 +1,6 @@
 import { createContext, use, useState } from "react";
 
-import { allOrders, deliveries, type Delivery, now, type Order, type OrderState } from "./data";
+import { allOrders, deliveries, type Delivery, now, type Order, type OrderState, today } from "./data";
 import { iso } from "./format";
 
 export type Filter = OrderState | "all";
@@ -44,6 +44,11 @@ const useOrderState = () => {
 		history,
 		orders: history.filter(({ archived }) => archived !== true),
 		opened,
+		add: (order: Pick<Order, "customer" | "product" | "quantity">) => {
+			const id = 1 + Math.max(...history.map((entry) => entry.id));
+			setHistory([{ ...order, id, day: today, state: "pending", progress: "pending" }, ...history]);
+			return id;
+		},
 		view,
 		open: setOpened,
 		change: (ids: Iterable<number>, change: Change) => {

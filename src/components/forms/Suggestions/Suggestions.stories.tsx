@@ -34,8 +34,10 @@ export const Playground = example(
 	},
 	({ id, ...props }) => (
 		<Field
+			dir={props.dir}
 			help={props.lang === "ar" ? "اختر مدينة أو أدخل اسمًا آخر." : "Choose a suggestion or enter another city."}
 			label={props.lang === "ar" ? "مدينة التسليم" : "Delivery city"}
+			lang={props.lang}
 			{...(id === undefined ? {} : { controlId: id })}
 		>
 			{(control) => <Suggestions {...control} {...props} />}

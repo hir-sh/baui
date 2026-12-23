@@ -3,7 +3,7 @@ import { type Buyer, image } from "./data";
 import { customerName, useCopy } from "./locale";
 
 /** A customer's portrait, or their initials when there is none. The name stands beside it. */
-export const Portrait = ({ customer, size }: { customer: Buyer; size?: "xl" }) => {
+export const Portrait = ({ customer, size }: { customer: Buyer; size?: "sm" | "xl" }) => {
 	const t = useCopy();
 	return (
 		<Ui.Avatar

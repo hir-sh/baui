@@ -5,6 +5,7 @@ import { openUI } from "@e2e/ui";
 import type { Locator } from "@playwright/test";
 import { type ComponentProps, createElement as h } from "react";
 
+import Combobox from "@/components/forms/Combobox";
 import Input from "@/components/forms/Input";
 import Select from "@/components/forms/Select";
 import Suggestions from "@/components/forms/Suggestions";
@@ -103,11 +104,12 @@ test("fields share one height, whatever their type, the text size and the theme"
 		field("Time", (props) => h(Input, { ...props, defaultValue: "09:30", type: "time" })),
 		field("Search", (props) => h(Input, { ...props, defaultValue: "Berlin", type: "search" })),
 		field("City", (props) => h(Suggestions, { ...props, defaultValue: "Berlin", options, type: "search" })),
+		field("Customer", (props) => h(Combobox, { ...props, emptyLabel: "None", options })),
 		field("Warehouse", (props) => h(Select, { ...props, options })),
 		field("Status", (props) => h(Select, { ...props, icon: null, options, variant: "filter" })),
 	];
 	const form = h("form", null, ...fields, h(Select, { "aria-label": "Unlabeled", options }));
-	const names = ["Text", "Date", "Time", "Search", "City", "Warehouse", "Status", "Unlabeled"];
+	const names = ["Text", "Date", "Time", "Search", "City", "Customer", "Warehouse", "Status", "Unlabeled"];
 	const heights: number[] = [];
 	for (const pad of ["0.78rem", "1.2rem"]) {
 		await openUI(page, h(Theme, { style: { "--baui-field-pad": pad } }, form), colorScheme);

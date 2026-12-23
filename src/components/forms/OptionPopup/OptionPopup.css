@@ -7,8 +7,11 @@
 	inset: calc(100% + var(--baui-space-10)) 0 auto;
 	z-index: 5;
 	display: grid;
-	max-block-size: min(20rem, 50dvh);
+
+	/* About five and a half rows of one line or four and a half of two: the cut row shows that more options follow. */
+	max-block-size: min(5.5 * (var(--baui-target) + var(--baui-option-gap)) + var(--baui-space-10), 50dvh);
 	padding: var(--baui-shape-inset);
+	container-type: inline-size;
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	font-size: var(--baui-text-md);
@@ -21,9 +24,23 @@
 	corner-shape: var(--baui-card-shape);
 	box-shadow: var(--baui-floating-shadow);
 
+	/* A message below options, such as that more are loading, stays in view and covers the list's padding, so no
+	   option shows below it. */
 	& > p {
-		padding: var(--baui-button-gap) var(--baui-space-14);
+		position: sticky;
+		inset-block-end: calc(-1 * var(--baui-space-6));
+		padding: var(--baui-button-gap) var(--baui-space-14) calc(var(--baui-button-gap) + var(--baui-space-6));
+		margin-block-end: calc(-1 * var(--baui-space-6));
 		color: var(--baui-mute);
+		background: var(--baui-panel);
+	}
+
+	&:has(> p) {
+		scroll-padding-block-end: calc(var(--baui-target) + var(--baui-space-10));
+	}
+
+	&:has(option, [role="option"]) > p {
+		border-block-start: 1px solid var(--baui-line);
 	}
 }
 
@@ -45,5 +62,126 @@
 		position-area: bottom span-all;
 		position-anchor: --baui-options;
 		position-try-fallbacks: flip-block, --baui-options-short;
+	}
+}
+
+/* Browsers hide a datalist and style options for menus. Show every list as plain rows. */
+.baui-suggest-popup :is(datalist, .baui-option-group) {
+	display: grid;
+	gap: var(--baui-option-gap);
+}
+
+.baui-suggest-popup[role="listbox"] {
+	gap: var(--baui-option-gap);
+}
+
+/* A heading is smaller and heavier than a disabled option, which shares its color. The room above it is larger than
+   the room below, so it belongs to its own options. */
+.baui-option-group legend {
+	padding: var(--baui-space-16) var(--baui-space-14) var(--baui-space-2);
+	font-size: var(--baui-text-xs);
+	font-weight: var(--baui-weight-700);
+	color: var(--baui-mute);
+}
+
+.baui-option-group:first-child legend {
+	padding-block-start: var(--baui-space-10);
+}
+
+/* Rows match Select's options: size, padding, curve, hover fill and the keyboard ring. */
+.baui-suggest-popup :is(option, [role="option"]) {
+	--baui-shape-inner: var(--baui-curve-field);
+	display: flex;
+	flex-wrap: wrap;
+	align-content: center;
+	align-items: center;
+	min-block-size: var(--baui-target);
+	padding: var(--baui-button-gap) var(--baui-space-14);
+	font: inherit;
+	color: inherit;
+	overflow-wrap: anywhere;
+	white-space: normal;
+	cursor: pointer;
+	background-color: var(--baui-panel);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+
+	/* Browsers show no elements inside an option, so its second line comes from the attribute. */
+	&[data-description]::after,
+	& small {
+		flex-basis: 100%;
+		font-size: var(--baui-text-sm);
+		color: var(--baui-mute);
+	}
+
+	&[data-description]::after {
+		content: attr(data-description);
+	}
+
+	&:is(:disabled, [aria-disabled="true"]) {
+		color: var(--baui-mute);
+		cursor: not-allowed;
+
+		@media (forced-colors: active) {
+			&,
+			&::after,
+			& small {
+				color: GrayText;
+			}
+		}
+	}
+
+	/* A picked entry shows the check and fill of Select's chosen option. */
+	&:where([aria-selected="true"]) {
+		font-weight: var(--baui-weight-620);
+		background-color: var(--baui-soft);
+	}
+
+	&:where([aria-selected="false"]) > .baui-icon {
+		display: none;
+	}
+
+	@media (hover: hover) {
+		&:where(:not(:disabled, [aria-disabled="true"])):hover {
+			background-color: var(--baui-hover);
+		}
+	}
+
+	/* A datalist marks its active option as the selected one. It takes the ring a focused Select option shows. */
+	&:is(:checked, [data-active]) {
+		outline: var(--baui-space-2) solid var(--baui-focus);
+		outline-offset: calc(-1 * var(--baui-space-3));
+
+		@media (forced-colors: active) {
+			outline-color: Highlight;
+		}
+	}
+}
+
+/* An avatar or icon beside the text, which keeps its second line below the first, and the check at the end. */
+.baui-suggest-popup [role="option"] {
+	flex-wrap: nowrap;
+	gap: var(--baui-space-10);
+
+	& > span {
+		flex: 1;
+		min-inline-size: 0;
+	}
+
+	& > span[aria-hidden] {
+		display: flex;
+		flex: none;
+	}
+
+	& small {
+		display: block;
+		font-weight: var(--baui-weight-500);
+	}
+}
+
+/* A narrow list or large text leaves the room to the words. The avatar or icon only decorates them. */
+@container (inline-size < 16rem) {
+	.baui-suggest-popup [role="option"] > span[aria-hidden] {
+		display: none;
 	}
 }

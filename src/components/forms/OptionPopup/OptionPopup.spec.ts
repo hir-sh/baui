@@ -71,3 +71,28 @@ test("a long list scrolls in the room it has and stays open while the pointer us
 	await expect(popup).toBeVisible();
 	await hour.press("Escape");
 });
+
+test("a long list ends inside a row, so people see that more options follow", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: page.viewportSize()?.width ?? 1280, height: 800 });
+	await mountUI(
+		page,
+		`import Suggestions from "./src/components/forms/Suggestions";
+		const list = (label, description) => h(Suggestions, { "aria-label": label,
+			options: Array.from({ length: 9 }, (_, index) => ({ value: "City " + (index + 1), description })) });
+		render(h("div", null, list("One line"), list("Two lines", "Germany")));`,
+		colorScheme,
+	);
+	for (const [label, cut] of [
+		["One line", "City 6"],
+		["Two lines", "City 5"],
+	] as const) {
+		const field = page.getByRole("combobox", { name: label });
+		await field.press("ArrowDown");
+		const edge = await bounds(page.locator(".baui-suggest-popup:not([hidden])"));
+		const row = await bounds(page.getByRole("option", { name: cut }));
+		const share = (edge.bottom - row.top) / row.height;
+		expect(share, `Part of ${cut} that shows`).toBeGreaterThan(0.2);
+		expect(share, `Part of ${cut} that shows`).toBeLessThan(0.8);
+		await field.press("Escape");
+	}
+});

@@ -1,6 +1,6 @@
-import * as Ui from "../../../src";
-import { icon } from "../icons";
-import { useCopy, useNotify } from "../locale";
+import * as Ui from "../../../../src";
+import { icon } from "../../icons";
+import { useCopy, useNotify } from "../../locale";
 
 const megabyte = 1024 * 1024;
 // Whole dollars or dollars and cents, in Latin or Arabic digits.
