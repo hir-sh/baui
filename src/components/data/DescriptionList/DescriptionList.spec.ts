@@ -1,3 +1,4 @@
+import { bounds, textBounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -17,9 +18,9 @@ const rows = (layout: "rows" | "grid" = "rows") =>
 	);
 
 const box = async (page: Parameters<typeof openUI>[0], text: string) => {
-	const bounds = await page.getByText(text, { exact: true }).boundingBox();
-	expect(bounds).not.toBeNull();
-	return bounds ?? { x: 0, y: 0, width: 0, height: 0 };
+	const found = await page.getByText(text, { exact: true }).boundingBox();
+	expect(found).not.toBeNull();
+	return found ?? { x: 0, y: 0, width: 0, height: 0 };
 };
 
 test("description rows place details beside terms when the container allows", async ({ colorScheme, page }) => {
@@ -46,4 +47,22 @@ test("description grid stacks each fact and keeps RTL text inside the page", asy
 	const detail = await box(page, "Paid");
 	expect(detail.y).toBeGreaterThan(term.y + term.height - 1);
 	await expect(page.getByRole("term").first()).toBeInViewport({ ratio: 1 });
+});
+
+test("amounts end in one line at the edge of the list", async ({ colorScheme, page }) => {
+	const summary = h(
+		DescriptionList,
+		{ align: "end", "aria-label": "Summary", style: { maxWidth: "20rem" } },
+		pair("Subtotal", "$1,172.00"),
+		pair("Shipping", "$15.00"),
+	);
+	await openUI(page, summary, colorScheme);
+	const [subtotal, shipping] = [
+		await textBounds(page.getByText("$1,172.00")),
+		await textBounds(page.getByText("$15.00")),
+	];
+	const list = await bounds(page.locator("dl"));
+	expect(subtotal.right).toBeCloseTo(list.right, 0);
+	expect(shipping.right).toBeCloseTo(list.right, 0);
+	expect(shipping.left).toBeGreaterThan(subtotal.left);
 });
