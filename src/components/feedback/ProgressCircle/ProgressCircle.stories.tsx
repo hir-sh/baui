@@ -12,13 +12,13 @@ export const Playground = example("ProgressCircle", { "aria-label": "Profile com
 	<Panel dir={props.dir} lang={props.lang} style={{ maxInlineSize: "24rem" }}>
 		<Cluster style={{ alignItems: "center" }}>
 			<ProgressCircle {...props} />
-			<Text>
+			<Text weight="strong">
 				{new Intl.NumberFormat(props.lang === "ar" ? "ar-EG" : "en", { style: "percent" }).format(
 					// As on the ring, a max of zero or less counts as 1.
 					props.value / (props.max !== undefined && props.max > 0 ? props.max : 1),
-				)}{" "}
-				{props["aria-label"]}
+				)}
 			</Text>
+			<Text tone="muted">{props["aria-label"]}</Text>
 		</Cluster>
 	</Panel>
 ));

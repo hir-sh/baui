@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, CSSProperties, ReactElement } from "react";
 
 import { classes } from "@/shared/classes";
 import { shareOf } from "@/shared/reading";
+import type { ToneName } from "@/shared/tones";
 
 type ProgressCircleProps = Omit<ComponentPropsWithRef<"progress">, "children" | "max" | "value"> & {
 	/** Says what is done, such as "Profile complete". Show the amount as text beside the ring too. */
@@ -10,13 +11,15 @@ type ProgressCircleProps = Omit<ComponentPropsWithRef<"progress">, "children" | 
 	value: number;
 	/** Defaults to 1, so pass 0.72 for 72%, or set max={100} to pass percentages. */
 	max?: number;
+	/** Colors the amount done, such as to match a category. It is dark by default. */
+	tone?: ToneName;
 };
 
 /**
  * Shows how much of a known amount is done, as a compact ring for cards, rows and checklists.
  * Use Progress for a full-width bar and Spinner when the amount is unknown.
  */
-const ProgressCircle = ({ className, max = 1, style, value, ...props }: ProgressCircleProps): ReactElement => {
+const ProgressCircle = ({ className, max = 1, style, tone, value, ...props }: ProgressCircleProps): ReactElement => {
 	// Like the native bar, a max of zero or less counts as 1, and a missing value as none done.
 	const share = shareOf({ max: max > 0 ? max : 1, min: 0, value }) || 0;
 	// The ring reads the share as a custom property, since CSS cannot read the value attribute yet.
@@ -28,6 +31,7 @@ const ProgressCircle = ({ className, max = 1, style, value, ...props }: Progress
 		<progress
 			{...props}
 			className={classes("baui-progress-circle", className)}
+			data-tone={tone}
 			max={max}
 			style={ring}
 			value={value}

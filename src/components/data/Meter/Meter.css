@@ -1,9 +1,16 @@
-/* The shared track lives in Progress.css. Good levels use the primary fill, poor and very poor levels warn. */
+/* The shared track lives in Progress.css. Poor and very poor levels warn. */
 .baui-meter:not([hidden]) {
+	--baui-gauge-fill: var(--baui-ink);
+
+	&[data-tone] {
+		--baui-gauge-fill: var(--baui-tone-solid);
+	}
+
 	@media (forced-colors: none) {
 		/* Chromium lays the bar out in a block, where its percentage height resolves to half the track. */
 		&::-webkit-meter-inner-element {
 			display: flex;
+			border-radius: inherit;
 		}
 
 		&::-webkit-meter-bar {
@@ -14,31 +21,31 @@
 		}
 
 		&::-webkit-meter-optimum-value {
-			background: var(--baui-primary);
+			background: var(--baui-gauge-fill);
 			border-radius: inherit;
 		}
 
 		&::-webkit-meter-suboptimum-value {
-			background: var(--baui-warning);
+			background: var(--baui-solid-amber);
 			border-radius: inherit;
 		}
 
 		&::-webkit-meter-even-less-good-value {
-			background: var(--baui-red);
+			background: var(--baui-solid-red);
 			border-radius: inherit;
 		}
 
 		&::-moz-meter-bar {
-			background: var(--baui-primary);
+			background: var(--baui-gauge-fill);
 			border-radius: inherit;
 		}
 
 		&:-moz-meter-sub-optimum::-moz-meter-bar {
-			background: var(--baui-warning);
+			background: var(--baui-solid-amber);
 		}
 
 		&:-moz-meter-sub-sub-optimum::-moz-meter-bar {
-			background: var(--baui-red);
+			background: var(--baui-solid-red);
 		}
 	}
 }
@@ -53,6 +60,19 @@
 	position: absolute;
 	inset-block: calc(-1 * var(--baui-space-4));
 	border-inline-start: 2px solid var(--baui-ink);
+
+	/* A gap in the track on both sides sets it apart from the fill. */
+	@media (forced-colors: none) {
+		&::before {
+			position: absolute;
+			inset-block: var(--baui-space-4);
+			inset-inline-start: -4px;
+			inline-size: 6px;
+			content: "";
+			border: 0 solid var(--baui-panel);
+			border-inline-width: 2px;
+		}
+	}
 }
 
 .baui-gauge > .baui-gauge-note {

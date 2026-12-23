@@ -10,7 +10,7 @@
 	color: inherit;
 	appearance: none;
 	background: transparent;
-	border: 0.15em solid color-mix(in srgb, currentcolor 20%, transparent);
+	border: 0.15em solid var(--baui-track);
 	border-block-start-color: currentcolor;
 	border-radius: 50%;
 	animation: baui-spin calc(var(--baui-fast) * 6) linear infinite;
@@ -31,13 +31,16 @@
 	&[data-size="large"] {
 		inline-size: var(--baui-space-40);
 		block-size: var(--baui-space-40);
-		color: var(--baui-primary);
 		border-width: var(--baui-space-4);
 	}
 
 	/* Rotation is the only cue that work continues, so it slows down instead of stopping. */
 	@media (prefers-reduced-motion: reduce) {
 		animation-duration: calc(var(--baui-fast) * 18);
+	}
+
+	&[data-tone] {
+		border-block-start-color: var(--baui-tone-solid);
 	}
 
 	@media (forced-colors: active) {

@@ -12,6 +12,8 @@ it("is a named indeterminate progress bar", () => {
 	expect(spinner).toHaveClass("baui-spinner", "wait");
 	expect(spinner).toHaveAttribute("data-size", "large");
 	expect(spinner).not.toHaveAttribute("value");
-	rerender(<Spinner aria-label="Saving" />);
+	expect(spinner).not.toHaveAttribute("data-tone");
+	rerender(<Spinner aria-label="Saving" tone="mint" />);
 	expect(spinner).not.toHaveAttribute("data-size");
+	expect(spinner).toHaveAttribute("data-tone", "mint");
 });

@@ -39,14 +39,19 @@
 		block-size: var(--baui-space-8);
 		overflow: hidden;
 		appearance: none;
-		background: var(--baui-soft);
+		background: var(--baui-track);
 		border: 0;
 		border-radius: var(--baui-pill);
 	}
 }
 
 .baui-progress:not([hidden]) {
-	accent-color: var(--baui-primary);
+	--baui-gauge-fill: var(--baui-ink);
+	accent-color: var(--baui-gauge-fill);
+
+	&[data-tone] {
+		--baui-gauge-fill: var(--baui-tone-solid);
+	}
 
 	@media (forced-colors: none) {
 		&::-webkit-progress-bar {
@@ -54,25 +59,25 @@
 		}
 
 		&::-webkit-progress-value {
-			background: var(--baui-primary);
+			background: var(--baui-gauge-fill);
 			border-radius: var(--baui-pill);
 		}
 
 		&::-moz-progress-bar {
-			background: var(--baui-primary);
+			background: var(--baui-gauge-fill);
 			border-radius: inherit;
 		}
 
 		/* Unknown amounts tint the whole track, or sweep a segment along it when motion is welcome. */
 		&:indeterminate {
-			background: color-mix(in srgb, var(--baui-primary) 32%, var(--baui-soft));
+			background: color-mix(in srgb, var(--baui-gauge-fill) 40%, transparent);
 
 			&::-moz-progress-bar {
 				background: transparent;
 			}
 
 			@media (prefers-reduced-motion: no-preference) {
-				background: linear-gradient(var(--baui-primary) 0 0) -50% 0 / 35% 100% no-repeat var(--baui-soft);
+				background: linear-gradient(var(--baui-gauge-fill) 0 0) -50% 0 / 35% 100% no-repeat var(--baui-track);
 				animation: baui-sweep var(--baui-wait) ease-in-out infinite;
 			}
 		}

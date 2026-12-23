@@ -2,6 +2,7 @@ import { type ComponentPropsWithRef, type ReactNode, useId } from "react";
 
 import { classes } from "@/shared/classes";
 import { formatReading, readingText } from "@/shared/reading";
+import type { ToneName } from "@/shared/tones";
 
 type ProgressProps = ComponentPropsWithRef<"progress"> & {
 	/** Visible name above the bar. Without it, name the bar with aria-label or aria-labelledby. */
@@ -10,6 +11,8 @@ type ProgressProps = ComponentPropsWithRef<"progress"> & {
 	valueLabel?: ReactNode;
 	/** Number format for the value shown with label, in the lang locale. Defaults to a percent of max. */
 	formatOptions?: Intl.NumberFormatOptions | undefined;
+	/** Colors the amount done, such as to match a category. It is dark by default. */
+	tone?: ToneName | undefined;
 };
 
 // Like the native bar, a max of zero or less counts as 1.
@@ -24,9 +27,9 @@ const readingOf = (
 };
 
 /** Show the share of work done. Omit value while the amount is unknown to show an indeterminate bar. */
-const Progress = ({ className, formatOptions, id, label, valueLabel, ...props }: ProgressProps) => {
+const Progress = ({ className, formatOptions, id, label, tone, valueLabel, ...props }: ProgressProps) => {
 	const generatedId = useId();
-	const bar = { ...props, className: classes("baui-progress", className), id };
+	const bar = { ...props, className: classes("baui-progress", className), "data-tone": tone, id };
 	if (label === undefined) {
 		return <progress {...bar} />;
 	}

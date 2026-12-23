@@ -1,8 +1,9 @@
-/* A native progress bar redrawn as a ring that fills clockwise from the top. The track follows the text color. */
+/* A native progress bar redrawn as a ring that fills clockwise from the top. It shares its track with Progress and Meter. */
 .baui-progress-circle {
 	/* The component sets the share inline. */
 	--baui-progress-done: 0%;
 	--baui-progress-ring: var(--baui-space-4);
+	--baui-gauge-fill: var(--baui-ink);
 	box-sizing: border-box;
 	flex: none;
 	inline-size: var(--baui-space-40);
@@ -11,10 +12,7 @@
 	block-size: var(--baui-space-40);
 	vertical-align: middle;
 	appearance: none;
-	background: conic-gradient(
-		var(--baui-primary) var(--baui-progress-done),
-		color-mix(in srgb, currentcolor 20%, transparent) 0
-	);
+	background: conic-gradient(var(--baui-gauge-fill) var(--baui-progress-done), var(--baui-track) 0);
 	border: 0;
 	border-radius: 50%;
 	mask: radial-gradient(
@@ -22,6 +20,10 @@
 		transparent calc(100% - var(--baui-progress-ring)),
 		currentcolor calc(100% - var(--baui-progress-ring) + 1px)
 	);
+
+	&[data-tone] {
+		--baui-gauge-fill: var(--baui-tone-solid);
+	}
 
 	/* Each engine drops a whole selector list that names another engine's pseudo-element. */
 	&::-webkit-progress-bar {

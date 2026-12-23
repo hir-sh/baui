@@ -66,3 +66,11 @@ it("lets the reading be replaced or hidden and leaves unknown progress unread", 
 	expect(bar).not.toHaveAttribute("aria-valuetext");
 	expect(bar.previousElementSibling).toBeEmptyDOMElement();
 });
+
+it("passes a tone to the bar only when the caller sets one", () => {
+	const { rerender } = render(<Progress label="Files" value={0.4} />);
+	const bar = screen.getByRole("progressbar", { name: "Files" });
+	expect(bar).not.toHaveAttribute("data-tone");
+	rerender(<Progress label="Files" tone="mint" value={0.4} />);
+	expect(bar).toHaveAttribute("data-tone", "mint");
+});
