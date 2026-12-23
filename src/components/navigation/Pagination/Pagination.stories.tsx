@@ -8,6 +8,7 @@ export default { title: "Navigation/Pagination", component: Pagination };
 const orderPage = (page: number) => `#orders-page-${String(page)}`;
 const pageName = (page: number) => `Page ${String(page)}`;
 const handled = () => undefined;
+const digits = (value: number) => value.toLocaleString("ar-EG");
 
 // Function props get a choice between a sample and leaving them out.
 const choice = (label: string, value: unknown) => ({
@@ -36,6 +37,8 @@ export const Playground = example(
 	(props) => <Pagination {...props} />,
 	{
 		count: { control: { type: "number", min: 1 } },
+		formatNumber: choice("Arabic digits", digits),
+		hasNext: { control: "boolean" },
 		href: choice("Order page links", orderPage),
 		onPageChange: choice("Handle in the app", handled),
 		onPageSizeChange: choice("Handle in the app", handled),
@@ -45,11 +48,28 @@ export const Playground = example(
 	},
 );
 
+/** For results without a count, such as pages of an API that only says whether more follow. */
+export const UnknownTotal = {
+	render: () => (
+		<Pagination
+			{...pages}
+			href={orderPage}
+			nextLabel="Next page"
+			page={3}
+			pageLabel={pageName}
+			previousLabel="Previous page"
+			range="Orders 41–60"
+			hasNext
+		/>
+	),
+};
+
 export const Translated = translated(Playground, {
 	"aria-label": "صفحات طلبات المتجر",
+	formatNumber: digits,
 	nextLabel: "الصفحة التالية",
-	pageLabel: (page: number) => `الصفحة ${String(page)}`,
+	pageLabel: (page: number) => `الصفحة ${digits(page)}`,
 	pageSizeLabel: "لكل صفحة",
 	previousLabel: "الصفحة السابقة",
-	range: "41–60 من 230 طلبًا",
+	range: "٤١–٦٠ من ٢٣٠ طلبًا",
 });
