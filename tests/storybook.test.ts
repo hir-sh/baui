@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { checkRows, storyId, storyPaths } from "../tools/storybookCoverage.ts";
+import { checkRows, isComponent, storyId, storyPaths } from "../tools/storybookCoverage.ts";
 
 const path = "src/components/actions/Button/Button.stories.tsx";
 
@@ -44,4 +44,10 @@ it("requires a control for a new component prop and a row for every inherited pr
 	rows.push({ name: "size", editable: false }, { name: "disabled", editable: true });
 	expect(check).toThrow("missing controls [size]");
 	expect(checkRows("Button", ["variant"], ["ref", "disabled"], rows)).toBe(3);
+});
+
+it("checks each component and leaves out functions, tokens and types", () => {
+	const names = (runtime: boolean, ...list: string[]) => list.map((name) => ({ name, runtime }));
+	const exported = [...names(true, "Alert", "createToasts", "Toast", "tokens"), ...names(false, "ToastOptions")];
+	expect(exported.filter(isComponent).map(({ name }) => name)).toEqual(["Alert", "Toast"]);
 });
