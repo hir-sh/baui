@@ -94,6 +94,11 @@
 	border: 0;
 	border-radius: var(--baui-radius);
 	corner-shape: var(--baui-card-shape);
+
+	/* A whole month stays in view, so its days are lower than other controls here. */
+	@media (width >= 39rem) {
+		min-block-size: 2.75rem;
+	}
 }
 
 .baui-calendar :focus-visible {
