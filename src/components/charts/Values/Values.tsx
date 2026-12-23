@@ -3,12 +3,12 @@ import type { FormatAmount } from "@/shared/series";
 import type { ChartProps, Plot } from "@/types/chart";
 
 type ValuesProps = Pick<ChartProps, "caption" | "columnLabel" | "detailsLabel"> &
-	Pick<Plot, "labels" | "series"> & {
+	Pick<Plot, "labels" | "rows"> & {
 		detailsHref: string | undefined;
 		format: FormatAmount;
 	};
 
-const Values = ({ caption, columnLabel, detailsHref = "", detailsLabel, format, labels, series }: ValuesProps) => {
+const Values = ({ caption, columnLabel, detailsHref = "", detailsLabel, format, labels, rows }: ValuesProps) => {
 	if (detailsHref !== "") {
 		return (
 			<Link className="baui-chart-details" href={detailsHref} variant="primary">
@@ -27,7 +27,7 @@ const Values = ({ caption, columnLabel, detailsHref = "", detailsLabel, format, 
 				<thead>
 					<tr>
 						<th scope="col">{columnLabel}</th>
-						{series.map(({ key, name }) => (
+						{rows.map(({ key, name }) => (
 							<th key={key} scope="col">
 								{name}
 							</th>
@@ -38,7 +38,7 @@ const Values = ({ caption, columnLabel, detailsHref = "", detailsLabel, format, 
 					{labels.map((label, index) => (
 						<tr key={label}>
 							<th scope="row">{label}</th>
-							{series.map(({ amounts, key }) => (
+							{rows.map(({ amounts, key }) => (
 								<td key={key}>{format(amounts[index])}</td>
 							))}
 						</tr>

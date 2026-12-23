@@ -1,3 +1,6 @@
+import { useId } from "react";
+
+import Axis from "@/components/charts/Axis";
 import Bars from "@/components/charts/Bars";
 import ChartLegend from "@/components/charts/ChartLegend";
 import Lines from "@/components/charts/Lines";
@@ -8,16 +11,15 @@ import { percent, position } from "@/shared/plot";
 import type { ChartProps, Plot } from "@/types/chart";
 
 import { plan } from "./plan";
-import type { Tick } from "./scale";
 
 const tickLabels = (data: ChartProps["data"], bars: boolean) => (
-	<div aria-hidden="true" className="baui-chart-ticks" data-bars={bars}>
-		{data.map(({ label, tick }, index) => {
+	<div key={String(bars)} aria-hidden="true" className="baui-chart-ticks" data-bars={bars}>
+		{data.map(({ label, tick, tickLabel = label }, index) => {
 			const style = { insetInlineStart: percent(100 * position(index, data.length, bars)) };
 			return (
 				tick !== undefined && (
 					<span key={label} data-tick={tick} style={style}>
-						{label}
+						{tickLabel}
 					</span>
 				)
 			);
@@ -32,63 +34,83 @@ const graph = (plot: Plot, bars: boolean) => (
 	</>
 );
 
-const dates = (data: ChartProps["data"], bars: boolean, overview: boolean) => (
-	<>
-		{tickLabels(data, bars)}
-		{bars && overview && tickLabels(data, false)}
-	</>
-);
+type Planned = ReturnType<typeof plan>;
 
-const axis = (labels: readonly Tick[], baseline: number) => (
+interface HeadingProps extends Pick<Planned, "limit" | "names">, Pick<ChartProps, "variant"> {
+	legend: boolean | undefined;
+	noteId: string;
+}
+
+const heading = ({ legend = false, limit, names, noteId, variant }: HeadingProps) =>
+	(legend || limit) && (
+		<figcaption>
+			{legend && <ChartLegend {...names} variant={variant} />}
+			{limit && (
+				<span className="baui-chart-note" id={noteId}>
+					{limit.label}
+				</span>
+			)}
+		</figcaption>
+	);
+
+// While data loads, the empty grid holds its place.
+const waiting = (summary: string) => (
 	<>
-		{baseline > 0 && baseline <= 100 && (
-			<div className="baui-chart-zero" style={{ insetBlockEnd: percent(baseline) }} />
-		)}
-		<div className="baui-chart-axis">
-			{labels.map(({ label, level }) => (
-				<div key={level} data-base={level === 0 && baseline <= 0} style={{ insetBlockEnd: percent(level) }}>
-					<span>{label}</span>
-				</div>
-			))}
+		<div aria-hidden="true" className="baui-chart-layers">
+			<Axis baseline={0} ticks={[0, 25, 50, 75, 100].map((level) => ({ label: "", level }))} />
 		</div>
+		<span className="baui-chart-wait">{summary}</span>
 	</>
 );
 
-/** Plot evenly spaced samples. Use unique row labels and mark only the dates to show. */
+// A limit beyond a fixed scale keeps its note, without a line.
+const limitLine = ({ level }: NonNullable<Planned["limit"]>) =>
+	level >= 0 && level <= 100 && <div className="baui-chart-limit" style={{ insetBlockEnd: percent(level) }} />;
+
+const drawing = (
+	{ bars, format, limit, onPointSelect, plot, shapes, start, ticks }: Planned,
+	label: string,
+	noteId: string,
+) => (
+	<>
+		<div aria-hidden="true" className="baui-chart-layers">
+			<Axis baseline={plot.baseline} ticks={ticks} />
+			{graph(plot, bars)}
+			{limit && limitLine(limit)}
+		</div>
+		{shapes.map((shape) => (
+			<Readout
+				key={String(shape)}
+				bars={shape}
+				format={format}
+				label={label}
+				noteId={limit && noteId}
+				plot={plot}
+				start={start}
+				onPointSelect={onPointSelect}
+			/>
+		))}
+	</>
+);
+
+/** Plot evenly spaced samples. Use unique row labels and mark only the dates to show. Set aria-busy while data loads. */
 const Chart = (options: ChartProps) => {
-	const { bars, format, names, plot, rest, rows, style, ticks } = plan(options);
-	const {
-		caption,
-		className,
-		columnLabel,
-		detailsHref,
-		detailsLabel,
-		legend,
-		peakIndex = 0,
-		summary,
-		...props
-	} = rest;
-	const root = { ...props, className: classes("baui-chart", className) };
+	const noteId = useId();
+	const planned = plan(options);
+	const { format, limit, names, plot, rest, shapes, style } = planned;
+	const { caption, className, columnLabel, detailsHref, detailsLabel, legend, summary, ...props } = rest;
 	const { data, overview, valueLabel, variant = "line" } = options;
-	if (data.length === 0) {
+	const root = { ...props, className: classes("baui-chart", className) };
+	const empty = data.length === 0;
+	if (empty && String(props["aria-busy"]) !== "true") {
 		return <figure {...root}>{summary}</figure>;
 	}
 	return (
 		<figure aria-label={summary} {...root} data-overview={overview} data-variant={variant}>
-			{legend === true && (
-				<figcaption>
-					<ChartLegend {...names} variant={variant} />
-				</figcaption>
-			)}
+			{heading({ legend, limit, names, noteId, variant })}
 			<div className="baui-chart-graph" style={style}>
-				<div className="baui-chart-plot">
-					<div aria-hidden="true" className="baui-chart-layers">
-						{axis(ticks, plot.baseline)}
-						{graph(plot, bars)}
-					</div>
-					{!bars && <Readout format={format} label={valueLabel} plot={plot} start={peakIndex} />}
-				</div>
-				{dates(data, bars, plot.overview)}
+				<div className="baui-chart-plot">{empty ? waiting(summary) : drawing(planned, valueLabel, noteId)}</div>
+				{shapes.map((shape) => tickLabels(data, shape))}
 			</div>
 			<Values
 				caption={caption}
@@ -97,7 +119,7 @@ const Chart = (options: ChartProps) => {
 				detailsLabel={detailsLabel}
 				format={format}
 				labels={plot.labels}
-				series={rows}
+				rows={plot.rows}
 			/>
 		</figure>
 	);

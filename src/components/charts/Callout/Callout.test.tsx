@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { channels, dots, guide, labels, rows, series, zones } from "@tests/chartData";
+import { channels, dots, guide, labels, rows, series, unscaled, zones } from "@tests/chartData";
 import { expect, test } from "vitest";
 
 import Chart from "@/components/charts/Chart";
@@ -82,4 +82,46 @@ test("reads out every series by name, with a sample of its line", () => {
 		["50%", "50%"],
 		["50%", "75%"],
 	]);
+});
+
+const band = (container: HTMLElement) => {
+	const style = container.querySelector<HTMLElement>(".baui-chart-band")?.style;
+	return style && [style.insetInlineStart, style.inlineSize];
+};
+
+test("a band covers the slot of a bar, with the list beside it", () => {
+	const { container } = render(<Chart {...series} variant="bar" />);
+	const at = (index: number) => {
+		fireEvent.pointerEnter(zones(container)[index] ?? document.body);
+		const list = container.querySelector<HTMLElement>(".baui-chart-list");
+		return [band(container), list?.dataset["flipped"], list?.style.getPropertyValue("--baui-chart-lead")];
+	};
+	expect(at(0)).toEqual([["0%", "20%"], "false", "0.2"]);
+	expect(at(4)).toEqual([["80%", "20%"], "true", "0.2"]);
+	expect(dots(container)).toEqual([]);
+	expect(guide(container)).toBeNull();
+	expect(container.querySelectorAll(".baui-chart-rows .baui-chart-fill")).toHaveLength(2);
+});
+
+test("the label of a single bar stands beside its slot, clear of the bar", () => {
+	const data = [50, -50, 20].map((value, index) => ({ label: `Day ${String(index)}`, value }));
+	const { container } = render(<Chart {...unscaled} data={data} variant="bar" />);
+	fireEvent.pointerEnter(zones(container)[0] ?? document.body);
+	expect(band(container)).toEqual(["0%", "33.333%"]);
+	expect(guide(container)).toBeNull();
+	const label = container.querySelector<HTMLElement>(".baui-chart-list");
+	expect(label).toHaveAttribute("data-flipped", "false");
+	expect(label).toHaveTextContent(/^Day 050$/u);
+	expect(rows(container)).toEqual(["Day 0", "50"]);
+	fireEvent.pointerEnter(zones(container)[2] ?? document.body);
+	expect(container.querySelector(".baui-chart-list")).toHaveAttribute("data-flipped", "true");
+});
+
+test("a stack reads out its total first, without a sample", () => {
+	const { container } = render(<Chart {...channels} variant="bar" stacked />);
+	const slider = screen.getByRole("slider", { name: "Orders" });
+	expect(slider).toHaveAttribute("aria-valuetext", "Mon 60, Online store 30, Shops 20, Marketplace 10");
+	fireEvent.focus(slider);
+	expect(rows(container).slice(0, 5)).toEqual(["Mon", "Orders", "60", "Online store", "30"]);
+	expect(container.querySelectorAll(".baui-chart-rows .baui-chart-swatch")).toHaveLength(3);
 });
