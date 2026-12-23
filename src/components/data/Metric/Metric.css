@@ -73,7 +73,9 @@
 		letter-spacing: var(--baui-metric-label-tracking);
 	}
 
+	/* The drawing inside is a block, so the box around it keeps it in the label's line. */
 	& .baui-metric-icon {
+		display: inline-block;
 		margin-inline-end: var(--baui-space-6);
 		vertical-align: -0.2em;
 	}
