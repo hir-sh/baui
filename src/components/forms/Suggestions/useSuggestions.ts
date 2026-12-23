@@ -10,10 +10,11 @@ import {
 } from "react";
 
 import { chain } from "@/shared/events";
+import { finder, flat, narrow } from "@/shared/options";
 import { shareRef } from "@/shared/refs";
 import { wrap } from "@/shared/rove";
 
-import { matching, type Suggestion } from "./match";
+import type { Suggested, Suggestion } from "./suggestion";
 
 const subscribe = () => () => undefined;
 
@@ -90,24 +91,31 @@ const useField = (ref: Ref<HTMLInputElement> | undefined) => {
 	return { attach, enhanced, enterValue, ...field };
 };
 
+// Arrows skip the options people cannot choose.
+const choices = (options: Suggested) => flat(options).filter(({ disabled }) => disabled !== true);
+
 interface Options {
 	filter: boolean | undefined;
 	handlers: Pick<InputHTMLAttributes<HTMLInputElement>, "onBlur" | "onChange" | "onClick" | "onKeyDown">;
 	onOptionSelect: ((value: string) => void) | undefined;
-	options: readonly Suggestion[];
+	options: Suggested;
 	ref: Ref<HTMLInputElement> | undefined;
 }
 
 /** Track the typed text, the open list and the active option of one combobox. */
 export const useSuggestions = ({ filter = true, handlers, onOptionSelect, options: all, ref }: Options) => {
 	const { attach, enhanced, enterValue, lang, name } = useField(ref);
-	const shown = (query: string) => (filter ? matching(all, query, lang) : all);
+	const shown = (query: string) => {
+		const found = finder(query, lang);
+		return narrow(all, ({ description, label, value }) => !filter || found(label, value, description));
+	};
 	const [query, setQuery] = useState("");
 	const [open, setOpen] = useState(false);
 	// Remember the active option by value, so it survives options that arrive while the list is open.
 	const [chosen, setChosen] = useState<string>();
 	const options = shown(query);
-	const active = open ? options.findIndex(({ value }) => value === chosen) : -1;
+	const rows = flat(options);
+	const active = open ? choices(options).find(({ value }) => value === chosen) : undefined;
 	const show = (value: string, option: Suggestion | undefined) => {
 		setQuery(value);
 		setOpen(true);
@@ -123,11 +131,11 @@ export const useSuggestions = ({ filter = true, handlers, onOptionSelect, option
 		onOptionSelect?.(option.value);
 	};
 	const step = (input: HTMLInputElement, offset: 1 | -1) => {
-		const list = shown(input.value);
+		const list = choices(shown(input.value));
 		const at = open ? list.findIndex(({ value }) => value === chosen) : -1;
 		show(input.value, list[wrap(at, offset, list.length)]);
 	};
-	const keys = keyMap({ choose, close: open ? close : undefined, picked: options[active], show, step });
+	const keys = keyMap({ choose, close: open ? close : undefined, picked: active, show, step });
 	const events = {
 		onBlur: chain(close, handlers.onBlur),
 		onChange: chain((event: ChangeEvent<HTMLInputElement>) => {
@@ -151,6 +159,6 @@ export const useSuggestions = ({ filter = true, handlers, onOptionSelect, option
 			}
 		},
 	};
-	const visible = open && options.length > 0;
-	return { active, attach, choose, enhanced, events, lang, name, open, options, query, visible };
+	const visible = open && rows.length > 0;
+	return { active, attach, choose, enhanced, events, lang, name, open, options, query, rows, visible };
 };

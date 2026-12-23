@@ -172,6 +172,35 @@ test("a read-only field shows no chevron, because its list never opens", async (
 	await expect(city).toHaveAttribute("aria-expanded", "false");
 });
 
+test("options show a second line under group headings and nobody can choose a disabled one", async ({
+	colorScheme,
+	hasTouch,
+	page,
+}) => {
+	await mountForm(
+		page,
+		colorScheme,
+		`h(Suggestions, { 'aria-label': 'Customer', options: [
+			{ label: 'Berlin', options: [{ value: 'Maya Bennett', description: 'maya@example.com' }] },
+			{ label: 'Bonn', options: [{ value: 'Omar Haddad', description: 'Account closed', disabled: true }] }] })`,
+	);
+	const customer = page.getByRole("combobox", { name: "Customer" });
+	await customer.fill("a");
+	const maya = page.getByRole("group", { name: "Berlin" }).getByRole("option", { name: "Maya Bennett, maya@" });
+	const omar = page.getByRole("option", { name: "Omar Haddad, Account closed" });
+	expect(await surface(maya, ["content"], "::after")).toEqual({ content: '"maya@example.com"' });
+	expect((await bounds(maya)).height).toBeGreaterThan(50);
+	const muted = await surface(omar, ["color"]);
+	expect(muted).not.toEqual(await surface(maya, ["color"]));
+	expect(await surface(omar, ["color"], "::after")).toEqual(muted);
+	await expect(omar).toBeDisabled();
+	const box = await bounds(omar);
+	await pressAt(page, hasTouch, box.left + 20, box.top + box.height / 2);
+	await expect(customer).toHaveValue("a");
+	await customer.press("ArrowUp");
+	await expect(maya).toHaveJSProperty("selected", true);
+});
+
 test("the open list has a name and passes the accessibility scan", async ({ colorScheme, page }) => {
 	await mountForm(
 		page,

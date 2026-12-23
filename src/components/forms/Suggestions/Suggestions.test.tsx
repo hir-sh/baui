@@ -1,33 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { prevented, scrolled, watchLists } from "@tests/lists/openList";
 import { createRef } from "react";
 import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 
-import { matching } from "./match";
 import Suggestions from "./Suggestions";
 
-// jsdom hides every datalist and cannot scroll. The stylesheet shows the open list under the field.
-const style = document.createElement("style");
-style.textContent = ".baui-suggest-popup datalist { display: block }";
-const scrolled = vi.fn();
-// Report whether the component took over a key: window listeners run after React's.
-const prevented = vi.fn<(defaulted: boolean) => void>();
-const listen = (event: KeyboardEvent) => {
-	prevented(event.defaultPrevented);
-};
-
-beforeEach(() => {
-	document.head.append(style);
-	window.addEventListener("keydown", listen);
-	Element.prototype.scrollIntoView = scrolled;
-});
-
-afterEach(() => {
-	style.remove();
-	window.removeEventListener("keydown", listen);
-	vi.clearAllMocks();
-});
+watchLists();
 
 const cities = [{ value: "Freiburg" }, { value: "Frankfurt", label: "Frankfurt am Main" }, { value: "Hamburg" }];
 const selected = () => screen.getAllByRole<HTMLOptionElement>("option").map((option) => option.selected);
@@ -39,7 +19,7 @@ const stop = vi.fn((event: { preventDefault: () => void }) => {
 it("keeps the native datalist until scripts load, then hydrates into a combobox", () => {
 	const [list, handleMouseDown] = [createRef<HTMLDataListElement>(), vi.fn()];
 	const listProps = { ref: list, id: "to", onMouseDown: handleMouseDown };
-	const routes = [{ value: "BER", label: "Berlin" }, { value: "Ulm" }];
+	const routes = [{ label: "Berlin", options: [{ value: "BER", label: "Tegel" }] }, { value: "Ulm" }];
 	const tree = <Suggestions aria-label="To" listProps={listProps} options={routes} type="search" />;
 	const container = document.body.appendChild(document.createElement("div"));
 	container.innerHTML = renderToString(tree);
@@ -47,8 +27,8 @@ it("keeps the native datalist until scripts load, then hydrates into a combobox"
 	const datalist = container.querySelector("datalist");
 	expect([to.getAttribute("list"), to.type, to.list]).toEqual(["to", "search", datalist]);
 	expect(to).not.toHaveAttribute("role");
-	const options = Array.from(container.querySelectorAll("option"), (option) => `${option.label}=${option.value}`);
-	expect(options).toEqual(["Berlin=BER", "Ulm=Ulm"]);
+	const options = Array.from(to.list?.options ?? [], (option) => `${option.label}=${option.value}`);
+	expect(options).toEqual(["Tegel=BER", "Ulm=Ulm"]);
 	const failed = vi.spyOn(console, "error");
 	render(tree, { container, hydrate: true });
 	expect(failed).not.toHaveBeenCalled();
@@ -113,15 +93,32 @@ it("filters as you type, announces the count and moves through options with wrap
 	expect(prevented).toHaveBeenLastCalledWith(true);
 });
 
-it("matches in the field's language, ignoring case, accents and spaces around the text", () => {
-	const places = [{ value: "Zürich" }, { value: "ISPARTA" }, { value: "FRA", label: "Frankfurt am Main" }];
-	const find = (query: string, lang?: string) => matching(places, query, lang).map(({ value }) => value);
-	expect(find(" zurich ", "de")).toEqual(["Zürich"]);
-	expect(find("ısparta", "tr")).toEqual(["ISPARTA"]);
-	expect(find("ısparta", "en")).toEqual([]);
-	expect(find("am main", "")).toEqual(["FRA"]);
-	expect(find("mainfra", "en_US")).toEqual([]);
-	expect(find("")).toHaveLength(3);
+it("groups options, finds them by both lines and skips those people cannot choose", async () => {
+	const user = userEvent.setup();
+	const customers = [
+		{ value: "Guest", disabled: true },
+		{ label: "Berlin", options: [{ value: "MB", label: "Maya Bennett", description: "maya@example.com" }] },
+		{ label: "Bonn", disabled: true, options: [{ value: "Omar", description: "omar@example.com" }] },
+		{ value: "Theo" },
+	];
+	render(<Suggestions aria-label="Customer" options={customers} />);
+	const customer = screen.getByRole("combobox");
+	await user.click(customer);
+	expect(within(screen.getByRole("group", { name: "Berlin" })).getAllByRole("option")).toHaveLength(1);
+	expect(screen.getAllByRole("option").map((option) => option.matches(":disabled"))).toEqual([
+		true,
+		false,
+		true,
+		false,
+	]);
+	await user.keyboard("{ArrowUp}{ArrowUp}");
+	expect(customer).toHaveAttribute("aria-activedescendant", screen.getByRole("option", { name: /^Maya/ }).id);
+	fireEvent.change(customer, { target: { value: "example.com" } });
+	expect(screen.getAllByRole("option")).toHaveLength(2);
+	fireEvent.click(screen.getByRole("option", { name: "Omar, omar@example.com" }));
+	expect(customer).toHaveValue("example.com");
+	await user.click(screen.getByRole("option", { name: "Maya Bennett, maya@example.com" }));
+	expect(customer).toHaveValue("MB");
 });
 
 it("opens with Alt+Down, closes with Escape, Alt+Up or blur and leaves other keys alone", async () => {

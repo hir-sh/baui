@@ -75,7 +75,8 @@ it("shows nested fields and valid prop combinations through a named re-export", 
 			type Series =
 				| { data: readonly (Sample & { extra: number })[]; title: string }
 				| { data: readonly (Sample & { extra?: never })[]; title?: never };
-			declare const Player: (props: Series & { captions: Track }) => void;
+			type Mark = { at: number } | { at: number; tone: string } | { at: number; tone: "muted" };
+			declare const Player: (props: Series & { captions: Track; marks: readonly Mark[] }) => void;
 			export default Player;
 		`,
 	);
@@ -86,6 +87,9 @@ it("shows nested fields and valid prop combinations through a named re-export", 
 		{ name: "src", type: "string", optional: false },
 		{ name: "language", type: "string", optional: false },
 	]);
+	// A field that only some types of a union have shows once.
+	const marks = properties.find((prop) => prop.name === "marks");
+	expect(marks?.fields?.map((field) => field.name)).toEqual(["at", "tone"]);
 	const data = properties.find((prop) => prop.name === "data");
 	expect(data?.fields).toMatchObject([
 		{ name: "value", type: "number", optional: false },

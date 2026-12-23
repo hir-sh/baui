@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { checkSources } from "../tools/architecture/sources.ts";
+import { checkSources } from "../../tools/architecture/sources.ts";
 
 const field = "src/components/forms/Field/Field.tsx";
 const shared = "src/shared/format.ts";
