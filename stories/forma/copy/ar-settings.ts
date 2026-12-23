@@ -19,7 +19,6 @@ export const settings = {
 		lastSaved: `آخر حفظ ${f.day(2)}`,
 		saved: "تم حفظ كل التغييرات",
 		unsaved: "تغييرات غير محفوظة",
-		savedToast: "تم حفظ بيانات المتجر",
 		save: "حفظ التغييرات",
 		alerts: "الإشعارات",
 		newOrders: "الطلبات الجديدة",

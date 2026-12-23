@@ -6,7 +6,7 @@ import { preview } from "vite";
 
 import { inspectApi } from "./package/api.ts";
 import { inLanes, workers } from "./parallel.ts";
-import { checkRows, storyId, storyPaths } from "./storybookCoverage.ts";
+import { checkRows, isComponent, storyId, storyPaths } from "./storybookCoverage.ts";
 import { review } from "./visual/review.ts";
 
 type Catalog = ReturnType<typeof inspectApi>["catalog"];
@@ -36,7 +36,7 @@ const check = async (page: Page, url: string, component: Catalog["exports"][numb
 const controls = async (browser: Browser, base: string, ids: Map<string, string>) => {
 	// Read declarations independently of the JSON used by the stories.
 	const { catalog } = inspectApi(resolve("dist"), resolve("dist/index.d.ts"));
-	const components = catalog.exports.filter((entry) => entry.runtime && entry.name !== "tokens");
+	const components = catalog.exports.filter(isComponent);
 	const counts = await inLanes(workers(1, 0.25), components, async () => {
 		const page = await browser.newPage();
 		page.setDefaultTimeout(10000);

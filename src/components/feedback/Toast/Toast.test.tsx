@@ -67,16 +67,23 @@ it("hands the live region to a callback ref and cleans up on unmount", () => {
 					seen("detached");
 				};
 			}}
-		/>,
+			duration={1000}
+		>
+			Saved
+		</Toast>,
 	);
 	const toast = screen.getByRole("status");
 	expect(seen).toHaveBeenCalledExactlyOnceWith(toast);
-	const remove = vi.spyOn(toast, "removeEventListener");
+	expect(vi.getTimerCount()).toBe(1);
 	unmount();
 	expect(seen).toHaveBeenLastCalledWith("detached");
-	const removed = remove.mock.calls.map(([type]) => type);
-	expect(removed).toHaveLength(4);
-	expect(removed).toEqual(expect.arrayContaining(["focusin", "focusout", "pointerenter", "pointerleave"]));
+	for (const type of ["focusin", "focusout", "pointerenter", "pointerleave"]) {
+		fireEvent(toast, new Event(type));
+	}
+	fireEvent(document, new Event("visibilitychange"));
+	fireEvent.focus(window);
+	fireEvent.blur(window);
+	expect(vi.getTimerCount()).toBe(0);
 });
 
 it("keeps holding when a message appears under the pointer", () => {
