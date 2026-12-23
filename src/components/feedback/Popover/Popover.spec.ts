@@ -169,3 +169,42 @@ test("a popover that closes leaves the sidebar's drawer and the section around i
 	await page.keyboard.press("Escape");
 	await expect(opener).toBeHidden();
 });
+
+test("a preferred side wins over the roomier one and gives way when the panel does not fit", async ({
+	colorScheme,
+	page,
+}) => {
+	const place = (side: "bottom" | "top", offset: string, lines: number) =>
+		openUI(
+			page,
+			h(
+				"div",
+				{ style: { insetBlockStart: offset, insetInline: 0, position: "fixed", textAlign: "center" } },
+				h("button", { popoverTarget: "rates", type: "button" }, "Rates"),
+				h(
+					Popover,
+					{ "aria-label": "Rates", id: "rates", side },
+					h("div", { style: { blockSize: `${String(lines)}rem` } }, "Standard delivery takes three days."),
+				),
+			),
+			colorScheme,
+		);
+	const panel = page.getByRole("region", { name: "Rates" });
+	const button = page.getByRole("button", { name: "Rates" });
+	const open = async () => {
+		await button.click();
+		await expect(panel).toBeInViewport({ ratio: 1 });
+		return checkAnchored(panel, button, true);
+	};
+	await page.setViewportSize({ width: 390, height: 700 });
+	await place("top", "40%", 6);
+	expect(await open()).toBe("top");
+	await place("bottom", "60%", 6);
+	expect(await open()).toBe("bottom");
+	await place("top", "4%", 6);
+	expect(await open()).toBe("bottom");
+	// Taller than either side, the panel stays whole in the middle of the screen.
+	await place("top", "45%", 34);
+	await button.click();
+	await expect(panel).toBeInViewport({ ratio: 1 });
+});

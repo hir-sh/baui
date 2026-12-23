@@ -122,9 +122,7 @@ const Tooltip = ({
 				id={id}
 				popover="hint"
 				role="tooltip"
-				onToggle={(event) => {
-					direct(onToggle)(event);
-				}}
+				onToggle={direct(onToggle)}
 			>
 				<span>{tip}</span>
 			</span>

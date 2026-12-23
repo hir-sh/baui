@@ -86,13 +86,7 @@ const Profile = () => {
 				<small>olivia@forma.example</small>
 			</p>
 			<Ui.Divider />
-			<Ui.Link
-				href="#settings"
-				variant="quiet"
-				onClick={({ currentTarget }) => {
-					currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
-				}}
-			>
+			<Ui.Link href="#settings" variant="quiet">
 				{t.nav.settings} {icon("arrow")}
 			</Ui.Link>
 			<Ui.Button className="phone" popoverTarget="preferences" variant="secondary">
