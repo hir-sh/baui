@@ -1,10 +1,20 @@
 import { bounds } from "@e2e/bounds";
-import { checkFocus } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
 
+import Kbd from "@/components/foundations/Kbd";
+
 import ChatComposer from "./ChatComposer";
+
+// The frame around the field, the attachments and the buttons draws the field's states.
+const frameOf = (field: Locator) => field.locator("..");
+const checkRing = async (field: Locator) => {
+	await expect(frameOf(field)).toHaveCSS("outline-style", "solid");
+	await expect(frameOf(field)).toHaveCSS("outline-width", "2px");
+	await expect(field).toHaveCSS("outline-style", "none");
+};
 
 test("posts multiline messages to the form action without hydration", async ({ colorScheme, noScripts, page }) => {
 	const form = h(
@@ -18,7 +28,8 @@ test("posts multiline messages to the form action without hydration", async ({ c
 		await browser.bringToFront();
 		const input = browser.getByRole("textbox", { name: "Reply" });
 		await browser.keyboard.press("Tab");
-		await checkFocus(input);
+		await expect(input).toBeFocused();
+		await checkRing(input);
 		await input.fill("Hi\nKit");
 		const request = browser.waitForRequest("**/reply");
 		await browser.getByRole("button", { name: "Send" }).press("Enter");
@@ -47,10 +58,7 @@ test("a closed conversation disables the reply and its actions with or without s
 	}
 });
 
-test("keeps send beside the field, grows the field without a grip and stacks in a narrow panel", async ({
-	colorScheme,
-	page,
-}) => {
+test("holds the field and its buttons in one frame that grows with the text", async ({ colorScheme, page }) => {
 	const composer = (width: string, label: string) =>
 		h(
 			"div",
@@ -62,26 +70,93 @@ test("keeps send beside the field, grows the field without a grip and stacks in 
 					label,
 					remaining: (left: number) => `${String(left)} left`,
 				},
+				h("button", { type: "button" }, `Attach ${label}`),
 				h("button", { type: "submit" }, `Send ${label}`),
 			),
 		);
-	await openUI(page, h("div", null, composer("40rem", "Wide"), composer("15rem", "Narrow")), colorScheme);
-	const place = async (label: string) => ({
-		field: await bounds(page.getByRole("textbox", { name: label })),
-		send: await bounds(page.getByRole("button", { name: `Send ${label}` })),
-		count: await bounds(page.getByText("80 left").nth(label === "Wide" ? 0 : 1)),
-	});
-	const wide = await place("Wide");
-	expect(wide.send.left).toBeGreaterThan(wide.field.right);
-	expect(Math.round(wide.send.bottom)).toBe(Math.round(wide.field.bottom));
-	expect(Math.round(wide.count.right)).toBe(Math.round(wide.send.right));
-	const narrow = await place("Narrow");
-	expect(narrow.send.top).toBeGreaterThan(narrow.field.bottom);
+	await openUI(page, h("div", null, composer("40rem", "Wide"), composer("13rem", "Narrow")), colorScheme);
+	for (const [index, label] of ["Wide", "Narrow"].entries()) {
+		const input = page.getByRole("textbox", { name: label });
+		const [frame, field, attach, send, count] = await Promise.all([
+			bounds(frameOf(input)),
+			bounds(input),
+			bounds(page.getByRole("button", { name: `Attach ${label}` })),
+			bounds(page.getByRole("button", { name: `Send ${label}` })),
+			bounds(page.getByText("80 left").nth(index)),
+		]);
+		// The text has the whole width, so the buttons take the row below it.
+		expect(frame.width - field.width).toBeLessThan(12);
+		expect(send.top).toBeGreaterThanOrEqual(field.bottom);
+		expect(send.bottom).toBeLessThan(frame.bottom);
+		expect(frame.right - send.right).toBeCloseTo(frame.bottom - send.bottom, 0);
+		expect(attach.left - frame.left).toBeCloseTo(frame.right - send.right, 0);
+		expect(count.top).toBeGreaterThan(frame.bottom);
+		expect(count.right).toBeCloseTo(frame.right, 0);
+	}
 	const field = page.getByRole("textbox", { name: "Wide" });
 	const sizing = await field.evaluate(() => CSS.supports("field-sizing", "content"));
 	await expect(field).toHaveCSS("resize", sizing ? "none" : "vertical");
-	const before = wide.field.height;
+	const before = (await bounds(frameOf(field))).height;
 	await field.fill("One\nTwo\nThree\nFour");
-	const after = (await bounds(field)).height;
+	const after = (await bounds(frameOf(field))).height;
 	expect(sizing ? after > before : after === before).toBe(true);
+	await field.fill("A line\n".repeat(40));
+	expect((await bounds(field)).height).toBeLessThanOrEqual(192);
+});
+
+const look = (field: Locator) =>
+	frameOf(field).evaluate((element) => {
+		const { backgroundColor, borderTopColor, outlineColor, outlineStyle } = getComputedStyle(element);
+		return { edge: borderTopColor, fill: backgroundColor, ring: outlineStyle, tint: outlineColor };
+	});
+
+// Forced colors paint every fill as the canvas and keep every edge, so there an error has a dashed ring.
+const checkLooks = async (page: Page, open: Locator, wrong: Locator, closed: Locator) => {
+	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+	const [rest, error, off] = await Promise.all([look(open), look(wrong), look(closed)]);
+	expect([rest.ring, error.ring, off.ring]).toEqual(["none", forced ? "dashed" : "solid", "none"]);
+	await open.focus();
+	await checkRing(open);
+	const focused = await look(open);
+	if (!forced) {
+		expect(new Set([rest.fill, focused.fill, off.fill]).size).toBe(3);
+		expect(error.tint).not.toBe(focused.tint);
+		expect(off.edge).toBe("rgba(0, 0, 0, 0)");
+	}
+};
+
+test("the frame shows focus with a new fill, an error in its own color and a closed field without an edge", async ({
+	colorScheme,
+	page,
+}) => {
+	const field = (label: string, props: object, disabled = false) =>
+		h(
+			ChatComposer,
+			{ disabled, field: { name: label, ...props }, label },
+			h("button", { type: "submit" }, `Send ${label}`),
+		);
+	const forms = [
+		field("Open", {}),
+		field("Wrong", { "aria-invalid": true, defaultValue: "Hi" }),
+		field("Closed", {}, true),
+	];
+	await openUI(page, h("div", null, ...forms), colorScheme);
+	const input = (name: string) => page.getByRole("textbox", { name });
+	await checkLooks(page, input("Open"), input("Wrong"), input("Closed"));
+	await expect(input("Closed")).toBeDisabled();
+});
+
+test("help that names keys shows only where people have a keyboard and still describes the field", async ({
+	colorScheme,
+	page,
+}) => {
+	const form = h(
+		ChatComposer,
+		{ field: { name: "message" }, hint: h("span", null, h(Kbd, null, "Enter"), " sends"), label: "Reply" },
+		h("button", { type: "submit" }, "Send"),
+	);
+	await openUI(page, form, colorScheme);
+	const touch = await page.evaluate(() => matchMedia("(hover: none) and (pointer: coarse)").matches);
+	await expect(page.getByText("sends")).toBeVisible({ visible: !touch });
+	await expect(page.getByRole("textbox")).toHaveAccessibleDescription("Enter sends");
 });

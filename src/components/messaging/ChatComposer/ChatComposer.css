@@ -5,38 +5,85 @@
 
 .baui-chat-composer-body {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	gap: var(--baui-space-7) var(--baui-item-gap);
-	align-items: end;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-space-7);
 	min-inline-size: 0;
 	padding: 0;
 	margin: 0;
 	border: 0;
 
-	& > :not(.baui-textarea, .baui-chat-composer-actions) {
-		grid-column: 1 / -1;
-	}
-
 	& > label {
 		font-size: var(--baui-text-md);
 		font-weight: var(--baui-weight-560);
 	}
+}
 
-	& > .baui-textarea {
+/* One field around the attachments, the text and the buttons. The frame shows the states of the text field in it, and
+   its outline covers the border. */
+.baui-chat-composer-field {
+	--baui-shape-inset: var(--baui-space-4);
+	--baui-shape-inner: calc(var(--baui-target) / 2);
+	min-inline-size: 0;
+	padding: var(--baui-space-4);
+	outline: var(--baui-space-2) none var(--baui-focus);
+	outline-offset: calc(-1 * var(--baui-space-2));
+	background: var(--baui-soft);
+	border: 1px solid var(--baui-edge);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+
+	& > .baui-textarea.baui-textarea {
+		display: block;
 		min-block-size: var(--baui-target);
 		max-block-size: 12rem;
+		padding: var(--baui-space-8) var(--baui-space-12);
 		field-sizing: content;
+		outline-style: none;
+		background: none;
+		border: 0;
 
 		@supports (field-sizing: content) {
 			resize: none;
 		}
 	}
 
-	@container (width < 17rem) {
-		grid-template-columns: minmax(0, 1fr);
+	@media (hover: hover) {
+		&:has(> :enabled:where(:not([readonly])):hover) {
+			outline-style: solid;
+		}
+	}
 
-		& > .baui-chat-composer-actions {
-			justify-content: end;
+	&:has(> .baui-textarea:focus) {
+		outline-style: solid;
+		background: var(--baui-panel);
+	}
+
+	&:has(> .baui-textarea:is([aria-invalid="true"], :user-invalid)) {
+		outline-style: solid;
+		outline-color: var(--baui-red);
+	}
+
+	&:has(> .baui-textarea:disabled) {
+		background: color-mix(in srgb, var(--baui-soft) 60%, var(--baui-panel));
+		border-color: transparent;
+	}
+
+	@media (prefers-contrast: more) {
+		border-color: var(--baui-ink);
+	}
+
+	/* Like a single field, it marks an error with dashes, and hover and focus with the highlight. */
+	@media (forced-colors: active) {
+		outline-color: Highlight;
+		outline-offset: 0;
+		border-color: CanvasText;
+
+		&:has(> .baui-textarea:is([aria-invalid="true"], :user-invalid)) {
+			outline-style: dashed;
+
+			&:where(:not(:has(> .baui-textarea:is(:hover, :focus)))) {
+				outline-color: CanvasText;
+			}
 		}
 	}
 }
@@ -52,6 +99,13 @@
 		margin-inline-start: auto;
 		font-variant-numeric: tabular-nums;
 	}
+
+	/* A phone's keyboard has no such keys. */
+	@media (hover: none) and (pointer: coarse) {
+		& > :has(.baui-kbd) {
+			display: none;
+		}
+	}
 }
 
 .baui-chat-attachments {
@@ -59,14 +113,24 @@
 	flex-wrap: wrap;
 	gap: var(--baui-space-8);
 	min-inline-size: 0;
+	padding: var(--baui-space-8) var(--baui-space-12) 0;
 }
 
 .baui-chat-composer-actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-8);
-	align-items: end;
+	align-items: center;
 	min-inline-size: 0;
+
+	/* The buttons before the first send button start the row, and it ends the row with those after it. */
+	&:not(:has(> :is([type="submit"], button:not([type])))) {
+		justify-content: end;
+	}
+
+	& > :nth-child(1 of [type="submit"], button:not([type])) {
+		margin-inline-start: auto;
+	}
 
 	& > :where(button:not([class])) {
 		max-inline-size: 100%;
