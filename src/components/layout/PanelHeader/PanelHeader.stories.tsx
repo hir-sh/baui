@@ -10,7 +10,7 @@ export default { title: "Layout/PanelHeader", component: PanelHeader };
 
 export const Playground = example("PanelHeader", {}, (props) => (
 	<Panel>
-		<PanelHeader {...props}>{props.lang === "ar" ? ar.heading : heading}</PanelHeader>
+		<PanelHeader {...(props.lang === "ar" ? ar.heading : heading)} {...props} />
 	</Panel>
 ));
 

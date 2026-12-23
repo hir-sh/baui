@@ -1,12 +1,13 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 
 import Link from "@/components/actions/Link";
+import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
 import type { Destination } from "@/types/navigation";
 
 type PanelHeaderProps = ComponentPropsWithRef<"header"> & {
-	/** Trailing link with a chevron, such as { href: "/posts", children: "All posts" }. */
+	/** Trailing link with an arrow, such as { href: "/posts", children: "All posts" }. */
 	link?: Destination & { children: ReactNode };
 	/** Short context after the children, such as a period or a count. Pass only the Heading as children with it. */
 	subtitle?: ReactNode;
@@ -20,7 +21,9 @@ const PanelHeader = ({ children, className, link, subtitle, ...props }: PanelHea
 		{link !== undefined && (
 			<Link {...link} variant="quiet">
 				{link.children}
-				<span aria-hidden="true" className="baui-chevron" data-toward="end" />
+				<Icon className="baui-link-arrow">
+					<path d="M5 12h14m-6-6 6 6-6 6" />
+				</Icon>
 			</Link>
 		)}
 	</header>

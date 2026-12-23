@@ -31,24 +31,27 @@
 	}
 }
 
+a > .baui-icon:is(.baui-new-tab, .baui-link-arrow) {
+	inline-size: var(--baui-space-16);
+	stroke-width: 2.25;
+
+	&:dir(rtl) {
+		scale: -1 1;
+	}
+}
+
 /* A quiet link has no fill, so its padding may sit outside and the arrow stays beside the label. */
 a.baui-action[data-variant="quiet"] {
 	flex-wrap: nowrap;
 	gap: var(--baui-link-gap);
-	padding-inline: var(--baui-link-pad);
+
+	--baui-action-pad: var(--baui-link-pad);
 	margin-inline-end: calc(-1 * var(--baui-link-pad));
 	font-size: var(--baui-text-md);
 	line-height: var(--baui-tight);
 
 	& > .baui-icon {
 		inline-size: var(--baui-space-16);
-	}
-}
-
-a > .baui-icon.baui-new-tab {
-	inline-size: var(--baui-space-16);
-
-	&:dir(rtl) {
-		scale: -1 1;
+		stroke-width: 2.25;
 	}
 }
