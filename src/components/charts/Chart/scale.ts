@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 import type { Tick } from "@/components/charts/Axis";
 import { roundScale } from "@/shared/scale";
 import type { ChartProps } from "@/types/chart";
@@ -13,14 +11,6 @@ const checkScale = (min: number, max: number, bars: boolean) => {
 	}
 	return (value: number) => ((value - min) * 100) / range;
 };
-
-// A digit is one ch wide, and a separator about half as wide.
-const length = ({ label }: Tick) => (label.length + label.replaceAll(/[\s.,٫٬]/gu, "").length) / 2;
-
-// Short labels fit the default gutter. Longer ones, such as "$1,250,000", widen it.
-const gutter = (ticks: readonly Tick[]): CSSProperties & Record<"--baui-chart-labels", string> => ({
-	"--baui-chart-labels": `${String(Math.max(0, ...ticks.map(length)))}ch`,
-});
 
 type ScaleOptions = Pick<ChartProps, "formatTick" | "max" | "min" | "yTicks"> & {
 	/** Every amount the scale must hold. */
@@ -37,5 +27,5 @@ export const plotScale = ({ amounts, bars, formatTick, formatValue, max, min, yT
 	const ticks: Tick[] = named
 		? named.map((label, index) => ({ label, level: (100 * index) / Math.max(1, named.length - 1) }))
 		: round.ticks.map((value) => ({ label: (formatTick ?? formatValue)(value), level: height(value) }));
-	return { height, style: gutter(ticks), ticks };
+	return { height, ticks };
 };

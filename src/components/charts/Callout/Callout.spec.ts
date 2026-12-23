@@ -60,7 +60,9 @@ test("a single series keeps its label at the point", async ({ colorScheme, page 
 	await zones.nth(2).hover();
 	await expect(tip).toHaveText("Day 3No data");
 	await expect(page.locator(".baui-chart-dot")).toHaveCount(0);
-	await expect(page.locator(".baui-chart-line")).toHaveCount(2);
+	const plot = await bounds(page.locator(".baui-chart-plot"));
+	const guide = await bounds(page.locator(".baui-chart-guide"));
+	expect((plot.bottom - guide.top) / plot.height, "Halfway between its neighbors, 100 and 80").toBeCloseTo(0.45, 2);
 });
 
 test("every name of several series keeps its sample and value in one row", async ({ colorScheme, page }) => {

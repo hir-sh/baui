@@ -41,8 +41,11 @@
 
 .baui-metric-chart > .baui-sparkline {
 	display: block;
-	inline-size: 100%;
+
+	/* Only the end keeps its padding, for the dot. The line starts at the edge of the text. */
+	inline-size: calc(100% + var(--baui-space-4));
 	block-size: var(--baui-space-40);
+	margin-inline-start: calc(-1 * var(--baui-space-4));
 
 	&:not([data-tone]) {
 		stroke: currentcolor;

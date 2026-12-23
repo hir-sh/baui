@@ -58,3 +58,23 @@ test("a reading without a line shows as a round dot in every tone", async ({ col
 	);
 	expect(new Set(looks)).toEqual(new Set(["none round 8px"]));
 });
+
+test("a gap in the data is bridged by a line that is fainter than the readings", async ({ colorScheme, page }) => {
+	const data = [40, 100, null, 80, 60].map((value, index) => ({ label: `Day ${String(index + 1)}`, value }));
+	await openUI(page, createElement(Chart, { ...unscaled, data }), colorScheme);
+	const [bridge, before, after] = await Promise.all(
+		["[data-gap]", ".baui-chart-line:not([data-gap]) >> nth=0", ".baui-chart-line:not([data-gap]) >> nth=1"].map(
+			async (part) => {
+				const line = page.locator(`.baui-chart-lines ${part}`);
+				return line.evaluate((path: SVGPathElement) => {
+					const { width, x } = path.getBBox();
+					const { opacity, strokeDasharray, strokeWidth } = getComputedStyle(path);
+					return { dashed: strokeDasharray !== "none", end: x + width, opacity, start: x, strokeWidth };
+				});
+			},
+		),
+	);
+	expect([bridge?.start, bridge?.end], "From the last reading to the next one").toEqual([before?.end, after?.start]);
+	expect(bridge).toMatchObject({ dashed: true, opacity: "0.5", strokeWidth: "1.5px" });
+	expect(before).toMatchObject({ dashed: false, opacity: "1", strokeWidth: "3px" });
+});

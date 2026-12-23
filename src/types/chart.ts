@@ -4,7 +4,8 @@ import type { ChartSeries, PlotSeries } from "@/shared/series";
 
 interface Slot {
 	label: string;
-	tick?: "major" | "minor";
+	/** Print the label under the plot. Narrow charts leave minor ones out. If no row sets this, the chart picks evenly spaced rows, as many as fit. */
+	tick?: "major" | "minor" | undefined;
 	/** Short text under the plot in place of the label, e.g. "4" for "Monday, December 4". */
 	tickLabel?: string | undefined;
 }
@@ -16,7 +17,7 @@ interface Point extends Slot {
 
 type Series =
 	| {
-			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out. */
+			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out. */
 			data: readonly (Point & { comparison?: number | null | undefined })[];
 			/** Name of the dashed comparison series, e.g. "Last year". Required when points have comparison values. */
 			comparisonLabel: string;
@@ -24,14 +25,14 @@ type Series =
 			stacked?: never;
 	  }
 	| {
-			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out. */
+			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out. */
 			data: readonly (Point & { comparison?: never })[];
 			comparisonLabel?: never;
 			series?: never;
 			stacked?: never;
 	  }
 	| {
-			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: the line breaks there and the bar is left out. */
+			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out. */
 			data: readonly (Slot & {
 				values: Readonly<Record<string, number | null | undefined>>;
 				value?: never;

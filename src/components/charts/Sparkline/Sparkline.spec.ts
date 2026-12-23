@@ -26,14 +26,22 @@ for (const dir of ["ltr", "rtl"]) {
 	});
 }
 
-test("a tile stretches its line from edge to edge of the text", async ({ colorScheme, page }) => {
+test("a tile starts its line at the edge of the text and stretches it to the other", async ({ colorScheme, page }) => {
 	const chart = createElement(Sparkline, { label: "Up from 20 to 29", values });
 	const metric = createElement(Metric, { chart, label: "Orders", style: { maxInlineSize: "20rem" }, value: "345" });
 	await openUI(page, metric, colorScheme);
 	const image = page.getByRole("img");
-	const [line, name] = await Promise.all([bounds(image), bounds(page.getByRole("term"))]);
-	expect(line.left).toBeCloseTo(name.left, 0);
-	expect(line.width).toBeGreaterThan(200);
+	const start = await page
+		.locator(".baui-sparkline > path")
+		.first()
+		.evaluate((path: SVGPathElement) => {
+			const { x, y } = path.getPointAtLength(0);
+			return new DOMPoint(x, y).matrixTransform(path.getScreenCTM() ?? undefined).x;
+		});
+	const [box, name] = await Promise.all([bounds(image), bounds(page.getByRole("term"))]);
+	expect(start).toBeCloseTo(name.left, 0);
+	expect(box.right).toBeCloseTo(name.right, 0);
+	expect(box.width).toBeGreaterThan(200);
 	const ink = await image.evaluate((node) => getComputedStyle(node).color);
 	await expect(image).toHaveCSS("stroke", ink);
 });

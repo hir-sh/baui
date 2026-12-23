@@ -1,10 +1,23 @@
 import { position } from "@/shared/plot";
+import { known } from "@/shared/scale";
 import { type FormatAmount, isComparison, type PlotSeries } from "@/shared/series";
 
 interface Samples {
 	labels: readonly string[];
 	rows: readonly PlotSeries[];
 }
+
+// Where a line passes a sample: at its amount, or on the straight line that bridges a gap. Past the outer readings it
+// stays level with the nearest one.
+const passing = (amounts: PlotSeries["amounts"], index: number) => {
+	const before = amounts.findLastIndex((amount, at) => at <= index && known(amount));
+	const after = amounts.findIndex((amount, at) => at >= index && known(amount));
+	const [from, to] = [amounts[before], amounts[after]];
+	if (known(from) && known(to) && before < after) {
+		return from + ((to - from) * (index - before)) / (after - before);
+	}
+	return known(from) ? from : to;
+};
 
 /** What the readout says about a sample: its values with their series, the main one or the total first. */
 export const sampleAt = ({ labels, rows }: Samples, index: number, bars: boolean) => {
@@ -16,7 +29,12 @@ export const sampleAt = ({ labels, rows }: Samples, index: number, bars: boolean
 				/** Place of the sample, and the width of a bar's slot, as shares of the plot. */
 				share: position(index, labels.length, bars),
 				slot: bars ? 1 / labels.length : 0,
-				values: rows.map(({ amounts, ...entry }) => ({ ...entry, value: amounts[index] })),
+				values: rows.map(({ amounts, ...entry }) => ({
+					...entry,
+					/** Amount where the line passes the sample, even in a gap. */
+					passes: passing(amounts, index),
+					value: amounts[index],
+				})),
 			};
 };
 

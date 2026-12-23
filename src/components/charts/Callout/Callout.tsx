@@ -23,11 +23,12 @@ const pair = ({ label, values: [main] }: Sample, format: FormatAmount) => (
 	</span>
 );
 
-// The label of a single line sits above its point, or below a high one that leaves no room above.
+// The label of a single line sits above its point, or below a high one that leaves no room above. In a gap it sits on
+// the line that bridges it.
 const pointLabel = (sample: Sample, { baseline, height }: Plot, format: FormatAmount) => {
 	const { share, values } = sample;
-	const value = values[0]?.value;
-	const level = within(known(value) ? height(value) : baseline);
+	const amount = values[0]?.passes;
+	const level = within(known(amount) ? height(amount) : baseline);
 	return (
 		<div
 			className="baui-chart-guide"

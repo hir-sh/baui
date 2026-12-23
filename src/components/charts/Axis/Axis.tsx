@@ -12,17 +12,15 @@ interface AxisProps {
 	ticks: readonly Tick[];
 }
 
-/** The labeled lines behind a plot. Only the line at zero is solid. */
+/** The lines behind a plot, one per label of the scale. Only the line at zero is solid. */
 const Axis = ({ baseline, ticks }: AxisProps) => (
 	<>
 		{baseline > 0 && baseline <= 100 && (
 			<div className="baui-chart-zero" style={{ insetBlockEnd: percent(baseline) }} />
 		)}
 		<div className="baui-chart-axis">
-			{ticks.map(({ label, level }) => (
-				<div key={level} data-base={level === 0 && baseline <= 0} style={{ insetBlockEnd: percent(level) }}>
-					<span>{label}</span>
-				</div>
+			{ticks.map(({ level }) => (
+				<div key={level} data-base={level === 0 && baseline <= 0} style={{ insetBlockEnd: percent(level) }} />
 			))}
 		</div>
 	</>

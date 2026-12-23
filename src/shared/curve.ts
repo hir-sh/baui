@@ -73,3 +73,19 @@ export const curve = ({ levels, start }: Run, frame: Frame) => {
 	}
 	return path;
 };
+
+/** Straight lines over the gaps between stretches, from the last reading to the next one. */
+export const bridges = (stretches: readonly Run[], frame: Frame) => {
+	const { depth } = frame;
+	const at = (index: number, level = 0) =>
+		`${String(across(3 * index, frame))} ${String(depth - (level * depth) / 100)}`;
+	const lines: string[] = [];
+	let from: string | undefined;
+	for (const { levels, start } of stretches) {
+		if (from !== undefined) {
+			lines.push(`M${from} L${at(start, levels[0])}`);
+		}
+		from = at(start + levels.length - 1, levels.at(-1));
+	}
+	return lines.join(" ");
+};

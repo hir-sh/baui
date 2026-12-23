@@ -5,6 +5,12 @@
 	stroke-dasharray: none;
 }
 
+.baui-chart-lines path[data-gap="true"] {
+	opacity: 0.5;
+	stroke-width: 1.5;
+	stroke-dasharray: 2 4;
+}
+
 @media (forced-colors: active) {
 	.baui-chart-lines stop {
 		--baui-primary: CanvasText;
