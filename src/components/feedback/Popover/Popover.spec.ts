@@ -160,9 +160,10 @@ test("a popover that closes leaves the sidebar's drawer and the section around i
 	const account = page.getByRole("region", { name: "Account" });
 	await opener.press("Enter");
 	await expect(account).toBeVisible();
+	// Browsers send the event after the change, and only one for a popover that closes before the first is sent.
+	await expect(page).toHaveTitle(/account opened$/u);
 	await page.keyboard.press("Escape");
 	await expect(account).toBeHidden();
-	// Browsers send the event after the popover has gone.
 	await expect(page).toHaveTitle(/account opened account closed$/u);
 	await expect(opener).toBeVisible();
 	await expect(opener).toBeFocused();
