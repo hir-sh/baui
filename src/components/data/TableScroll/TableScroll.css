@@ -1,0 +1,193 @@
+.baui-table-scroll {
+	position: relative;
+	min-inline-size: 0;
+	container-type: inline-size;
+	overflow-x: auto;
+	isolation: isolate;
+
+	/* What gets focus scrolls clear of the parts that stay in view. */
+	&[data-sticky-header] {
+		scroll-padding-block-start: calc(var(--baui-target) + var(--baui-space-16));
+	}
+
+	&:is([data-sticky-column="first"], [data-sticky-column="both"]) {
+		scroll-padding-inline-start: 50%;
+	}
+
+	&:is([data-sticky-column="last"], [data-sticky-column="both"]) {
+		scroll-padding-inline-end: 25%;
+	}
+}
+
+/* A totals row. The last row above it is as tall as the others. Records drop the empty cells that only fill it. */
+.baui-table {
+	/* Records set these. They have no columns, so the first one is none there. */
+	--baui-table-columns: initial;
+	--baui-table-field: initial;
+	--baui-table-field-align: initial;
+
+	& :where(tbody:has(~ tfoot) > tr > *) {
+		padding-block-end: var(--baui-table-pad);
+	}
+
+	& :where(tbody:has(~ tfoot) > tr) > [data-cell="primary"] > .baui-avatar {
+		inset-block-end: var(--baui-table-pad);
+	}
+
+	& :where(tfoot > tr > *) {
+		font-weight: var(--baui-weight-620);
+	}
+
+	& :where(tfoot > tr:first-child > *) {
+		border-block-start: 1px solid var(--baui-line);
+	}
+
+	& :where(tfoot > tr:last-child > *) {
+		padding-block-end: var(--baui-space-4);
+	}
+
+	& :where(tfoot > tr > :empty:not([hidden])) {
+		display: var(--baui-table-columns, table-cell);
+	}
+}
+
+@container (width < 44rem) {
+	/* Another column takes a line of its own in the record. A value too long for the space beside its name goes below it. Text with markup in it becomes several parts, a word space apart. */
+	.baui-table :where(tbody, tfoot) [data-cell="field"]:where(:not([hidden], tfoot > tr > :empty)) {
+		display: var(--baui-table-field, table-cell);
+		flex-basis: 100%;
+		flex-wrap: wrap;
+		grid-column: 1/-1;
+		column-gap: var(--baui-space-4);
+		align-items: baseline;
+		justify-content: end;
+		order: 3;
+		text-align: var(--baui-table-field-align, inherit);
+
+		&::before {
+			display: var(--baui-table-field, none);
+			padding-inline-end: var(--baui-space-8);
+			margin-inline-end: auto;
+			font-weight: var(--baui-weight-500);
+			color: var(--baui-mute);
+			content: attr(data-label);
+		}
+	}
+
+	/* Without a second line the order number moves up, so no field comes between it and the name. */
+	.baui-table
+		tr:not(:has(> [data-cell="secondary"], > [data-cell="status"]))
+		> :is([data-cell="id"], [data-cell="date"]) {
+		grid-row: 2;
+	}
+}
+
+/* Cells that stay in view need the color of their row. A table outside a panel can set its own. */
+:where(.baui-table-scroll) > .baui-table {
+	--baui-table-row: var(--baui-panel);
+
+	& > :where(thead) > :where(tr) > * {
+		--baui-table-row: var(--baui-soft);
+	}
+}
+
+.baui-table :where(tbody tr:has(> :first-child input[type="checkbox"]:not([role="switch"]):checked)) {
+	--baui-table-row: var(--baui-soft);
+	background: var(--baui-table-row);
+}
+
+/* The hidden header of plain records stays hidden. */
+:where(.baui-table-scroll[data-sticky-header]) > .baui-table {
+	--baui-table-header: sticky;
+
+	& > thead {
+		position: var(--baui-table-header);
+		inset-block-start: 0;
+		z-index: 2;
+	}
+
+	/* It covers the rows behind the rounded corners too, and rows fade out below it. WebKit measures a layer in the thead against the whole table, so the layer belongs to the header row. */
+	& > thead > :where(tr) {
+		position: relative;
+
+		&::after {
+			position: absolute;
+			inset-block: 0 calc(-1 * var(--baui-space-8));
+			inset-inline: 0;
+			z-index: -1;
+			pointer-events: none;
+			content: "";
+			background: linear-gradient(to top, transparent, var(--baui-table-row) var(--baui-space-8));
+
+			@media (forced-colors: active) {
+				inset-block-end: -1px;
+				background: Canvas;
+				border-block-end: 1px solid CanvasText;
+			}
+		}
+	}
+}
+
+/* The controls above records wrap to as many as three lines. What gets focus in a record scrolls clear of all three. */
+@container (width < 44rem) {
+	:where(.baui-table-scroll[data-sticky-header]) > .baui-table[data-compact="controls"] {
+		& :where(tbody, tfoot) :where(a, button, input, select, textarea, summary, [tabindex]) {
+			scroll-margin-block-start: calc(2.5 * var(--baui-target));
+		}
+	}
+}
+
+/* A first column of checkboxes keeps the next column too. A cell across several columns scrolls along. With large text on a phone a kept column would cover the others, so all of them scroll. */
+@container (width >= 14em) {
+	:where(.baui-table-scroll:is([data-sticky-column="first"], [data-sticky-column="both"]))
+		> .baui-table
+		> :where(*)
+		> :where(tr)
+		> :is(:first-child, :where([data-cell="select"]:first-child) + *):where(:not([colspan])),
+	:where(.baui-table-scroll:is([data-sticky-column="last"], [data-sticky-column="both"]))
+		> .baui-table
+		> :where(*)
+		> :where(tr)
+		> :last-child:where(:not([colspan])) {
+		/* None is no valid position, so cells of a record stay static. */
+		position: var(--baui-table-columns, sticky);
+		inset-inline: 0;
+		z-index: 1;
+		background: var(--baui-table-row);
+
+		/* The checkboxes need a known width, so the next column stays right beside them. */
+		--baui-table-box: calc(var(--baui-space-20) + 2 * var(--baui-space-16));
+
+		&:where([data-cell="select"]) {
+			min-inline-size: var(--baui-table-box);
+		}
+
+		&:where([data-cell="select"] + *) {
+			inset-inline-start: var(--baui-table-box);
+		}
+
+		/* The other columns fade out beside it. */
+		&::after {
+			position: absolute;
+			inset-block: 0;
+			inset-inline-start: 100%;
+			inline-size: var(--baui-space-8);
+			pointer-events: none;
+			content: var(--baui-table-columns, "");
+			background: linear-gradient(to right, var(--baui-table-row), transparent);
+
+			@media (forced-colors: active) {
+				inline-size: 1px;
+				background: CanvasText;
+			}
+		}
+
+		&:where(:last-child:dir(ltr), :not(:last-child):dir(rtl))::after {
+			rotate: 180deg;
+		}
+
+		&:last-child::after {
+			inset-inline: auto 100%;
+		}
+	}
+}

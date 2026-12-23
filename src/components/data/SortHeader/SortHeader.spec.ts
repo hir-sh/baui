@@ -1,3 +1,4 @@
+import { bounds } from "@e2e/bounds";
 import { enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkHoverFill } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
@@ -115,4 +116,90 @@ test("sort buttons above records wrap before they cover another control", async 
 	await enlarge(page, 390);
 	expect(await covered()).toEqual([]);
 	expect(await spills()).toEqual([]);
+});
+
+test("totals of records sorted by date keep the places above and drop empty cells", async ({ colorScheme, page }) => {
+	const cells = ["id", "primary", "secondary", "amount", "date", "field"];
+	const row = (...texts: string[]) =>
+		h(
+			"tr",
+			null,
+			cells.map((cell, index) =>
+				h(
+					"td",
+					{ "data-cell": cell, "data-label": cell === "field" ? "Reserved" : undefined, key: cell },
+					texts[index],
+				),
+			),
+		);
+	const table = (name: string, width: string, ...rest: string[]) =>
+		h(
+			DataTable,
+			{ "aria-label": name, compact: "controls", key: name, scrollProps: { style: { maxInlineSize: width } } },
+			h("thead", null, h("tr", null, h(SortHeader, { "data-cell": "date" } as object, "Date"))),
+			h("tbody", null, row("#1048", "City tote", "Bags", "$2,400", "Dec 14", "12")),
+			h("tfoot", null, row("1 order", "Total", "All", "$2,400", ...rest)),
+		);
+	const full = ["20rem", "14rem"].map((width) => table(width, width, "Dec 14", "12"));
+	await openUI(page, h("div", null, full, table("Empty", "20rem")), colorScheme);
+	for (const name of ["20rem", "14rem"]) {
+		const [above, total] = await page
+			.getByRole("table", { name })
+			.locator("tbody tr, tfoot tr")
+			.evaluateAll((lines) =>
+				lines.map((line) => {
+					const { left, top } = line.getBoundingClientRect();
+					const boxes = Array.from(line.children, (cell) => cell.getBoundingClientRect());
+					return { ends: boxes.map((box) => box.left > left + 20), tops: boxes.map((box) => box.top - top) };
+				}),
+			);
+		expect(total?.ends).toEqual(above?.ends);
+		const shifts = above?.tops.map((top, index) => Math.abs(top - (total?.tops[index] ?? 0))) ?? [];
+		expect(Math.max(...shifts), `Shift at ${name}`).toBeLessThan(6);
+	}
+	const empty = page.getByRole("table", { name: "Empty" }).locator("tfoot");
+	await expect(empty.locator("[data-cell=date]")).toBeHidden();
+	await expect(empty.locator("[data-cell=field]")).toBeHidden();
+});
+
+test("focus in a record stays clear of sort buttons that wrap above it", async ({ colorScheme, page }) => {
+	const names = Array.from({ length: 9 }, (_, index) => `Person ${String(index)}`);
+	const more = (name: string) =>
+		h("td", { "data-cell": "actions" }, h(IconButton, { "aria-label": name, variant: "quiet" }, "⋯"));
+	const table = h(
+		DataTable,
+		{
+			"aria-label": "Orders",
+			compact: "controls",
+			scrollProps: { style: { maxBlockSize: "20rem", maxInlineSize: "14rem" } },
+			stickyHeader: true,
+		},
+		h(
+			"thead",
+			null,
+			h(
+				"tr",
+				null,
+				["Date", "Status", "Amount"].map((name) => h(SortHeader, { key: name }, name)),
+			),
+		),
+		h(
+			"tbody",
+			null,
+			names.map((name) => h("tr", { key: name }, h("th", { "data-cell": "primary" }, name), more(name))),
+		),
+	);
+	await openUI(page, table, colorScheme);
+	const strip = page.locator("thead");
+	for (const resize of [() => page.setViewportSize({ width: 390, height: 844 }), () => enlarge(page, 390)]) {
+		await resize();
+		await page.getByRole("button", { name: names.at(-1) ?? "" }).focus();
+		for (const name of names.slice(0, -1).reverse()) {
+			await page.keyboard.press("Shift+Tab");
+			const control = page.getByRole("button", { name });
+			await expect(control).toBeFocused();
+			const [below, above] = [await bounds(control), await bounds(strip)];
+			expect(below.top - above.bottom, `${name} below the header`).toBeGreaterThanOrEqual(0);
+		}
+	}
 });

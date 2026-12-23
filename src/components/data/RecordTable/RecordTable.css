@@ -1,5 +1,6 @@
 /* A row's checkbox and its actions. Their press areas hang into the padding, so the marks meet the text edges. */
 .baui-table {
+	--baui-table-header: static;
 	--baui-table-hang: min((var(--baui-target) - var(--baui-space-20)) / 2, 5cqi);
 
 	& [data-cell="select"],
@@ -55,6 +56,10 @@
 }
 
 @container (width < 44rem) {
+	.baui-table :where(tfoot) {
+		margin-block-start: var(--baui-row-pad);
+	}
+
 	/* Records with controls. The checkbox and the actions get a column of their own beside the lines. */
 	.baui-table[data-compact="controls"] {
 		--baui-row-pad: var(--baui-record-pad);
@@ -65,26 +70,36 @@
 			}
 		}
 
-		& tbody {
+		& :is(tbody, tfoot) {
 			row-gap: 0;
+			margin: 0;
 		}
 
-		& :where(tbody tr:not([hidden])) {
+		& :where(:is(tbody, tfoot) tr:not([hidden])) {
 			padding: var(--baui-row-pad) var(--baui-table-hang);
 		}
 
-		& tbody :is([data-cell="select"], [data-cell="actions"]) {
+		& :is(tbody, tfoot) :is([data-cell="select"], [data-cell="actions"]) {
 			inline-size: auto;
 			padding: 0;
 		}
 
-		& tbody [data-cell="select"] {
+		& :is(tbody, tfoot) [data-cell="select"] {
 			grid-area: 1 / span 1 / -1 / primary-start;
+			min-inline-size: var(--baui-space-20);
 			margin-inline-end: var(--baui-space-8);
 		}
 
-		& tbody [data-cell="actions"] {
+		& :is(tbody, tfoot) [data-cell="actions"] {
 			grid-area: 1 / amount-end / -1 / span 1;
+			min-inline-size: calc(var(--baui-target) - var(--baui-table-hang));
+		}
+
+		/* Totals leave the same room at the sides, as wide as a checkbox and one button. */
+		@container (width >= 15.5rem) {
+			& tfoot :is([data-cell="select"], [data-cell="actions"]) {
+				display: block;
+			}
 		}
 	}
 
@@ -93,7 +108,7 @@
 			:where(thead) :where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls])
 		) {
 		& thead {
-			position: static;
+			position: var(--baui-table-header);
 			display: block;
 			inline-size: auto;
 			block-size: auto;
@@ -194,17 +209,21 @@
 		}
 
 		@container (width < 44rem) {
-			& :where(tbody tr) {
+			& :where(:is(tbody, tfoot) tr) {
 				grid-template-areas: "primary amount" "secondary status" "id date";
 				grid-template-columns: minmax(0, 1fr) fit-content(45%);
 			}
 
-			& tbody [data-cell="date"] {
+			& :is(tbody, tfoot) [data-cell="date"] {
 				display: block;
 				flex-basis: 100%;
 				grid-area: date;
 				order: 2;
 				text-align: end;
+
+				&:where(tfoot > tr > :empty) {
+					display: none;
+				}
 
 				@container (width < 15.5rem) {
 					text-align: start;
@@ -212,12 +231,12 @@
 			}
 
 			/* Without a status the date has room beside the amount. */
-			& tbody :where(tr:not(:has(> [data-cell="status"]))) > [data-cell="date"] {
+			& :is(tbody, tfoot) :where(tr:not(:has(> [data-cell="status"]))) > [data-cell="date"] {
 				flex-basis: auto;
 				order: 0;
 			}
 
-			& :is([data-cell="secondary"], [data-cell="id"]) {
+			& :is([data-cell="secondary"], [data-cell="id"], [data-cell="field"]) {
 				font-size: inherit;
 			}
 		}

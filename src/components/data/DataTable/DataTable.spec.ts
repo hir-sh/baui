@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -201,3 +201,50 @@ for (const dir of ["ltr", "rtl"]) {
 		}
 	});
 }
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`a message across all columns starts at the first column in ${dir}`, async ({ colorScheme, page }) => {
+		const text = "No matching items";
+		await openUI(
+			page,
+			h(DataTable, { "aria-label": "Stock" }, h("tbody", null, h("tr", null, h("td", { colSpan: 7 }, text)))),
+			colorScheme,
+			dir,
+		);
+		const cell = page.getByRole("cell", { name: text });
+		const gap = inline(await textBounds(cell), dir).start - inline(await bounds(cell), dir).start;
+		expect(gap).toBeLessThanOrEqual(20);
+	});
+}
+
+test("a column of numbers ends in one line, but not in a record", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const marks = [{ "data-cell": "primary" }, { "data-cell": "secondary" }, { "data-cell": "field" }];
+	const row = (name: string, ...cells: string[]) => {
+		const content = cells.map((cell, at) =>
+			h("td", { key: cell, "data-align": at > 0 ? "end" : undefined, ...(name && marks[at]) }, cell),
+		);
+		return h("tr", { key: name }, content, h("td", { "data-cell": "amount" }, `${name}$20`));
+	};
+	const rows = [row("a", "City tote", "8 boxes", "7"), row("b", "Travel bag", "12 boxes", "1,240")];
+	const open = (width: string, compact: boolean) => {
+		const props = { "aria-label": "Stock", compact, scrollProps: { style: { width } } };
+		const head = h("thead", null, row("", "Item", "Packed", "Units sold"));
+		return openUI(page, h(DataTable, props, head, h("tbody", null, rows)), colorScheme);
+	};
+	const edges = (names: string[]) =>
+		Promise.all(names.map((name) => textBounds(page.getByText(name, { exact: true }))));
+	for (const width of ["70rem", "30rem"]) {
+		await open(width, false);
+		for (const names of [
+			["Packed", "8 boxes", "12 boxes"],
+			["Units sold", "7", "1,240"],
+		]) {
+			const ends = (await edges(names)).map(({ right }) => right);
+			expect(Math.max(...ends) - Math.min(...ends), `${String(names[0])} at ${width}`).toBeLessThanOrEqual(1);
+		}
+	}
+	await open("20rem", true);
+	const [name, packed] = await edges(["City tote", "8 boxes"]);
+	expect(packed?.left, "The second line starts below the name").toBeCloseTo(name?.left ?? 0, 0);
+});
