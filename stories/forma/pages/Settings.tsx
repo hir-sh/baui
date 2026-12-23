@@ -123,6 +123,7 @@ const Reviews = () => {
 const Closures = () => {
 	const t = useCopy();
 	const { closure, setClosure } = useShop();
+	const [month, setMonth] = useState(() => iso(today).slice(0, 7));
 	const days = ({ end, start }: Closure) =>
 		end === undefined ? t.f.day(dayNumber(start)) : t.f.days(dayNumber(start), dayNumber(end));
 	return (
@@ -133,10 +134,13 @@ const Closures = () => {
 			<Ui.Calendar
 				lang={t.f.locale}
 				min={iso(today)}
-				month="2026-12"
+				month={month}
+				nextLabel={t.plan.labels.next}
+				previousLabel={t.plan.labels.previous}
 				selected={closure}
 				today={iso(today)}
 				weekStartsOn={t.plan.weekStart}
+				onMonthChange={setMonth}
 				onSelectDate={(_date, next) => {
 					setClosure(next);
 				}}
