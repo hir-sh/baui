@@ -43,9 +43,9 @@ const toggleOptions = (panel: HTMLElement, open: boolean) => {
 const followed = 'a[href]:not([download]):is(:not([target]), [target=""], [target="_self" i])';
 
 const follows = ({ altKey, ctrlKey, metaKey, nativeEvent, shiftKey }: MouseEvent) => {
-	const target = nativeEvent.composedPath().find((node) => node instanceof Element);
-	const link = target?.closest(followed);
-	return link instanceof Element && ![altKey, ctrlKey, metaKey, shiftKey].includes(true);
+	// The path also holds what a web component draws inside the link, or a link that it draws itself.
+	const link = nativeEvent.composedPath().some((node) => node instanceof Element && node.matches(followed));
+	return link && ![altKey, ctrlKey, metaKey, shiftKey].includes(true);
 };
 
 /** The native popover under Popover and Menu: its open state, the control it belongs to and closing after a followed link. */

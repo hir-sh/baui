@@ -1,4 +1,5 @@
-import { example, translated } from "@stories/example";
+import { choice, example, translated } from "@stories/example";
+import { fn } from "storybook/test";
 
 import IconButton from "@/components/actions/IconButton";
 import MenuItem from "@/components/actions/MenuItem";
@@ -52,6 +53,7 @@ export const Playground = example(
 			</Cluster>
 		</Panel>
 	),
+	{ onOpenChange: choice("Log", fn()) },
 );
 
 export const Translated = translated(Playground, { "aria-label": "إجراءات الطلب رقم ١٠٤٢" });

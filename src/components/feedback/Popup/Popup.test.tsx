@@ -44,6 +44,14 @@ it("closes after a link that leaves the page", () => {
 	expect(hidePopover).toHaveBeenCalledTimes(2);
 });
 
+it("closes after a press on an icon that a web component draws inside a link", () => {
+	const { hidePopover } = show();
+	const icon = screen.getByText("Orders").appendChild(document.createElement("shop-icon"));
+	const drawing = icon.attachShadow({ mode: "open" }).appendChild(document.createElement("i"));
+	fireEvent.click(drawing);
+	expect(hidePopover).toHaveBeenCalledOnce();
+});
+
 it("stays open for buttons and for links that open somewhere else", () => {
 	const { hidePopover } = show();
 	for (const name of ["New tab", "Export", "Refresh"]) {
