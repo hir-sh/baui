@@ -4,12 +4,13 @@ import IconButton from "@/components/actions/IconButton";
 import Progress from "@/components/feedback/Progress";
 import Input from "@/components/forms/Input";
 import Icon from "@/components/foundations/Icon";
+import VisuallyHidden from "@/components/foundations/VisuallyHidden";
 
 import { formatSize, review } from "./files";
 import { useFiles } from "./useFiles";
 
 interface UploadStatus {
-	/** Share uploaded so far, from 0 to 1. Leave it out to hide the bar. */
+	/** Share uploaded so far, from 0 to 1. At 1 a check replaces the bar. Leave it out to hide the bar. */
 	progress?: number;
 	/** Upload or server error for this file, such as "The server rejected this file." */
 	error?: string;
@@ -50,19 +51,33 @@ interface Row {
 	state: UploadStatus | undefined;
 }
 
+// A check replaces the full bar. Screen readers still read that the upload is complete.
+const bar = (id: string, done: boolean, progress: number | undefined) => {
+	if (progress === undefined) {
+		return undefined;
+	}
+	const track = <Progress aria-labelledby={id} max={1} value={progress} />;
+	return done ? <VisuallyHidden>{track}</VisuallyHidden> : track;
+};
+
+const paper = <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zv5h5" />;
+const check = <path d="m5 12.5 4.5 4.5L19 7.5" />;
+
+const outcome = (invalid: string | undefined, state: UploadStatus | undefined) => {
+	const [error, progress] = [invalid ?? state?.error, state?.progress];
+	return { done: error === undefined && progress === 1, error, progress };
+};
+
 // One picked file with its size, progress, problem and remove button.
 const fileRow = ({ alert, file, id, invalid, onRemove, removeLabel, rowKey, size, state }: Row) => {
-	const error = invalid ?? state?.error;
+	const { done, error, progress } = outcome(invalid, state);
 	return (
-		<li key={rowKey} data-invalid={error === undefined ? undefined : true}>
-			<Icon>
-				<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-				<path d="M14 3v5h5" />
-			</Icon>
+		<li key={rowKey} data-done={done || undefined} data-invalid={error === undefined ? undefined : true}>
+			<Icon>{done ? check : paper}</Icon>
 			<div>
 				<span id={id}>{file.name}</span>
 				<small>{size}</small>
-				{state?.progress !== undefined && <Progress aria-labelledby={id} max={1} value={state.progress} />}
+				{bar(id, done, progress)}
 				{error !== undefined && (
 					<small className="baui-upload-error" id={`${id}-error`} role={alert}>
 						{error}

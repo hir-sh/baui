@@ -169,21 +169,18 @@ it("ignores limits without a message, takes any type for an empty accept and let
 it("shows upload progress and server errors from the caller", () => {
 	const uploads = new Map([
 		["late.pdf", { progress: 0.4 }],
-		["done.pdf", { error: "Server rejected it." }],
+		["sent.pdf", { progress: 1 }],
+		["lost.pdf", { error: "Server rejected it.", progress: 1 }],
 		["big.pdf", { error: "Never sent." }],
 	]);
-	render(
-		<FileUpload
-			aria-label="Invoices"
-			formatSize={(bytes) => `${String(bytes)} B`}
-			maxSize={10}
-			sizeError={() => "Too big."}
-			status={(file) => uploads.get(file.name)}
-			multiple
-		/>,
-	);
-	pick(screen.getByLabelText("Invoices"), [sized("late.pdf", 5), sized("done.pdf", 5), sized("big.pdf", 50)]);
-	expect(screen.getByRole("progressbar", { name: "late.pdf" })).toHaveAttribute("value", "0.4");
+	const files = [...uploads.keys()].map((name) => sized(name, name === "big.pdf" ? 50 : 5));
+	const limit = { formatSize: (bytes: number) => `${String(bytes)} B`, maxSize: 10, sizeError: () => "Too big." };
+	render(<FileUpload aria-label="Invoices" {...limit} status={(file) => uploads.get(file.name)} multiple />);
+	pick(screen.getByLabelText("Invoices"), files);
+	const bars = screen.getAllByRole("progressbar");
+	expect(bars.map((bar) => bar.getAttribute("value"))).toEqual(["0.4", "1", "1"]);
+	// A check replaces the bar of a finished upload. Screen readers still find it.
+	expect(bars.map((bar) => bar.closest(".baui-sr") !== null)).toEqual([false, true, false]);
 	expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("late.pdf5 B");
 	expect(names("alert")).toEqual(["Server rejected it.", "Too big."]);
 });
