@@ -230,3 +230,19 @@ it("keeps Escape from closing when closedby is none and the browser lacks it", (
 	rerender(<Dialog aria-label="Upload" closedby="none" />);
 	expect(cancel()).toBe(false);
 });
+
+it("stays as it is when a dialog inside it cancels, closes or opens", () => {
+	const onOpenChange = vi.fn();
+	const view = (open: boolean) => (
+		<Dialog aria-label="Order" closedby="none" open={open} modal onOpenChange={onOpenChange}>
+			<Dialog aria-label="Refund" />
+		</Dialog>
+	);
+	const { rerender } = render(view(true));
+	const inner = screen.getByLabelText("Refund");
+	expect(fireEvent(inner, new Event("cancel", { cancelable: true }))).toBe(true);
+	closeNatively(inner);
+	rerender(view(false));
+	toggle(inner, "open");
+	expect(onOpenChange).not.toHaveBeenCalled();
+});
