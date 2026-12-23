@@ -90,6 +90,44 @@ export const PeriodSoFar = {
 	),
 };
 
+const channels = {
+	...shared,
+	data: now.map((total, index) => {
+		const shop = closed.includes(index) ? null : Math.round(total * (0.2 + (index % 4) / 40));
+		const market = Math.round(total * (0.32 - (index % 5) / 50));
+		return { ...fortnight(index), values: { online: total - market - (shop ?? 0), shop, market } };
+	}),
+	missingLabel: "Closed",
+	series: [
+		{ key: "online", label: "Online store" },
+		{ key: "shop", label: "Shops" },
+		{ key: "market", label: "Marketplace" },
+	],
+};
+
+/** Each series has its own color and dash. The readout lists them all. */
+export const SeveralSeries = {
+	render: () => (
+		<Panel>
+			<Chart {...channels} summary="The online store led every day. Shops were closed on three days." />
+		</Panel>
+	),
+};
+
+/** Parts of a total. The table adds the total of each day. */
+export const StackedBars = {
+	render: () => (
+		<Panel>
+			<Chart
+				{...channels}
+				summary="Revenue peaked at $5,240 on December 11, about two thirds of it from the online store."
+				variant="bar"
+				stacked
+			/>
+		</Panel>
+	),
+};
+
 const uptime = [99.98, 99.99, 99.95, 99.4, 99.9, 99.97, 99.99, 98.6, 99.8, 99.95, 99.99, 100, 99.99, 99.97];
 
 /** A line may start above zero. It then has no fill, and a value below the scale leaves at the edge. */

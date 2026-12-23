@@ -1,5 +1,11 @@
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
+import { openUI } from "@e2e/ui";
+import { unscaled } from "@tests/chartData";
+import { createElement } from "react";
+
+import Chart from "@/components/charts/Chart";
+import { tones } from "@/shared/tones";
 
 test("the comparison stays dashed and the readout is anchored to the curve", async ({ colorScheme, page }) => {
 	// The readout needs React in the page. Static markup from openUI never shows it.
@@ -10,8 +16,8 @@ test("the comparison stays dashed and the readout is anchored to the curve", asy
 		render(h(Chart, series));`,
 		colorScheme,
 	);
-	const main = page.locator(".baui-chart-line");
-	const comparison = page.locator(".baui-chart-comparison");
+	const main = page.locator(".baui-chart-lines .baui-chart-line");
+	const comparison = page.locator(".baui-chart-lines .baui-chart-comparison");
 	await expect(main).toHaveCSS("vector-effect", "non-scaling-stroke");
 	await expect(main).toHaveCSS("stroke-width", "3px");
 	await expect(comparison).toHaveCSS("stroke-dasharray", /5(?:px)?[ ,]+6(?:px)?/u);
@@ -35,4 +41,20 @@ test("the comparison stays dashed and the readout is anchored to the curve", asy
 			return top + height / 2;
 		});
 	expect(Math.abs(peak - dot)).toBeLessThan(2);
+});
+
+test("a reading without a line shows as a round dot in every tone", async ({ colorScheme, page }) => {
+	const series = tones.map((tone) => ({ key: tone, label: tone, tone }));
+	const values = Object.fromEntries(tones.map((tone, index) => [tone, index + 1]));
+	const chart = createElement(Chart, { ...unscaled, data: [{ label: "Mon", values }], series });
+	await openUI(page, chart, colorScheme);
+	const dots = page.locator('.baui-chart-lines [data-dots="true"]');
+	await expect(dots).toHaveCount(tones.length);
+	const looks = await dots.evaluateAll((paths) =>
+		paths.map((path) => {
+			const { strokeDasharray, strokeLinecap, strokeWidth } = getComputedStyle(path);
+			return [strokeDasharray, strokeLinecap, strokeWidth].join(" ");
+		}),
+	);
+	expect(new Set(looks)).toEqual(new Set(["none round 8px"]));
 });

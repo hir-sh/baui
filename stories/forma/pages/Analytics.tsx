@@ -1,4 +1,5 @@
 import * as Ui from "../../../src";
+import { channelPeriods } from "../chart";
 import { channels, goal } from "../data";
 import { icon } from "../icons";
 import { useCopy } from "../locale";
@@ -12,20 +13,25 @@ const Channels = () => {
 			<Ui.PanelHeader>
 				<Ui.Heading id="channels-title">{t.analytics.channels}</Ui.Heading>
 			</Ui.PanelHeader>
-			<Ui.Stack gap="md">
-				{channels.map(({ key, share, tone }) => (
-					<div key={key} className="store-channel">
-						<Ui.IconTile size="sm" tone={tone}>
-							{icon(symbols[key])}
-						</Ui.IconTile>
-						<Ui.Progress
-							label={t.analytics.channel[key]}
-							max={100}
-							value={share}
-							valueLabel={t.f.percent(share, 0)}
-						/>
-					</div>
+			<Ui.Stack gap="lg">
+				{Object.entries(channelPeriods(t)).map(([period, chart]) => (
+					<Ui.Chart key={period} {...chart} className={period} variant="bar" legend stacked />
 				))}
+				<Ui.Stack gap="md">
+					{channels.map(({ key, share, tone }) => (
+						<div key={key} className="store-channel" data-tone={tone}>
+							<Ui.IconTile size="sm" tone={tone}>
+								{icon(symbols[key])}
+							</Ui.IconTile>
+							<Ui.Progress
+								label={t.analytics.channel[key]}
+								max={100}
+								value={share}
+								valueLabel={t.f.percent(share, 0)}
+							/>
+						</div>
+					))}
+				</Ui.Stack>
 			</Ui.Stack>
 		</Ui.Panel>
 	);
@@ -103,11 +109,11 @@ export const Analytics = () => (
 	<section className="store-page" id="analytics" tabIndex={-1}>
 		<Revenue detail />
 		<Ui.Grid className="store-analytics" columns={2} minColumnWidth="lg">
+			<Channels />
 			<div className="store-stack">
-				<Channels />
 				<Goal />
+				<Film />
 			</div>
-			<Film />
 		</Ui.Grid>
 	</section>
 );

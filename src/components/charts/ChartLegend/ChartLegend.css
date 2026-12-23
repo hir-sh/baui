@@ -1,0 +1,16 @@
+.baui-chart-key {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8) var(--baui-space-20);
+	padding: 0;
+	margin: 0;
+	font-size: var(--baui-text-sm);
+	color: var(--baui-mute);
+	list-style: none;
+
+	& li {
+		display: flex;
+		gap: var(--baui-field-gap);
+		align-items: center;
+	}
+}

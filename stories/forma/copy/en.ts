@@ -1,4 +1,5 @@
-import { type ChartSummary, formats, plural } from "../format";
+import { formats, plural } from "../format";
+import { chart } from "./en-chart";
 import { chat } from "./en-chat";
 import { pages } from "./en-pages";
 import { settings } from "./en-settings";
@@ -80,24 +81,6 @@ const store = {
 		conversion: "Conversion",
 		money: f.money,
 		trend: (down: boolean, change: string) => `${down ? "Down" : "Up"} ${change} from the previous period`,
-	},
-	chart: {
-		title: "Revenue",
-		details: "Details",
-		detailsLabel: "Revenue details",
-		current: "Current period",
-		previous: "Previous period",
-		type: "Revenue chart type",
-		line: "Line chart",
-		bar: "Bar chart",
-		range: f.range,
-		date: "Date",
-		amounts: "Daily amounts",
-		csvHeader: "Date,Revenue (USD),Previous period (USD)",
-		tick: (value: number) => (value === 0 ? "$0" : `$${f.count(value / 1000)}k`),
-		caption: (range: string) => `Daily revenue in USD, ${range}`,
-		summary: ({ day, peak, previous, range, total }: ChartSummary) =>
-			`Revenue for ${range} was ${total}, up from ${previous}. The peak was ${peak} on ${day}.`,
 	},
 	orders: {
 		recent: "Recent orders",
@@ -210,4 +193,4 @@ const store = {
 	},
 };
 
-export const en = { ...store, ...pages, ...settings, chat, strangers: english };
+export const en = { ...store, ...pages, ...settings, chart, chat, strangers: english };

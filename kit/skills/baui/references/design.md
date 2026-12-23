@@ -65,7 +65,7 @@ Put a visible label above every field through `Field`. A placeholder is an examp
 
 ## Data, charts and tables
 
-- Give a `Chart` one main series and at most one dashed comparison. Label only enough dates to read the period. Leave out `max` and `yTicks` so the scale follows the data, and shorten its labels with `formatTick`. Pass `null` for a day without a reading, never 0. Write a `summary` with the period, total, comparison and peak.
+- Give a `Chart` one main series and at most one dashed comparison. Pass `series` only when people compare a few named things, up to about five, and stack bars when the total matters too. Each series gets its own color and pattern. Set `tone` where a filter removes series, so the others keep theirs. Label only enough dates to read the period. Leave out `max` and `yTicks` so the scale follows the data, and shorten its labels with `formatTick`. Pass `null` for a day without a reading, never 0. Write a `summary` with the period, total, comparison and peak.
 - An overview table shows a few recent rows and a "View all" link. The full view adds `FilterBar`, sorting and `Pagination`.
 - When a whole `ListItem` opens something, put its menu or button in `actions`, not in `trailing`. Pass `target`, `download` or `command` with `commandfor` through `rowProps`.
 - Mark `DataTable compact` cells with `data-cell` (`id`, `primary`, `secondary`, `date`, `status`, `amount`) so rows turn into compact records on phones. A header with buttons, such as `SortHeader`, keeps the full table, so on phones prefer a sort `Select` in the `FilterBar`.

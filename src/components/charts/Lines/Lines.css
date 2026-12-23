@@ -1,19 +1,13 @@
-.baui-chart-line,
-.baui-chart-comparison {
-	fill: none;
-	stroke: var(--baui-primary);
-	stroke-width: 3;
-	stroke-linecap: round;
-	vector-effect: non-scaling-stroke;
-}
-
-.baui-chart-comparison {
-	stroke: var(--baui-secondary);
-	stroke-width: 2.3;
-	stroke-dasharray: 5 6;
-}
-
-/* A reading between two gaps or beyond the scale has no line, so it shows as a dot. */
-.baui-chart-lines [data-dots="true"] {
+/* A reading between two gaps or beyond the scale has no line, so it shows as a dot. The element name lifts the
+   rule above the width and dash of each tone in Swatch.css, which comes later. */
+.baui-chart-lines path[data-dots="true"] {
 	stroke-width: 8;
+	stroke-dasharray: none;
+}
+
+@media (forced-colors: active) {
+	.baui-chart-lines stop {
+		--baui-primary: CanvasText;
+		forced-color-adjust: none;
+	}
 }

@@ -32,15 +32,11 @@
 	scale: -1 1;
 }
 
-.store .baui-chart-key {
+.store-sales .baui-chart-key {
 	flex-basis: 100%;
 	gap: 1rem;
 	order: 3;
 	font-size: 0.82rem;
-
-	& span::before {
-		border-radius: 1px;
-	}
 }
 
 .store-sales:where(:has([value="line"]:checked)) [data-variant="bar"],
@@ -48,18 +44,8 @@
 	display: none;
 }
 
-.store-sales:where(:has([value="bar"]:checked)) .baui-chart-key :where(span)::before {
-	inline-size: 0.55rem;
-	border-block-start: 0.5rem solid var(--baui-primary);
-	border-radius: 0.125rem;
-}
-
-.store-sales:where(:has([value="bar"]:checked)) .baui-chart-key :where(span + span)::before {
-	border-color: var(--baui-secondary);
-}
-
 @container (width >= 36rem) {
-	.store .baui-chart-key {
+	.store-sales .baui-chart-key {
 		flex-basis: auto;
 		gap: 1.3rem;
 		order: 0;

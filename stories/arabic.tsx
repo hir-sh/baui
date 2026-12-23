@@ -76,6 +76,11 @@ export const chart = {
 	data: sales.data.map((day, index) => ({ ...day, label: days[index] ?? day.label })),
 	formatValue: (value: number) => value.toLocaleString("ar-EG"),
 };
+export const channels = [
+	{ key: "online", label: "المتجر الإلكتروني" },
+	{ key: "shop", label: "المتاجر" },
+	{ key: "market", label: "السوق الإلكترونية" },
+];
 export const periods = (
 	<>
 		<option>الأيام السبعة الماضية</option>

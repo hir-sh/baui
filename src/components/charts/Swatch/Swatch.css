@@ -1,0 +1,166 @@
+/* The line is as long as three dashes and two gaps of the comparison. */
+.baui-chart-swatch {
+	flex: none;
+	inline-size: 1.9375rem;
+	block-size: 0.25rem;
+	overflow: visible;
+
+	&.baui-chart-fill {
+		inline-size: 0.75rem;
+		block-size: 0.75rem;
+		border-radius: var(--baui-space-3);
+	}
+}
+
+.baui-chart-line,
+.baui-chart-comparison {
+	fill: none;
+	stroke: var(--baui-primary);
+	stroke-width: 3;
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+}
+
+.baui-chart-comparison {
+	stroke: var(--baui-secondary);
+	stroke-width: 2.3;
+	stroke-dasharray: 5 6;
+}
+
+.baui-chart-line[data-tone] {
+	stroke: var(--baui-tone-solid);
+	stroke-width: 2.5;
+}
+
+/* Bars are backgrounds, which browsers leave out in print unless told otherwise. Each tone has a texture. */
+.baui-chart-fill {
+	--baui-chart-grain: color-mix(in srgb, var(--baui-panel) 38%, transparent);
+	print-color-adjust: exact;
+	background: var(--baui-primary);
+
+	&[data-comparison="true"] {
+		background: var(--baui-secondary);
+	}
+
+	&[data-tone] {
+		background-color: var(--baui-tone-solid);
+		background-position: center;
+	}
+
+	&[data-tone="yellow"] {
+		background-image: repeating-linear-gradient(45deg, transparent 0 4px, var(--baui-chart-grain) 4px 6px);
+	}
+
+	&[data-tone="pink"] {
+		background-image: radial-gradient(circle, var(--baui-chart-grain) 1.25px, transparent 1.75px);
+		background-position: 0 0;
+		background-size: 6px 6px;
+	}
+
+	&[data-tone="sky"] {
+		background-image: repeating-linear-gradient(0deg, transparent 0 4px, var(--baui-chart-grain) 4px 6px);
+	}
+
+	&[data-tone="lime"] {
+		background-image: repeating-linear-gradient(-45deg, transparent 0 4px, var(--baui-chart-grain) 4px 6px);
+	}
+
+	&[data-tone="blue"] {
+		background-image:
+			repeating-linear-gradient(45deg, transparent 0 5px, var(--baui-chart-grain) 5px 6px),
+			repeating-linear-gradient(-45deg, transparent 0 5px, var(--baui-chart-grain) 5px 6px);
+	}
+
+	&[data-tone="peach"] {
+		background-image: repeating-linear-gradient(90deg, transparent 0 4px, var(--baui-chart-grain) 4px 6px);
+	}
+
+	&[data-tone="mint"] {
+		background-image:
+			linear-gradient(var(--baui-chart-grain) 1px, transparent 1px),
+			linear-gradient(90deg, var(--baui-chart-grain) 1px, transparent 1px);
+		background-size: 6px 6px;
+	}
+
+	&[data-tone="amber"] {
+		background-image: repeating-linear-gradient(
+			-45deg,
+			transparent 0 4px,
+			var(--baui-chart-grain) 4px 5px,
+			transparent 5px 6px,
+			var(--baui-chart-grain) 6px 7px
+		);
+	}
+
+	&[data-tone="red"] {
+		background-image:
+			radial-gradient(circle at 25% 25%, var(--baui-chart-grain) 1.25px, transparent 1.75px),
+			radial-gradient(circle at 75% 75%, var(--baui-chart-grain) 1.25px, transparent 1.75px);
+		background-size: 8px 8px;
+	}
+
+	&[data-tone="green"] {
+		background-image: repeating-linear-gradient(0deg, transparent 0 3px, var(--baui-chart-grain) 3px 4px);
+	}
+}
+
+/* Each tone has its own dash, so a series is known without its color. */
+.baui-chart-line {
+	&[data-tone="yellow"] {
+		stroke-dasharray: 5 6;
+	}
+
+	&[data-tone="pink"] {
+		stroke-dasharray: 0 5;
+	}
+
+	&[data-tone="sky"] {
+		stroke-dasharray: 12 6;
+	}
+
+	&[data-tone="lime"] {
+		stroke-dasharray: 9 5 0 5;
+	}
+
+	&[data-tone="blue"] {
+		stroke-dasharray: 9 5 0 5 0 5;
+	}
+
+	&[data-tone="peach"] {
+		stroke-dasharray: 3 5 0 5;
+	}
+
+	&[data-tone="mint"] {
+		stroke-dasharray: 0 5 0 10;
+	}
+
+	&[data-tone="amber"] {
+		stroke-dasharray: 16 6 4 6;
+	}
+
+	&[data-tone="red"] {
+		stroke-dasharray: 0 9;
+	}
+
+	&[data-tone="green"] {
+		stroke-dasharray: 22 6;
+	}
+}
+
+@media (forced-colors: active) {
+	.baui-chart-fill,
+	.baui-chart-line,
+	.baui-chart-comparison {
+		--baui-chart-grain: Canvas;
+		--baui-primary: CanvasText;
+		--baui-secondary: LinkText;
+		--baui-tone-solid: CanvasText;
+		forced-color-adjust: none;
+	}
+
+	/* A pale stripe at the end of a bar must not hide where it ends. */
+	.baui-chart-fill {
+		outline: 1px solid CanvasText;
+		outline-offset: -1px;
+	}
+}
