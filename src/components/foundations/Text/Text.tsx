@@ -15,7 +15,7 @@ type TextProps = ComponentPropsWithRef<"span"> & {
 	lines?: 1 | 2 | 3;
 };
 
-/** Style inline copy. Use tabular for aligned numbers and tone="muted" for supporting text. */
+/** Style inline copy; lines makes it a block. Use tabular for aligned numbers and tone="muted" for supporting text. */
 const Text = ({ className, lines, size, tabular, tone, weight, ...props }: TextProps): ReactElement => (
 	<span
 		{...props}
