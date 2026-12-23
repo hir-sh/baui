@@ -78,6 +78,35 @@ test("Ctrl or ⌘ K opens a modal search where arrows move focus and Enter opens
 	await expect(field).toHaveValue("");
 });
 
+test("one result stands out at a time, and Enter opens the one under the pointer", async ({ colorScheme, page }) => {
+	await mount(page, colorScheme);
+	await page.mouse.move(0, 0);
+	await page.keyboard.press("ControlOrMeta+k");
+	const field = page.getByRole("textbox", { name: "Search" });
+	await expect(field).toBeFocused();
+	const results = page.locator(".baui-command");
+	const marked = async () => {
+		const looks = await Promise.all((await results.all()).slice(0, 6).map(look));
+		const plain = await look(results.last());
+		return looks.flatMap((value, index) => (value === plain ? [] : [index]));
+	};
+	expect(await marked()).toEqual([0]);
+	await results.nth(3).hover();
+	await expect.poll(marked).toEqual([3]);
+	// The arrow keys go on from the pointer, and the pointer takes over from the keys again.
+	await page.keyboard.press("ArrowDown");
+	await expect(results.nth(4)).toBeFocused();
+	expect(await marked()).toEqual([4]);
+	await results.nth(1).hover();
+	await expect.poll(marked).toEqual([1]);
+	await expect(field).toBeFocused();
+	const url = "https://fixture.test/orders/1041";
+	await page.route(url, (route) => route.fulfill({ status: 204 }));
+	const opened = page.waitForRequest(url);
+	await page.keyboard.press("Enter");
+	await opened;
+});
+
 test("the palette fits a narrow screen in RTL and says when nothing matches", async ({ colorScheme, page }) => {
 	await mount(page, colorScheme, "rtl");
 	await page.keyboard.press("ControlOrMeta+k");

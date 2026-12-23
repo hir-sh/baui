@@ -2,6 +2,7 @@ import {
 	type ComponentPropsWithRef,
 	type KeyboardEvent,
 	type MouseEvent,
+	type PointerEvent,
 	type ReactNode,
 	type Ref,
 	useEffect,
@@ -17,7 +18,7 @@ import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
 import { direct } from "@/shared/events";
 
-import { travel } from "./keys";
+import { points, travel } from "./keys";
 import { type CommandGroup, type Found, search } from "./search";
 import { listen } from "./shortcut";
 
@@ -44,12 +45,19 @@ type CommandPaletteProps = Omit<ComponentPropsWithRef<"dialog">, "children" | "o
 	onQueryChange?: (query: string) => void;
 };
 
-type Picker = (item: Found) => (event: MouseEvent<HTMLElement>) => void;
+interface Marks {
+	pick: (item: Found) => (event: MouseEvent<HTMLElement>) => void;
+	/** Key of the result under the pointer, until the keyboard takes over. */
+	pointed: string | undefined;
+	point: (key: string | undefined) => void;
+}
 
-const cross = () => (
-	<Icon>
-		<path d="m6 6 12 12M18 6 6 18" />
-	</Icon>
+const closeButton = (label: string, palette: string) => (
+	<IconButton aria-label={label} command="close" commandfor={palette} variant="quiet">
+		<Icon>
+			<path d="m6 6 12 12M18 6 6 18" />
+		</Icon>
+	</IconButton>
 );
 
 const content = (item: Found) => (
@@ -60,19 +68,39 @@ const content = (item: Found) => (
 	</>
 );
 
-const result = (item: Found, pick: Picker) =>
-	item.href === undefined ? (
-		<button className="baui-command" type="button" onClick={pick(item)}>
+const result = (item: Found, { pick, point, pointed }: Marks) => {
+	const props = {
+		className: "baui-command",
+		"data-pointed": item.key === pointed ? true : undefined,
+		onClick: pick(item),
+		onPointerMove: (event: PointerEvent<HTMLElement>) => {
+			if (points(event)) {
+				point(item.key);
+			}
+		},
+	};
+	return item.href === undefined ? (
+		<button type="button" {...props}>
 			{content(item)}
 		</button>
 	) : (
-		<a className="baui-command" href={item.href} onClick={pick(item)}>
+		<a href={item.href} {...props}>
 			{content(item)}
 		</a>
 	);
+};
 
-const results = (shown: ReturnType<typeof search>, listId: string, pick: Picker, listRef: Ref<HTMLDivElement>) => (
-	<div ref={listRef} className="baui-command-results">
+const results = (shown: ReturnType<typeof search>, listId: string, marks: Marks, listRef: Ref<HTMLDivElement>) => (
+	<div
+		ref={listRef}
+		className="baui-command-results"
+		onFocus={() => {
+			marks.point(undefined);
+		}}
+		onPointerLeave={() => {
+			marks.point(undefined);
+		}}
+	>
 		{shown.map((group) => (
 			<div key={group.key}>
 				<h2 className="baui-command-group" id={`${listId}-${group.key}`}>
@@ -80,7 +108,7 @@ const results = (shown: ReturnType<typeof search>, listId: string, pick: Picker,
 				</h2>
 				<ul aria-labelledby={`${listId}-${group.key}`}>
 					{group.items.map((item) => (
-						<li key={item.key}>{result(item, pick)}</li>
+						<li key={item.key}>{result(item, marks)}</li>
 					))}
 				</ul>
 			</div>
@@ -104,8 +132,8 @@ const clear = (update: (value: string) => void) =>
 
 /**
  * Search pages and actions from anywhere, in a modal with grouped results. Arrow keys move between
- * the search field and the results, and Enter in the field opens the first result. Searching needs
- * scripts; without them every result is a link to Tab to, and actions do nothing.
+ * the search field and the results. Enter in the field opens the marked result: the one under the pointer,
+ * else the first. Searching needs scripts; without them every result is a link to Tab to, and actions do nothing.
  */
 const CommandPalette = ({
 	className,
@@ -122,16 +150,18 @@ const CommandPalette = ({
 	...props
 }: CommandPaletteProps) => {
 	const [query, setQuery] = useState("");
+	const [pointed, setPointed] = useState<string>();
 	const listId = useId();
 	const listRef = useRef<HTMLDivElement>(null);
 	const shown = search(groups, query, filter);
 	useEffect(() => (shortcut === undefined ? undefined : listen(props.id, shortcut)), [props.id, shortcut]);
 	const update = (value: string) => {
 		setQuery(value);
+		setPointed(undefined);
 		onQueryChange?.(value);
 		listRef.current?.scrollTo({ top: 0 });
 	};
-	const pick: Picker = (item) => (event) => {
+	const pick: Marks["pick"] = (item) => (event) => {
 		event.currentTarget.closest("dialog")?.close();
 		onSelect?.(item.id, event);
 	};
@@ -157,11 +187,9 @@ const CommandPalette = ({
 						update(event.target.value);
 					}}
 				/>
-				<IconButton aria-label={closeLabel} command="close" commandfor={props.id} variant="quiet">
-					{cross()}
-				</IconButton>
+				{closeButton(closeLabel, props.id)}
 			</div>
-			{results(shown, listId, pick, listRef)}
+			{results(shown, listId, { pick, point: setPointed, pointed }, listRef)}
 			<output className="baui-command-empty">{shown.length === 0 ? empty : null}</output>
 		</Dialog>
 	);

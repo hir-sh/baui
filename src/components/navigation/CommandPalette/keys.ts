@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 
 import { rove } from "@/shared/rove";
 
@@ -11,15 +11,17 @@ const go = (event: KeyboardEvent, target: HTMLElement | undefined) => {
 	}
 };
 
-// Enter opens the first result. Home and End keep moving the caret.
+// Enter opens the marked result: the one under the pointer, else the first. The arrow keys go on from the pointer.
+// Home and End keep moving the caret.
 const fromField = (event: KeyboardEvent, stops: readonly HTMLElement[]) => {
-	const first = stops[1];
-	if (event.key === "Enter" && first) {
+	const pointed = stops.findIndex((stop) => stop.matches("[data-pointed]"));
+	const marked = stops[Math.max(pointed, 1)];
+	if (event.key === "Enter" && marked) {
 		event.preventDefault();
-		first.click();
+		marked.click();
 		return;
 	}
-	const next = arrows[event.key] === undefined ? undefined : rove(event, arrows, stops.length, 0);
+	const next = arrows[event.key] === undefined ? undefined : rove(event, arrows, stops.length, Math.max(pointed, 0));
 	go(event, next === undefined ? undefined : stops[next]);
 };
 
@@ -32,6 +34,23 @@ const fromResult = (event: KeyboardEvent, stops: readonly HTMLElement[], from: n
 	go(event, next === undefined ? undefined : stops[next]);
 };
 
+const fieldSelector = ".baui-command-search > .baui-input";
+
+/**
+ * Whether a move of the pointer marks the result under it. A finger that scrolls marks nothing. Focus on another result
+ * returns to the field, so only one result stands out.
+ */
+export const points = ({ currentTarget, pointerType }: PointerEvent<HTMLElement>) => {
+	if (pointerType === "touch") {
+		return false;
+	}
+	const { activeElement } = document;
+	if (activeElement !== currentTarget && activeElement?.matches(".baui-command") === true) {
+		currentTarget.closest("dialog")?.querySelector<HTMLElement>(fieldSelector)?.focus();
+	}
+	return true;
+};
+
 /**
  * Arrow keys move focus through the search field and the results, wrapping at both ends. Home and
  * End reach the field and the last result.
@@ -40,9 +59,7 @@ export const travel = (event: KeyboardEvent<HTMLElement>) => {
 	if (event.nativeEvent.isComposing) {
 		return;
 	}
-	const stops = Array.from(
-		event.currentTarget.querySelectorAll<HTMLElement>(".baui-command-search > .baui-input, .baui-command"),
-	);
+	const stops = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(`${fieldSelector}, .baui-command`));
 	const from = stops.findIndex((stop) => stop === document.activeElement);
 	if (from === 0) {
 		fromField(event, stops);
