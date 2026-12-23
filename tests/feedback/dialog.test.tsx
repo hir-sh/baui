@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { StrictMode } from "react";
+import { afterEach, expect, it, vi } from "vitest";
 
 import { Dialog } from "@/index";
 
@@ -82,4 +83,78 @@ it("reports a plain close after a cancel event that did not close the dialog", (
 	expect(close()).toEqual([false, "close"]);
 	cancel();
 	expect(close()).toEqual([false, "escape"]);
+});
+
+const at = (event: Event, timeStamp: number) => Object.defineProperty(event, "timeStamp", { value: timeStamp });
+
+it("goes by the time since the press began or ended", () => {
+	const { close, dialog } = open();
+	const send = (type: string, time: number, target: Element = document.body) => {
+		fireEvent(target, at(new Event(type, { bubbles: target !== dialog }), time));
+	};
+	// A back gesture right after the page loaded, before any press.
+	send("cancel", 100, dialog);
+	expect(close()).toEqual([false, "escape"]);
+	for (const [released, cancelled, reason] of [
+		[5000, 5001, "outside"],
+		[5000, 5499, "outside"],
+		[5000, 5500, "escape"],
+	] as const) {
+		send("pointerdown", 1000);
+		send("pointerup", released);
+		send("cancel", cancelled, dialog);
+		expect(close()).toEqual([false, reason]);
+	}
+});
+
+it("notices a press outside that the app keeps to itself", () => {
+	const { cancel, close } = open();
+	const button = screen.getByRole("button");
+	button.addEventListener("pointerdown", (event) => {
+		event.stopPropagation();
+	});
+	fireEvent.pointerDown(button);
+	cancel();
+	expect(close()).toEqual([false, "outside"]);
+});
+
+// jsdom has neither close() nor closedby, so the component dismisses the dialog itself.
+const lightDismiss = () => {
+	const close = vi.fn<(this: HTMLDialogElement) => void>();
+	Object.assign(HTMLDialogElement.prototype, { close });
+	return close;
+};
+
+afterEach(() => {
+	Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+});
+
+const outside = { clientX: 5, clientY: 5 };
+
+it("dismisses only the inner of two dialogs, once, when React runs its effects twice", () => {
+	const close = lightDismiss();
+	render(
+		<StrictMode>
+			<Dialog aria-label="Order" closedby="any" defaultOpen>
+				<Dialog aria-label="Refund" closedby="any" defaultOpen />
+			</Dialog>
+		</StrictMode>,
+	);
+	const refund = screen.getByRole("dialog", { name: "Refund" });
+	fireEvent.mouseDown(refund, outside);
+	fireEvent.click(refund, outside);
+	expect(close.mock.contexts).toEqual([refund]);
+});
+
+it("needs a press on the backdrop for each dismissal", () => {
+	const close = lightDismiss();
+	render(<Dialog aria-label="Filters" closedby="any" defaultOpen />);
+	const dialog = screen.getByRole("dialog");
+	// This press began before the dialog opened.
+	fireEvent.click(dialog, outside);
+	expect(close).not.toHaveBeenCalled();
+	fireEvent.mouseDown(dialog, outside);
+	fireEvent.click(dialog, outside);
+	fireEvent.click(dialog, outside);
+	expect(close).toHaveBeenCalledOnce();
 });
