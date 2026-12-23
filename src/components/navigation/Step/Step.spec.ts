@@ -32,18 +32,21 @@ const differences = (page: Page, pictures: Buffer[]) =>
 	);
 
 // No API returns the text of a CSS counter. Write the expected number into each mark instead, with the browser's own
-// format for the nearest language, and compare the pictures before and after.
-const wrongNumbers = async (page: Page, name: string, numbers: number[]) => {
+// format for the nearest language or a given one, and compare the pictures before and after.
+const wrongNumbers = async (page: Page, name: string, numbers: number[], language?: string) => {
 	const list = page.getByRole("list", { name, exact: true });
 	const marks = list.locator(".baui-step-mark");
 	await expect(marks).toHaveCount(numbers.length);
 	const painted = await list.screenshot();
-	await marks.evaluateAll((nodes, values) => {
-		for (const [index, mark] of nodes.entries()) {
-			const lang = mark.closest("[lang]")?.getAttribute("lang") ?? undefined;
-			mark.textContent = new Intl.NumberFormat(lang).format(values[index] ?? 0);
-		}
-	}, numbers);
+	await marks.evaluateAll(
+		(nodes, { given, values }) => {
+			for (const [index, mark] of nodes.entries()) {
+				const lang = given ?? mark.closest("[lang]")?.getAttribute("lang") ?? undefined;
+				mark.textContent = new Intl.NumberFormat(lang).format(values[index] ?? 0);
+			}
+		},
+		{ given: language, values: numbers },
+	);
 	return differences(page, [painted, await list.screenshot()]);
 };
 
@@ -58,9 +61,9 @@ test("a previous step can be revisited while the current one is marked", async (
 });
 
 // Every country with its own Arabic locale. Some write Western digits, such as Morocco and the Emirates.
-const countries = "001 AE BH DJ DZ EG EH ER IL IQ JO KM KW LB LY MA MR OM PS QA SA SD SO SS SY TD TN YE".split(" ");
+const countries = "AE BH DJ DZ EG EH ER IL IQ JO KM KW LB LY MA MR OM PS QA SA SD SO SS SY TD TN YE".split(" ");
 const languages = {
-	Arabic: ["ar", "AR-eg", ...countries.map((country) => `ar-${country}`)],
+	Arabic: ["AR-eg", ...countries.map((country) => `ar-${country}`)],
 	"other scripts": [
 		"fa",
 		"fa-AF",
@@ -87,6 +90,13 @@ for (const [name, tags] of Object.entries(languages)) {
 		expect(await wrongNumbers(page, name, numbers)).toBe(0);
 	});
 }
+
+test("Arabic without a country keeps Western digits", async ({ colorScheme, page }) => {
+	const steps = ["ar", "ar-001"].map((lang) => h(Step, { key: lang, lang }, lang));
+	await openUI(page, h(Stepper, { "aria-label": "Arabic", start: 40 }, steps), colorScheme);
+	// Current browsers write Western digits here. Older language data, such as Safari's on Ubuntu 24.04, does not.
+	expect(await wrongNumbers(page, "Arabic", [40, 41], "en")).toBe(0);
+});
 
 const names = ["العنوان", "الدفع", "المراجعة"];
 const steps = names.map((name) => h(Step, { key: name }, name));
