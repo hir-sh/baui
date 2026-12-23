@@ -1,38 +1,46 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { channels, dots, guide, labels, rows, series, unscaled, zones } from "@tests/chartData";
+import { channels, dots, guide, labels, rows, series, zones } from "@tests/chartData";
 import { expect, test } from "vitest";
 
 import Chart from "@/components/charts/Chart";
 
-test.each([
-	[0, "start", "true"],
-	[1, null, "false"],
-	[2, null, "true"],
-	[4, null, "false"],
-	[5, "end", "true"],
-] as const)("keeps the readout of sample %i in bounds", (index, alignment, below) => {
-	const data = [200, 176, 178, 80, 120, 190].map((value) => ({ label: String(value), value }));
-	const { container } = render(<Chart {...labels} data={data} peakIndex={index} />);
-	fireEvent.focus(screen.getByRole("slider"));
-	expect(guide(container)).toHaveAttribute("data-below", below);
-	expect(guide(container)?.firstElementChild).toHaveClass("baui-tooltip");
-	expect(guide(container)?.firstElementChild?.getAttribute("data-align")).toBe(alignment);
+const tip = (container: HTMLElement) => container.querySelector<HTMLElement>(".baui-chart-tip");
+const place = (container: HTMLElement) => {
+	const style = tip(container)?.style;
+	return [style?.getPropertyValue("--baui-chart-share"), style?.insetBlockStart];
+};
+
+test("the label of a line stands over its point, or over the higher one of two", () => {
+	const { container, rerender } = render(
+		<Chart {...labels} data={series.data.map(({ label, value }) => ({ label, value }))} />,
+	);
+	const slider = screen.getByRole("slider");
+	fireEvent.focus(slider);
+	fireEvent.change(slider, { target: { value: "3" } });
+	expect(place(container)).toEqual(["0.75", "80%"]);
+	expect(guide(container)).toHaveStyle({ insetInlineStart: "75%", insetBlockStart: "80%" });
+	expect(rows(container)).toEqual(["Thu", "40"]);
+	rerender(<Chart {...series} />);
+	expect(place(container)).toEqual(["0.75", "45%"]);
+	expect(guide(container)).toHaveStyle({ insetBlockStart: "45%" });
+	expect(rows(container)).toEqual(["Thu", "40 W", "110 W"]);
+	expect(container.querySelectorAll(".baui-chart-pair path.baui-chart-comparison")).toHaveLength(1);
 });
 
-test("lists the values beside the guide, on the side with more room", () => {
-	const { container } = render(<Chart {...series} />);
+test("lists several series beside the guide, on the side with more room", () => {
+	const { container } = render(<Chart {...channels} />);
 	const list = (index: number) => {
 		fireEvent.pointerEnter(zones(container)[index] ?? document.body);
 		const element = container.querySelector<HTMLElement>(".baui-chart-list");
 		return [element?.dataset["flipped"], element?.style.getPropertyValue("--baui-chart-lead")];
 	};
-	expect([0, 1, 2, 3, 4].map(list)).toEqual([
+	expect([0, 1, 2].map(list)).toEqual([
 		["false", "0"],
-		["false", "0.25"],
 		["false", "0.5"],
-		["true", "0.25"],
 		["true", "0"],
 	]);
+	expect(guide(container)).toHaveStyle({ insetBlockStart: "0" });
+	expect(tip(container)).toBeNull();
 });
 
 test("a missing value is named, without a dot", () => {
@@ -46,14 +54,14 @@ test("a missing value is named, without a dot", () => {
 	fireEvent.focus(slider);
 	expect(dots(container)).toEqual([["0%", "75%"]]);
 	expect(container.querySelector(".baui-chart-dot")).toHaveClass("baui-chart-comparison");
-	expect(rows(container)).toEqual(["Mon", "Power", "No data", "Previous week", "50 W"]);
+	expect(rows(container)).toEqual(["Mon", "No data", "50 W"]);
 	expect(slider).toHaveAttribute("aria-valuetext", "Mon No data, Previous week 50 W");
 	fireEvent.change(slider, { target: { value: "1" } });
 	expect(dots(container)).toEqual([["100%", "50%"]]);
 	expect(container.querySelector(".baui-chart-dot")).not.toHaveClass("baui-chart-comparison");
 	rerender(<Chart {...labels} data={[{ label: "Mon", value: null }]} min={-200} />);
 	expect(dots(container)).toEqual([]);
-	expect(guide(container), "The label stands on the zero line").toHaveStyle({ insetBlockStart: "50%" });
+	expect(tip(container), "The label stands on the zero line").toHaveStyle({ insetBlockStart: "50%" });
 	expect(rows(container)).toEqual(["Mon", "–"]);
 });
 
@@ -64,7 +72,7 @@ test("the label of a missing day stands where the line bridges it, or level with
 	fireEvent.focus(slider);
 	const heights = data.map((_, index) => {
 		fireEvent.change(slider, { target: { value: String(index) } });
-		return guide(container)?.style.insetBlockStart;
+		return tip(container)?.style.insetBlockStart;
 	});
 	expect(heights).toEqual(["0%", "0%", "25%", "50%", "75%", "75%"]);
 });
@@ -74,7 +82,7 @@ test("a value beyond the scale is marked at the edge and read out in full", () =
 	const { container } = render(<Chart {...labels} data={data} />);
 	fireEvent.focus(screen.getByRole("slider"));
 	expect(dots(container)).toEqual([["0%", "0%"]]);
-	expect(guide(container)).toHaveAttribute("data-below", "true");
+	expect(place(container)).toEqual(["0", "0%"]);
 	expect(rows(container)).toEqual(["500", "500"]);
 	fireEvent.change(screen.getByRole("slider"), { target: { value: "1" } });
 	expect(dots(container)).toEqual([["100%", "100%"]]);
@@ -96,37 +104,41 @@ test("reads out every series by name, with a sample of its line", () => {
 	]);
 });
 
-const band = (container: HTMLElement) => {
-	const style = container.querySelector<HTMLElement>(".baui-chart-band")?.style;
-	return style && [style.insetInlineStart, style.inlineSize];
+// The bars drawn again under the pointer: their slot, and the place and height of each.
+const strong = (container: HTMLElement) => {
+	const band = container.querySelector<HTMLElement>(".baui-chart-band");
+	const bars = band?.querySelectorAll<HTMLElement>(".baui-chart-fill") ?? [];
+	return [
+		[band?.style.insetInlineStart, band?.style.inlineSize],
+		...Array.from(bars, ({ style }) => [style.insetBlockEnd, style.blockSize]),
+	];
 };
 
-test("a band covers the slot of a bar, with the list beside it", () => {
+test("the bars under the pointer are drawn again in place, with the label over the highest", () => {
 	const { container } = render(<Chart {...series} variant="bar" />);
-	const at = (index: number) => {
-		fireEvent.pointerEnter(zones(container)[index] ?? document.body);
-		const list = container.querySelector<HTMLElement>(".baui-chart-list");
-		return [band(container), list?.dataset["flipped"], list?.style.getPropertyValue("--baui-chart-lead")];
-	};
-	expect(at(0)).toEqual([["0%", "20%"], "false", "0.2"]);
-	expect(at(4)).toEqual([["80%", "20%"], "true", "0.2"]);
+	fireEvent.pointerEnter(zones(container)[3] ?? document.body);
+	expect(strong(container)).toEqual([
+		["60%", "20%"],
+		["0%", "20%"],
+		["0%", "55%"],
+	]);
+	expect(place(container)).toEqual(["0.7", "45%"]);
+	expect(rows(container)).toEqual(["Thu", "40 W", "110 W"]);
 	expect(dots(container)).toEqual([]);
 	expect(guide(container)).toBeNull();
-	expect(container.querySelectorAll(".baui-chart-rows .baui-chart-fill")).toHaveLength(2);
+	expect(container.querySelectorAll(".baui-chart-pair .baui-chart-fill")).toHaveLength(1);
 });
 
-test("the label of a single bar stands beside its slot, clear of the bar", () => {
-	const data = [50, -50, 20].map((value, index) => ({ label: `Day ${String(index)}`, value }));
-	const { container } = render(<Chart {...unscaled} data={data} variant="bar" />);
-	fireEvent.pointerEnter(zones(container)[0] ?? document.body);
-	expect(band(container)).toEqual(["0%", "33.333%"]);
-	expect(guide(container)).toBeNull();
-	const label = container.querySelector<HTMLElement>(".baui-chart-list");
-	expect(label).toHaveAttribute("data-flipped", "false");
-	expect(label).toHaveTextContent(/^Day 050$/u);
-	expect(rows(container)).toEqual(["Day 0", "50"]);
-	fireEvent.pointerEnter(zones(container)[2] ?? document.body);
-	expect(container.querySelector(".baui-chart-list")).toHaveAttribute("data-flipped", "true");
+test("the label of a bar below zero stands on the zero line", () => {
+	const data = [50, -50].map((value, index) => ({ label: `Day ${String(index)}`, value }));
+	const { container } = render(<Chart {...labels} data={data} min={-200} variant="bar" />);
+	fireEvent.pointerEnter(zones(container)[1] ?? document.body);
+	expect(strong(container)).toEqual([
+		["50%", "50%"],
+		["37.5%", "12.5%"],
+	]);
+	expect(place(container)).toEqual(["0.75", "50%"]);
+	expect(rows(container)).toEqual(["Day 1", "-50"]);
 });
 
 test("a stack reads out its total first, without a sample", () => {

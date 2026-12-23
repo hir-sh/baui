@@ -11,28 +11,31 @@
 	border-inline-start: 1px dashed var(--baui-primary);
 }
 
-/* The slot of the bars under the readout. It lies behind them, so they keep their color. */
+/* The bars under the pointer, drawn again over the others in a stronger color. */
 .baui-chart-band {
 	position: absolute;
 	inset-block: 0;
-	z-index: -1;
-	background: var(--baui-hover);
-	border-radius: var(--baui-space-4);
 
 	@media (forced-colors: active) {
-		border: 1px solid Highlight;
+		outline: 1px solid Highlight;
+		outline-offset: -1px;
+	}
+
+	@media (forced-colors: none) {
+		& .baui-chart-fill {
+			--baui-chart-mark: var(--baui-chart-series-strong);
+		}
 	}
 }
 
 .baui-chart-dot {
 	position: absolute;
 	box-sizing: content-box;
-	inline-size: 0.68rem;
-	aspect-ratio: 1;
+	inline-size: 0.6rem;
+	block-size: 0.6rem;
 	background: var(--baui-chart-mark);
 	border: 3px solid var(--baui-panel);
 	border-radius: 50%;
-	box-shadow: 0 0 0 var(--baui-space-4) color-mix(in srgb, var(--baui-primary) 18%, transparent);
 	translate: -50% -50%;
 
 	&:dir(rtl) {
@@ -43,7 +46,7 @@
 .baui-chart-dot.baui-chart-comparison,
 .baui-chart-dot[data-tone] {
 	inline-size: 0.5rem;
-	box-shadow: none;
+	block-size: 0.5rem;
 }
 
 /* Points of several series often sit close together. */
@@ -56,6 +59,7 @@
 	--baui-chart-lead: 0;
 	position: absolute;
 	inset: 0;
+	z-index: 2;
 	display: flex;
 	align-items: start;
 
@@ -75,9 +79,49 @@
 	}
 }
 
+/* A pill above the point. It stays centered until it meets an edge of the plot. */
+.baui-chart-tip {
+	--baui-chart-share: 0;
+	position: absolute;
+	inset-inline: 0;
+	z-index: 2;
+	container-type: inline-size;
+
+	& > .baui-tooltip {
+		position: absolute;
+		inset-block-end: calc(var(--baui-chart-peak-gap) - var(--baui-space-8));
+		inset-inline-start: calc(100% * var(--baui-chart-share));
+		inline-size: max-content;
+		min-inline-size: min-content;
+		max-inline-size: 100cqi;
+		translate: clamp(-100cqi * var(--baui-chart-share), -50%, 100cqi * (1 - var(--baui-chart-share)) - 100%);
+
+		&:dir(rtl) {
+			translate: clamp(100% - 100cqi * (1 - var(--baui-chart-share)), 50%, 100cqi * var(--baui-chart-share));
+		}
+	}
+}
+
 .baui-tooltip > .baui-chart-pair {
 	display: flex;
+	flex-wrap: wrap;
+	column-gap: var(--baui-space-12);
+
+	& > :first-child {
+		margin-inline-end: calc(-1 * var(--baui-space-6));
+	}
+
+	/* A long date wraps, an amount never does. */
+	& > :not(:first-child) {
+		white-space: nowrap;
+	}
+}
+
+:where(.baui-chart-pair > .baui-chart-comparison) {
+	display: flex;
 	gap: var(--baui-space-6);
+	align-items: center;
+	font-weight: var(--baui-weight-500);
 }
 
 /* The value matters more than its date. */
@@ -110,7 +154,7 @@
 /* Without relative colors, a sample keeps the color of the plot. */
 @supports (color: oklch(from red l c h)) {
 	@media (forced-colors: none) {
-		.baui-chart-rows :is(.baui-chart-fill, .baui-chart-line, .baui-chart-comparison) {
+		.baui-chart-readout .baui-tooltip :is(.baui-chart-fill, .baui-chart-line, .baui-chart-comparison) {
 			--baui-chart-mark: var(--baui-chart-series-inverse);
 		}
 	}
@@ -168,44 +212,14 @@
 		padding-inline-start: calc(var(--baui-space-12) + var(--baui-space-4));
 	}
 
-	.baui-chart-rows .baui-chart-swatch {
+	:is(.baui-chart-rows, .baui-chart-pair) .baui-chart-swatch {
 		inline-size: var(--baui-space-12);
 	}
 }
 
-/* The label is a Tooltip tip. Its transparent block padding counts toward the gap to the point. */
-.baui-chart-guide > .baui-tooltip {
-	position: absolute;
-	inset-block-end: calc(100% + var(--baui-chart-peak-gap) - var(--baui-space-8));
-	inline-size: max-content;
-	max-inline-size: 12rem;
-	translate: -50%;
-
-	&:dir(rtl) {
-		translate: 50%;
-	}
-
-	&[data-align] {
-		translate: none;
-	}
-
-	&[data-align="start"] {
-		inset-inline-start: calc(-1 * var(--baui-space-16));
-	}
-
-	&[data-align="end"] {
-		inset-inline-end: calc(-1 * var(--baui-space-16));
-	}
-}
-
-/* High points leave no room above, so their label hangs below the dot. */
-.baui-chart-guide[data-below="true"] > .baui-tooltip {
-	inset-block: calc(var(--baui-chart-peak-gap) - var(--baui-space-8)) auto;
-}
-
 @media (forced-colors: active) {
 	/* The text of a comparison has the class of its line, which keeps its own color. */
-	.baui-chart-rows > .baui-chart-comparison {
+	:is(.baui-chart-rows, .baui-chart-pair) > .baui-chart-comparison {
 		forced-color-adjust: auto;
 	}
 

@@ -1,5 +1,6 @@
 import { type CSSProperties, Fragment } from "react";
 
+import Bars from "@/components/charts/Bars";
 import Swatch from "@/components/charts/Swatch";
 import { classes } from "@/shared/classes";
 import { percent, within } from "@/shared/plot";
@@ -8,36 +9,35 @@ import { known, tidy } from "@/shared/scale";
 import { comparisonClass, type FormatAmount, isTotal } from "@/shared/series";
 import type { Plot } from "@/types/chart";
 
-const alignment = (share: number) => {
-	if (share < 0.2) {
-		return "start";
-	}
-	return share > 0.8 ? "end" : undefined;
-};
-
-// A single series needs no name: the date and the value.
-const pair = ({ label, values: [main] }: Sample, format: FormatAmount) => (
+// The date and the value, then a comparison with a sample of its line or bar.
+const pill = ({ label, slot, values: [main, before] }: Sample, format: FormatAmount) => (
 	<span className="baui-chart-pair">
 		<span>{label}</span>
 		<span>{format(main?.value)}</span>
+		{before && (
+			<span className="baui-chart-comparison">
+				<Swatch bars={slot > 0} entry={before} />
+				{format(before.value)}
+			</span>
+		)}
 	</span>
 );
 
-// The label of a single line sits above its point, or below a high one that leaves no room above. In a gap it sits on
-// the line that bridges it.
-const pointLabel = (sample: Sample, { baseline, height }: Plot, format: FormatAmount) => {
-	const { share, values } = sample;
-	const amount = values[0]?.passes;
-	const level = within(known(amount) ? height(amount) : baseline);
+// How high the pill stands: over the highest point or bar, so it covers none of them. In a gap it stands on the line
+// that bridges it.
+const highest = ({ slot, values }: Sample, { baseline, height }: Plot) => {
+	const levels = values.map(({ passes, value }) => (slot > 0 ? value : passes)).filter(known);
+	return within(Math.max(...(levels.length > 0 ? levels.map(height) : [baseline]), slot > 0 ? baseline : 0));
+};
+
+const tip = (sample: Sample, plot: Plot, format: FormatAmount) => {
+	const style: CSSProperties & Record<"--baui-chart-share", number> = {
+		"--baui-chart-share": tidy(sample.share),
+		insetBlockStart: percent(100 - highest(sample, plot)),
+	};
 	return (
-		<div
-			className="baui-chart-guide"
-			data-below={level > 88}
-			style={{ insetInlineStart: percent(100 * share), insetBlockStart: percent(100 - level) }}
-		>
-			<span className="baui-tooltip" data-align={alignment(share)}>
-				{pair(sample, format)}
-			</span>
+		<div className="baui-chart-tip" style={style}>
+			<span className="baui-tooltip">{pill(sample, format)}</span>
 		</div>
 	);
 };
@@ -74,16 +74,16 @@ const list = ({ label, slot, values }: Sample, format: FormatAmount) => (
 	</span>
 );
 
-// Several values, and those of a bar, stand beside the guide or the slot, on the side with more room.
+// Several series stand beside the guide or the slot, on the side with more room.
 const beside = (sample: Sample, format: FormatAmount) => {
-	const { share, slot, values } = sample;
+	const { share, slot } = sample;
 	const flipped = share > 0.5;
 	const lead: CSSProperties & Record<"--baui-chart-lead", number> = {
 		"--baui-chart-lead": tidy((flipped ? 1 - share : share) + slot / 2),
 	};
 	return (
 		<div className="baui-chart-list" data-flipped={flipped} style={lead}>
-			<span className="baui-tooltip">{values.length === 1 ? pair(sample, format) : list(sample, format)}</span>
+			<span className="baui-tooltip">{list(sample, format)}</span>
 		</div>
 	);
 };
@@ -94,26 +94,32 @@ interface CalloutProps {
 	sample: Sample;
 }
 
-// A guide runs through the point of a line. A band covers the slot of a bar.
-const marker = ({ share, slot }: Sample) =>
-	slot > 0 ? (
+// The bars of the sample once more, in a stronger color.
+const strong = ({ index, label, share, slot }: Sample, plot: Plot) => {
+	const series = plot.series.map(({ amounts, ...entry }) => ({ ...entry, amounts: amounts.slice(index, index + 1) }));
+	return (
 		<div
 			className="baui-chart-band"
 			style={{ insetInlineStart: percent(100 * (share - slot / 2)), inlineSize: percent(100 * slot) }}
-		/>
-	) : (
-		<div className="baui-chart-guide" style={{ insetInlineStart: percent(100 * share), insetBlockStart: 0 }} />
+		>
+			<Bars {...plot} labels={[label]} series={series} />
+		</div>
 	);
+};
 
-/** Marks a sample in the plot with a guide and dots, or with a band over its bars, and shows its values. */
+/** Marks a sample in the plot, with a guide and dots on its lines or with stronger bars, and shows its values. */
 const Callout = ({ format, plot, sample }: CalloutProps) => {
-	const bars = sample.slot > 0;
-	const single = !bars && sample.values.length === 1;
+	const { share, slot, values } = sample;
+	const several = values.some(({ tone }) => tone !== undefined);
+	const guide = {
+		insetInlineStart: percent(100 * share),
+		insetBlockStart: several ? 0 : percent(100 - highest(sample, plot)),
+	};
 	return (
-		<div aria-hidden="true" className="baui-chart-readout" data-bars={bars}>
-			{!single && marker(sample)}
-			{!bars && dots(sample, plot)}
-			{single ? pointLabel(sample, plot, format) : beside(sample, format)}
+		<div aria-hidden="true" className="baui-chart-readout" data-bars={slot > 0}>
+			{slot > 0 ? strong(sample, plot) : <div className="baui-chart-guide" style={guide} />}
+			{slot === 0 && dots(sample, plot)}
+			{several ? beside(sample, format) : tip(sample, plot, format)}
 		</div>
 	);
 };
