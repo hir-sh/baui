@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { expect, it } from "vitest";
 
+import Sparkline from "@/components/charts/Sparkline";
+
 import Metric from "./Metric";
 
 it("pairs a formatted value with its term and a single spoken comparison", () => {
@@ -94,4 +96,14 @@ it.each([
 ])("leaves the size of a value $name to the styles", ({ value }) => {
 	render(<Metric label="Revenue" value={value} />);
 	expect(screen.getByRole("definition")).not.toHaveAttribute("style");
+});
+
+it("puts a chart under the value, with its own label", () => {
+	const chart = <Sparkline label="Orders rose from 18 to 31" values={[18, 31]} />;
+	const { container, rerender } = render(<Metric chart={chart} label="Orders" value="345" />);
+	expect(screen.getByRole("img", { name: "Orders rose from 18 to 31" }).parentElement).toBe(
+		screen.getAllByRole("definition").at(-1),
+	);
+	rerender(<Metric chart={null} label="Orders" value="345" />);
+	expect(container.querySelector(".baui-metric-chart")).toBeNull();
 });

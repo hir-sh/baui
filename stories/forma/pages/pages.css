@@ -126,33 +126,9 @@
 }
 
 /* Analytics */
-.store .store-channel {
-	--baui-primary: var(--baui-tone-solid);
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	gap: 0.75rem;
-	align-items: end;
-}
-
 .store .store-analytics > .store-stack {
 	grid-template-rows: auto 1fr;
 	align-content: stretch;
-}
-
-.store .store-goal {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 1.25rem;
-	align-items: center;
-
-	& .baui-progress-circle {
-		inline-size: 5.5rem;
-		block-size: 5.5rem;
-	}
-
-	& > .baui-stack {
-		flex: 1 1 8rem;
-	}
 }
 
 /* Products */

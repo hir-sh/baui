@@ -3,6 +3,7 @@ import { type ChartSummary, formats } from "../format";
 const f = formats("ar-EG");
 
 export const chart = {
+	stockTrend: (from: number, to: number) => `تغيّر المخزون من ${f.count(from)} إلى ${f.count(to)} في ١٤ يومًا`,
 	title: "الإيرادات",
 	details: "التفاصيل",
 	detailsLabel: "تفاصيل الإيرادات",

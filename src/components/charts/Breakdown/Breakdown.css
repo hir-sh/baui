@@ -1,0 +1,133 @@
+.baui-breakdown {
+	display: grid;
+	gap: var(--baui-space-16);
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+
+	& ul {
+		display: grid;
+		gap: var(--baui-space-10);
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+
+	/* The name wraps between words. Where its longest word leaves no room, the amounts move below it. */
+	& li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--baui-space-8);
+		align-items: baseline;
+	}
+
+	& li > :nth-child(2) {
+		flex: 1 1 min-content;
+		overflow-wrap: break-word;
+	}
+
+	& li > :nth-child(3) {
+		flex: none;
+		margin-inline-start: auto;
+		font-weight: var(--baui-weight-560);
+	}
+
+	& li > :last-child {
+		flex: none;
+		min-inline-size: 4ch;
+		color: var(--baui-mute);
+		text-align: end;
+	}
+}
+
+.baui-breakdown-whole {
+	display: grid;
+	gap: var(--baui-space-10);
+}
+
+.baui-breakdown-total {
+	font-size: var(--baui-text-heading);
+	font-weight: var(--baui-weight-580);
+	line-height: var(--baui-tight);
+}
+
+/* One bar with a gap between its parts. The track shows while there is nothing to split. */
+.baui-breakdown-parts {
+	display: flex;
+	gap: var(--baui-space-2);
+	block-size: var(--baui-space-16);
+	overflow: hidden;
+	background: var(--baui-soft);
+	border-radius: var(--baui-pill);
+
+	&:has(> *) {
+		background: none;
+	}
+
+	& > * {
+		--baui-part-from: 0%;
+		--baui-part-share: 0%;
+		flex: 0 1 var(--baui-part-share);
+		min-inline-size: 2px;
+	}
+}
+
+/* In print the ring falls back to the bar, because PDF viewers and printers do not agree on these masks. */
+@media not print {
+	.baui-breakdown[data-variant="ring"] {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--baui-space-24);
+		align-items: center;
+		justify-content: center;
+
+		& ul {
+			flex: 1 1 11rem;
+		}
+
+		& .baui-breakdown-whole {
+			place-items: center;
+			inline-size: min(9rem, 100%);
+		}
+
+		& :where(.baui-breakdown-total, .baui-breakdown-parts) {
+			grid-area: 1 / 1;
+		}
+
+		& .baui-breakdown-total {
+			max-inline-size: 6.5rem;
+			text-align: center;
+			overflow-wrap: anywhere;
+		}
+
+		/* Every part is a full disc. Its masks leave its own stretch of the ring. */
+		& .baui-breakdown-parts {
+			--baui-ring: var(--baui-space-16);
+			display: grid;
+			inline-size: 100%;
+			block-size: auto;
+			aspect-ratio: 1;
+			border-radius: 50%;
+			mask: radial-gradient(
+				farthest-side,
+				transparent calc(100% - var(--baui-ring)),
+				currentcolor calc(100% - var(--baui-ring) + 1px)
+			);
+		}
+
+		& .baui-breakdown-parts > * {
+			--baui-part-gap: min(0.3%, var(--baui-part-share) / 4);
+			grid-area: 1 / 1;
+			inline-size: 100%;
+			mask: conic-gradient(
+				transparent calc(var(--baui-part-from) + var(--baui-part-gap)),
+				currentcolor 0 calc(var(--baui-part-from) + var(--baui-part-share) - var(--baui-part-gap)),
+				transparent 0
+			);
+		}
+	}
+
+	/* A single part closes the ring. */
+	.baui-breakdown[data-variant="ring"] :only-child:where(.baui-chart-fill) {
+		mask: none;
+	}
+}

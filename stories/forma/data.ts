@@ -128,11 +128,27 @@ export const total = (entry: Order) => (products[entry.product]?.price ?? 0) * e
 export const daily = [2050, 2840, 2430, 3740, 3200, 4120, 2930, 3100, 4230, 3680, 5240, 4150, 4550, 4936];
 export const prior = [1510, 1870, 1940, 2620, 2540, 2900, 3650, 2450, 3280, 3960, 2940, 3510, 3370, 3800];
 
-// Share of revenue by sales channel, in percent.
+// The headphones in the calendar, which had just sold out.
+const received = { id: "headphones", units: 20, day: 9 };
+
+/** Units in stock at the end of each day of the fortnight. Sales in each week follow its daily revenue. */
+export const stockHistory = ({ id, sold: [units, latest], stock }: (typeof products)[number]) => {
+	const add = (amounts: readonly number[]) => amounts.reduce((sum, amount) => sum + amount, 0);
+	const sales = [
+		{ days: daily.slice(0, 7), sold: units - latest },
+		{ days: daily.slice(7), sold: latest },
+	].flatMap(({ days, sold }) => days.map((amount) => (amount * sold) / add(days)));
+	return daily.map((_, index) => {
+		const arrives = id === received.id && received.day > index + 1;
+		return stock + Math.round(add(sales.slice(index + 1))) - (arrives ? received.units : 0);
+	});
+};
+
+// Sales channels. The amounts of the two smaller ones follow.
 export const channels = [
-	{ key: "store", share: 62, tone: "lavender" },
-	{ key: "marketplace", share: 24, tone: "peach" },
-	{ key: "retail", share: 14, tone: "mint" },
+	{ key: "store", tone: "lavender" },
+	{ key: "marketplace", tone: "peach" },
+	{ key: "retail", tone: "mint" },
 ] as const;
 // Daily revenue through the two smaller channels. The online store makes the rest. The pop-up shop closes on Sundays.
 export const marketplace = [440, 750, 600, 770, 750, 1130, 660, 810, 940, 930, 1110, 1090, 1240, 1050];

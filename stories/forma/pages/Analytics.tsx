@@ -1,7 +1,6 @@
 import * as Ui from "../../../src";
 import { channelPeriods } from "../chart";
-import { channels, goal, products } from "../data";
-import { icon } from "../icons";
+import { goal, products } from "../data";
 import { useCopy } from "../locale";
 import { Revenue, Term } from "../Overview";
 
@@ -82,39 +81,29 @@ const Sales = () => {
 
 const Channels = () => {
 	const t = useCopy();
-	const symbols = { store: "store", marketplace: "bag", retail: "package" } as const;
 	return (
 		<Ui.Panel aria-labelledby="channels-title">
 			<Ui.PanelHeader>
 				<Ui.Heading id="channels-title">{t.analytics.channels}</Ui.Heading>
 			</Ui.PanelHeader>
-			<Ui.Stack gap="lg">
-				{Object.entries(channelPeriods(t)).map(([period, chart]) => (
-					<Ui.Chart key={period} {...chart} className={period} variant="bar" legend stacked />
-				))}
-				<Ui.Stack gap="md">
-					{channels.map(({ key, share, tone }) => (
-						<div key={key} className="store-channel" data-tone={tone}>
-							<Ui.IconTile size="sm" tone={tone}>
-								{icon(symbols[key])}
-							</Ui.IconTile>
-							<Ui.Progress
-								label={t.analytics.channel[key]}
-								max={100}
-								value={share}
-								valueLabel={t.f.percent(share, 0)}
-							/>
-						</div>
-					))}
+			{Object.entries(channelPeriods(t)).map(([period, { chart, items, total }]) => (
+				<Ui.Stack key={period} className={period} gap="lg">
+					<Ui.Breakdown
+						aria-labelledby="channels-title"
+						formatValue={t.f.money}
+						items={items}
+						lang={t.f.locale}
+						total={t.f.money(total)}
+					/>
+					<Ui.Chart {...chart} variant="bar" stacked />
 				</Ui.Stack>
-			</Ui.Stack>
+			))}
 		</Ui.Panel>
 	);
 };
 
 const Goal = () => {
 	const t = useCopy();
-	const share = goal.value / goal.target;
 	return (
 		<Ui.Panel aria-labelledby="goal-title">
 			<Ui.PanelHeader>
@@ -122,20 +111,17 @@ const Goal = () => {
 				<Ui.Tooltip tip={t.analytics.goalTip}>{t.analytics.goalHow}</Ui.Tooltip>
 			</Ui.PanelHeader>
 			<Ui.Stack gap="md">
-				<div className="store-goal">
-					<Ui.ProgressCircle aria-label={t.analytics.goal} value={share} />
-					<Ui.Stack gap="xs">
-						<Ui.Text size="lg" weight="strong" tabular>
-							{t.f.percent(share * 100, 0)}
-						</Ui.Text>
-						<Ui.Text tone="muted">
-							{t.analytics.goalOf(t.f.money(goal.value), t.f.money(goal.target))}
-						</Ui.Text>
-						<Ui.Text tone="muted">
-							{t.analytics.goalLeft(t.f.money(goal.target - goal.value), goal.left)}
-						</Ui.Text>
-					</Ui.Stack>
-				</div>
+				<Ui.Stack gap="xs">
+					<Ui.Progress
+						label={t.analytics.goalOf(t.f.money(goal.value), t.f.money(goal.target))}
+						max={goal.target}
+						value={goal.value}
+						valueLabel={t.f.percent((100 * goal.value) / goal.target, 0)}
+					/>
+					<Ui.Text size="sm" tone="muted">
+						{t.analytics.goalLeft(t.f.money(goal.target - goal.value), goal.left)}
+					</Ui.Text>
+				</Ui.Stack>
 				<Ui.DescriptionList layout="rows">
 					{[goal.value / goal.passed, (goal.target - goal.value) / goal.left].map((amount, index) => (
 						<div key={t.analytics.goalFacts[index]}>
