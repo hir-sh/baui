@@ -37,58 +37,52 @@ const Threads = () => (
 );
 
 const Draft = () => (
-	<Ui.Panel aria-labelledby="draft-title" tone="mint" variant="pending">
-		<Ui.Stack>
-			<Ui.Badge icon={icon("clock")} tone="warning">
-				Draft held by the agent
-			</Ui.Badge>
-			<Ui.Heading id="draft-title" level={3}>
-				Reply to {people.noor}
-			</Ui.Heading>
-			<Ui.Text>
-				Hi Noor, yes, we take groups of up to twelve on Sunday mornings. Tell us a time and we keep the long
-				table for you. A set breakfast is possible from eight people.
-			</Ui.Text>
-			<Ui.Cluster>
-				<Ui.Button variant="primary">
+	<Ui.ChatMessage
+		actions={
+			<>
+				<Ui.Button>
 					{icon("send")}
 					Send
 				</Ui.Button>
-				<Ui.Button variant="quiet">
+				<Ui.Button variant="secondary">
 					{icon("pen")}
 					Edit
 				</Ui.Button>
 				<Ui.Button variant="quiet">Don't send</Ui.Button>
-			</Ui.Cluster>
-		</Ui.Stack>
-	</Ui.Panel>
+			</>
+		}
+		draft={<>{icon("clock")} Draft held by the agent</>}
+		outgoing
+	>
+		Hi Noor, yes, we take groups of up to twelve on Sunday mornings. Tell us a time and we keep the long table for
+		you. A set breakfast is possible from eight people.
+	</Ui.ChatMessage>
 );
 
 const Conversation = () => (
-	<Ui.Panel className="agents-conversation">
-		<Ui.Chat aria-labelledby="conversation-title">
-			<Ui.Cluster justify="between">
-				<Ui.Cluster>
-					<Ui.Avatar alt="" name={people.noor} />
-					<Ui.Heading id="conversation-title">{people.noor}</Ui.Heading>
-				</Ui.Cluster>
-				<Ui.Badge icon={icon("mail")} tone="mint">
-					Email
-				</Ui.Badge>
-			</Ui.Cluster>
-			<Ui.ChatLog aria-label={`Messages with ${people.noor}`}>
-				<Ui.ChatMessage meta={<time dateTime="2026-12-08T18:40">8 Dec, 18:40</time>} sender={people.noor}>
-					Hello! Do you take group bookings for twelve on a Sunday morning? It is for a birthday.
-				</Ui.ChatMessage>
-			</Ui.ChatLog>
+	<Ui.Chat aria-labelledby="conversation-title">
+		<Ui.ChatHeader
+			avatar={<Ui.Avatar alt="" name={people.noor} size="lg" />}
+			name={people.noor}
+			nameId="conversation-title"
+			subtitle="Asks about a group booking"
+		>
+			<Ui.Badge icon={icon("mail")} tone="mint">
+				Email
+			</Ui.Badge>
+		</Ui.ChatHeader>
+		<Ui.ChatLog aria-label={`Messages with ${people.noor}`} latestLabel="Latest messages">
+			<Ui.ChatMessage meta={<time dateTime="2026-12-08T18:40">8 Dec, 18:40</time>} sender={people.noor}>
+				Hello! Do you take group bookings for twelve on a Sunday morning? It is for a birthday.
+			</Ui.ChatMessage>
 			<Draft />
-			<Ui.ChatComposer field={{ name: "reply", placeholder: "Write a reply" }} label="Reply">
-				<Ui.IconButton aria-label="Send reply" type="submit">
-					{icon("send")}
-				</Ui.IconButton>
-			</Ui.ChatComposer>
-		</Ui.Chat>
-	</Ui.Panel>
+		</Ui.ChatLog>
+		<Ui.ChatComposer field={{ name: "reply", placeholder: "Write a reply" }} label="Reply">
+			<Ui.IconButton aria-label="Send reply" type="submit">
+				{icon("send")}
+			</Ui.IconButton>
+		</Ui.ChatComposer>
+	</Ui.Chat>
 );
 
 /** Inbox: conversations on the left, the open one with the agent's held draft on the right. */

@@ -1,6 +1,9 @@
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import { type ComponentPropsWithRef, type ReactNode, useState } from "react";
 
+import Button from "@/components/actions/Button";
 import { classes } from "@/shared/classes";
+import { filled } from "@/shared/content";
+import { chain } from "@/shared/events";
 
 type LogProps = ComponentPropsWithRef<"div"> & {
 	/** Open at the newest message and follow new replies until the reader scrolls up. */
@@ -9,6 +12,18 @@ type LogProps = ComponentPropsWithRef<"div"> & {
 	earlier?: ReactNode;
 	/** Activity after the newest message, such as "Avery is typing". */
 	typing?: ReactNode;
+	/** Text of a button that jumps to the newest message, such as "Latest messages". It first shows after a scroll that ends more than half the log's height away from that message. */
+	latestLabel?: string;
+};
+
+// A log that follows replies scrolls from the end, so its newest message is at 0 and older ones are negative.
+const newest = (log: HTMLElement, follow: boolean | undefined) =>
+	follow === true ? 0 : log.scrollHeight - log.clientHeight;
+
+// The button goes away at the newest message, so focus moves to the log.
+const jump = (log: HTMLElement, follow: boolean | undefined) => {
+	log.scrollTop = newest(log, follow);
+	log.focus({ preventScroll: true });
 };
 
 /**
@@ -17,20 +32,50 @@ type LogProps = ComponentPropsWithRef<"div"> & {
  * It takes the width of its container, not of its messages. Its edges fade into the space above and below,
  * so keep the gap that Chat gives it and put extra padding on the container.
  */
-const ChatLog = ({ children, className, earlier, followLatest, tabIndex = 0, typing, ...props }: LogProps) => (
-	<div
-		className={classes("baui-chat-log", className)}
-		data-follow={followLatest}
-		role="log"
-		tabIndex={tabIndex}
-		{...props}
-	>
-		<div className="baui-chat-history">
-			{Boolean(earlier) && <div className="baui-chat-earlier">{earlier}</div>}
-			{children}
-			{Boolean(typing) && <p className="baui-chat-typing">{typing}</p>}
+const ChatLog = ({
+	children,
+	className,
+	earlier,
+	followLatest,
+	latestLabel,
+	onScroll,
+	tabIndex = 0,
+	typing,
+	...props
+}: LogProps) => {
+	// The log while its reader is away from the newest message.
+	const [away, setAway] = useState<HTMLElement>();
+	return (
+		<div
+			className={classes("baui-chat-log", className)}
+			data-follow={followLatest}
+			role="log"
+			tabIndex={tabIndex}
+			onScroll={chain(({ currentTarget: log }) => {
+				setAway(newest(log, followLatest) - log.scrollTop > log.clientHeight / 2 ? log : undefined);
+			}, onScroll)}
+			{...props}
+		>
+			<div className="baui-chat-history">
+				{Boolean(earlier) && <div className="baui-chat-earlier">{earlier}</div>}
+				{children}
+				{Boolean(typing) && <p className="baui-chat-typing">{typing}</p>}
+				{away && filled(latestLabel) && (
+					<div aria-live="off" className="baui-chat-latest">
+						<Button
+							variant="secondary"
+							onClick={() => {
+								jump(away, followLatest);
+							}}
+						>
+							<span>{latestLabel}</span>
+							<span aria-hidden="true" className="baui-chevron" />
+						</Button>
+					</div>
+				)}
+			</div>
 		</div>
-	</div>
-);
+	);
+};
 
 export default ChatLog;

@@ -1,11 +1,17 @@
+import { type RefObject, useRef } from "react";
+
 import * as Ui from "../../../src";
 import { now } from "../data";
+import { icon } from "../icons";
 import { useCopy } from "../locale";
 import { Portrait } from "../Portrait";
 import type { useRequest } from "./useRequest";
 
 export const threads = ["sophia", "james", "maya", "noah"] as const;
 export type Thread = (typeof threads)[number];
+
+// The order each customer writes about. Noah has a general question.
+const about: Partial<Record<Thread, number>> = { sophia: 1037, james: 1047, maya: 1046 };
 
 // Earlier messages load on request. Skeletons keep their place meanwhile.
 const Earlier = ({ start, state }: ReturnType<typeof useRequest>) => {
@@ -17,17 +23,19 @@ const Earlier = ({ start, state }: ReturnType<typeof useRequest>) => {
 			</Ui.Button>
 		);
 	}
-	if (state === "busy") {
-		return (
-			<output aria-busy="true" aria-label={t.chat.loading} className="store-loading">
-				<Ui.Skeleton shape="avatar" />
-				<Ui.Stack gap="xs">
-					<Ui.Skeleton />
-					<Ui.Skeleton />
-				</Ui.Stack>
-			</output>
-		);
-	}
+	return (
+		<output aria-busy="true" aria-label={t.chat.loading} className="store-loading">
+			<Ui.Skeleton shape="avatar" />
+			<Ui.Stack gap="xs">
+				<Ui.Skeleton />
+				<Ui.Skeleton />
+			</Ui.Stack>
+		</output>
+	);
+};
+
+const Loaded = () => {
+	const t = useCopy();
 	return (
 		<>
 			<h3>{t.f.day(10)}</h3>
@@ -90,65 +98,138 @@ const Sent = ({ list }: { list: readonly string[] }) => {
 	));
 };
 
+interface SuggestionProps {
+	field: RefObject<HTMLTextAreaElement | null>;
+	onDraft: (text: string) => void;
+	onSend: (text: string) => void;
+	onSettle: () => void;
+}
+
+// A reply written ahead for James. It goes out only when the merchant sends it.
+const Suggestion = ({ field, onDraft, onSend, onSettle }: SuggestionProps) => {
+	const t = useCopy();
+	// The buttons go away with the draft, so focus moves to the reply field.
+	const settle = (use?: (text: string) => void) => () => {
+		use?.(t.chat.suggestion);
+		onSettle();
+		field.current?.focus();
+	};
+	return (
+		<Ui.ChatMessage
+			actions={
+				<>
+					<Ui.Button onClick={settle(onSend)}>{t.chat.send}</Ui.Button>
+					<Ui.Button variant="secondary" onClick={settle(onDraft)}>
+						{t.chat.edit}
+					</Ui.Button>
+					<Ui.Button variant="quiet" onClick={settle()}>
+						{t.chat.discard}
+					</Ui.Button>
+				</>
+			}
+			draft={
+				<>
+					{icon("clock")} {t.chat.suggested}
+				</>
+			}
+			outgoing
+		>
+			{t.chat.suggestion}
+		</Ui.ChatMessage>
+	);
+};
+
+const Header = ({ customer }: { customer: Thread }) => {
+	const t = useCopy();
+	const order = about[customer];
+	return (
+		<Ui.ChatHeader
+			avatar={<Portrait customer={customer} size="lg" />}
+			name={t.customers[customer]}
+			nameId="chat-title"
+			subtitle={order !== undefined && t.orders.order(order)}
+		/>
+	);
+};
+
+const Messages = ({ customer, loaded }: { customer: Thread; loaded: boolean }) => {
+	const t = useCopy();
+	if (customer === "sophia") {
+		return (
+			<>
+				{loaded && <Loaded />}
+				<Sophia />
+			</>
+		);
+	}
+	return (
+		<Ui.ChatMessage
+			avatar={<Portrait customer={customer} />}
+			meta={t.chat.threads[customer].when}
+			sender={t.customers[customer]}
+		>
+			{t.chat.threads[customer].preview}
+		</Ui.ChatMessage>
+	);
+};
+
 interface ConversationProps {
 	customer: Thread;
 	draft: string;
 	earlier: ReturnType<typeof useRequest>;
 	sent: readonly string[];
+	/** Whether a suggested reply still waits for the merchant. */
+	suggested: boolean;
 	onDraft: (text: string) => void;
 	onSend: (text: string) => void;
+	onSettle: () => void;
 }
 
 /** One customer's messages with a reply field. Drafts and sent replies stay with their thread. */
-export const Conversation = ({ customer, draft, earlier, onDraft, onSend, sent }: ConversationProps) => {
+export const Conversation = ({ customer, draft, earlier, sent, suggested, ...on }: ConversationProps) => {
 	const t = useCopy();
+	const fieldRef = useRef<HTMLTextAreaElement>(null);
 	const long = customer === "sophia";
+	const loaded = earlier.state === "done";
 	return (
 		<Ui.Chat aria-labelledby="chat-title">
-			<Ui.PanelHeader>
-				<Ui.Heading id="chat-title">{t.customers[customer]}</Ui.Heading>
-			</Ui.PanelHeader>
+			<Header customer={customer} />
 			<Ui.ChatLog
 				aria-label={t.chat.log(t.customers[customer])}
-				earlier={long && <Earlier {...earlier} />}
+				earlier={long && !loaded && <Earlier {...earlier} />}
+				latestLabel={t.chat.latest}
 				typing={long && t.chat.typing}
 				followLatest
 			>
-				{long ? (
-					<Sophia />
-				) : (
-					<Ui.ChatMessage
-						avatar={<Portrait customer={customer} />}
-						meta={t.chat.threads[customer].when}
-						sender={t.customers[customer]}
-					>
-						{t.chat.threads[customer].preview}
-					</Ui.ChatMessage>
-				)}
+				<Messages customer={customer} loaded={loaded} />
 				<Sent list={sent} />
+				{suggested && <Suggestion field={fieldRef} {...on} />}
 			</Ui.ChatLog>
 			<Ui.ChatComposer
 				action={(data: FormData) => {
 					const reply = data.get("reply");
 					if (typeof reply === "string" && reply.trim()) {
-						onSend(reply);
-						onDraft("");
+						on.onSend(reply);
+						on.onDraft("");
 					}
 				}}
 				field={{
 					name: "reply",
 					placeholder: t.chat.placeholder,
+					ref: fieldRef,
 					required: true,
 					value: draft,
 					onChange: (event) => {
-						onDraft(event.currentTarget.value);
+						on.onDraft(event.currentTarget.value);
 					},
 				}}
 				hint={<span className="desktop">{t.chat.hint}</span>}
 				label={t.chat.reply}
 				submitOnEnter
 			>
-				<Ui.Button type="submit">{t.chat.send}</Ui.Button>
+				<Ui.Button type="submit" variant={suggested ? "secondary" : "primary"}>
+					{t.chat.send}
+				</Ui.Button>
 			</Ui.ChatComposer>
 		</Ui.Chat>
 	);

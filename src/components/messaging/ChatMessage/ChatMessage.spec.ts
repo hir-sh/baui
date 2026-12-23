@@ -122,3 +122,59 @@ test("a time in a very narrow bubble stays whole at 200% text", async ({ colorSc
 	});
 	expect(words).toBeLessThanOrEqual((await bounds(page.locator(".baui-chat-bubble"))).right);
 });
+
+test("frames a held draft with its note, text and actions in one dashed edge at the end", async ({
+	colorScheme,
+	page,
+}) => {
+	const log = h(
+		ChatLog,
+		{ "aria-label": "Draft", style: { maxWidth: "36rem" } },
+		h(ChatMessage, { meta: "08:10", sender: "Ada" }, "Can it still go to my office?"),
+		h(
+			ChatMessage,
+			{
+				actions: h("button", { type: "button" }, "Send"),
+				draft: "Suggested reply, waiting for your OK",
+				outgoing: true,
+			},
+			"Yes, I changed the address on your order.",
+		),
+	);
+	await openUI(page, log, colorScheme);
+	const draft = page.getByRole("article").filter({ hasText: "waiting" });
+	const frame = draft.locator(".baui-chat-content");
+	await expect(frame).toHaveCSS("border-top-style", "dashed");
+	const [box, note, text, send, received, held] = await Promise.all([
+		bounds(frame),
+		bounds(page.getByText("Suggested reply", { exact: false })),
+		bounds(page.getByText("Yes, I changed")),
+		bounds(page.getByRole("button", { name: "Send" })),
+		bounds(page.getByRole("article").first()),
+		bounds(draft),
+	]);
+	for (const part of [note, text, send]) {
+		expect(part.left).toBeGreaterThan(box.left);
+		expect(part.right).toBeLessThan(box.right);
+		expect(part.bottom).toBeLessThan(box.bottom);
+	}
+	expect(note.bottom).toBeLessThanOrEqual(text.top);
+	expect(send.top).toBeGreaterThanOrEqual(text.bottom);
+	expect(send.left).toBeCloseTo(text.left, 0);
+	expect(held.right).toBeGreaterThan(received.right);
+});
+
+test("a draft that could not be sent has an edge in the color of its error", async ({ colorScheme, page }) => {
+	const draft = h(ChatMessage, { draft: "Suggested reply", error: "Not sent", outgoing: true }, "On its way");
+	await openUI(page, h(ChatLog, { "aria-label": "Order" }, draft), colorScheme);
+	const red = await page.getByText("Not sent").evaluate((element) => getComputedStyle(element).color);
+	const frame = page.locator(".baui-chat-content");
+	await expect(frame).toHaveCSS("border-top-style", "dashed");
+	await expect(frame).toHaveCSS("border-top-color", red);
+});
+
+test("a system note has no frame, also in forced colors", async ({ colorScheme, page }) => {
+	const note = h(ChatMessage, { system: true }, "Avery joined");
+	await openUI(page, h(ChatLog, { "aria-label": "Order" }, note), colorScheme);
+	await expect(page.locator(".baui-chat-bubble")).toHaveCSS("border-top-width", "0px");
+});

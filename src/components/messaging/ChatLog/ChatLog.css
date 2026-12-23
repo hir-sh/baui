@@ -69,6 +69,44 @@
 	}
 }
 
+/* Ends the messages without a height of its own, so the button floats over them, clear of the faded edge.
+   Safari only keeps it in view inside the history, not beside it in the reversed log. */
+.baui-chat-latest {
+	--baui-soft: var(--baui-raised);
+	position: sticky;
+	inset-block-end: 0;
+	display: flex;
+	align-items: end;
+	justify-content: center;
+	block-size: 0;
+
+	/* The last message takes back the gap before the button, so nothing moves when it shows. */
+	:has(+ &) {
+		margin-block-end: calc(-1 * var(--baui-item-gap));
+	}
+
+	& > .baui-action {
+		flex: none;
+		border: 1px solid var(--baui-pressed);
+		box-shadow: var(--baui-floating-shadow);
+	}
+
+	/* In a very narrow log the words would cover the messages, so only the arrow stays visible. */
+	@container (width < 14rem) {
+		& > .baui-action {
+			padding: 0;
+		}
+
+		& > .baui-action > :first-child {
+			position: absolute;
+			inline-size: 1px;
+			overflow: hidden;
+			white-space: nowrap;
+			clip-path: inset(50%);
+		}
+	}
+}
+
 @keyframes baui-typing {
 	to {
 		opacity: 0.35;
@@ -112,7 +150,11 @@
 	flex-direction: column;
 	max-block-size: 55dvh;
 	container-type: inline-size;
-	border-radius: var(--baui-radius);
+
+	/* Only the ring is round. Without it, round corners would cut off messages that scroll past them. */
+	&:focus-visible {
+		border-radius: var(--baui-radius);
+	}
 
 	/* Reverse the scroll origin, not the messages or their reading order. */
 	&[data-follow="true"] {

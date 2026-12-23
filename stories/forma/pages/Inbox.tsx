@@ -66,6 +66,7 @@ export const Inbox = () => {
 	const [open, setOpen] = useState<Thread>("sophia");
 	const [sent, setSent] = useState<Partial<Record<Thread, readonly string[]>>>({});
 	const [drafts, setDrafts] = useState<Partial<Record<Thread, string>>>({});
+	const [suggested, setSuggested] = useState<Thread | undefined>("james");
 	const earlier = useRequest();
 	const [unread, setUnread] = useState<Unread>({ james: 2, maya: true });
 	return (
@@ -91,11 +92,17 @@ export const Inbox = () => {
 				draft={drafts[open] ?? ""}
 				earlier={earlier}
 				sent={sent[open] ?? []}
+				suggested={open === suggested}
 				onDraft={(text) => {
 					setDrafts((before) => ({ ...before, [open]: text }));
 				}}
 				onSend={(text) => {
 					setSent((before) => ({ ...before, [open]: [...(before[open] ?? []), text] }));
+					// Their own reply answers James too, so the suggested one has done its job.
+					setSuggested((before) => (before === open ? undefined : before));
+				}}
+				onSettle={() => {
+					setSuggested(undefined);
 				}}
 			/>
 			<Profile customer={open} />

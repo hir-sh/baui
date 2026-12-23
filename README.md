@@ -149,7 +149,7 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 
 <!-- components:start -->
 
-92 components. Hover a name for its usage note, or open it for the source and stories.
+93 components. Hover a name for its usage note, or open it for the source and stories.
 
 - **Foundations:** [Heading](src/components/foundations/Heading "Use level 1 for the page title. Panel headings default to level 2."), [Icon](src/components/foundations/Icon "Decorative line art. Pass SVG children and put the accessible name on the enclosing control."), [Kbd](src/components/foundations/Kbd "A key people press, such as Esc. For a combination, nest one Kbd per key inside an outer Kbd,
 as HTML does: Ctrl + K. Write the key names in the reader's language and platform."), [Text](src/components/foundations/Text 'Style inline copy. Use tabular for aligned numbers and tone="muted" for supporting text.'), [Theme](src/components/foundations/Theme "Scope typography and the color scheme. Set lang and dir on this boundary or on html."), [VisuallyHidden](src/components/foundations/VisuallyHidden "Supplemental text for assistive technology. Keep interactive content outside.")
@@ -187,7 +187,7 @@ Use Progress for a full-width bar and Spinner when the amount is unknown."), [Sk
 Set aria-busy on the region that is loading, since screen readers may not announce a new
 spinner. In a button, keep visible text such as "Saving" beside it.'), [Status](src/components/feedback/Status "Mount an empty output first, then update children for polite announcements."), [Toast](src/components/feedback/Toast "Keep one toast mounted and show one message at a time. Replace children to announce the next message."), [Tooltip](src/components/feedback/Tooltip "Use a short label or named icon as children. Put optional help in tip.")
 - **Messaging:** [Chat](src/components/messaging/Chat "Compose a heading, ChatLog and ChatComposer inside a named conversation."), [ChatComposer](src/components/messaging/ChatComposer "Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children.
-It takes the width of its container, not of the draft."), [ChatLog](src/components/messaging/ChatLog "Name the keyboard-scrollable log and append messages in chronological order.
+It takes the width of its container, not of the draft."), [ChatHeader](src/components/messaging/ChatHeader "Top of a Chat: who the conversation is with, above a hairline. Pass a Badge with the channel or a few actions as children."), [ChatLog](src/components/messaging/ChatLog "Name the keyboard-scrollable log and append messages in chronological order.
 Headings between messages mark dates. Set aria-busy while earlier messages load.
 It takes the width of its container, not of its messages. Its edges fade into the space above and below,
 so keep the gap that Chat gives it and put extra padding on the container."), [ChatMessage](src/components/messaging/ChatMessage "One message in a ChatLog. Set aria-busy while its text streams in."), [Inbox](src/components/messaging/Inbox "List InboxThread links in reading order. Name the list with aria-labelledby and set aria-busy while threads load.
