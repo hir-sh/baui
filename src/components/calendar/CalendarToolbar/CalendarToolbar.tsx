@@ -60,24 +60,26 @@ const CalendarToolbar = ({
 				>
 					{labels.today}
 				</Button>
-				<IconButton
-					aria-label={day?.previousDay ?? labels.previous}
-					variant="quiet"
-					onClick={() => {
-						onMove(-1);
-					}}
-				>
-					<span aria-hidden="true" className="baui-chevron" data-toward="start" />
-				</IconButton>
-				<IconButton
-					aria-label={day?.nextDay ?? labels.next}
-					variant="quiet"
-					onClick={() => {
-						onMove(1);
-					}}
-				>
-					<span aria-hidden="true" className="baui-chevron" data-toward="end" />
-				</IconButton>
+				<div>
+					<IconButton
+						aria-label={day?.previousDay ?? labels.previous}
+						variant="quiet"
+						onClick={() => {
+							onMove(-1);
+						}}
+					>
+						<span aria-hidden="true" className="baui-chevron" data-toward="start" />
+					</IconButton>
+					<IconButton
+						aria-label={day?.nextDay ?? labels.next}
+						variant="quiet"
+						onClick={() => {
+							onMove(1);
+						}}
+					>
+						<span aria-hidden="true" className="baui-chevron" data-toward="end" />
+					</IconButton>
+				</div>
 			</div>
 			{viewSwitch({ labels, onViewChange, view })}
 			{children}

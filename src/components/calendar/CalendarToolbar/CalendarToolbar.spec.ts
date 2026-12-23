@@ -1,16 +1,19 @@
+import { bounds } from "@e2e/bounds";
 import { arrows, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Panel from "@/components/layout/Panel";
+
 import CalendarToolbar from "./CalendarToolbar";
 
-const toolbar = (dir: "ltr" | "rtl", title: string) =>
+const toolbar = (dir: "ltr" | "rtl", title: string, today = "Today") =>
 	h(
 		"div",
 		{ dir },
 		h(CalendarToolbar, {
-			labels: { previous: "Previous month", next: "Next month", today: "Today" },
+			labels: { previous: "Previous month", next: "Next month", today },
 			level: 2,
 			title,
 			titleId: `title-${dir}`,
@@ -37,3 +40,29 @@ test("previous and next point to their side in either direction and keep full ta
 	expect(await arrows(ltr)).toEqual(["90deg", "-90deg"]);
 	expect(await arrows(rtl)).toEqual(["-90deg", "90deg"]);
 });
+
+for (const [dir, today] of [
+	["ltr", "Today"],
+	["rtl", "اليوم"],
+] as const) {
+	test(`at 200% text the arrows stay side by side in ${dir} when the buttons wrap`, async ({ colorScheme, page }) => {
+		await openUI(page, h(Panel, null, toolbar(dir, "December 2026", today)), colorScheme);
+		await page.evaluate(() => {
+			document.documentElement.style.fontSize = "200%";
+		});
+		for (const width of [320, 375, 430]) {
+			await page.setViewportSize({ width, height: 700 });
+			const [first, second] = await Promise.all(
+				["Previous month", "Next month"].map((name) => bounds(page.getByRole("button", { name }))),
+			);
+			expect(first?.top, `${String(width)}px`).toBe(second?.top);
+			const pair = [first?.left, first?.right, second?.left, second?.right].map(Number);
+			const room = await page.locator(".baui-panel").evaluate((panel) => {
+				const { paddingInlineEnd, paddingInlineStart } = getComputedStyle(panel);
+				return panel.clientWidth - parseFloat(paddingInlineStart) - parseFloat(paddingInlineEnd);
+			});
+			// Forced colors give the panel a border of 1px on each side.
+			expect(Math.max(...pair) - Math.min(...pair), `Both at ${String(width)}px`).toBeLessThan(room + 3);
+		}
+	});
+}
