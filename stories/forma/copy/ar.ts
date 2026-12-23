@@ -176,14 +176,28 @@ const store = {
 		noneDetail: "جرّب اسمًا أو رقم طلب آخر، أو امسح عوامل التصفية.",
 		empty: "كل الطلبات مؤرشفة",
 		emptyDetail: "تظهر الطلبات الجديدة هنا.",
-		// At most two orders wait to be shipped.
-		waiting: (count: number) => plural(f, count, { one: "طلب واحد بانتظار الشحن", other: "طلبان بانتظار الشحن" }),
+		waiting: (count: number) =>
+			plural(f, count, {
+				one: "طلب واحد بانتظار الشحن",
+				two: "طلبان بانتظار الشحن",
+				few: "# طلبات بانتظار الشحن",
+				many: "# طلبًا بانتظار الشحن",
+				other: "# طلب بانتظار الشحن",
+			}),
 		waitingDetail: (count: number) =>
 			plural(f, count, {
 				one: "غلّفه قبل الساعة ٤ عصرًا ليأخذه المندوب اليوم.",
-				other: "غلّفهما قبل الساعة ٤ عصرًا ليأخذهما المندوب اليوم.",
+				two: "غلّفهما قبل الساعة ٤ عصرًا ليأخذهما المندوب اليوم.",
+				other: "غلّفها قبل الساعة ٤ عصرًا ليأخذها المندوب اليوم.",
 			}),
-		review: (count: number) => plural(f, count, { one: "عرض الطلب", other: "عرض الطلبين" }),
+		review: (count: number) =>
+			plural(f, count, {
+				one: "عرض الطلب",
+				two: "عرض الطلبين",
+				few: "عرض # طلبات",
+				many: "عرض # طلبًا",
+				other: "عرض # طلب",
+			}),
 	},
 	order: {
 		progress: "التنفيذ",
