@@ -1,7 +1,7 @@
 import { bounds } from "@e2e/bounds";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
-import { mountUI } from "@e2e/mount";
+import { mountForm, options } from "@e2e/setups/combobox";
 import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
@@ -12,12 +12,6 @@ import Combobox from "./Combobox";
 
 const picks = (page: Page) =>
 	page.locator("form").evaluate((form: HTMLFormElement) => Array.from(new FormData(form).values()));
-
-const options = [
-	{ value: "c1", label: "Maya Bennett", description: "maya@example.com" },
-	{ value: "c2", label: "Omar Haddad", description: "omar@example.com" },
-	{ value: "c3", label: "Nadia Rahman", description: "Account closed", disabled: true },
-];
 
 test("a native select submits the same ids with scripts off and keeps validation and reset", async ({
 	colorScheme,
@@ -57,25 +51,6 @@ test("a native select submits the same ids with scripts off and keeps validation
 		await expect(browser.getByLabel("Team")).toHaveValues(["c1"]);
 	}
 });
-
-// Render a form with these children once scripts load, as an app does.
-const mountForm = (page: Page, colorScheme: string | null | undefined, children: string) =>
-	mountUI(
-		page,
-		`import Drawer from "./src/components/feedback/Drawer";
-		import Button from "./src/components/actions/Button";
-		import Cluster from "./src/components/layout/Cluster";
-		import Avatar from "./src/components/media/Avatar";
-		import Combobox from "./src/components/forms/Combobox";
-		import Field from "./src/components/forms/Field";
-		import Select from "./src/components/forms/Select";
-		const people = ${JSON.stringify(options)}.map((entry) =>
-			({ ...entry, icon: h(Avatar, { alt: "", name: entry.label, size: "sm" }) }));
-		const field = (label, props) => h(Field, { label, children: (control) => h(Combobox, { ...control, ...props }) });
-		const labels = ["Sale", "New", "Gift"].map((label) => ({ value: label.toLowerCase(), label }));
-		render(h("form", { "aria-label": "Order" }, ${children}, h("button", { type: "reset" }, "Reset")));`,
-		colorScheme,
-	);
 
 test("people find an entry by keyboard, the form submits its id and a reset clears it", async ({
 	colorScheme,
@@ -200,7 +175,7 @@ test("the field is as tall as Select in a form and as the actions beside it in a
 		`h(Field, { label: 'City', children: (control) => h(Select, { ...control, options: labels }) }),
 		field('Customer', { emptyLabel: 'None', options: people }),
 		h(Cluster, null, h(Combobox, { 'aria-label': 'Label', emptyLabel: 'None', options: labels }), h(Button, null, 'Add')),
-		h('div', { style: { display: 'flex' } },
+		h('div', { style: { alignItems: 'center', display: 'flex' } },
 			h(Combobox, { 'aria-label': 'Owner', emptyLabel: 'None', options: people }), h(Button, null, 'Assign'))`,
 	);
 	const height = async (role: "button" | "combobox", name: string) =>
@@ -208,6 +183,23 @@ test("the field is as tall as Select in a form and as the actions beside it in a
 	expect(await height("combobox", "Customer")).toBeCloseTo(await height("combobox", "City"), 1);
 	expect(await height("combobox", "Label")).toBeCloseTo(await height("button", "Add"), 1);
 	expect(await height("combobox", "Owner")).toBeCloseTo(await height("button", "Assign"), 1);
+});
+
+test("in a row an action stays beside the field when picks show below it", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await mountForm(
+		page,
+		colorScheme,
+		`...[Cluster, Grid].map((Row, index) => h(Row, { key: index, ...(index && { columns: 2 }) },
+			field('Labels ' + index, { defaultValue: ['new'], emptyLabel: 'None', multiple: true, options: labels }),
+			h(Button, null, 'Apply ' + index)))`,
+	);
+	await expect(page.locator(".baui-combobox-picks")).toHaveCount(2);
+	for (const row of ["0", "1"]) {
+		const field = await bounds(page.getByRole("combobox", { name: `Labels ${row}` }));
+		const action = await bounds(page.getByRole("button", { name: `Apply ${row}` }));
+		expect(Math.abs(field.top + field.height / 2 - (action.top + action.height / 2))).toBeLessThanOrEqual(5);
+	}
 });
 
 test("in a drawer the list shows whole rows with a check for the pick, and Escape closes it first", async ({

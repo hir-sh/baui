@@ -198,7 +198,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 
 On its own a field is about 50px tall. In a row with an action it takes the action's height, not the other way around. So a button below a field in a form never grows.
 
-- An `Input`, `Select` or `Suggestions` does this in any row, right beside the action.
+- An `Input`, `Select`, `Combobox` or `Suggestions` does this in any row, right beside the action.
 - A labeled `Field` does it in `Cluster`, `FilterBar`, `Grid`, `PanelHeader`, `Toolbar` and a `Stack` with `rowAt`. CSS cannot tell a row of your own from a stacked form, so put a `Field` and its `Button` in a `Cluster`.
 
 <img src="design-checks/field-beside-action.webp" width="362" alt="An input, a select and a labeled field, each as tall as the button beside it. In a stack the field is taller than the button below it." />
