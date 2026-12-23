@@ -112,7 +112,7 @@ test("several series stand side by side in their own tones", () => {
 test("stacks the parts of a sample and leaves out missing and empty ones", () => {
 	const { container } = render(<Chart {...channels} variant="bar" stacked />);
 	expect(container.querySelector(".baui-chart-bars")).toHaveAttribute("data-columns", "1");
-	expect(container.querySelector(".baui-chart-axis")).toHaveTextContent("020406080");
+	expect(container.querySelector(".baui-chart-scale")).toHaveTextContent("020406080");
 	expect(stacks(container)).toEqual([
 		[["up", "0%", "75%", "lavender 0.500", "amber 0.333", "indigo 0.167"]],
 		[["up", "0%", "93.75%", "lavender 0.667", "amber 0.333"]],

@@ -23,22 +23,38 @@
 	font-size: var(--baui-chart-text);
 	color: var(--baui-mute);
 }
+.baui-chart-scale {
+	display: grid;
+	min-inline-size: var(--baui-chart-axis);
+	max-inline-size: 50cqi;
+	padding-inline-end: var(--baui-space-10);
+	white-space: nowrap;
+
+	& span {
+		position: relative;
+		grid-area: 1 / 1;
+		place-self: end start;
+		translate: 0 45%;
+	}
+}
+
+/* The readout marks a slot behind the bars, within this layer. */
 
 .baui-chart-plot {
 	position: relative;
+	isolation: isolate;
 	flex: 1;
 	min-block-size: clamp(15rem, 28vw, 26rem);
 }
 
-/* The limit runs over lines and bars, with a rim in the color of the panel that sets it apart. It is a
-   background, which browsers leave out in print unless told otherwise. */
+/* The limit is quieter than the data. On a bar the gaps between its dashes take the color of the panel, so it
+   stays visible there. */
 .baui-chart-limit {
 	position: absolute;
 	inset-inline: 0;
-	block-size: 2px;
-	outline: 1px solid var(--baui-panel);
 	print-color-adjust: exact;
-	background: var(--baui-ink);
+	background: var(--baui-panel);
+	border-block-end: 1.5px dashed var(--baui-mute);
 	translate: 0 50%;
 }
 
@@ -60,7 +76,7 @@
 		flex: none;
 		inline-size: var(--baui-space-20);
 		content: "";
-		border-block-start: 2px solid var(--baui-ink);
+		border-block-start: 1.5px dashed var(--baui-mute);
 	}
 }
 
@@ -219,12 +235,5 @@
 	.baui-chart[data-overview="true"] .baui-chart-comparison,
 	.baui-chart[data-overview="true"][data-variant="line"] :where(.baui-chart-key) {
 		display: none;
-	}
-}
-
-@media (forced-colors: active) {
-	.baui-chart-limit {
-		outline-color: Canvas;
-		background: CanvasText;
 	}
 }

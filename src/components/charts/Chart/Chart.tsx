@@ -27,7 +27,12 @@ const tickLabels = (data: ChartProps["data"], bars: boolean) => (
 	</div>
 );
 
-const graph = (plot: Plot, bars: boolean) => (
+// A limit beyond a fixed scale keeps its note, without a line.
+const limitLine = ({ level }: NonNullable<Planned["limit"]>) =>
+	level >= 0 && level <= 100 && <div className="baui-chart-limit" style={{ insetBlockEnd: percent(level) }} />;
+
+// The limit runs over bars, which would hide it, and behind lines.
+const graph = (plot: Plot, bars: boolean, limit: Planned["limit"]) => (
 	<>
 		{bars && <Bars {...plot} />}
 		{(!bars || plot.overview) && <Lines {...plot} />}
@@ -43,6 +48,7 @@ interface HeadingProps extends Pick<Planned, "limit" | "names">, Pick<ChartProps
 
 const heading = ({ legend = false, limit, names, noteId, variant }: HeadingProps) =>
 	(legend || limit) && (
+		{limit && limitLine(limit)}
 		<figcaption>
 			{legend && <ChartLegend {...names} variant={variant} />}
 			{limit && (
@@ -63,10 +69,6 @@ const waiting = (summary: string) => (
 	</>
 );
 
-// A limit beyond a fixed scale keeps its note, without a line.
-const limitLine = ({ level }: NonNullable<Planned["limit"]>) =>
-	level >= 0 && level <= 100 && <div className="baui-chart-limit" style={{ insetBlockEnd: percent(level) }} />;
-
 const drawing = (
 	{ bars, format, limit, onPointSelect, plot, shapes, start, ticks }: Planned,
 	label: string,
@@ -75,8 +77,7 @@ const drawing = (
 	<>
 		<div aria-hidden="true" className="baui-chart-layers">
 			<Axis baseline={plot.baseline} ticks={ticks} />
-			{graph(plot, bars)}
-			{limit && limitLine(limit)}
+			{graph(plot, bars, limit)}
 		</div>
 		{shapes.map((shape) => (
 			<Readout

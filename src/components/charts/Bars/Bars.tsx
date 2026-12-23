@@ -37,7 +37,11 @@ const Bars = ({ baseline, height, labels, series, stacked }: Plot) => {
 			return (
 				known(amount) && (
 					<Fragment key={entry.key}>
-						<span {...look(entry)} style={{ gridColumn: column + 1, ...span(amount) }} />
+						<span
+							{...look(entry)}
+							data-down={amount < 0}
+							style={{ gridColumn: column + 1, ...span(amount) }}
+						/>
 						{cut(amount, column + 1)}
 					</Fragment>
 				)

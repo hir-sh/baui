@@ -17,6 +17,7 @@
 		column-gap: min(4%, var(--baui-space-4));
 		align-items: end;
 		padding-inline: 10%;
+		container-type: inline-size;
 	}
 
 	&[data-columns="1"] > div {
@@ -45,10 +46,17 @@
 	}
 }
 
+/* Only the end at the value is round, by a quarter of the width, so a narrow bar keeps a flat top. */
 .baui-chart-bars > div > span {
+	--baui-chart-corner: clamp(2px, 25cqi / var(--baui-chart-columns), 6px);
 	position: relative;
 	grid-row: 1;
-	border-radius: calc(var(--baui-space-6) * var(--baui-corner-scale));
+	border-start-start-radius: var(--baui-chart-corner);
+	border-start-end-radius: var(--baui-chart-corner);
+
+	&[data-down="true"] {
+		border-radius: 0 0 var(--baui-chart-corner) var(--baui-chart-corner);
+	}
 }
 
 /* As wide as the bar it cuts, and four pixels high at any width. It prints as the bar does. */

@@ -4,9 +4,12 @@
 	inset: 0;
 	display: grid;
 
+	/* The ring runs between the plot and its labels. */
 	&:has(:focus-visible) {
-		outline: var(--baui-space-3) solid var(--baui-focus);
-		outline-offset: var(--baui-space-3);
+		outline: var(--baui-space-2) solid var(--baui-focus);
+		outline-offset: var(--baui-space-4);
+		border-radius: calc(var(--baui-space-8) * var(--baui-corner-scale));
+		corner-shape: var(--baui-card-shape);
 	}
 
 	&[data-selectable="true"] {
