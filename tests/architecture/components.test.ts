@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { checkSources } from "../tools/architecture/sources.ts";
+import { checkSources } from "../../tools/architecture/sources.ts";
 
 const path = "src/components/forms/Field/Field.tsx";
 const index = "src/components/forms/Field/index.ts";

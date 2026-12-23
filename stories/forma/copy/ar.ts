@@ -134,6 +134,14 @@ const store = {
 		clear: "مسح عوامل التصفية",
 		search: "البحث في الطلبات",
 		searchPlaceholder: "الاسم أو رقم الطلب",
+		count: (count: number) =>
+			plural(f, count, {
+				one: "طلب واحد",
+				two: "طلبان",
+				few: "# طلبات",
+				many: "# طلبًا",
+				other: "# طلب",
+			}),
 		selected: (count: number) =>
 			plural(f, count, {
 				zero: "لم يُحدَّد أي طلب",

@@ -2,7 +2,7 @@ import { Linter } from "eslint";
 import stylelint from "stylelint";
 import { describe, expect, it } from "vitest";
 
-import chevrons, { drawsChevron, jsxChevrons } from "../tools/architecture/chevrons.ts";
+import chevrons, { drawsChevron, jsxChevrons } from "../../tools/architecture/chevrons.ts";
 
 // Runs the rule on one CSS rule.
 const drawn = async (body: string, enabled = true) => {

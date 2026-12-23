@@ -423,7 +423,21 @@
 					"name": "selected",
 					"optional": true,
 					"type": "Selection",
-					"description": "The picked date, or a start and end date for a range."
+					"description": "The picked date, or a start and end date for a range.",
+					"fields": [
+						{
+							"name": "start",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "end",
+							"optional": true,
+							"type": "string | undefined",
+							"description": ""
+						}
+					]
 				},
 				{
 					"name": "today",
@@ -8067,6 +8081,18 @@
 							"optional": true,
 							"type": "boolean | undefined",
 							"description": ""
+						},
+						{
+							"name": "value",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "options",
+							"optional": false,
+							"type": "readonly Choice[]",
+							"description": ""
 						}
 					]
 				},
@@ -14992,9 +15018,21 @@
 				{
 					"name": "options",
 					"optional": false,
-					"type": "readonly Suggestion[]",
-					"description": "Localized suggestions. The submitted value is the text the user enters.",
+					"type": "readonly (Suggestion | OptionGroup<Suggestion>)[]",
+					"description": "Localized suggestions. The submitted value is the text the user enters. An entry with options becomes a group.",
 					"fields": [
+						{
+							"name": "label",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "Visible text, when it differs from the value.\nVisible heading. Give each group its own."
+						},
+						{
+							"name": "disabled",
+							"optional": true,
+							"type": "boolean | undefined",
+							"description": "Show the option but keep people from choosing it.\nShow the options but keep people from choosing them."
+						},
 						{
 							"name": "value",
 							"optional": false,
@@ -15002,10 +15040,16 @@
 							"description": "Text entered and submitted when the option is chosen. Give each option its own value."
 						},
 						{
-							"name": "label",
+							"name": "description",
 							"optional": true,
 							"type": "string",
-							"description": "Visible text, when it differs from the value."
+							"description": "Second line that tells similar options apart, such as an email address. Typed text finds it too."
+						},
+						{
+							"name": "options",
+							"optional": false,
+							"type": "readonly Suggestion[]",
+							"description": ""
 						}
 					]
 				},

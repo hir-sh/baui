@@ -1,6 +1,6 @@
 import * as Ui from "../../../src";
 import { icon } from "../icons";
-import { useCopy } from "../locale";
+import { type Copy, customerName, findOrders, useCopy } from "../locale";
 import type { Filter } from "../shop";
 import type { Orders } from "./useOrders";
 
@@ -51,9 +51,27 @@ const States = ({ filter, orders, show }: Orders) => {
 	);
 };
 
+// Each suggestion says what it finds: how many orders a customer has, or whose order it is.
+const suggestions = (t: Copy, orders: Orders["orders"]) => [
+	{
+		label: t.metrics.customers,
+		options: Object.values(t.customers).map((value) => ({
+			value,
+			description: t.orders.count(findOrders(t, orders, value).length),
+		})),
+	},
+	{
+		label: t.orders.recent,
+		options: orders.slice(0, 5).map(({ customer, id }) => ({
+			value: t.orders.number(id),
+			description: customerName(t, customer),
+		})),
+	},
+];
+
 export const Filters = (view: Orders) => {
 	const t = useCopy();
-	const { filter, query, show } = view;
+	const { filter, orders, query, show } = view;
 	const applied =
 		filter === "all"
 			? []
@@ -81,7 +99,7 @@ export const Filters = (view: Orders) => {
 		>
 			<Ui.Suggestions
 				aria-label={t.orders.search}
-				options={Object.values(t.customers).map((name) => ({ value: name }))}
+				options={suggestions(t, orders)}
 				placeholder={t.orders.searchPlaceholder}
 				type="search"
 				value={query}
