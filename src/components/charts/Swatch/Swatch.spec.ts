@@ -7,7 +7,8 @@ import { createElement } from "react";
 import ChartLegend from "@/components/charts/ChartLegend";
 import { seriesTones } from "@/shared/series";
 
-const series = seriesTones.map((tone) => ({ key: tone, label: tone, tone }));
+const tones = [...seriesTones, "gray"] as const;
+const series = tones.map((tone) => ({ key: tone, label: tone, tone }));
 
 // The pattern of each sample: the texture of a bar or the dash of a line.
 const patterns = (page: Page) =>
@@ -26,8 +27,8 @@ for (const variant of ["line", "bar"] as const) {
 		for (const media of [{ contrast: "more" }, { forcedColors: "active" }, { media: "print" }] as const) {
 			await page.emulateMedia({ contrast: "no-preference", forcedColors: "none", media: "screen", ...media });
 			const looks = await patterns(page);
-			expect(looks).toHaveLength(seriesTones.length);
-			expect(new Set(looks).size, JSON.stringify(media)).toBe(seriesTones.length);
+			expect(looks).toHaveLength(tones.length);
+			expect(new Set(looks).size, JSON.stringify(media)).toBe(tones.length);
 		}
 	});
 }
@@ -40,9 +41,9 @@ test("every tone stands out from the panel in both themes", async ({ page }) => 
 		const colors = await page
 			.locator(".baui-chart-key [data-tone]")
 			.evaluateAll((samples) => samples.map((sample) => getComputedStyle(sample).backgroundColor));
-		expect(new Set(colors).size, theme).toBe(seriesTones.length);
+		expect(new Set(colors).size, theme).toBe(tones.length);
 		for (const [index, color] of colors.entries()) {
-			expect(contrast(color, panel), `${seriesTones[index] ?? ""}, ${theme}`).toBeGreaterThanOrEqual(3);
+			expect(contrast(color, panel), `${tones[index] ?? ""}, ${theme}`).toBeGreaterThanOrEqual(3);
 		}
 	}
 });

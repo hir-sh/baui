@@ -182,8 +182,8 @@ test("the samples and the text of the readout stand out from its label", async (
 		`import Chart from "./src/components/charts/Chart";
 		import { seriesTones } from "./src/shared/series";
 		import { channels, series } from "./tests/chartData";
-		const tones = seriesTones.map((tone) => ({ key: tone, label: tone, tone }));
-		const values = Object.fromEntries(seriesTones.map((tone) => [tone, 10]));
+		const tones = [...seriesTones, "gray"].map((tone) => ({ key: tone, label: tone, tone }));
+		const values = Object.fromEntries(tones.map(({ key }) => [key, 10]));
 		render(h("div", null,
 			h(Chart, { ...channels, series: tones, data: [{ label: "Mon", values }], variant: "bar" }),
 			h(Chart, { ...series, variant: "bar" })));`,

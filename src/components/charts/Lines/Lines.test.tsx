@@ -150,9 +150,9 @@ test("draws several series in their own tones without a fill, the first one on t
 		path.getAttribute("d"),
 	]);
 	expect(lines).toEqual([
-		["amber", expect.stringMatching(/^M0 80 C.* 100$/u)],
+		["peach", expect.stringMatching(/^M0 80 C.* 100$/u)],
 		["lavender", expect.stringMatching(/^M0 70 C.* 60$/u)],
-		["indigo", "M0 90h0 M6 80h0"],
+		["sky", "M0 90h0 M6 80h0"],
 	]);
 	expect(container.querySelector("path[fill]")).toBeNull();
 	expect(container.querySelector(".baui-chart-comparison")).toBeNull();

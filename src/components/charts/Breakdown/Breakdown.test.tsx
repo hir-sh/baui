@@ -30,8 +30,8 @@ test("splits a total and lists every part with its amount and share", () => {
 	expect(container.querySelector(".baui-breakdown-total")).toBeNull();
 	expect(parts(container)).toEqual([
 		["lavender", "0%", "60%"],
-		["amber", "60%", "30%"],
-		["indigo", "90%", "10%"],
+		["peach", "60%", "30%"],
+		["sky", "90%", "10%"],
 	]);
 	expect(texts()).toEqual([
 		["", "Online store", "60", "60%"],
@@ -39,7 +39,7 @@ test("splits a total and lists every part with its amount and share", () => {
 		["", "Marketplace", "10", "10%"],
 	]);
 	const swatches = Array.from(container.querySelectorAll<HTMLElement>("li > .baui-chart-fill"));
-	expect(swatches.map(({ dataset }) => dataset["tone"])).toEqual(["lavender", "amber", "indigo"]);
+	expect(swatches.map(({ dataset }) => dataset["tone"])).toEqual(["lavender", "peach", "sky"]);
 });
 
 test("takes tones, a total, formats and the shape of a ring", () => {
@@ -83,5 +83,5 @@ test("keeps parts without an amount in the list, and an empty track without any"
 		["0", "0%"],
 	]);
 	rerender(<Breakdown items={[...none, { label: "Done", value: 4 }]} lang="en" />);
-	expect(parts(container)).toEqual([["pink", "0%", "100%"]]);
+	expect(parts(container)).toEqual([["mint", "0%", "100%"]]);
 });

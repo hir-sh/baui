@@ -30,20 +30,20 @@ test("lists a value and its comparison with samples that assistive technology sk
 test("series without a tone take the next free one, so no two look alike", () => {
 	const series = ["Online", "Shops", "Phone", "Other"].map((label) => ({ key: label, label }));
 	const { rerender } = render(<ChartLegend series={series} />);
-	expect(tones()).toEqual(["lavender", "amber", "indigo", "pink"]);
+	expect(tones()).toEqual(["lavender", "peach", "sky", "mint"]);
 	const [online, shops, phone, other] = series;
 	if (!online || !shops || !phone || !other) {
 		throw new Error("The legend needs four series");
 	}
-	rerender(<ChartLegend series={[online, { ...shops, tone: "indigo" }, phone, { ...other, tone: "lavender" }]} />);
-	expect(tones()).toEqual(["amber", "indigo", "pink", "lavender"]);
-	const many = Array.from({ length: 13 }, (_, index) => ({ key: String(index), label: String(index) }));
+	rerender(<ChartLegend series={[online, { ...shops, tone: "gray" }, phone, { ...other, tone: "lavender" }]} />);
+	expect(tones()).toEqual(["peach", "gray", "sky", "lavender"]);
+	const many = Array.from({ length: 12 }, (_, index) => ({ key: String(index), label: String(index) }));
 	rerender(<ChartLegend series={many} variant="bar" />);
-	expect(new Set(tones()).size, "Every tone has its turn").toBe(12);
-	expect(tones(), "Starts over past twelve").toEqual([...seriesTones, "lavender"]);
+	expect(new Set(tones()).size, "Every tone has its turn").toBe(11);
+	expect(tones(), "Starts over past eleven").toEqual([...seriesTones, "lavender"]);
 	const claimed = seriesTones.map((tone) => ({ key: tone, label: tone, tone }));
 	rerender(<ChartLegend series={[...claimed, { key: "comparison", label: "Partners" }]} />);
-	expect(tones().at(-1), "Starts over when the caller has claimed all twelve").toBe("lavender");
+	expect(tones().at(-1), "Starts over when the caller has claimed all eleven").toBe("lavender");
 });
 
 test("passes native attributes, a ref and styling to the list", () => {
