@@ -121,7 +121,9 @@ it("starts the error colors of hero panels again wherever the theme colors start
 	const reset = [...rules("src/components/layout/Panel/Panel.css")].find(
 		([selector, values]) => selector.startsWith(":where(") && values.has("--baui-error-ring"),
 	);
-	// Fields with their own theme are left out.
-	const found = scopes(reset?.[0] ?? "").map((scope) => scope.replace(/:not\(.*\)$/u, ""));
+	// Fields and choices with their own theme are left out. The selector takes several lines.
+	const found = scopes((reset?.[0] ?? "").replaceAll(/\n\t*/gu, "")).map((scope) =>
+		scope.replace(/:not\(.*\)$/u, ""),
+	);
 	expect(found).toEqual(scopes(colorScope).filter((scope) => scope !== ":root"));
 });

@@ -1,8 +1,18 @@
-/* The error colors a hero panel sets for the fields and chips in it. Where the theme colors start again, so do these. The
-   ring of a field with its own theme still sits on the panel. */
-:where(.baui, [data-theme]:is([class^="baui-"], [class*=" baui-"]):not(input, textarea, select, .baui-upload)) {
+/* The colors a hero panel sets for the fields, chips and choices in it. Where the theme colors start again, so do these.
+   A field's ring and a choice's row still sit on the panel when they have their own theme. */
+:where(
+	.baui,
+	[data-theme]:is([class^="baui-"], [class*=" baui-"]):not(input, textarea, select, .baui-choice, .baui-upload)
+) {
 	--baui-error-ring: var(--baui-red);
+	--baui-error-ink: var(--baui-red);
 	--baui-error-gap: transparent;
+	--baui-on-fill: initial;
+	--baui-on-ink: initial;
+	--baui-on-error: initial;
+	--baui-on-knob: initial;
+	--baui-off-edge: var(--baui-edge);
+	--baui-off-hover: var(--baui-switch-off);
 }
 
 .baui-panel {
@@ -39,7 +49,15 @@
 		--baui-raised: var(--baui-accent-pressed);
 		--baui-hover: var(--baui-accent-hover);
 		--baui-pressed: var(--baui-accent-hover);
+		--baui-switch-off: var(--baui-accent-pressed);
+		--baui-on-fill: var(--baui-accent-ink);
+		--baui-on-ink: var(--baui-accent-pressed);
+		--baui-on-error: var(--baui-accent-red);
+		--baui-on-knob: 0.78;
+		--baui-off-edge: var(--baui-accent-ink);
+		--baui-off-hover: var(--baui-accent-hover);
 		--baui-error-ring: var(--baui-accent-red);
+		--baui-error-ink: var(--baui-accent-ink);
 		--baui-error-gap: var(--baui-accent);
 		color: var(--baui-ink);
 		background: var(--baui-accent);
@@ -56,9 +74,48 @@
 			--baui-chip-gap: var(--baui-error-gap);
 		}
 
-		/* No red is readable there, so the text about it takes the ink. A checked segment keeps its own color. */
-		& :where(small[role="alert"], .baui-field-required, .baui-choice, .baui-upload-error) {
-			color: var(--baui-ink);
+		/* Choice controls are an outline in the accent's ink when off and a fill in it when on. Besides it, only the error
+		   red reaches 3:1 on the accent. The light red of an invalid one would vanish beside that fill, so there the fill
+		   stays dark. On hover an empty control takes the fill of its row. */
+		& :where(.baui-choice) {
+			--baui-edge: var(--baui-off-edge);
+		}
+
+		/* The fills of a row's own theme would hide these colors, so the panel shows through instead. */
+		& :where(.baui-choice[data-theme]) {
+			--baui-panel: transparent;
+			--baui-hover: transparent;
+			--baui-pressed: transparent;
+		}
+
+		@media (hover: hover) {
+			& :where(.baui-choice:has(:enabled)):hover {
+				--baui-switch-off: var(--baui-off-hover);
+			}
+		}
+
+		& :where(.baui-choice:has(:enabled)):active {
+			--baui-switch-off: var(--baui-off-hover);
+		}
+
+		& .baui-choice > input {
+			--baui-choice-on: var(--baui-on-fill, var(--baui-action));
+			--baui-choice-mark: var(--baui-on-ink, var(--baui-inverse));
+			--baui-switch-ring: var(--baui-on-fill, transparent);
+			--baui-switch-knob: var(--baui-on-fill, var(--baui-white));
+			--baui-switch-scale: var(--baui-on-knob, 1);
+
+			&:where([aria-invalid="true"], :user-invalid) {
+				--baui-choice-on: var(--baui-on-ink, var(--baui-action));
+				--baui-choice-mark: var(--baui-on-fill, var(--baui-inverse));
+				--baui-switch-ring: var(--baui-on-error, transparent);
+			}
+		}
+
+		/* No red is readable there, so the text about an error takes the ink. A disabled choice keeps its own color. */
+		& :where(small[role="alert"], .baui-field-required, .baui-upload-error),
+		& :where(.baui-choice:has(:enabled:is([aria-invalid="true"], :user-invalid))) {
+			color: var(--baui-error-ink);
 		}
 
 		/* Plain links keep their underline and take the accent ink. */
@@ -131,6 +188,7 @@
 			--baui-raised: Canvas;
 			--baui-hover: Canvas;
 			--baui-pressed: Canvas;
+			--baui-error-ink: CanvasText;
 			background: Canvas;
 		}
 
