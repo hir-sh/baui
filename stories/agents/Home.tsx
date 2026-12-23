@@ -134,12 +134,10 @@ const Week = () => (
 				columnLabel="Day"
 				data={visits}
 				detailsLabel="Show the numbers"
-				max={150}
 				peakIndex={5}
 				summary="1,284 visits this week. Saturday was the busiest day with 124 visits."
 				valueLabel="Visits"
 				variant="bar"
-				yTicks={["0", "50", "100", "150"]}
 			/>
 		</Ui.Panel>
 	</section>

@@ -12,11 +12,14 @@
 }
 
 .baui-chart-graph {
+	/* Tabular digits are one ch wide, so generated labels fit next to the plot. */
+	--baui-chart-labels: 0rem;
+	--baui-chart-gutter: max(var(--baui-chart-axis), min(var(--baui-chart-labels) + 1.5ch, 40cqi));
 	display: flex;
 	flex: 1;
 	flex-direction: column;
 	padding-block-start: var(--baui-chart-top);
-	padding-inline: var(--baui-chart-axis) var(--baui-chart-end);
+	padding-inline: var(--baui-chart-gutter) var(--baui-chart-end);
 	font-size: var(--baui-chart-text);
 	color: var(--baui-mute);
 }
@@ -82,24 +85,19 @@
 	overflow: visible;
 }
 
-.baui-chart-axis {
-	display: flex;
-	flex-direction: column-reverse;
-	justify-content: space-between;
-}
-
 .baui-chart-axis div {
-	block-size: 0;
-	border-block-start: 1px dashed color-mix(in srgb, var(--baui-ink) 12%, transparent);
-}
+	position: absolute;
+	inset-inline: 0;
+	border-block-end: 1px dashed color-mix(in srgb, var(--baui-ink) 12%, transparent);
 
-.baui-chart-axis div:where(:first-child) {
-	border-block-start-style: solid;
+	&:where([data-base="true"]) {
+		border-block-end-style: solid;
+	}
 }
 
 .baui-chart-axis span {
 	position: absolute;
-	inset-inline-start: calc(-1 * var(--baui-chart-axis));
+	inset-inline-start: calc(-1 * var(--baui-chart-gutter));
 	translate: 0 -55%;
 }
 
@@ -183,7 +181,7 @@
 			display: none;
 		}
 
-		& :where(.baui-chart-axis div:nth-child(even):not(:last-child)) {
+		& :where(.baui-chart-axis div:nth-child(even):nth-last-child(even)) {
 			visibility: hidden;
 		}
 	}
@@ -203,10 +201,16 @@
 }
 
 @media (forced-colors: active) {
-	.baui-chart-plot :is(path, stop),
+	.baui-chart-plot :is(path, stop, .baui-chart-dot),
 	.baui-chart-key span::before {
+		--baui-panel: Canvas;
 		--baui-primary: CanvasText;
 		--baui-secondary: LinkText;
 		forced-color-adjust: none;
+	}
+
+	/* The grid stays behind the lines and the guide. */
+	.baui-chart-axis div {
+		border-color: GrayText;
 	}
 }

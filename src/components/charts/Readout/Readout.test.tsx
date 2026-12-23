@@ -5,6 +5,14 @@ import { expect, test } from "vitest";
 import Chart from "@/components/charts/Chart";
 
 const readout = (container: HTMLElement) => container.querySelector<HTMLElement>(".baui-chart-readout");
+const guide = (container: HTMLElement) => container.querySelector<HTMLElement>(".baui-chart-guide");
+const dots = (container: HTMLElement) =>
+	Array.from(container.querySelectorAll<HTMLElement>(".baui-chart-dot"), ({ style }) => [
+		style.insetInlineStart,
+		style.insetBlockStart,
+	]);
+const rows = (container: HTMLElement) =>
+	Array.from(container.querySelectorAll(".baui-tooltip > span > span"), ({ textContent }) => textContent);
 const zones = (container: HTMLElement) => Array.from(container.querySelectorAll(".baui-chart-scrub > span"));
 
 test("shows nothing at rest, then the point under the pointer until it leaves the plot", () => {
@@ -18,12 +26,14 @@ test("shows nothing at rest, then the point under the pointer until it leaves th
 	const marker = readout(container);
 	expect(marker).toHaveAttribute("aria-hidden", "true");
 	expect(scrub?.nextElementSibling, "The readout paints above the focus ring").toBe(marker);
-	expect(marker).toHaveStyle({ insetInlineStart: "25%", insetBlockStart: "50%", insetBlockEnd: "0" });
-	expect(marker?.firstElementChild).toHaveClass("baui-tooltip");
-	expect(marker?.querySelectorAll(".baui-tooltip > span > span")).toHaveLength(2);
-	expect(marker).toHaveTextContent(/^Tue100 W$/u);
+	expect(guide(container)).toHaveStyle({ insetInlineStart: "25%", insetBlockStart: "0" });
+	expect(dots(container)).toEqual([
+		["25%", "50%"],
+		["25%", "75%"],
+	]);
+	expect(rows(container)).toEqual(["Tue", "Power", "100 W", "Previous week", "50 W"]);
 	fireEvent.pointerEnter(wednesday ?? document.body);
-	expect(readout(container)).toHaveTextContent(/^Wed160 W$/u);
+	expect(rows(container)).toEqual(["Wed", "Power", "160 W", "Previous week", "140 W"]);
 	fireEvent.pointerLeave(scrub ?? document.body);
 	expect(readout(container)).toBeNull();
 });
@@ -36,12 +46,12 @@ test("the slider starts on peakIndex, moves the readout and hides it when focus 
 	expect(slider).toHaveAttribute("max", "4");
 	expect(slider).toHaveAttribute("step", "1");
 	expect(slider).toHaveValue("2");
-	expect(slider).toHaveAttribute("aria-valuetext", "Wed 160 W");
+	expect(slider).toHaveAttribute("aria-valuetext", "Wed 160 W, Previous week 140 W");
 	fireEvent.focus(slider);
-	expect(readout(container)).toHaveTextContent(/^Wed160 W$/u);
+	expect(readout(container)).toHaveTextContent(/^Wed/u);
 	fireEvent.change(slider, { target: { value: "4" } });
-	expect(slider).toHaveAttribute("aria-valuetext", "Fri 40 W");
-	expect(readout(container)).toHaveStyle({ insetInlineStart: "100%" });
+	expect(slider).toHaveAttribute("aria-valuetext", "Fri 40 W, Previous week 0 W");
+	expect(guide(container)).toHaveStyle({ insetInlineStart: "100%" });
 	fireEvent.pointerEnter(zones(container)[1] ?? document.body);
 	expect(readout(container)).toHaveTextContent(/^Tue/u);
 	fireEvent.pointerLeave(container.querySelector(".baui-chart-scrub") ?? document.body);
@@ -57,7 +67,7 @@ test("a press picks the point under it for the slider", () => {
 	const slider = screen.getByRole("slider");
 	expect(slider).toHaveValue("3");
 	fireEvent.focus(slider);
-	expect(readout(container)).toHaveTextContent(/^Thu40 W$/u);
+	expect(readout(container)).toHaveTextContent(/^Thu/u);
 });
 
 test("the keyboard takes over from a resting pointer, and arrows follow the reading direction", () => {
@@ -133,13 +143,14 @@ test.each([
 	const data = [200, 176, 178, 80, 120, 190].map((value) => ({ label: String(value), value }));
 	const { container } = render(<Chart {...labels} data={data} peakIndex={index} />);
 	fireEvent.focus(screen.getByRole("slider"));
-	expect(readout(container)).toHaveAttribute("data-below", below);
-	expect(readout(container)?.firstElementChild?.getAttribute("data-align")).toBe(alignment);
+	expect(guide(container)).toHaveAttribute("data-below", below);
+	expect(guide(container)?.firstElementChild).toHaveClass("baui-tooltip");
+	expect(guide(container)?.firstElementChild?.getAttribute("data-align")).toBe(alignment);
 });
 
 test.each([
-	[-3, "0", "Mon 40 W"],
-	[9, "4", "Fri 40 W"],
+	[-3, "0", "Mon 40 W, Previous week 20 W"],
+	[9, "4", "Fri 40 W, Previous week 0 W"],
 ])("clamps a start of %i to the data", (peakIndex, value, text) => {
 	render(<Chart {...series} peakIndex={peakIndex} />);
 	expect(screen.getByRole("slider")).toHaveValue(value);
@@ -150,8 +161,59 @@ test("centers a lone sample and starts on the first point by default", () => {
 	const { container } = render(<Chart {...labels} data={[{ label: "Fri", value: 50 }]} />);
 	expect(container.querySelector(".baui-chart-scrub")).toHaveStyle({ gridTemplateColumns: "1fr" });
 	fireEvent.focus(screen.getByRole("slider"));
-	expect(readout(container)).toHaveStyle({ insetInlineStart: "50%", insetBlockStart: "75%" });
-	expect(readout(container)).toHaveTextContent(/^Fri50$/u);
+	expect(guide(container)).toHaveStyle({ insetInlineStart: "50%", insetBlockStart: "75%" });
+	expect(dots(container)).toEqual([["50%", "75%"]]);
+	expect(rows(container)).toEqual(["Fri", "50"]);
+	expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "Fri 50");
+});
+
+test("lists the values beside the guide, on the side with more room", () => {
+	const { container } = render(<Chart {...series} />);
+	const list = (index: number) => {
+		fireEvent.pointerEnter(zones(container)[index] ?? document.body);
+		const element = container.querySelector<HTMLElement>(".baui-chart-list");
+		return [element?.dataset["flipped"], element?.style.getPropertyValue("--baui-chart-lead")];
+	};
+	expect([0, 1, 2, 3, 4].map(list)).toEqual([
+		["false", "0"],
+		["false", "0.25"],
+		["false", "0.5"],
+		["true", "0.25"],
+		["true", "0"],
+	]);
+});
+
+test("a missing value is named, without a dot", () => {
+	const data = [
+		{ label: "Mon", value: null, comparison: 50 },
+		{ label: "Tue", value: 100, comparison: null },
+	];
+	const chart = <Chart {...series} data={data} missingLabel="No data" peakIndex={0} />;
+	const { container, rerender } = render(chart);
+	const slider = screen.getByRole("slider");
+	fireEvent.focus(slider);
+	expect(dots(container)).toEqual([["0%", "75%"]]);
+	expect(container.querySelector(".baui-chart-dot")).toHaveClass("baui-chart-comparison");
+	expect(rows(container)).toEqual(["Mon", "Power", "No data", "Previous week", "50 W"]);
+	expect(slider).toHaveAttribute("aria-valuetext", "Mon No data, Previous week 50 W");
+	fireEvent.change(slider, { target: { value: "1" } });
+	expect(dots(container)).toEqual([["100%", "50%"]]);
+	expect(container.querySelector(".baui-chart-dot")).not.toHaveClass("baui-chart-comparison");
+	rerender(<Chart {...labels} data={[{ label: "Mon", value: null }]} min={-200} />);
+	expect(dots(container)).toEqual([]);
+	expect(guide(container), "The label stands on the zero line").toHaveStyle({ insetBlockStart: "50%" });
+	expect(rows(container)).toEqual(["Mon", "–"]);
+});
+
+test("a value beyond the scale is marked at the edge and read out in full", () => {
+	const data = [500, -500].map((value) => ({ label: String(value), value }));
+	const { container } = render(<Chart {...labels} data={data} />);
+	fireEvent.focus(screen.getByRole("slider"));
+	expect(dots(container)).toEqual([["0%", "0%"]]);
+	expect(guide(container)).toHaveAttribute("data-below", "true");
+	expect(rows(container)).toEqual(["500", "500"]);
+	fireEvent.change(screen.getByRole("slider"), { target: { value: "1" } });
+	expect(dots(container)).toEqual([["100%", "100%"]]);
 });
 
 test("bars have no readout", () => {

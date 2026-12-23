@@ -110,7 +110,9 @@ const checkCommands = (cwd: string, installed: string, pkg: Package) => {
 	}
 	const chart = lookup("Chart", "data");
 	checkMcp(cwd, cli, chart);
-	partialDeepStrictEqual(JSON.parse(chart), [{ fields: [{ name: "value", type: "number", optional: false }] }]);
+	partialDeepStrictEqual(JSON.parse(chart), [
+		{ fields: [{ name: "value", type: "number | null", optional: false }] },
+	]);
 };
 
 export const checkConsumer = (cwd: string, pkg: Package, archive: string) => {
