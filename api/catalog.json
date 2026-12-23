@@ -4459,7 +4459,7 @@
 					"name": "avatar",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Portrait before the text. Use alt=\"\" because the sender is visible."
+					"description": "Portrait before the text, 60 px in every row whatever its own size. Use alt=\"\" because the sender is visible."
 				},
 				{
 					"name": "meta",
