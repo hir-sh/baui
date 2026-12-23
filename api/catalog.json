@@ -2651,8 +2651,8 @@
 		{
 			"name": "Dialog",
 			"runtime": true,
-			"description": "Name with aria-labelledby and include a close action. Open with a show-modal command Button, or with modal and open or defaultOpen.",
-			"signature": "({ className, defaultOpen, initialFocus, modal, onCancel, onClose, onOpenChange, onToggle, open, ref, returnFocus, ...props }: DialogProps) => Element",
+			"description": "Give it a heading, a closeLabel and a footer that stay in view while the body scrolls. Or name it with\naria-labelledby and include a close action. Open it with a show-modal command Button, or with modal and open\nor defaultOpen.",
+			"signature": "({ actions, children, className, closeLabel, defaultOpen, footer, heading, id, initialFocus, modal, onCancel, onClose, onOpenChange, onToggle, open, ref, returnFocus, ...props }: DialogProps) => Element",
 			"properties": [
 				{
 					"name": "open",
@@ -2669,8 +2669,8 @@
 				{
 					"name": "onOpenChange",
 					"optional": true,
-					"type": "((open: boolean) => void) | undefined",
-					"description": "Runs when a command, Escape, light dismissal or a dialog form opens or closes the dialog."
+					"type": "((open: boolean, reason?: CloseReason | undefined) => void) | undefined",
+					"description": "Runs when the dialog opens or closes. Closing adds a reason: \"escape\" for Escape, a back gesture or requestClose, \"outside\" for a press outside, \"close\" for a button, a dialog form or a script."
 				},
 				{
 					"name": "modal",
@@ -2689,6 +2689,30 @@
 					"optional": true,
 					"type": "RefObject<HTMLElement | null> | undefined",
 					"description": "Focus this element after closing instead of the element focused before opening."
+				},
+				{
+					"name": "heading",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Title in a header that stays in view while the body scrolls. It also names the dialog."
+				},
+				{
+					"name": "actions",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Controls between the heading and the close button, such as \"Mark all read\"."
+				},
+				{
+					"name": "closeLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Accessible name of a close button at the end of the header. Omit it or leave it empty to add your own."
+				},
+				{
+					"name": "footer",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Buttons in a row that stays in view under the scrolling body. One that submits a form in the body needs that form's id as its form attribute."
 				}
 			],
 			"native": [
@@ -2788,8 +2812,8 @@
 		{
 			"name": "Drawer",
 			"runtime": true,
-			"description": "Side panel or bottom sheet with the Dialog state API. Give it a heading and closeLabel for a header that stays\nin view while the body scrolls, or name it with aria-labelledby and include your own close action.",
-			"signature": "({ actions, children, className, closeLabel, edge, footer, heading, id, ...props }: DrawerProps) => Element",
+			"description": "Side panel or bottom sheet with the Dialog API. Give it a heading and closeLabel for a header that stays\nin view while the body scrolls, or name it with aria-labelledby and include your own close action.",
+			"signature": "({ className, edge, ...props }: DrawerProps) => Element",
 			"properties": [
 				{
 					"name": "open",
@@ -2806,8 +2830,8 @@
 				{
 					"name": "onOpenChange",
 					"optional": true,
-					"type": "((open: boolean) => void) | undefined",
-					"description": "Runs when a command, Escape, light dismissal or a dialog form opens or closes the dialog."
+					"type": "((open: boolean, reason?: CloseReason | undefined) => void) | undefined",
+					"description": "Runs when the dialog opens or closes. Closing adds a reason: \"escape\" for Escape, a back gesture or requestClose, \"outside\" for a press outside, \"close\" for a button, a dialog form or a script."
 				},
 				{
 					"name": "modal",
@@ -2828,16 +2852,10 @@
 					"description": "Focus this element after closing instead of the element focused before opening."
 				},
 				{
-					"name": "edge",
-					"optional": true,
-					"type": "\"end\" | \"start\" | \"bottom\" | undefined",
-					"description": "The inline edges follow the writing direction. Bottom opens a sheet."
-				},
-				{
 					"name": "heading",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Title in a header that stays in view while the body scrolls. It also names the drawer."
+					"description": "Title in a header that stays in view while the body scrolls. It also names the dialog."
 				},
 				{
 					"name": "actions",
@@ -2855,7 +2873,13 @@
 					"name": "footer",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Content pinned under the scrolling body, one full-width row per child, such as a sheet's two actions."
+					"description": "Buttons in a row that stays in view under the scrolling body. One that submits a form in the body needs that form's id as its form attribute.\nContent pinned under the scrolling body, one full-width row per child, such as a sheet's two actions."
+				},
+				{
+					"name": "edge",
+					"optional": true,
+					"type": "\"end\" | \"start\" | \"bottom\" | undefined",
+					"description": "The inline edges follow the writing direction. Bottom opens a sheet."
 				}
 			],
 			"native": [

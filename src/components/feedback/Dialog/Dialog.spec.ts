@@ -1,11 +1,18 @@
+import { bounds } from "@e2e/bounds";
+import { enlarge } from "@e2e/brokenWords";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
+import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
 
 import Dialog from "./Dialog";
+
+const press = async (page: Page, touch: boolean) => {
+	await (touch ? page.touchscreen.tap(2, 2) : page.mouse.click(2, 2));
+};
 
 test("native commands open and close a modal without submitting the surrounding form", async ({
 	colorScheme,
@@ -62,8 +69,9 @@ test("the modal returns focus after Escape or a form decision", async ({ colorSc
 	await expect(trigger).toBeFocused();
 });
 
-test("React state opens a modal, focuses the chosen control and hears every way it closes", async ({
+test("React state opens a modal, focuses the chosen control and hears why it closes", async ({
 	colorScheme,
+	hasTouch,
 	page,
 }) => {
 	await mountUI(
@@ -72,11 +80,13 @@ test("React state opens a modal, focuses the chosen control and hears every way 
 		import Dialog from "./src/components/feedback/Dialog";
 		const App = () => {
 			const [open, setOpen] = useState(false);
+			const [reason, setReason] = useState("");
+			const change = (next, why) => { setOpen(next); setReason(why); };
 			const save = useRef(null);
 			return h("div", null,
 				h("button", { type: "button", onClick: () => setOpen(true) }, "Edit"),
-				h("output", null, open ? "Open" : "Closed"),
-				h(Dialog, { "aria-label": "Edit order", closedby: "any", initialFocus: save, modal: true, open, onOpenChange: setOpen },
+				h("output", null, open ? "Open" : \`Closed by \${reason}\`),
+				h(Dialog, { "aria-label": "Edit order", closedby: "any", initialFocus: save, modal: true, open, onOpenChange: change },
 					h("form", { method: "dialog" },
 						h("button", null, "Cancel"),
 						h("button", { ref: save, type: "button" }, "Save"))));
@@ -88,18 +98,19 @@ test("React state opens a modal, focuses the chosen control and hears every way 
 	const dialog = page.getByRole("dialog", { name: "Edit order" });
 	const state = page.getByRole("status");
 	const close = [
-		() => page.keyboard.press("Escape"),
-		() => page.mouse.click(2, 2),
-		() => dialog.getByRole("button", { name: "Cancel" }).click(),
-	];
-	for (const action of close) {
+		["escape", () => page.keyboard.press("Escape")],
+		["outside", () => press(page, hasTouch)],
+		["close", () => dialog.getByRole("button", { name: "Cancel" }).click()],
+		["escape", () => page.keyboard.press("Escape")],
+	] as const;
+	for (const [reason, action] of close) {
 		await edit.click();
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByRole("button", { name: "Save" })).toBeFocused();
 		await expect(state).toHaveText("Open");
 		await action();
 		await expect(dialog).toBeHidden();
-		await expect(state).toHaveText("Closed");
+		await expect(state).toHaveText(`Closed by ${reason}`);
 		await expect(edit).toBeFocused();
 	}
 });
@@ -132,4 +143,75 @@ test("Escape closes only the inner of two dialogs that React keeps open", async 
 	await expect(order).toBeVisible();
 	await page.keyboard.press("Escape");
 	await expect(order).toBeHidden();
+});
+
+test("a framed dialog keeps its heading and actions in view and submits the form in its body", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 768, height: 600 });
+	const form = h(
+		"form",
+		{ id: "terms", method: "dialog" },
+		h("p", { style: { height: "150vh" } }, "Prices include shipping."),
+		h("label", null, h("input", { name: "agree", required: true, type: "checkbox" }), "I agree"),
+	);
+	const footer = [
+		h(Button, { command: "close", commandfor: "order", key: "back", variant: "secondary" }, "Back"),
+		h(Button, { form: "terms", key: "order", type: "submit", value: "order" }, "Order"),
+	];
+	const frame = { closeLabel: "Close", footer, heading: "Terms", id: "order" };
+	await openUI(page, h(Dialog, frame, form), colorScheme);
+	await page.locator("dialog").evaluate((element: HTMLDialogElement) => {
+		element.showModal();
+	});
+	const panel = page.getByRole("dialog", { name: "Terms" });
+	const agree = panel.getByRole("checkbox");
+	await checkState(page);
+	await expect(agree).not.toBeInViewport();
+	await agree.check();
+	await expect(agree).toBeInViewport({ ratio: 1 });
+	await expect(panel.getByRole("heading")).toBeInViewport({ ratio: 1 });
+	await expect(panel.getByRole("button", { name: "Close" })).toBeInViewport({ ratio: 1 });
+	const [back, order] = await Promise.all(
+		["Back", "Order"].map(async (name) => panel.getByRole("button", { name, exact: true }).boundingBox()),
+	);
+	expect(back?.y).toBe(order?.y);
+	// Zoomed in to 400%, the header and footer would leave no room for the body.
+	await page.setViewportSize({ width: 320, height: 256 });
+	await panel.getByRole("button", { name: "Close" }).focus();
+	await agree.focus();
+	await expect(agree).toBeInViewport({ ratio: 1 });
+	// With large text on a phone, the footer follows the form, so nobody orders without seeing all of it.
+	await enlarge(page);
+	await panel.evaluate((element) => {
+		element.scrollTop = 0;
+	});
+	await expect(panel.getByRole("heading")).toBeInViewport();
+	await expect(panel.getByRole("button", { name: "Order" })).not.toBeInViewport();
+	await panel.getByRole("button", { name: "Order" }).click();
+	await expect(panel).toBeHidden();
+	await expect(page.locator("dialog")).toHaveJSProperty("returnValue", "order");
+});
+
+test("a toast keeps clear of the footer of the dialog on top, not of one below it", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import { Button, createToasts, Drawer, Toast } from "./src";
+		const toasts = createToasts();
+		const copied = () => toasts.show("Link copied", { duration: Infinity });
+		render(h("div", null,
+			h(Drawer, { id: "share", edge: "bottom", footer: h(Button, { onClick: copied }, "Copy link"), heading: "Share" }),
+			h(Drawer, { id: "order", footer: h(Button, { command: "show-modal", commandfor: "share" }, "Share"), heading: "Order" }),
+			h(Button, { command: "show-modal", commandfor: "order" }, "Open"),
+			h(Toast, { toasts })));`,
+		colorScheme,
+	);
+	await page.getByRole("button", { name: "Open" }).click();
+	await page.getByRole("button", { name: "Share" }).click();
+	const copy = page.getByRole("button", { name: "Copy link" });
+	await copy.click();
+	await expect(page.getByRole("status")).toBeInViewport({ ratio: 1 });
+	const [toast, button] = [await bounds(page.getByRole("status")), await bounds(copy)];
+	expect(toast.bottom).toBeLessThanOrEqual(button.top);
 });

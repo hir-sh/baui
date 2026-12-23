@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import * as Ui from "../../../src";
 import { now, today } from "../data";
@@ -55,18 +55,36 @@ const Details = ({ day }: { day: string }) => {
 
 const EventForm = ({ day, onSave }: { day: string; onSave: (entry: Entry) => void }) => {
 	const t = useCopy();
+	const formRef = useRef<HTMLFormElement>(null);
+	const nameRef = useRef<HTMLInputElement>(null);
 	return (
 		<Ui.Dialog
-			aria-labelledby="event-title"
 			closedby="any"
+			closeLabel={t.close}
+			footer={
+				<>
+					<Ui.Button command="close" commandfor="new-event" variant="secondary">
+						{t.plan.cancel}
+					</Ui.Button>
+					<Ui.Button form="event-form" type="submit">
+						{t.plan.save}
+					</Ui.Button>
+				</>
+			}
+			heading={t.plan.add}
 			id="new-event"
-			onClose={({ currentTarget }) => {
-				currentTarget.querySelector("form")?.reset();
+			initialFocus={nameRef}
+			onOpenChange={(open, reason) => {
+				// A press beside the dialog is easily an accident, so it keeps what was typed.
+				if (!open && reason !== "outside") {
+					formRef.current?.reset();
+				}
 			}}
 		>
-			<Ui.Heading id="event-title">{t.plan.add}</Ui.Heading>
 			<form
+				ref={formRef}
 				className="store-form"
+				id="event-form"
 				method="dialog"
 				onSubmit={(event) => {
 					const data = new FormData(event.currentTarget);
@@ -84,15 +102,11 @@ const EventForm = ({ day, onSave }: { day: string; onSave: (entry: Entry) => voi
 				}}
 			>
 				<Ui.Field label={t.plan.title} required>
-					{(props) => <Ui.Input {...props} name="title" placeholder={t.plan.placeholder} required />}
+					{(props) => (
+						<Ui.Input {...props} ref={nameRef} name="title" placeholder={t.plan.placeholder} required />
+					)}
 				</Ui.Field>
 				<Details day={day} />
-				<Ui.Cluster justify="end">
-					<Ui.Button command="close" commandfor="new-event" variant="secondary">
-						{t.plan.cancel}
-					</Ui.Button>
-					<Ui.Button type="submit">{t.plan.save}</Ui.Button>
-				</Ui.Cluster>
 			</form>
 		</Ui.Dialog>
 	);
