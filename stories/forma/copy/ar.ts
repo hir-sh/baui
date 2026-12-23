@@ -96,7 +96,7 @@ const store = {
 		date: "التاريخ",
 		amounts: "المبالغ اليومية",
 		csvHeader: "التاريخ,الإيرادات (دولار أمريكي),الفترة السابقة (دولار أمريكي)",
-		ticks: [0, 1500, 3000, 4500, 6000].map((value) => f.count(value)),
+		tick: f.count,
 		caption: (range: string) => `الإيرادات اليومية بالدولار الأمريكي، ${range}`,
 		summary: ({ day, peak, previous, range, total }: ChartSummary) =>
 			`بلغت الإيرادات ${total} في الفترة ${range}، ارتفاعًا من ${previous}. وكانت الذروة ${peak} في ${day}.`,

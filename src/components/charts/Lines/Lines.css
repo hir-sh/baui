@@ -12,3 +12,8 @@
 	stroke-width: 2.3;
 	stroke-dasharray: 5 6;
 }
+
+/* A reading between two gaps or beyond the scale has no line, so it shows as a dot. */
+.baui-chart-lines [data-dots="true"] {
+	stroke-width: 8;
+}

@@ -1,11 +1,11 @@
 import { render } from "@testing-library/react";
-import { labels, series } from "@tests/chartData";
+import { labels, series, unscaled } from "@tests/chartData";
 import { expect, test } from "vitest";
 
 import Chart from "@/components/charts/Chart";
 
 const geometry = (root: HTMLElement) =>
-	Array.from(root.querySelectorAll("rect"), (bar) =>
+	Array.from(root.querySelectorAll(".baui-chart-bars rect"), (bar) =>
 		["x", "y", "width", "height", "rx", "ry", "fill"].map((name) => bar.getAttribute(name)),
 	);
 
@@ -62,4 +62,40 @@ test("leaves room between both bars in each slot of a two-week overview", () => 
 		["734.314", "48", "15.8286", "192", "5", "5", "var(--baui-primary)"],
 		["752.143", "192", "15.8286", "48", "5", "5", "var(--baui-secondary)"],
 	]);
+});
+
+test("leaves out the bar of a missing value and keeps the others in their places", () => {
+	const data = [
+		{ label: "Sat", value: null, comparison: 100 },
+		{ label: "Sun", value: 200, comparison: null },
+		{ label: "Mon", value: 50 },
+	];
+	const { container } = render(<Chart {...series} data={data} variant="bar" />);
+	expect(geometry(container)).toEqual([
+		["52", "50", "28", "50", "9", "2", "var(--baui-secondary)"],
+		["120", "0", "28", "100", "9", "2", "var(--baui-primary)"],
+		["220", "75", "28", "25", "9", "2", "var(--baui-primary)"],
+	]);
+});
+
+test("a slanted gap marks each bar beyond the scale, at either end", () => {
+	const data = [
+		{ label: "Sat", value: 300, comparison: 200 },
+		{ label: "Sun", value: -120, comparison: 260 },
+		{ label: "Mon", value: -100, comparison: null },
+	];
+	const cuts = (container: HTMLElement) =>
+		Array.from(container.querySelectorAll(".baui-chart-cut"), (path) => path.getAttribute("d"));
+	const chart = { ...unscaled, comparisonLabel: "Last week", data, max: 200, min: -100, variant: "bar" as const };
+	const { container, rerender } = render(<Chart {...chart} />);
+	expect(cuts(container), "Bars that end at the edge have none").toEqual([
+		"M20 6L48 3",
+		"M120 94L148 97",
+		"M152 6L180 3",
+	]);
+	expect(container.querySelectorAll("rect")).toHaveLength(5);
+	rerender(<Chart {...chart} data={[{ label: "Sat", value: 300 }]} overview />);
+	expect(cuts(container)).toEqual(["M140.4 14.4L388 7.2"]);
+	rerender(<Chart {...unscaled} data={[{ label: "Sat", value: 0.1 + 0.2 }]} variant="bar" />);
+	expect(cuts(container), "Rounding noise is no overshoot").toEqual([]);
 });

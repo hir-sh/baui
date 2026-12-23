@@ -1,3 +1,33 @@
+interface Run {
+	/** Index of the first sample. */
+	start: number;
+	levels: number[];
+}
+
+interface Frame {
+	/** Number of samples across the width, including missing ones. */
+	count: number;
+	depth: number;
+	width: number;
+}
+
+/** Stretches of neighboring samples. A missing sample ends one, so the line breaks there. */
+export const runs = (levels: readonly (number | undefined)[]) => {
+	const found: Run[] = [];
+	let open: Run | undefined;
+	for (const [index, level] of levels.entries()) {
+		if (level === undefined) {
+			open = undefined;
+		} else if (open === undefined) {
+			open = { start: index, levels: [level] };
+			found.push(open);
+		} else {
+			open.levels.push(level);
+		}
+	}
+	return found;
+};
+
 // The control points sit one third of a step from each end.
 const edge = (step: number, neighbor: number) => {
 	const sign = Math.sign(step);
@@ -9,20 +39,17 @@ const edge = (step: number, neighbor: number) => {
 const tangent = (before: number, after: number) =>
 	before * after > 0 ? (2 * before * after) / (3 * (before + after)) : 0;
 
-export const curve = (heights: readonly number[], width: number, depth: number) => {
-	const [start, ...rest] = heights.map((height) => depth - (height * depth) / 100);
-	if (start === undefined) {
-		return "";
-	}
-	if (rest.length === 0) {
-		return `M${String(width / 2)} ${String(start)}h0`;
-	}
+/** Horizontal place of a third of a step, counted from the first sample. */
+export const across = (thirds: number, { count, width }: Frame) =>
+	count === 1 ? width / 2 : Number(((thirds * width) / (3 * (count - 1))).toPrecision(6));
 
-	const unit = width / (3 * rest.length);
+export const curve = ({ levels, start }: Run, frame: Frame) => {
+	const { depth } = frame;
+	const [first = 0, ...rest] = levels.map((level) => depth - (level * depth) / 100);
+	const horizontal = (index: number) => across(3 * start + index, frame);
+	let path = `M${String(horizontal(0))} ${String(first)}`;
 	const control = (value: number) => (depth === 100 ? value : value.toFixed(2));
-	const horizontal = (index: number) => Number((index * unit).toPrecision(6));
-	let path = `M0 ${String(start)}`;
-	let y = start;
+	let y = first;
 	let previous: number | undefined;
 	let slope: number | undefined;
 	for (const [i, next] of rest.entries()) {

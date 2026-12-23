@@ -1,3 +1,14 @@
+/* A bar beyond a fixed scale is cut off at the edge of the plot. */
+.baui-chart-plot .baui-chart-bars {
+	overflow: hidden;
+}
+
+.baui-chart-cut {
+	stroke: var(--baui-panel);
+	stroke-width: 3;
+	vector-effect: non-scaling-stroke;
+}
+
 @media (forced-colors: active) {
 	.baui-chart-plot rect {
 		--baui-primary: CanvasText;

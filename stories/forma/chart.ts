@@ -35,8 +35,6 @@ const period = (t: Copy, start: number, comparison: readonly number[]) => {
 				const point = { label: f.day(day), value, comparison: before };
 				return mark ? { ...point, tick: mark } : point;
 			}),
-			max: 6000,
-			yTicks: t.chart.ticks,
 			peakIndex: 10 - start,
 			summary: t.chart.summary({ range, total, previous, peak: f.money(5240), day: f.day(11) }),
 			caption: t.chart.caption(range),
@@ -44,6 +42,7 @@ const period = (t: Copy, start: number, comparison: readonly number[]) => {
 			valueLabel: t.chart.current,
 			comparisonLabel: t.chart.previous,
 			detailsLabel: t.chart.amounts,
+			formatTick: t.chart.tick,
 			formatValue: f.money,
 		},
 	};
