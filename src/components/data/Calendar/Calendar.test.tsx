@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { type ComponentProps, createRef } from "react";
+import { type ComponentProps, createRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 
@@ -187,4 +187,64 @@ it("passes each day's state to custom days and marks today on plain dates", () =
 	expect(screen.getByText("3")).toHaveAttribute("aria-current", "date");
 	expect(screen.getByText("4")).not.toHaveAttribute("aria-current");
 	expect(screen.queryByRole("button")).not.toBeInTheDocument();
+});
+
+const steps = { nextLabel: "Next month", previousLabel: "Previous month" };
+const stops = () => screen.getAllByRole("button").filter((button) => button.tabIndex === 0);
+const limits = { max: "2027-02-10", min: "2026-12-03" };
+const sunday = (date: string) => new Date(date).getUTCDay() === 0;
+const Live = () => {
+	const [month, setMonth] = useState("2026-12");
+	return pick({ ...limits, isDateDisabled: sunday, month, onMonthChange: setMonth, selected: "2026-12-10" });
+};
+
+it.each([
+	["{ArrowDown}{ArrowLeft}", "Wednesday, December 16, 2026"],
+	["{ArrowRight}{ArrowRight}{ArrowRight}", "Monday, December 14, 2026"],
+	["{ArrowUp}{ArrowUp}", "Thursday, December 3, 2026"],
+	["{Home}{Home}", "Monday, December 7, 2026"],
+	["{End}", "Saturday, December 12, 2026"],
+	["{PageDown}", "Saturday, January 9, 2027"],
+	["{PageUp}", "Thursday, December 3, 2026"],
+	["{Shift>}{PageDown}{/Shift}", "Wednesday, February 10, 2027"],
+	["{Control>}{ArrowRight}{/Control}a", "Thursday, December 10, 2026"],
+])("%s moves from the picked day to the nearest open one", async (keys, name) => {
+	render(<Live />);
+	await userEvent.tab();
+	await userEvent.keyboard(keys);
+	expect(stops()).toEqual([document.activeElement]);
+	expect(document.activeElement).toHaveAccessibleName(name);
+});
+
+it("puts its tab stop on the picked day, today or the first open day, and keeps focus in a new month", async () => {
+	const early = { min: "2026-12-04", today: "2026-12-15" };
+	const { rerender } = render(pick({ ...early, selected: "2026-12-02" }));
+	expect(stops()).toEqual([day("15")]);
+	rerender(pick({ ...early, selected: { start: "2026-11-28", end: "2026-12-08" } }));
+	expect(stops()).toEqual([day("8")]);
+	await userEvent.click(day("20"));
+	await userEvent.keyboard("{PageDown}{ArrowDown}{ArrowRight}");
+	expect(day("31")).toHaveFocus();
+	rerender(pick({ month: "2027-01" }));
+	expect(stops()).toEqual([document.activeElement]);
+	rerender(pick({ max: "2026-12-31", month: "2027-02" }));
+	rerender(pick({ month: "2027-03" }));
+	expect(document.body).toHaveFocus();
+});
+
+it("steps between months up to min and max, and only the title names the table", async () => {
+	const onMonthChange = vi.fn();
+	const props = { ...steps, max: "2027-01-31", min: "2026-12-03", onMonthChange };
+	const { rerender } = render(pick(props));
+	const button = (name: string) => screen.getByRole("button", { name });
+	expect(screen.getByRole("table")).toHaveAccessibleName("December 2026");
+	await userEvent.click(button("Previous month"));
+	expect(onMonthChange).not.toHaveBeenCalled();
+	await userEvent.click(button("Next month"));
+	expect(onMonthChange).toHaveBeenCalledExactlyOnceWith("2027-01");
+	rerender(pick({ ...props, "aria-label": "Deliveries", month: "2027-01" }));
+	expect(screen.getByRole("table")).toHaveAccessibleName("Deliveries");
+	expect(button("Next month")).toHaveAttribute("aria-disabled", "true");
+	rerender(pick({ ...props, nextLabel: undefined }));
+	expect(screen.queryByRole("button", { name: "Previous month" })).not.toBeInTheDocument();
 });
