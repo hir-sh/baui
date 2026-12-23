@@ -125,6 +125,18 @@ it("follows a controlled value and falls back from unavailable ones", async () =
 	expect(shown()).toHaveTextContent("Paid on Monday");
 });
 
+it("scrolls the chosen tab to the middle of a row that doesn't fit, and leaves the page alone", async () => {
+	const user = userEvent.setup();
+	const box = (left: number, width: number) => () => new DOMRect(left, 0, width, 40);
+	render(<Tabs aria-label="Order" items={items} />);
+	const list = screen.getByRole("tablist");
+	list.getBoundingClientRect = box(20, 200);
+	tab("History").getBoundingClientRect = box(260, 80);
+	await user.click(tab("History"));
+	expect(list.scrollLeft).toBe(180);
+	expect(document.documentElement.scrollLeft).toBe(0);
+});
+
 it("renders no panel when every tab is disabled", () => {
 	render(<Tabs aria-label="Order" items={[{ id: "only", label: "Only", panel: "Hidden", disabled: true }]} />);
 	expect(screen.queryByRole("tabpanel")).not.toBeInTheDocument();
