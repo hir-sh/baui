@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { classes } from "@/shared/classes";
-import { chain } from "@/shared/events";
+import { chain, direct } from "@/shared/events";
 
 type DialogProps = Omit<ComponentPropsWithRef<"dialog">, "open"> & {
 	/** Controlled state. A modal dialog opens once scripts run and undoes a native change that onOpenChange does not apply. Without modal, this is the native open attribute. */
@@ -128,17 +128,23 @@ const Dialog = ({
 			ref={dialogRef}
 			className={classes("baui-dialog", className)}
 			open={modal ? undefined : shown}
-			onCancel={chain(blockEscape, onCancel)}
-			onClose={chain(() => {
-				returnFocus?.current?.focus();
-				change(false);
-			}, onClose)}
-			onToggle={chain((event) => {
-				if (event.newState === "open") {
-					initialFocus?.current?.focus();
-					change(true);
-				}
-			}, onToggle)}
+			onCancel={chain(direct(blockEscape), onCancel)}
+			onClose={chain(
+				direct(() => {
+					returnFocus?.current?.focus();
+					change(false);
+				}),
+				onClose,
+			)}
+			onToggle={chain(
+				direct((event) => {
+					if (event.newState === "open") {
+						initialFocus?.current?.focus();
+						change(true);
+					}
+				}),
+				onToggle,
+			)}
 		/>
 	);
 };
