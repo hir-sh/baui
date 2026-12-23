@@ -109,3 +109,23 @@ test("steps take the digits of the page and still count from the list", async ({
 	expect(await wrongNumbers(page, "reversed", [12, 11, 10]), "reversed").toBe(0);
 	expect(await wrongNumbers(page, "nested", [4, 5, 6]), "nested").toBe(0);
 });
+
+test("steps follow a reversed list without a start and an item with its own value", async ({ colorScheme, page }) => {
+	const jump = h(Step, { key: "jump", value: 27 }, "Jump");
+	const lists = [
+		h(Stepper, { "aria-label": "reversed", key: "reversed", reversed: true }, steps),
+		h(Stepper, { "aria-label": "longer", key: "longer", reversed: true }, steps, h(Step, null, "Next")),
+		h(Stepper, { "aria-label": "value", key: "value" }, steps, jump, h(Step, null, "Next")),
+		h(
+			Stepper,
+			{ "aria-label": "reversed value", key: "reversed value", reversed: true },
+			h(Step, { value: 31 }, "Jump"),
+			steps,
+		),
+	];
+	await openUI(page, h("div", null, lists), colorScheme);
+	expect(await wrongNumbers(page, "reversed", [3, 2, 1]), "reversed").toBe(0);
+	expect(await wrongNumbers(page, "longer", [4, 3, 2, 1]), "longer").toBe(0);
+	expect(await wrongNumbers(page, "value", [1, 2, 3, 27, 28]), "value").toBe(0);
+	expect(await wrongNumbers(page, "reversed value", [31, 30, 29, 28]), "reversed value").toBe(0);
+});
