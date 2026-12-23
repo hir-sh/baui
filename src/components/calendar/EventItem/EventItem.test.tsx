@@ -51,6 +51,21 @@ it("lists the time and category in a row and works without a known category", ()
 	expect(item.querySelector(".baui-event-text")).toHaveTextContent(/^تعرّف على المزارعينAll day$/u);
 });
 
+it("shows the category on a card and only the title when it is unknown", () => {
+	const card = (known?: typeof category) => (
+		<ul>
+			<EventItem category={known} event={event} label="Name" card />
+		</ul>
+	);
+	const { rerender } = render(card(category));
+	const text = screen.getByRole("listitem").querySelector(".baui-event-text");
+	expect(text).toHaveTextContent(/^تعرّف على المزارعينPost$/u);
+	expect(text?.lastElementChild?.childElementCount).toBe(1);
+	rerender(card());
+	expect(text).toHaveTextContent(/^تعرّف على المزارعين$/u);
+	expect(text?.childElementCount).toBe(1);
+});
+
 it("hands a custom element the event, its name and its focus order", () => {
 	render(
 		<ul>
