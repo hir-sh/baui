@@ -21,9 +21,14 @@ export const Playground = example(
 		resultsLabel: cities,
 		options: [
 			{ value: "Freiburg" },
-			{ value: "Frankfurt am Main" },
-			{ value: "Frankfurt (Oder)" },
-			{ value: "Hamburg" },
+			{
+				label: "Same name",
+				options: [
+					{ value: "Frankfurt am Main", description: "Hesse" },
+					{ value: "Frankfurt (Oder)", description: "Brandenburg" },
+				],
+			},
+			{ value: "Hamburg", description: "No delivery this week", disabled: true },
 		],
 		type: "search",
 	},
@@ -45,7 +50,17 @@ export const Playground = example(
 export const Translated = translated(Playground, {
 	emptyLabel: "لا توجد مدينة مطابقة. ما زال بإمكانك إدخالها.",
 	loadingLabel: "جارٍ تحميل المدن…",
-	options: [{ value: "الإسكندرية" }, { value: "الإسماعيلية" }, { value: "القاهرة" }],
+	options: [
+		{ value: "القاهرة" },
+		{
+			label: "أسماء متشابهة",
+			options: [
+				{ value: "الإسكندرية", description: "على البحر المتوسط" },
+				{ value: "الإسماعيلية", description: "على قناة السويس" },
+			],
+		},
+		{ value: "أسوان", description: "لا يوجد توصيل هذا الأسبوع", disabled: true },
+	],
 	placeholder: "ابحث عن مدينة التسليم",
 	resultsLabel: (count: number) => `عدد المدن: ${String(count)}`,
 });

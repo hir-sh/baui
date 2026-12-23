@@ -126,6 +126,7 @@ const store = {
 		clear: "Clear filters",
 		search: "Search orders",
 		searchPlaceholder: "Name or order number",
+		count: (count: number) => plural(f, count, { one: "# order", other: "# orders" }),
 		selected: (count: number) => plural(f, count, { one: "# order selected", other: "# orders selected" }),
 		bulk: "Selected orders",
 		ship: "Mark as shipped",

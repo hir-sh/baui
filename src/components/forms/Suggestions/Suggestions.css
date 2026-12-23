@@ -52,15 +52,25 @@
 }
 
 /* Browsers hide a datalist and style options for menus. Show the list as plain rows. */
-.baui-suggest-popup datalist {
+.baui-suggest-popup :is(datalist, .baui-option-group) {
 	display: grid;
 	gap: var(--baui-option-gap);
+}
+
+/* Headings match CommandPalette's, with more room above than below, so each belongs to its own options. */
+.baui-option-group legend {
+	padding: var(--baui-space-10) var(--baui-space-14) var(--baui-space-4);
+	font-size: var(--baui-text-sm);
+	font-weight: var(--baui-weight-560);
+	color: var(--baui-mute);
 }
 
 /* Rows match Select's options: size, padding, curve, hover fill and the keyboard ring. */
 .baui-suggest-popup option {
 	--baui-shape-inner: var(--baui-curve-field);
 	display: flex;
+	flex-wrap: wrap;
+	align-content: center;
 	align-items: center;
 	min-block-size: var(--baui-target);
 	padding: var(--baui-button-gap) var(--baui-space-14);
@@ -73,8 +83,28 @@
 	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
 
+	/* Browsers show no elements inside an option, so the second line comes from its attribute. */
+	&[data-description]::after {
+		flex-basis: 100%;
+		font-size: var(--baui-text-sm);
+		color: var(--baui-mute);
+		content: attr(data-description);
+	}
+
+	&:disabled {
+		color: var(--baui-mute);
+		cursor: not-allowed;
+
+		@media (forced-colors: active) {
+			&,
+			&::after {
+				color: GrayText;
+			}
+		}
+	}
+
 	@media (hover: hover) {
-		&:hover {
+		&:enabled:hover {
 			background-color: var(--baui-hover);
 		}
 	}

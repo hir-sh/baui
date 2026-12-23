@@ -44,6 +44,12 @@ const publicShape = (item: Api[number], checker: ts.TypeChecker) => {
 
 const members = (item: Api[number], checker: ts.TypeChecker) => publicShape(item, checker)?.getProperties() ?? [];
 
+// Of an entry that is an option or a group of options, also list what only some of them have, each name once.
+const parts = (type: ts.Type) => {
+	const all = [type, ...(type.isUnion() ? type.types : [])].flatMap((branch) => branch.getProperties());
+	return all.filter(({ name }, index) => all.findIndex((part) => part.name === name) === index);
+};
+
 const catalogEntry = (item: Api[number], checker: ts.TypeChecker, directory: string) => {
 	const { name, target, type, value } = item;
 	const flags: ts.TypeFormatFlags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias;
@@ -60,14 +66,12 @@ const catalogEntry = (item: Api[number], checker: ts.TypeChecker, directory: str
 	});
 	const nestedFields = (prop: ts.Symbol) => {
 		const nested = checker.getTypeOfSymbol(prop).getNonNullableType();
-		const fields = (nested.getNumberIndexType() ?? nested)
-			.getProperties()
-			.filter(
-				(child) =>
-					child.declarations?.some(
-						(node) => !relative(directory, node.getSourceFile().fileName).startsWith(".."),
-					) === true,
-			);
+		const fields = parts(nested.getNumberIndexType() ?? nested).filter(
+			(child) =>
+				child.declarations?.some(
+					(node) => !relative(directory, node.getSourceFile().fileName).startsWith(".."),
+				) === true,
+		);
 		return fields.length > 0 ? fields.map((child) => field(child, child.valueDeclaration)) : undefined;
 	};
 	// Keep related props together. Reading an optional `never` as a value would turn it into `undefined`.
