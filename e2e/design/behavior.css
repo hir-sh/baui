@@ -14,7 +14,7 @@
 	padding-block: 0.25rem 0.75rem;
 }
 
-/* A field centers its line in its height. Beside an action it takes the action's height, unlike the tall one. */
+/* A field centers its line in its height. All are as tall as an action, unlike the tall one. */
 .baui-fields .baui-input,
 .baui-fields .baui-action {
 	box-sizing: border-box;
