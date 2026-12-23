@@ -5,6 +5,7 @@ import type { Order } from "../data";
 import { useCopy } from "../locale";
 import { columns, NoOrders, OrderCells, PlainHeader } from "../Orders";
 import { type Sort, useShop } from "../shop";
+import { NewOrder } from "./drawers/NewOrder";
 import { OrderDrawer } from "./OrderDrawer";
 import { Filters } from "./OrderFilters";
 import { Actions, Bulk, NoMatch, Pages } from "./OrderTools";
@@ -239,6 +240,7 @@ export const OrdersPage = () => {
 				</Ui.PanelHeader>
 				{orders.orders.length === 0 ? <NoOrders /> : <List {...orders} />}
 			</Ui.Panel>
+			<NewOrder />
 			{current && <OrderDrawer change={orders.change} order={current} />}
 		</section>
 	);

@@ -1899,6 +1899,489 @@
 			"element": "HTMLDivElement"
 		},
 		{
+			"name": "Combobox",
+			"runtime": true,
+			"description": "Field that finds entries of a fixed list by name, such as a customer, a team member or labels. The form submits the\npicked values under name. Use Select for a short list, and Suggestions when people may also enter other text.",
+			"signature": "({ className, defaultValue, emptyLabel, errorLabel, filter, listLabel, loading, loadingLabel, multiple, name, onBlur, onClick, onKeyDown, onQueryChange, onValueChange, options, pickedLabel, ref, removeLabel, resultsLabel, value, ...props }: ComboboxProps) => Element",
+			"properties": [
+				{
+					"name": "options",
+					"optional": false,
+					"type": "readonly (Entry | OptionGroup<Entry>)[]",
+					"description": "What people can pick. An entry with options becomes a group. Keep picked entries in the first list you pass, so the field knows their labels.",
+					"fields": [
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": "Visible text. Typed text finds it.\nVisible heading. Give each group its own."
+						},
+						{
+							"name": "disabled",
+							"optional": true,
+							"type": "boolean | undefined",
+							"description": "Show the entry but keep people from picking it.\nShow the options but keep people from choosing them."
+						},
+						{
+							"name": "value",
+							"optional": false,
+							"type": "string",
+							"description": "Submitted under name and passed to onValueChange, such as an id. Give each entry its own."
+						},
+						{
+							"name": "description",
+							"optional": true,
+							"type": "string",
+							"description": "Second line that tells similar entries apart, such as an email address. Typed text finds it too."
+						},
+						{
+							"name": "icon",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "Decorative avatar, image or icon before the text."
+						},
+						{
+							"name": "options",
+							"optional": false,
+							"type": "readonly Entry[]",
+							"description": ""
+						}
+					]
+				},
+				{
+					"name": "emptyLabel",
+					"optional": false,
+					"type": "string",
+					"description": "Text when no entry matches or options is empty, such as \"No matching customers\". Screen readers announce it."
+				},
+				{
+					"name": "loading",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Set while you fetch entries for the typed text. The open list then shows loadingLabel."
+				},
+				{
+					"name": "loadingLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Text while entries load, such as \"Loading customers…\". Screen readers announce it."
+				},
+				{
+					"name": "errorLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Text when entries could not load, such as \"Could not load customers. Try another name.\" Remove it on the next try."
+				},
+				{
+					"name": "resultsLabel",
+					"optional": true,
+					"type": "((count: number) => string) | undefined",
+					"description": "Words screen readers announce for the number of shown entries, such as \"3 customers\"."
+				},
+				{
+					"name": "pickedLabel",
+					"optional": true,
+					"type": "((labels: string[]) => string) | undefined",
+					"description": "Words screen readers announce for the picks, such as \"Picked: Sale, New\". Defaults to their labels."
+				},
+				{
+					"name": "listLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Name of the list, such as \"Customers\". Defaults to the field's label, aria-labelledby or aria-label."
+				},
+				{
+					"name": "filter",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Filter entries by the typed text, ignoring case and accents. Turn it off when you fetch matching entries."
+				},
+				{
+					"name": "onQueryChange",
+					"optional": true,
+					"type": "((query: string) => void) | undefined",
+					"description": "Run with the text someone types, and with an empty string once it clears. Fetch matching entries here."
+				},
+				{
+					"name": "multiple",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Take several picks. They show as tags below the field and submit one value each.",
+					"variants": [
+						[
+							{
+								"name": "multiple",
+								"optional": true,
+								"type": "false",
+								"description": ""
+							},
+							{
+								"name": "value",
+								"optional": true,
+								"type": "string",
+								"description": "The picked value. Empty means no pick. Pair with onValueChange."
+							},
+							{
+								"name": "defaultValue",
+								"optional": true,
+								"type": "string",
+								"description": ""
+							},
+							{
+								"name": "onValueChange",
+								"optional": true,
+								"type": "(value: string) => void",
+								"description": "Run with the new value after a pick, a cleared field or a form reset."
+							},
+							{
+								"name": "removeLabel",
+								"optional": true,
+								"type": "never",
+								"description": ""
+							}
+						],
+						[
+							{
+								"name": "multiple",
+								"optional": false,
+								"type": "true",
+								"description": "Take several picks. They show as tags below the field and submit one value each."
+							},
+							{
+								"name": "value",
+								"optional": true,
+								"type": "readonly string[]",
+								"description": ""
+							},
+							{
+								"name": "defaultValue",
+								"optional": true,
+								"type": "readonly string[]",
+								"description": ""
+							},
+							{
+								"name": "onValueChange",
+								"optional": true,
+								"type": "(value: string[]) => void",
+								"description": ""
+							},
+							{
+								"name": "removeLabel",
+								"optional": false,
+								"type": "(label: string) => string",
+								"description": "Names the button that takes back a pick, such as \"Remove Sale\"."
+							}
+						]
+					]
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "string | readonly string[] | undefined",
+					"description": "The picked value. Empty means no pick. Pair with onValueChange.",
+					"variants": [
+						[
+							{
+								"name": "multiple",
+								"optional": true,
+								"type": "false",
+								"description": ""
+							},
+							{
+								"name": "value",
+								"optional": true,
+								"type": "string",
+								"description": "The picked value. Empty means no pick. Pair with onValueChange."
+							},
+							{
+								"name": "defaultValue",
+								"optional": true,
+								"type": "string",
+								"description": ""
+							},
+							{
+								"name": "onValueChange",
+								"optional": true,
+								"type": "(value: string) => void",
+								"description": "Run with the new value after a pick, a cleared field or a form reset."
+							},
+							{
+								"name": "removeLabel",
+								"optional": true,
+								"type": "never",
+								"description": ""
+							}
+						],
+						[
+							{
+								"name": "multiple",
+								"optional": false,
+								"type": "true",
+								"description": "Take several picks. They show as tags below the field and submit one value each."
+							},
+							{
+								"name": "value",
+								"optional": true,
+								"type": "readonly string[]",
+								"description": ""
+							},
+							{
+								"name": "defaultValue",
+								"optional": true,
+								"type": "readonly string[]",
+								"description": ""
+							},
+							{
+								"name": "onValueChange",
+								"optional": true,
+								"type": "(value: string[]) => void",
+								"description": ""
+							},
+							{
+								"name": "removeLabel",
+								"optional": false,
+								"type": "(label: string) => string",
+								"description": "Names the button that takes back a pick, such as \"Remove Sale\"."
+							}
+						]
+					]
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "string | readonly string[] | undefined",
+					"description": "",
+					"variants": [
+						[
+							{
+								"name": "multiple",
+								"optional": true,
+								"type": "false",
+								"description": ""
+							},
+							{
+								"name": "value",
+								"optional": true,
+								"type": "string",
+								"description": "The picked value. Empty means no pick. Pair with onValueChange."
+							},
+							{
+								"name": "defaultValue",
+								"optional": true,
+								"type": "string",
+								"description": ""
+							},
+							{
+								"name": "onValueChange",
+								"optional": true,
+								"type": "(value: string) => void",
+								"description": "Run with the new value after a pick, a cleared field or a form reset."
+							},
+							{
+								"name": "removeLabel",
+								"optional": true,
+								"type": "never",
+								"description": ""
+							}
+						],
+						[
+							{
+								"name": "multiple",
+								"optional": false,
+								"type": "true",
+								"description": "Take several picks. They show as tags below the field and submit one value each."
+							},
+							{
+								"name": "value",
+								"optional": true,
+								"type": "readonly string[]",
+								"description": ""
+							},
+							{
+								"name": "defaultValue",
+								"optional": true,
+								"type": "readonly string[]",
+								"description": ""
+							},
+							{
+								"name": "onValueChange",
+								"optional": true,
+								"type": "(value: string[]) => void",
+								"description": ""
+							},
+							{
+								"name": "removeLabel",
+								"optional": false,
+								"type": "(label: string) => string",
+								"description": "Names the button that takes back a pick, such as \"Remove Sale\"."
+							}
+						]
+					]
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((value: string) => void) | ((value: string[]) => void) | undefined",
+					"description": "Run with the new value after a pick, a cleared field or a form reset.",
+					"variants": [
+						[
+							{
+								"name": "multiple",
+								"optional": true,
+								"type": "false",
+								"description": ""
+							},
+							{
+								"name": "value",
+								"optional": true,
+								"type": "string",
+								"description": "The picked value. Empty means no pick. Pair with onValueChange."
+							},
+							{
+								"name": "defaultValue",
+								"optional": true,
+								"type": "string",
+								"description": ""
+							},
+							{
+								"name": "onValueChange",
+								"optional": true,
+								"type": "(value: string) => void",
+								"description": "Run with the new value after a pick, a cleared field or a form reset."
+							},
+							{
+								"name": "removeLabel",
+								"optional": true,
+								"type": "never",
+								"description": ""
+							}
+						],
+						[
+							{
+								"name": "multiple",
+								"optional": false,
+								"type": "true",
+								"description": "Take several picks. They show as tags below the field and submit one value each."
+							},
+							{
+								"name": "value",
+								"optional": true,
+								"type": "readonly string[]",
+								"description": ""
+							},
+							{
+								"name": "defaultValue",
+								"optional": true,
+								"type": "readonly string[]",
+								"description": ""
+							},
+							{
+								"name": "onValueChange",
+								"optional": true,
+								"type": "(value: string[]) => void",
+								"description": ""
+							},
+							{
+								"name": "removeLabel",
+								"optional": false,
+								"type": "(label: string) => string",
+								"description": "Names the button that takes back a pick, such as \"Remove Sale\"."
+							}
+						]
+					]
+				},
+				{
+					"name": "removeLabel",
+					"optional": true,
+					"type": "((label: string) => string) | undefined",
+					"description": "Names the button that takes back a pick, such as \"Remove Sale\".",
+					"variants": [
+						[
+							{
+								"name": "multiple",
+								"optional": true,
+								"type": "false",
+								"description": ""
+							},
+							{
+								"name": "value",
+								"optional": true,
+								"type": "string",
+								"description": "The picked value. Empty means no pick. Pair with onValueChange."
+							},
+							{
+								"name": "defaultValue",
+								"optional": true,
+								"type": "string",
+								"description": ""
+							},
+							{
+								"name": "onValueChange",
+								"optional": true,
+								"type": "(value: string) => void",
+								"description": "Run with the new value after a pick, a cleared field or a form reset."
+							},
+							{
+								"name": "removeLabel",
+								"optional": true,
+								"type": "never",
+								"description": ""
+							}
+						],
+						[
+							{
+								"name": "multiple",
+								"optional": false,
+								"type": "true",
+								"description": "Take several picks. They show as tags below the field and submit one value each."
+							},
+							{
+								"name": "value",
+								"optional": true,
+								"type": "readonly string[]",
+								"description": ""
+							},
+							{
+								"name": "defaultValue",
+								"optional": true,
+								"type": "readonly string[]",
+								"description": ""
+							},
+							{
+								"name": "onValueChange",
+								"optional": true,
+								"type": "(value: string[]) => void",
+								"description": ""
+							},
+							{
+								"name": "removeLabel",
+								"optional": false,
+								"type": "(label: string) => string",
+								"description": "Names the button that takes back a pick, such as \"Remove Sale\"."
+							}
+						]
+					]
+				}
+			],
+			"native": [
+				307, 324, 325, 1, 289, 326, 327, 16, 292, 298, 46, 40, 28, 24, 15, 301, 19, 21, 23, 12, 328, 33, 6, 13,
+				52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 300, 0, 330, 331, 332, 333, 334, 302, 303, 304, 305, 306,
+				336, 337, 338, 339, 340, 341, 2, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42,
+				43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73,
+				74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
+				100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121,
+				122, 123, 124, 125, 126, 127, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
+				144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164,
+				165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185,
+				186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206,
+				207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227,
+				228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248,
+				249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269,
+				270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLInputElement"
+		},
+		{
 			"name": "CommandPalette",
 			"runtime": true,
 			"description": "Search pages and actions from anywhere, in a modal with grouped results. Arrow keys move between\nthe search field and the results, and Enter in the field opens the first result. Searching needs\nscripts; without them every result is a link to Tab to, and actions do nothing.",
@@ -15822,7 +16305,7 @@
 		{
 			"name": "Suggestions",
 			"runtime": true,
-			"description": "Text field with suggestions. It accepts free text; use Select when only listed values are valid.",
+			"description": "Text field with suggestions, such as a search or a city. It accepts other text too. Use Combobox when people must\npick a listed entry, and Select when the list is short.",
 			"signature": "({ className, emptyLabel, filter, listLabel, listProps, loading, loadingLabel, onBlur, onChange, onClick, onKeyDown, onOptionSelect, options, ref, resultsLabel, type, ...props }: SuggestionsProps) => Element",
 			"properties": [
 				{

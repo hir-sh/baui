@@ -33,6 +33,10 @@ export const narrow = <T extends Option>(
 export const flat = <T extends Option>(entries: readonly (T | OptionGroup<T>)[]) =>
 	entries.flatMap((entry) => (isGroup(entry) ? entry.options : [entry]));
 
+/** The options people can choose, which arrows step through. */
+export const enabled = <T extends Option>(entries: readonly (T | OptionGroup<T>)[]) =>
+	flat(entries).filter(({ disabled }) => disabled !== true);
+
 // Ignore case and accents, so "zurich" finds "Zürich".
 const fold = (text: string, locale: string | undefined) =>
 	text
@@ -45,4 +49,16 @@ export const finder = (query: string, lang: string | undefined) => {
 	const locale = supported(lang);
 	const needle = fold(query.trim(), locale);
 	return (...lines: (string | undefined)[]) => fold(lines.join("\n"), locale).includes(needle);
+};
+
+/** The one option with this text as its label. Two options with the same label leave the choice to people. */
+export const titled = <T extends Option & { label: string }>(
+	options: readonly T[],
+	text: string,
+	lang: string | undefined,
+) => {
+	const locale = supported(lang);
+	const name = fold(text.trim(), locale);
+	const named = options.filter(({ label }) => fold(label, locale) === name);
+	return named.length === 1 ? named[0] : undefined;
 };

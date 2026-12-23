@@ -6,7 +6,7 @@ import { products } from "../data";
 import { icon } from "../icons";
 import { type Copy, useCopy } from "../locale";
 import { Bestseller, Term } from "../Overview";
-import { ProductDrawer } from "./ProductDrawer";
+import { ProductDrawer } from "./drawers/ProductDrawer";
 
 const tree = [
 	["audio", ["headphones", "earbuds", "speakers"]],
