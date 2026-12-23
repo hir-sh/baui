@@ -54,10 +54,14 @@ const ChartKey = ({ detail }: { detail: boolean }) => {
 	const t = useCopy();
 	return (
 		<>
-			<div className="baui-chart-key">
-				<span>{t.chart.current}</span>
-				<span>{t.chart.previous}</span>
-			</div>
+			{(["line", "bar"] as const).map((variant) => (
+				<Ui.ChartLegend
+					key={variant}
+					comparisonLabel={t.chart.previous}
+					valueLabel={t.chart.current}
+					variant={variant}
+				/>
+			))}
 			<Ui.Segmented aria-label={t.chart.type}>
 				{(
 					[

@@ -1,22 +1,14 @@
 import Link from "@/components/actions/Link";
-import type { ChartProps, FormatAmount } from "@/types/chart";
+import type { FormatAmount } from "@/shared/series";
+import type { ChartProps, Plot } from "@/types/chart";
 
-type ValuesProps = Pick<ChartProps, "caption" | "columnLabel" | "data" | "detailsLabel" | "valueLabel"> & {
-	comparisonLabel: string | undefined;
-	detailsHref: string | undefined;
-	format: FormatAmount;
-};
+type ValuesProps = Pick<ChartProps, "caption" | "columnLabel" | "detailsLabel"> &
+	Pick<Plot, "labels" | "series"> & {
+		detailsHref: string | undefined;
+		format: FormatAmount;
+	};
 
-const Values = ({
-	caption,
-	columnLabel,
-	comparisonLabel,
-	data,
-	detailsHref = "",
-	detailsLabel,
-	format,
-	valueLabel,
-}: ValuesProps) => {
+const Values = ({ caption, columnLabel, detailsHref = "", detailsLabel, format, labels, series }: ValuesProps) => {
 	if (detailsHref !== "") {
 		return (
 			<Link className="baui-chart-details" href={detailsHref} variant="primary">
@@ -35,16 +27,20 @@ const Values = ({
 				<thead>
 					<tr>
 						<th scope="col">{columnLabel}</th>
-						<th scope="col">{valueLabel}</th>
-						{comparisonLabel !== undefined && <th scope="col">{comparisonLabel}</th>}
+						{series.map(({ key, name }) => (
+							<th key={key} scope="col">
+								{name}
+							</th>
+						))}
 					</tr>
 				</thead>
 				<tbody>
-					{data.map(({ comparison, label, value }) => (
+					{labels.map((label, index) => (
 						<tr key={label}>
 							<th scope="row">{label}</th>
-							<td>{format(value)}</td>
-							{comparisonLabel !== undefined && <td>{format(comparison)}</td>}
+							{series.map(({ amounts, key }) => (
+								<td key={key}>{format(amounts[index])}</td>
+							))}
 						</tr>
 					))}
 				</tbody>

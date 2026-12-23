@@ -1,18 +1,82 @@
-/* A bar beyond a fixed scale is cut off at the edge of the plot. */
-.baui-chart-plot .baui-chart-bars {
+/* One slot per sample, with a column per series. */
+.baui-chart-bars {
+	--baui-chart-columns: 1;
+	position: absolute;
+	inset: 0;
+	display: grid;
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
+
+	/* A bar beyond a fixed scale is cut off at the edge of the plot. */
 	overflow: hidden;
+
+	& > div {
+		display: grid;
+		grid-template-rows: 100%;
+		grid-template-columns: repeat(var(--baui-chart-columns), minmax(0, 1fr));
+		column-gap: min(4%, var(--baui-space-4));
+		align-items: end;
+		padding-inline: 10%;
+	}
+
+	&[data-columns="1"] > div {
+		padding-inline: 25%;
+	}
+
+	&[data-columns="2"] > div {
+		padding-inline: 18%;
+	}
 }
 
-.baui-chart-cut {
-	stroke: var(--baui-panel);
-	stroke-width: 3;
-	vector-effect: non-scaling-stroke;
+/* Parts grow from the zero line, with a gap between neighbors. */
+.baui-chart-stack {
+	display: flex;
+	flex-direction: column-reverse;
+	grid-column: 1;
+	gap: var(--baui-space-2);
+	overflow: hidden;
+
+	&[data-down="true"] {
+		flex-direction: column;
+	}
+
+	& > span {
+		flex-basis: 0;
+	}
 }
 
-@media (forced-colors: active) {
-	.baui-chart-plot rect {
-		--baui-primary: CanvasText;
-		--baui-secondary: LinkText;
-		forced-color-adjust: none;
+.baui-chart-bars > div > span {
+	position: relative;
+	grid-row: 1;
+	border-radius: calc(var(--baui-space-6) * var(--baui-corner-scale));
+}
+
+/* As wide as the bar it cuts, and four pixels high at any width. */
+.baui-chart-bars .baui-chart-cut {
+	inset-block-start: 3%;
+	align-self: start;
+	block-size: calc(3% + 4px);
+	background: var(--baui-panel);
+	border-radius: 0;
+	clip-path: polygon(0 calc(100% - 4px), 100% 0, 100% 4px, 0 100%);
+
+	&[data-down="true"] {
+		inset-block: auto 3%;
+		align-self: end;
+	}
+}
+
+/* Whole pixels keep every bar and gap of a narrow chart as wide as the next. */
+@supports (width: round(down, 1px, 1px)) {
+	.baui-chart-bars > div {
+		--baui-chart-gap: max(1px, round(down, min(4%, var(--baui-space-4)), 1px));
+		--baui-chart-bar: round(
+			down,
+			(100% + var(--baui-chart-gap)) / var(--baui-chart-columns) - var(--baui-chart-gap),
+			1px
+		);
+		grid-template-columns: repeat(var(--baui-chart-columns), max(1px, var(--baui-chart-bar)));
+		column-gap: var(--baui-chart-gap);
+		justify-content: center;
 	}
 }

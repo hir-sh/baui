@@ -10,7 +10,7 @@ const roundStep = (span: number, whole: boolean) => {
 };
 
 /** Leaves out the noise of binary fractions, so 3 * 0.1 is 0.3 and there is no negative zero. */
-const tidy = (value: number) => Number(value.toPrecision(12));
+export const tidy = (value: number) => Number(value.toPrecision(12));
 
 interface Limits {
 	max?: number | undefined;

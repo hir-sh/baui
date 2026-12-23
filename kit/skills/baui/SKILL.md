@@ -50,6 +50,7 @@ Order the page by the question it answers: context (title, period), the answer (
 | A section of the page                           | `Panel` with `aria-labelledby`, `PanelHeader` with `Heading` then a quiet `Link` or a `Cluster`                                                       |
 | Key numbers                                     | `MetricGrid` of up to four `Metric`s, tones lavender, mint, peach, blue, each with a written trend                                                    |
 | Trend over time                                 | `Chart` with a written `summary`, a dashed comparison and `null` for missing days. It works out its scale.                                            |
+| Several series, or parts of a total over time   | `Chart` with `series`, and `variant="bar" stacked` for the parts. `ChartLegend` puts the names in a panel header instead of `legend`.                 |
 | Records                                         | `DataTable compact` with `data-cell` markers, `Badge` for status, `Pagination`, `EmptyState` when nothing matches                                     |
 | Facts about one record                          | `DescriptionList`, such as an order summary                                                                                                           |
 | Views of one record                             | `Tabs`. Not for pages (`Navbar`) or for choosing a value (`Segmented`).                                                                               |

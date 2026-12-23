@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { labels, series, unscaled } from "@tests/chartData";
+import { channels, labels, series, unscaled } from "@tests/chartData";
 import { expect, test } from "vitest";
 
 import Chart from "@/components/charts/Chart";
@@ -140,4 +140,19 @@ test("a shorter comparison stays at its own dates", () => {
 	const { container } = render(<Chart {...labels} comparisonLabel="Last week" data={data} />);
 	expect(paths(container, ".baui-chart-line")).toEqual(["M0 80 C1 80 2 80 3 80"]);
 	expect(paths(container, ".baui-chart-comparison")).toEqual(["M9 50 C10 50 11 50 12 50"]);
+});
+
+test("draws several series in their own tones without a fill, the first one on top", () => {
+	const { container } = render(<Chart {...channels} max={100} />);
+	const lines = Array.from(container.querySelectorAll<SVGElement>(".baui-chart-lines .baui-chart-line"), (path) => [
+		path.dataset["tone"],
+		path.getAttribute("d"),
+	]);
+	expect(lines).toEqual([
+		["yellow", expect.stringMatching(/^M0 80 C.* 100$/u)],
+		["lavender", expect.stringMatching(/^M0 70 C.* 60$/u)],
+		["pink", "M0 90h0 M6 80h0"],
+	]);
+	expect(container.querySelector("path[fill]")).toBeNull();
+	expect(container.querySelector(".baui-chart-comparison")).toBeNull();
 });

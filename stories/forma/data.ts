@@ -134,6 +134,9 @@ export const channels = [
 	{ key: "marketplace", share: 24, tone: "peach" },
 	{ key: "retail", share: 14, tone: "mint" },
 ] as const;
+// Daily revenue through the two smaller channels. The online store makes the rest. The pop-up shop closes on Sundays.
+export const marketplace = [440, 750, 600, 770, 750, 1130, 660, 810, 940, 930, 1110, 1090, 1240, 1050];
+export const retail = [250, 410, 380, 770, 740, null, 430, 410, 640, 590, 1010, 840, null, 700];
 // December so far, with the days passed and left.
 export const goal = { value: 51196, target: 110000, passed: 14, left: 17 };
 

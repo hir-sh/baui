@@ -8,6 +8,7 @@ export { default as Toolbar } from "./components/actions/Toolbar";
 export { default as EventCalendar } from "./components/calendar/EventCalendar";
 export { default as WeekStrip } from "./components/calendar/WeekStrip";
 export { default as Chart } from "./components/charts/Chart";
+export { default as ChartLegend } from "./components/charts/ChartLegend";
 export { default as Badge } from "./components/data/Badge";
 export { default as Calendar } from "./components/data/Calendar";
 export { default as DataTable } from "./components/data/DataTable";

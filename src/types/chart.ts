@@ -1,9 +1,15 @@
 import type { ComponentPropsWithRef } from "react";
 
-interface Point {
+import type { ChartSeries, PlotSeries } from "@/shared/series";
+
+interface Slot {
 	label: string;
-	value: number | null;
 	tick?: "major" | "minor";
+}
+
+interface Point extends Slot {
+	value: number | null;
+	values?: never;
 }
 
 type Series =
@@ -12,10 +18,45 @@ type Series =
 			data: readonly (Point & { comparison?: number | null | undefined })[];
 			/** Name of the dashed comparison series, e.g. "Last year". Required when points have comparison values. */
 			comparisonLabel: string;
+			series?: never;
+			stacked?: never;
 	  }
 	| {
 			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out. */
 			data: readonly (Point & { comparison?: never })[];
+			comparisonLabel?: never;
+			series?: never;
+			stacked?: never;
+	  }
+	| {
+			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: the line breaks there and the bar is left out. */
+			data: readonly (Slot & {
+				values: Readonly<Record<string, number | null | undefined>>;
+				value?: never;
+				comparison?: never;
+			})[];
+			/** Two or more series on one scale, in the order of the legend. Past about five, group the rest as "Other". */
+			series: readonly ChartSeries[];
+			/** Stack the bars of each point, first series at the bottom. The table then adds the total, named by valueLabel. Lines stay apart. */
+			stacked?: boolean;
+			comparisonLabel?: never;
+			/** Phones show one main trend, which several series do not have. */
+			overview?: never;
+	  };
+
+/** The names a legend explains: a value with its comparison, or several series. */
+export type ChartNames =
+	| {
+			/** Name of the main series, as on the Chart. */
+			valueLabel: string;
+			/** Name of the dashed comparison, as on the Chart. */
+			comparisonLabel?: string | undefined;
+			series?: never;
+	  }
+	| {
+			/** The series of the Chart, with the same tones. */
+			series: readonly ChartSeries[];
+			valueLabel?: never;
 			comparisonLabel?: never;
 	  };
 
@@ -47,7 +88,7 @@ export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 		caption: string;
 		/** Header of the values table's label column, e.g. "Date". */
 		columnLabel: string;
-		/** Name of the main series, used in the legend, the readout and the values table, e.g. "Revenue". */
+		/** Name of the main series, used in the legend, the readout and the values table, e.g. "Revenue". With several series, what they all count: it names the slider and the total of a stack. */
 		valueLabel: string;
 		/** Format values for the point readout and the table, e.g. new Intl.NumberFormat(lang, { style: "currency", currency }).format. */
 		formatValue?: (value: number) => string;
@@ -55,13 +96,11 @@ export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 		missingLabel?: string;
 	};
 
-/** Writes a value, or the caller's text in place of a missing one. */
-export type FormatAmount = (value: number | null | undefined) => string;
-
 export interface Plot {
-	data: Series["data"];
-	/** Name of the comparison. Without it the chart has a single series. */
-	comparisonLabel: string | undefined;
+	/** Names of the samples. */
+	labels: readonly string[];
+	series: readonly PlotSeries[];
+	stacked: boolean;
 	/** Level of a value on the scale, from 0 at the bottom to 100. Values beyond the scale leave that range. */
 	height: (value: number) => number;
 	baseline: number;
