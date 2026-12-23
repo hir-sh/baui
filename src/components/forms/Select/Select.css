@@ -1,10 +1,8 @@
-/* Icon.css draws the arrow of browsers without base-select, and sets the padding and line height that go with it. */
-.baui-select:where(:not([multiple], [size]:not([size="1"]))) {
+/* Outside a Field a select is a pill like the buttons beside it. In a Field it keeps the look of the other fields. */
+.baui-select:where(:not([multiple], [size]:not([size="1"]), .baui-field *), .baui-picker *) {
 	inline-size: auto;
-	padding-block: var(--baui-space-6);
 	font-size: var(--baui-text-md);
 	font-weight: var(--baui-weight-560);
-	font-variant-numeric: tabular-nums;
 	letter-spacing: inherit;
 	outline-width: 0.19rem;
 	outline-offset: 0.2rem;
@@ -16,12 +14,21 @@
 		border: 1px solid CanvasText;
 	}
 
+	/* Base-select sizes itself to the option: at least 13em, wider for a long label, not wrapped. */
 	@supports (appearance: base-select) and selector(::picker(select)) {
-		/* Base-select sizes itself to the option: at least 13em, wider for a long label, not wrapped. */
-		align-items: center;
 		inline-size: max-content;
 		min-inline-size: min(13em, 100%);
 		max-inline-size: 100%;
+	}
+}
+
+/* Icon.css draws the arrow of browsers without base-select, and sets the padding and line height that go with it. */
+.baui-select:where(:not([multiple], [size]:not([size="1"]))) {
+	padding-block: var(--baui-space-6);
+	font-variant-numeric: tabular-nums;
+
+	@supports (appearance: base-select) and selector(::picker(select)) {
+		align-items: center;
 
 		&,
 		&::picker(select) {
@@ -36,9 +43,10 @@
 			margin-block: var(--baui-space-10);
 			overscroll-behavior: contain;
 			font: inherit;
+			font-size: var(--baui-text-md);
 			color: var(--baui-ink);
-			letter-spacing: inherit;
-			background: var(--baui-panel);
+			letter-spacing: normal;
+			background: var(--baui-overlay);
 			border: 1px solid var(--baui-line);
 
 			/* The inset leaves out the 1px border on purpose, which keeps the picker's 20px corner. */
@@ -61,7 +69,7 @@
 			white-space: normal;
 			cursor: pointer;
 			outline-offset: calc(-1 * var(--baui-space-3));
-			background-color: var(--baui-panel);
+			background-color: transparent;
 
 			--baui-shape-inner: var(--baui-curve-field);
 			border-radius: var(--baui-surface-radius);
@@ -71,15 +79,32 @@
 				margin-block-start: var(--baui-option-gap);
 			}
 
+			/* The check of the other option lists. */
 			&::checkmark {
+				flex: none;
 				order: 1;
+				inline-size: var(--baui-space-20);
+				block-size: var(--baui-space-20);
 				margin-inline-start: auto;
-				color: var(--baui-ink);
+				forced-color-adjust: var(--baui-chevron-adjust);
+				content: "";
+				background: currentcolor;
+				mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg>")
+					center / contain no-repeat;
 			}
 
-			&:checked {
-				font-weight: var(--baui-weight-620);
+			&:enabled:hover {
 				background: var(--baui-soft);
+			}
+
+			&:checked,
+			&:checked:hover {
+				font-weight: var(--baui-weight-620);
+				background: var(--baui-hover);
+			}
+
+			&:enabled:active {
+				background: var(--baui-pressed);
 			}
 
 			&:disabled {
@@ -89,10 +114,6 @@
 
 			&:focus-visible {
 				outline: var(--baui-space-2) solid var(--baui-focus);
-			}
-
-			&:enabled:hover {
-				background: var(--baui-hover);
 			}
 		}
 
@@ -117,131 +138,48 @@
 	}
 }
 
-/* The trigger is as wide as its longest option, up to its container, and short options share one width. Base-select
-   only measures the chosen option, so a hidden copy of the labels, one per line, holds the width for all of them. */
-.baui-picker {
-	--baui-picker-label: 5.65em;
-	--baui-picker-start: var(--baui-filter-start);
-	--baui-picker-end: var(--baui-select-end);
-	position: relative;
-	display: inline-grid;
-	grid-template-columns: minmax(0, 1fr);
-	align-items: center;
-	font-size: var(--baui-text-md);
-	font-weight: var(--baui-weight-560);
-	background: var(--baui-soft);
-	border-radius: var(--baui-pill);
-	corner-shape: var(--baui-pill-shape);
-
-	&::before {
-		grid-area: 1 / 1;
-		inline-size: calc(var(--baui-picker-label) + var(--baui-picker-start) + var(--baui-picker-end));
-		max-inline-size: 100%;
-		content: "";
+@media (prefers-reduced-motion: no-preference) {
+	.baui-select::picker(select) {
+		opacity: 0;
+		translate: 0 calc(-1 * var(--baui-space-4));
+		transition:
+			opacity var(--baui-leave),
+			translate var(--baui-leave),
+			overlay var(--baui-leave) allow-discrete,
+			display var(--baui-leave) allow-discrete;
 	}
 
-	&::after {
-		visibility: hidden;
-		grid-area: 1 / 1;
-		padding-inline: var(--baui-picker-start) calc(var(--baui-picker-end) + var(--baui-space-2));
-		overflow: clip;
-		font-variant-numeric: tabular-nums;
-		line-height: 0;
-		white-space: pre;
-		content: attr(data-labels);
-	}
+	.baui-select:open::picker(select) {
+		opacity: 1;
+		translate: 0;
+		transition:
+			opacity var(--baui-enter),
+			translate var(--baui-enter),
+			overlay var(--baui-enter) allow-discrete,
+			display var(--baui-enter) allow-discrete;
 
-	&:has(:where(select)[hidden]) {
-		display: none;
-	}
-
-	& > [aria-hidden] {
-		position: absolute;
-		pointer-events: none;
-	}
-
-	& > :where(span:first-child) {
-		inset-inline-start: var(--baui-space-16);
-
-		& .baui-icon {
-			inline-size: var(--baui-space-18);
+		@starting-style {
+			opacity: 0;
+			translate: 0 calc(-1 * var(--baui-space-4));
 		}
 	}
+}
 
-	& > :is(.baui-icon, .baui-chevron) {
-		inset-inline-end: var(--baui-chevron-end, 0.95rem);
-		inline-size: var(--baui-chevron-size);
-		stroke-width: 2;
+/* The hidden placeholder option reads muted on the trigger. A real empty choice and the options in the list keep the ink color. */
+.baui-select:where(:has(> option[value=""][hidden]:checked)) {
+	color: var(--baui-mute);
 
-		@media (prefers-reduced-motion: no-preference) {
-			transition: rotate var(--baui-move) ease-out;
-		}
+	& > :is(option, optgroup) {
+		color: var(--baui-ink);
 	}
 
-	& .baui-select {
-		grid-area: 1 / 1;
-		inline-size: 100%;
-		min-inline-size: 0;
-		padding-block: 0;
-		padding-inline: var(--baui-picker-start) var(--baui-picker-end);
-		overflow: clip;
-		text-overflow: ellipsis;
-		font-size: inherit;
-		appearance: none;
-		background: transparent;
-
-		@supports (appearance: base-select) and selector(::picker(select)) {
-			appearance: base-select;
-
-			&::picker-icon {
-				display: none;
-			}
-		}
+	@media (forced-colors: active) {
+		color: GrayText;
 	}
+}
 
-	&[data-variant="period"] {
-		--baui-picker-label: 7.65em;
-		--baui-picker-start: var(--baui-select-start);
-		font-size: var(--baui-text-control);
-		background: var(--baui-raised);
-
-		@media (width < 39rem) {
-			--baui-chevron-end: 0.7rem;
-			--baui-picker-start: var(--baui-link-pad);
-			--baui-picker-end: var(--baui-period-end);
-			font-size: var(--baui-text-md);
-			background: transparent;
-
-			& > :where(span:first-child) {
-				display: none;
-			}
-
-			& .baui-select {
-				color: var(--baui-mute);
-			}
-
-			& .baui-select::picker(select) {
-				font-size: var(--baui-text-body);
-			}
-		}
-
-		@media (width < 23rem) {
-			--baui-chevron-end: 0.4rem;
-			--baui-picker-start: var(--baui-period-narrow-start);
-			--baui-picker-end: var(--baui-period-narrow-end);
-			font-size: var(--baui-period-narrow-text);
-		}
-	}
-
-	&:has(:open) > :is(.baui-icon, .baui-chevron) {
-		rotate: 180deg;
-	}
-
-	&:has(:open) {
-		background: var(--baui-hover);
-	}
-
-	&:has(:enabled):active {
-		background: var(--baui-pressed);
+@media (forced-colors: active) {
+	.baui-select:disabled {
+		color: GrayText;
 	}
 }
