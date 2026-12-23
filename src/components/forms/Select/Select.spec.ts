@@ -119,7 +119,7 @@ const orders = h(
 );
 
 // Base-select draws the plain select's chevron and tells both triggers that their list is open. Other browsers
-// keep their own arrow and menu, so there the test checks the compact trigger's chevron at rest only.
+// keep their own menu, so there the test checks the compact trigger's chevron at rest only.
 const checkTurns = async (status: Locator, filter: Locator, mark: Locator) => {
 	if (!(await status.evaluate(() => CSS.supports("appearance", "base-select")))) {
 		return;
@@ -179,7 +179,7 @@ test("long labels at double text size stay on the page and leave the shared chev
 	const select = page.getByRole("combobox", { name: "Warehouse" });
 	await expect(select).toBeInViewport({ ratio: 1 });
 	await expect(page.getByLabel("filter ltr")).toBeInViewport({ ratio: 1 });
-	// Browsers without base-select keep their own arrow.
+	// Browsers without base-select draw the arrow into the select itself.
 	const drawn = await select.evaluate(() => CSS.supports("appearance", "base-select"));
 	expect(!drawn || (await chevron(select, "::picker-icon")).shared).toBe(true);
 });

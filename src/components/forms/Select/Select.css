@@ -1,3 +1,4 @@
+/* Icon.css draws the arrow of browsers without base-select, and sets the padding and line height that go with it. */
 .baui-select:where(:not([multiple], [size]:not([size="1"]))) {
 	inline-size: auto;
 	padding-block: var(--baui-space-6);
