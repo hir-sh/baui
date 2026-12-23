@@ -22,13 +22,11 @@ const Threads = () => (
 						aria-current={index === 0 ? "page" : undefined}
 						avatar={<Ui.Avatar alt="" name={thread.from} />}
 						href={`#thread-${thread.id}`}
-						meta={
-							<Ui.Cluster>
-								<time>{thread.when}</time>
-								<Ui.Badge {...("tone" in thread ? { tone: thread.tone } : {})}>{thread.state}</Ui.Badge>
-							</Ui.Cluster>
-						}
+						meta={<time>{thread.when}</time>}
 						sender={thread.from}
+						status={
+							<Ui.Badge {...("tone" in thread ? { tone: thread.tone } : {})}>{thread.state}</Ui.Badge>
+						}
 					>
 						{thread.preview}
 					</Ui.InboxThread>

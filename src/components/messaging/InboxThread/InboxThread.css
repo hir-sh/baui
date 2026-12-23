@@ -1,13 +1,63 @@
+.baui-inbox-item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-inline-size: 0;
+	border-radius: var(--baui-radius);
+	corner-shape: var(--baui-card-shape);
+
+	/* A checkbox keeps room for a visible label. Its label is hidden here, so the avatar moves closer. */
+	& .baui-choice {
+		margin-inline-end: calc(-1 * var(--baui-space-10));
+	}
+
+	/* The open row is filled. Next to checkboxes only the checked rows are, so it doesn't look selected. */
+	&:has(:checked, > :where([aria-current]:not([aria-current="false"])):only-child) {
+		background: var(--baui-soft);
+	}
+
+	/* A bar along the row's edge marks the open one without cutting the corners. */
+	&:has(> [aria-current]:not([aria-current="false"]))::before {
+		position: absolute;
+		inset-block: var(--baui-space-12);
+		inset-inline-start: 0;
+		inline-size: var(--baui-space-2);
+		content: "";
+		background: var(--baui-ink);
+		border-radius: var(--baui-pill);
+
+		@media (forced-colors: active) {
+			background: Highlight;
+		}
+	}
+}
+
 .baui-thread {
 	display: flex;
+	flex: 1;
 	gap: var(--baui-item-gap);
 	align-items: center;
+	min-inline-size: 0;
 	min-block-size: var(--baui-target);
 	padding: var(--baui-space-12);
 	color: inherit;
 	text-decoration: none;
-	border-radius: var(--baui-radius);
-	corner-shape: var(--baui-card-shape);
+	border-radius: inherit;
+	corner-shape: inherit;
+
+	&:focus-visible {
+		outline-offset: calc(-1 * var(--baui-space-2));
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			background: var(--baui-hover);
+		}
+	}
+
+	&:active {
+		background: var(--baui-pressed);
+	}
 }
 
 .baui-thread-content {
@@ -16,10 +66,15 @@
 	font-size: var(--baui-text-lg);
 }
 
-/* At large text sizes on a phone the avatar moves above, so names and dates keep their width. */
+/* At large text sizes on a phone the checkbox and the avatar move above, so names and dates keep their width. */
 @container (width < 13rem) {
+	.baui-inbox-item,
 	.baui-thread {
 		flex-wrap: wrap;
+	}
+
+	.baui-thread {
+		flex-basis: 100%;
 	}
 
 	.baui-thread-content {
@@ -28,8 +83,7 @@
 	}
 }
 
-.baui-thread-heading,
-.baui-chat-message > header {
+.baui-thread-heading {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-2) var(--baui-space-12);
@@ -37,21 +91,42 @@
 	justify-content: space-between;
 	margin-block-end: var(--baui-space-2);
 	font-variant-numeric: tabular-nums;
+
+	& bdi {
+		font-weight: var(--baui-weight-620);
+		color: var(--baui-ink);
+	}
 }
 
-.baui-thread-heading bdi,
-.baui-chat-message > header bdi {
-	font-weight: var(--baui-weight-620);
-	color: var(--baui-ink);
+/* The unread marker ends the preview line, so times share one edge in read and unread rows.
+   Without a preview it stands after the text. */
+.baui-thread-summary {
+	display: flex;
+	gap: var(--baui-space-12);
+	align-items: center;
 }
 
 .baui-thread-preview {
-	display: block;
+	flex: 1;
+	min-inline-size: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	font-size: var(--baui-text-md);
 	color: var(--baui-mute);
 	white-space: nowrap;
+
+	/* One line holds too few words in a very narrow list, such as at 200% zoom on a phone. */
+	@container (width < 15rem) {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		white-space: normal;
+		-webkit-box-orient: vertical;
+	}
+
+	&:has(~ :is(.baui-thread-unread, .baui-thread-count)) {
+		font-weight: var(--baui-weight-560);
+		color: var(--baui-ink);
+	}
 }
 
 .baui-thread-unread {
@@ -59,27 +134,22 @@
 	inline-size: var(--baui-space-8);
 	aspect-ratio: 1;
 	background: var(--baui-primary);
-	border: 1px solid transparent;
 	border-radius: 50%;
-}
 
-.baui-thread:has(.baui-thread-unread) .baui-thread-preview {
-	font-weight: var(--baui-weight-560);
-	color: var(--baui-ink);
-}
-
-@media (hover: hover) {
-	.baui-thread:hover {
-		background: var(--baui-hover);
+	@media (forced-colors: active) {
+		background: CanvasText;
 	}
 }
 
-.baui-thread:active {
-	background: var(--baui-pressed);
+.baui-thread-count {
+	flex: none;
 }
 
-.baui-thread[aria-current]:not([aria-current="false"]) {
-	padding-inline-start: calc(var(--baui-space-12) - var(--baui-space-3));
-	background: var(--baui-soft);
-	border-inline-start: var(--baui-space-3) solid var(--baui-ink);
+.baui-thread-status {
+	/* A neutral badge would vanish on the fill of an open, checked or hovered row. */
+	--baui-soft: var(--baui-pressed);
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-6);
+	margin-block-start: var(--baui-space-6);
 }

@@ -1,5 +1,6 @@
 import { type ChartSummary, formats, plural } from "../format";
 import type { Copy } from "../locale";
+import { chat } from "./ar-chat";
 import { pages } from "./ar-pages";
 import { settings } from "./ar-settings";
 import { arabic } from "./names";
@@ -239,4 +240,4 @@ const store = {
 	},
 };
 
-export const ar: Copy = { ...store, ...pages, ...settings, strangers: arabic };
+export const ar: Copy = { ...store, ...pages, ...settings, chat, strangers: arabic };
