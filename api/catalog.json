@@ -688,7 +688,7 @@
 								"name": "comparisonLabel",
 								"optional": false,
 								"type": "string",
-								"description": "Name of the dashed comparison series, e.g. \"Last year\". Required when points have comparison values."
+								"description": "Name of the dotted comparison series, e.g. \"Last year\". Required when points have comparison values."
 							},
 							{
 								"name": "series",
@@ -779,7 +779,7 @@
 					"name": "comparisonLabel",
 					"optional": true,
 					"type": "string | undefined",
-					"description": "Name of the dashed comparison series, e.g. \"Last year\". Required when points have comparison values.",
+					"description": "Name of the dotted comparison series, e.g. \"Last year\". Required when points have comparison values.",
 					"variants": [
 						[
 							{
@@ -792,7 +792,7 @@
 								"name": "comparisonLabel",
 								"optional": false,
 								"type": "string",
-								"description": "Name of the dashed comparison series, e.g. \"Last year\". Required when points have comparison values."
+								"description": "Name of the dotted comparison series, e.g. \"Last year\". Required when points have comparison values."
 							},
 							{
 								"name": "series",
@@ -916,7 +916,7 @@
 								"name": "comparisonLabel",
 								"optional": false,
 								"type": "string",
-								"description": "Name of the dashed comparison series, e.g. \"Last year\". Required when points have comparison values."
+								"description": "Name of the dotted comparison series, e.g. \"Last year\". Required when points have comparison values."
 							},
 							{
 								"name": "series",
@@ -1020,7 +1020,7 @@
 								"name": "comparisonLabel",
 								"optional": false,
 								"type": "string",
-								"description": "Name of the dashed comparison series, e.g. \"Last year\". Required when points have comparison values."
+								"description": "Name of the dotted comparison series, e.g. \"Last year\". Required when points have comparison values."
 							},
 							{
 								"name": "series",
@@ -1130,7 +1130,7 @@
 								"name": "comparisonLabel",
 								"optional": false,
 								"type": "string",
-								"description": "Name of the dashed comparison series, e.g. \"Last year\". Required when points have comparison values."
+								"description": "Name of the dotted comparison series, e.g. \"Last year\". Required when points have comparison values."
 							},
 							{
 								"name": "series",
@@ -1360,7 +1360,7 @@
 								"name": "comparisonLabel",
 								"optional": true,
 								"type": "string | undefined",
-								"description": "Name of the dashed comparison, as on the Chart."
+								"description": "Name of the dotted comparison, as on the Chart."
 							},
 							{
 								"name": "series",
@@ -1395,7 +1395,7 @@
 					"name": "comparisonLabel",
 					"optional": true,
 					"type": "string | undefined",
-					"description": "Name of the dashed comparison, as on the Chart.",
+					"description": "Name of the dotted comparison, as on the Chart.",
 					"variants": [
 						[
 							{
@@ -1408,7 +1408,7 @@
 								"name": "comparisonLabel",
 								"optional": true,
 								"type": "string | undefined",
-								"description": "Name of the dashed comparison, as on the Chart."
+								"description": "Name of the dotted comparison, as on the Chart."
 							},
 							{
 								"name": "series",
@@ -1476,7 +1476,7 @@
 								"name": "comparisonLabel",
 								"optional": true,
 								"type": "string | undefined",
-								"description": "Name of the dashed comparison, as on the Chart."
+								"description": "Name of the dotted comparison, as on the Chart."
 							},
 							{
 								"name": "series",

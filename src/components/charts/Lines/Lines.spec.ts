@@ -7,7 +7,7 @@ import { createElement } from "react";
 import Chart from "@/components/charts/Chart";
 import { seriesTones } from "@/shared/series";
 
-test("the comparison stays dashed and the readout is anchored to the curve", async ({ colorScheme, page }) => {
+test("the comparison is dotted and the readout is anchored to the curve", async ({ colorScheme, page }) => {
 	// The readout needs React in the page. Static markup from openUI never shows it.
 	await mountUI(
 		page,
@@ -20,8 +20,8 @@ test("the comparison stays dashed and the readout is anchored to the curve", asy
 	const comparison = page.locator(".baui-chart-lines .baui-chart-comparison");
 	await expect(main).toHaveCSS("vector-effect", "non-scaling-stroke");
 	await expect(main).toHaveCSS("stroke-width", "3px");
-	await expect(comparison).toHaveCSS("stroke-dasharray", /5(?:px)?[ ,]+6(?:px)?/u);
-	await expect(comparison).toHaveCSS("stroke-width", "2.3px");
+	await expect(comparison).toHaveCSS("stroke-dasharray", /^1(?:px)?[ ,]+7(?:px)?$/u);
+	await expect(comparison).toHaveCSS("stroke-width", "2.4px");
 	await page.locator(".baui-chart-scrub > span").nth(2).hover();
 	const readout = page.locator(".baui-chart-readout");
 	await expect(readout.locator(".baui-tooltip")).toContainText("160 W");

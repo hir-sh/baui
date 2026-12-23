@@ -14,7 +14,7 @@
 		display: grid;
 		grid-template-rows: 100%;
 		grid-template-columns: repeat(var(--baui-chart-columns), minmax(0, 1fr));
-		column-gap: min(4%, var(--baui-space-4));
+		column-gap: clamp(var(--baui-space-2), 6%, var(--baui-space-6));
 		align-items: end;
 		padding-inline: 10%;
 		container-type: inline-size;
@@ -48,7 +48,7 @@
 
 /* Only the end at the value is round, by a quarter of the width, so a narrow bar keeps a flat top. */
 .baui-chart-bars > div > span {
-	--baui-chart-corner: clamp(2px, 25cqi / var(--baui-chart-columns), 6px);
+	--baui-chart-corner: clamp(2px, 25cqi / var(--baui-chart-columns), 10px);
 	position: relative;
 	grid-row: 1;
 	border-start-start-radius: var(--baui-chart-corner);
@@ -78,7 +78,7 @@
 /* Whole pixels keep every bar and gap of a narrow chart as wide as the next. */
 @supports (width: round(down, 1px, 1px)) {
 	.baui-chart-bars > div {
-		--baui-chart-gap: max(1px, round(down, min(4%, var(--baui-space-4)), 1px));
+		--baui-chart-gap: max(2px, round(down, min(6%, var(--baui-space-6)), 1px));
 		--baui-chart-bar: round(
 			down,
 			(100% + var(--baui-chart-gap)) / var(--baui-chart-columns) - var(--baui-chart-gap),

@@ -29,8 +29,8 @@
 }
 
 .baui-chart-comparison {
-	stroke-width: 2.3;
-	stroke-dasharray: 5 6;
+	stroke-width: 2.4;
+	stroke-dasharray: 1 7;
 }
 
 .baui-chart-line[data-tone] {

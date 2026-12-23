@@ -38,7 +38,6 @@
 	}
 }
 
-/* The readout marks a slot behind the bars, within this layer. */
 .baui-chart-plot {
 	position: relative;
 	min-block-size: clamp(15rem, 28vw, 26rem);
@@ -49,7 +48,7 @@
    stays visible there. */
 .baui-chart-limit {
 	position: absolute;
-	inset-inline: 0;
+	inset-inline: 0 calc(-1 * var(--baui-chart-end));
 	print-color-adjust: exact;
 	background: var(--baui-panel);
 	border-block-end: 1.5px dashed var(--baui-mute);
@@ -130,7 +129,7 @@
 }
 
 .baui-chart-ticks {
-	--baui-chart-tick-shift: -50%;
+	--baui-chart-tick-side: -1;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	grid-column: 2;
@@ -145,7 +144,17 @@
 	inline-size: max-content;
 	max-inline-size: min(25%, 4rem);
 	overflow-wrap: anywhere;
-	translate: var(--baui-chart-tick-shift);
+	translate: calc(50% * var(--baui-chart-tick-side));
+
+	/* The first and the last date of a line stay within the plot. Long ones on a phone move out a little, clear of
+	   the next date. */
+	&:where([data-edge="start"]) {
+		translate: calc(clamp(0px, 100% - 14cqi, 50%) * var(--baui-chart-tick-side));
+	}
+
+	&:where([data-edge="end"]) {
+		translate: calc(clamp(50%, 14cqi, 100%) * var(--baui-chart-tick-side));
+	}
 }
 
 .baui-chart-lines:dir(rtl) {
@@ -153,7 +162,7 @@
 }
 
 .baui-chart:dir(rtl) .baui-chart-ticks {
-	--baui-chart-tick-shift: 50%;
+	--baui-chart-tick-side: 1;
 }
 
 @container (width < 36rem) {
@@ -179,7 +188,7 @@
 @container (width < 10rem) {
 	.baui-chart-ticks:where(:has([data-tick="major"] ~ [data-tick="major"])) {
 		display: flex;
-		gap: var(--baui-space-12);
+		gap: var(--baui-space-6);
 		justify-content: space-between;
 		justify-self: end;
 		inline-size: max-content;
