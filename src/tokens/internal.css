@@ -1,0 +1,15 @@
+/*
+ * Variables that several components share. They are no part of the public API: tools/styles.ts
+ * leaves them out of the exported tokens, so they can change in any release.
+ */
+:root {
+	/* Overlays arrive gently and leave quickly. */
+	--baui-enter: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	--baui-leave: 120ms ease-in;
+}
+
+/* Every element that sets a color scheme declares these again, like the colors in theme.css. */
+:where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
+	/* Menus, popovers and option lists. In the dark they are one step lighter than the panel below. */
+	--baui-overlay: color-mix(in srgb, var(--baui-panel) 40%, var(--baui-raised));
+}
