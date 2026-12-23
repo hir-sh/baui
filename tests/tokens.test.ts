@@ -12,7 +12,8 @@ it("exposes a live reference for every CSS token, including responsive overrides
 });
 
 it("keeps the internal variables known to the checks but out of the public tokens", () => {
-	const internal = tokenNames().filter((name) => !publicTokenNames().includes(name));
+	const publicNames = new Set(publicTokenNames());
+	const internal = tokenNames().filter((name) => !publicNames.has(name));
 	expect(internal).toContain("--baui-enter");
 	expect(internal.filter((name) => name in tokens)).toEqual([]);
 });
