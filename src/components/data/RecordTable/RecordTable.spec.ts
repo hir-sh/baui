@@ -1,10 +1,10 @@
-import { bounds, inline } from "@e2e/bounds";
+import { bounds, inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Locator, Page } from "@playwright/test";
-import { createElement as h } from "react";
+import { createElement as h, type ReactNode } from "react";
 
 import IconButton from "@/components/actions/IconButton";
 import DataTable from "@/components/data/DataTable";
@@ -184,4 +184,66 @@ test("at 200% text a narrow record keeps its parts apart and its words whole", a
 			true,
 		);
 	}
+});
+
+const record = (...rows: ReactNode[]) =>
+	h(
+		DataTable,
+		{ "aria-label": "Stock", compact: "controls", scrollProps: { style: { maxInlineSize: "20rem" } } },
+		...rows,
+	);
+
+const line = (cells: Record<string, ReactNode>) => {
+	const parts = Object.entries(cells).map(([cell, content]) => h("td", { "data-cell": cell, key: cell }, content));
+	return h("tr", null, parts);
+};
+
+test("a record without an order number starts every line at its edge", async ({ colorScheme, page }) => {
+	const row = line({ primary: "City tote", secondary: "Bags", amount: "$2,400" });
+	await openUI(page, record(h("tbody", null, row)), colorScheme);
+	const [name, group] = await Promise.all(["City tote", "Bags"].map((text) => textBounds(page.getByText(text))));
+	expect(group?.top).toBeGreaterThan(name?.top ?? 0);
+	expect(group?.left).toBeCloseTo(name?.left ?? 0, 0);
+});
+
+test("a field keeps mixed text together and stays hidden when it should", async ({ colorScheme, page }) => {
+	const field = (label: string, hidden: boolean, ...value: ReactNode[]) =>
+		h("td", { "data-cell": "field", "data-label": label, hidden }, ...value);
+	const row = h(
+		"tr",
+		null,
+		h("th", { "data-cell": "primary" }, "City tote"),
+		field("Reserved", false, h("strong", null, "12"), " of 40"),
+		field("Incoming", false, "12 of 40"),
+		field("Cost", true, "$20"),
+		h("td", { "data-cell": "amount" }, "$2,400"),
+	);
+	await openUI(page, record(h("tbody", null, row)), colorScheme);
+	const cell = (name: string) => textBounds(page.locator(`[data-label=${name}]`));
+	const [mixed, plain, amount] = await Promise.all([
+		cell("Reserved"),
+		cell("Incoming"),
+		textBounds(page.getByText("$2,400")),
+	]);
+	// Bold digits are a little wider.
+	expect(Math.abs(mixed.left - plain.left), "Spaced like plain text").toBeLessThan(6);
+	expect(mixed.right).toBeCloseTo(amount.right, 0);
+	await expect(page.getByText("$20")).toBeHidden();
+});
+
+test("totals line up with the records above, beside their checkboxes and actions", async ({ colorScheme, page }) => {
+	const row = (primary: string, amount: string, select?: ReactNode, actions?: ReactNode) =>
+		line({ select, primary, amount, actions });
+	const more = h(IconButton, { "aria-label": "More for City tote", variant: "quiet" }, "⋯");
+	const table = record(
+		h("tbody", null, row("City tote", "$2,400", check("Select City tote"), more)),
+		h("tfoot", null, row("Total", "$2,400")),
+	);
+	await openUI(page, table, colorScheme);
+	const edge = async (part: string, side: "left" | "right") => {
+		const [first, last] = await Promise.all((await page.locator(`[data-cell=${part}]`).all()).map(textBounds));
+		return (last?.[side] ?? 0) - (first?.[side] ?? 0);
+	};
+	expect(await edge("primary", "left")).toBeCloseTo(0, 0);
+	expect(await edge("amount", "right")).toBeCloseTo(0, 0);
 });

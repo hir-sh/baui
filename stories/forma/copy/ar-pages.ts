@@ -124,6 +124,10 @@ export const pages = {
 	analytics: {
 		channels: "المبيعات حسب القناة",
 		channel: { store: "المتجر الإلكتروني", marketplace: "السوق الإلكترونية", retail: "متجر مؤقت" },
+		byProduct: "المبيعات حسب المنتج",
+		units: "الوحدات المباعة",
+		share: "الحصة",
+		total: "الإجمالي",
 		goal: "هدف ديسمبر",
 		goalHow: "طريقة الحساب",
 		goalTip: "الإيرادات بعد المبالغ المستردة، قبل الضريبة والشحن",

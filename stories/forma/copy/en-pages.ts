@@ -108,6 +108,10 @@ export const pages = {
 	analytics: {
 		channels: "Sales by channel",
 		channel: { store: "Online store", marketplace: "Marketplace", retail: "Pop-up shop" },
+		byProduct: "Sales by product",
+		units: "Units sold",
+		share: "Share",
+		total: "Total",
 		goal: "December goal",
 		goalHow: "How it counts",
 		goalTip: "Revenue after refunds, before tax and shipping",

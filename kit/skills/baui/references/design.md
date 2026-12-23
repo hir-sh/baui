@@ -69,6 +69,8 @@ Put a visible label above every field through `Field`. A placeholder is an examp
 - An overview table shows a few recent rows and a "View all" link. The full view adds `FilterBar`, sorting and `Pagination`.
 - When a whole `ListItem` opens something, put its menu or button in `actions`, not in `trailing`. Pass `target`, `download` or `command` with `commandfor` through `rowProps`.
 - Mark `DataTable compact` cells with `data-cell` (`id`, `primary`, `secondary`, `date`, `status`, `amount`) so rows turn into compact records on phones. A header with a `SortHeader` or a checkbox needs `compact="controls"`: its controls then stay above the records. Mark a column of row checkboxes with `select` and one of row buttons or menus with `actions`.
+- Give any other column `data-cell="field"` and its name in `data-label`: a record then shows both on a line of their own. Put sums in a `tfoot` with the same markers.
+- A long table that stays a table gets `stickyHeader` with a limited height in `scrollProps`, and `stickyColumn="first"` so each row keeps its name while it scrolls sideways.
 - Use `Badge` with a word for status. Keep decimal precision consistent within a column.
 
 ## States
