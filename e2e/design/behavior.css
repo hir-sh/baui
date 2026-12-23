@@ -190,6 +190,20 @@
 	content: "";
 }
 
+/* Icons and line samples are strokes. A summary laid out as a row has no triangle of its own. */
+.baui-good summary {
+	display: flex;
+}
+
+.baui-good svg {
+	flex: none;
+	inline-size: 1rem;
+	block-size: 1rem;
+	vertical-align: top;
+	fill: none;
+	stroke: currentcolor;
+}
+
 .baui-hint:hover .baui-readout,
 .baui-chart-graph:hover .baui-readout {
 	visibility: visible;

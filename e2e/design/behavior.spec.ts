@@ -16,12 +16,15 @@ const openExamples = async (page: Page) => {
 	const references = new Map([
 		["readout", await measure(good.locator(".baui-readout").first())],
 		["field", await measure(good.locator(".baui-input").first())],
+		["trigger", await measure(page.locator("#lines summary"))],
 	]);
 	const reference = (family: string) => references.get(family);
 	const restore = async () => page.mouse.move(0, 0);
 	return {
 		good,
 		rows: page.locator("#rows"),
+		lines: page.locator("#lines"),
+		icons: page.locator("#icons"),
 		popups: page.locator("#popups"),
 		bad: page.locator("#bad"),
 		reference,
@@ -39,6 +42,17 @@ test("interaction checks pass states that follow Forma", async ({ page }) => {
 test("interaction checks pass hover fills with even room", async ({ page }) => {
 	const { context, rows } = await openExamples(page);
 	expect(await inspectBehavior(rows, context)).toEqual([]);
+});
+
+test("interaction checks tell a line sample from a chevron", async ({ page }) => {
+	const { context, icons, lines, reference } = await openExamples(page);
+	expect(await inspectBehavior(lines, context), "A straight line beside a value").toEqual([]);
+	expect(await inspectBehavior(icons, context), "A chevron beside a value, before a straight line").toEqual([
+		"Family: span.baui-readout in div.baui-chart-graph draws its chevron as svg m6 9 6 6 6-6 16x16, not none, unlike span.baui-readout in div.baui-chart-graph.",
+	]);
+	expect(await inspectFamilies(icons, reference), "A trigger with a straight line for a chevron").toEqual([
+		"Family: summary in section.baui-good draws its chevron as none, not svg m6 9 6 6 6-6 16x16, unlike summary in section.baui-good.",
+	]);
 });
 
 test("interaction checks pass popups beside their button and a drawer", async ({ page }) => {
