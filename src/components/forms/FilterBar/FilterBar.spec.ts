@@ -6,10 +6,13 @@ import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
+import Chip from "@/components/forms/Chip";
 import Field from "@/components/forms/Field";
 import Input from "@/components/forms/Input";
+import Segmented from "@/components/forms/Segmented";
 import Select from "@/components/forms/Select";
 import Cluster from "@/components/layout/Cluster";
+import Panel from "@/components/layout/Panel";
 
 import FilterBar from "./FilterBar";
 
@@ -80,13 +83,15 @@ test("linked chips wrap in a narrow bar and remove filters without scripts", asy
 	await expect(page).toHaveURL(/#all$/u);
 });
 
-test("fields in a row of actions are as tall as the actions", async ({ colorScheme, page }) => {
+test("fields, chips and segments in a row are as tall as the actions", async ({ colorScheme, page }) => {
 	const options = [{ label: "Berlin", value: "Berlin" }];
 	const row = (name: string) => [
 		h(Input, { "aria-label": `${name} search`, key: "search", style: { inlineSize: "8rem" }, type: "search" }),
 		h(Input, { "aria-label": `${name} day`, key: "day", style: { inlineSize: "10rem" }, type: "date" }),
 		h(Select, { "aria-label": `${name} city`, key: "city", options }),
 		h(Select, { "aria-label": `${name} status`, icon: null, key: "status", options, variant: "filter" }),
+		h(Chip, { "aria-label": `${name} late`, children: "Late", key: "late", name: `${name}-late` }),
+		h(Segmented, { "aria-label": `${name} view`, key: "view", name: `${name}-view`, options }),
 		h(Button, { "aria-label": `${name} apply`, key: "apply" }, "Apply"),
 	];
 	const field = h(Field, { label: "Orders", children: () => h(Cluster, null, row("Field")) });
@@ -96,10 +101,39 @@ test("fields in a row of actions are as tall as the actions", async ({ colorSche
 		await page.addStyleTag({ content: `html { font-size: ${size} }` });
 		for (const name of ["Bar", "Row", "Field"]) {
 			const { height } = await bounds(page.getByLabel(`${name} apply`));
-			for (const control of ["search", "day", "city", "status"]) {
+			for (const control of ["search", "day", "city", "status", "late", "view"]) {
 				const label = `${name} ${control}`;
-				expect((await bounds(page.getByLabel(label))).height, `${label} at ${size}`).toBeCloseTo(height, 1);
+				// The checkbox of a chip lies inside its border.
+				const tall = await page
+					.getByLabel(label)
+					.evaluate((node) => (node.closest(".baui-chip") ?? node).getBoundingClientRect().height);
+				expect(tall, `${label} at ${size}`).toBeCloseTo(height, 1);
 			}
 		}
 	}
+});
+
+test("in a wide bar the search shares one row with the other controls, and the last one ends it", async ({
+	colorScheme,
+	page,
+}) => {
+	const options = [{ label: "Paid", value: "paid" }];
+	const bar = h(
+		FilterBar,
+		{ "aria-label": "Orders" },
+		h(Input, { "aria-label": "Search", type: "search" }),
+		h(Select, { "aria-label": "Status", options }),
+		h(Button, null, "Export"),
+	);
+	await page.setViewportSize({ width: 1024, height: 600 });
+	await openUI(page, h(Panel, null, bar), colorScheme);
+	const [search, status, last, row] = await Promise.all([
+		bounds(page.getByLabel("Search")),
+		bounds(page.getByLabel("Status")),
+		bounds(page.getByRole("button", { name: "Export" })),
+		bounds(page.locator(".baui-filters")),
+	]);
+	expect([status.top, last.top]).toEqual([search.top, search.top]);
+	expect(status.left - search.right).toBeLessThanOrEqual(12);
+	expect(last.right).toBeCloseTo(row.right, 0);
 });

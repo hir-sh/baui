@@ -1,3 +1,4 @@
+import { activate } from "@e2e/activateChoice";
 import { bounds } from "@e2e/bounds";
 import { checkHoverFill } from "@e2e/checks";
 import { contrast, distance } from "@e2e/color";
@@ -41,6 +42,26 @@ const insets = (row: HTMLElement) => {
 		bottom: edge.bottom - control.bottom,
 	};
 };
+
+test("a row starts where the text starts, and its fill and press area cover the note", async ({
+	colorScheme,
+	hasTouch,
+	page,
+}) => {
+	const note = h("span", null, "One email per order. ", h("a", { href: "#terms" }, "Terms"));
+	const review = h(Choice, { type: "checkbox", label: "Ask for a review", description: note });
+	await openUI(page, h(Panel, null, h("p", null, "Emails"), review), colorScheme);
+	const box = page.getByRole("checkbox", { name: "Ask for a review" });
+	expect((await bounds(box)).left).toBeCloseTo((await bounds(page.getByText("Emails"))).left, 0);
+	await checkHoverFill(page.locator(".baui-choice-field"));
+	// The label lies over the note, so the press goes to the place and not to the note's own element.
+	const { bottom, left } = await bounds(page.getByText("One email per order."));
+	await page.mouse.click(left + 4, bottom - 4);
+	await expect(box).toBeChecked();
+	await activate(page.getByRole("link", { name: "Terms" }), hasTouch);
+	await expect(page).toHaveURL(/#terms$/u);
+	await expect(box).toBeChecked();
+});
 
 test("the hover fill frames each control and its label evenly in both directions", async ({ colorScheme, page }) => {
 	const copy = { ltr: { lang: "en", label: "Weekly report" }, rtl: { lang: "ar", label: "تقرير أسبوعي" } };

@@ -1,6 +1,6 @@
 /* A native checkbox or radio covers the chip, so clicks, keys and forms behave as usual. */
 .baui-chip {
-	--baui-chip-fill: var(--baui-soft);
+	--baui-chip-fill: var(--baui-control, var(--baui-soft));
 	--baui-chip-ink: var(--baui-ink);
 
 	/* The error ring, and a band inside it that sets it apart from the fill on a hero panel. */
@@ -8,13 +8,16 @@
 	--baui-chip-gap: transparent;
 	position: relative;
 	display: inline-flex;
-	gap: var(--baui-space-6);
+
+	/* A count takes a line of its own before a word breaks. */
+	flex-wrap: wrap;
+	gap: 0 var(--baui-space-6);
 	align-items: center;
 	min-inline-size: var(--baui-target);
 	max-inline-size: 100%;
 	min-block-size: var(--baui-target);
-	padding-inline: var(--baui-space-16);
-	font-size: var(--baui-text-md);
+	padding-inline: min(var(--baui-space-20), var(--baui-side-max));
+	font-size: var(--baui-text-control);
 	font-weight: var(--baui-weight-560);
 	line-height: var(--baui-tight);
 	color: var(--baui-chip-ink);
@@ -88,7 +91,7 @@
 
 	@media (hover: hover) {
 		&:where(:has(:enabled)):hover {
-			--baui-chip-fill: var(--baui-hover);
+			--baui-chip-fill: var(--baui-control-hover, var(--baui-hover));
 		}
 
 		&:where(:has(:enabled:checked)):hover {
@@ -97,7 +100,7 @@
 	}
 
 	&:where(:has(:enabled)):active {
-		--baui-chip-fill: var(--baui-pressed);
+		--baui-chip-fill: var(--baui-control-pressed, var(--baui-pressed));
 	}
 
 	&:where(:has(:enabled:checked)):active {

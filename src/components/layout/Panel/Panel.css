@@ -66,10 +66,9 @@
 		--baui-hover: var(--baui-accent-hover);
 		--baui-hover-panel: var(--baui-accent-hover);
 		--baui-pressed: var(--baui-accent-hover);
-		--baui-pressed-panel: var(--baui-accent-hover);
-		--baui-glass: var(--baui-accent);
-		--baui-glass-hover: var(--baui-accent-hover);
-		--baui-glass-pressed: var(--baui-accent-hover);
+		--baui-view-track: var(--baui-accent-pressed);
+		--baui-view-tile: var(--baui-accent-ink);
+		--baui-view-ink: var(--baui-accent-pressed);
 		--baui-switch-off: var(--baui-accent-pressed);
 		--baui-on-fill: var(--baui-accent-ink);
 		--baui-on-ink: var(--baui-accent-pressed);

@@ -8,16 +8,11 @@
 	display: inline-grid;
 	grid-template-columns: minmax(0, 1fr);
 	align-items: center;
-	font-size: var(--baui-text-md);
+	font-size: var(--baui-text-control);
 	font-weight: var(--baui-weight-560);
-	background: var(--baui-soft);
+	background: var(--baui-control, var(--baui-soft));
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);
-
-	/* Outside a Field it is always as high as the actions beside it. */
-	&:where(:not(.baui-field *)) {
-		--baui-field-height: var(--baui-target);
-	}
 
 	&::before {
 		grid-area: 1 / 1;
@@ -88,29 +83,15 @@
 	&[data-variant="period"] {
 		--baui-picker-label: 7.65em;
 		--baui-picker-start: var(--baui-select-start);
-		font-size: var(--baui-text-control);
-		background: var(--baui-raised);
-
-		/* It has the panel's color already, so focus takes the fill of the open picker. */
-		--baui-focus-fill: var(--baui-hover);
 
 		@media (width < 39rem) {
 			--baui-chevron-end: 0.7rem;
 			--baui-picker-start: var(--baui-link-pad);
 			--baui-picker-end: var(--baui-period-end);
 			font-size: var(--baui-text-md);
-			background: transparent;
 
 			& > :where(span:first-child) {
 				display: none;
-			}
-
-			& .baui-select {
-				color: var(--baui-mute);
-			}
-
-			& .baui-select::picker(select) {
-				font-size: var(--baui-text-body);
 			}
 		}
 

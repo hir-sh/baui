@@ -1,13 +1,7 @@
 .baui-choice-field:has([role="switch"]) {
-	--baui-choice-row: 3.2rem;
-
 	/* Forced colors keep the 20 px native box, so only the drawn track is taller. */
 	@media (forced-colors: none) {
 		--baui-choice-control: var(--baui-space-24);
-	}
-
-	@media (width >= 39rem) {
-		--baui-choice-row: 2.9rem;
 	}
 }
 

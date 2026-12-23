@@ -18,10 +18,10 @@
 	min-inline-size: 0;
 	max-inline-size: 100%;
 
-	/* One line of text with the field padding and border, whatever the field's type. */
-	min-block-size: var(
-		--baui-field-height,
-		calc(var(--baui-text-body) * var(--baui-leading) + 2 * var(--baui-field-pad) + 2px)
+	/* As tall as the buttons beside it, whatever the field's type. More field padding makes every field taller. */
+	min-block-size: max(
+		var(--baui-target),
+		var(--baui-text-body) * var(--baui-leading) + 2 * var(--baui-field-pad) + 2px
 	);
 
 	/* Browsers center one line in that height, also in date fields, whose parts are taller than text. */
@@ -120,15 +120,6 @@
 .baui-textarea,
 .baui-select {
 	padding-block: var(--baui-field-pad);
-}
-
-/* Beside actions a field takes their height. CSS cannot tell a row from a column, so a plain Stack is left out, and a
-   labeled Field, which mostly stands in a column, joins only in the library's own rows. */
-:is(.baui-filters, .baui-pagination, .baui-toolbar),
-:is(.baui-cluster, .baui-panel-header, :has(> .baui-action)):where(:not(.baui-stack:not([data-row])))
-	> :is(.baui-combobox, .baui-input, .baui-input-group, .baui-picker, .baui-select, .baui-suggest),
-:is(.baui-cluster, .baui-grid, .baui-panel-header, .baui-stack:where([data-row])):has(> .baui-action) > .baui-field {
-	--baui-field-height: var(--baui-target);
 }
 
 .baui-input:is([type="range"], [type="color"]) {

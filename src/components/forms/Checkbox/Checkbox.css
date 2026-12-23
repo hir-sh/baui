@@ -13,10 +13,6 @@
 	}
 }
 
-.baui-choice-field:has([type="checkbox"]:where(:not([role="switch"]))) {
-	--baui-choice-curve: var(--baui-space-5);
-}
-
 /* Boxes and radios share one drawing. The control is centered on the first line, so long labels wrap beside it. */
 .baui-choice:has(> :is([type="checkbox"]:where(:not([role="switch"])), [type="radio"]:where(:not(.baui-segmented *)))) {
 	align-items: start;

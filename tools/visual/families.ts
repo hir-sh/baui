@@ -56,19 +56,6 @@ const traits: Record<Exclude<Trait, "centering">, (member: Metrics, reference: M
 			: `has ${member.padding.map(px).join(" ")} padding, not ${reference.padding.map(px).join(" ")}`,
 };
 
-// Beside an action a field with one line of text is as tall as the action, even where its reference wraps. An input
-// centers its line in that height, so it has less room above and below. A select keeps its padding.
-export const besideAction = (field: Metrics, action: Metrics, input: boolean): Metrics => {
-	const less = input ? (field.height - action.height) / 2 : 0;
-	return {
-		...field,
-		label: `${field.label} beside ${action.label}`,
-		height: action.height,
-		single: true,
-		padding: field.padding.map((value, index) => (index % 2 === 0 ? value - less : value)),
-	};
-};
-
 // Measured on its own, so a reference that is off center shows up as well.
 const checkCentering = ({ centering, label }: Metrics) =>
 	near(centering, 0, centered)

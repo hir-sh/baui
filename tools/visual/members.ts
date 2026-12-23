@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { checkQuiet } from "./behavior.ts";
-import { besideAction, checkFamily, type Metrics, type Trait } from "./families.ts";
+import { checkFamily, type Metrics, type Trait } from "./families.ts";
 import { readChevron, readLabel, readLines, readMetrics, readSpare } from "./probe.ts";
 
 const shape: Trait[] = ["radius", "height", "padding", "centering"];
@@ -37,20 +37,9 @@ const families: readonly { family: string; selector: string; traits: readonly Tr
 		selector: "label.baui-choice:not(.baui-segmented *, :has([role=switch]))",
 		traits: shape,
 	},
-	// Forma gives switch rows their own height (2.9rem, 3.2rem on phones), and the track sets the padding.
-	{ family: "choice", selector: "label.baui-choice:has([role=switch])", traits: ["radius", "centering"] },
+	// The track of a switch is taller than a box, so its row has less padding.
+	{ family: "choice", selector: "label.baui-choice:has([role=switch])", traits: ["radius", "height", "centering"] },
 ];
-
-// Fields that take the height of the actions beside them, as docs/design-checks.md says. A field for several lines
-// keeps its own height.
-const row = ":is(.baui-cluster, .baui-panel-header, :has(> .baui-action):not(.baui-stack:not([data-row])))";
-const labeled = ":is(.baui-cluster, .baui-grid, .baui-panel-header, .baui-stack[data-row]):has(> .baui-action)";
-const besideActions = [
-	":is(.baui-filters, .baui-pagination, .baui-toolbar) :is(input, select)",
-	`${row} > :is(input, select)`,
-	`${row} > :is(.baui-combobox, .baui-input-group, .baui-suggest) :is(input, select)`,
-	`${labeled} > .baui-field :is(input, select)`,
-].join(", ");
 
 type Reference = (family: string) => Metrics | undefined;
 
@@ -58,7 +47,6 @@ type Reference = (family: string) => Metrics | undefined;
 const references = [
 	{ family: "trigger", story: "forms-select--placeholder", name: "Select", selector: "select.baui-select" },
 	{ family: "field", story: "forms-input--playground", name: "Input", selector: "input.baui-input" },
-	{ family: "action", story: "actions-button--playground", name: "Button", selector: ".baui-action" },
 	{ family: "choice", story: "forms-checkbox--playground", name: "Checkbox", selector: "label.baui-choice" },
 	{ family: "readout", story: "feedback-tooltip--playground", name: "Tooltip", selector: ".baui-tooltip > span" },
 ] as const;
@@ -149,19 +137,12 @@ export const measureReferences = async (page: Page, visit: (id: string, name: st
 	return found;
 };
 
-// What a member is compared with: its family's reference, or for a field beside actions that reference at their height.
-const readExpected = async (node: Locator, family: string, reference: Reference) => {
-	const [own, action] = [reference(family), reference("action")];
-	const beside = family !== "choice" && (await node.evaluate((field, rows) => field.matches(rows), besideActions));
-	return own && action && beside ? besideAction(own, action, family === "field") : own;
-};
-
 // Compares each visible family member under root with its family's reference.
 export const inspectFamilies = async (root: Locator, reference: Reference) => {
 	const issues: string[] = [];
 	for (const { family, selector, traits } of families) {
-		for (const node of reference(family) ? await mark(root, selector) : []) {
-			const expected = await readExpected(node, family, reference);
+		const expected = reference(family);
+		for (const node of expected ? await mark(root, selector) : []) {
 			if (expected && (await node.isVisible())) {
 				issues.push(...checkFamily({ ...(await measure(node)), traits }, expected));
 			}
