@@ -1,6 +1,6 @@
 import { known } from "@/shared/scale";
 import { type FormatAmount, parts, type PlotSeries, plotted, sum, totals } from "@/shared/series";
-import type { ChartProps } from "@/types/chart";
+import type { ChartProps, Plot } from "@/types/chart";
 
 import { plotScale } from "./scale";
 
@@ -10,7 +10,17 @@ const reach = (series: readonly PlotSeries[], count: number, stacked: boolean) =
 		? Array.from({ length: count }, (_, index) =>
 				([1, -1] as const).map((sign) => sum(parts(series, index, sign).map(({ amount }) => amount))),
 			).flat()
-		: series.flatMap(({ amounts }) => amounts).filter(known);
+		: series.flatMap(({ amounts }) => amounts);
+
+interface TargetOptions extends Pick<ChartProps, "limit" | "limitLabel">, Pick<Plot, "height"> {
+	format: FormatAmount;
+}
+
+const target = ({ format, height, limit, limitLabel }: TargetOptions) =>
+	known(limit) ? { label: limitLabel ?? format(limit), level: height(limit) } : undefined;
+
+// Phones show the bars of an overview as a line, so each shape has its own dates and readout.
+const shapesOf = (bars: boolean, overview: boolean) => (bars && overview ? [true, false] : [bars]);
 
 // Without data there is nothing to place, and a max worked out from it, like Math.max(), is no scale.
 const fixed = ({ data, max, min, yTicks }: Pick<ChartProps, "data" | "max" | "min" | "yTicks">) =>
@@ -22,10 +32,14 @@ export const plan = ({
 	data,
 	formatTick,
 	formatValue = String,
+	limit,
+	limitLabel,
 	max,
 	min,
 	missingLabel = "–",
+	onPointSelect,
 	overview = false,
+	peakIndex,
 	series,
 	stacked = false,
 	valueLabel,
@@ -38,18 +52,21 @@ export const plan = ({
 	const names = series === undefined ? { comparisonLabel, valueLabel } : { series };
 	const lines = plotted(data, names);
 	const labels = data.map(({ label }) => label);
-	const amounts = reach(lines, labels.length, stack);
+	const amounts = [...reach(lines, labels.length, stack), limit].filter(known);
 	const limits = fixed({ data, max, min, yTicks });
 	const { height, style, ticks } = plotScale({ amounts, bars, formatTick, formatValue, ...limits });
 	const format: FormatAmount = (value) => (known(value) ? formatValue(value) : missingLabel);
+	const rows = stack ? [totals(lines, valueLabel, labels.length), ...lines] : lines;
 	return {
 		bars,
 		format,
+		limit: target({ format, height, limit, limitLabel }),
 		names,
-		plot: { baseline: height(0), height, labels, overview, series: lines, stacked: stack },
+		onPointSelect,
+		plot: { baseline: height(0), height, labels, overview, rows, series: lines, stacked: stack },
 		rest,
-		/** Columns of the values table. */
-		rows: stack ? [totals(lines, valueLabel, labels.length), ...lines] : lines,
+		shapes: shapesOf(bars, overview),
+		start: peakIndex,
 		style,
 		ticks,
 	};

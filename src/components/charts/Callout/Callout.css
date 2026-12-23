@@ -11,6 +11,18 @@
 	border-inline-start: 1px dashed var(--baui-primary);
 }
 
+/* The slot of the bars under the readout, tinted so the bars stay in view. */
+.baui-chart-band {
+	position: absolute;
+	inset-block: 0;
+	background: color-mix(in srgb, var(--baui-ink) 8%, transparent);
+	border-radius: var(--baui-space-4);
+
+	@media (forced-colors: active) {
+		border: 1px solid Highlight;
+	}
+}
+
 .baui-chart-dot {
 	position: absolute;
 	box-sizing: content-box;
@@ -64,6 +76,11 @@
 	}
 }
 
+.baui-tooltip > .baui-chart-pair {
+	display: flex;
+	gap: var(--baui-space-6);
+}
+
 /* The date, then a name and a value per row. */
 .baui-chart-list .baui-chart-rows {
 	display: grid;
@@ -85,8 +102,13 @@
 	font-weight: var(--baui-weight-500);
 }
 
-/* The samples keep the colors of the plot, on a chip in the color of the panel. */
-.baui-chart-rows .baui-chart-swatch {
+/* The samples keep the colors of the plot, on a chip or in a rim in the color of the panel. */
+.baui-chart-rows .baui-chart-fill {
+	margin-inline: var(--baui-space-3);
+	box-shadow: 0 0 0 var(--baui-space-2) var(--baui-panel);
+}
+
+.baui-chart-rows .baui-chart-swatch:not(.baui-chart-fill) {
 	box-sizing: content-box;
 	padding: var(--baui-space-2) var(--baui-space-3);
 	background: var(--baui-panel);
@@ -156,11 +178,6 @@
 
 	&:dir(rtl) {
 		translate: 50%;
-	}
-
-	& > span {
-		display: flex;
-		gap: var(--baui-space-6);
 	}
 
 	&[data-align] {

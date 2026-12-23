@@ -1,12 +1,8 @@
 import type { CSSProperties } from "react";
 
+import type { Tick } from "@/components/charts/Axis";
 import { roundScale } from "@/shared/scale";
 import type { ChartProps } from "@/types/chart";
-
-export interface Tick {
-	label: string;
-	level: number;
-}
 
 // Bars show amounts by length, so half the length must be half the amount. A line shows change by its
 // slope, which stays true on a scale that starts above zero.

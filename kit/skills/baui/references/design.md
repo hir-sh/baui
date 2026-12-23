@@ -65,7 +65,7 @@ Put a visible label above every field through `Field`. A placeholder is an examp
 
 ## Data, charts and tables
 
-- Give a `Chart` one main series and at most one dashed comparison. Pass `series` only when people compare a few named things, up to about five, and stack bars when the total matters too. Each series gets its own color and pattern. Set `tone` where a filter removes series, so the others keep theirs. Label only enough dates to read the period. Leave out `max` and `yTicks` so the scale follows the data, and shorten its labels with `formatTick`. Pass `null` for a day without a reading, never 0. Write a `summary` with the period, total, comparison and peak.
+- Give a `Chart` one main series and at most one dashed comparison. Pass `series` only when people compare a few named things, up to about five, and stack bars when the total matters too. Each series gets its own color and pattern. Set `tone` where a filter removes series, so the others keep theirs. Label only enough dates to read the period. Leave out `max` and `yTicks` so the scale follows the data, and shorten its labels with `formatTick`. Pass `null` for a day without a reading, never 0. Mark a goal or a threshold with `limit` and name it in `limitLabel`. Write a `summary` with the period, total, comparison and peak.
 - An overview table shows a few recent rows and a "View all" link. The full view adds `FilterBar`, sorting and `Pagination`.
 - When a whole `ListItem` opens something, put its menu or button in `actions`, not in `trailing`. Pass `target`, `download` or `command` with `commandfor` through `rowProps`.
 - Mark `DataTable compact` cells with `data-cell` (`id`, `primary`, `secondary`, `date`, `status`, `amount`) so rows turn into compact records on phones. A header with buttons, such as `SortHeader`, keeps the full table, so on phones prefer a sort `Select` in the `FilterBar`.
@@ -74,7 +74,7 @@ Put a visible label above every field through `Field`. A placeholder is an examp
 ## States
 
 - **Empty:** keep the filters visible, explain why nothing shows and offer the next action in an `EmptyState`, such as "Clear filters".
-- **Loading:** reserve the space with `Skeleton` and announce loading once on the region.
+- **Loading:** reserve the space with `Skeleton` and announce loading once on the region. A `Chart` with `aria-busy` and empty `data` keeps its own height and shows its `summary`, such as "Loading revenue".
 - **Saved or changed:** confirm with a `Toast` message, with an Undo action where that is possible, or a `Status` close to the action.
 - **Errors:** use `Field`'s `error` for a field and `Alert` with its error or warning tone only for urgent problems that block the task.
 - **Notices:** use `Alert tone="info"` or `"success"` for a banner that can wait, such as a trial that ends soon, with a heading, one action and a dismiss button.

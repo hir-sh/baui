@@ -139,6 +139,7 @@ export const marketplace = [440, 750, 600, 770, 750, 1130, 660, 810, 940, 930, 1
 export const retail = [250, 410, 380, 770, 740, null, 430, 410, 640, 590, 1010, 840, null, 700];
 // December so far, with the days passed and left.
 export const goal = { value: 51196, target: 110000, passed: 14, left: 17 };
+export const dailyGoal = goal.target / (goal.passed + goal.left);
 
 // Orders placed with suppliers: product, units, arrival day in December and state.
 export interface Delivery {

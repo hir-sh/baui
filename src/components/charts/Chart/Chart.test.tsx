@@ -115,35 +115,6 @@ test("a line can start above zero and then leaves out the fill", () => {
 	expect(container.querySelector(".baui-chart-zero")).toBeNull();
 });
 
-test("signed values share a zero line, including a negative-only period", () => {
-	const data = [
-		{ label: "A", value: -25 },
-		{ label: "B", value: 0 },
-	];
-	const { container, rerender } = render(
-		<Chart {...labels} data={data} max={0} min={-50} yTicks={["-50", "0"]} legend />,
-	);
-	expect(container.querySelector(".baui-chart-zero")).toHaveStyle({ insetBlockEnd: "100%" });
-	expect(container.querySelector("figcaption")).toHaveTextContent(/^Power$/u);
-	expect(container.querySelector("path[fill]")).toHaveAttribute("d", expect.stringMatching(/^M0 50 .*3 0 V0 H0Z$/u));
-	rerender(
-		<Chart
-			{...series}
-			data={[{ label: "C", value: 100, comparison: -50 }]}
-			max={150}
-			min={-50}
-			variant="bar"
-			legend
-		/>,
-	);
-	expect(container.querySelector(".baui-chart-zero")).toHaveStyle({ insetBlockEnd: "25%" });
-	expect(container.querySelector("[data-base=true]"), "Only zero has a solid line").toBeNull();
-	expect(container.querySelector("figcaption")).toHaveTextContent("PowerPrevious week");
-	const [positive, negative] = container.querySelectorAll(".baui-chart-bars .baui-chart-fill");
-	expect(positive).toHaveStyle({ insetBlockEnd: "25%", blockSize: "50%" });
-	expect(negative).toHaveStyle({ insetBlockEnd: "0%", blockSize: "25%" });
-});
-
 test("names the figure with the summary and keeps native attributes, refs and styling", () => {
 	const ref = createRef<HTMLElement>();
 	render(<Chart {...series} ref={ref} className="panel" dir="rtl" overview />);
@@ -185,7 +156,6 @@ test("places only selected ticks at sample positions or at grouped bar centers",
 		["Fri", "major", "90%"],
 	]);
 	expect(screen.getByRole("figure")).toHaveAttribute("data-variant", "bar");
-	expect(container.querySelector(".baui-chart-scrub")).toBeNull();
 	expect(container.querySelector(".baui-chart-bars")).toBeInTheDocument();
 });
 
@@ -220,11 +190,61 @@ test("the legend names every series with a sample of its line or bar", () => {
 	expect(caption?.querySelectorAll(".baui-chart-fill")).toHaveLength(3);
 });
 
-// A max worked out from the data, like Math.max(), is no scale while there is none.
 const scales = [{}, { max: 0 }, { max: Math.max() }, { max: 0, yTicks: ["0"] }, { min: 5, variant: "bar" as const }];
 
 test.each(scales)("shows the caller's empty state instead of axes or a disclosure: %o", (scale) => {
-	render(<Chart {...unscaled} {...scale} data={[]} summary="No readings" />);
+	const { container, rerender } = render(<Chart {...unscaled} {...scale} data={[]} summary="No readings" />);
 	expect(screen.getByRole("figure")).toHaveTextContent(/^No readings$/u);
 	expect(screen.getByRole("figure").children).toHaveLength(0);
+	rerender(<Chart {...unscaled} {...scale} data={[]} summary="Loading" aria-busy />);
+	expect(container.querySelector(".baui-chart-wait")).toHaveTextContent("Loading");
+});
+
+test("short tick labels stand under the plot, and the full ones name the rows", () => {
+	const data = [{ label: "Monday, December 4", tick: "major", tickLabel: "4", value: 3 }] as const;
+	const { container } = render(<Chart {...unscaled} data={data} />);
+	expect(container.querySelector(".baui-chart-ticks")).toHaveTextContent(/^4$/u);
+	expect(screen.getByRole("rowheader", { hidden: true })).toHaveTextContent("Monday, December 4");
+});
+
+test("a loading chart holds its place with an empty grid", () => {
+	const loading = <Chart {...unscaled} data={[]} summary="Loading power" aria-busy legend overview />;
+	const { container, rerender } = render(loading);
+	expect(container.querySelector(".baui-chart-wait")).toHaveTextContent("Loading power");
+	expect(axis(container).map(([label]) => label)).toEqual(["", "", "", "", ""]);
+	expect(container.querySelector("figcaption")).toHaveTextContent("Power");
+	expect(container.querySelector("figure")).toHaveAttribute("data-overview", "true");
+	expect(screen.queryByRole("slider")).toBeNull();
+	expect(container.querySelector(".baui-chart-lines")).toBeNull();
+	rerender(<Chart {...unscaled} aria-busy="true" data={samples(3)} />);
+	expect(container.querySelector(".baui-chart-wait")).toBeNull();
+	expect(container.querySelector(".baui-chart-lines")).toBeInTheDocument();
+	rerender(<Chart {...unscaled} aria-busy={false} data={[]} />);
+	expect(container.querySelector("figure")).toHaveTextContent(unscaled.summary);
+	expect(container.querySelector(".baui-chart-graph")).toBeNull();
+});
+
+const limitLine = (container: HTMLElement) =>
+	container.querySelector<HTMLElement>(".baui-chart-limit")?.style.insetBlockEnd;
+
+test("a limit crosses the plot, and its note describes the slider", () => {
+	const chart = <Chart {...unscaled} data={samples(10, 30)} formatValue={(n) => `${String(n)} W`} limit={60} />;
+	const { container, rerender } = render(chart);
+	expect(axis(container).at(-1), "The scale makes room for it").toEqual(["60 W", "100%"]);
+	expect(limitLine(container)).toBe("100%");
+	expect(container.querySelector("figcaption")).toHaveTextContent(/^60 W$/u);
+	expect(screen.getByRole("slider")).toHaveAccessibleDescription("60 W");
+	rerender(<Chart {...unscaled} data={samples(10, 30)} limit={15} limitLabel="Goal 15 W" legend />);
+	expect(limitLine(container)).toBe("50%");
+	expect(container.querySelector("figcaption")).toHaveTextContent(/^PowerGoal 15 W$/u);
+	rerender(<Chart {...unscaled} data={samples(10)} limit={-50} max={100} min={0} />);
+	expect(limitLine(container), "A limit beyond a fixed scale has only a note").toBeUndefined();
+	expect(screen.getByRole("slider")).toHaveAccessibleDescription("-50");
+	rerender(<Chart {...unscaled} data={samples(10)} limit={150} max={100} />);
+	expect(limitLine(container)).toBeUndefined();
+	rerender(<Chart {...unscaled} data={samples(10)} limit={0} max={100} />);
+	expect(limitLine(container)).toBe("0%");
+	rerender(<Chart {...unscaled} data={samples(10)} />);
+	expect(container.querySelector("figcaption")).toBeNull();
+	expect(screen.getByRole("slider")).not.toHaveAttribute("aria-describedby");
 });

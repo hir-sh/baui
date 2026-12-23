@@ -8,6 +8,10 @@
 		outline: var(--baui-space-3) solid var(--baui-focus);
 		outline-offset: var(--baui-space-3);
 	}
+
+	&[data-selectable="true"] {
+		cursor: pointer;
+	}
 }
 
 @media (scripting: none) {

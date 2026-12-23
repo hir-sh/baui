@@ -550,7 +550,7 @@
 		{
 			"name": "Chart",
 			"runtime": true,
-			"description": "Plot evenly spaced samples. Use unique row labels and mark only the dates to show.",
+			"description": "Plot evenly spaced samples. Use unique row labels and mark only the dates to show. Set aria-busy while data loads.",
 			"signature": "(options: ChartProps) => Element",
 			"properties": [
 				{
@@ -582,6 +582,12 @@
 							"optional": true,
 							"type": "\"major\" | \"minor\"",
 							"description": ""
+						},
+						{
+							"name": "tickLabel",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "Short text under the plot in place of the label, e.g. \"4\" for \"Monday, December 4\"."
 						},
 						{
 							"name": "comparison",
@@ -1025,7 +1031,7 @@
 					"name": "variant",
 					"optional": true,
 					"type": "\"line\" | \"bar\" | undefined",
-					"description": "Draw a line or bars. Bars leave out the point readout."
+					"description": "Draw a line or bars."
 				},
 				{
 					"name": "overview",
@@ -1150,6 +1156,18 @@
 					"description": "Equally spaced labels from min to max, in place of round values. Needs max. Use short, localized labels."
 				},
 				{
+					"name": "limit",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Level to compare with, such as a goal or a threshold, drawn as a line across the plot. The scale makes room for it. A stack meets it with its top, so parts below zero do not count."
+				},
+				{
+					"name": "limitLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Note above the plot that names the limit, e.g. \"Goal $4,000\". Defaults to the formatted limit."
+				},
+				{
 					"name": "formatTick",
 					"optional": true,
 					"type": "((value: number) => string) | undefined",
@@ -1168,10 +1186,16 @@
 					"description": "Zero-based index of the point where the keyboard readout starts, such as the peak. Defaults to the first point."
 				},
 				{
+					"name": "onPointSelect",
+					"optional": true,
+					"type": "((index: number) => void) | undefined",
+					"description": "Called with the zero-based index of a point that is clicked, tapped or chosen with Enter, e.g. to open its records. Offer the same step outside the chart too, such as links in a table, for readers without scripts."
+				},
+				{
 					"name": "summary",
 					"optional": false,
 					"type": "string",
-					"description": "Describe the period, total, comparison and peak. Also shown for empty data, e.g. \"Loading revenue\" while data loads."
+					"description": "Describe the period, total, comparison and peak. Also shown for empty data. Say \"Loading revenue\" and set aria-busy while data loads, so the chart keeps its height."
 				},
 				{
 					"name": "detailsHref",
