@@ -22,5 +22,5 @@ export const last = (
 	</Ui.PaginationLink>
 );
 export const flow = { "aria-label": "Checkout", start: 1 };
-export const cart = (lang?: string) => <Ui.Step>{lang === "ar" ? "السلة" : "Cart"}</Ui.Step>;
-export const pay = (lang?: string) => <Ui.Step>{lang === "ar" ? "الدفع" : "Payment"}</Ui.Step>;
+export const cart = (lang?: string) => <Ui.Step>{lang?.startsWith("ar") === true ? "السلة" : "Cart"}</Ui.Step>;
+export const pay = (lang?: string) => <Ui.Step>{lang?.startsWith("ar") === true ? "الدفع" : "Payment"}</Ui.Step>;

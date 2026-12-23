@@ -1,5 +1,6 @@
 import { type ChartSummary, formats, plural } from "../format";
 import type { Copy } from "../locale";
+import { chat } from "./ar-chat";
 import { pages } from "./ar-pages";
 import { settings } from "./ar-settings";
 import { arabic } from "./names";
@@ -215,6 +216,9 @@ const store = {
 		copied: "تم النسخ",
 		failed: "تعذّر النسخ",
 		historyLabel: "السجل",
+		others: "طلبات أخرى",
+		newer: "طلب أحدث",
+		older: "طلب أقدم",
 		history: [
 			{ title: "تم الطلب", detail: "من المتجر الإلكتروني" },
 			{ title: "تم الدفع", detail: "بطاقة فيزا تنتهي بـ ٤٢٤٢" },
@@ -240,4 +244,4 @@ const store = {
 	},
 };
 
-export const ar: Copy = { ...store, ...pages, ...settings, strangers: arabic };
+export const ar: Copy = { ...store, ...pages, ...settings, chat, strangers: arabic };

@@ -28,12 +28,14 @@
 	   Alert. The dismiss button keeps its place beside them. Once large text makes the screen narrower than
 	   16rem, the message takes a row of its own. */
 	& > span {
+		--baui-toast-pad: clamp(0px, (16rem - 100vi) * 999, var(--baui-space-14));
 		display: flex;
 		flex: 1 1 clamp(0px, (16rem - 100vi) * 999, 100%);
 		flex-wrap: wrap;
 		gap: var(--baui-space-4) var(--baui-space-8);
 		align-items: center;
 		min-inline-size: 0;
+		padding-inline-end: var(--baui-toast-pad);
 	}
 
 	& .baui-toast-message {

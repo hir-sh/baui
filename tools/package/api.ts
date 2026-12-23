@@ -6,6 +6,7 @@ import ts from "typescript";
 
 import { catalog } from "./catalog.ts";
 import { baseline, checkBreaking } from "./release.ts";
+import { compareTypes } from "./types.ts";
 
 const apiPath = "api/public.json";
 const catalogPath = "api/catalog.json";
@@ -140,30 +141,23 @@ const compatibleValue = (checker: ts.TypeChecker, old: Api[number], next: Api[nu
 	return members(old, checker).every((prop) => names.has(prop.name));
 };
 
-const compatibleType = (checker: ts.TypeChecker, old: ts.Type, next: ts.Type | undefined) =>
-	next !== undefined &&
-	checker.isTypeAssignableTo(old, next) &&
-	checker.isTypeAssignableTo(next, old) &&
-	old.getProperties().every((property) => next.getProperty(property.name) !== undefined);
-
-const incompatible = (checker: ts.TypeChecker, previous: Api, current: Api) => {
-	const changes = [];
-	for (const old of previous) {
-		const next = current.find((item) => item.name === old.name);
-		if (!next || !compatibleValue(checker, old, next)) {
-			changes.push(old.name);
-			continue;
-		}
-		if (old.type && !compatibleType(checker, old.type, next.type)) {
-			changes.push(old.name);
-		}
-	}
-	return changes;
+const incompatible = (program: ts.Program, earlier: string, entry: string) => {
+	const checker = program.getTypeChecker();
+	const previous = moduleApi(program, earlier);
+	const current = moduleApi(program, entry);
+	const compatibleType = compareTypes(program, previous, current, entry);
+	return previous
+		.filter((old) => {
+			const next = current.find((item) => item.name === old.name);
+			return !next || !compatibleValue(checker, old, next) || !compatibleType(old, next);
+		})
+		.map((old) => old.name);
 };
 
 const compile = (roots: string[], libs: string[] | undefined) => {
 	const program = ts.createProgram(roots, {
-		...(libs === undefined ? {} : { lib: libs }),
+		// Tests load a small library and trust it. Skipping its check in the package run would reorder the catalog's unions.
+		...(libs === undefined ? {} : { lib: libs, skipDefaultLibCheck: true }),
 		module: ts.ModuleKind.NodeNext,
 		target: ts.ScriptTarget.ES2024,
 		strict: true,
@@ -198,7 +192,7 @@ export const inspectApi = (directory: string, consumer: string, previous?: strin
 	const program = compile(roots, libs);
 	const checker = program.getTypeChecker();
 	const current = moduleApi(program, entry);
-	const changes = previous === undefined ? [] : incompatible(checker, moduleApi(program, earlier), current);
+	const changes = previous === undefined ? [] : incompatible(program, earlier, entry);
 	const entries = current.map((item) => catalogEntry(item, checker, directory));
 	entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
 	return {

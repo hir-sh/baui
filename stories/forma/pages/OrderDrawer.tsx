@@ -7,6 +7,7 @@ import { icon } from "../icons";
 import { useCopy } from "../locale";
 import { Person } from "../Portrait";
 import { toasts } from "../shop";
+import { Neighbors } from "./OrderTools";
 import { type OrderProps, Refund } from "./Refund";
 
 // Paid, packed, shipped and delivered, as far as the parcel has come. Every order is paid when it is placed.
@@ -186,6 +187,7 @@ export const OrderDrawer = ({ change, order }: OrderProps) => {
 							{ id: "history", label: t.order.historyLabel, panel: <History order={order} /> },
 						]}
 					/>
+					<Neighbors order={order} />
 				</Ui.Stack>
 			</Ui.Drawer>
 			<Refund key={order.id} change={change} order={order} titleRef={titleRef} />

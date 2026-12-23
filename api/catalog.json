@@ -2438,9 +2438,16 @@
 		{
 			"name": "Inbox",
 			"runtime": true,
-			"description": "List InboxThread links in reading order. Name the list with aria-labelledby.",
-			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLUListElement>, HTMLUListElement>) => Element",
-			"properties": [],
+			"description": "List InboxThread links in reading order. Name the list with aria-labelledby and set aria-busy while threads load.\nUp and Down, Home and End move focus between the threads, and Tab still reaches each one.\nIt takes the width of its container, not of its threads.",
+			"signature": "({ children, className, empty, ...props }: InboxProps) => Element",
+			"properties": [
+				{
+					"name": "empty",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Shown while the list has no other item, such as \"No conversations match\". Announce changing results in a Status."
+				}
+			],
 			"native": [
 				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
 				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
@@ -2461,38 +2468,62 @@
 		{
 			"name": "InboxThread",
 			"runtime": true,
-			"description": "Use children for the preview and aria-current for the open conversation.",
-			"signature": "({ avatar, children, className, meta, sender, unreadLabel, ...props }: ThreadProps) => Element",
+			"description": "One conversation in an Inbox. Use children for the preview and aria-current for the open one.",
+			"signature": "({ avatar, children, className, count, countLabel, href, meta, onKeyDown, selection, sender, status, unreadLabel, ...props }: ThreadProps) => Element",
 			"properties": [
 				{
 					"name": "href",
 					"optional": false,
 					"type": "string",
-					"description": ""
+					"description": "Address of the conversation this row opens."
 				},
 				{
 					"name": "sender",
 					"optional": false,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Name of the person or group, shown first."
 				},
 				{
 					"name": "avatar",
 					"optional": true,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Portrait before the text. Use alt=\"\" because the sender is visible."
 				},
 				{
 					"name": "meta",
 					"optional": true,
 					"type": "ReactNode",
-					"description": ""
+					"description": "Time of the latest message, such as a time element, at the end of the first line."
+				},
+				{
+					"name": "count",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Number of unread messages, in place of the unreadLabel dot. Zero, false and empty render nothing."
+				},
+				{
+					"name": "countLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Replaces the spoken number when it alone is unclear, so include the number: \"2 unread\"."
 				},
 				{
 					"name": "unreadLabel",
 					"optional": true,
 					"type": "string | undefined",
-					"description": ""
+					"description": "Marks the thread as unread with a dot when there is no number to show. Screen readers hear the label, such as \"Unread\"."
+				},
+				{
+					"name": "status",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Where the conversation stands, such as a Badge \"Waiting\", under the preview. Keep it free of controls, because it sits in the link."
+				},
+				{
+					"name": "selection",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Checkbox before the link that selects the thread for an action on several. Name it after the thread."
 				}
 			],
 			"native": [
@@ -3111,8 +3142,8 @@
 		{
 			"name": "Pagination",
 			"runtime": true,
-			"description": "Name the result set. Pass page, count and labels to list the pages, or add your own PaginationLink children.",
-			"signature": "({ children, className, count, href, nextLabel, onPageChange, onPageSizeChange, page, pageLabel, pageSize, pageSizeLabel, pageSizes, previousLabel, range, siblings, ...props }: PaginationProps) => Element",
+			"description": "Name the result set. Pass page, count and labels to list the pages, hasNext in place of an unknown count, or add your own PaginationLink children.",
+			"signature": "({ children, className, count, formatNumber, hasNext, href, nextLabel, onPageChange, onPageSizeChange, page, pageLabel, pageSize, pageSizeLabel, pageSizes, previousLabel, range, siblings, ...props }: PaginationProps) => Element",
 			"properties": [
 				{
 					"name": "data-theme",
@@ -3124,13 +3155,19 @@
 					"name": "page",
 					"optional": true,
 					"type": "number | undefined",
-					"description": "Current page, counted from 1. Pass count, previousLabel and nextLabel too and the pages are listed for you."
+					"description": "Current page, counted from 1. Pass count or hasNext, previousLabel and nextLabel too and the pages are listed for you."
 				},
 				{
 					"name": "count",
 					"optional": true,
 					"type": "number | undefined",
-					"description": "Number of pages."
+					"description": "Number of pages. Leave it out and pass hasNext when you don't know it."
+				},
+				{
+					"name": "hasNext",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Whether another page follows, for results without a known count. Shows the arrows and the current page, without siblings. Pass false on the last page. Ignored when count is set."
 				},
 				{
 					"name": "previousLabel",
@@ -3166,7 +3203,13 @@
 					"name": "pageLabel",
 					"optional": true,
 					"type": "((page: number) => string) | undefined",
-					"description": "Accessible name of a page, such as \"Page 3\". Defaults to the bare number."
+					"description": "Accessible name of a page, such as \"Page 3\". Defaults to the visible number."
+				},
+				{
+					"name": "formatNumber",
+					"optional": true,
+					"type": "((value: number) => string) | undefined",
+					"description": "Text of a page number or page size, e.g. in Arabic digits. Defaults to plain digits. pageLabel gets the plain number, so format it there too."
 				},
 				{
 					"name": "pageSize",

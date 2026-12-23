@@ -34,12 +34,17 @@ export const readChevron = (node: Element) => {
 		const empty = ["none", "normal"].includes(style.content) || style.display === "none" || clear;
 		return empty ? undefined : `${paint(style)} ${size(length(style.width), length(style.height))}`;
 	};
+	// A chevron has a corner. A drawing without height or width is a straight line, like a sample in a legend.
+	const straight = (element: Element) => {
+		const box = element instanceof SVGSVGElement ? element.getBBox() : undefined;
+		return box?.height === 0 || box?.width === 0;
+	};
 	const owner = node.closest(".baui-picker, .baui-input-group, .baui-suggest") ?? node;
 	// The last svg or masked element, like a picker's chevron after its label.
 	const icon = [...owner.querySelectorAll("svg, :not(svg *)")]
 		.filter((element) => element.matches("svg") || getComputedStyle(element).maskImage !== "none")
 		.filter((element) => element.checkVisibility() && element.getBoundingClientRect().width > 1)
-		.findLast((element) => !element.closest("option"));
+		.findLast((element) => !element.closest("option") && !straight(element));
 	const shapeOf = (element: Element) => {
 		const box = element.getBoundingClientRect();
 		const paths = [...element.querySelectorAll("path")].map((path) => path.getAttribute("d"));

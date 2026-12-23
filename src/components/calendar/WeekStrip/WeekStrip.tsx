@@ -1,4 +1,4 @@
-import { type ComponentPropsWithRef, type KeyboardEvent, useEffect, useId, useState } from "react";
+import { type ComponentPropsWithRef, type KeyboardEvent, type Ref, useEffect, useId, useRef, useState } from "react";
 
 import { useControlled } from "@/hooks/useControlled";
 import { addDays, dateFormat, dayOf, deviceTime, moveStripDay, startOfWeek, wallClock } from "@/shared/calendarDates";
@@ -42,17 +42,20 @@ interface DayProps {
 	/** Place in the week. Inputs keep it across weeks, so focus survives a week change. */
 	index: number;
 	label: string;
+	/** Set on the selected day. */
+	ref: Ref<HTMLInputElement> | undefined;
 	selected: boolean;
 	today: boolean;
 	onKey: (event: KeyboardEvent<HTMLInputElement>) => void;
 	onSelect: (day: string) => void;
 }
 
-const weekDay = ({ count, day, format, group, index, label, onKey, onSelect, selected, today }: DayProps) => {
+const weekDay = ({ count, day, format, group, index, label, onKey, onSelect, ref, selected, today }: DayProps) => {
 	const time = wallClock(day);
 	return (
 		<label key={index} className="baui-week-day">
 			<input
+				ref={ref}
 				aria-current={today ? "date" : undefined}
 				aria-label={label}
 				checked={selected}
@@ -81,14 +84,15 @@ const weekDay = ({ count, day, format, group, index, label, onKey, onSelect, sel
 };
 
 /** Focus follows a keyboard move once the caller selects the requested day, unless focus has moved on. */
-const useFollowKeys = (group: string, selected: string) => {
+const useFollowKeys = (selected: string) => {
+	const dayRef = useRef<HTMLInputElement>(null);
 	useEffect(() => {
-		const input = document.querySelector<HTMLInputElement>(`input[name="${group}"]:checked`);
-		const strip = input?.closest("fieldset");
-		if (input && strip && followsMove(strip, selected)) {
-			input.focus();
+		const strip = dayRef.current?.closest("fieldset");
+		if (strip && followsMove(strip, selected)) {
+			dayRef.current?.focus();
 		}
-	}, [group, selected]);
+	}, [selected]);
+	return dayRef;
 };
 
 /** One week of selectable days with event dots. Name it with aria-label or aria-labelledby. */
@@ -109,7 +113,7 @@ const WeekStrip = ({
 	const today = dayOf(now ?? clock);
 	const [value, select] = useControlled(date, () => defaultDate ?? today, onDateChange);
 	const selected = dayOf(value);
-	useFollowKeys(groupId, selected);
+	const dayRef = useFollowKeys(selected);
 	const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
 		const rtl = event.currentTarget.matches(":dir(rtl)");
 		const next = shortcut(event)
@@ -126,22 +130,25 @@ const WeekStrip = ({
 	const first = startOfWeek(selected, weekStartsOn);
 	return (
 		<fieldset {...props} className={classes("baui-week-strip", className)} lang={lang}>
-			{Array.from({ length: 7 }, (_, index) => {
-				const day = addDays(first, index);
-				const count = eventsOn(placed, day).length;
-				return weekDay({
-					count,
-					day,
-					format,
-					group: groupId,
-					index,
-					label: joinLabel(lang, [format.full.format(wallClock(day)), labels.events(count)]),
-					onKey,
-					onSelect: select,
-					selected: day === selected,
-					today: day === today,
-				});
-			})}
+			<div className="baui-week-days">
+				{Array.from({ length: 7 }, (_, index) => {
+					const day = addDays(first, index);
+					const count = eventsOn(placed, day).length;
+					return weekDay({
+						count,
+						day,
+						format,
+						group: groupId,
+						index,
+						label: joinLabel(lang, [format.full.format(wallClock(day)), labels.events(count)]),
+						onKey,
+						onSelect: select,
+						ref: day === selected ? dayRef : undefined,
+						selected: day === selected,
+						today: day === today,
+					});
+				})}
+			</div>
 		</fieldset>
 	);
 };

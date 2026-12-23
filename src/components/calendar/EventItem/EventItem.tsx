@@ -49,10 +49,12 @@ const row = ({ category, event, time }: EventItemProps) => (
 		<span className="baui-event-mark">{category?.icon}</span>
 		<span className="baui-event-text">
 			<span dir="auto">{event.title}</span>
-			<span>
-				{time !== undefined && <span>{time}</span>}
-				{category && <span>{category.label}</span>}
-			</span>
+			{(time !== undefined || category) && (
+				<span>
+					{time !== undefined && <span>{time}</span>}
+					{category && <span>{category.label}</span>}
+				</span>
+			)}
 		</span>
 	</>
 );

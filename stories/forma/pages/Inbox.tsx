@@ -6,43 +6,9 @@ import { icon } from "../icons";
 import { useCopy } from "../locale";
 import { Portrait } from "../Portrait";
 import { useShop } from "../shop";
-import { Conversation, type Thread, threads } from "./Conversation";
+import { Conversation, type Thread } from "./Conversation";
+import { Threads, type Unread } from "./Threads";
 import { useRequest } from "./useRequest";
-
-interface ThreadsProps {
-	open: Thread;
-	unread: ReadonlySet<Thread>;
-	onOpen: (thread: Thread) => void;
-}
-
-const Threads = ({ onOpen, open, unread }: ThreadsProps) => {
-	const t = useCopy();
-	return (
-		<Ui.Panel aria-labelledby="threads-title">
-			<Ui.PanelHeader>
-				<Ui.Heading id="threads-title">{t.chat.messages}</Ui.Heading>
-			</Ui.PanelHeader>
-			<Ui.Inbox aria-labelledby="threads-title">
-				{threads.map((customer) => (
-					<Ui.InboxThread
-						key={customer}
-						aria-current={customer === open ? "true" : undefined}
-						avatar={<Portrait customer={customer} />}
-						href="#inbox"
-						meta={t.chat.threads[customer].when}
-						sender={t.customers[customer]}
-						{...(unread.has(customer) && { unreadLabel: t.chat.unread })}
-						onClick={() => {
-							onOpen(customer);
-						}}
-					>
-						{t.chat.threads[customer].preview}
-					</Ui.InboxThread>
-				))}
-			</Ui.Inbox>
-		</Ui.Panel>
-	);
-};
 
 const Profile = ({ customer }: { customer: Thread }) => {
 	const t = useCopy();
@@ -101,15 +67,22 @@ export const Inbox = () => {
 	const [sent, setSent] = useState<Partial<Record<Thread, readonly string[]>>>({});
 	const [drafts, setDrafts] = useState<Partial<Record<Thread, string>>>({});
 	const earlier = useRequest();
-	const [unread, setUnread] = useState<ReadonlySet<Thread>>(() => new Set(["james", "maya"]));
+	const [unread, setUnread] = useState<Unread>({ james: 2, maya: true });
 	return (
 		<section className="store-page store-messages" id="inbox" tabIndex={-1}>
 			<Threads
+				answered={sent}
 				open={open}
 				unread={unread}
+				onMark={(chosen, mark) => {
+					setUnread((before) => ({
+						...before,
+						...Object.fromEntries(chosen.map((thread) => [thread, mark])),
+					}));
+				}}
 				onOpen={(thread) => {
 					setOpen(thread);
-					setUnread((before) => new Set([...before].filter((item) => item !== thread)));
+					setUnread((before) => ({ ...before, [thread]: false }));
 				}}
 			/>
 			<Conversation

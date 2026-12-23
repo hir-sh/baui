@@ -115,7 +115,7 @@
 	font-weight: var(--baui-weight-580);
 	line-height: var(--baui-tight);
 
-	& > :last-child {
+	& > :nth-child(2) {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--baui-space-2) var(--baui-space-6);

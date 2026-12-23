@@ -11,4 +11,17 @@
 		flex-direction: column;
 		row-gap: var(--baui-space-4);
 	}
+
+	/* Chromium's counter skips the value of an item. Other browsers get the number they already have. */
+	& > li[value] {
+		counter-set: list-item attr(value type(<integer>));
+	}
+
+	/* Chromium also starts a reversed list at 0. Firefox counts it right, but gives every list on the page the same
+	   sibling-count(). Lists with a hidden step or one with its own value start elsewhere and keep the browser's count. */
+	@supports not (counter-reset: reversed(list-item)) {
+		&:where([reversed]:not([start], :has(> [hidden], > [value]))) > li:first-child {
+			counter-set: list-item sibling-count();
+		}
+	}
 }

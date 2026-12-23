@@ -52,19 +52,10 @@ test("a message leaves the bottom navigation clear and never passes the top of t
 	await checkPlace();
 });
 
-// The browser applies a pointer move with its next frame, and React then applies the hold in a task
-// of its own. Wait for both before the clock jumps, so a busy machine cannot run the countdown out first.
-// The paused clock freezes the scheduler's time, so React finishes that work in one task.
+// The browser applies a pointer move with its next frame. Wait for it before the clock jumps, so a busy machine
+// cannot run the countdown out first.
 const settlePointer = async (toast: Locator, over: boolean) => {
 	await expect.poll(() => toast.evaluate((element) => element.matches(":hover"))).toBe(over);
-	await toast.evaluate(
-		() =>
-			new Promise((resolve) => {
-				const channel = new MessageChannel();
-				channel.port1.onmessage = resolve;
-				channel.port2.postMessage(null);
-			}),
-	);
 };
 
 test("a queue advances on its own and waits under the pointer or keyboard focus", async ({ colorScheme, page }) => {

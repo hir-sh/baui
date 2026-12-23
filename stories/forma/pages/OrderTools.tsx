@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 
 import * as Ui from "../../../src";
+import type { Order } from "../data";
 import { icon } from "../icons";
 import { useCopy } from "../locale";
-import { toasts } from "../shop";
+import { toasts, useShop } from "../shop";
 import type { Orders } from "./useOrders";
 
 // Archiving hides an order from the list, so the message offers the way back.
@@ -120,59 +121,86 @@ export const Actions = ({ change, orders }: Orders) => {
 	);
 };
 
-// The first and last page, the current one and its neighbors. A gap stands for the pages between.
-const near = (page: number, count: number) =>
-	[...new Set([1, page - 1, page, page + 1, count])].filter((item) => item >= 1 && item <= count);
+export const Pages = ({ count, page, range, show }: Orders) => {
+	const t = useCopy();
+	return (
+		<Ui.Pagination
+			aria-label={t.orders.pages}
+			count={count}
+			formatNumber={t.f.count}
+			href={() => "#orders"}
+			nextLabel={t.orders.next}
+			page={page}
+			pageLabel={t.orders.page}
+			previousLabel={t.orders.previous}
+			range={range}
+			onPageChange={(next) => {
+				show({ page: next });
+				// The new orders start above, so go back up and read from there.
+				const list = document.querySelector<HTMLElement>("#orders");
+				list?.scrollIntoView();
+				list?.focus({ preventScroll: true });
+			}}
+		/>
+	);
+};
 
-const Step = ({ label, orders, step }: { orders: Orders; step: -1 | 1; label: string }) => {
-	const target = orders.page + step;
-	const end = target < 1 || target > orders.count;
+interface StepProps {
+	children: string;
+	id: number | undefined;
+	rel: "next" | "prev";
+}
+
+const chevron = (path: string) => (
+	<Ui.Icon>
+		<path d={path} />
+	</Ui.Icon>
+);
+
+// The drawer stays open and shows the other order. Without scripts the link leads to the list.
+const Neighbor = ({ children, id, rel }: StepProps) => {
+	const { open } = useShop();
 	return (
 		<Ui.PaginationLink
-			aria-disabled={end}
-			aria-label={label}
+			aria-disabled={id === undefined}
 			href="#orders"
-			rel={step === 1 ? "next" : "prev"}
-			onClick={() => {
-				if (!end) {
-					orders.show({ page: target });
+			rel={rel}
+			onClick={(event) => {
+				if (event.ctrlKey || event.metaKey || event.shiftKey) {
+					return;
+				}
+				event.preventDefault();
+				if (id !== undefined) {
+					open(id);
 				}
 			}}
 		>
-			<Ui.Icon>
-				<path d={step === 1 ? "m9 18 6-6-6-6" : "m15 18-6-6 6-6"} />
-			</Ui.Icon>
+			{rel === "prev" && chevron("m15 18-6-6 6-6")}
+			{children}
+			{rel === "next" && chevron("m9 18 6-6-6-6")}
 		</Ui.PaginationLink>
 	);
 };
 
-export const Pages = (orders: Orders) => {
+/** Steps through the orders inside the open drawer. */
+export const Neighbors = ({ order }: { order: Order }) => {
 	const t = useCopy();
-	const { count, page: current, range, show } = orders;
+	const ids = useShop()
+		.orders.map(({ id }) => id)
+		.toSorted((a, b) => b - a);
+	const at = ids.indexOf(order.id);
 	return (
-		<Ui.Pagination aria-label={t.orders.pages} range={range}>
-			<Step label={t.orders.previous} orders={orders} step={-1} />
-			{near(current, count).flatMap((page, index, shown) => [
-				...(index > 0 && page - (shown[index - 1] ?? page) > 1
-					? [
-							<span key={`gap-${String(page)}`} aria-hidden="true" className="baui-pagination-gap">
-								…
-							</span>,
-						]
-					: []),
-				<Ui.PaginationLink
-					key={page}
-					active={page === current}
-					aria-label={t.orders.page(page)}
-					href="#orders"
-					onClick={() => {
-						show({ page });
-					}}
-				>
-					{t.f.count(page)}
-				</Ui.PaginationLink>,
-			])}
-			<Step label={t.orders.next} orders={orders} step={1} />
+		<Ui.Pagination aria-label={t.order.others}>
+			<Neighbor id={ids[at - 1]} rel="prev">
+				{t.order.newer}
+			</Neighbor>
+			<Neighbor id={ids[at + 1]} rel="next">
+				{t.order.older}
+			</Neighbor>
+			{/* The focus stays on the link, so say which order the drawer shows now. */}
+			<Ui.VisuallyHidden>
+				<output>{t.orders.order(order.id)}</output>
+			</Ui.VisuallyHidden>
 		</Ui.Pagination>
 	);
 };
