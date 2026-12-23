@@ -39,15 +39,12 @@ test("interaction checks pass states that follow Forma", async ({ page }) => {
 	expect(await inspectBehavior(good, context)).toEqual([]);
 });
 
-test("the family check wants a field beside an action at the action's height", async ({ page }) => {
+test("the family check wants every field at one height, also beside an action", async ({ page }) => {
 	await openExamples(page);
-	const beside = page.locator("#beside");
-	const references = new Map([
-		["field", await measure(beside.locator(".baui-input").first())],
-		["action", await measure(beside.locator(".baui-action").first())],
-	]);
-	expect(await inspectFamilies(beside, (family) => references.get(family))).toEqual([
-		"Family: input.baui-input in div.baui-cluster is 50px tall, not 44px, has 12px 16px 12px 16px padding, not 9px 16px 9px 16px, unlike input.baui-input in div.baui-tall beside button.baui-action in div.baui-cluster.",
+	const heights = page.locator("#heights");
+	const field = await measure(heights.locator(".baui-input").first());
+	expect(await inspectFamilies(heights, (family) => (family === "field" ? field : undefined))).toEqual([
+		"Family: input.baui-input in div.baui-cluster is 50px tall, not 44px, has 12px 16px 12px 16px padding, not 9px 16px 9px 16px, unlike input.baui-input in section.baui-fields.",
 	]);
 });
 
