@@ -38,7 +38,7 @@
 	margin-block: 0 var(--baui-space-6);
 	font-size: var(--baui-text-sm);
 	font-weight: var(--baui-weight-620);
-	color: var(--baui-warning);
+	color: var(--baui-tone-ink);
 }
 
 .baui-chat-avatar {
@@ -65,7 +65,7 @@
 	[data-draft="true"] > & {
 		justify-items: start;
 		padding: var(--baui-space-12) var(--baui-space-16);
-		border: var(--baui-space-2) dashed var(--baui-tone-edge);
+		border: var(--baui-space-2) dashed var(--baui-tone-solid);
 		border-radius: var(--baui-radius);
 		corner-shape: var(--baui-card-shape);
 
@@ -109,33 +109,24 @@
 	}
 
 	& > header {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 var(--baui-space-12);
-		align-items: baseline;
-		justify-content: space-between;
 		margin-block-end: var(--baui-space-2);
 		font-size: var(--baui-text-sm);
-		font-variant-numeric: tabular-nums;
-		color: var(--baui-mute);
-	}
-
-	& > header bdi {
 		font-weight: var(--baui-weight-620);
 		color: var(--baui-ink);
-	}
-
-	/* A time never breaks. The padding has room for a digit more. */
-	& > header time {
-		overflow-wrap: normal;
 	}
 }
 
 .baui-chat-body {
+	display: flow-root;
+}
+
+/* It is part of the lines, so the time can follow its last word. */
+.baui-chat-text {
+	display: inline;
 	white-space: pre-wrap;
 
 	/* Show a caret while the reply streams in. */
-	:where([aria-busy="true"]) > .baui-chat-content > .baui-chat-bubble > &::after {
+	:where([aria-busy="true"] > .baui-chat-content > .baui-chat-bubble > .baui-chat-body) > &::after {
 		display: inline-block;
 		inline-size: 0.5em;
 		block-size: 1em;
@@ -148,6 +139,26 @@
 		@media (prefers-reduced-motion: no-preference) {
 			animation: baui-caret var(--baui-pulse) steps(2, jump-none) infinite;
 		}
+	}
+}
+
+/* The time ends the last line of the text, or takes the next line when that one is full. It never breaks, and the
+   padding has room for a digit more. */
+.baui-chat-time {
+	float: inline-end;
+	margin-block-start: var(--baui-space-4);
+	margin-inline-start: var(--baui-space-12);
+	font-size: var(--baui-text-xs);
+	font-variant-numeric: tabular-nums;
+	color: var(--baui-mute);
+	overflow-wrap: normal;
+
+	/* In a centered note it stays beside the last word. */
+	:where([data-system="true"] > .baui-chat-content > .baui-chat-bubble > .baui-chat-body) > & {
+		float: none;
+		display: inline-block;
+		margin-block-start: 0;
+		margin-inline-start: var(--baui-space-6);
 	}
 }
 

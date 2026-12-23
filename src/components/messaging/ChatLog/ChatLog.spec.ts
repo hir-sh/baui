@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, inline } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkReducedMotion, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
@@ -8,6 +8,7 @@ import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
 import Panel from "@/components/layout/Panel";
+import Avatar from "@/components/media/Avatar";
 import ChatMessage from "@/components/messaging/ChatMessage";
 
 import ChatLog from "./ChatLog";
@@ -156,4 +157,82 @@ test("the button shows only its arrow in a very narrow log and keeps its name", 
 	const { height, width } = await bounds(button);
 	expect(width).toBeCloseTo(height, 0);
 	await expect(button.locator(".baui-chevron")).toBeInViewport({ ratio: 1 });
+});
+
+const group = (dir: string) => `import { Avatar, ChatLog, ChatMessage } from "./src";
+	const avatar = h(Avatar, { alt: "", name: "Avery Lee" });
+	const from = { avatar, sender: "Avery" };
+	const own = { outgoing: true, sender: "You", status: "Read" };
+	render(h("div", { dir: "${dir}" }, h(ChatLog, { "aria-label": "Order", typing: "Avery is typing" },
+		h(ChatMessage, { ...from, meta: "10:15" }, "Hello"),
+		h(ChatMessage, { ...from, meta: "10:15" }, "Has it shipped?"),
+		h(ChatMessage, { ...own, meta: "10:17" }, "Yes"),
+		h(ChatMessage, { ...own, meta: "10:18" }, "It arrives on Friday"),
+		h(ChatMessage, { ...from, meta: "10:20" }, "Thanks"))));`;
+
+test("messages of one person in a row stand together under one name, in either direction", async ({
+	colorScheme,
+	page,
+}) => {
+	for (const dir of ["ltr", "rtl"]) {
+		await mountUI(page, group(dir), colorScheme);
+		const messages = page.getByRole("article");
+		const bubbles = page.locator(".baui-chat-bubble");
+		const boxes = await Promise.all([0, 1, 2, 3, 4].map((index) => bounds(bubbles.nth(index))));
+		const gap = (index: number) => (boxes[index + 1]?.top ?? 0) - (boxes[index]?.bottom ?? 0);
+		expect(gap(0)).toBeCloseTo(4, 0);
+		expect(gap(2)).toBeCloseTo(4, 0);
+		expect(gap(1)).toBeGreaterThanOrEqual(16);
+		// Only the first of them shows the portrait and the name, only the last the time and the state.
+		await expect(messages.nth(0).locator(".baui-chat-avatar")).toBeVisible();
+		await expect(messages.nth(1).locator(".baui-chat-avatar")).toBeHidden();
+		const shown = async (index: number, text: string) =>
+			(await bounds(messages.nth(index).getByText(text, { exact: true }).locator(".."))).width > 1;
+		expect(await Promise.all([shown(0, "Avery"), shown(1, "Avery"), shown(4, "Avery")])).toEqual([
+			true,
+			false,
+			true,
+		]);
+		// Everything stays readable for screen readers.
+		await expect(messages.nth(1)).toMatchAriaSnapshot("- article: Avery Has it shipped? 10:15");
+		await expect(messages.nth(2)).toContainText("Read");
+		// The typing note starts where the received messages start.
+		const typing = await bounds(page.getByText("Avery is typing"));
+		const received = boxes[1] ?? typing;
+		expect(inline(typing, dir).start).toBeCloseTo(inline(received, dir).start, 0);
+	}
+});
+
+test("without scripts every message keeps its name, time and state", async ({ colorScheme, noScripts, page }) => {
+	const mine = { outgoing: true, sender: "You", status: "Read" };
+	const avatar = h(Avatar, { alt: "", name: "Avery Lee" });
+	const log = h(
+		ChatLog,
+		{ "aria-label": "Order" },
+		h(ChatMessage, { ...mine, avatar, meta: "10:17" }, "Yes"),
+		h(ChatMessage, { ...mine, avatar, meta: "10:17" }, "On Friday"),
+	);
+	for (const browser of [noScripts, page]) {
+		await openUI(browser, log, colorScheme);
+		for (const text of ["You", "10:17", "Read"]) {
+			await expect(browser.getByText(text, { exact: true })).toHaveCount(2);
+			for (const index of [0, 1]) {
+				expect((await bounds(browser.getByText(text, { exact: true }).nth(index))).width).toBeGreaterThan(1);
+			}
+		}
+	}
+});
+
+test("the note of a draft taller than the log stays in view above its text", async ({ colorScheme, page }) => {
+	const draft = h(
+		ChatMessage,
+		{ actions: h("button", { type: "button" }, "Approve"), draft: "Waiting for your OK", outgoing: true },
+		"I changed the address on your order. ".repeat(20),
+	);
+	const log = h(ChatLog, { "aria-label": "Order", followLatest: true, style: { maxHeight: "14rem" } }, draft);
+	await openUI(page, log, colorScheme);
+	await expect(page.getByRole("button", { name: "Approve" })).toBeInViewport({ ratio: 1 });
+	const [area, note] = await Promise.all([bounds(page.getByRole("log")), bounds(page.getByText("Waiting for"))]);
+	expect(note.top).toBeGreaterThanOrEqual(area.top);
+	expect(note.bottom).toBeLessThan(area.top + area.height / 2);
 });

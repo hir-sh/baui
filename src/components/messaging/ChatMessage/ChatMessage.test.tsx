@@ -24,9 +24,12 @@ it("keeps message text direction independent of the sender and includes a timest
 	expect(screen.getByText("Me").closest("header")?.parentElement).toHaveClass("baui-chat-bubble");
 	expect(screen.getByText("11:15")).toHaveAttribute("datetime", "11:15");
 	const text = screen.getByText("مرحبا");
-	expect(text).toHaveAttribute("dir", "auto");
-	expect(text).toHaveClass("baui-chat-body");
-	expect(text.parentElement?.parentElement).toHaveClass("baui-chat-content");
+	expect(text).toHaveClass("baui-chat-text");
+	expect(text.parentElement).toHaveClass("baui-chat-body");
+	expect(text.parentElement).toHaveAttribute("dir", "auto");
+	expect(text.nextElementSibling).toHaveClass("baui-chat-time");
+	expect(text.nextElementSibling).toHaveTextContent("11:15");
+	expect(text.closest(".baui-chat-bubble")?.parentElement).toHaveClass("baui-chat-content");
 	expect(reply.querySelector("footer")).toBeNull();
 });
 
@@ -60,21 +63,22 @@ it("shows details for a status or an error alone, and a system note without a he
 	rerender(<ChatMessage error="Failed">Thanks</ChatMessage>);
 	expect(screen.getByText("Failed")).toHaveClass("baui-chat-error");
 	rerender(<ChatMessage meta="09:00">Thanks</ChatMessage>);
-	expect(screen.getByText("09:00").tagName).toBe("HEADER");
+	expect(screen.getByText("09:00")).toHaveClass("baui-chat-time");
+	expect(document.querySelector("header")).toBeNull();
 	rerender(<ChatMessage system>Chat closed</ChatMessage>);
 	const note = screen.getByRole("article");
 	expect(note).toHaveAttribute("data-system", "true");
-	expect(note.querySelector("header, footer")).toBeNull();
+	expect(note.querySelector("header, footer, .baui-chat-time")).toBeNull();
 });
 
 it("treats false or empty details like missing ones", () => {
 	const { rerender } = render(
-		<ChatMessage error={false} meta={<time>09:00</time>} sender="" status="Read">
+		<ChatMessage error={false} meta="" sender="" status="Read">
 			Thanks
 		</ChatMessage>,
 	);
 	expect(screen.getByText("Read").tagName).toBe("SMALL");
-	expect(screen.getByText("09:00").parentElement?.tagName).toBe("HEADER");
+	expect(document.querySelector("header, .baui-chat-time")).toBeNull();
 	rerender(<ChatMessage actions={<button type="button">Copy</button>}>Thanks</ChatMessage>);
 	expect(screen.getByRole("contentinfo").querySelector("small, p")).toBeNull();
 });
@@ -92,7 +96,7 @@ it("describes a held draft by why it waits and keeps the caller's own descriptio
 	expect(message).toHaveAccessibleDescription("Replies go out by email. Waiting for your OK");
 	expect(message).toHaveAttribute("data-draft", "true");
 	expect(screen.getByText("Waiting for your OK").tagName).toBe("P");
-	expect(container.querySelector("[data-tone]")).toHaveAttribute("data-tone", "mint");
+	expect(container.querySelector("[data-tone]")).toHaveAttribute("data-tone", "warning");
 	rerender(<ChatMessage draft="">Sent</ChatMessage>);
 	expect(screen.getByRole("article")).not.toHaveAttribute("aria-describedby");
 	expect(screen.getByRole("article")).not.toHaveAttribute("data-draft");

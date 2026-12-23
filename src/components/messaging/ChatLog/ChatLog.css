@@ -1,9 +1,41 @@
 .baui-chat-history {
+	--baui-chat-gap: var(--baui-space-16);
 	display: grid;
 	flex: none;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--baui-item-gap);
+	gap: var(--baui-chat-gap);
 	align-content: start;
+
+	/* Messages of one person in a row. */
+	& > [data-continued] {
+		margin-block-start: calc(var(--baui-space-4) - var(--baui-chat-gap));
+
+		& > .baui-chat-avatar {
+			visibility: hidden;
+			block-size: 0;
+
+			@container (width < 14rem) {
+				display: none;
+			}
+		}
+	}
+
+	/* What the neighbor already shows, screen readers still read. */
+	& > [data-continued] > :where(.baui-chat-content) > :where(.baui-chat-bubble) > header,
+	&
+		> [data-same-time]
+		> :where(.baui-chat-content)
+		> :where(.baui-chat-bubble)
+		> :where(.baui-chat-body)
+		> .baui-chat-time,
+	& > [data-same-status] > :where(.baui-chat-content) > .baui-chat-details:where(:not(:has(> .baui-chat-actions))),
+	& > [data-same-status] > :where(.baui-chat-content) > :where(.baui-chat-details) > small {
+		position: absolute;
+		inline-size: 1px;
+		overflow: hidden;
+		white-space: nowrap;
+		clip-path: inset(50%);
+	}
 
 	/* A heading between messages marks a new day or the first unread reply. */
 	& > :is(h2, h3, h4, h5, h6) {
@@ -42,13 +74,20 @@
 	align-items: center;
 	justify-self: start;
 	max-inline-size: 100%;
-	padding: var(--baui-space-8) var(--baui-space-14);
+	padding: var(--baui-space-10) var(--baui-space-14);
 	font-size: var(--baui-text-sm);
 	color: var(--baui-mute);
 	background: var(--baui-soft);
 	border: 1px solid transparent;
-	border-radius: var(--baui-pill);
-	corner-shape: var(--baui-pill-shape);
+	border-radius: var(--baui-radius);
+	corner-shape: var(--baui-card-shape);
+
+	/* It lines up with received messages that have a portrait. */
+	@container (width >= 14rem) {
+		:has(> :not([data-outgoing="true"]) > .baui-chat-avatar) > & {
+			margin-inline-start: calc(var(--baui-space-32) + var(--baui-space-8));
+		}
+	}
 
 	/* In a very narrow column the dots take a line of their own before a word breaks. */
 	@container (width < 7rem) {
@@ -84,7 +123,7 @@
 
 	/* The last message takes back the gap before the button, so nothing moves when it shows. */
 	:has(+ &) {
-		margin-block-end: calc(-1 * var(--baui-item-gap));
+		margin-block-end: calc(-1 * var(--baui-chat-gap));
 	}
 
 	& > .baui-action {
@@ -161,5 +200,12 @@
 	/* Reverse the scroll origin, not the messages or their reading order. */
 	&[data-follow="true"] {
 		flex-direction: column-reverse;
+	}
+
+	/* A draft taller than the log opens at its end. Its note stays in view above the text. */
+	& .baui-chat-draft {
+		position: sticky;
+		inset-block-start: var(--baui-scroll-edge);
+		background: var(--baui-panel);
 	}
 }

@@ -1,6 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { expect, it, vi } from "vitest";
+
+import ChatMessage from "@/components/messaging/ChatMessage";
 
 import ChatLog from "./ChatLog";
 
@@ -117,4 +120,106 @@ it("shows no button without a label for it", () => {
 	);
 	sized(screen.getByRole("log"), -800);
 	expect(screen.getByRole("log").firstElementChild?.children).toHaveLength(1);
+});
+
+type Line = [text: string, props?: Partial<ComponentProps<typeof ChatMessage>>];
+
+const chat = (lines: Line[]) => (
+	<ChatLog aria-label="Chat">
+		{lines.map(([text, props]) => (
+			<ChatMessage key={text} meta="10:15" sender="Avery" {...props}>
+				{text}
+			</ChatMessage>
+		))}
+	</ChatLog>
+);
+
+/** The texts of the messages the log marks this way, in order. */
+const marked = (name: string) =>
+	screen
+		.getAllByRole("article")
+		.filter((message) => message.hasAttribute(name))
+		.map((message) => message.querySelector(".baui-chat-text")?.textContent);
+
+it("groups messages of one person in a row and leaves the time and status to the last that shows them", () => {
+	const mine = { outgoing: true, sender: "You", status: "Read" };
+	render(
+		chat([
+			["Hello"],
+			["Has it shipped?"],
+			["I need it soon", { meta: "10:16" }],
+			["Yes", mine],
+			["It arrives on Friday", mine],
+			["Anything else?", { ...mine, status: "Sent" }],
+		]),
+	);
+	expect(marked("data-continued")).toEqual([
+		"Has it shipped?",
+		"I need it soon",
+		"It arrives on Friday",
+		"Anything else?",
+	]);
+	expect(marked("data-same-time")).toEqual(["Hello", "Yes", "It arrives on Friday"]);
+	expect(marked("data-same-status")).toEqual(["Yes"]);
+	// The words stay in the page for screen readers.
+	expect(screen.getAllByText("Avery")).toHaveLength(3);
+	expect(screen.getAllByText("10:15")).toHaveLength(5);
+});
+
+it("starts over at another side, a note, a draft, a heading and messages without a name", () => {
+	render(
+		<ChatLog aria-label="Chat">
+			<ChatMessage sender="Avery">One</ChatMessage>
+			<ChatMessage sender="Avery" outgoing>
+				Two
+			</ChatMessage>
+			<ChatMessage draft="Waiting for your OK" sender="Avery" outgoing>
+				Three
+			</ChatMessage>
+			<ChatMessage sender="Avery" outgoing>
+				Four
+			</ChatMessage>
+			<ChatMessage sender="Avery" outgoing system>
+				Five
+			</ChatMessage>
+			<ChatMessage sender="Avery" outgoing>
+				Six
+			</ChatMessage>
+			<h2>Today</h2>
+			<ChatMessage sender="Avery" outgoing>
+				Seven
+			</ChatMessage>
+			<ChatMessage outgoing>Eight</ChatMessage>
+			<ChatMessage outgoing>Nine</ChatMessage>
+		</ChatLog>,
+	);
+	for (const name of ["data-continued", "data-same-time", "data-same-status"]) {
+		expect(marked(name)).toEqual([]);
+	}
+});
+
+it("groups again when messages arrive, change their status or go away", async () => {
+	const mine = { outgoing: true, sender: "You" };
+	const first: Line = ["Yes", { ...mine, status: "Read" }];
+	const { rerender, unmount } = render(chat([first, ["On Friday", { ...mine, status: "Sending" }]]));
+	expect(marked("data-continued")).toEqual(["On Friday"]);
+	expect(marked("data-same-status")).toEqual([]);
+	rerender(chat([first, ["On Friday", { ...mine, status: "Read" }]]));
+	await waitFor(() => {
+		expect(marked("data-same-status")).toEqual(["Yes"]);
+	});
+	rerender(
+		chat([
+			["On Friday", { ...mine, status: "Read" }],
+			["Bye", mine],
+		]),
+	);
+	await waitFor(() => {
+		expect(marked("data-continued")).toEqual(["Bye"]);
+	});
+	expect(marked("data-same-status")).toEqual([]);
+	const stopped = vi.spyOn(MutationObserver.prototype, "disconnect");
+	unmount();
+	expect(stopped).toHaveBeenCalledTimes(1);
+	stopped.mockRestore();
 });
