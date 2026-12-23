@@ -195,8 +195,8 @@ spinner. In a button, keep visible text such as "Saving" beside it.'), [Status](
 replace children to announce the next message. While a modal dialog is open, the message moves into it and covers
 it, so its buttons keep working. It is dark in both themes."), [Tooltip](src/components/feedback/Tooltip "Use a short label or named icon as children. Put optional help in tip.")
 - **Messaging:** [Chat](src/components/messaging/Chat "Compose a heading, ChatLog and ChatComposer inside a named conversation."), [ChatComposer](src/components/messaging/ChatComposer "Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children.
-They share one frame with the field: the send button ends its last row, and buttons before it start the row.
-It takes the width of its container, not of the draft."), [ChatHeader](src/components/messaging/ChatHeader "Top of a Chat: who the conversation is with, above a hairline. Pass a Badge with the channel or a few actions as children."), [ChatLog](src/components/messaging/ChatLog "Name the keyboard-scrollable log and append messages in chronological order.
+They share one frame with the field and end its last line. Where they don't fit beside the text, they take a row below.
+It takes the width of its container, not of the draft."), [ChatHeader](src/components/messaging/ChatHeader "Top of a Chat: who the conversation is with. Pass a Badge with the channel or a few actions as children."), [ChatLog](src/components/messaging/ChatLog "Name the keyboard-scrollable log and append messages in chronological order.
 Headings between messages mark dates. Set aria-busy while earlier messages load.
 Messages of one person in a row stand close together and show the name, portrait and a repeated time or status once.
 It takes the width of its container, not of its messages. Its edges fade into the space above and below,

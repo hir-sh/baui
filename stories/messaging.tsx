@@ -137,16 +137,18 @@ const Customer = ({ text }: { text: Words }) => (
 );
 
 const Conversations = ({ text }: { text: Words }) => (
-	<Ui.Panel id="conversations">
-		<Ui.PanelHeader>
-			<Ui.Heading id="conversations-title">{text.title}</Ui.Heading>
-		</Ui.PanelHeader>
+	<Ui.Stack id="conversations">
+		<Ui.Heading id="conversations-title" size={1}>
+			{text.title}
+		</Ui.Heading>
 		<Ui.Inbox aria-labelledby="conversations-title">
 			{text.threads.map(([sender, meta, preview, photo], index) => (
 				<Ui.InboxThread
 					key={sender}
 					aria-current={index === 0 ? "true" : undefined}
 					avatar={portrait(photo)}
+					count={index === 2 && text.count}
+					countLabel={text.unread}
 					href="#chat"
 					meta={meta}
 					sender={sender}
@@ -156,7 +158,7 @@ const Conversations = ({ text }: { text: Words }) => (
 				</Ui.InboxThread>
 			))}
 		</Ui.Inbox>
-	</Ui.Panel>
+	</Ui.Stack>
 );
 
 interface Words {
@@ -167,19 +169,23 @@ interface Words {
 	name: string;
 	order: string;
 	waiting: string;
+	count: string;
+	unread: string;
 	facts: [term: string, fact: string][];
 	threads: [sender: string, meta: string, preview: string, photo: string][];
 }
 
 const words: Record<"ar" | "en", Words> = {
 	en: {
-		title: "Conversations",
+		title: "Inbox",
 		back: "All conversations",
 		conversation: "Conversation",
 		customer: "Customer",
 		name: "Avery Lee",
 		order: "Order #1042",
 		waiting: "Waiting for you",
+		count: "2",
+		unread: "2 unread",
 		facts: [
 			["Email", "avery@example.com"],
 			["Orders", "7"],
@@ -192,13 +198,15 @@ const words: Record<"ar" | "en", Words> = {
 		],
 	},
 	ar: {
-		title: "المحادثات",
+		title: "الوارد",
 		back: "كل المحادثات",
 		conversation: "المحادثة",
 		customer: "العميلة",
 		name: "ليلى حسن",
 		order: "الطلب رقم ١٠٤٢",
 		waiting: "بانتظار ردك",
+		count: "٢",
+		unread: "رسالتان غير مقروءتين",
 		facts: [
 			["البريد الإلكتروني", "layla@example.com"],
 			["الطلبات", "٧"],

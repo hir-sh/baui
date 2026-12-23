@@ -1,5 +1,5 @@
 import * as ar from "@stories/arabic";
-import { example, translated } from "@stories/example";
+import { choice, example, translated } from "@stories/example";
 import { composer, inboxParts, Replies } from "@stories/messaging";
 
 import Avatar from "@/components/media/Avatar";
@@ -37,7 +37,11 @@ export const Playground = example(
 		step: "list",
 	},
 	(props) => <InboxLayout {...props} />,
-	{ children: { control: false }, details: { control: false }, list: { control: false } },
+	{
+		children: { control: false },
+		details: choice("Customer", inboxParts.en.details),
+		list: choice("Conversations", inboxParts.en.list),
+	},
 );
 
 export const Translated = translated(Playground, {
