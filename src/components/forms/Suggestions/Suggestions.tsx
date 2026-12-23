@@ -1,10 +1,11 @@
-import { type ComponentPropsWithRef, useEffect, useId } from "react";
+import { type ComponentPropsWithRef, useId } from "react";
 
 import Input from "@/components/forms/Input";
 import OptionPopup from "@/components/forms/OptionPopup";
 import VisuallyHidden from "@/components/foundations/VisuallyHidden";
 import { classes } from "@/shared/classes";
-import { isGroup, type OptionGroup } from "@/shared/options";
+import { comboProps, listName, optionIds } from "@/shared/combobox";
+import type { OptionGroup } from "@/shared/options";
 
 import type { Suggested, Suggestion } from "./suggestion";
 import { useSuggestions } from "./useSuggestions";
@@ -32,18 +33,6 @@ type SuggestionsProps = Omit<ComponentPropsWithRef<"input">, "children" | "list"
 	onOptionSelect?: (value: string) => void;
 };
 
-interface Popup {
-	active: Suggestion | undefined;
-	choose: (option: Suggestion) => void;
-	expanded: boolean;
-	idOf: (option: Suggestion | undefined) => string | undefined;
-	id: string;
-	label: Pick<ComponentPropsWithRef<"fieldset">, "aria-label" | "aria-labelledby">;
-	listProps: SuggestionsProps["listProps"];
-	message: string | undefined;
-	options: Suggested;
-}
-
 // React warns about selected on an option, so mark the active one on the element.
 // The cleanup keeps React from passing null.
 const mark = (selected: boolean) => (option: HTMLOptionElement) => {
@@ -51,12 +40,24 @@ const mark = (selected: boolean) => (option: HTMLOptionElement) => {
 	return () => undefined;
 };
 
+interface Popup {
+	active: Suggestion | undefined;
+	choose: (option: Suggestion) => void;
+	expanded: boolean;
+	id: string;
+	idOf: (option: Suggestion | undefined) => string | undefined;
+	label: ReturnType<typeof listName>;
+	listProps: SuggestionsProps["listProps"];
+	message: string | undefined;
+	options: Suggested;
+}
+
 // Browsers show only plain text in an option, so the stylesheet draws the second line and the name includes it.
 const row = (option: Suggestion, { active, choose, idOf }: Popup) => {
 	const { description, disabled, label, value } = option;
 	return (
 		<option
-			key={`option-${value}`}
+			key={value}
 			ref={mark(option === active)}
 			aria-label={description === undefined ? undefined : `${label ?? value}, ${description}`}
 			data-description={description}
@@ -76,90 +77,63 @@ const row = (option: Suggestion, { active, choose, idOf }: Popup) => {
 
 // Before scripts load the browser offers the datalist itself. HTML allows it no name, so the group around it takes one.
 const popup = (props: Popup) => {
-	const { expanded, id, label, listProps, message, options } = props;
+	const { active, expanded, id, idOf, label, listProps, message, options } = props;
 	const { "aria-label": name, "aria-labelledby": labelledBy, ...list } = { ...label, ...listProps };
 	return (
-		<OptionPopup message={message} open={expanded}>
-			<fieldset aria-label={name} aria-labelledby={labelledBy}>
-				<datalist {...list} id={id}>
-					{options.map((entry) =>
-						isGroup(entry) ? (
-							// A group and an option may share a name, but not a key. WebKit shows the label of an
-							// optgroup only inside a select, so a legend holds the heading.
-							<fieldset key={`group-${entry.label}`} className="baui-option-group">
-								<legend>{entry.label}</legend>
-								{entry.options.map((option) => row(option, props))}
-							</fieldset>
-						) : (
-							row(entry, props)
-						),
-					)}
-				</datalist>
-			</fieldset>
+		<OptionPopup
+			active={idOf(active)}
+			entries={options}
+			message={message}
+			open={expanded}
+			row={(option) => row(option, props)}
+		>
+			{(rows) => (
+				<fieldset aria-label={name} aria-labelledby={labelledBy}>
+					<datalist {...list} id={id}>
+						{rows}
+					</datalist>
+				</fieldset>
+			)}
 		</OptionPopup>
 	);
 };
 
-interface Combo {
-	active: string | undefined;
-	expanded: boolean;
-}
-
-// With scripts the field becomes a combobox that owns the list below.
-const comboProps = ({ active, expanded }: Combo, id: string, autoComplete: string | undefined) => ({
-	"aria-activedescendant": active,
-	"aria-autocomplete": "list" as const,
-	"aria-controls": id,
-	"aria-expanded": expanded,
-	autoComplete: autoComplete ?? "off",
-	role: "combobox",
-});
-
 interface Note {
+	count: number;
 	emptyLabel: string | undefined;
 	loading: boolean | undefined;
 	loadingLabel: string | undefined;
 	open: boolean;
 	query: string;
-	rows: readonly Suggestion[];
 }
 
 // The open list shows loadingLabel while you fetch, or emptyLabel when typed text matches nothing.
-const note = ({ emptyLabel, loading, loadingLabel, open, query, rows }: Note) => {
+const note = ({ count, emptyLabel, loading, loadingLabel, open, query }: Note) => {
 	if (!open) {
 		return undefined;
 	}
 	if (loading === true) {
 		return loadingLabel;
 	}
-	return rows.length === 0 && query.trim() !== "" ? emptyLabel : undefined;
+	return count === 0 && query.trim() !== "" ? emptyLabel : undefined;
 };
 
-// Messages first, otherwise the number of options while the list shows them.
-const announcement = (message: string | undefined, combo: Shown, resultsLabel: SuggestionsProps["resultsLabel"]) =>
-	message ?? (combo.visible ? resultsLabel?.(combo.rows.length) : undefined);
-
 interface Shown {
-	rows: readonly Suggestion[];
+	count: number;
 	visible: boolean;
 }
 
-interface Naming {
-	"aria-label"?: string | undefined;
-	"aria-labelledby"?: string | undefined;
-	listLabel: string | undefined;
-}
+// Messages first, otherwise the number of options while the list shows them.
+const announcement = (
+	message: string | undefined,
+	{ count, visible }: Shown,
+	resultsLabel: SuggestionsProps["resultsLabel"],
+) => message ?? (visible ? resultsLabel?.(count) : undefined);
 
-// Name the list like the field unless you name it.
-const listName = (
-	{ "aria-label": field, "aria-labelledby": labelledBy, listLabel }: Naming,
-	name: string | undefined,
-) =>
-	labelledBy === undefined || listLabel !== undefined
-		? { "aria-label": listLabel ?? field ?? name }
-		: { "aria-labelledby": labelledBy };
-
-/** Text field with suggestions. It accepts free text; use Select when only listed values are valid. */
+/**
+ * Text field with suggestions, such as a search or a city. It accepts other text too. Use Combobox when people must
+ * pick a listed entry, and Select when the list is short.
+ */
 const Suggestions = ({
 	className,
 	emptyLabel,
@@ -185,17 +159,9 @@ const Suggestions = ({
 	const combo = useSuggestions({ filter, handlers, onOptionSelect, options, ref });
 	const message = note({ ...combo, emptyLabel, loading, loadingLabel });
 	const expanded = combo.visible || message !== undefined;
+	const idOf = optionIds(combo.options, id);
 	const label = listName({ ...props, listLabel }, combo.name);
-	const ids = new Map(combo.rows.map(({ value }, index) => [value, `${id}-${String(index)}`]));
-	const idOf = (option: Suggestion | undefined) => option && ids.get(option.value);
-	const active = idOf(combo.active);
-	const field = comboProps({ active, expanded }, id, props.autoComplete);
-	// Scroll only when the active option changes, so new options or a loading state leave the list where it is.
-	useEffect(() => {
-		if (active !== undefined) {
-			document.getElementById(active)?.scrollIntoView({ block: "nearest" });
-		}
-	}, [active]);
+	const field = comboProps({ active: idOf(combo.active), expanded }, id, props.autoComplete);
 	return (
 		<div className="baui-suggest" dir={props.dir}>
 			<Input

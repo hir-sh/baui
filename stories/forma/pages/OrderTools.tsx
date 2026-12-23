@@ -81,7 +81,10 @@ export const Actions = ({ change, orders }: Orders) => {
 	const [follow, setFollow] = useState(true);
 	const delivered = orders.filter(({ state }) => state === "delivered").map(({ id }) => id);
 	return (
-		<>
+		<Ui.Cluster>
+			<Ui.Button command="show-modal" commandfor="new-order" startIcon={icon("plus")}>
+				{t.newOrder.title}
+			</Ui.Button>
 			<Ui.IconButton
 				aria-haspopup="menu"
 				aria-label={t.orders.more}
@@ -117,7 +120,7 @@ export const Actions = ({ change, orders }: Orders) => {
 					{t.orders.archiveDelivered}
 				</Ui.MenuItem>
 			</Ui.Menu>
-		</>
+		</Ui.Cluster>
 	);
 };
 

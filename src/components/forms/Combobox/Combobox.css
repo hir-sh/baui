@@ -1,0 +1,14 @@
+/* The field, its list and the picks below it. */
+.baui-combobox {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-space-8);
+	min-inline-size: 0;
+}
+
+.baui-combobox-picks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	list-style: none;
+}

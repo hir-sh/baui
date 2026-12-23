@@ -1,8 +1,17 @@
-import type { ReactNode } from "react";
+import { Fragment, type HTMLAttributes, type ReactNode, useEffect } from "react";
 
-interface OptionPopupProps {
-	/** The list of options, open or closed. */
-	children: ReactNode;
+import { isGroup, type OptionGroup } from "@/shared/options";
+
+interface OptionPopupProps<T> {
+	/** Id of the active option, which scrolls into view. */
+	active: string | undefined;
+	/** Wraps the rows in a list of their own, open or closed. */
+	children: (rows: ReactNode) => ReactNode;
+	entries: readonly (T | OptionGroup<T>)[];
+	/** One option as a row. */
+	row: (option: T) => ReactNode;
+	/** Role, name and id that turn the surface itself into the list. */
+	list?: HTMLAttributes<HTMLDivElement>;
 	/** Text below the options, such as "Loading cities…". The field announces it, so screen readers skip this copy. */
 	message: string | undefined;
 	open: boolean;
@@ -29,12 +38,59 @@ const lift = (list: HTMLDivElement) => {
 	};
 };
 
+// No key reaches a heading or a disabled option. Those above the first and below the last enabled option come into view
+// with it.
+const reveal = (id: string) => {
+	const row = document.getElementById(id);
+	const list = row?.closest(".baui-suggest-popup");
+	if (!row || !list) {
+		return;
+	}
+	const rows = Array.from(list.querySelectorAll('option:enabled, [role="option"]:not([aria-disabled="true"])'));
+	if (row === rows[0]) {
+		list.scrollTop = 0;
+	}
+	if (row === rows.at(-1)) {
+		list.scrollTop = list.scrollHeight;
+	}
+	row.scrollIntoView({ block: "nearest" });
+};
+
 /** The surface below a text field that shows its options. The box around both needs the anchor name --baui-options. */
-const OptionPopup = ({ children, message, open }: OptionPopupProps) => (
-	<div ref={open ? lift : undefined} className="baui-suggest-popup" hidden={!open} tabIndex={-1}>
-		{children}
-		{message !== undefined && <p aria-hidden="true">{message}</p>}
-	</div>
-);
+const OptionPopup = <T extends { value: string }>({
+	active,
+	children,
+	entries,
+	list,
+	message,
+	open,
+	row,
+}: OptionPopupProps<T>) => {
+	// Scroll only when the active option changes, so new options or a loading state leave the list where it is.
+	useEffect(() => {
+		if (active !== undefined) {
+			reveal(active);
+		}
+	}, [active]);
+	return (
+		<div {...list} ref={open ? lift : undefined} className="baui-suggest-popup" hidden={!open} tabIndex={-1}>
+			{children(
+				entries.map((entry) =>
+					isGroup(entry) ? (
+						// A group and an option may share a name, but not a key. WebKit shows the label of an optgroup
+						// only inside a select, so a legend holds the heading.
+						<fieldset key={`group-${entry.label}`} className="baui-option-group">
+							<legend>{entry.label}</legend>
+							{entry.options.map(row)}
+						</fieldset>
+					) : (
+						<Fragment key={`option-${entry.value}`}>{row(entry)}</Fragment>
+					),
+				),
+			)}
+			{message !== undefined && <p aria-hidden="true">{message}</p>}
+		</div>
+	);
+};
 
 export default OptionPopup;

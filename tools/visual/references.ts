@@ -49,6 +49,7 @@ const counterparts = new Map<string, keyof typeof references>(
 		Inbox: "orders",
 		InboxThread: "orders",
 		Alert: "form",
+		Combobox: "form",
 		Dialog: "form",
 		Drawer: "form",
 		Field: "form",
