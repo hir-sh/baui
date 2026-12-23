@@ -199,12 +199,15 @@ test("the field is as tall as Select in a form and as the actions beside it in a
 		colorScheme,
 		`h(Field, { label: 'City', children: (control) => h(Select, { ...control, options: labels }) }),
 		field('Customer', { emptyLabel: 'None', options: people }),
-		h(Cluster, null, h(Combobox, { 'aria-label': 'Label', emptyLabel: 'None', options: labels }), h(Button, null, 'Add'))`,
+		h(Cluster, null, h(Combobox, { 'aria-label': 'Label', emptyLabel: 'None', options: labels }), h(Button, null, 'Add')),
+		h('div', { style: { display: 'flex' } },
+			h(Combobox, { 'aria-label': 'Owner', emptyLabel: 'None', options: people }), h(Button, null, 'Assign'))`,
 	);
 	const height = async (role: "button" | "combobox", name: string) =>
 		(await bounds(page.getByRole(role, { name }))).height;
 	expect(await height("combobox", "Customer")).toBeCloseTo(await height("combobox", "City"), 1);
 	expect(await height("combobox", "Label")).toBeCloseTo(await height("button", "Add"), 1);
+	expect(await height("combobox", "Owner")).toBeCloseTo(await height("button", "Assign"), 1);
 });
 
 test("in a drawer the list shows whole rows with a check for the pick, and Escape closes it first", async ({
