@@ -1,10 +1,14 @@
 import type { ComponentPropsWithRef } from "react";
 
 import { classes } from "@/shared/classes";
+import type { MessageTone } from "@/shared/tones";
 
-type StatusProps = ComponentPropsWithRef<"output"> & { tone?: "info" | "success" | "warning" };
+type StatusProps = ComponentPropsWithRef<"output"> & {
+	/** Info, the default, success, warning or error. Each has its own symbol. All of them wait for a pause to be read out. */
+	tone?: MessageTone | undefined;
+};
 
-/** Mount an empty output first, then update children for polite announcements. */
+/** Mount an empty output first, then update children for polite announcements. Use Alert for a heading, actions or a dismiss button. */
 const Status = ({ className, tone = "info", ...props }: StatusProps) => (
 	<output className={classes("baui-notice", className)} data-tone={tone} {...props} />
 );

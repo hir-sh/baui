@@ -1,6 +1,7 @@
 import "@stories/forma/layout.css";
 
 import { example } from "@stories/example";
+import type { ComponentProps } from "react";
 import { fn } from "storybook/test";
 
 import Button from "@/components/actions/Button";
@@ -75,4 +76,24 @@ export const Actions = {
 		heading: "Report not sent",
 		onDismiss: fn(),
 	},
+};
+
+/** Info and success suit a banner that can wait, such as a trial that ends soon. They don't interrupt a screen reader. */
+export const Banner = {
+	...Playground,
+	args: {
+		...Actions.args,
+		actions: <Button>See plans</Button>,
+		children: "Pick a plan to keep your store open.",
+		heading: "Your trial ends in 5 days",
+		tone: "info",
+	},
+	render: (props: ComponentProps<typeof Alert>) => (
+		<Panel aria-labelledby="plan-title" className="store" style={{ maxInlineSize: "32rem" }}>
+			<Stack gap="md">
+				<Heading id="plan-title">Your plan</Heading>
+				<Alert {...props} />
+			</Stack>
+		</Panel>
+	),
 };
