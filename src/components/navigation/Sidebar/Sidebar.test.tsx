@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { createRef } from "react";
+import { type ComponentProps, createRef } from "react";
 import { expect, test, vi } from "vitest";
 
 import SidebarGroup from "@/components/navigation/SidebarGroup";
@@ -16,6 +16,11 @@ const items = (
 			<SidebarLink href="#returns">Returns</SidebarLink>
 		</SidebarGroup>
 	</>
+);
+const sidebar = (props: Partial<ComponentProps<typeof Sidebar>>) => (
+	<Sidebar {...names} {...props}>
+		{items}
+	</Sidebar>
 );
 
 // jsdom hides every popover, the panel included, so queries inside it include hidden elements.
@@ -104,25 +109,13 @@ test("the menu button shows and hides the labels and reports each change", async
 test("a controlled sidebar follows its prop and a default only sets the start", async () => {
 	const user = userEvent.setup();
 	const change = vi.fn();
-	const { rerender } = render(
-		<Sidebar {...names} collapsed={false} onCollapsedChange={change}>
-			{items}
-		</Sidebar>,
-	);
+	const { rerender } = render(sidebar({ collapsed: false, onCollapsedChange: change }));
 	await user.click(toggle());
 	expect(change).toHaveBeenCalledWith(true);
 	expect(toggle()).toHaveAttribute("aria-expanded", "true");
-	rerender(
-		<Sidebar {...names} collapsed onCollapsedChange={change}>
-			{items}
-		</Sidebar>,
-	);
+	rerender(sidebar({ collapsed: true, onCollapsedChange: change }));
 	expect(toggle()).toHaveAttribute("aria-expanded", "false");
-	rerender(
-		<Sidebar {...names} defaultCollapsed>
-			{items}
-		</Sidebar>,
-	);
+	rerender(sidebar({ defaultCollapsed: true }));
 	expect(toggle()).toHaveAttribute("aria-expanded", "false");
 });
 
@@ -130,11 +123,7 @@ test("an automatic rail has a menu button for each state, and the pressed one st
 	const user = userEvent.setup();
 	for (const [index, collapsed] of [true, false].entries()) {
 		const change = vi.fn();
-		const { unmount } = render(
-			<Sidebar {...names} defaultCollapsed="auto" onCollapsedChange={change}>
-				{items}
-			</Sidebar>,
-		);
+		const { unmount } = render(sidebar({ defaultCollapsed: "auto", onCollapsedChange: change }));
 		expect(screen.getByRole("navigation")).toHaveAttribute("data-collapsed", "auto");
 		const pressed = screen.getAllByRole("button", { ...hidden, name: "Menu" })[index + 1];
 		await user.click(pressed ?? document.body);
@@ -151,19 +140,34 @@ test("an automatic rail has a menu button for each state, and the pressed one st
 test("a controlled automatic rail reports the change and waits for the prop", async () => {
 	const user = userEvent.setup();
 	const change = vi.fn();
-	const sidebar = (collapsed: boolean | "auto") => (
-		<Sidebar {...names} collapsed={collapsed} onCollapsedChange={change}>
-			{items}
-		</Sidebar>
-	);
-	const { rerender } = render(sidebar("auto"));
+	const { rerender } = render(sidebar({ collapsed: "auto", onCollapsedChange: change }));
 	await user.click(screen.getByText("Orders"));
 	expect(change).toHaveBeenCalledExactlyOnceWith(false);
 	expect(group()).toHaveAttribute("open");
 	expect(screen.getByRole("navigation")).toHaveAttribute("data-collapsed", "auto");
-	rerender(sidebar(false));
+	rerender(sidebar({ collapsed: false, onCollapsedChange: change }));
 	expect(screen.getByRole("navigation")).toHaveAttribute("data-collapsed", "false");
 	expect(screen.getAllByRole("button", { ...hidden, name: "Menu" })).toHaveLength(2);
+});
+
+// The styles hide the menu button that reports a rail. With "auto" that means the labels already show, as from 76rem.
+// Otherwise an app hid the button, and the group still has to show the labels.
+test("a group asks for the labels only while the rail shows, with or without a menu button", async () => {
+	const user = userEvent.setup();
+	const styles = '.baui-sidebar-toggle[aria-expanded="false"] { display: none }';
+	for (const [defaultCollapsed, changes] of [
+		["auto", []],
+		[true, [[false]]],
+	] as const) {
+		const change = vi.fn();
+		const { unmount } = render(
+			sidebar({ defaultCollapsed, footer: <style>{styles}</style>, onCollapsedChange: change }),
+		);
+		await user.click(screen.getByText("Orders"));
+		expect(group()).toHaveAttribute("open");
+		expect(change.mock.calls).toEqual(changes);
+		unmount();
+	}
 });
 
 test("in the icon rail a group shows the labels and opens, elsewhere it only toggles", async () => {
@@ -187,11 +191,7 @@ test("in the icon rail a group shows the labels and opens, elsewhere it only tog
 
 test("without popover support a group in the rail still shows the labels", async () => {
 	const user = userEvent.setup();
-	render(
-		<Sidebar {...names} defaultCollapsed>
-			{items}
-		</Sidebar>,
-	);
+	render(sidebar({ defaultCollapsed: true }));
 	const element = panel();
 	const matches = element?.matches.bind(element);
 	Object.assign(element ?? {}, {
