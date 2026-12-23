@@ -1,10 +1,16 @@
-/* A step is its mark, then its name with the status and description under it. */
+/*
+ * A step is its mark, then its name with the status and description under it. A line joins its mark to the next one.
+ * Steps stack in a vertical Stepper and in a narrow one. With room they share a row.
+ */
 .baui-step {
+	--baui-step-line: color-mix(in srgb, var(--baui-edge) 40%, transparent);
+	position: relative;
 	display: flex;
-	gap: var(--baui-space-8);
+	gap: var(--baui-space-4);
 	align-items: start;
 }
 
+/* The mark tells the state: a ring for a step to come, filled for the current one, green once done, red for a problem. */
 .baui-step-mark {
 	display: grid;
 	flex: none;
@@ -13,7 +19,7 @@
 	aspect-ratio: 1;
 	margin-block: calc((var(--baui-target) - var(--baui-space-32)) / 2);
 	font-variant-numeric: tabular-nums;
-	background: var(--baui-soft);
+	border: calc(var(--baui-space-3) / 2) solid var(--baui-edge);
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);
 
@@ -71,38 +77,105 @@
 	}
 }
 
-/* Names and descriptions start one link padding in, so linked and plain names line up and links keep their pill. */
-.baui-step-text {
-	display: flex;
-	flex-direction: column;
-	align-items: start;
-	justify-content: center;
-	min-block-size: var(--baui-target);
-	padding-inline: var(--baui-space-10);
+.baui-stepper :where(li)[aria-current="step"] .baui-step-mark {
+	border-color: transparent;
+}
 
-	& small {
+.baui-stepper li[data-status="complete"] .baui-step-mark {
+	color: var(--baui-green);
+	background: var(--baui-badge-success-fill);
+	border-color: transparent;
+}
+
+/* A problem shows in the mark, even on the current step. */
+.baui-stepper li[data-status="error"] .baui-step-mark {
+	color: var(--baui-red);
+	background: var(--baui-panel);
+	border: var(--baui-space-2) solid currentcolor;
+}
+
+/* Names and descriptions start one link padding in, so linked and plain names line up and links keep their room. */
+.baui-step-text {
+	--baui-step-pad: var(--baui-space-6);
+	display: grid;
+	flex: 1;
+	justify-items: start;
+	min-inline-size: 0;
+	padding-inline: var(--baui-step-pad);
+
+	/* The name's room above and below makes it a full target. The description moves up into it. */
+	& > :first-child {
+		grid-area: 1 / 1;
+		align-content: center;
+		min-block-size: var(--baui-target);
+		padding-block: var(--baui-space-10);
+		line-height: var(--baui-tight);
+	}
+
+	& > a {
+		justify-content: start;
+		padding-inline: var(--baui-step-pad);
+		margin-inline: calc(-1 * var(--baui-step-pad));
+	}
+
+	& > small {
+		margin-block-start: calc(-1 * var(--baui-space-8));
 		font-size: var(--baui-text-sm);
 		font-weight: var(--baui-weight-450);
 		color: var(--baui-mute);
 	}
 
-	& > a {
-		margin-inline: calc(-1 * var(--baui-space-10));
+	/* Down from the mark to the next one, across the gap that Stepper.css leaves between the steps. */
+	&::after {
+		position: absolute;
+		inset-block: calc(var(--baui-target) / 2 + var(--baui-space-20))
+			calc((var(--baui-space-40) - var(--baui-target)) / 2 - var(--baui-space-12));
+		inset-inline-start: calc(var(--baui-space-16) - var(--baui-space-1));
+		inline-size: var(--baui-space-2);
+		content: "";
+		background: var(--baui-step-line);
+		border-radius: var(--baui-pill);
+
+		@media (forced-colors: active) {
+			forced-color-adjust: none;
+			background: CanvasText;
+		}
+	}
+
+	:where(li:last-child) > .baui-step > &::after {
+		content: none;
+	}
+
+	/* From the name to the next mark, or to the end of the row where the steps wrap. */
+	@container baui-stepper (width >= 30rem) {
+		grid-template-columns: auto minmax(var(--baui-space-16), 1fr);
+		column-gap: var(--baui-space-10);
+
+		& > small {
+			grid-column: 1 / -1;
+		}
+
+		&::after {
+			position: static;
+			grid-area: 1 / 2;
+			justify-self: stretch;
+			inline-size: auto;
+			block-size: var(--baui-space-2);
+			margin-block-start: calc(var(--baui-target) / 2 - var(--baui-space-1));
+		}
+
+		:where(li:last-child) > .baui-step > & {
+			grid-template-columns: auto;
+		}
 	}
 }
 
-/* A problem shows in the mark, even on the current step: a red ring and a red exclamation mark. */
-.baui-stepper li[data-status="error"] .baui-step-mark {
-	color: var(--baui-red);
-	background: var(--baui-soft);
-	box-shadow: inset 0 0 0 var(--baui-space-2) currentcolor;
+/* The way that lies behind. */
+.baui-stepper li:is([data-status="complete"], :has(~ [aria-current="step"])) > .baui-step {
+	--baui-step-line: var(--baui-ink);
 }
 
 @media (forced-colors: active) {
-	.baui-step-mark {
-		border: 1px solid CanvasText;
-	}
-
 	.baui-stepper li[aria-current="step"] .baui-step-mark {
 		color: HighlightText;
 		forced-color-adjust: none;
@@ -113,6 +186,5 @@
 	.baui-stepper li[data-status="error"] .baui-step-mark {
 		background-clip: padding-box;
 		border: var(--baui-space-2) dashed CanvasText;
-		box-shadow: none;
 	}
 }

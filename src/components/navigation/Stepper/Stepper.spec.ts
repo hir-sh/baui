@@ -21,6 +21,48 @@ test("long step names stay in reading order", async ({ colorScheme, page }) => {
 	await expect(page.getByRole("list", { name: "Bestellung" }).getByRole("listitem")).toHaveText(steps);
 });
 
+test("steps share a row with room and stack without, joined by a line up to the last one", async ({
+	colorScheme,
+	page,
+}) => {
+	const steps = [
+		h(Step, { description: "Main St 4", key: "a", status: "complete" }, "Delivery"),
+		h(Step, { key: "b", status: "error" }, "Coupon"),
+		h(Step, { active: true, key: "c" }, "Payment"),
+		h(Step, { key: "d" }, "Review"),
+	];
+	await openUI(page, h(Stepper, { "aria-label": "Checkout" }, steps), colorScheme);
+	const items = page.getByRole("listitem");
+	const measure = (width: number) =>
+		page.setViewportSize({ width, height: 700 }).then(() =>
+			items.evaluateAll((nodes) =>
+				nodes.map((node) => {
+					const text = node.querySelector(".baui-step-text") ?? node;
+					const line = getComputedStyle(text, "::after");
+					const { height, width: length } = line;
+					const long = Math.max(Number.parseFloat(height), Number.parseFloat(length));
+					return { line: line.content === "none" ? 0 : long, top: node.getBoundingClientRect().top };
+				}),
+			),
+		);
+	for (const [width, rows] of [
+		[900, 1],
+		[320, 4],
+	] as const) {
+		const places = await measure(width);
+		expect(new Set(places.map(({ top }) => top)).size, String(width)).toBe(rows);
+		expect(places.map(({ line }) => line > 8)).toEqual([true, true, true, false]);
+	}
+	// Done, failed, current and coming steps each have a look of their own. Forced colors tell the first one by its check.
+	const looks = await page.locator(".baui-step-mark").evaluateAll((marks) =>
+		marks.map((mark) => {
+			const { backgroundColor, border, boxShadow } = getComputedStyle(mark);
+			return [backgroundColor, border, boxShadow, mark.childElementCount].join(" ");
+		}),
+	);
+	expect(new Set(looks).size).toBe(4);
+});
+
 test("a vertical right-to-left stepper stacks its steps and marks a problem on the current one", async ({
 	colorScheme,
 	page,

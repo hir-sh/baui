@@ -9,7 +9,7 @@ import Stepper from "@/components/navigation/Stepper";
 
 import Step from "./Step";
 
-// How many color values clearly differ between two pictures. A repaint can shift the edge of a circle by a shade.
+// How many color values clearly differ between two pictures.
 const differences = (page: Page, pictures: Buffer[]) =>
 	page.evaluate(
 		async (sources) => {
@@ -38,6 +38,8 @@ const wrongNumbers = async (page: Page, name: string, numbers: number[], languag
 	const list = page.getByRole("list", { name, exact: true });
 	const marks = list.locator(".baui-step-mark");
 	await expect(marks).toHaveCount(numbers.length);
+	// Only the digits count here. The ring around them can shift by a shade when a mark is painted again.
+	await page.addStyleTag({ content: ".baui-step-mark { border-color: transparent !important }" });
 	const painted = await list.screenshot();
 	await marks.evaluateAll(
 		(nodes, { given, values }) => {

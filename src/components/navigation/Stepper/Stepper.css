@@ -1,15 +1,35 @@
+/* The room for steps in a row is measured around the list. A list that is its own container would lose the number it
+   starts with. A size container has no width of its own, so a parent that fits its content gets this one. */
+.baui-stepper-room:has(> [data-orientation="horizontal"]) {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	contain-intrinsic-inline-size: 40rem;
+	container: baui-stepper / inline-size;
+}
+
 .baui-stepper {
-	/* Names line up and descriptions hang below. Steps sit further apart than a mark from its name.
-	   The attribute outweighs the shared centered row. */
+	/* Steps stack, each a row of its own. The attribute outweighs the shared centered row. */
 	&[data-orientation] {
-		gap: var(--baui-space-8) var(--baui-space-20);
+		gap: var(--baui-space-12) var(--baui-space-10);
 		align-items: start;
+
+		& > li {
+			flex: 1 1 100%;
+			min-inline-size: 0;
+		}
 	}
 
-	/* A column suits side panels and long step names with descriptions. */
-	&[data-orientation="vertical"] {
-		flex-direction: column;
-		row-gap: var(--baui-space-4);
+	/* With room the steps share the row, and the last one ends it. */
+	&[data-orientation="horizontal"] {
+		@container baui-stepper (width >= 30rem) {
+			& > li {
+				flex: 1 1 auto;
+			}
+
+			& > li:last-child {
+				flex-grow: 0;
+			}
+		}
 	}
 
 	/* Chromium's counter skips the value of an item. Other browsers get the number they already have. */
