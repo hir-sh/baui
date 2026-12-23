@@ -12,13 +12,13 @@
 .baui-navbar-link {
 	position: relative;
 	display: flex;
-	flex: 1 0 var(--baui-target);
+	flex: 1 1 auto;
 	flex-wrap: wrap;
 	gap: var(--baui-dock-gap) var(--baui-space-4);
 	place-content: center;
 	align-items: center;
-	min-block-size: var(--baui-dock-link);
-	padding-inline: var(--baui-space-2);
+	min-block-size: var(--baui-target);
+	padding-inline: var(--baui-space-12);
 	font-size: var(--baui-text-xs);
 	line-height: var(--baui-dock-leading);
 	text-align: center;
@@ -67,22 +67,25 @@
 	}
 }
 
-/* A count needs room beside its label, so links in a bar with counts take their own width instead of equal shares. */
-@media (width < 39rem) {
-	:where(.baui-navbar:has(.baui-navbar-count)) .baui-navbar-link {
-		flex: 1 1 auto;
+/* Links in the dock share its width and sit close together. A count needs room beside its label, so with counts they
+   take their own width. */
+@container baui-dock (width >= 0) {
+	.baui-navbar-link {
+		min-block-size: var(--baui-dock-link);
+		padding-inline: var(--baui-space-2);
 	}
 
+	:where(.baui-navbar:not(:has(.baui-navbar-count))) .baui-navbar-link {
+		flex: 1 0 var(--baui-target);
+	}
+}
+
+@media (width < 39rem) {
 	/* Links wrap in large text, so the bar's corner follows the link pills instead of the bar's whole height. */
 	.baui-navbar:is([data-position="top"], [data-position="sticky"]) {
 		--baui-shape-inset: var(--baui-space-6);
-		--baui-shape-inner: calc(var(--baui-dock-link) / 2);
+		--baui-shape-inner: calc(var(--baui-target) / 2);
 		border-radius: var(--baui-group-radius);
-	}
-
-	/* A count is taller than its label's line. Its own margins keep the icons in the row level. */
-	.baui-navbar-count {
-		margin-block: calc(-1 * var(--baui-space-4));
 	}
 }
 
@@ -128,24 +131,23 @@
 	}
 }
 
-/* In the sidebar links lay out in a row, and the icon rail centers them. */
+/* In the sidebar links are the same rows as SidebarLink, and the icon rail centers them. */
 @container baui-sidebar (width >= 0) {
 	.baui-navbar-link {
 		flex: none;
 		flex-wrap: nowrap;
-		gap: var(--baui-space-8);
+		gap: var(--baui-space-12);
 		justify-content: start;
-		padding-inline: var(--baui-space-16);
+		padding: var(--baui-space-8) var(--baui-space-16);
 		font-size: var(--baui-text-md);
+		line-height: var(--baui-tight);
 		text-align: start;
 
 		& > [aria-hidden] {
+			inline-size: var(--baui-space-18);
+			block-size: var(--baui-space-18);
 			margin-inline: 0;
 		}
-	}
-
-	.baui-navbar-count {
-		margin-inline-start: auto;
 	}
 }
 
@@ -156,29 +158,12 @@
 	}
 }
 
-/* On a dock icon and in the icon rail the count sits on the upper corner. Docks too short or narrow for icons
-   keep it beside the label. */
+/* Equal shares for links with icons. Their counts sit on the icon, as LinkCount.css describes. */
 @container baui-dock (width >= 13.75rem) {
 	@media (height >= 32rem) {
 		.baui-navbar-link:where(:has(> [aria-hidden])) {
 			flex: 1 0 var(--baui-target);
 		}
-
-		.baui-navbar-link > [aria-hidden] ~ .baui-navbar-count {
-			position: absolute;
-			inset-block-start: var(--baui-space-4);
-			inset-inline-start: calc(50% + var(--baui-space-4));
-			margin-block: 0;
-		}
-	}
-}
-
-@container baui-sidebar (width < 8rem) {
-	.baui-navbar-count {
-		position: absolute;
-		inset-block-start: var(--baui-space-2);
-		inset-inline-end: var(--baui-space-2);
-		margin-block: 0;
 	}
 }
 

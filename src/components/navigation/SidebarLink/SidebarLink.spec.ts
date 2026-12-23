@@ -12,8 +12,8 @@ import SidebarLink from "./SidebarLink";
 type Locator = Parameters<typeof checkTarget>[0];
 const icon = h("svg", { viewBox: "0 0 24 24" }, h("circle", { cx: 12, cy: 12, r: 8 }));
 const fills = {
-	dark: { current: "rgb(250, 250, 255)", hover: "rgb(60, 63, 77)" },
-	light: { current: "rgb(27, 27, 33)", hover: "rgb(235, 237, 241)" },
+	dark: { current: "rgb(250, 250, 255)", hover: "rgb(48, 50, 62)" },
+	light: { current: "rgb(27, 27, 33)", hover: "rgb(245, 246, 248)" },
 };
 
 // The sidebar takes the theme the page does not have, so its own data-theme decides the colors.

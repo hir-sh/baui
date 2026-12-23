@@ -9,6 +9,7 @@
 	padding-inline: var(--baui-space-10);
 }
 
+/* The pointer softens a row or page. Links back along a trail or to a finished step only change their color, as Link does. */
 :is(.baui-navbar, .baui-breadcrumb, .baui-pagination, .baui-stepper) a,
 .baui-pagination > button,
 :is(.baui-sidebar-link, .baui-sidebar-summary),
@@ -23,7 +24,7 @@
 	@media (hover: hover) {
 		&:hover {
 			color: var(--baui-ink);
-			background: var(--baui-hover);
+			background: var(--baui-soft);
 		}
 	}
 
@@ -33,9 +34,22 @@
 	}
 }
 
-:is(.baui-navbar, .baui-pagination) a[aria-current]:not([aria-current="false"]),
+:is(.baui-breadcrumb, .baui-stepper) a {
+	@media (hover: hover) {
+		&:hover {
+			color: var(--baui-focus);
+			background: none;
+		}
+	}
+
+	&:active {
+		color: var(--baui-focus);
+		background: none;
+	}
+}
+
+.baui-navbar a[aria-current]:not([aria-current="false"]),
 .baui-sidebar-link[aria-current]:not([aria-current="false"]),
-.baui-pagination > button[aria-current="page"],
 .baui-stepper :where(li)[aria-current="step"] .baui-step-mark,
 .baui-skip-link:focus {
 	color: var(--baui-inverse);
@@ -46,15 +60,14 @@
 	}
 }
 
-/* The current page still answers the pointer, one step darker, as checked controls do. */
-.baui-pagination :is(a, button)[aria-current="page"] {
-	@media (hover: hover) {
-		&:hover {
-			background: var(--baui-action-hover);
-		}
-	}
+/* A page number is one of many choices beside the main action, so the current one stays quiet. It keeps its fill under
+   the pointer. */
+.baui-pagination > :is(a, button)[aria-current]:not([aria-current="false"]) {
+	font-weight: var(--baui-weight-620);
+	color: var(--baui-ink);
+	background: var(--baui-hover);
 
-	&:active {
-		background: var(--baui-action-pressed);
+	@media (forced-colors: active) {
+		text-decoration: underline;
 	}
 }

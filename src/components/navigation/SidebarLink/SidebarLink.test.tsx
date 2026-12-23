@@ -36,3 +36,16 @@ test("a list item holds the link, the icon stays out of the name and current fol
 	);
 	expect(inbox).toHaveAttribute("aria-current", "location");
 });
+
+test("a count joins the link name", () => {
+	render(
+		<ul>
+			<SidebarLink count={2} countLabel="2 unread" href="/inbox">
+				Inbox
+			</SidebarLink>
+		</ul>,
+	);
+	const inbox = screen.getByRole("link", { name: "Inbox 2 unread" });
+	expect(inbox.lastElementChild).toHaveClass("baui-badge");
+	expect(screen.getByText("Inbox").textContent).toBe("Inbox");
+});

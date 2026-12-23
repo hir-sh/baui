@@ -1,44 +1,12 @@
 /*
- * On phones only the menu button shows, and the panel opens over the page as a drawer from the
- * inline-start edge. From 39rem the panel stands beside the page, sticky in the viewport. Only the collapsed
- * panel names the rail container. A narrow drawer still needs every link at large text sizes.
+ * The menu button, the rows inside the panel and what the icon rail and a narrow drawer leave of them. SidebarPanel.css
+ * draws the panel itself.
  */
 .baui-sidebar {
+	--baui-side-pad: var(--baui-space-8);
+	--baui-side-line: 0px;
 	min-inline-size: 0;
 	color: var(--baui-ink);
-}
-
-.baui-sidebar-panel {
-	box-sizing: border-box;
-	flex-direction: column;
-	gap: var(--baui-space-12);
-	container-type: inline-size;
-	color: inherit;
-	background: var(--baui-panel);
-	border: 0;
-}
-
-.baui-sidebar-panel:popover-open {
-	--baui-shape-inset: var(--baui-space-16);
-	--baui-shape-inner: calc(var(--baui-target) / 2);
-	inset-block: 0;
-	inset-inline: 0 auto;
-	display: flex;
-	inline-size: min(20rem, 100% - min(12.5%, var(--baui-space-48)));
-	block-size: 100dvh;
-	padding: max(var(--baui-space-16), env(safe-area-inset-top)) var(--baui-space-16)
-		max(var(--baui-space-16), env(safe-area-inset-bottom));
-	margin: 0;
-	container-name: baui-sidebar-drawer;
-	overflow: hidden;
-	border-start-end-radius: var(--baui-surface-radius);
-	border-end-end-radius: var(--baui-surface-radius);
-	corner-shape: var(--baui-card-shape);
-	box-shadow: var(--baui-floating-shadow);
-}
-
-.baui-sidebar-panel::backdrop {
-	background: var(--baui-backdrop);
 }
 
 .baui-sidebar-head {
@@ -63,6 +31,23 @@
 	}
 }
 
+.baui-sidebar-actions {
+	display: flex;
+	flex: none;
+	gap: var(--baui-space-2);
+	margin-inline-start: auto;
+}
+
+/* The menu icon stands over the icons of the links, and the brand starts where their labels do. */
+.baui-sidebar-toggle {
+	margin-inline: var(--baui-space-3) calc(-1 * var(--baui-space-2));
+
+	& + .baui-sidebar-brand,
+	& + .baui-sidebar-toggle + .baui-sidebar-brand {
+		padding-inline-start: 0;
+	}
+}
+
 /* With "auto" there is a menu button for each state. The one that matches the panel shows. */
 :where([data-collapsed="auto"]) .baui-sidebar-toggle:where([aria-expanded="false"]) {
 	display: none;
@@ -81,8 +66,29 @@
 	}
 }
 
+/* A Button is a row like the links: icon, words, then its shortcut at the end. */
+:is(.baui-sidebar-search, :where(.baui-sidebar-pinned) > li) > .baui-action:where(:not(.baui-icon-button)) {
+	flex-wrap: nowrap;
+	gap: var(--baui-space-12);
+	justify-content: start;
+	inline-size: 100%;
+	padding-inline: var(--baui-space-16);
+	font-size: var(--baui-text-md);
+	line-height: var(--baui-tight);
+	color: var(--baui-mute);
+	text-align: start;
+
+	& > .baui-kbd {
+		margin-inline-start: auto;
+	}
+
+	& > .baui-avatar {
+		margin-inline: calc(-1 * var(--baui-space-8)) calc(-1 * var(--baui-space-5));
+	}
+}
+
 /* The gap fits a focus ring, so the current page's fill next to it does not cover the ring. */
-.baui-sidebar-list {
+:is(.baui-sidebar-list, .baui-sidebar-pinned) {
 	display: flex;
 	flex-direction: column;
 	gap: var(--baui-space-4);
@@ -92,109 +98,29 @@
 	list-style: none;
 }
 
-/* The links scroll between the head and the footer. The padding keeps focus rings inside. */
-.baui-sidebar-panel > .baui-sidebar-list {
-	flex: 1 1 auto;
-	min-block-size: 0;
-	padding: var(--baui-space-6);
-	margin: calc(-1 * var(--baui-space-6));
-	overflow: auto;
-	overscroll-behavior: contain;
-
-	/*
-	 * A shade behind the links stays at the bottom edge while more links wait below. The cover sits
-	 * at the end of the list, so it hides the shade once the last link shows or when all links fit.
-	 */
-	isolation: isolate;
-
-	&::before,
-	&::after {
-		z-index: -1;
-		flex: none;
-		order: 1;
-		block-size: var(--baui-space-24);
-		margin-block-start: calc(-1 * (var(--baui-space-24) + var(--baui-space-4)));
-		margin-inline: calc(-1 * var(--baui-space-6));
-		content: "";
-	}
-
-	&::before {
-		position: sticky;
-		inset-block-end: calc(-1 * var(--baui-space-6));
-		background: radial-gradient(farthest-side at bottom, var(--baui-pressed), transparent);
-
-		@media (forced-colors: active) {
-			background: none;
-			border-block-end: 1px solid CanvasText;
-		}
-	}
-
-	&::after {
-		position: relative;
-		background: var(--baui-panel);
-	}
-}
-
-.baui-sidebar-footer {
+/* Content starts on the icon column and stays clear of the round corner. */
+:is(.baui-sidebar-footer, .baui-navbar-footer) {
 	align-content: center;
 	min-block-size: var(--baui-target);
-	padding-inline: var(--baui-space-8);
-}
+	padding: 0 var(--baui-space-16) var(--baui-space-8);
 
-@media (width >= 39rem) {
-	.baui-sidebar {
-		position: sticky;
-		inset-block-start: var(--baui-space-16);
-		align-self: start;
-	}
-
-	.baui-sidebar-open {
-		display: none;
-	}
-
-	.baui-sidebar-panel:not(:popover-open) {
-		--baui-shape-inset: var(--baui-space-8);
-		--baui-shape-inner: calc(var(--baui-target) / 2);
-		position: static;
-		display: flex;
-		inline-size: 16rem;
-		max-inline-size: 100%;
-		block-size: auto;
-		max-block-size: calc(100dvh - 2 * var(--baui-space-16));
-		padding: var(--baui-space-8);
-		margin: 0;
-		overflow: hidden;
-		border-radius: var(--baui-surface-radius);
-		corner-shape: var(--baui-card-shape);
-		box-shadow: var(--baui-shadow);
-	}
-
-	/* The rail fits one target between the paddings. */
-	@media (scripting: enabled) {
-		:where(.baui-sidebar[data-collapsed="true"]) .baui-sidebar-panel:not(:popover-open) {
-			inline-size: calc(var(--baui-target) + 2 * var(--baui-space-8));
-			container-name: baui-sidebar-panel;
-		}
+	/* A badge keeps its own width in a column that stretches its items. */
+	& .baui-badge {
+		justify-self: start;
 	}
 }
 
-/* With "auto" tablets start with the rail. Its buttons need scripts to show the labels. Without them an open group
-   does it, and a sidebar without groups keeps them. */
-@media (39rem <= width < 76rem) {
-	:where(.baui-sidebar[data-collapsed="auto"]) .baui-sidebar-panel:not(:popover-open) {
-		inline-size: calc(var(--baui-target) + 2 * var(--baui-space-8));
-		container-name: baui-sidebar-panel;
-
-		@media (scripting: none) {
-			&:where(:has(.baui-sidebar-group[open]), :not(:has(.baui-sidebar-group))) {
-				inline-size: 16rem;
-				container-name: none;
-			}
-		}
+/* A window this low, as at 200% zoom, has no room for a list that scrolls between the head and the end. The whole panel
+   scrolls instead. */
+@media (height < 30rem) {
+	.baui-sidebar-panel > .baui-sidebar-list {
+		flex: none;
+		overflow: visible;
 	}
 }
 
-/* At large text sizes the brand name moves under the logo before its words break. */
+/* At large text sizes the brand name moves under the logo before its words break, and the buttons beside it move below.
+   The whole drawer scrolls. */
 @container baui-sidebar-drawer (width < 12rem) {
 	.baui-sidebar-brand {
 		flex-wrap: wrap;
@@ -202,28 +128,52 @@
 		padding-inline-end: 0;
 	}
 
+	.baui-sidebar-head:has(> .baui-sidebar-actions) {
+		flex-wrap: wrap;
+
+		& > .baui-sidebar-actions {
+			flex-basis: 100%;
+			order: 1;
+		}
+	}
+
 	/* The rows reach further out, so their words line up with the head and stay whole. */
-	.baui-sidebar-panel > .baui-sidebar-list {
+	:is(.baui-sidebar-panel > .baui-sidebar-list, .baui-sidebar-pinned) {
+		flex: none;
 		padding-inline: var(--baui-space-4);
 		margin-inline: calc(-1 * var(--baui-space-12));
+		overflow: visible;
+	}
+
+	:is(.baui-sidebar-search, :where(.baui-sidebar-pinned) > li) > .baui-action:where(:not(.baui-icon-button)) {
+		padding-inline: var(--baui-space-8);
+
+		& > :where(.baui-icon, .baui-avatar):first-child {
+			display: none;
+		}
 	}
 }
 
 @container baui-sidebar-panel (width < 8rem) {
-	.baui-sidebar-head {
+	.baui-sidebar-head,
+	.baui-sidebar-actions {
 		flex-direction: column;
+		margin: 0;
 	}
 
-	.baui-sidebar-brand {
+	.baui-sidebar-toggle {
+		margin: 0;
+	}
+
+	/* A Button keeps only its icon. Its words have no element of their own, so they lose their size and stay its name. */
+	:is(.baui-sidebar-search, :where(.baui-sidebar-pinned) > li) > .baui-action:where(:not(.baui-icon-button)) {
+		gap: 0;
 		justify-content: center;
 		padding: 0;
+		font-size: 0;
 
-		& > :not(:first-child) {
-			position: absolute;
-			inline-size: 1px;
-			block-size: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
+		& > .baui-avatar {
+			margin: 0;
 		}
 	}
 
@@ -234,13 +184,5 @@
 
 	:where([data-collapsed="auto"]) .baui-sidebar-toggle:where([aria-expanded="false"]) {
 		display: inline-flex;
-	}
-}
-
-/* Forced colors drop the panel fill, so the panel keeps an outline. It takes no room from the rail. */
-@media (forced-colors: active) {
-	.baui-sidebar-panel {
-		outline: 1px solid CanvasText;
-		outline-offset: -1px;
 	}
 }

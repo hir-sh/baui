@@ -10,15 +10,31 @@
 	rotate: 180deg;
 }
 
-/* Nested links start under the group's label, so the indent shows the level. */
+/* An open group's name leads its links. */
+.baui-sidebar-group[open] > .baui-sidebar-summary {
+	color: var(--baui-ink);
+}
+
+/* Nested links are lower and lighter, and hang from a line under the middle of the group's icon. */
 .baui-sidebar-group > .baui-sidebar-list {
-	padding-block-start: var(--baui-space-4);
-	padding-inline-start: calc(var(--baui-space-18) + var(--baui-space-12));
+	gap: var(--baui-space-2);
+	padding-inline-start: var(--baui-space-8);
+	margin-block: var(--baui-space-4);
+	margin-inline-start: calc(var(--baui-space-16) + var(--baui-space-8));
+	border-inline-start: 1px solid var(--baui-line);
+
+	& :is(.baui-sidebar-link, .baui-sidebar-summary) {
+		font-weight: var(--baui-weight-500);
+
+		@media (width >= 39rem) and (pointer: fine) {
+			min-block-size: var(--baui-space-36);
+		}
+	}
 }
 
 @container baui-sidebar-drawer (width < 12rem) {
 	.baui-sidebar-group > .baui-sidebar-list {
-		padding-inline-start: var(--baui-space-8);
+		margin-inline-start: 0;
 	}
 }
 

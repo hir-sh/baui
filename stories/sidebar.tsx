@@ -17,6 +17,7 @@ const paths = {
 	finance: "M3 6h18v12H3ZM3 10h18M7 15h3",
 	apps: "M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z",
 	settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2",
+	search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20 20",
 	bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4ZM10 20h4",
 } as const;
 
@@ -108,17 +109,23 @@ const sections: readonly Section[] = [
 		],
 	],
 	["apps", "Apps", "التطبيقات"],
-	["settings", "Settings", "الإعدادات"],
 ];
 
 const slug = (label: string) => `#${label.toLowerCase().replaceAll(" ", "-")}`;
 
-/** The links of a store admin with eleven sections. The current page sits in an open group. */
+/** The links of a store admin with ten sections. The current page sits in an open group. */
 export const links = (lang?: string, current = "All orders") => {
 	const pick = (pair: readonly [string, string]) => (lang === "ar" ? pair[1] : pair[0]);
 	return sections.map(([id, en, arabic, pages]) =>
 		pages === undefined ? (
-			<Ui.SidebarLink key={id} active={en === current} href={`#${id}`} icon={icon(id)}>
+			<Ui.SidebarLink
+				key={id}
+				active={en === current}
+				count={id === "inbox" && pick(["3", "٣"])}
+				countLabel={pick(["3 unread", "٣ غير مقروءة"])}
+				href={`#${id}`}
+				icon={icon(id)}
+			>
 				{pick([en, arabic])}
 			</Ui.SidebarLink>
 		) : (
@@ -152,25 +159,40 @@ export const names = (lang?: string) =>
 		? { "aria-label": "المتجر", menuLabel: "القائمة", closeLabel: "إغلاق القائمة" }
 		: { "aria-label": "Store", menuLabel: "Menu", closeLabel: "Close menu" };
 
-export const account = (lang?: string) => (
-	<Ui.Cluster>
-		<Ui.Avatar alt="" name="Sam Lee" tone="mint" />
-		<Ui.Text size="sm">{lang === "ar" ? "سام لي، المالك" : "Sam Lee, owner"}</Ui.Text>
-	</Ui.Cluster>
-);
+/** What stays in view on every page: notifications beside the brand, the search, and the settings and profile at the end. */
+export const fixed = (lang?: string) => ({
+	actions: (
+		<Ui.IconButton aria-label={lang === "ar" ? "الإشعارات" : "Notifications"} variant="quiet">
+			{icon("bell")}
+		</Ui.IconButton>
+	),
+	search: (
+		<Ui.Button endIcon={<Ui.Kbd>/</Ui.Kbd>} startIcon={icon("search")} variant="secondary">
+			{lang === "ar" ? "بحث" : "Search"}
+		</Ui.Button>
+	),
+	pinned: (
+		<>
+			<Ui.SidebarLink href="#settings" icon={icon("settings")}>
+				{lang === "ar" ? "الإعدادات" : "Settings"}
+			</Ui.SidebarLink>
+			<Ui.SidebarLink href="#profile" icon={<Ui.Avatar alt="" name="Sam Lee" tone="mint" />}>
+				{lang === "ar" ? "سام لي" : "Sam Lee"}
+			</Ui.SidebarLink>
+		</>
+	),
+});
 
-/** A page beside the sidebar: a header with search and notifications, then the orders. */
+/** A page beside the sidebar: its title and main action, then the orders. */
 export const page = (sidebar: ReactElement, lang?: string) => (
 	<Ui.Shell dir={lang === "ar" ? "rtl" : undefined} lang={lang}>
 		{sidebar}
-		<header>
-			<Ui.Cluster justify="end">
-				<Ui.IconButton aria-label={lang === "ar" ? "الإشعارات" : "Notifications"}>{icon("bell")}</Ui.IconButton>
-			</Ui.Cluster>
-		</header>
 		<main>
 			<Ui.Stack>
-				<Ui.Heading level={1}>{lang === "ar" ? "الطلبات" : "Orders"}</Ui.Heading>
+				<Ui.Cluster justify="between">
+					<Ui.Heading level={1}>{lang === "ar" ? "الطلبات" : "Orders"}</Ui.Heading>
+					<Ui.Button>{lang === "ar" ? "طلب جديد" : "New order"}</Ui.Button>
+				</Ui.Cluster>
 				<Ui.Panel fullWidth>
 					<Ui.DataTable compact>{lang === "ar" ? ar.records : records}</Ui.DataTable>
 				</Ui.Panel>
