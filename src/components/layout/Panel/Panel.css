@@ -21,6 +21,8 @@
 	container-type: inline-size;
 	background: var(--baui-panel);
 
+	--baui-tile-fill: var(--baui-soft);
+
 	/* Inside out: the pad plus the corner of a notice or field it holds, capped at 2rem. */
 	--baui-shape-inset: var(--baui-pad);
 	--baui-shape-inner: var(--baui-curve-field);

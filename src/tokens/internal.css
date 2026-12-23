@@ -17,4 +17,7 @@
 :where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
 	/* Menus, popovers and option lists. In the dark they are one step lighter than the panel below. */
 	--baui-overlay: color-mix(in srgb, var(--baui-panel) 40%, var(--baui-raised));
+
+	/* The current row and other small tiles: white on the page. Panels, dialogs and popovers make it soft. */
+	--baui-tile-fill: var(--baui-panel);
 }
