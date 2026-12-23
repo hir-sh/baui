@@ -1,4 +1,5 @@
 import { checkFocus, checkTarget } from "@e2e/checks";
+import { forcedEdges } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
@@ -138,4 +139,31 @@ test("steps follow a reversed list without a start and an item with its own valu
 	expect(await wrongNumbers(page, "longer", [4, 3, 2, 1]), "longer").toBe(0);
 	expect(await wrongNumbers(page, "value", [1, 2, 3, 27, 28]), "value").toBe(0);
 	expect(await wrongNumbers(page, "reversed value", [31, 30, 29, 28]), "reversed value").toBe(0);
+});
+
+test("forced colors mark a failed step with dashes that show on a light and a dark canvas", async ({
+	forcedColors,
+	page,
+}) => {
+	const failing = [
+		h(Step, { key: "cart" }, "Cart"),
+		h(Step, { key: "address", status: "error" }, "Address"),
+		h(Step, { active: true, key: "payment", status: "error" }, "Payment"),
+	];
+	for (const theme of ["dark", "light"] as const) {
+		const [plain, ...failed] = await forcedEdges(
+			page,
+			h(Stepper, { "aria-label": "Checkout" }, failing),
+			theme,
+			".baui-step-mark",
+		);
+		expect(plain?.look[0], theme).toBe("solid");
+		expect(failed, theme).toHaveLength(2);
+		for (const { look, ratio } of failed) {
+			// The fill of the current step ends inside the dashes, so they stay apart from it.
+			expect(look, theme).toEqual(["dashed", "padding-box", "none"]);
+			expect(ratio, theme).toBeGreaterThanOrEqual(3);
+		}
+	}
+	await page.emulateMedia({ forcedColors });
 });

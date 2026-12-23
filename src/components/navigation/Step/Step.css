@@ -111,6 +111,8 @@
 	}
 
 	.baui-stepper li[data-status="error"] .baui-step-mark {
-		border: var(--baui-space-2) solid Mark;
+		background-clip: padding-box;
+		border: var(--baui-space-2) dashed CanvasText;
+		box-shadow: none;
 	}
 }
