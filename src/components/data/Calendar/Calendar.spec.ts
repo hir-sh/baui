@@ -1,6 +1,5 @@
 import { activateFirst } from "@e2e/activate";
-import { bounds } from "@e2e/bounds";
-import { checkFocus, checkTarget } from "@e2e/checks";
+import { checkFocus, checkPair, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
@@ -171,15 +170,9 @@ for (const [dir, forward, back] of [
 		await press(next, hasTouch);
 		await expect(page.getByRole("table", { name: "January 2027" })).toBeVisible();
 		await expect(previous).toBeEnabled();
-		await page.evaluate(() => {
-			document.documentElement.style.fontSize = "200%";
+		await checkPair(page, [previous, next], ([one, two], width) => {
+			expect(Math.min(one.width, two.width), width).toBeGreaterThanOrEqual(44);
 		});
-		for (const width of [320, 375, 430]) {
-			await page.setViewportSize({ width, height: 700 });
-			const [one, two] = [await bounds(previous), await bounds(next)];
-			expect(one.top, `${String(width)}px`).toBe(two.top);
-			expect(Math.min(one.width, two.width), `${String(width)}px`).toBeGreaterThanOrEqual(44);
-		}
 	});
 }
 

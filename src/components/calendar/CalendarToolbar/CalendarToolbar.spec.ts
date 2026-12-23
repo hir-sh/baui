@@ -1,5 +1,4 @@
-import { bounds } from "@e2e/bounds";
-import { arrows, checkTarget } from "@e2e/checks";
+import { arrows, checkPair, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -47,22 +46,15 @@ for (const [dir, today] of [
 ] as const) {
 	test(`at 200% text the arrows stay side by side in ${dir} when the buttons wrap`, async ({ colorScheme, page }) => {
 		await openUI(page, h(Panel, null, toolbar(dir, "December 2026", today)), colorScheme);
-		await page.evaluate(() => {
-			document.documentElement.style.fontSize = "200%";
-		});
-		for (const width of [320, 375, 430]) {
-			await page.setViewportSize({ width, height: 700 });
-			const [first, second] = await Promise.all(
-				["Previous month", "Next month"].map((name) => bounds(page.getByRole("button", { name }))),
-			);
-			expect(first?.top, `${String(width)}px`).toBe(second?.top);
-			const pair = [first?.left, first?.right, second?.left, second?.right].map(Number);
+		const [previous, next] = [page.getByLabel("Previous month"), page.getByLabel("Next month")];
+		await checkPair(page, [previous, next], async (boxes, width) => {
 			const room = await page.locator(".baui-panel").evaluate((panel) => {
 				const { paddingInlineEnd, paddingInlineStart } = getComputedStyle(panel);
 				return panel.clientWidth - parseFloat(paddingInlineStart) - parseFloat(paddingInlineEnd);
 			});
+			const edges = boxes.flatMap(({ left, right }) => [left, right]);
 			// Forced colors give the panel a border of 1px on each side.
-			expect(Math.max(...pair) - Math.min(...pair), `Both at ${String(width)}px`).toBeLessThan(room + 3);
-		}
+			expect(Math.max(...edges) - Math.min(...edges), `Both at ${width}`).toBeLessThan(room + 3);
+		});
 	});
 }
