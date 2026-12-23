@@ -40,6 +40,7 @@
 
 	& > .baui-icon {
 		inline-size: var(--baui-space-16);
+		stroke-width: 2.25;
 	}
 
 	/* A fingertip needs more room than the visible circle. */

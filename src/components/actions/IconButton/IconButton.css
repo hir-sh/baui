@@ -1,52 +1,33 @@
 .baui-icon-button {
+	--baui-action-pad: calc((var(--baui-target) - var(--baui-space-20)) / 2);
 	flex: none;
 	inline-size: var(--baui-target);
 	block-size: var(--baui-target);
 	padding: 0;
 
-	&:where(:has(> svg, > img, > .baui-chevron)) {
-		@media (width >= 39rem) {
-			inline-size: 2.8rem;
-			block-size: 2.8rem;
-		}
-
-		@media (width < 23rem) {
-			inline-size: var(--baui-space-44);
-			min-inline-size: var(--baui-space-44);
-			block-size: var(--baui-space-44);
-			min-block-size: var(--baui-space-44);
-		}
-	}
-
-	&[data-variant="secondary"] {
-		@media (width < 39rem) {
-			box-shadow: none;
-		}
-
-		&:has(+ :popover-open) {
-			background: var(--baui-control-hover, var(--baui-hover));
-		}
+	&[data-variant="secondary"]:has(+ :popover-open) {
+		background: var(--baui-control-hover, var(--baui-hover));
 	}
 
 	&:has(> .baui-icon-button-count) {
 		position: relative;
 	}
 
+	/* It fills the corner of the button and only touches the corner of the icon's square. */
 	& > .baui-icon-button-count {
 		position: absolute;
-		inset-block-start: var(--baui-space-4);
-		inset-inline-end: var(--baui-space-4);
-		min-inline-size: var(--baui-space-18);
+		inset-block-start: 0;
+		inset-inline-end: 0;
+		min-inline-size: var(--baui-space-20);
 		padding-inline: var(--baui-space-5);
 		font-size: var(--baui-text-xs);
 		font-weight: var(--baui-weight-620);
 		font-variant-numeric: tabular-nums;
-		line-height: var(--baui-space-18);
+		line-height: var(--baui-space-20);
 		color: var(--baui-inverse);
 		text-align: center;
 		background: var(--baui-action);
 		border-radius: var(--baui-pill);
-		box-shadow: 0 0 0 var(--baui-space-2) var(--baui-panel);
 
 		@media (forced-colors: active) {
 			outline: 1px solid CanvasText;

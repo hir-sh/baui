@@ -5,7 +5,9 @@
 	block-size: var(--baui-space-20);
 	fill: none;
 	stroke: currentcolor;
-	stroke-width: 1.75;
+
+	/* Lines are 1.5px wide at this size. A rule that sets another size divides 36 by its pixels. */
+	stroke-width: 1.8;
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }

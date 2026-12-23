@@ -42,17 +42,12 @@ test("a button with the shared chevron is as large as one with an icon", async (
 		h(IconButton, { "aria-label": "Next" }, mark),
 	);
 	await openUI(page, buttons, colorScheme);
-	// A narrow phone, a phone and a desktop each have their own size.
-	for (const [width, size] of [
-		[360, 44],
-		[390, 48],
-		[1024, 44.8],
-	] as const) {
+	for (const width of [360, 390, 1024]) {
 		await page.setViewportSize({ width, height: 640 });
 		for (const name of ["Add", "Next"]) {
 			const box = await page.getByRole("button", { name }).boundingBox();
-			expect(box?.width).toBeCloseTo(size, 0);
-			expect(box?.height).toBeCloseTo(size, 0);
+			expect(box?.width).toBe(48);
+			expect(box?.height).toBe(48);
 		}
 	}
 });
@@ -103,23 +98,29 @@ test("a busy icon action keeps its square target and hides the icon behind progr
 
 type Box = Awaited<ReturnType<typeof bounds>>;
 
-// The gap between the count and the button's top corner on the side where the line ends.
-const endCorner = (dir: "ltr" | "rtl", button: Box, count: Box) => ({
-	top: count.top - button.top,
-	end: dir === "rtl" ? count.left - button.left : button.right - count.right,
+// How far the count reaches into the icon's square, at its top corner on the side where the line ends.
+const overlap = (dir: "ltr" | "rtl", icon: Box, count: Box) => ({
+	block: count.bottom - icon.top,
+	inline: dir === "rtl" ? count.right - icon.left : icon.right - count.left,
 });
 
-test("a count sits in the upper end corner and joins the name", async ({ colorScheme, page }) => {
+test("a count sits in the upper end corner clear of the icon and joins the name", async ({ colorScheme, page }) => {
 	const bell = h(Icon, null, h("path", { d: "M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" }));
 	for (const dir of ["ltr", "rtl"] as const) {
 		await openUI(page, h(IconButton, { "aria-label": "Notifications", count: 12, dir }, bell), colorScheme);
 		const button = page.getByRole("button", { name: "Notifications 12" });
 		const count = button.locator(".baui-icon-button-count");
 		await expect(count).toHaveText("12");
+		// Line art leaves the corner of its square empty. A second digit may widen the count along the top.
+		const icon = await bounds(button.locator("svg"));
+		const badge = await bounds(count);
+		const box = await bounds(button);
+		// Forced colors add a border.
 		const border = await button.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopWidth));
-		const corner = endCorner(dir, await bounds(button), await bounds(count));
-		expect(corner).toEqual({ top: 4 + border, end: 4 + border });
-		expect((await bounds(count)).height).toBe(18);
+		expect(overlap(dir, icon, badge).block - border).toBeLessThanOrEqual(6.5);
+		expect(overlap(dir, icon, badge).inline - border).toBeLessThanOrEqual(12);
+		expect(badge.top).toBeGreaterThanOrEqual(box.top - 0.5);
+		expect(badge.height).toBe(20);
 		await expect(count).toHaveCSS("outline-style", countOutline(await forcedColors(page)));
 		await checkTarget(button);
 	}
