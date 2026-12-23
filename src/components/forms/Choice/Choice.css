@@ -70,7 +70,7 @@
 	--baui-choice-row: var(--baui-target);
 	--baui-choice-control: var(--baui-space-20);
 	--baui-choice-curve: calc(var(--baui-choice-control) / 2);
-	--baui-choice-inset: min((var(--baui-choice-row) - var(--baui-choice-control)) / 2, var(--baui-side-max));
+	--baui-choice-inset: calc((var(--baui-choice-row) - var(--baui-choice-control)) / 2);
 	--baui-choice-indent: calc(var(--baui-choice-inset) + var(--baui-choice-control) + var(--baui-space-10));
 	display: contents;
 
@@ -82,6 +82,11 @@
 
 	&:has([role="switch"]) {
 		--baui-choice-indent: var(--baui-choice-inset);
+	}
+
+	/* Less side padding on narrow phones with large text. One step, so all rows in a column keep the same corner. */
+	@container (width < 9rem) {
+		--baui-choice-inset: min((var(--baui-choice-row) - var(--baui-choice-control)) / 2, var(--baui-side-max));
 	}
 
 	@container (width < 7rem) {
