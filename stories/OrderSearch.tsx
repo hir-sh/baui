@@ -30,6 +30,17 @@ const column = (by: Sort["by"], label: string, sort: Sort, update: (next: Sort) 
 	);
 };
 
+const head = (sort: Sort, update: (next: Sort) => void) => (
+	<thead>
+		<tr>
+			{column("id", "Order", sort, update)}
+			<th>Customer</th>
+			<th>Status</th>
+			{column("price", "Amount", sort, update)}
+		</tr>
+	</thead>
+);
+
 const list = (query: string, sort: Sort) => {
 	const term = query.trim().toLowerCase();
 	return rows
@@ -39,16 +50,14 @@ const list = (query: string, sort: Sort) => {
 
 const row = ({ customer, id, price, state, status }: (typeof rows)[number]) => (
 	<tr key={id}>
-		<th scope="row">
-			<b>{customer}</b>
-			<br />
-			<small>#{id}</small>
+		<th data-cell="id" scope="row">
+			#{id}
 		</th>
-		<td>
-			<strong>{en.f.money(price)}</strong>
-			<br />
+		<td data-cell="primary">{customer}</td>
+		<td data-cell="status">
 			<Ui.Badge tone={states[state]}>{status}</Ui.Badge>
 		</td>
+		<td data-cell="amount">{en.f.money(price)}</td>
 	</tr>
 );
 
@@ -117,15 +126,11 @@ export const OrderSearch = () => {
 				<output aria-live="polite">{range(start, visible.length, results.length)}</output>
 				<Ui.DataTable
 					aria-label="Order results"
+					compact="controls"
 					hidden={results.length === 0}
 					scrollProps={{ ref: resultsRef, role: "region", "aria-label": "Matching orders" }}
 				>
-					<thead>
-						<tr>
-							{column("id", "Order", sort, update)}
-							{column("price", "Amount", sort, update)}
-						</tr>
-					</thead>
+					{head(sort, update)}
 					<tbody>{visible.map(row)}</tbody>
 				</Ui.DataTable>
 				{results.length === 0 && <Empty reset={reset} />}

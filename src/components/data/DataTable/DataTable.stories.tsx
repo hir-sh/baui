@@ -28,17 +28,22 @@ export const Translated = translated(Playground);
 
 export const Busy = { ...example("DataTable", { "aria-busy": true }, Playground.render), name: "Busy" };
 
+const selectAll = (
+	<th data-cell="select">
+		<Checkbox label={<VisuallyHidden>Select all</VisuallyHidden>} />
+	</th>
+);
+
 const selection = ["Avery Lee", "Sam Rivera", "Kai Reed"];
 
+/** The first cell of a row holds its checkbox. A checked one fills the row, also without scripts. */
 export const Selection = {
 	...example("DataTable", { "aria-label": "Recent orders" }, (props) => (
 		<Panel>
 			<DataTable {...props}>
 				<thead>
 					<tr>
-						<th>
-							<VisuallyHidden>Select</VisuallyHidden>
-						</th>
+						{selectAll}
 						<th>Customer</th>
 						<th>Amount</th>
 					</tr>
@@ -46,8 +51,11 @@ export const Selection = {
 				<tbody>
 					{selection.map((name, index) => (
 						<tr key={name}>
-							<td>
-								<input aria-label={`Select ${name}`} defaultChecked={index === 1} type="checkbox" />
+							<td data-cell="select">
+								<Checkbox
+									defaultChecked={index === 1}
+									label={<VisuallyHidden>Select {name}</VisuallyHidden>}
+								/>
 							</td>
 							<td data-cell="primary">{name}</td>
 							<td data-cell="amount">${String(120 + index * 40)}</td>
@@ -171,9 +179,7 @@ export const RecordControls = {
 			<DataTable {...props}>
 				<thead>
 					<tr>
-						<th data-cell="select">
-							<Checkbox label={<VisuallyHidden>Select all</VisuallyHidden>} />
-						</th>
+						{selectAll}
 						<th>Order</th>
 						<th>Customer</th>
 						<th>Product</th>
