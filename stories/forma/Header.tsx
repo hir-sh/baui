@@ -2,7 +2,6 @@ import * as Ui from "../../src";
 import { image, navigation, type Page } from "./data";
 import { icon } from "./icons";
 import { useCopy } from "./locale";
-import { useRail } from "./page";
 import { Search } from "./Search";
 import { useShop } from "./shop";
 
@@ -17,7 +16,6 @@ const logo = (
 export const Navigation = ({ page }: { page: Page }) => {
 	const t = useCopy();
 	const { paused } = useShop();
-	const rail = useRail();
 	const link = (id: Page, symbol?: string) => (
 		<Ui.SidebarLink key={id} active={id === page} href={`#${id}`} icon={symbol === undefined ? null : icon(symbol)}>
 			{t.nav[id]}
@@ -33,13 +31,13 @@ export const Navigation = ({ page }: { page: Page }) => {
 				</>
 			}
 			closeLabel={t.nav.closeMenu}
+			defaultCollapsed="auto"
 			footer={
 				<Ui.Badge icon={icon(paused ? "clock" : "check")} tone={paused ? "warning" : "success"}>
 					{paused ? t.nav.closed : t.nav.open}
 				</Ui.Badge>
 			}
 			menuLabel={t.nav.menu}
-			{...rail}
 		>
 			{navigation.map((section) =>
 				"page" in section ? (
