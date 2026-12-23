@@ -112,7 +112,7 @@
 	gap: var(--baui-space-2);
 	min-inline-size: 0;
 	font-size: var(--baui-text-md);
-	font-weight: var(--baui-weight-580);
+	font-weight: var(--baui-weight-560);
 	line-height: var(--baui-tight);
 
 	& > :nth-child(2) {

@@ -1,11 +1,11 @@
 :root {
-	--baui-text-control: calc(1rem * 29 / 32);
-	--baui-text-field: 0.92rem;
-	--baui-menu-text: 0.91rem;
+	--baui-text-control: 0.875rem;
+	--baui-text-field: 0.875rem;
+	--baui-menu-text: 0.875rem;
 	--baui-menu-title: 1.1rem;
 	--baui-menu-tracking: -0.032em;
 	--baui-field-gap: 0.45rem;
-	--baui-field-pad: 0.78rem;
+	--baui-field-pad: 0.7125rem;
 	--baui-field-tracking: -0.015em;
 	--baui-button-gap: 0.6rem;
 	--baui-link-gap: 0.35rem;
@@ -22,7 +22,7 @@
 	--baui-period-end: 1.85rem;
 	--baui-period-narrow-start: 0.55rem;
 	--baui-period-narrow-end: 1.45rem;
-	--baui-period-narrow-text: 0.82rem;
+	--baui-period-narrow-text: 0.8125rem;
 
 	/* The one open and closed indicator. Controls draw it as a mask in their text color and turn it while open. */
 	--baui-chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
