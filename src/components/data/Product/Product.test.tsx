@@ -15,6 +15,7 @@ it("keeps the product link, price and position in the same ranked item", () => {
 				image="bag.webp"
 				name={<a href="/bag">Travel bag</a>}
 				price="399,99 €"
+				tone="mint"
 				value={2}
 			/>
 		</ol>,
@@ -23,6 +24,7 @@ it("keeps the product link, price and position in the same ranked item", () => {
 	expect(item).toBe(ref.current);
 	expect(item).toHaveClass("baui-product", "winner");
 	expect(item).toHaveAttribute("value", "2");
+	expect(item).toHaveAttribute("data-tone", "mint");
 	expect(screen.getByRole("presentation")).toHaveAttribute("src", "bag.webp");
 	expect(screen.getByRole("link", { name: "Travel bag" })).toHaveAttribute("href", "/bag");
 	expect(item).toHaveTextContent("92 sold");

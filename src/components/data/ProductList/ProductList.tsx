@@ -3,7 +3,7 @@ import type { ComponentPropsWithRef } from "react";
 import { classes } from "@/shared/classes";
 
 type ListProps = ComponentPropsWithRef<"ol"> & {
-	/** Show every product as a row on phones instead of the swipeable preview. */
+	/** Show the whole catalog as a grid of tiles instead of short rows, which phones show as tiles to swipe through. A tile can take two columns with gridColumn "span 2" in its style. */
 	expanded?: boolean;
 	/** Let the phone preview scroll to the screen edges when the list sits inside a page gutter. */
 	bleed?: boolean;
