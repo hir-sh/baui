@@ -1,4 +1,5 @@
 import { type ChartSummary, formats, plural } from "../format";
+import { chat } from "./en-chat";
 import { pages } from "./en-pages";
 import { settings } from "./en-settings";
 import { english } from "./names";
@@ -207,4 +208,4 @@ const store = {
 	},
 };
 
-export const en = { ...store, ...pages, ...settings, strangers: english };
+export const en = { ...store, ...pages, ...settings, chat, strangers: english };
