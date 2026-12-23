@@ -1,13 +1,20 @@
-/* The name and the preview set the measure of a row. The portrait and the checkbox center on them, so they stay beside
-   the name when a status makes the row taller. */
+/* The picture sets the measure of a row, else the name and the preview do. Text and checkbox center on it, so they stay
+   beside it when a status makes the row taller. */
 .baui-inbox-item {
-	--baui-thread-lines: calc((var(--baui-text-lg) + var(--baui-text-md)) * var(--baui-leading) + var(--baui-space-2));
-	--baui-thread-hover: var(--baui-soft);
+	--baui-thread-lines: calc(
+		(var(--baui-text-body) + var(--baui-text-md)) * var(--baui-leading) + var(--baui-space-2)
+	);
+	--baui-thread-measure: var(--baui-thread-lines);
+	--baui-thread-hover: color-mix(in srgb, var(--baui-tile-fill) 55%, transparent);
 	display: flex;
 	align-items: start;
 	min-inline-size: 0;
-	border-radius: var(--baui-radius);
+	border-radius: var(--baui-row-radius);
 	corner-shape: var(--baui-card-shape);
+
+	&:has(.baui-thread-avatar) {
+		--baui-thread-measure: var(--baui-row);
+	}
 
 	/* A checkbox keeps room for a visible label. Its label is hidden here, so the avatar moves closer. */
 	& .baui-choice {
@@ -15,14 +22,14 @@
 	}
 
 	&:has(.baui-thread-summary) .baui-choice {
-		margin-block-start: calc(var(--baui-space-12) + (var(--baui-thread-lines) - var(--baui-target)) / 2);
+		margin-block-start: calc(var(--baui-space-12) + (var(--baui-thread-measure) - var(--baui-target)) / 2);
 	}
 
 	/* The open row is filled, also under the pointer. Next to checkboxes only the checked rows are, so it doesn't look
 	   selected. */
 	&:has(:checked, > :where([aria-current]:not([aria-current="false"])):only-child) {
 		--baui-thread-hover: transparent;
-		background: var(--baui-hover);
+		background: var(--baui-tile-fill);
 	}
 
 	/* Forced colors drop the fill, so a bar along the row's edge marks the open one without cutting the corners. */
@@ -43,10 +50,10 @@
 .baui-thread {
 	display: flex;
 	flex: 1;
-	gap: var(--baui-item-gap);
+	gap: var(--baui-space-16);
 	align-items: start;
 	min-inline-size: 0;
-	min-block-size: var(--baui-target);
+	min-block-size: var(--baui-row);
 	padding: var(--baui-space-12);
 	color: inherit;
 	text-decoration: none;
@@ -71,17 +78,35 @@
 .baui-thread-avatar {
 	display: flex;
 	flex: none;
-	align-items: center;
 
-	&:has(+ .baui-thread-content > .baui-thread-summary) {
-		block-size: var(--baui-thread-lines);
+	/* One size for every row, whatever the Avatar has elsewhere. */
+	& > * {
+		inline-size: var(--baui-row);
+		block-size: var(--baui-row);
+	}
+
+	& > .baui-avatar {
+		font-size: var(--baui-text-heading);
+	}
+
+	& > img:not(.baui-avatar) {
+		object-fit: cover;
+		border-radius: var(--baui-row-radius);
+		corner-shape: var(--baui-card-shape);
 	}
 }
 
 .baui-thread-content {
 	flex: 1;
+	align-content: center;
 	min-inline-size: 0;
-	font-size: var(--baui-text-lg);
+	min-block-size: var(--baui-thread-measure);
+	font-size: var(--baui-text-body);
+
+	/* The name stays where it is in a row without a status. */
+	&:has(> .baui-thread-status) {
+		padding-block-start: calc((var(--baui-thread-measure) - var(--baui-thread-lines)) / 2);
+	}
 }
 
 /* At large text sizes on a phone the checkbox and the avatar move above, so names and dates keep their width. */
@@ -104,8 +129,9 @@
 		margin-block-start: 0;
 	}
 
-	.baui-inbox-item .baui-thread-avatar {
-		block-size: auto;
+	.baui-inbox-item .baui-thread-content {
+		min-block-size: 0;
+		padding-block-start: 0;
 	}
 }
 
@@ -119,7 +145,7 @@
 	font-variant-numeric: tabular-nums;
 
 	& bdi {
-		font-weight: var(--baui-weight-560);
+		font-weight: var(--baui-weight-580);
 		color: var(--baui-ink);
 	}
 
@@ -165,9 +191,9 @@
 
 .baui-thread-unread {
 	flex: none;
-	inline-size: var(--baui-space-8);
+	inline-size: var(--baui-space-10);
 	aspect-ratio: 1;
-	background: var(--baui-primary);
+	background: var(--baui-action);
 	border-radius: 50%;
 
 	@media (forced-colors: active) {
@@ -175,8 +201,15 @@
 	}
 }
 
-.baui-thread-count {
+/* It is taller than the line it ends, so it takes the rest from the space around it. */
+.baui-thread > .baui-thread-count,
+.baui-thread-summary > .baui-thread-count {
 	flex: none;
+	min-inline-size: 1.625rem;
+	min-block-size: 1.625rem;
+	padding-inline: var(--baui-space-8);
+	margin-block: calc(-1 * var(--baui-space-3));
+	font-size: var(--baui-text-md);
 }
 
 .baui-thread-status {
