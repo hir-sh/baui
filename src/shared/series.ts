@@ -50,6 +50,9 @@ export const named = ({ comparisonLabel, series, valueLabel = "" }: Names): Name
 /** Whether this is the comparison of a single series. A key the caller picked never is. */
 export const isComparison = ({ key, tone }: NamedSeries) => tone === undefined && key === "comparison";
 
+/** Whether this is the total of a stack, which has no look of its own. */
+export const isTotal = ({ key, tone }: NamedSeries) => tone === undefined && key === "";
+
 /** Marks the comparison, which phones and narrow overviews leave out. */
 export const comparisonClass = (entry: NamedSeries) => (isComparison(entry) ? "baui-chart-comparison" : undefined);
 

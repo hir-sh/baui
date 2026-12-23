@@ -81,3 +81,25 @@ test("every name of several series keeps its sample and value in one row", async
 	}
 	await expect(page.locator(".baui-chart-dot")).toHaveCount(2);
 });
+
+test("the label of a bar stands clear of its slot, whichever side has room", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import Chart from "./src/components/charts/Chart";
+		import { labels, series } from "./tests/chartData";
+		const data = series.data.map(({ label, value }) => ({ label, value }));
+		render(h(Chart, { ...labels, data, variant: "bar" }));`,
+		colorScheme,
+	);
+	for (const zone of await page.locator(".baui-chart-scrub > span").all()) {
+		await zone.hover();
+		const label = await bounds(page.locator(".baui-chart-list .baui-chart-pair"));
+		const slot = await bounds(page.locator(".baui-chart-band"));
+		expect(label.right <= slot.left || label.left >= slot.right || label.bottom <= slot.top).toBe(true);
+		const [day, value] = [
+			await bounds(page.locator(".baui-chart-pair > span").first()),
+			await bounds(page.locator(".baui-chart-pair > span").last()),
+		];
+		expect(value.left - day.right).toBeGreaterThan(4);
+	}
+});

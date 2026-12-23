@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { dots, guide, labels, rows, series, zones } from "@tests/chartData";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
 import Chart from "@/components/charts/Chart";
 
@@ -143,7 +144,42 @@ test("centers a lone sample and starts on the first point by default", () => {
 	expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "Fri 50");
 });
 
-test("bars have no readout", () => {
-	render(<Chart {...series} variant="bar" />);
-	expect(screen.queryByRole("slider")).toBeNull();
+test("bars have the same slider and readout", () => {
+	const { container } = render(<Chart {...series} variant="bar" />);
+	const slider = screen.getByRole("slider", { name: series.valueLabel });
+	expect(slider).toHaveAttribute("aria-valuetext", "Wed 160 W, Previous week 140 W");
+	expect(container.querySelector(".baui-chart-scrub")).toHaveStyle({ gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr" });
+	fireEvent.pointerEnter(zones(container)[1] ?? document.body);
+	expect(readout(container)).toHaveAttribute("data-bars", "true");
+	expect(rows(container)).toEqual(["Tue", "Power", "100 W", "Previous week", "50 W"]);
+});
+
+test("a click or Enter hands over the picked point, and moving does not", async () => {
+	const user = userEvent.setup();
+	const onPointSelect = vi.fn<(index: number) => void>();
+	const onSubmit = vi.fn<() => void>();
+	const chart = (select?: typeof onPointSelect) => (
+		<form onSubmit={onSubmit}>
+			<Chart {...series} onPointSelect={select} />
+		</form>
+	);
+	const { container, rerender } = render(chart(onPointSelect));
+	const scrub = container.querySelector(".baui-chart-scrub");
+	expect(scrub).toHaveAttribute("data-selectable", "true");
+	await user.click(zones(container)[3] ?? document.body);
+	expect(onPointSelect.mock.calls).toEqual([[3]]);
+	const slider = screen.getByRole("slider");
+	expect(slider).toHaveFocus();
+	await user.keyboard("{ArrowRight}");
+	expect(onPointSelect).toHaveBeenCalledTimes(1);
+	expect(fireEvent.keyDown(slider, { key: "Enter" }), "Keeps the form from submitting").toBe(false);
+	expect(onPointSelect).toHaveBeenLastCalledWith(4);
+	expect(fireEvent.keyDown(slider, { ctrlKey: true, key: "Enter" })).toBe(true);
+	expect(onPointSelect).toHaveBeenCalledTimes(2);
+	rerender(chart());
+	expect(scrub).toHaveAttribute("data-selectable", "false");
+	await user.click(zones(container)[0] ?? document.body);
+	expect(fireEvent.keyDown(slider, { key: "Enter" }), "Leaves Enter to the form").toBe(true);
+	expect(onPointSelect).toHaveBeenCalledTimes(2);
+	expect(onSubmit).not.toHaveBeenCalled();
 });

@@ -142,3 +142,32 @@ for (const variant of ["line", "bar"] as const) {
 		await expect(page.getByRole("cell", { name: "400", exact: true })).toBeVisible();
 	});
 }
+
+test("the limit crosses the bars at its value and stands apart from them", async ({ colorScheme, page }) => {
+	const chart = createElement(Chart, { ...series, limit: 100, limitLabel: "Goal 100 W", variant: "bar" });
+	await openUI(page, chart, colorScheme);
+	const line = await bounds(page.locator(".baui-chart-limit"));
+	const plot = await bounds(page.locator(".baui-chart-plot"));
+	const tuesday = await bounds(page.locator(".baui-chart-bars > div").nth(1).locator("span").first());
+	expect(Math.abs((line.top + line.bottom) / 2 - tuesday.top)).toBeLessThan(1);
+	expect([line.left, line.width]).toEqual([plot.left, plot.width]);
+	await expect(page.getByText("Goal 100 W")).toBeVisible();
+	await expect(page.getByRole("slider")).toHaveAccessibleDescription("Goal 100 W");
+});
+
+for (const overview of [false, true]) {
+	test(`a loading chart is as high as the loaded one (overview ${String(overview)})`, async ({
+		colorScheme,
+		page,
+	}) => {
+		const options = { ...series, legend: true, overview };
+		const loading = createElement(Chart, { ...options, "aria-busy": true, data: [], summary: "Loading power" });
+		await openUI(page, createElement("div", null, loading, createElement(Chart, options)), colorScheme);
+		const [before, after] = await page
+			.getByRole("figure")
+			.evaluateAll((charts) => charts.map((chart) => chart.getBoundingClientRect().height));
+		expect(before).toBeCloseTo(after ?? 0, 0);
+		await expect(page.locator(".baui-chart-wait")).toBeVisible();
+		await expect(page.locator("details").first()).toBeHidden();
+	});
+}

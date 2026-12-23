@@ -70,7 +70,14 @@ test("keeps grouped bars and the phone trend aligned with their own overview tic
 		"d",
 		expect.stringContaining("M0 192"),
 	);
-	expect(container.querySelector(".baui-chart-scrub")).toBeNull();
+	const slots = Array.from(container.querySelectorAll<HTMLElement>(".baui-chart-scrub"), ({ dataset, style }) => [
+		dataset["bars"],
+		style.gridTemplateColumns,
+	]);
+	expect(slots, "Each shape has its own readout").toEqual([
+		["true", "1fr 1fr 1fr 1fr 1fr"],
+		["false", "1fr 2fr 2fr 2fr 1fr"],
+	]);
 });
 
 test("leaves out the bar of a missing value and keeps the others in their places", () => {

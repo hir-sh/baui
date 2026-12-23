@@ -72,6 +72,8 @@ export const chart = {
 	valueLabel: "الإيرادات",
 	detailsLabel: "عرض المبالغ",
 	comparisonLabel: "الأسبوع الماضي",
+	limit: 4000,
+	limitLabel: "الهدف اليومي ٤٠٠٠ دولار",
 	yTicks: ["٠", "٣ آلاف", "٦ آلاف"],
 	data: sales.data.map((day, index) => ({ ...day, label: days[index] ?? day.label })),
 	formatValue: (value: number) => value.toLocaleString("ar-EG"),

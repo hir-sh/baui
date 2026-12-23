@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import * as Ui from "../../src";
 import { periods } from "./chart";
-import { image, metrics, products } from "./data";
+import { dailyGoal, image, metrics, products } from "./data";
 import { icon } from "./icons";
 import { type Copy, useCopy } from "./locale";
 
@@ -85,6 +85,7 @@ const ChartKey = ({ detail }: { detail: boolean }) => {
 
 export const Revenue = ({ detail = false }: { detail?: boolean }) => {
 	const t = useCopy();
+	const target = detail && { limit: dailyGoal, limitLabel: t.chart.goal(t.f.money(dailyGoal)) };
 	return (
 		<Ui.Panel aria-label={t.chart.title} className="store-sales" id={detail ? "revenue-detail" : "revenue"}>
 			<Ui.PanelHeader>
@@ -101,6 +102,7 @@ export const Revenue = ({ detail = false }: { detail?: boolean }) => {
 					<Ui.Chart
 						key={`${key}-${variant}`}
 						{...chart}
+						{...target}
 						className={key}
 						detailsHref={detail ? "" : "#analytics"}
 						overview={!detail}

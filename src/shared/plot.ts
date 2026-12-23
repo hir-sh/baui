@@ -2,7 +2,7 @@
  * Share of the plot's width where a sample sits. A line runs from edge to edge. Bars and a lone
  * sample sit in the middle of their slot.
  */
-export const position = (index: number, count: number, bars = false) =>
+export const position = (index: number, count: number, bars: boolean) =>
 	bars || count === 1 ? (index + 0.5) / count : index / (count - 1);
 
 /** A level on the scale. One beyond it moves to the edge of the plot, where its line is cut off. */

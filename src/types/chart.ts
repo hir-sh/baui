@@ -5,6 +5,8 @@ import type { ChartSeries, PlotSeries } from "@/shared/series";
 interface Slot {
 	label: string;
 	tick?: "major" | "minor";
+	/** Short text under the plot in place of the label, e.g. "4" for "Monday, December 4". */
+	tickLabel?: string | undefined;
 }
 
 interface Point extends Slot {
@@ -62,7 +64,7 @@ export type ChartNames =
 
 export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 	Series & {
-		/** Draw a line or bars. Bars leave out the point readout. */
+		/** Draw a line or bars. */
 		variant?: "line" | "bar";
 		/** Show only the main trend on phones. Hide the comparison in narrow panels. */
 		overview?: boolean;
@@ -72,13 +74,19 @@ export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 		max?: number | undefined;
 		/** Equally spaced labels from min to max, in place of round values. Needs max. Use short, localized labels. */
 		yTicks?: readonly string[] | undefined;
+		/** Level to compare with, such as a goal or a threshold, drawn as a line across the plot. The scale makes room for it. A stack meets it with its top, so parts below zero do not count. */
+		limit?: number | undefined;
+		/** Note above the plot that names the limit, e.g. "Goal $4,000". Defaults to the formatted limit. */
+		limitLabel?: string | undefined;
 		/** Format the round values on the scale. Keep them short, e.g. new Intl.NumberFormat(lang, { notation: "compact" }).format. Defaults to formatValue. */
 		formatTick?: ((value: number) => string) | undefined;
 		/** Show the series names above the plot. Omit when using an external legend. */
 		legend?: boolean;
 		/** Zero-based index of the point where the keyboard readout starts, such as the peak. Defaults to the first point. */
 		peakIndex?: number;
-		/** Describe the period, total, comparison and peak. Also shown for empty data, e.g. "Loading revenue" while data loads. */
+		/** Called with the zero-based index of a point that is clicked, tapped or chosen with Enter, e.g. to open its records. Offer the same step outside the chart too, such as links in a table, for readers without scripts. */
+		onPointSelect?: ((index: number) => void) | undefined;
+		/** Describe the period, total, comparison and peak. Also shown for empty data. Say "Loading revenue" and set aria-busy while data loads, so the chart keeps its height. */
 		summary: string;
 		/** Link to exact values instead of the table. Show the same link in the panel header. */
 		detailsHref?: string;
@@ -100,6 +108,8 @@ export interface Plot {
 	/** Names of the samples. */
 	labels: readonly string[];
 	series: readonly PlotSeries[];
+	/** What the readout and the values table list: the series, after the total of a stack. */
+	rows: readonly PlotSeries[];
 	stacked: boolean;
 	/** Level of a value on the scale, from 0 at the bottom to 100. Values beyond the scale leave that range. */
 	height: (value: number) => number;

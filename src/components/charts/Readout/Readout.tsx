@@ -7,13 +7,18 @@ import type { FormatAmount } from "@/shared/series";
 import type { Plot } from "@/types/chart";
 
 interface ReadoutProps {
+	/** Bars sit in the middle of equal slots. A line runs from edge to edge. */
+	bars: boolean;
 	plot: Plot;
 	/** Writes the values in the readout and the slider's value text. */
 	format: FormatAmount;
 	/** Accessible name of the slider: the main series, or what several series count. */
 	label: string;
+	/** Id of the note that describes the limit. */
+	noteId: string | undefined;
 	/** Point the slider stands on until the user picks one. */
-	start: number;
+	start: number | undefined;
+	onPointSelect: ((index: number) => void) | undefined;
 }
 
 // WebKit keeps focus on the slider when a tap lands on something that cannot take focus.
@@ -42,8 +47,7 @@ const arrowStep = (event: KeyboardEvent) => {
 	return shortcut(event) ? undefined : steps[event.key];
 };
 
-interface SliderOptions {
-	label: string;
+interface SliderOptions extends Pick<ReadoutProps, "label" | "noteId" | "onPointSelect"> {
 	/** Index of the last point. */
 	last: number;
 	selected: number;
@@ -53,8 +57,9 @@ interface SliderOptions {
 	onMove: (index: number) => void;
 }
 
-const slider = ({ label, last, onFocusChange, onMove, selected, text }: SliderOptions) => (
+const slider = ({ label, last, noteId, onFocusChange, onMove, onPointSelect, selected, text }: SliderOptions) => (
 	<input
+		aria-describedby={noteId}
 		aria-label={label}
 		aria-valuetext={text}
 		className="baui-sr"
@@ -71,6 +76,10 @@ const slider = ({ label, last, onFocusChange, onMove, selected, text }: SliderOp
 		onChange={(event) => {
 			onMove(event.target.valueAsNumber);
 		}}
+		// A click on the plot is passed on by the label, after the press has picked its point.
+		onClick={() => {
+			onPointSelect?.(selected);
+		}}
 		onFocus={() => {
 			onFocusChange(true);
 		}}
@@ -80,20 +89,45 @@ const slider = ({ label, last, onFocusChange, onMove, selected, text }: SliderOp
 				event.preventDefault();
 				onMove(selected + step);
 			}
+			if (event.key === "Enter" && onPointSelect && !shortcut(event)) {
+				// Enter on a slider would otherwise submit the form around the chart.
+				event.preventDefault();
+				onPointSelect(selected);
+			}
 		}}
 	/>
 );
 
-// The outer edges cover half a step, so each point owns the stretch closest to it.
-const columns = (count: number) =>
-	Array.from({ length: count }, (_, index) => (index === 0 || index === count - 1 ? "1fr" : "2fr")).join(" ");
+// Each slot of a bar is as wide as the next. The outer points of a line sit on the edges, so they
+// cover half a step, and each point owns the stretch closest to it.
+const columns = (count: number, bars: boolean) =>
+	Array.from({ length: count }, (_, index) => (bars || index === 0 || index === count - 1 ? "1fr" : "2fr")).join(" ");
+
+interface ZoneOptions {
+	labels: readonly string[];
+	onHover: (index: number) => void;
+	onPick: (index: number) => void;
+}
+
+const zones = ({ labels, onHover, onPick }: ZoneOptions) =>
+	labels.map((point, index) => (
+		<span
+			key={point}
+			onPointerDown={() => {
+				onPick(index);
+			}}
+			onPointerEnter={() => {
+				onHover(index);
+			}}
+		/>
+	));
 
 /**
  * Shows the point under the pointer, or the one picked with the slider, and nothing at rest.
  * A press picks the point under it, and the label then focuses the slider, so the readout stays
  * after a tap. Scripts pick the point, so the slider and its hover areas are hidden without them.
  */
-const Readout = ({ format, label, plot, start }: ReadoutProps) => {
+const Readout = ({ bars, format, label, noteId, onPointSelect, plot, start = 0 }: ReadoutProps) => {
 	const { labels } = plot;
 	const [hover, setHover] = useState<number>();
 	const [focused, setFocused] = useState(false);
@@ -101,33 +135,26 @@ const Readout = ({ format, label, plot, start }: ReadoutProps) => {
 	const scrubRef = useRef<HTMLLabelElement>(null);
 	useLeaveOnPressOutside(scrubRef, focused);
 	const selected = Math.max(0, Math.min(picked ?? start, labels.length - 1));
-	const current = sampleAt(plot, selected);
+	const current = sampleAt(plot, selected, bars);
 	const active = hover ?? (focused ? selected : undefined);
-	const shown = active === undefined ? undefined : sampleAt(plot, active);
+	const shown = active === undefined ? undefined : sampleAt(plot, active, bars);
 	return (
 		<>
 			<label
 				ref={scrubRef}
 				className="baui-chart-scrub"
-				style={{ gridTemplateColumns: columns(labels.length) }}
+				data-bars={bars}
+				data-selectable={onPointSelect !== undefined}
+				style={{ gridTemplateColumns: columns(labels.length, bars) }}
 				onPointerLeave={() => {
 					setHover(undefined);
 				}}
 			>
-				{labels.map((point, index) => (
-					<span
-						key={point}
-						onPointerDown={() => {
-							setPicked(index);
-						}}
-						onPointerEnter={() => {
-							setHover(index);
-						}}
-					/>
-				))}
+				{zones({ labels, onHover: setHover, onPick: setPicked })}
 				{slider({
 					label,
 					last: labels.length - 1,
+					noteId,
 					selected,
 					text: current && spoken(current, format),
 					onFocusChange: setFocused,
@@ -136,6 +163,7 @@ const Readout = ({ format, label, plot, start }: ReadoutProps) => {
 						setHover(undefined);
 						setPicked(index);
 					},
+					onPointSelect,
 				})}
 			</label>
 			{/* Comes last, so the slider's focus ring stays behind the label of an edge point. */}
