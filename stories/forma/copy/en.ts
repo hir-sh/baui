@@ -92,7 +92,7 @@ const store = {
 		date: "Date",
 		amounts: "Daily amounts",
 		csvHeader: "Date,Revenue (USD),Previous period (USD)",
-		ticks: ["$0", "$1.5k", "$3k", "$4.5k", "$6k"],
+		tick: (value: number) => (value === 0 ? "$0" : `$${f.count(value / 1000)}k`),
 		caption: (range: string) => `Daily revenue in USD, ${range}`,
 		summary: ({ day, peak, previous, range, total }: ChartSummary) =>
 			`Revenue for ${range} was ${total}, up from ${previous}. The peak was ${peak} on ${day}.`,

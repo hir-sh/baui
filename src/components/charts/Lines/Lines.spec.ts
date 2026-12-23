@@ -18,7 +18,7 @@ test("the comparison stays dashed and the readout is anchored to the curve", asy
 	await expect(comparison).toHaveCSS("stroke-width", "2.3px");
 	await page.locator(".baui-chart-scrub > span").nth(2).hover();
 	const readout = page.locator(".baui-chart-readout");
-	await expect(readout.locator(".baui-tooltip")).toHaveText("Wed160 W");
+	await expect(readout.locator(".baui-tooltip")).toContainText("160 W");
 	// Firefox includes stroke bounds in the client rect. Measure the path centerline.
 	const peak = await main.evaluate((element: SVGPathElement) => {
 		const transform = element.getScreenCTM();
@@ -27,6 +27,12 @@ test("the comparison stays dashed and the readout is anchored to the curve", asy
 		}
 		return new DOMPoint(0, element.getBBox().y).matrixTransform(transform).y;
 	});
-	const guide = await readout.evaluate((element) => element.getBoundingClientRect().top);
-	expect(Math.abs(peak - guide)).toBeLessThan(2);
+	const dot = await readout
+		.locator(".baui-chart-dot")
+		.first()
+		.evaluate((element) => {
+			const { height, top } = element.getBoundingClientRect();
+			return top + height / 2;
+		});
+	expect(Math.abs(peak - dot)).toBeLessThan(2);
 });

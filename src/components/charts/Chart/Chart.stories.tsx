@@ -10,6 +10,8 @@ export default { title: "Charts/Chart", component: Chart };
 
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const currency = (value: number) => dollars.format(value);
+const short = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact" });
+const compact = (value: number) => short.format(value);
 export const Playground = example(
 	"Chart",
 	{ ...sales, overview: false, formatValue: currency, legend: true },
@@ -19,9 +21,92 @@ export const Playground = example(
 		</Panel>
 	),
 	{
+		formatTick: {
+			control: "select",
+			options: ["None", "Compact"],
+			mapping: { None: undefined, Compact: compact },
+		},
 		formatValue: { control: "select", options: ["USD", "Number"], mapping: { USD: currency, Number: String } },
 		max: { control: { type: "number", min: 1 } },
 	},
 );
 
 export const Translated = translated(Playground, { ...ar.chart });
+
+const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const percent = new Intl.NumberFormat("en-US", { style: "percent", minimumFractionDigits: 2 });
+const major = [0, 4, 8, 13];
+const minor = [2, 6, 10];
+const fortnight = (index: number) => ({
+	label: day.format(Date.UTC(2026, 11, index + 1)),
+	...(major.includes(index) && { tick: "major" as const }),
+	...(minor.includes(index) && { tick: "minor" as const }),
+});
+const shared = {
+	caption: "Daily revenue in US dollars",
+	columnLabel: "Date",
+	detailsLabel: "View amounts",
+	formatTick: compact,
+	formatValue: currency,
+	legend: true,
+	missingLabel: "No data",
+	valueLabel: "Revenue",
+};
+const now = [3100, 2480, 3920, 3650, 3340, 4400, 4120, 3680, 3290, 4550, 5240, 4150, 4550, 4936];
+const before = [2100, 2380, 2920, 2600, 2840, 3400, 3120, 2700, 2900, 3000, 3300, 3150, 3500, 3600];
+const closed = [3, 10, 12];
+
+/** A day without a reading breaks the line. A reading between two gaps shows as a dot. */
+export const MissingValues = {
+	render: () => (
+		<Panel>
+			<Chart
+				{...shared}
+				data={now.map((value, index) => ({
+					...fortnight(index),
+					value: closed.includes(index) ? null : value,
+				}))}
+				summary="Revenue peaked at $4,936 on December 14. Three days have no data."
+			/>
+		</Panel>
+	),
+};
+
+/** This period so far against the whole earlier one. Each value stays at its own date. */
+export const PeriodSoFar = {
+	render: () => (
+		<Panel>
+			<Chart
+				{...shared}
+				comparisonLabel="Last month"
+				data={now.map((value, index) => ({
+					...fortnight(index),
+					value: index < 8 ? value : null,
+					comparison: before[index],
+				}))}
+				summary="Revenue so far is $28,690, up from $22,060 on the same eight days last month."
+			/>
+		</Panel>
+	),
+};
+
+const uptime = [99.98, 99.99, 99.95, 99.4, 99.9, 99.97, 99.99, 98.6, 99.8, 99.95, 99.99, 100, 99.99, 99.97];
+
+/** A line may start above zero. It then has no fill, and a value below the scale leaves at the edge. */
+export const FixedScale = {
+	render: () => (
+		<Panel>
+			<Chart
+				{...shared}
+				caption="Daily uptime"
+				data={uptime.map((value, index) => ({ ...fortnight(index), value: value / 100 }))}
+				formatTick={undefined}
+				formatValue={(value) => percent.format(value)}
+				max={1}
+				min={0.99}
+				summary="Uptime stayed above 99% except on December 8, when it fell to 98.6%."
+				valueLabel="Uptime"
+			/>
+		</Panel>
+	),
+};
