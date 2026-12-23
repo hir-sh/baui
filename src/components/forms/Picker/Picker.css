@@ -1,0 +1,146 @@
+/* The trigger is as wide as its longest option, up to its container, and short options share one width. Base-select
+   only measures the chosen option, so a hidden copy of the labels, one per line, holds the width for all of them. */
+.baui-picker {
+	--baui-picker-label: 5.65em;
+	--baui-picker-start: var(--baui-filter-start);
+	--baui-picker-end: var(--baui-select-end);
+	position: relative;
+	display: inline-grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: center;
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-560);
+	background: var(--baui-soft);
+	border-radius: var(--baui-pill);
+	corner-shape: var(--baui-pill-shape);
+
+	/* Outside a Field it is always as high as the actions beside it. */
+	&:where(:not(.baui-field *)) {
+		--baui-field-height: var(--baui-target);
+	}
+
+	&::before {
+		grid-area: 1 / 1;
+		inline-size: calc(var(--baui-picker-label) + var(--baui-picker-start) + var(--baui-picker-end));
+		max-inline-size: 100%;
+		content: "";
+	}
+
+	&::after {
+		visibility: hidden;
+		grid-area: 1 / 1;
+		padding-inline: var(--baui-picker-start) calc(var(--baui-picker-end) + var(--baui-space-2));
+		overflow: clip;
+		font-variant-numeric: tabular-nums;
+		line-height: 0;
+		white-space: pre;
+		content: attr(data-labels);
+	}
+
+	&:has(:where(select)[hidden]) {
+		display: none;
+	}
+
+	& > [aria-hidden] {
+		position: absolute;
+		pointer-events: none;
+	}
+
+	& > :where(span:first-child) {
+		inset-inline-start: var(--baui-space-16);
+
+		& .baui-icon {
+			inline-size: var(--baui-space-18);
+		}
+	}
+
+	& > :is(.baui-icon, .baui-chevron) {
+		inset-inline-end: var(--baui-chevron-end, 0.95rem);
+		inline-size: var(--baui-chevron-size);
+		stroke-width: 2;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: rotate var(--baui-move) ease-out;
+		}
+	}
+
+	& .baui-select {
+		grid-area: 1 / 1;
+		inline-size: 100%;
+		min-inline-size: 0;
+		padding-block: 0;
+		padding-inline: var(--baui-picker-start) var(--baui-picker-end);
+		overflow: clip;
+		text-overflow: ellipsis;
+		font-size: inherit;
+		appearance: none;
+		background: transparent;
+
+		@supports (appearance: base-select) and selector(::picker(select)) {
+			appearance: base-select;
+
+			&::picker-icon {
+				display: none;
+			}
+		}
+	}
+
+	&[data-variant="period"] {
+		--baui-picker-label: 7.65em;
+		--baui-picker-start: var(--baui-select-start);
+		font-size: var(--baui-text-control);
+		background: var(--baui-raised);
+
+		/* It has the panel's color already, so focus takes the fill of the open picker. */
+		--baui-focus-fill: var(--baui-hover);
+
+		@media (width < 39rem) {
+			--baui-chevron-end: 0.7rem;
+			--baui-picker-start: var(--baui-link-pad);
+			--baui-picker-end: var(--baui-period-end);
+			font-size: var(--baui-text-md);
+			background: transparent;
+
+			& > :where(span:first-child) {
+				display: none;
+			}
+
+			& .baui-select {
+				color: var(--baui-mute);
+			}
+
+			& .baui-select::picker(select) {
+				font-size: var(--baui-text-body);
+			}
+		}
+
+		@media (width < 23rem) {
+			--baui-chevron-end: 0.4rem;
+			--baui-picker-start: var(--baui-period-narrow-start);
+			--baui-picker-end: var(--baui-period-narrow-end);
+			font-size: var(--baui-period-narrow-text);
+		}
+	}
+
+	&:has(:open) > :is(.baui-icon, .baui-chevron) {
+		rotate: 180deg;
+	}
+
+	&:has(:open) {
+		background: var(--baui-hover);
+	}
+
+	&:has(:enabled):active {
+		background: var(--baui-pressed);
+	}
+}
+
+/* The icons fade with the label. */
+.baui-picker:has(> :disabled) > [aria-hidden] {
+	cursor: not-allowed;
+	opacity: var(--baui-disabled);
+
+	@media (forced-colors: active) {
+		color: GrayText;
+	}
+}

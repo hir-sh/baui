@@ -1,5 +1,6 @@
-import { type ComponentPropsWithRef, isValidElement, type ReactElement, type ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 
+import Picker from "@/components/forms/Picker";
 import { classes } from "@/shared/classes";
 
 interface Choice {
@@ -68,27 +69,6 @@ const placeholderOption = (placeholder: string | undefined) =>
 		</option>
 	);
 
-// Every element and text in a tree of children, from the outside in.
-const nodes = (node: ReactNode): ReactNode[] => {
-	if (typeof node === "object" && node !== null && Symbol.iterator in node) {
-		return [...node].flatMap(nodes);
-	}
-	return isValidElement<{ children?: ReactNode }>(node) ? [node, ...nodes(node.props.children)] : [node];
-};
-
-const text = (node: ReactNode) =>
-	nodes(node)
-		.filter((part) => typeof part === "string" || typeof part === "number")
-		.join("");
-
-// The label of every option, also inside groups and fragments. Options that another component renders are unknown here.
-const labels = (node: ReactNode) =>
-	nodes(node)
-		.filter((part) => isValidElement<ComponentPropsWithRef<"option">>(part))
-		.filter(({ type }) => type === "option")
-		.map(({ props }) => (props.label ?? "") || text(props.children))
-		.join("\n");
-
 /** Pass native options or data. Period and filter triggers reserve room for an icon and a stable label width. */
 const Select = ({
 	children,
@@ -111,11 +91,9 @@ const Select = ({
 		return select;
 	}
 	return (
-		<span className="baui-picker" data-labels={labels(select)} data-variant={variant} dir={props.dir}>
-			<span aria-hidden="true">{icon}</span>
+		<Picker dir={props.dir} icon={icon} indicator={indicator} variant={variant}>
 			{select}
-			{indicator ?? <span aria-hidden="true" className="baui-chevron" />}
-		</span>
+		</Picker>
 	);
 };
 
