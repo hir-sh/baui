@@ -845,10 +845,64 @@
 			"element": "HTMLFormElement"
 		},
 		{
+			"name": "ChatHeader",
+			"runtime": true,
+			"description": "Top of a Chat: who the conversation is with, above a hairline. Pass a Badge with the channel or a few actions as children.",
+			"signature": "({ avatar, children, className, level, name, nameId, subtitle, ...props }: ChatHeaderProps) => Element",
+			"properties": [
+				{
+					"name": "name",
+					"optional": false,
+					"type": "ReactNode",
+					"description": "Name of the person or group the conversation is with, as its heading."
+				},
+				{
+					"name": "nameId",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Id of the name, so the Chat can point to it with aria-labelledby."
+				},
+				{
+					"name": "level",
+					"optional": true,
+					"type": "2 | 3 | 4 | undefined",
+					"description": "Heading level of the name. Use 2 under the page title."
+				},
+				{
+					"name": "avatar",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Portrait before the name. Use alt=\"\" because the name is visible."
+				},
+				{
+					"name": "subtitle",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "One line under the name, such as who they are or the order they ask about."
+				}
+			],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLElement"
+		},
+		{
 			"name": "ChatLog",
 			"runtime": true,
 			"description": "Name the keyboard-scrollable log and append messages in chronological order.\nHeadings between messages mark dates. Set aria-busy while earlier messages load.\nIt takes the width of its container, not of its messages. Its edges fade into the space above and below,\nso keep the gap that Chat gives it and put extra padding on the container.",
-			"signature": "({ children, className, earlier, followLatest, tabIndex, typing, ...props }: LogProps) => Element",
+			"signature": "({ children, className, earlier, followLatest, latestLabel, onScroll, tabIndex, typing, ...props }: LogProps) => Element",
 			"properties": [
 				{
 					"name": "followLatest",
@@ -867,6 +921,12 @@
 					"optional": true,
 					"type": "ReactNode",
 					"description": "Activity after the newest message, such as \"Avery is typing\"."
+				},
+				{
+					"name": "latestLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Text of a button that jumps to the newest message, such as \"Latest messages\". It first shows after a scroll that ends more than half the log's height away from that message."
 				}
 			],
 			"native": [
@@ -890,13 +950,13 @@
 			"name": "ChatMessage",
 			"runtime": true,
 			"description": "One message in a ChatLog. Set aria-busy while its text streams in.",
-			"signature": "({ actions, avatar, children, className, error, meta, outgoing, sender, status, system, ...props }: MessageProps) => Element",
+			"signature": "({ actions, \"aria-describedby\": describedBy, avatar, children, className, draft, error, meta, outgoing, sender, status, system, ...props }: MessageProps) => Element",
 			"properties": [
 				{
 					"name": "sender",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Visible name, also on your own messages. Omit it only for a system note."
+					"description": "Visible name, also on your own messages. Omit it only for a system note or a draft."
 				},
 				{
 					"name": "meta",
@@ -939,6 +999,12 @@
 					"optional": true,
 					"type": "ReactNode",
 					"description": "Buttons for this message, such as Retry, Copy or Delete."
+				},
+				{
+					"name": "draft",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Says that this reply is not sent yet, such as \"Suggested reply, waiting for your OK\". Frames the text and its actions with a dashed edge and describes the message."
 				}
 			],
 			"native": [

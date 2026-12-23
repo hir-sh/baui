@@ -71,6 +71,7 @@ export { default as IconTile } from "./components/media/IconTile";
 export { default as Video } from "./components/media/Video";
 export { default as Chat } from "./components/messaging/Chat";
 export { default as ChatComposer } from "./components/messaging/ChatComposer";
+export { default as ChatHeader } from "./components/messaging/ChatHeader";
 export { default as ChatLog } from "./components/messaging/ChatLog";
 export { default as ChatMessage } from "./components/messaging/ChatMessage";
 export { default as Inbox } from "./components/messaging/Inbox";

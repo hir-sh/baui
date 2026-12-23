@@ -78,3 +78,23 @@ it("treats false or empty details like missing ones", () => {
 	rerender(<ChatMessage actions={<button type="button">Copy</button>}>Thanks</ChatMessage>);
 	expect(screen.getByRole("contentinfo").querySelector("small, p")).toBeNull();
 });
+
+it("describes a held draft by why it waits and keeps the caller's own description", () => {
+	const { container, rerender } = render(
+		<>
+			<p id="policy">Replies go out by email.</p>
+			<ChatMessage aria-describedby="policy" draft="Waiting for your OK" outgoing>
+				Yes, I changed the address.
+			</ChatMessage>
+		</>,
+	);
+	const message = screen.getByRole("article");
+	expect(message).toHaveAccessibleDescription("Replies go out by email. Waiting for your OK");
+	expect(message).toHaveAttribute("data-draft", "true");
+	expect(screen.getByText("Waiting for your OK").tagName).toBe("P");
+	expect(container.querySelector("[data-tone]")).toHaveAttribute("data-tone", "mint");
+	rerender(<ChatMessage draft="">Sent</ChatMessage>);
+	expect(screen.getByRole("article")).not.toHaveAttribute("aria-describedby");
+	expect(screen.getByRole("article")).not.toHaveAttribute("data-draft");
+	expect(container.querySelector("[data-tone]")).toBeNull();
+});

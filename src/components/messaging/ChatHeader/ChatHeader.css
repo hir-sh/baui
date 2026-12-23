@@ -1,0 +1,45 @@
+.baui-chat-header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8) var(--baui-item-gap);
+	align-items: center;
+	padding-block-end: var(--baui-gap);
+	border-block-end: 1px solid var(--baui-line);
+
+	/* The hairline spans the conversation panel edge to edge. */
+	.baui-chat > & {
+		padding-inline: var(--baui-pad);
+		margin-inline: calc(-1 * var(--baui-pad));
+	}
+
+	& > :where(img, svg, .baui-avatar) {
+		flex: none;
+	}
+}
+
+/* A badge or action that no longer fits beside the name moves under it, not under the portrait. */
+.baui-chat-header-body {
+	display: flex;
+	flex: 1 1 12rem;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8) var(--baui-item-gap);
+	align-items: center;
+	min-inline-size: 0;
+}
+
+.baui-chat-header-text {
+	flex: 1 1 10rem;
+	min-inline-size: 0;
+
+	& > p {
+		margin: var(--baui-space-2) 0 0;
+		font-size: var(--baui-text-md);
+		color: var(--baui-mute);
+	}
+}
+
+.baui-chat-header-end {
+	display: flex;
+	flex: none;
+	gap: var(--baui-space-6);
+}
