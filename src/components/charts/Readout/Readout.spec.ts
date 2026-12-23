@@ -1,3 +1,4 @@
+import { bounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
@@ -147,4 +148,71 @@ test("without scripts the plot stays still, and the table keeps every value eith
 		await expect(chart.getByRole("rowheader")).toHaveCount(5);
 		await expect(chart.getByRole("cell", { name: "160 W", exact: true })).toBeVisible();
 	}
+});
+
+const mountBars = (page: Page, colorScheme: string | null, options: { dir?: string; overview?: boolean }) =>
+	mountUI(
+		page,
+		`import Chart from "./src/components/charts/Chart";
+		import { series } from "./tests/chartData";
+		render(h(Chart, { ...series, variant: "bar", ...${JSON.stringify(options)} }));`,
+		colorScheme,
+	);
+
+for (const dir of ["ltr", "rtl"] as const) {
+	test(`the readout of bars covers the slot under the pointer (${dir})`, async ({ colorScheme, page }) => {
+		await mountBars(page, colorScheme, { dir });
+		await expect(readout(page)).toHaveCount(0);
+		for (const [index, text] of days.entries()) {
+			const slot = await bounds(page.locator(".baui-chart-bars > div").nth(index));
+			const { left, width } = slot;
+			await page.mouse.move(left + width / 2, slot.top + slot.height / 2);
+			await expect(readout(page)).toHaveText(text);
+			await expect(readout(page).locator(".baui-tooltip")).toBeInViewport({ ratio: 1 });
+			const band = await bounds(page.locator(".baui-chart-band"));
+			expect(Math.abs(band.left - left)).toBeLessThan(1);
+			expect(Math.abs(band.width - width)).toBeLessThan(1);
+		}
+		await page.mouse.move(1, 1);
+		await page.keyboard.press("Tab");
+		await expect(readout(page)).toHaveText(wed);
+		await page.keyboard.press(dir === "rtl" ? "ArrowLeft" : "ArrowRight");
+		await expect(readout(page)).toHaveText(thu);
+	});
+}
+
+test("a bar overview keeps one readout, which follows the shape on screen", async ({ colorScheme, page }) => {
+	await mountBars(page, colorScheme, { overview: true });
+	await expect(page.getByRole("slider")).toHaveCount(1);
+	const lines = await page.locator(".baui-chart-lines").isVisible();
+	await page.keyboard.press("Tab");
+	await expect(readout(page).locator("visible=true")).toHaveCount(1);
+	await expect(page.locator(".baui-chart-band")).toHaveCount(lines ? 0 : 1);
+	await expect(page.locator(".baui-chart-dot").first()).toBeVisible({ visible: lines });
+});
+
+test("a tap or Enter hands over the picked point", async ({ colorScheme, hasTouch, page }) => {
+	await mountUI(
+		page,
+		`import { useState } from "react";
+		import Chart from "./src/components/charts/Chart";
+		import { series } from "./tests/chartData";
+		const App = () => {
+			const [picked, setPicked] = useState([]);
+			return h("div", null,
+				h(Chart, { ...series, variant: "bar", onPointSelect: (index) => setPicked((all) => [...all, index]) }),
+				h("output", null, picked.join(" ")));
+		};
+		render(h(App));`,
+		colorScheme,
+	);
+	const slot = await bounds(page.locator(".baui-chart-bars > div").nth(1));
+	await press(page, hasTouch, slot.left + slot.width / 2, slot.top + slot.height / 2);
+	await expect(page.locator("output")).toHaveText("1");
+	await page.keyboard.press("ArrowRight");
+	await expect(page.getByRole("slider")).toHaveValue("2");
+	await expect(page.locator("output")).toHaveText("1");
+	await page.keyboard.press("Enter");
+	await expect(page.locator("output")).toHaveText("1 2");
+	await expect(page.locator(".baui-chart-scrub")).toHaveCSS("cursor", "pointer");
 });

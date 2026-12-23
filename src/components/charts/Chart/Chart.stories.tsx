@@ -1,8 +1,12 @@
 import * as ar from "@stories/arabic";
 import { example, translated } from "@stories/example";
 import { sales } from "@stories/samples";
+import { useState } from "react";
+import { fn } from "storybook/test";
 
+import Text from "@/components/foundations/Text";
 import Panel from "@/components/layout/Panel";
+import Stack from "@/components/layout/Stack";
 
 import Chart from "./Chart";
 
@@ -28,6 +32,7 @@ export const Playground = example(
 		},
 		formatValue: { control: "select", options: ["USD", "Number"], mapping: { USD: currency, Number: String } },
 		max: { control: { type: "number", min: 1 } },
+		onPointSelect: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } },
 	},
 );
 
@@ -124,6 +129,68 @@ export const StackedBars = {
 				variant="bar"
 				stacked
 			/>
+		</Panel>
+	),
+};
+
+/** A goal as a line across the plot, named above it. The scale makes room for it. */
+export const Goal = {
+	render: () => (
+		<Panel>
+			<Chart
+				{...shared}
+				data={now.map((value, index) => ({ ...fortnight(index), value }))}
+				limit={4000}
+				limitLabel="Daily goal $4,000"
+				summary="Revenue reached the daily goal of $4,000 on 7 of 14 days."
+				variant="bar"
+			/>
+		</Panel>
+	),
+};
+
+const weekday = new Intl.DateTimeFormat("en-US", {
+	weekday: "long",
+	month: "long",
+	day: "numeric",
+	timeZone: "UTC",
+});
+
+/** Short dates under the plot. A click, a tap or Enter on a day hands over its index. */
+export const PickAPoint = {
+	render: function Days() {
+		const [picked, setPicked] = useState<number>();
+		return (
+			<Panel>
+				<Stack>
+					<Chart
+						{...shared}
+						data={now.map((value, index) => ({
+							label: weekday.format(Date.UTC(2026, 11, index + 1)),
+							tick: "major",
+							tickLabel: String(index + 1),
+							value,
+						}))}
+						summary="Revenue peaked at $5,240 on December 11."
+						variant="bar"
+						onPointSelect={setPicked}
+					/>
+					<Text aria-live="polite">
+						{picked === undefined
+							? "Pick a day to see its orders."
+							: `Orders of December ${String(picked + 1)}`}
+					</Text>
+				</Stack>
+			</Panel>
+		);
+	},
+};
+
+/** While data loads, the grid holds the place of the chart, so nothing moves when the data arrives. */
+export const Loading = {
+	render: () => (
+		<Panel>
+			<Chart {...shared} data={[]} summary="Loading revenue" aria-busy />
 		</Panel>
 	),
 };

@@ -30,10 +30,57 @@
 	min-block-size: clamp(15rem, 28vw, 26rem);
 }
 
-.baui-chart-zero {
+/* The limit runs over lines and bars, with a rim in the color of the panel that sets it apart. It is a
+   background, which browsers leave out in print unless told otherwise. */
+.baui-chart-limit {
 	position: absolute;
 	inset-inline: 0;
-	border-block-end: 1px solid var(--baui-edge);
+	block-size: 2px;
+	outline: 1px solid var(--baui-panel);
+	print-color-adjust: exact;
+	background: var(--baui-ink);
+	translate: 0 50%;
+}
+
+.baui-chart figcaption {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8) var(--baui-space-20);
+}
+
+/* The note shows a piece of the line it names. */
+.baui-chart-note {
+	display: flex;
+	gap: var(--baui-field-gap);
+	align-items: center;
+	font-size: var(--baui-text-sm);
+	color: var(--baui-mute);
+
+	&::before {
+		flex: none;
+		inline-size: var(--baui-space-20);
+		content: "";
+		border-block-start: 2px solid var(--baui-ink);
+	}
+}
+
+/* The text of a loading chart stands on its grid. */
+.baui-chart-wait {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline: 0;
+	inline-size: fit-content;
+	padding-inline: var(--baui-space-12);
+	margin-inline: auto;
+	font-size: var(--baui-text-md);
+	text-align: center;
+	background: var(--baui-panel);
+	translate: 0 -50%;
+}
+
+/* No values to list yet. The toggle keeps its place, so the height stays when they arrive. */
+.baui-chart:has(.baui-chart-wait) > :where(details, a) {
+	visibility: hidden;
 }
 
 .baui-chart[data-overview="true"] .baui-chart-plot {
@@ -45,29 +92,31 @@
 	inset: 0;
 }
 
-.baui-chart-lines,
-.baui-chart-axis {
+.baui-chart[aria-busy="true"] .baui-chart-layers {
+	animation: baui-pulse var(--baui-wait) ease-in-out infinite alternate;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation: none;
+	}
+}
+
+/* Without motion, the last known data steps back instead. */
+@media (prefers-reduced-motion: reduce) {
+	:where(.baui-chart[aria-busy="true"]) .baui-chart-layers > :not(.baui-chart-axis) {
+		opacity: 0.5;
+	}
+}
+
+.baui-chart-axis span {
+	inset-inline-start: calc(-1 * var(--baui-chart-gutter));
+}
+
+.baui-chart-lines {
 	position: absolute;
 	inset: 0;
 	inline-size: 100%;
 	block-size: 100%;
 	overflow: visible;
-}
-
-.baui-chart-axis div {
-	position: absolute;
-	inset-inline: 0;
-	border-block-end: 1px dashed color-mix(in srgb, var(--baui-ink) 12%, transparent);
-
-	&:where([data-base="true"]) {
-		border-block-end-style: solid;
-	}
-}
-
-.baui-chart-axis span {
-	position: absolute;
-	inset-inline-start: calc(-1 * var(--baui-chart-gutter));
-	translate: 0 -55%;
 }
 
 .baui-chart-ticks {
@@ -146,7 +195,11 @@
 			padding-block-start: var(--baui-chart-overview-top);
 		}
 
-		& :where(.baui-chart-comparison, .baui-chart-bars, .baui-chart-ticks[data-bars="true"], .baui-chart-key) {
+		& .baui-chart-note {
+			margin-block-end: var(--baui-space-10);
+		}
+
+		& :where(.baui-chart-comparison, .baui-chart-bars, [data-bars="true"], .baui-chart-key) {
 			display: none;
 		}
 
@@ -157,7 +210,7 @@
 }
 
 @media (width >= 39rem) {
-	.baui-chart[data-variant="bar"] :where(.baui-chart-lines, .baui-chart-ticks[data-bars="false"]) {
+	.baui-chart[data-variant="bar"] :where(.baui-chart-lines, [data-bars="false"]) {
 		display: none;
 	}
 }
@@ -170,8 +223,8 @@
 }
 
 @media (forced-colors: active) {
-	/* The grid stays behind the lines and the guide. */
-	.baui-chart-axis div {
-		border-color: GrayText;
+	.baui-chart-limit {
+		outline-color: Canvas;
+		background: CanvasText;
 	}
 }
