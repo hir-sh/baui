@@ -19,13 +19,82 @@
 	}
 }
 
+/* How far an edge fades out while more columns follow there. */
+@property --baui-table-before {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --baui-table-after {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0;
+}
+
+/* The scroll position sets both, so a table that fits never fades. Columns that stay in view fade the ones beside them. */
+@supports (animation-timeline: scroll(self inline)) {
+	.baui-table-scroll {
+		--baui-table-from: var(--baui-table-before);
+		--baui-table-to: var(--baui-table-after);
+
+		/* Written out, because Lightning CSS puts the timeline into the shorthand, where browsers reject it. */
+		animation-name: baui-table-before, baui-table-after;
+		animation-timing-function: linear;
+		animation-fill-mode: both;
+		animation-timeline: scroll(self inline);
+		animation-range:
+			0 var(--baui-space-24),
+			calc(100% - var(--baui-space-24)) 100%;
+
+		&:is([data-sticky-column="first"], [data-sticky-column="both"]) {
+			--baui-table-from: 0rem;
+		}
+
+		&:is([data-sticky-column="last"], [data-sticky-column="both"]) {
+			--baui-table-to: 0rem;
+		}
+
+		/* A focus ring shows in full. */
+		@media (forced-colors: none) {
+			&:where(:not(:focus-visible, :has(:focus-visible))) {
+				--baui-table-toward: right;
+				mask-image: linear-gradient(
+					to var(--baui-table-toward),
+					transparent,
+					#000000 var(--baui-table-from) calc(100% - var(--baui-table-to)),
+					transparent
+				);
+
+				&:dir(rtl) {
+					--baui-table-toward: left;
+				}
+			}
+		}
+	}
+}
+
+@supports not (animation-timeline: scroll(self inline)) {
+	.baui-table-scroll {
+		--baui-table-before: var(--baui-space-8);
+		--baui-table-after: var(--baui-space-8);
+	}
+}
+
+@keyframes baui-table-before {
+	to {
+		--baui-table-before: var(--baui-space-24);
+	}
+}
+
+@keyframes baui-table-after {
+	from {
+		--baui-table-after: var(--baui-space-24);
+	}
+}
+
 /* A totals row. The last row above it is as tall as the others. Records drop the empty cells that only fill it. */
 .baui-table {
-	/* Records set these. They have no columns, so the first one is none there. */
-	--baui-table-columns: initial;
-	--baui-table-field: initial;
-	--baui-table-field-align: initial;
-
 	& :where(tbody:has(~ tfoot) > tr > *) {
 		padding-block-end: var(--baui-table-pad);
 	}
@@ -48,6 +117,21 @@
 
 	& :where(tfoot > tr > :empty:not([hidden])) {
 		display: var(--baui-table-columns, table-cell);
+	}
+}
+
+/* The only button of a cell adds no height to its row. A quiet one starts at the text edge of the column, and its fill hangs into the padding. */
+.baui-table :where(tbody, tfoot) :where(:not([data-cell="select"], [data-cell="actions"])) > .baui-action:only-child {
+	--baui-table-outset: min(var(--baui-table-side), var(--baui-space-12));
+
+	/* None is no margin, so in a record the button takes its full height. */
+	margin-block: var(--baui-table-columns, calc(-1 * var(--baui-table-pad)));
+
+	&:where([data-variant="quiet"]) {
+		justify-content: var(--baui-table-field-align, start);
+		max-inline-size: calc(100% + 2 * var(--baui-table-outset));
+		padding-inline: var(--baui-table-outset);
+		margin-inline: calc(-1 * var(--baui-table-outset));
 	}
 }
 
@@ -83,58 +167,8 @@
 }
 
 /* Cells that stay in view need the color of their row. A table outside a panel can set its own. */
-:where(.baui-table-scroll) > .baui-table {
-	--baui-table-row: var(--baui-panel);
-
-	& > :where(thead) > :where(tr) > * {
-		--baui-table-row: var(--baui-soft);
-	}
-}
-
-.baui-table :where(tbody tr:has(> :first-child input[type="checkbox"]:not([role="switch"]):checked)) {
+.baui-table > :where(thead) > :where(tr) > * {
 	--baui-table-row: var(--baui-soft);
-	background: var(--baui-table-row);
-}
-
-/* The hidden header of plain records stays hidden. */
-:where(.baui-table-scroll[data-sticky-header]) > .baui-table {
-	--baui-table-header: sticky;
-
-	& > thead {
-		position: var(--baui-table-header);
-		inset-block-start: 0;
-		z-index: 2;
-	}
-
-	/* It covers the rows behind the rounded corners too, and rows fade out below it. WebKit measures a layer in the thead against the whole table, so the layer belongs to the header row. */
-	& > thead > :where(tr) {
-		position: relative;
-
-		&::after {
-			position: absolute;
-			inset-block: 0 calc(-1 * var(--baui-space-8));
-			inset-inline: 0;
-			z-index: -1;
-			pointer-events: none;
-			content: "";
-			background: linear-gradient(to top, transparent, var(--baui-table-row) var(--baui-space-8));
-
-			@media (forced-colors: active) {
-				inset-block-end: -1px;
-				background: Canvas;
-				border-block-end: 1px solid CanvasText;
-			}
-		}
-	}
-}
-
-/* The controls above records wrap to as many as three lines. What gets focus in a record scrolls clear of all three. */
-@container (width < 44rem) {
-	:where(.baui-table-scroll[data-sticky-header]) > .baui-table[data-compact="controls"] {
-		& :where(tbody, tfoot) :where(a, button, input, select, textarea, summary, [tabindex]) {
-			scroll-margin-block-start: calc(2.5 * var(--baui-target));
-		}
-	}
 }
 
 /* A first column of checkboxes keeps the next column too. A cell across several columns scrolls along. With large text on a phone a kept column would cover the others, so all of them scroll. */
@@ -171,7 +205,7 @@
 			position: absolute;
 			inset-block: 0;
 			inset-inline-start: 100%;
-			inline-size: var(--baui-space-8);
+			inline-size: var(--baui-table-before);
 			pointer-events: none;
 			content: var(--baui-table-columns, "");
 			background: linear-gradient(to right, var(--baui-table-row), transparent);
@@ -188,6 +222,7 @@
 
 		&:last-child::after {
 			inset-inline: auto 100%;
+			inline-size: var(--baui-table-after);
 		}
 	}
 }

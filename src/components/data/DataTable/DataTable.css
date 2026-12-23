@@ -7,14 +7,14 @@
 	border-spacing: 0;
 	border-collapse: separate;
 
+	@container (width >= 57rem) {
+		--baui-table-side: var(--baui-space-16);
+	}
+
 	& :where(th, td) {
-		padding: var(--baui-table-pad) var(--baui-space-8);
+		padding: var(--baui-table-pad) var(--baui-table-side);
 		font-weight: var(--baui-weight-500);
 		text-align: inherit;
-
-		@container (width >= 57rem) {
-			padding-inline: var(--baui-space-16);
-		}
 	}
 
 	& :where(thead th, [data-cell="date"], [aria-busy="true"] > :is(tbody, tfoot)) {
@@ -27,7 +27,7 @@
 	}
 
 	& :where(tbody tr:not([hidden]) ~ tr > *) {
-		border-block-start: 1px solid var(--baui-line);
+		border-block-start: 1px solid var(--baui-table-line, var(--baui-line));
 	}
 
 	& :where(tbody tr:nth-last-child(1 of :not([hidden])) > *) {
@@ -72,6 +72,8 @@
 			--baui-table-field: flex;
 			--baui-table-field-align: end;
 			--baui-table-columns: none;
+			--baui-table-record: var(--baui-hover);
+			--baui-table-side: 0rem;
 			display: block;
 			overflow-wrap: anywhere;
 
@@ -101,7 +103,7 @@
 				align-items: center;
 				padding-block-start: var(--baui-row-pad);
 				font-size: var(--baui-table-label);
-				border-block-start: 1px solid var(--baui-line);
+				border-block-start: 1px solid var(--baui-table-line, var(--baui-line));
 			}
 
 			& :where(:is(tbody, tfoot) tr > *) {
