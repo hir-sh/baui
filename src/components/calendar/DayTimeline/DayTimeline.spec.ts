@@ -106,3 +106,27 @@ for (const [lang, times] of [
 		}
 	});
 }
+
+// The middle of the first line of a text.
+const firstLine = (text: Locator) =>
+	text.evaluate((node) => {
+		const range = document.createRange();
+		range.selectNodeContents(node);
+		const [line] = range.getClientRects();
+		return line ? (line.top + line.bottom) / 2 : Number.NaN;
+	});
+
+test("a time lines up with its card's first line, with or without a second one", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 320, height: 700 });
+	const events = [
+		at("Launch", "2026-12-10T09:30", "post"),
+		at("Stocktake", "2026-12-10T13:00", "unknown"),
+		at("Behind the counter with a much longer title", "2026-12-10T17:00", "unknown"),
+	];
+	await openUI(page, h(EventCalendar, { ...props, events, now: "2026-12-11T08:00" }), colorScheme);
+	const rows = page.locator(".baui-day-timeline > ol > li");
+	for (const [index, { title }] of events.entries()) {
+		const time = await firstLine(rows.nth(index).locator("> span"));
+		expect(Math.abs(time - (await firstLine(rows.nth(index).getByText(title).first()))), title).toBeLessThan(2);
+	}
+});

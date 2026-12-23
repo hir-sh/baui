@@ -30,6 +30,11 @@
 		white-space: nowrap;
 	}
 
+	/* An event without a known category has one line beside its mark. The time follows it. */
+	& > ol > li:where(:has(> ul > :first-child:not([data-tone]))) > span {
+		padding-block-start: calc(var(--baui-space-12) + (var(--baui-event-mark) - 1lh) / 2);
+	}
+
 	& > ol > li > ul {
 		display: grid;
 		gap: var(--baui-space-8);
