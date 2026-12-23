@@ -1,5 +1,7 @@
+import { bounds, textBounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
+import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
@@ -51,7 +53,14 @@ test("dates keep their own line in every column at 200% text and mark today and 
 	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
 	const selected = page.locator("td[data-selected=true]");
 	await expect(selected).toHaveCSS(forced ? "border-top-style" : "box-shadow", forced ? "double" : /inset/u);
-	await expect(today.locator("span")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+	const date = today.locator("span");
+	await expect(date).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+	// Forced colors paint the page color behind text, which hid the number in its circle.
+	await date.scrollIntoViewIfNeeded();
+	const [circle, text] = [await bounds(date), await textBounds(date)];
+	expect(await painted(page, text.left + 1, text.top + 1)).toEqual(
+		await painted(page, (circle.left + circle.right) / 2, circle.top + 4),
+	);
 });
 
 test("focus follows the keys inside a shadow root, also into another month", async ({ colorScheme, page }) => {
