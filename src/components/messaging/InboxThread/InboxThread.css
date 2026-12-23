@@ -1,7 +1,10 @@
+/* The name and the preview set the measure of a row. The portrait and the checkbox center on them, so they stay beside
+   the name when a status makes the row taller. */
 .baui-inbox-item {
-	position: relative;
+	--baui-thread-lines: calc((var(--baui-text-lg) + var(--baui-text-md)) * var(--baui-leading) + var(--baui-space-2));
+	--baui-thread-hover: var(--baui-soft);
 	display: flex;
-	align-items: center;
+	align-items: start;
 	min-inline-size: 0;
 	border-radius: var(--baui-radius);
 	corner-shape: var(--baui-card-shape);
@@ -11,22 +14,27 @@
 		margin-inline-end: calc(-1 * var(--baui-space-10));
 	}
 
-	/* The open row is filled. Next to checkboxes only the checked rows are, so it doesn't look selected. */
-	&:has(:checked, > :where([aria-current]:not([aria-current="false"])):only-child) {
-		background: var(--baui-soft);
+	&:has(.baui-thread-summary) .baui-choice {
+		margin-block-start: calc(var(--baui-space-12) + (var(--baui-thread-lines) - var(--baui-target)) / 2);
 	}
 
-	/* A bar along the row's edge marks the open one without cutting the corners. */
-	&:has(> [aria-current]:not([aria-current="false"]))::before {
-		position: absolute;
-		inset-block: var(--baui-space-12);
-		inset-inline-start: 0;
-		inline-size: var(--baui-space-2);
-		content: "";
-		background: var(--baui-ink);
-		border-radius: var(--baui-pill);
+	/* The open row is filled, also under the pointer. Next to checkboxes only the checked rows are, so it doesn't look
+	   selected. */
+	&:has(:checked, > :where([aria-current]:not([aria-current="false"])):only-child) {
+		--baui-thread-hover: transparent;
+		background: var(--baui-hover);
+	}
 
-		@media (forced-colors: active) {
+	/* Forced colors drop the fill, so a bar along the row's edge marks the open one without cutting the corners. */
+	@media (forced-colors: active) {
+		position: relative;
+
+		&:has(> [aria-current]:not([aria-current="false"]))::before {
+			position: absolute;
+			inset-block: var(--baui-space-12);
+			inset-inline-start: 0;
+			inline-size: var(--baui-space-3);
+			content: "";
 			background: Highlight;
 		}
 	}
@@ -36,7 +44,7 @@
 	display: flex;
 	flex: 1;
 	gap: var(--baui-item-gap);
-	align-items: center;
+	align-items: start;
 	min-inline-size: 0;
 	min-block-size: var(--baui-target);
 	padding: var(--baui-space-12);
@@ -51,12 +59,22 @@
 
 	@media (hover: hover) {
 		&:hover {
-			background: var(--baui-hover);
+			background: var(--baui-thread-hover);
 		}
 	}
 
 	&:active {
 		background: var(--baui-pressed);
+	}
+}
+
+.baui-thread-avatar {
+	display: flex;
+	flex: none;
+	align-items: center;
+
+	&:has(+ .baui-thread-content > .baui-thread-summary) {
+		block-size: var(--baui-thread-lines);
 	}
 }
 
@@ -81,6 +99,14 @@
 		flex-basis: 100%;
 		order: 1;
 	}
+
+	.baui-inbox-item:has(.baui-thread-summary) .baui-choice {
+		margin-block-start: 0;
+	}
+
+	.baui-inbox-item .baui-thread-avatar {
+		block-size: auto;
+	}
 }
 
 .baui-thread-heading {
@@ -93,8 +119,16 @@
 	font-variant-numeric: tabular-nums;
 
 	& bdi {
-		font-weight: var(--baui-weight-620);
+		font-weight: var(--baui-weight-560);
 		color: var(--baui-ink);
+	}
+
+	/* The open thread and those with unread messages. */
+	[aria-current]:not([aria-current="false"]) &,
+	.baui-thread:has(.baui-thread-unread, .baui-thread-count) & {
+		& bdi {
+			font-weight: var(--baui-weight-620);
+		}
 	}
 }
 
@@ -146,10 +180,13 @@
 }
 
 .baui-thread-status {
-	/* A neutral badge would vanish on the fill of an open, checked or hovered row. */
-	--baui-control: var(--baui-pressed);
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-6);
 	margin-block-start: var(--baui-space-6);
+
+	/* A neutral badge would vanish on the fill of an open, checked, hovered or pressed row. */
+	.baui-inbox-item:has(:checked, > :where([aria-current]:not([aria-current="false"])), > :is(:hover, :active)) & {
+		--baui-soft: var(--baui-pressed);
+	}
 }
