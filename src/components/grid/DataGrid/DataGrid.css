@@ -1,10 +1,68 @@
-/* The table brings its own look. The grid only spaces the parts around it. */
+/* The table brings its own look. The grid spaces the parts around it and keeps the row below it quiet. */
 .baui-data-grid:where(:not([hidden])) {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--baui-space-16);
+	gap: var(--baui-space-24);
+
+	& > .baui-pagination {
+		font-size: var(--baui-text-sm);
+
+		& > :is(.baui-pagination-range, .baui-pagination-size) {
+			color: var(--baui-mute);
+		}
+
+		/* The range starts the line and the page size follows at its end. */
+		@container (width < 60rem) {
+			& > .baui-pagination-range {
+				flex: 1 1 max-content;
+				order: -2;
+				text-align: start;
+			}
+
+			& > .baui-pagination-size {
+				flex: 0 1 auto;
+				order: -2;
+			}
+		}
+
+		/* On narrow screens the pages take a line of their own below both. */
+		@container (width < 44rem) {
+			&::before {
+				flex: 1 0 100%;
+				order: -1;
+				margin-block-end: calc(-1 * var(--baui-space-6));
+				content: "";
+			}
+		}
+
+		/* As wide as its number, which needs no room for long names. */
+		& select {
+			min-inline-size: 0;
+		}
+	}
 }
 
+/* A row that waits is as high as a row of text, so nothing moves when the first rows arrive. */
 .baui-data-grid-wait {
 	min-inline-size: var(--baui-space-32);
+	block-size: 0.7lh;
+	margin-block: 0.15lh;
+
+	/* A status is a Badge. */
+	[data-cell="status"] > & {
+		inline-size: 5rem;
+		block-size: calc(1lh + var(--baui-space-8));
+		margin-block: 0;
+		border-radius: var(--baui-pill);
+	}
+
+	/* Numbers are short and end at the edge of their column. */
+	:is(:last-child:not(:only-child), [data-cell="amount"], [data-align="end"]) > & {
+		inline-size: var(--baui-space-48);
+		margin-inline-start: auto;
+	}
+}
+
+.baui-data-grid-none {
+	color: var(--baui-mute);
 }

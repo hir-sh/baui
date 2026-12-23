@@ -97,7 +97,7 @@ const bodyRows = <Row,>({ columns, rowId }: Body<Row>, shown: readonly Row[]) =>
 		</tr>
 	));
 
-// A record gives a cell only the room of its content, so a placeholder brings its own width.
+// It takes the room of one line of text. A record gives a cell only the width of its content, so it brings its own.
 const wait = () => <Skeleton className="baui-data-grid-wait" />;
 
 // Placeholders keep the height of a full page until the first rows arrive.
@@ -123,20 +123,36 @@ const totals = <Row,>({ columns, rows }: Body<Row>, loading: boolean) =>
 		</tfoot>
 	);
 
-const table = <Row,>(body: Body<Row>, view: View<Row>, sortName: string | undefined) => {
+// Zeros in the totals and below the table would look like a failed load.
+const message = (columns: number, text: ReactNode) => (
+	<tr>
+		<td className="baui-data-grid-none" colSpan={columns}>
+			{text}
+		</td>
+	</tr>
+);
+
+const table = <Row,>(body: Body<Row>, view: View<Row>, sortName: string | undefined, status: ReactNode) => {
 	const loading = view.busy && body.rows.length === 0;
 	return (
 		<DataTable {...view.table} compact={body.columns.some(({ slot }) => slot !== undefined) && "controls"}>
 			<thead>{headerRow(body.columns, view, sortName)}</thead>
-			<tbody>{loading ? placeholders(body.columns, view.pageSize ?? 5) : bodyRows(body, view.shown)}</tbody>
-			{totals(body, loading)}
+			<tbody>
+				{loading && placeholders(body.columns, view.pageSize ?? 5)}
+				{view.empty ? message(body.columns.length, status) : bodyRows(body, view.shown)}
+			</tbody>
+			{!view.empty && totals(body, loading)}
 		</DataTable>
 	);
 };
 
 // The numbers of rows that are still loading, or that failed to load, would be wrong.
-const statusText = <Row,>(labels: PagerProps["labels"], view: View<Row>, failed: boolean) =>
-	view.busy ? labels.loading : !failed && labels.range(...view.range);
+const statusText = <Row,>(labels: PagerProps["labels"], view: View<Row>, failed: boolean) => {
+	if (view.busy) {
+		return labels.loading;
+	}
+	return !failed && ((view.empty ? labels.none : undefined) ?? labels.range(...view.range));
+};
 
 const pages = (pager: ReturnType<typeof usePager>, status: string | false | undefined) =>
 	pager && <Pagination {...pager} range={filled(status) ? <span aria-hidden="true">{status}</span> : undefined} />;
@@ -164,8 +180,8 @@ const DataGrid = <Row,>({
 			<p aria-live="polite" className="baui-sr">
 				{status}
 			</p>
-			{replaced ? instead : table({ columns, rowId, rows }, view, sortName)}
-			{(!replaced || (view.elsewhere && !failed)) && pages(pager, !replaced && status)}
+			{replaced ? instead : table({ columns, rowId, rows }, view, sortName, status)}
+			{!failed && (!view.empty || view.elsewhere) && pages(pager, !view.empty && status)}
 		</div>
 	);
 };

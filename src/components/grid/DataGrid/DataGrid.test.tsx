@@ -101,7 +101,7 @@ it("replaces the table while it is empty or failed, and holds its place while lo
 	update({ empty: <p>No items yet</p> });
 	expect(ids()).toBe("12345");
 	update({ rows: [] });
-	expect(screen.getAllByRole("row")).toHaveLength(1);
+	expect(screen.getByRole("cell", { name: "0–0 of 0" })).toBeVisible();
 	update({ "aria-busy": "true", empty: <p>No items yet</p>, pageSize: 3, rows: [] });
 	expect(screen.queryByText("No items yet")).not.toBeInTheDocument();
 	expect(status(container)).toBe("Loading items");
@@ -120,6 +120,24 @@ it("replaces the table while it is empty or failed, and holds its place while lo
 	expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
 	update({ error: false });
 	expect(ids()).toBe("12345");
+});
+
+it("says in the table that there are no rows, without totals or pages", () => {
+	const columns = [
+		{ id: "name", header: "Name", footer: "Total" },
+		{ id: "units", header: "In stock" },
+	];
+	const none = { ...labels, none: "No items yet" };
+	const { container, update } = setup({ columns, labels: none, pageSize: 2, pageSizes: [2, 10], rows: [] });
+	expect(screen.getByRole("cell", { name: "No items yet" })).toHaveAttribute("colspan", "2");
+	expect(status(container)).toBe("No items yet");
+	expect(container.querySelector("tfoot")).not.toBeInTheDocument();
+	expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+	update({ columns, labels: none, pageSize: 2, pageSizes: [2, 10] });
+	expect(screen.queryByText("No items yet")).not.toBeInTheDocument();
+	expect(status(container)).toBe("1–2 of 5");
+	expect(container.querySelector("tfoot")).toBeInTheDocument();
+	expect(screen.getByRole("navigation")).toBeInTheDocument();
 });
 
 it("announces no rows when loading failed, neither none nor the ones it no longer shows", () => {
