@@ -1,9 +1,9 @@
-import { type ComponentPropsWithRef, type ReactNode } from "react";
+import { type ComponentPropsWithRef, type ReactNode, useId } from "react";
 
 import { classes } from "@/shared/classes";
 
 type MessageProps = ComponentPropsWithRef<"article"> & {
-	/** Visible name, also on your own messages. Omit it only for a system note. */
+	/** Visible name, also on your own messages. Omit it only for a system note or a draft. */
 	sender?: ReactNode;
 	/** Details beside the sender, such as a time element. */
 	meta?: ReactNode;
@@ -19,6 +19,8 @@ type MessageProps = ComponentPropsWithRef<"article"> & {
 	error?: ReactNode;
 	/** Buttons for this message, such as Retry, Copy or Delete. */
 	actions?: ReactNode;
+	/** Says that this reply is not sent yet, such as "Suggested reply, waiting for your OK". Frames the text and its actions with a dashed edge and describes the message. */
+	draft?: ReactNode;
 };
 
 const note = (error: ReactNode, status: ReactNode) => {
@@ -40,9 +42,11 @@ const details = ({ actions, error, status }: Pick<MessageProps, "actions" | "err
 /** One message in a ChatLog. Set aria-busy while its text streams in. */
 const ChatMessage = ({
 	actions,
+	"aria-describedby": describedBy,
 	avatar,
 	children,
 	className,
+	draft,
 	error,
 	meta,
 	outgoing,
@@ -50,29 +54,40 @@ const ChatMessage = ({
 	status,
 	system,
 	...props
-}: MessageProps) => (
-	<article
-		className={classes("baui-chat-message", className)}
-		data-outgoing={outgoing}
-		data-system={system}
-		{...props}
-	>
-		{Boolean(avatar) && <span className="baui-chat-avatar">{avatar}</span>}
-		<div className="baui-chat-content">
-			<div className="baui-chat-bubble">
-				{[sender, meta].some(Boolean) && (
-					<header>
-						<bdi>{sender}</bdi>
-						{meta}
-					</header>
-				)}
-				<div className="baui-chat-body" dir="auto">
-					{children}
+}: MessageProps) => {
+	const draftId = useId();
+	const held = Boolean(draft);
+	return (
+		<article
+			aria-describedby={[describedBy, held && draftId].filter(Boolean).join(" ") || undefined}
+			className={classes("baui-chat-message", className)}
+			data-draft={held || undefined}
+			data-outgoing={outgoing}
+			data-system={system}
+			{...props}
+		>
+			{Boolean(avatar) && <span className="baui-chat-avatar">{avatar}</span>}
+			<div className="baui-chat-content" data-tone={held ? "mint" : undefined}>
+				<div className="baui-chat-bubble">
+					{held && (
+						<p className="baui-chat-draft" id={draftId}>
+							{draft}
+						</p>
+					)}
+					{[sender, meta].some(Boolean) && (
+						<header>
+							<bdi>{sender}</bdi>
+							{meta}
+						</header>
+					)}
+					<div className="baui-chat-body" dir="auto">
+						{children}
+					</div>
 				</div>
+				{details({ actions, error, status })}
 			</div>
-			{details({ actions, error, status })}
-		</div>
-	</article>
-);
+		</article>
+	);
+};
 
 export default ChatMessage;

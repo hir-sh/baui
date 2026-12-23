@@ -31,6 +31,16 @@
 	}
 }
 
+.baui-chat-draft {
+	display: flex;
+	gap: var(--baui-space-6);
+	align-items: center;
+	margin-block: 0 var(--baui-space-6);
+	font-size: var(--baui-text-sm);
+	font-weight: var(--baui-weight-620);
+	color: var(--baui-warning);
+}
+
 .baui-chat-avatar {
 	display: flex;
 	flex: none;
@@ -49,6 +59,23 @@
 
 	[data-system="true"] > & {
 		justify-items: center;
+	}
+
+	/* A reply that waits for approval: one dashed frame holds the note, the text and its actions. */
+	[data-draft="true"] > & {
+		justify-items: start;
+		padding: var(--baui-space-12) var(--baui-space-16);
+		border: var(--baui-space-2) dashed var(--baui-tone-edge);
+		border-radius: var(--baui-radius);
+		corner-shape: var(--baui-card-shape);
+
+		@container (width < 14rem) {
+			padding-inline: var(--baui-space-8);
+		}
+
+		&:has(> footer > .baui-chat-error) {
+			border-color: var(--baui-red);
+		}
 	}
 }
 
@@ -69,11 +96,16 @@
 		background: var(--baui-chat-tint);
 	}
 
-	[data-system="true"] > .baui-chat-content > & {
+	/* Forced colors would show the transparent border around a text without a bubble. */
+	:is([data-draft="true"], [data-system="true"]) > .baui-chat-content > & {
 		padding: 0;
+		background: none;
+		border: 0;
+	}
+
+	[data-system="true"] > .baui-chat-content > & {
 		font-size: var(--baui-text-sm);
 		color: var(--baui-mute);
-		background: none;
 	}
 
 	& > header {
@@ -137,6 +169,12 @@
 	[data-outgoing="true"] > .baui-chat-content > & {
 		justify-content: end;
 	}
+
+	[data-draft="true"] > .baui-chat-content > & {
+		justify-content: start;
+		padding-inline: 0;
+		margin-block-start: var(--baui-space-8);
+	}
 }
 
 .baui-chat-error {
@@ -178,4 +216,9 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-4);
+
+	/* Filled buttons need more room between them than quiet ones. */
+	[data-draft="true"] & {
+		gap: var(--baui-space-8);
+	}
 }

@@ -12,7 +12,7 @@ export default { title: "Messaging/ChatLog", component: ChatLog };
 
 export const Playground = example(
 	"ChatLog",
-	{ ...conversation, followLatest: true, typing: "Avery is typing" },
+	{ ...conversation, followLatest: true, latestLabel: "Latest messages", typing: "Avery is typing" },
 	(props) => (
 		<Panel>
 			<ChatLog {...props}>{props.lang === "ar" ? ar.history : history}</ChatLog>
@@ -22,6 +22,7 @@ export const Playground = example(
 
 export const Translated = translated(Playground, {
 	"aria-label": "محادثة بخصوص الطلب رقم ١٠٤٢",
+	latestLabel: "أحدث الرسائل",
 	typing: "ليلى تكتب الآن",
 });
 

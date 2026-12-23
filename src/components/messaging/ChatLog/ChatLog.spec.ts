@@ -1,7 +1,8 @@
 import { bounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
-import { checkFocus, checkReducedMotion } from "@e2e/checks";
+import { checkFocus, checkReducedMotion, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
 import { checkRing, checkScrollFade, tall } from "@e2e/scrollFade";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -108,4 +109,51 @@ test("the day and the typing note keep whole words at 200% text", async ({ color
 	await openUI(page, h(Panel, null, log), colorScheme);
 	await enlarge(page, 320);
 	expect(await brokenWords(page.getByRole("log"))).toEqual([]);
+});
+
+const longLog = (props: string) => `import { ChatLog } from "./src";
+	const messages = Array.from({ length: 28 }, (_, index) => h("p", { key: index }, "Reply " + index));
+	const props = { "aria-label": "Order", latestLabel: "Latest messages", ${props} };
+	render(h(ChatLog, props, messages));`;
+
+test("a button over the messages leads back to the newest one", async ({ colorScheme, page }) => {
+	for (const followLatest of [true, false]) {
+		await mountUI(
+			page,
+			longLog(`followLatest: ${String(followLatest)}, style: { maxHeight: "16rem" }`),
+			colorScheme,
+		);
+		const log = page.getByRole("log");
+		const button = page.getByRole("button", { name: "Latest messages" });
+		await expect(button).toHaveCount(0);
+		const height = await log.evaluate((element) => element.scrollHeight);
+		await log.evaluate((element, up) => {
+			element.scrollTop = up ? -200 : 200;
+		}, followLatest);
+		const [area, box] = await Promise.all([bounds(log), bounds(button)]);
+		expect(box.bottom).toBeLessThan(area.bottom);
+		expect(box.top).toBeGreaterThan(area.top + area.height / 2);
+		expect(box.left + box.width / 2).toBeCloseTo(area.left + area.width / 2, 0);
+		// It floats, so the messages keep their place.
+		expect(await log.evaluate((element) => element.scrollHeight)).toBe(height);
+		await checkTarget(button);
+		// In dark mode it has the fill of a message, so a line keeps the two apart.
+		await expect(button).toHaveCSS("border-top-width", "1px");
+		await button.click();
+		await expect(page.getByText("Reply 27")).toBeInViewport({ ratio: 1 });
+		await expect(button).toHaveCount(0);
+		await expect(log).toBeFocused();
+	}
+});
+
+test("the button shows only its arrow in a very narrow log and keeps its name", async ({ colorScheme, page }) => {
+	await mountUI(page, longLog('style: { maxHeight: "16rem", maxWidth: "12rem" }'), colorScheme);
+	await page.getByRole("log").evaluate((element) => {
+		element.scrollTop = 200;
+	});
+	const button = page.getByRole("button", { name: "Latest messages" });
+	await checkTarget(button);
+	const { height, width } = await bounds(button);
+	expect(width).toBeCloseTo(height, 0);
+	await expect(button.locator(".baui-chevron")).toBeInViewport({ ratio: 1 });
 });

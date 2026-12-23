@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import ChatLog from "./ChatLog";
 
@@ -67,4 +67,54 @@ it("puts earlier history controls first and typing activity after the newest mes
 		</ChatLog>,
 	);
 	expect(log.firstElementChild?.children).toHaveLength(1);
+});
+
+const sized = (log: HTMLElement, scrollTop: number) => {
+	Object.defineProperties(log, {
+		clientHeight: { configurable: true, value: 200 },
+		scrollHeight: { configurable: true, value: 1000 },
+	});
+	log.scrollTop = scrollTop;
+	fireEvent.scroll(log);
+};
+
+it.each([
+	{ follow: true, latest: 0, near: -100, far: -101 },
+	{ follow: false, latest: 800, near: 700, far: 699 },
+])(
+	"offers a way back once the reader is half a log away, following: $follow",
+	async ({ far, follow, latest, near }) => {
+		const scrolled = vi.fn();
+		render(
+			<ChatLog aria-label="Chat" followLatest={follow} latestLabel="Latest messages" onScroll={scrolled}>
+				<p>Hello</p>
+			</ChatLog>,
+		);
+		const log = screen.getByRole("log");
+		expect(screen.queryByRole("button")).toBeNull();
+		sized(log, near);
+		expect(screen.queryByRole("button")).toBeNull();
+		sized(log, far);
+		expect(scrolled).toHaveBeenCalledTimes(2);
+		const button = screen.getByRole("button", { name: "Latest messages" });
+		// The log announces new messages, not its own button.
+		expect(button.parentElement).toHaveAttribute("aria-live", "off");
+		expect(button.parentElement).toHaveClass("baui-chat-latest");
+		expect(log.firstElementChild?.lastElementChild).toBe(button.parentElement);
+		await userEvent.click(button);
+		expect(log.scrollTop).toBe(latest);
+		expect(log).toHaveFocus();
+		fireEvent.scroll(log);
+		expect(button).not.toBeInTheDocument();
+	},
+);
+
+it("shows no button without a label for it", () => {
+	render(
+		<ChatLog aria-label="Chat" followLatest>
+			<p>Hello</p>
+		</ChatLog>,
+	);
+	sized(screen.getByRole("log"), -800);
+	expect(screen.getByRole("log").firstElementChild?.children).toHaveLength(1);
 });
