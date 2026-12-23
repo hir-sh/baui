@@ -1,9 +1,9 @@
 import { type ComponentPropsWithRef, useEffect, useId } from "react";
 
 import Input from "@/components/forms/Input";
+import OptionPopup from "@/components/forms/OptionPopup";
 import VisuallyHidden from "@/components/foundations/VisuallyHidden";
 import { classes } from "@/shared/classes";
-import { chain } from "@/shared/events";
 
 import type { Suggestion } from "./match";
 import { useSuggestions } from "./useSuggestions";
@@ -33,12 +33,12 @@ type SuggestionsProps = Omit<ComponentPropsWithRef<"input">, "children" | "list"
 interface Popup {
 	active: number;
 	choose: (option: Suggestion) => void;
+	expanded: boolean;
 	id: string;
 	label: Pick<ComponentPropsWithRef<"datalist">, "aria-label" | "aria-labelledby">;
 	listProps: SuggestionsProps["listProps"];
 	message: string | undefined;
 	options: readonly Suggestion[];
-	visible: boolean;
 }
 
 // React warns about selected on an option, so mark the active one on the element.
@@ -48,15 +48,10 @@ const mark = (selected: boolean) => (option: HTMLOptionElement) => {
 	return () => undefined;
 };
 
-const keepFocus = (event: { preventDefault: () => void }) => {
-	event.preventDefault();
-};
-
-// Before scripts load the browser offers the datalist itself. Then it shows under the field. Pressing inside it
-// keeps focus in the field, which owns the keyboard.
-const popup = ({ active, choose, id, label, listProps, message, options, visible }: Popup) => (
-	<div className="baui-suggest-popup" hidden={!visible && message === undefined}>
-		<datalist {...label} {...listProps} id={id} onMouseDown={chain(keepFocus, listProps?.onMouseDown)}>
+// Before scripts load the browser offers the datalist itself. Then it shows in the popup.
+const popup = ({ active, choose, expanded, id, label, listProps, message, options }: Popup) => (
+	<OptionPopup message={message} open={expanded}>
+		<datalist {...label} {...listProps} id={id}>
 			{options.map((option, index) => (
 				<option
 					key={option.value}
@@ -71,8 +66,7 @@ const popup = ({ active, choose, id, label, listProps, message, options, visible
 				</option>
 			))}
 		</datalist>
-		{message !== undefined && <p aria-hidden="true">{message}</p>}
-	</div>
+	</OptionPopup>
 );
 
 interface Combo {
@@ -177,7 +171,15 @@ const Suggestions = ({
 				{...combo.events}
 			/>
 			<span aria-hidden="true" className="baui-chevron" />
-			{popup({ ...combo, id, label, listProps, message, options: combo.enhanced ? combo.options : options })}
+			{popup({
+				...combo,
+				expanded,
+				id,
+				label,
+				listProps,
+				message,
+				options: combo.enhanced ? combo.options : options,
+			})}
 			<VisuallyHidden>
 				<output>{announcement(message, combo, resultsLabel)}</output>
 			</VisuallyHidden>

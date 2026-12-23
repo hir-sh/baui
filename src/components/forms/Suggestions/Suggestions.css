@@ -14,11 +14,13 @@
 	}
 }
 
-/* The list opens under the field and above the content that follows it. */
+/* The field and its list, which opens in an OptionPopup anchored to this box. */
 .baui-suggest {
 	position: relative;
 	display: grid;
 	min-inline-size: 0;
+	anchor-name: --baui-options;
+	anchor-scope: --baui-options;
 
 	/* With scripts the field owns the list and shows the shared chevron where the list button was. Presses on it reach the field. */
 	& > .baui-chevron {
@@ -44,35 +46,6 @@
 
 	& > .baui-suggestions:not([list], [readonly]) {
 		padding-inline-end: calc(var(--baui-space-16) + var(--baui-chevron-size) + var(--baui-space-8));
-	}
-}
-
-/* The list looks like Select's picker: the same surface, corner, padding and gap to the field. Its padding is the
-   shape inset, which leaves out the 1px border so the corner matches the picker's. */
-.baui-suggest-popup:not([hidden]) {
-	--baui-shape-inset: var(--baui-space-6);
-	--baui-shape-inner: var(--baui-curve-field);
-	position: absolute;
-	inset-block-start: calc(100% + var(--baui-space-10));
-	inset-inline: 0;
-	z-index: 5;
-	display: grid;
-	max-block-size: min(20rem, 50vh);
-	padding: var(--baui-shape-inset);
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	font-size: var(--baui-text-md);
-	font-weight: var(--baui-weight-500);
-	color: var(--baui-ink);
-	background: var(--baui-panel);
-	border: 1px solid var(--baui-line);
-	border-radius: var(--baui-surface-radius);
-	corner-shape: var(--baui-card-shape);
-	box-shadow: var(--baui-floating-shadow);
-
-	& > p {
-		padding: var(--baui-button-gap) var(--baui-space-14);
-		color: var(--baui-mute);
 	}
 }
 
