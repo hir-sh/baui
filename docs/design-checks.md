@@ -195,7 +195,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | Errors sit next to the field, linked with `aria-describedby`               | Rendered   | axe ARIA reference rules. Judgment: placement                         |
 | Keep typed values after a failure; explain empty results                   | Judgment   | Reviewer list                                                         |
 
-**Family** covers Select, text fields, Textarea, choice rows and the labels that hovering brings up. Some members share fewer traits: pickers and summaries, such as Disclosure's, only the chevron, a combobox and a field with an icon or button all but the padding, and a switch row the radius and centering. Checkbox, radio, slider, color, file and image inputs outside a choice row are not compared.
+**Family** covers Select, text fields, Textarea, choice rows and the labels that hovering brings up. Some members share fewer traits: pickers and summaries, such as Disclosure's, only the chevron, a combobox and a field with an icon or button all but the padding, and a switch row the radius and centering. Checkbox, radio, slider, color, file and image inputs outside a choice row are not compared. In FilterBar, Pagination and Toolbar, and right inside a Cluster or PanelHeader, a field is compared at the height of a Button.
 
 **State** tries the first visible Input, Textarea and Select of each kind, variant and state. It reads outlines on the field itself. One drawn on a wrapper counts as missing, and a second one there goes unseen.
 

@@ -36,6 +36,18 @@ test("interaction checks pass states that follow Forma", async ({ page }) => {
 	expect(await inspectBehavior(good, context)).toEqual([]);
 });
 
+test("the family check wants a field beside an action at the action's height", async ({ page }) => {
+	await openExamples(page);
+	const beside = page.locator("#beside");
+	const references = new Map([
+		["field", await measure(beside.locator(".baui-input").first())],
+		["action", await measure(beside.locator(".baui-action").first())],
+	]);
+	expect(await inspectFamilies(beside, (family) => references.get(family))).toEqual([
+		"Family: input.baui-input in div.baui-cluster is 50px tall, not 44px, has 12px 16px 12px 16px padding, not 9px 16px 9px 16px, unlike input.baui-input in div.baui-tall beside button.baui-action in div.baui-cluster.",
+	]);
+});
+
 test("interaction checks pass hover fills with even room", async ({ page }) => {
 	const { context, rows } = await openExamples(page);
 	expect(await inspectBehavior(rows, context)).toEqual([]);

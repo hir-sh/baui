@@ -14,6 +14,19 @@
 	padding-block: 0.25rem 0.75rem;
 }
 
+/* A field centers its line in its height. Beside an action it takes the action's height, unlike the tall one. */
+.baui-fields .baui-input,
+.baui-fields .baui-action {
+	box-sizing: border-box;
+	block-size: 2.75rem;
+	padding-block: 0;
+	line-height: 1.5rem;
+}
+
+.baui-tall .baui-input {
+	block-size: 3.125rem;
+}
+
 .baui-good .baui-input:is(:hover, :focus) {
 	outline: 2px solid var(--baui-focus);
 }

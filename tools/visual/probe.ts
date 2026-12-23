@@ -107,10 +107,21 @@ export const readMetrics = (node: Element, lines: { top: number; bottom: number 
 	return {
 		radius: radius >= Math.min(rect.width, rect.height) / 2 - 0.5 ? -1 : radius,
 		height: rect.height,
-		single: !node.matches("textarea") && !wraps(),
+		single: node.matches("input") || (!node.matches("textarea") && !wraps()),
 		padding,
 		centering: (lines.length > 0 ? text - rect.top - rect.bottom : edges[0] - edges[1]) / 2,
 	};
+};
+
+// An input centers its line of text. Half of what its height adds to the line, padding and border is room above the
+// text, and half is room below.
+export const readSpare = (node: Element) => {
+	const style = getComputedStyle(node);
+	const length = (part: string) => Number.parseFloat(style.getPropertyValue(part)) || 0;
+	const line = node.matches("input") ? length("line-height") : 0;
+	const parts = ["padding-top", "padding-bottom", "border-top-width", "border-bottom-width"].map(length);
+	const free = node.getBoundingClientRect().height - parts.reduce((sum, part) => sum + part, line);
+	return line > 0 ? free / 2 : 0;
 };
 
 // The visible outlines of an element: its outline, a visible border and spread box-shadows.
