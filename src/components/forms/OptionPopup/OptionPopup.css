@@ -1,0 +1,49 @@
+/* The list looks like Select's picker: the same surface, corner, padding and gap to the field. Its padding is the
+   shape inset, which leaves out the 1px border so the corner matches the picker's. */
+.baui-suggest-popup:not([hidden]) {
+	--baui-shape-inset: var(--baui-space-6);
+	--baui-shape-inner: var(--baui-curve-field);
+	position: absolute;
+	inset: calc(100% + var(--baui-space-10)) 0 auto;
+	z-index: 5;
+	display: grid;
+	max-block-size: min(20rem, 50dvh);
+	padding: var(--baui-shape-inset);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-500);
+	color: var(--baui-ink);
+	scroll-padding-block: var(--baui-shape-inset);
+	background: var(--baui-panel);
+	border: 1px solid var(--baui-line);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+	box-shadow: var(--baui-floating-shadow);
+
+	& > p {
+		padding: var(--baui-button-gap) var(--baui-space-14);
+		color: var(--baui-mute);
+	}
+}
+
+/* With too little room on both sides of the field, the list scrolls in the room below. */
+@position-try --baui-options-short {
+	max-block-size: calc(100% - 2 * var(--baui-space-10));
+}
+
+/* As wide as its field, below it or above where only that has room. Both insets are anchored, so the list lines
+   up in every mix of page and field direction. It hides while its field is scrolled out of view. */
+@supports (position-area: bottom span-all) and (anchor-scope: all) {
+	.baui-suggest-popup:popover-open {
+		position: fixed;
+		inset-block: auto;
+		inset-inline: anchor(self-start) anchor(self-end);
+		justify-self: stretch;
+		inline-size: auto;
+		margin: var(--baui-space-10) 0;
+		position-area: bottom span-all;
+		position-anchor: --baui-options;
+		position-try-fallbacks: flip-block, --baui-options-short;
+	}
+}
