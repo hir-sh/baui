@@ -103,7 +103,10 @@ test("a framed drawer keeps its title and footer in view while only the body scr
 	await expect(last).toBeInViewport({ ratio: 1 });
 	await expect(panel.getByRole("heading", { name: "Notifications" })).toBeInViewport({ ratio: 1 });
 	await expect(panel.getByRole("button", { name: "Close notifications" })).toBeInViewport({ ratio: 1 });
-	await expect(panel.getByRole("button", { name: "Notification settings" })).toBeInViewport({ ratio: 1 });
+	const settings = panel.getByRole("button", { name: "Notification settings" });
+	await expect(settings).toBeInViewport({ ratio: 1 });
+	expect((await bounds(settings)).width).toBe((await bounds(panel.locator(".baui-dialog-footer"))).width);
+	expect((await bounds(settings)).width).toBeGreaterThan(300);
 });
 
 test("the body fades above the footer and under the header only while more waits behind them", async ({
@@ -112,7 +115,7 @@ test("the body fades above the footer and under the header only while more waits
 }) => {
 	const frame = { closeLabel: "Close", footer: h(Button, null, "Ship"), heading: "Order", open: true };
 	await openUI(page, h(Drawer, frame, h("div", { style: tall })), colorScheme);
-	await checkScrollFade(page.locator(".baui-drawer-body"));
+	await checkScrollFade(page.locator(".baui-dialog-body"));
 	await expect(page.getByRole("button", { name: "Ship" })).toBeInViewport({ ratio: 1 });
 });
 
@@ -122,7 +125,7 @@ test("the fade never covers a focused control", async ({ colorScheme, page }) =>
 	const items = names.map((name) => h(Button, { key: name, variant: "secondary" }, name));
 	const frame = { footer: h(Button, null, "Ship"), heading: "Order", open: true };
 	await openUI(page, h(Drawer, frame, items), colorScheme);
-	const body = page.locator(".baui-drawer-body");
+	const body = page.locator(".baui-dialog-body");
 	// Some browsers focus the scrolling body before the first control in it.
 	await page.getByRole("button", { name: "Item 1" }).focus();
 	for (const name of names) {
@@ -150,7 +153,7 @@ test("content stays in place when the focus enters the body and the fade makes w
 	const field = h("input", { "aria-label": "Note", style: { marginBlock: "12rem" } });
 	await openUI(page, h(Drawer, frame, field), colorScheme);
 	const note = page.getByRole("textbox", { name: "Note" });
-	await page.locator(".baui-drawer-body").evaluate((element) => {
+	await page.locator(".baui-dialog-body").evaluate((element) => {
 		element.scrollTop = 100;
 	});
 	const [before, footer] = [await bounds(note), await bounds(page.getByRole("button", { name: "Ship" }))];

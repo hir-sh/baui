@@ -4,6 +4,7 @@ import { type ComponentProps, type RefObject, useId, useRef, useState } from "re
 import { fn } from "storybook/test";
 
 import Button from "@/components/actions/Button";
+import Checkbox from "@/components/forms/Checkbox";
 import Heading from "@/components/foundations/Heading";
 import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
@@ -131,4 +132,65 @@ export const Translated = { ...Playground, args: { ...Playground.args, dir: "rtl
 export const Controlled = {
 	...Playground,
 	render: (props: ComponentProps<typeof Dialog>) => <Modal {...props} controlled />,
+};
+
+const orders = [
+	["#1047", "Maya Bennett", "2 products"],
+	["#1046", "Noah Taylor", "1 product"],
+	["#1044", "Amelia Scott", "3 products"],
+	["#1043", "Lucas Chen", "1 product"],
+	["#1041", "Sofia Rossi", "4 products"],
+	["#1040", "Omar Haddad", "2 products"],
+	["#1038", "Emma Novak", "1 product"],
+	["#1035", "Leo Martin", "2 products"],
+	["#1034", "Aisha Khan", "1 product"],
+	["#1031", "Jonas Weber", "5 products"],
+	["#1030", "Clara Silva", "1 product"],
+	["#1028", "Mateo Cruz", "2 products"],
+];
+
+/** The heading and the actions stay in view while a long body scrolls. The footer submits the form by its id. */
+export const LongForm = {
+	...Playground,
+	args: {
+		closeLabel: "Close",
+		closedby: "any",
+		heading: "Which orders ship today?",
+		modal: true,
+		onOpenChange: fn(),
+	},
+	render: ({ id = "ship-today", ...props }: ComponentProps<typeof Dialog>) => (
+		<>
+			<Button command="show-modal" commandfor={id}>
+				Ship orders
+			</Button>
+			<Dialog
+				{...props}
+				footer={
+					<>
+						<Button command="close" commandfor={id} variant="secondary">
+							Cancel
+						</Button>
+						<Button form="ship-form" type="submit" value="ship">
+							Ship selected
+						</Button>
+					</>
+				}
+				id={id}
+			>
+				<p>We’ll email each customer a tracking link.</p>
+				<form id="ship-form" method="dialog">
+					{orders.map(([order, customer, size]) => (
+						<Checkbox
+							key={order}
+							label={[customer, size].join(", ")}
+							name="order"
+							value={order}
+							defaultChecked
+						/>
+					))}
+				</form>
+			</Dialog>
+		</>
+	),
 };

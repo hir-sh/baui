@@ -64,8 +64,18 @@ export const Refund = ({ change, order, titleRef }: OrderProps & { titleRef: Ref
 	return (
 		<Ui.Dialog
 			aria-describedby="refund-detail"
-			aria-labelledby="refund-title"
 			closedby="any"
+			footer={
+				<>
+					<Ui.Button form="refund-form" type="submit" value="cancel" variant="secondary">
+						{t.refund.cancel}
+					</Ui.Button>
+					<Ui.Button form="refund-form" type="submit" value="refund" variant="danger">
+						{t.refund.confirm(amount)}
+					</Ui.Button>
+				</>
+			}
+			heading={t.refund.title(order.id)}
 			id="refund"
 			onClose={({ currentTarget }) => {
 				if (currentTarget.returnValue === "refund") {
@@ -76,20 +86,9 @@ export const Refund = ({ change, order, titleRef }: OrderProps & { titleRef: Ref
 				setAll(true);
 			}}
 		>
-			<Ui.Heading id="refund-title">{t.refund.title(order.id)}</Ui.Heading>
 			<p id="refund-detail">{t.refund.detail(customerName(t, order.customer))}</p>
-			<form method="dialog">
-				<Ui.Stack gap="md">
-					<Amount all={all} order={order} onChange={setAll} />
-					<Ui.Cluster justify="end">
-						<Ui.Button type="submit" value="cancel" variant="secondary">
-							{t.refund.cancel}
-						</Ui.Button>
-						<Ui.Button type="submit" value="refund" variant="danger">
-							{t.refund.confirm(amount)}
-						</Ui.Button>
-					</Ui.Cluster>
-				</Ui.Stack>
+			<form id="refund-form" method="dialog">
+				<Amount all={all} order={order} onChange={setAll} />
 			</form>
 		</Ui.Dialog>
 	);

@@ -114,12 +114,12 @@
 }
 
 /*
- * A scroll area between two neighbors, here and as the body of a Drawer. It reaches into the gap on both
+ * A scroll area between two neighbors, here and as the body of a Dialog or Drawer. It reaches into the gap on both
  * sides and pads its content by the same amount, so its size covers the content alone. Content that scrolls
  * into a gap fades out there. At either end the gap is blank, so the first and last line show in full.
  */
 .baui-chat-log,
-.baui-drawer-body {
+.baui-dialog-body {
 	/* The rest of the gap holds the ring of a focused area, clear of its content and the neighbor. */
 	--baui-scroll-edge: calc(var(--baui-gap) - var(--baui-space-6));
 	box-sizing: content-box;
