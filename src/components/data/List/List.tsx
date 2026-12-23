@@ -12,7 +12,7 @@ type ListProps = ComponentPropsWithRef<"ul"> & {
 	heading?: ReactNode;
 	/** Level of the heading in the page outline. */
 	headingLevel?: keyof typeof tags;
-	/** cards sets each row on its own panel. divided separates rows with lines, for a list inside a Panel. */
+	/** Rows of cards have padding of their own, for a list on the page. divided starts the text at the edge, for a list inside a Panel. */
 	variant?: "cards" | "divided";
 };
 

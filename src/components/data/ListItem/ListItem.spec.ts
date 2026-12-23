@@ -10,6 +10,7 @@ import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
 import Badge from "@/components/data/Badge";
 import List from "@/components/data/List";
+import Panel from "@/components/layout/Panel";
 
 import ListItem from "./ListItem";
 
@@ -198,7 +199,7 @@ for (const dir of ["ltr", "rtl"]) {
 		const { end, start } = inline(await bounds(action), dir);
 		expect(start).toBeGreaterThan(inline(await bounds(page.getByText("Newsletter agent")), dir).end - 1);
 		const inset = inline(await bounds(page.getByRole("listitem")), dir).end - end;
-		expect(Math.abs(inset - 12), "12px, plus a border in forced colors").toBeLessThanOrEqual(1);
+		expect(Math.abs(inset - 18), "18px, plus a border in forced colors").toBeLessThanOrEqual(1);
 		expect(await pressed(page, dir, 6), "The attention stripe").toBe("A");
 		expect(await pressed(page, dir, -4), "Past the action").toBe("A");
 		expect(await pressed(page, dir, -30)).toBe("BUTTON");
@@ -206,7 +207,7 @@ for (const dir of ["ltr", "rtl"]) {
 }
 
 test("hover fills the whole item under its action, and focus reaches the link first", async ({ colorScheme, page }) => {
-	await openUI(page, h(List, { "aria-label": "Runs", variant: "cards" }, inboxRow()), colorScheme);
+	await openUI(page, h(Panel, null, h(List, { "aria-label": "Runs" }, inboxRow())), colorScheme);
 	const link = page.getByRole("link", { name: "Weekly digest" });
 	const item = await bounds(page.getByRole("listitem"));
 	const fill = (x: number) => painted(page, x, item.top + 5);
@@ -237,7 +238,7 @@ test("wide actions take their own line before the text gets too narrow", async (
 	const [narrowLink, below] = await measure("16rem");
 	expect(below.top).toBeGreaterThanOrEqual(narrowLink.bottom - 1);
 	const [wideLink, beside] = await measure("30rem");
-	expect(beside.left - wideLink.right, "Clear of the text").toBeCloseTo(12, 0);
+	expect(beside.left - wideLink.right, "Clear of the text").toBeCloseTo(16, 0);
 });
 
 test("a row opens a dialog through its own attributes", async ({ colorScheme, page }) => {
