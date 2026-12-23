@@ -33,6 +33,8 @@ const watch = (change: (layer: Element | undefined) => void) => {
 		}
 	};
 	const observer = new MutationObserver(follow);
+	// Hidden and shown again by an Activity, the Toast still points at the layer that left with the last watch.
+	change(undefined);
 	follow([], observer);
 	return () => {
 		observer.disconnect();

@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import { createRef } from "react";
+import { Activity, createRef } from "react";
 import { expect, it, vi } from "vitest";
 
 import { Toast } from "@/index";
@@ -48,6 +48,24 @@ it("shows its layer above the dialog and leaves with the Toast", async () => {
 	unmount();
 	expect(dialog).toBeEmptyDOMElement();
 	Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
+});
+
+it("returns to the page when the dialog closed while an Activity hid the Toast", async () => {
+	const { close, show } = modal();
+	const view = (mode: "hidden" | "visible") => (
+		<Activity mode={mode}>
+			<Toast>Offline</Toast>
+		</Activity>
+	);
+	const { container, rerender } = render(view("visible"));
+	await show();
+	expect(container).not.toContainElement(live());
+	rerender(view("hidden"));
+	await close();
+	rerender(view("visible"));
+	await settle(() => undefined);
+	expect(container).toContainElement(live());
+	expect(live()).toHaveTextContent("Offline");
 });
 
 it("announces the message again in its new place, for its full time", async () => {
