@@ -8,7 +8,7 @@
 	inline-size: fit-content;
 	max-inline-size: 100%;
 	padding: var(--baui-shape-inset);
-	background: var(--baui-soft);
+	background: var(--baui-view-track);
 	border: 0;
 	border-radius: var(--baui-group-radius);
 	corner-shape: var(--baui-pill-shape);
@@ -18,9 +18,10 @@
 		flex: auto;
 		justify-content: center;
 		min-block-size: calc(var(--baui-target) - var(--baui-space-8));
-		padding-inline: var(--baui-space-12);
-		font-size: var(--baui-text-md);
+		padding-inline: min(var(--baui-space-18), var(--baui-side-max));
+		font-size: var(--baui-text-control);
 		font-weight: var(--baui-weight-560);
+		color: var(--baui-mute);
 		text-align: center;
 		border-radius: var(--baui-pill);
 		corner-shape: var(--baui-pill-shape);
@@ -28,7 +29,6 @@
 		&:where(:has(> span > .baui-icon:only-child)) {
 			min-inline-size: var(--baui-target);
 			padding: 0;
-			color: var(--baui-mute);
 
 			& .baui-icon {
 				display: block;
@@ -57,17 +57,18 @@
 		@media (hover: hover) {
 			&:where(:has(:enabled)):hover {
 				color: var(--baui-ink);
-				background: var(--baui-hover);
 			}
 		}
 
 		&:where(:has(:enabled)):active {
-			background: var(--baui-pressed);
+			color: var(--baui-ink);
+			background: var(--baui-view-track);
 		}
 
 		&:has(:checked) {
-			color: var(--baui-inverse);
-			background: var(--baui-action);
+			color: var(--baui-view-ink);
+			background: var(--baui-view-tile);
+			box-shadow: var(--baui-view-shadow);
 		}
 	}
 }
