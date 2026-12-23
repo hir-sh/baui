@@ -1,7 +1,5 @@
-/* The browser draws the radio, except on a hero panel, where its own ring is too faint. There Checkbox.css draws it like
-   a checkbox, and it takes this shape. */
+/* Checkbox.css draws the radio like a checkbox, and it takes this shape. Forced colors keep the browser's own. */
 .baui-choice input[type="radio"] {
-	accent-color: var(--baui-action);
 	border-radius: 50%;
 	corner-shape: round;
 

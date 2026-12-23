@@ -62,13 +62,10 @@ test("keeps a long RTL label clickable across the switch row", async ({ colorSch
 	await expect(page.getByRole("switch", { name: label })).toBeChecked();
 });
 
-for (const { label, width } of [
-	{ label: "Remind customers", width: 375 },
-	{ label: "Weekly summary by email", width: 320 },
-]) {
+for (const label of ["Remind customers", "Weekly summary by email"]) {
 	test(`the switch moves under "${label}" before a word breaks at 200% text`, async ({ colorScheme, page }) => {
 		await openUI(page, h(Panel, null, h(Switch, { label })), colorScheme);
-		await enlarge(page, width);
+		await enlarge(page, 320);
 		const name = page.getByText(label);
 		expect(await brokenWords(name)).toEqual([]);
 		const [words, control] = await Promise.all([bounds(name), bounds(page.getByRole("switch", { name: label }))]);

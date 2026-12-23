@@ -4,7 +4,7 @@
 
 	@media (hover: hover) {
 		&:where(:has(:enabled)):hover {
-			--baui-box: var(--baui-hover);
+			--baui-box: var(--baui-soft);
 		}
 	}
 
@@ -13,9 +13,12 @@
 	}
 }
 
-/* Center the box on the first line so long labels wrap beside it. */
-.baui-choice:has(> [type="checkbox"]:where(:not([role="switch"]))) {
+.baui-choice-field:has([type="checkbox"]:where(:not([role="switch"]))) {
 	--baui-choice-curve: var(--baui-space-5);
+}
+
+/* Boxes and radios share one drawing. The control is centered on the first line, so long labels wrap beside it. */
+.baui-choice:has(> :is([type="checkbox"]:where(:not([role="switch"])), [type="radio"]:where(:not(.baui-segmented *)))) {
 	align-items: start;
 
 	& > input {
@@ -36,16 +39,8 @@
 	}
 }
 
-/* A radio on a hero panel is drawn too. In a theme inside the panel it looks as it does elsewhere. With a second hero
-   panel in that theme it is drawn from there on, also in a theme inside that one. */
 @media (forced-colors: none) {
-	.baui-choice > [type="checkbox"]:where(:not([role="switch"])),
-	:where(.baui-panel[data-variant="hero"])
-		.baui-choice:where(:not(.baui-segmented *)):where(
-			:not(.baui-panel[data-variant="hero"] :is(.baui, [data-theme]) *),
-			.baui-panel[data-variant="hero"] .baui-panel[data-variant="hero"] *
-		)
-		> [type="radio"] {
+	.baui-choice > :is([type="checkbox"]:where(:not([role="switch"])), [type="radio"]:where(:not(.baui-segmented *))) {
 		--baui-choice-on: var(--baui-action);
 		--baui-choice-mark: var(--baui-inverse);
 		display: grid;
@@ -62,8 +57,7 @@
 			block-size: var(--baui-space-14);
 			content: "";
 			background: var(--baui-choice-mark);
-			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-				center / contain no-repeat;
+			mask: var(--baui-check) center / contain no-repeat;
 			scale: 0;
 		}
 

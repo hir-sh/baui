@@ -65,6 +65,27 @@
 		--baui-chip-ink: var(--baui-inverse);
 	}
 
+	/* One of several picks shows a check too, in place of its icon. */
+	&:where(:has(> [type="checkbox"]:checked)) {
+		& > .baui-icon {
+			display: none;
+		}
+
+		&::before {
+			flex: none;
+			inline-size: var(--baui-space-16);
+			block-size: var(--baui-space-16);
+			content: "";
+			background: currentcolor;
+			mask: var(--baui-check) center / var(--baui-space-14) no-repeat;
+		}
+
+		/* Without an icon it takes some of the padding, so the chip grows little. */
+		&:where(:not(:has(> .baui-icon)))::before {
+			margin-inline: calc(-1 * var(--baui-space-6)) calc(-1 * var(--baui-space-2));
+		}
+	}
+
 	@media (hover: hover) {
 		&:where(:has(:enabled)):hover {
 			--baui-chip-fill: var(--baui-hover);
@@ -112,7 +133,7 @@
 
 	&:has(:disabled) {
 		cursor: not-allowed;
-		opacity: 0.55;
+		opacity: var(--baui-disabled);
 	}
 
 	@media (forced-colors: active) {

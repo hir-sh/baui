@@ -13,7 +13,6 @@
 
 .baui-choice:has([role="switch"]) {
 	gap: var(--baui-space-12);
-	font-size: var(--baui-text-field);
 }
 
 @media (forced-colors: none) {
@@ -45,6 +44,10 @@
 
 		&:checked {
 			background: var(--baui-choice-on);
+		}
+
+		&:is([aria-invalid="true"], :user-invalid) {
+			--baui-switch-ring: var(--baui-red);
 		}
 
 		&:checked::before {
