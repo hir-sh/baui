@@ -1,9 +1,11 @@
+import { bounds, inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement } from "react";
 
 import MetricGrid from "@/components/data/MetricGrid";
+import Icon from "@/components/foundations/Icon";
 
 import Metric from "./Metric";
 
@@ -81,3 +83,26 @@ test("labels and changes stay whole at 200% text", async ({ colorScheme, page })
 	await enlarge(page, 320);
 	expect(await brokenWords(page.locator(".baui-metrics"))).toEqual([]);
 });
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`an icon shares the line of the label and adds no height in ${dir}`, async ({ colorScheme, page }) => {
+		const icon = createElement(Icon, null, createElement("path", { d: "M5 12h14" }));
+		const view = createElement(
+			"div",
+			null,
+			createElement(Metric, { icon, label: "Visits", value: "417" }),
+			createElement(Metric, { label: "Orders", value: "128" }),
+		);
+		await openUI(page, view, colorScheme, dir);
+		const drawing = await bounds(page.locator(".baui-metric svg"));
+		const label = await textBounds(page.getByText("Visits"));
+		expect(inline(drawing, dir).start).toBeLessThan(inline(label, dir).start + 1);
+		const middle = (drawing.top + drawing.bottom) / 2;
+		expect(middle).toBeGreaterThan(label.top);
+		expect(middle).toBeLessThan(label.bottom);
+		const [marked, plain] = await Promise.all(
+			["Visits", "Orders"].map((name) => bounds(page.locator(".baui-metric", { hasText: name }))),
+		);
+		expect(marked?.height).toBeCloseTo(plain?.height ?? 0, 0);
+	});
+}
