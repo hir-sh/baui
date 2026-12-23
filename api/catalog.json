@@ -538,8 +538,8 @@
 				{
 					"name": "data",
 					"optional": false,
-					"type": "readonly (Point & { comparison: number; })[] | readonly (Point & { comparison?: never; })[]",
-					"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table.",
+					"type": "readonly (Point & { comparison?: number | null | undefined; })[] | readonly (Point & { comparison?: never; })[]",
+					"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out.",
 					"fields": [
 						{
 							"name": "label",
@@ -550,7 +550,7 @@
 						{
 							"name": "value",
 							"optional": false,
-							"type": "number",
+							"type": "number | null",
 							"description": ""
 						},
 						{
@@ -562,7 +562,7 @@
 						{
 							"name": "comparison",
 							"optional": true,
-							"type": "number | undefined",
+							"type": "number | null | undefined",
 							"description": ""
 						}
 					],
@@ -571,8 +571,8 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison: number; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table."
+								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -586,7 +586,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -607,8 +607,8 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison: number; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table."
+								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -622,7 +622,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -649,19 +649,25 @@
 					"name": "min",
 					"optional": true,
 					"type": "number | undefined",
-					"description": "Lower bound for signed data. Defaults to zero. Keep zero inside the scale."
+					"description": "Lower bound of the scale. Defaults to zero, or to a round value below negative data. Lines may start above zero, e.g. at 99 for uptime, and then drop their fill. Bars show amounts by length, so their scale includes zero."
 				},
 				{
 					"name": "max",
-					"optional": false,
-					"type": "number",
-					"description": "Upper bound of the scale. Must exceed min and include all values."
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Upper bound of the scale. Defaults to a round value above the data. Set it for a fixed range, e.g. 100 for percentages. Values beyond it are cut off at the edge, where a line leaves a dot and a bar has a slanted gap. The table still shows them."
 				},
 				{
 					"name": "yTicks",
-					"optional": false,
-					"type": "readonly string[]",
-					"description": "Equally spaced labels from min to max. Use short, localized labels."
+					"optional": true,
+					"type": "readonly string[] | undefined",
+					"description": "Equally spaced labels from min to max, in place of round values. Needs max. Use short, localized labels."
+				},
+				{
+					"name": "formatTick",
+					"optional": true,
+					"type": "((value: number) => string) | undefined",
+					"description": "Format the round values on the scale. Keep them short, e.g. new Intl.NumberFormat(lang, { notation: \"compact\" }).format. Defaults to formatValue."
 				},
 				{
 					"name": "legend",
@@ -709,13 +715,19 @@
 					"name": "valueLabel",
 					"optional": false,
 					"type": "string",
-					"description": "Name of the main series, used in the legend and the values table, e.g. \"Revenue\"."
+					"description": "Name of the main series, used in the legend, the readout and the values table, e.g. \"Revenue\"."
 				},
 				{
 					"name": "formatValue",
 					"optional": true,
 					"type": "((value: number) => string) | undefined",
 					"description": "Format values for the point readout and the table, e.g. new Intl.NumberFormat(lang, { style: \"currency\", currency }).format."
+				},
+				{
+					"name": "missingLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Text in place of a missing value in the readout and the table, e.g. \"No data\". Defaults to a dash, which screen readers may skip."
 				}
 			],
 			"native": [

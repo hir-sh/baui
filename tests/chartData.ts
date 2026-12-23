@@ -1,12 +1,13 @@
-export const labels = {
+/** Without a scale, so the chart works one out. */
+export const unscaled = {
 	caption: "Power by day in watts",
 	columnLabel: "Day",
 	detailsLabel: "Exact values",
 	valueLabel: "Power",
 	summary: "Peak power reached 160 W on Wednesday.",
-	max: 200,
-	yTicks: ["0 W", "100 W", "200 W"],
 };
+
+export const labels = { ...unscaled, max: 200, yTicks: ["0 W", "100 W", "200 W"] };
 
 export const series = {
 	...labels,

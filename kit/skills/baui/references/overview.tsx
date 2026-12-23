@@ -23,6 +23,7 @@ import {
 } from "baui";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const short = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact" });
 
 const metrics = [
 	{ label: "Total revenue", value: "$51,196", tone: "lavender", change: "26.9%", direction: "up" },
@@ -110,12 +111,11 @@ const Revenue = () => (
 			comparisonLabel="Previous period"
 			data={revenue}
 			detailsLabel="View daily amounts"
+			formatTick={(value) => short.format(value)}
 			formatValue={(value) => money.format(value)}
-			max={6000}
 			peakIndex={10}
 			summary="Revenue reached $51,196 from Dec 1 to 14, up 26.9%. It peaked on Dec 11 at $5,240."
 			valueLabel="Revenue"
-			yTicks={["$0", "$1.5k", "$3k", "$4.5k", "$6k"]}
 			legend
 		/>
 	</Panel>

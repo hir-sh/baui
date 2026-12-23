@@ -1,10 +1,10 @@
 import Link from "@/components/actions/Link";
-import type { ChartProps } from "@/types/chart";
+import type { ChartProps, FormatAmount } from "@/types/chart";
 
 type ValuesProps = Pick<ChartProps, "caption" | "columnLabel" | "data" | "detailsLabel" | "valueLabel"> & {
 	comparisonLabel: string | undefined;
 	detailsHref: string | undefined;
-	formatValue: (value: number) => string;
+	format: FormatAmount;
 };
 
 const Values = ({
@@ -14,7 +14,7 @@ const Values = ({
 	data,
 	detailsHref = "",
 	detailsLabel,
-	formatValue,
+	format,
 	valueLabel,
 }: ValuesProps) => {
 	if (detailsHref !== "") {
@@ -43,8 +43,8 @@ const Values = ({
 					{data.map(({ comparison, label, value }) => (
 						<tr key={label}>
 							<th scope="row">{label}</th>
-							<td>{formatValue(value)}</td>
-							{comparison !== undefined && <td>{formatValue(comparison)}</td>}
+							<td>{format(value)}</td>
+							{comparisonLabel !== undefined && <td>{format(comparison)}</td>}
 						</tr>
 					))}
 				</tbody>

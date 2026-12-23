@@ -43,3 +43,16 @@ test("omits the comparison column for a single series and preserves decimal prec
 	expect(screen.getAllByRole("columnheader")).toHaveLength(2);
 	expect(screen.getByRole("cell")).toHaveTextContent("13.125");
 });
+
+test("names missing values and keeps the comparison column in every row", async () => {
+	const data = [
+		{ label: "Sat", value: null, comparison: 4 },
+		{ label: "Sun", value: 0 },
+	];
+	const { rerender } = render(<Chart {...labels} comparisonLabel="Last week" data={data} missingLabel="No data" />);
+	await userEvent.click(screen.getByText(labels.detailsLabel));
+	const cells = () => screen.getAllByRole("cell").map((cell) => cell.textContent);
+	expect(cells()).toEqual(["No data", "4", "0", "No data"]);
+	rerender(<Chart {...labels} comparisonLabel="Last week" data={data} />);
+	expect(cells()).toEqual(["–", "4", "0", "–"]);
+});
