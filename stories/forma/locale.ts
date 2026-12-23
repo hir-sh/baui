@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, use } from "react";
+import { createContext, use } from "react";
 
 import { en } from "./copy/en";
 import type { Buyer, Order } from "./data";
@@ -27,7 +27,3 @@ export const findOrders = (t: Copy, orders: readonly Order[], query: string) => 
 		return words.every((word) => text.includes(word));
 	});
 };
-
-// Actions anywhere in the store report their result in the one toast at the bottom of the page.
-export const NotifyContext = createContext<(message: ReactNode) => void>(() => undefined);
-export const useNotify = () => use(NotifyContext);

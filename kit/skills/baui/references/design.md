@@ -75,7 +75,7 @@ Put a visible label above every field through `Field`. A placeholder is an examp
 
 - **Empty:** keep the filters visible, explain why nothing shows and offer the next action in an `EmptyState`, such as "Clear filters".
 - **Loading:** reserve the space with `Skeleton` and announce loading once on the region.
-- **Saved or changed:** confirm with a `Toast` or a `Status` close to the action.
+- **Saved or changed:** confirm with a `Toast` message, with an Undo action where that is possible, or a `Status` close to the action.
 - **Errors:** use `Field`'s `error` for a field and `Alert` only for urgent problems that block the task.
 - Try long names, large amounts, zero, negative changes and no results.
 

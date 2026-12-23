@@ -21,7 +21,7 @@
 	}
 
 	& .baui-toast:not(:empty, [hidden]) {
-		inset-block-end: max(var(--baui-shell-bottom), var(--baui-gap), env(safe-area-inset-bottom));
+		--baui-toast-end: max(var(--baui-shell-bottom), var(--baui-gap), env(safe-area-inset-bottom));
 	}
 
 	&:has(.baui-navbar:where([data-position="sticky"]:not([hidden])))

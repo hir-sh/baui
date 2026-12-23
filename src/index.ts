@@ -91,4 +91,6 @@ export { default as Step } from "./components/navigation/Step";
 export { default as Stepper } from "./components/navigation/Stepper";
 export { default as Tabs } from "./components/navigation/Tabs";
 export { default as Tree } from "./components/navigation/Tree";
+export type { ToastMessage, ToastOptions, Toasts } from "./shared/toasts";
+export { createToasts } from "./shared/toasts";
 export { tokens } from "./tokens";

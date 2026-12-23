@@ -1,31 +1,48 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import * as Ui from "../../../src";
 import { icon } from "../icons";
-import { useCopy, useNotify } from "../locale";
+import { useCopy } from "../locale";
+import { toasts } from "../shop";
 import type { Orders } from "./useOrders";
+
+// Archiving hides an order from the list, so the message offers the way back.
+const useArchive = (change: Orders["change"]) => {
+	const t = useCopy();
+	return (ids: readonly number[]) => {
+		const undo = () => {
+			change(ids, "restored");
+		};
+		change(ids, "archived");
+		toasts.show(t.orders.archived(ids.length), { action: { label: t.undo, onAction: undo } });
+	};
+};
 
 /** Acts on the checked orders. Only the ones still pending can ship. */
 export const Bulk = ({ change, orders, select, selected }: Orders) => {
 	const t = useCopy();
-	const notify = useNotify();
 	const none = selected.size === 0;
 	const ready = orders.filter(({ id, state }) => state === "pending" && selected.has(id)).map(({ id }) => id);
-	const finish = (message: string) => {
-		notify(message);
+	const archive = useArchive(change);
+	const toolbarRef = useRef<HTMLDivElement>(null);
+	// Clearing the selection turns off the button just pressed. The toolbar takes the focus, and Undo in the
+	// message returns there.
+	const finish = () => {
+		toolbarRef.current?.focus();
 		select([]);
 	};
 	return (
 		<Ui.Cluster justify="between">
 			<Ui.Text tone="muted">{none ? t.orders.selectHint : t.orders.selected(selected.size)}</Ui.Text>
-			<Ui.Toolbar aria-label={t.orders.bulk}>
+			<Ui.Toolbar ref={toolbarRef} aria-label={t.orders.bulk}>
 				<Ui.Button
 					disabled={ready.length === 0}
 					startIcon={icon("truck")}
 					variant="secondary"
 					onClick={() => {
 						change(ready, "shipped");
-						finish(t.orders.shipped(ready.length));
+						toasts.show(t.orders.shipped(ready.length), { tone: "success" });
+						finish();
 					}}
 				>
 					{t.orders.ship}
@@ -35,7 +52,8 @@ export const Bulk = ({ change, orders, select, selected }: Orders) => {
 					disabled={none}
 					variant="secondary"
 					onClick={() => {
-						finish(t.orders.printed(selected.size));
+						toasts.show(t.orders.printed(selected.size));
+						finish();
 					}}
 				>
 					{icon("print")}
@@ -45,8 +63,8 @@ export const Bulk = ({ change, orders, select, selected }: Orders) => {
 					disabled={none}
 					variant="secondary"
 					onClick={() => {
-						change(selected, "archived");
-						finish(t.orders.archived(selected.size));
+						archive([...selected]);
+						finish();
 					}}
 				>
 					{icon("archive")}
@@ -58,7 +76,7 @@ export const Bulk = ({ change, orders, select, selected }: Orders) => {
 
 export const Actions = ({ change, orders }: Orders) => {
 	const t = useCopy();
-	const notify = useNotify();
+	const archive = useArchive(change);
 	const [follow, setFollow] = useState(true);
 	const delivered = orders.filter(({ state }) => state === "delivered").map(({ id }) => id);
 	return (
@@ -74,7 +92,7 @@ export const Actions = ({ change, orders }: Orders) => {
 			<Ui.Menu aria-label={t.orders.more} id="order-actions" popover="auto">
 				<Ui.MenuItem
 					onClick={() => {
-						notify(t.orders.slipsPrinted);
+						toasts.show(t.orders.slipsPrinted);
 					}}
 				>
 					{t.orders.slips}
@@ -92,8 +110,7 @@ export const Actions = ({ change, orders }: Orders) => {
 					disabled={delivered.length === 0}
 					variant="danger"
 					onClick={() => {
-						change(delivered, "archived");
-						notify(t.orders.archived(delivered.length));
+						archive(delivered);
 					}}
 				>
 					{t.orders.archiveDelivered}

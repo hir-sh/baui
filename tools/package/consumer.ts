@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, globSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { isComponent } from "../storybookCoverage.ts";
 import { checkApi } from "./api.ts";
 import { minifyCSS, shippedCSS } from "./css.ts";
 import type { packageManifest } from "./release.ts";
@@ -144,11 +145,11 @@ export const checkConsumer = (cwd: string, pkg: Package, archive: string) => {
 		`,
 	);
 	const catalog = checkApi(join(installed, "dist"), file);
-	for (const item of catalog.exports.filter((entry) => entry.runtime && entry.name !== "tokens")) {
-		ok(
-			item.description.trim() !== "" && item.element !== undefined,
-			`${item.name}: document the component and expose its native ref`,
-		);
+	for (const item of catalog.exports) {
+		ok(item.description.trim() !== "", `${item.name}: document the export`);
+	}
+	for (const item of catalog.exports.filter(isComponent)) {
+		ok(item.element !== undefined, `${item.name}: expose the component's native ref`);
 		const keys = new Set([
 			...item.properties.map((prop) => prop.name),
 			...item.native.map((index) => catalog.definitions[index]?.name),
