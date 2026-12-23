@@ -171,3 +171,14 @@ test("a read-only field shows no chevron, because its list never opens", async (
 	await expect(city).toBeFocused();
 	await expect(city).toHaveAttribute("aria-expanded", "false");
 });
+
+test("the open list has a name and passes the accessibility scan", async ({ colorScheme, page }) => {
+	await mountForm(
+		page,
+		colorScheme,
+		"h(Suggestions, { 'aria-label': 'City', listLabel: 'Cities', options: [{ value: 'Freiburg' }] })",
+	);
+	await page.getByRole("combobox", { name: "City" }).press("ArrowDown");
+	// The list stays open for the scan that follows every test.
+	await expect(page.getByRole("group", { name: "Cities" }).getByRole("option")).toBeVisible();
+});

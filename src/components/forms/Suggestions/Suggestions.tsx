@@ -35,7 +35,7 @@ interface Popup {
 	choose: (option: Suggestion) => void;
 	expanded: boolean;
 	id: string;
-	label: Pick<ComponentPropsWithRef<"datalist">, "aria-label" | "aria-labelledby">;
+	label: Pick<ComponentPropsWithRef<"fieldset">, "aria-label" | "aria-labelledby">;
 	listProps: SuggestionsProps["listProps"];
 	message: string | undefined;
 	options: readonly Suggestion[];
@@ -48,26 +48,31 @@ const mark = (selected: boolean) => (option: HTMLOptionElement) => {
 	return () => undefined;
 };
 
-// Before scripts load the browser offers the datalist itself. Then it shows in the popup.
-const popup = ({ active, choose, expanded, id, label, listProps, message, options }: Popup) => (
-	<OptionPopup message={message} open={expanded}>
-		<datalist {...label} {...listProps} id={id}>
-			{options.map((option, index) => (
-				<option
-					key={option.value}
-					ref={mark(index === active)}
-					id={`${id}-${String(index)}`}
-					value={option.value}
-					onClick={() => {
-						choose(option);
-					}}
-				>
-					{option.label ?? option.value}
-				</option>
-			))}
-		</datalist>
-	</OptionPopup>
-);
+// Before scripts load the browser offers the datalist itself. HTML allows it no name, so the group around it takes one.
+const popup = ({ active, choose, expanded, id, label, listProps, message, options }: Popup) => {
+	const { "aria-label": name, "aria-labelledby": labelledBy, ...list } = { ...label, ...listProps };
+	return (
+		<OptionPopup message={message} open={expanded}>
+			<fieldset aria-label={name} aria-labelledby={labelledBy}>
+				<datalist {...list} id={id}>
+					{options.map((option, index) => (
+						<option
+							key={option.value}
+							ref={mark(index === active)}
+							id={`${id}-${String(index)}`}
+							value={option.value}
+							onClick={() => {
+								choose(option);
+							}}
+						>
+							{option.label ?? option.value}
+						</option>
+					))}
+				</datalist>
+			</fieldset>
+		</OptionPopup>
+	);
+};
 
 interface Combo {
 	active: number;

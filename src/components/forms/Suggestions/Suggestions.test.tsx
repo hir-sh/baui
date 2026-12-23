@@ -90,7 +90,7 @@ it("filters as you type, announces the count and moves through options with wrap
 	await user.type(city, "FR");
 	expect(city).toHaveAttribute("aria-expanded", "true");
 	expect(city).not.toHaveAttribute("aria-activedescendant");
-	const list = screen.getByRole("listbox", { name: "City" });
+	const list = screen.getByRole("group", { name: "City" });
 	expect(within(list).getAllByRole("option")).toHaveLength(2);
 	expect(status()).toBe("2 Städte");
 	expect(list.parentElement?.querySelector("p")).toBeNull();
@@ -225,14 +225,14 @@ it("names the list like the field unless you name it", () => {
 			<span id="stop">Stop</span>
 			<Suggestions aria-labelledby="stop" options={cities} />
 			<Suggestions aria-labelledby="stop" listLabel="Stops" options={cities} />
+			<Suggestions listProps={{ "aria-label": "Stores" }} options={cities} />
 			<Suggestions options={cities} />
 		</>,
 	);
-	const lists = screen.getAllByRole("listbox", { hidden: true });
-	const names = lists.map((list) => list.getAttribute("aria-label"));
-	expect(names).toEqual(["Delivery city", "Regions", null, "Stops", null]);
-	expect(lists[0]?.children).toHaveLength(3);
-	expect(lists[2]).toHaveAccessibleName("Stop");
+	const lists = screen.getAllByRole("group", { hidden: true });
+	const names = lists.map((list) => list.getAttribute("aria-label") ?? list.getAttribute("aria-labelledby"));
+	expect(names).toEqual(["Delivery city", "Regions", "stop", "Stops", "Stores", null]);
+	expect(lists[4]?.querySelectorAll("datalist:not([aria-label]) > option")).toHaveLength(3);
 	expect(screen.getByRole("combobox", { name: "Region" })).toHaveAttribute("autocomplete", "address-level2");
 });
 
