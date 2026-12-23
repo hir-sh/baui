@@ -137,10 +137,13 @@ test("an automatic rail has a menu button for each state, and the pressed one st
 	}
 });
 
+// The styles of the rail, which jsdom does not load.
+const rail = <style>{".baui-sidebar-chevron { display: none }"}</style>;
+
 test("a controlled automatic rail reports the change and waits for the prop", async () => {
 	const user = userEvent.setup();
 	const change = vi.fn();
-	const { rerender } = render(sidebar({ collapsed: "auto", onCollapsedChange: change }));
+	const { rerender } = render(sidebar({ collapsed: "auto", footer: rail, onCollapsedChange: change }));
 	await user.click(screen.getByText("Orders"));
 	expect(change).toHaveBeenCalledExactlyOnceWith(false);
 	expect(group()).toHaveAttribute("open");
@@ -150,19 +153,16 @@ test("a controlled automatic rail reports the change and waits for the prop", as
 	expect(screen.getAllByRole("button", { ...hidden, name: "Menu" })).toHaveLength(2);
 });
 
-// The styles hide the menu button that reports a rail. With "auto" that means the labels already show, as from 76rem.
-// Otherwise an app hid the button, and the group still has to show the labels.
-test("a group asks for the labels only while the rail shows, with or without a menu button", async () => {
+// With "auto" the labels already show from 76rem, where the styles of the rail do not apply.
+test("a group asks for the labels only while the rail shows", async () => {
 	const user = userEvent.setup();
-	const styles = '.baui-sidebar-toggle[aria-expanded="false"] { display: none }';
-	for (const [defaultCollapsed, changes] of [
-		["auto", []],
-		[true, [[false]]],
+	for (const [defaultCollapsed, footer, changes] of [
+		["auto", undefined, []],
+		["auto", rail, [[false]]],
+		[true, undefined, [[false]]],
 	] as const) {
 		const change = vi.fn();
-		const { unmount } = render(
-			sidebar({ defaultCollapsed, footer: <style>{styles}</style>, onCollapsedChange: change }),
-		);
+		const { unmount } = render(sidebar({ defaultCollapsed, footer, onCollapsedChange: change }));
 		await user.click(screen.getByText("Orders"));
 		expect(group()).toHaveAttribute("open");
 		expect(change.mock.calls).toEqual(changes);

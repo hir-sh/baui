@@ -1,9 +1,8 @@
 /*
- * The count of a link in a Navbar or Sidebar. It stands after the label, at the end of a sidebar row, and on the
- * corner of the icon in the dock and the icon rail. There a ring in the color behind it sets it off from the icon.
+ * The count of a link in a Navbar or Sidebar: a dark pill after the label, larger at the end of a sidebar row, and on the
+ * corner of the icon in the dock and the icon rail.
  */
-.baui-navbar-count {
-	--baui-count-under: var(--baui-panel);
+.baui-badge.baui-navbar-count {
 	flex: none;
 
 	/* A count is taller than its label's line. Its own margins keep the icons in the dock level. */
@@ -11,47 +10,48 @@
 		margin-block: calc(-1 * var(--baui-space-4));
 	}
 
-	@container baui-sidebar (width >= 0) {
+	@container baui-side (width >= 0) {
+		--baui-badge-count: calc(var(--baui-space-24) + var(--baui-space-2));
+		padding-inline: var(--baui-space-8);
 		margin-block: 0;
 		margin-inline-start: auto;
+		font-size: var(--baui-text-md);
+	}
+
+	@container baui-sidebar (width < 8rem) {
+		--baui-badge-count: var(--baui-space-20);
+		position: absolute;
+		inset-block-start: var(--baui-space-8);
+		inset-inline-end: var(--baui-space-8);
+		padding-inline: var(--baui-space-5);
+		font-size: var(--baui-text-xs);
 	}
 
 	/* Docks too short or narrow for icons keep it beside the label. */
 	@container baui-dock (width >= 13.75rem) {
 		@media (height >= 32rem) {
 			[aria-hidden] ~ & {
-				--baui-badge-count: var(--baui-space-16);
 				position: absolute;
 				inset-block-start: var(--baui-space-5);
-				inset-inline-start: calc(50% + var(--baui-space-6));
+				inset-inline-start: calc(50% + var(--baui-space-4));
 				margin-block: 0;
-				box-shadow: 0 0 0 var(--baui-space-2) var(--baui-count-under);
 			}
-		}
-	}
-
-	@container baui-sidebar (width < 8rem) {
-		--baui-badge-count: var(--baui-space-16);
-		position: absolute;
-		inset-block-start: var(--baui-space-3);
-		inset-inline-end: var(--baui-space-4);
-		box-shadow: 0 0 0 var(--baui-space-2) var(--baui-count-under);
-	}
-
-	@media (hover: hover) {
-		:where(a:hover) > & {
-			--baui-count-under: var(--baui-soft);
 		}
 	}
 }
 
-/* On the filled link of the current page the count swaps its colors, and its ring ends with the fill. */
-:is(.baui-navbar-link, .baui-sidebar-link)[aria-current]:where(:not([aria-current="false"])) {
-	overflow: clip;
+/* On the dark link of the current page in a bar the count swaps its colors. */
+.baui-navbar-link[aria-current]:where(:not([aria-current="false"])) > .baui-navbar-count {
+	color: var(--baui-action);
+	background: var(--baui-inverse);
 
-	& > .baui-navbar-count {
-		--baui-count-under: var(--baui-action);
-		color: var(--baui-action);
-		background: var(--baui-inverse);
+	@container baui-side (width >= 0) {
+		color: var(--baui-inverse);
+		background: var(--baui-action);
+	}
+
+	@container baui-dock (width >= 0) {
+		color: var(--baui-inverse);
+		background: var(--baui-action);
 	}
 }

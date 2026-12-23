@@ -32,7 +32,7 @@ test("automatic navigation docks on phones and moves into the header on larger s
 	const bar = page.getByRole("navigation");
 	const phone = (viewport?.width ?? 0) < 624;
 	await expect(bar).toHaveCSS("position", phone ? "fixed" : "static");
-	await expect(bar).toHaveCSS("height", phone ? "66px" : "60px");
+	await expect(bar).toHaveCSS("height", phone ? "72px" : "60px");
 	const selected = bar.getByRole("link", { name: "Orders" });
 	await checkTarget(selected);
 	const icon = await bounds(selected.locator("[aria-hidden]"));
@@ -179,7 +179,7 @@ test("an automatic sidebar docks on phones, keeps icons on tablets and labels on
 	const side = await bounds(bar);
 	const content = await bounds(page.getByRole("heading", { name: "Today" }));
 	expect(content.left >= side.right).toBe(layout !== "dock");
-	expect(side.width === 69).toBe(layout === "rail");
+	expect(side.width === 108).toBe(layout === "rail");
 	// In a Shell the sidebar runs from the top of the window to its end.
 	expect(side.height === viewport?.height).toBe(layout !== "dock");
 });

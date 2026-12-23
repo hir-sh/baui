@@ -1,6 +1,4 @@
 .baui-navbar {
-	--baui-side-pad: var(--baui-space-8);
-	--baui-side-line: 0px;
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-2);
@@ -13,14 +11,6 @@
 	box-shadow: var(--baui-shadow);
 }
 
-.baui-navbar:is([data-position="auto"], [data-position="auto-sidebar"], [data-position="bottom"]) {
-	position: fixed;
-	inset: auto 0 max(var(--baui-space-16), env(safe-area-inset-bottom));
-	z-index: 5;
-	inline-size: calc(100% - var(--baui-inset));
-	margin-inline: auto;
-}
-
 /* Outside the dock the links sit in the bar itself. */
 .baui-navbar-links {
 	display: contents;
@@ -29,7 +19,12 @@
 /* In the dock the link group is the surface, so its corner follows the link pills as they wrap. */
 @media (width < 39rem) {
 	.baui-navbar:is([data-position="auto"], [data-position="auto-sidebar"], [data-position="bottom"]) {
+		position: fixed;
+		inset: auto 0 max(var(--baui-space-16), env(safe-area-inset-bottom));
+		z-index: 5;
+		inline-size: calc(100% - 2 * min(var(--baui-space-16), 4vw));
 		padding: 0;
+		margin-inline: auto;
 		container: baui-dock / inline-size;
 		background: none;
 		box-shadow: none;
@@ -38,19 +33,19 @@
 	@container baui-dock (width >= 0) {
 		/* NavbarLink.css sets the inner curve: half a link, which it shortens on short or narrow docks. */
 		.baui-navbar-links {
-			--baui-shape-inset: var(--baui-space-6);
+			--baui-shape-inset: var(--baui-space-7);
 			display: flex;
 			flex: 1 1 100%;
 			flex-wrap: wrap;
 			gap: var(--baui-space-2);
 			max-block-size: min(5rem, 50dvh);
-			padding: var(--baui-space-6);
+			padding: var(--baui-space-7);
 			overflow: auto;
 			overscroll-behavior: contain;
 			background: var(--baui-panel);
 			border-radius: var(--baui-group-radius);
 			corner-shape: var(--baui-pill-shape);
-			box-shadow: var(--baui-dock-shadow);
+			box-shadow: var(--baui-floating-shadow);
 			mask-image: none;
 		}
 	}
@@ -65,17 +60,6 @@
 	}
 }
 
-@supports (backdrop-filter: blur(1px)) {
-	@media (width < 39rem) and (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
-		@container baui-dock (width >= 0) {
-			.baui-navbar-links {
-				background: var(--baui-dock-glass);
-				backdrop-filter: blur(13px) saturate(175%);
-			}
-		}
-	}
-}
-
 @media (width >= 39rem) {
 	.baui-navbar {
 		gap: var(--baui-space-8);
@@ -83,16 +67,13 @@
 		background: color-mix(in srgb, var(--baui-panel) 83%, transparent);
 	}
 
-	.baui-navbar:is([data-position="auto"], [data-position="auto-sidebar"]) {
-		position: static;
-		z-index: auto;
-		inline-size: auto;
-		margin: 0;
-	}
-
 	.baui-navbar[data-position="bottom"] {
+		position: fixed;
+		inset: auto 0 max(var(--baui-space-16), env(safe-area-inset-bottom));
+		z-index: 5;
 		inline-size: min(34rem, 100% - var(--baui-inset));
 		max-block-size: min(5rem, 50dvh);
+		margin-inline: auto;
 		overflow: auto;
 		overscroll-behavior: contain;
 		background: var(--baui-panel);
@@ -107,6 +88,9 @@
 	max-block-size: min(5rem, 50dvh);
 	overflow: auto;
 	color: var(--baui-dock-ink);
+
+	/* Firefox leaves a focused link where it is when a part of it shows. The padding does not count as showing. */
+	scroll-padding-block-end: 50%;
 	background: var(--baui-panel);
 
 	@supports (backdrop-filter: blur(1px)) {
@@ -126,61 +110,6 @@
 	.baui-navbar[data-position="auto"],
 	.baui-navbar[data-position="top"] {
 		inline-size: fit-content;
-	}
-}
-
-/* The same panel as Sidebar. SidebarPanel.css docks it to the window. */
-.baui-navbar[data-position="sidebar"] {
-	--baui-shape-inset: var(--baui-space-8);
-	--baui-shape-inner: calc(var(--baui-target) / 2);
-	flex-flow: column nowrap;
-	gap: var(--baui-space-12);
-	align-self: start;
-
-	/* A size container has no width of its own, so a grid column sizes from this fixed one. */
-	inline-size: 16rem;
-	max-inline-size: 100%;
-	padding: var(--baui-side-pad);
-	container: baui-side baui-sidebar / inline-size;
-	background: var(--baui-panel);
-	border-radius: var(--baui-surface-radius);
-	corner-shape: var(--baui-card-shape);
-}
-
-/* Docks on phones through the rules above, then stands beside the page. */
-@media (width >= 39rem) {
-	.baui-navbar[data-position="auto-sidebar"] {
-		--baui-shape-inset: var(--baui-space-8);
-		--baui-shape-inner: calc(var(--baui-target) / 2);
-		position: sticky;
-		inset-block-start: var(--baui-space-16);
-		flex-flow: column nowrap;
-		gap: var(--baui-space-12);
-		align-self: start;
-		inline-size: 16rem;
-		max-inline-size: 100%;
-		max-block-size: calc(100dvh - var(--baui-space-32));
-		padding: var(--baui-side-pad);
-		container: baui-side baui-sidebar / inline-size;
-		overflow: hidden;
-		background: var(--baui-panel);
-		border-radius: var(--baui-surface-radius);
-		corner-shape: var(--baui-card-shape);
-	}
-}
-
-/* Keep the icon rail only while every link has an icon. */
-@media (width < 76rem) {
-	.baui-navbar[data-position="sidebar"]:not(:has(:where(.baui-navbar-link > span:first-child:not([aria-hidden])))) {
-		inline-size: calc(var(--baui-target) + 2 * var(--baui-side-pad) + var(--baui-side-line));
-	}
-}
-
-@media (39rem <= width < 76rem) {
-	.baui-navbar[data-position="auto-sidebar"]:not(
-			:has(:where(.baui-navbar-link > span:first-child:not([aria-hidden])))
-		) {
-		inline-size: calc(var(--baui-target) + 2 * var(--baui-side-pad) + var(--baui-side-line));
 	}
 }
 

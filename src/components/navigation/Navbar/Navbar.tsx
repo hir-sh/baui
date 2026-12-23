@@ -11,7 +11,7 @@ type NavbarProps = Navigation & {
 	footer?: ReactNode;
 	/** auto docks below 39rem and becomes a top bar. auto-sidebar docks below 39rem and becomes a sidebar. */
 	position?: "auto" | "auto-sidebar" | "top" | "sticky" | "bottom" | "sidebar";
-	/** For the sidebar from 39rem: docked fills the start edge of the window from top to bottom, floating is a rounded panel beside the page. Defaults to docked right inside a Shell, else to floating. */
+	/** For the sidebar from 39rem: docked, the default, stands on the page at the start edge of the window, from top to bottom. floating is a rounded panel beside the page. */
 	variant?: "docked" | "floating";
 };
 

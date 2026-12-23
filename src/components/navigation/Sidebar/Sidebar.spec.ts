@@ -16,7 +16,7 @@ const tablet = { width: 1024, height: 768 };
 const wide = { width: 1280, height: 800 };
 
 const press = async (target: Locator, touch: boolean) => (touch ? target.tap() : target.click());
-// How a row shows the current page: the action fill, or a frame where forced colors drop fills.
+// How a row shows the current page: a tile, or a frame where forced colors drop fills.
 const mark = async (row: Locator) =>
 	row.evaluate((node) => {
 		const style = getComputedStyle(node);
@@ -123,7 +123,7 @@ test("beside the page the menu button switches to an icon rail with tooltips and
 	await page.setViewportSize(wide);
 	await mount(page, colorScheme);
 	await expect(page.getByRole("button", { name: "Close menu" })).toBeHidden();
-	expect((await bounds(panel(page))).width).toBe(256);
+	expect((await bounds(panel(page))).width).toBe(276);
 	// An open group shows its current page. The rail hides that link, so the group marks it instead.
 	await summary(page, "Orders").click();
 	const current = await mark(page.getByRole("link", { name: "Returns" }));
@@ -131,7 +131,7 @@ test("beside the page the menu button switches to an icon rail with tooltips and
 	const menu = page.getByRole("button", { name: "Menu", expanded: true });
 	await menu.click();
 	await expect(page.getByRole("button", { name: "Menu", expanded: false })).toBeVisible();
-	expect((await bounds(panel(page))).width).toBe(64);
+	expect((await bounds(panel(page))).width).toBe(108);
 	expect(await mark(summary(page, "Orders"))).toBe(current);
 	await summary(page, "Orders").hover();
 	expect(await mark(summary(page, "Orders"))).toBe(current);
@@ -154,7 +154,7 @@ test("beside the page the menu button switches to an icon rail with tooltips and
 	await summary(page, "Orders").click();
 	await expect(page.getByRole("button", { name: "Menu", expanded: true })).toBeVisible();
 	await expect(page.getByRole("link", { name: "Returns" })).toBeVisible();
-	expect((await bounds(panel(page))).width).toBe(256);
+	expect((await bounds(panel(page))).width).toBe(276);
 });
 
 test("right-to-left text puts the rail tooltip and the drawer on the other side", async ({ colorScheme, page }) => {
@@ -174,7 +174,7 @@ const nativeActions = async (page: Page, colorScheme: string | null | undefined,
 	await page.setViewportSize(wide);
 	await openUI(page, markup({ defaultCollapsed: true }), colorScheme);
 	await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(scripts ? 1 : 0);
-	expect((await panel(page).boundingBox())?.width).toBe(scripts ? 64 : 256);
+	expect((await panel(page).boundingBox())?.width).toBe(scripts ? 108 : 276);
 	await page.setViewportSize(phone);
 	await page.getByRole("button", { name: "Menu" }).click();
 	await expect(panel(page)).toBeVisible();
@@ -203,14 +203,14 @@ test("an automatic rail shows between phones and 76rem until someone shows or hi
 	await mount(page, colorScheme, { defaultCollapsed: "auto" });
 	const width = async () => (await bounds(panel(page))).width;
 	for (const [viewport, expected] of [
-		[1216, 256],
-		[1215, 64],
-		[624, 64],
+		[1216, 276],
+		[1215, 108],
+		[624, 108],
 	] as const) {
 		await page.setViewportSize({ ...tablet, width: viewport });
 		expect(await width(), `at ${String(viewport)}px`).toBe(expected);
 		await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(1);
-		await expect(page.getByRole("button", { name: "Menu", expanded: expected === 256 })).toBeVisible();
+		await expect(page.getByRole("button", { name: "Menu", expanded: expected === 276 })).toBeVisible();
 	}
 	await page.setViewportSize(tablet);
 	await checkTarget(page.getByRole("link", { name: "Home" }));
@@ -219,11 +219,11 @@ test("an automatic rail shows between phones and 76rem until someone shows or hi
 	await menu.focus();
 	await page.keyboard.press("Enter");
 	await expect(page.getByRole("button", { name: "Menu", expanded: true })).toBeFocused();
-	expect(await width()).toBe(256);
+	expect(await width()).toBe(276);
 	await page.keyboard.press("Enter");
 	await expect(page.getByRole("button", { name: "Menu", expanded: false })).toBeFocused();
-	expect(await width()).toBe(64);
+	expect(await width()).toBe(108);
 	// The choice also holds at widths that start with labels.
 	await page.setViewportSize(wide);
-	expect(await width()).toBe(64);
+	expect(await width()).toBe(108);
 });

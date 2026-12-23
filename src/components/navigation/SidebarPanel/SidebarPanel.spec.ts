@@ -54,12 +54,12 @@ for (const [name, dir, sidebar, selector] of [
 		const surface = page.locator(selector);
 		const edge = inline({ left: 0, right: wide.width }, dir).start;
 		const start = async (text: string) => inline(await bounds(page.getByText(text, { exact: true })), dir).start;
-		expect(await bounds(surface)).toMatchObject({ height: wide.height, top: 0, width: 256 });
+		expect(await bounds(surface)).toMatchObject({ height: wide.height, top: 0, width: 276 });
 		expect(inline(await bounds(surface), dir).start).toBeCloseTo(edge, 5);
 		await expect(surface).toHaveCSS("border-start-end-radius", "0px");
 		expect(await start("Header")).toBeGreaterThan(inline(await bounds(surface), dir).end);
 		await page.getByText("Footer").scrollIntoViewIfNeeded();
-		expect(await bounds(surface)).toMatchObject({ height: wide.height, top: 0 });
+		expect((await bounds(surface)).top).toBeCloseTo(0, 0);
 		expect(await start("Footer")).toBeCloseTo(await start("Header"), 0);
 		// The page keeps its largest width and stands in the middle of the room beside the sidebar.
 		await page.setViewportSize({ ...wide, width: 2400 });
@@ -89,21 +89,32 @@ for (const defaultCollapsed of [false, true]) {
 	test(`the buttons, the search and the pinned links stay in view as ${look}`, async ({ colorScheme, page }) => {
 		await page.setViewportSize({ ...wide, height: 600 });
 		const slots = {
-			actions: h(IconButton, { "aria-label": "Notifications" }, icon),
-			pinned: h(SidebarLink, { href: "#settings", icon }, "Settings"),
+			actions: h(IconButton, { "aria-label": "Create" }, icon),
+			pinned: [
+				h(SidebarLink, { href: "#settings", icon, key: "settings" }, "Settings"),
+				h(SidebarLink, { href: "#profile", icon, key: "profile" }, "Profile"),
+				h("li", { key: "bell" }, h(IconButton, { "aria-label": "Notifications" }, icon)),
+			],
 			search: h(Button, { endIcon: h("kbd", {}, "/"), startIcon: icon }, "Search"),
 		};
 		await openShell(page, h(Sidebar, { ...names, ...slots, defaultCollapsed }, links(20)), colorScheme);
 		const search = page.getByRole("button", { name: "Search" });
 		const settings = page.getByRole("link", { name: "Settings" });
 		await page.getByRole("link", { name: "Section 20" }).scrollIntoViewIfNeeded();
-		for (const target of [page.getByRole("button", { name: "Notifications" }), search, settings]) {
+		const profile = page.getByRole("link", { name: "Profile" });
+		const bell = page.getByRole("button", { name: "Notifications" });
+		const create = page.getByRole("button", { name: "Create" });
+		for (const target of [create, search, settings, profile, bell]) {
 			await expect(target).toBeInViewport({ ratio: 1 });
 			await checkTarget(target);
 		}
 		const [button, link] = [await bounds(search), await bounds(settings)];
 		expect([button.left, button.right]).toEqual([link.left, link.right]);
-		expect(button.width < 50).toBe(defaultCollapsed);
+		expect(button.width).toBe(defaultCollapsed ? 60 : 232);
+		// The bell stands beside the profile, and above it in the rail.
+		const [person, alerts] = [await bounds(profile), await bounds(bell)];
+		expect(alerts.bottom <= person.top).toBe(defaultCollapsed);
+		expect(alerts.left >= person.right).toBe(!defaultCollapsed);
 		// A low window, as at 200% zoom, scrolls the whole panel instead of squeezing the links.
 		await page.setViewportSize({ ...wide, height: 300 });
 		await expect(settings).not.toBeInViewport();

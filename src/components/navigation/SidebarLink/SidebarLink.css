@@ -1,29 +1,129 @@
-/* Links and group rows share one row: icon, label, then a group's chevron. PaginationLink.css adds the states. */
-:is(.baui-sidebar-link, .baui-sidebar-summary) {
-	display: flex;
-	gap: var(--baui-space-12);
-	align-items: center;
-	min-block-size: var(--baui-target);
-	padding: var(--baui-space-8) var(--baui-space-16);
-	font-size: var(--baui-text-md);
-	line-height: var(--baui-tight);
-
-	& > span[aria-hidden]:not(.baui-chevron) {
-		display: grid;
+/*
+ * One row for all a sidebar lists: links, groups, the links of a Navbar at the side, and a Button in the search or
+ * pinned slot. The current page is a tile on the page. Under the pointer a row shows half of it.
+ */
+@container baui-side (width >= 0) {
+	:is(.baui-navbar, .baui-sidebar)
+		:is(
+			.baui-navbar-link,
+			.baui-sidebar-link,
+			.baui-sidebar-summary,
+			:where(.baui-sidebar-search, .baui-sidebar-pinned > li) > .baui-action:where(:not(.baui-icon-button))
+		) {
+		position: relative;
+		display: flex;
 		flex: none;
-		inline-size: var(--baui-space-18);
-		block-size: var(--baui-space-18);
-	}
-
-	& > span > svg {
+		flex-wrap: nowrap;
+		gap: var(--baui-space-16);
+		align-items: center;
+		justify-content: start;
 		inline-size: 100%;
-		block-size: 100%;
-	}
+		min-block-size: var(--baui-row);
+		padding: var(--baui-space-8) var(--baui-space-18);
+		font-size: var(--baui-text-body);
+		font-weight: var(--baui-weight-500);
+		line-height: var(--baui-tight);
+		color: inherit;
+		text-align: start;
+		background: none;
+		border-radius: var(--baui-row-radius);
+		corner-shape: var(--baui-card-shape);
 
-	/* A portrait stands in for the icon. It is larger and reaches out of the column, a little further from the label. */
-	& > span > .baui-avatar {
-		margin-block: calc(-1 * var(--baui-space-7));
-		margin-inline-start: calc(-1 * var(--baui-space-8));
+		& > :where(span[aria-hidden]:not(.baui-chevron), .baui-icon) {
+			display: grid;
+			flex: none;
+			inline-size: var(--baui-row-icon);
+			block-size: var(--baui-row-icon);
+			margin: 0;
+
+			& > svg {
+				inline-size: 100%;
+				block-size: 100%;
+			}
+		}
+
+		/* A portrait stands in for the icon. It is larger and reaches out of the column. */
+		& > :where(span:has(> .baui-avatar), .baui-avatar) {
+			inline-size: auto;
+			block-size: auto;
+			margin-block: calc(-1 * var(--baui-space-8));
+			margin-inline-start: calc(-1 * var(--baui-space-8));
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				color: var(--baui-ink);
+				background: color-mix(in srgb, var(--baui-tile-fill) 50%, transparent);
+			}
+		}
+
+		&:active {
+			color: var(--baui-ink);
+			background: var(--baui-pressed);
+		}
+
+		/* A closed group stands in for the current page inside it. */
+		&:is(
+			[aria-current]:where(:not([aria-current="false"])),
+			.baui-sidebar-summary:where(
+				.baui-sidebar-group:not([open]):has(.baui-sidebar-link[aria-current]:not([aria-current="false"])) > *
+			)
+		) {
+			font-weight: var(--baui-weight-600);
+			color: var(--baui-ink);
+			background: var(--baui-tile-fill);
+			box-shadow: var(--baui-shadow);
+
+			/* Forced colors drop the tile, so a frame marks the current page. */
+			@media (forced-colors: active) {
+				border: var(--baui-space-3) double Highlight;
+			}
+		}
+
+		/* At large text sizes keep room for words before decorative icons. A group keeps its chevron, which shows its state. */
+		@container baui-sidebar-drawer (width < 12rem) {
+			gap: var(--baui-space-4);
+			padding-inline: var(--baui-space-8);
+
+			& > :where([aria-hidden]:not(.baui-chevron), .baui-icon, .baui-avatar):first-child {
+				display: none;
+			}
+		}
+
+		/* The icon rail shows only icons, each in the middle of a square row. Words stay the name of their link or Button. */
+		@container baui-sidebar (width < 8rem) {
+			gap: 0;
+			justify-content: center;
+			padding: 0;
+
+			/* The words of a Button have no element of their own. */
+			&:where(.baui-action) {
+				font-size: 0;
+			}
+
+			& > :where(span:has(> .baui-avatar), .baui-avatar) {
+				margin-inline-start: 0;
+			}
+
+			& > :where(:not(:first-child, .baui-navbar-count)) {
+				position: absolute;
+				inline-size: 1px;
+				block-size: 1px;
+				overflow: hidden;
+				white-space: nowrap;
+				clip-path: inset(50%);
+			}
+
+			/* Its links are out of view, so an open group stands in for the current page too. Only forced colors show the
+			   frame. */
+			&.baui-sidebar-summary:where(
+					.baui-sidebar-group:has(.baui-sidebar-link[aria-current]:not([aria-current="false"])) > *
+				) {
+				background: var(--baui-tile-fill);
+				border: var(--baui-space-3) double transparent;
+				box-shadow: var(--baui-shadow);
+			}
+		}
 	}
 }
 
@@ -32,41 +132,8 @@
 	min-inline-size: 0;
 }
 
-/* At large text sizes keep room for words before decorative icons. A group keeps its chevron, which shows its state. */
-@container baui-sidebar-drawer (width < 12rem) {
-	:is(.baui-sidebar-link, .baui-sidebar-summary) {
-		gap: var(--baui-space-4);
-		padding-inline: var(--baui-space-8);
-
-		& > span[aria-hidden]:not(.baui-chevron) {
-			display: none;
-		}
-	}
-}
-
-/* In the icon rail only the icon shows. The label stays the name and shows as a tooltip on hover and focus. */
-@container baui-sidebar-panel (width < 8rem) {
-	:is(.baui-sidebar-link, .baui-sidebar-summary) {
-		position: relative;
-		justify-content: center;
-		padding: 0;
-
-		& > span > .baui-avatar {
-			margin-inline-start: calc(-1 * var(--baui-space-7));
-		}
-	}
-
-	.baui-sidebar-label {
-		position: absolute;
-		inline-size: 1px;
-		block-size: 1px;
-		overflow: hidden;
-		white-space: nowrap;
-		clip-path: inset(50%);
-	}
-}
-
-/* Anchored to the inline-end side of its row. Fixed, so the scrolling list does not clip it. */
+/* The label of a rail icon shows as a tooltip on hover and focus, anchored to the inline-end side of its row. Fixed, so
+   the scrolling list does not clip it. */
 @supports (anchor-name: --baui-sidebar-tip) {
 	@container baui-sidebar-panel (width < 8rem) {
 		:is(.baui-sidebar-link, .baui-sidebar-summary):is(:hover, :focus-visible) {
@@ -106,12 +173,5 @@
 				right: calc(anchor(left) + var(--baui-space-12));
 			}
 		}
-	}
-}
-
-/* Forced colors drop the current fill. A frame marks the current page, also where only the icon shows. */
-@media (forced-colors: active) {
-	.baui-sidebar-link[aria-current]:not([aria-current="false"]) {
-		border: var(--baui-space-3) double Highlight;
 	}
 }

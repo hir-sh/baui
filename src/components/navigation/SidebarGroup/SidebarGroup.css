@@ -11,30 +11,24 @@
 }
 
 /* An open group's name leads its links. */
-.baui-sidebar-group[open] > .baui-sidebar-summary {
+.baui-sidebar-group[open] {
 	color: var(--baui-ink);
 }
 
-/* Nested links are lower and lighter, and hang from a line under the middle of the group's icon. */
+/* Nested links start under the group's name. They are lower and smaller than the rows around them. */
 .baui-sidebar-group > .baui-sidebar-list {
-	gap: var(--baui-space-2);
-	padding-inline-start: var(--baui-space-8);
 	margin-block: var(--baui-space-4);
-	margin-inline-start: calc(var(--baui-space-16) + var(--baui-space-8));
-	border-inline-start: 1px solid var(--baui-line);
+	margin-inline-start: calc(var(--baui-row-icon) + var(--baui-space-16));
 
 	& :is(.baui-sidebar-link, .baui-sidebar-summary) {
-		font-weight: var(--baui-weight-500);
-
-		@media (width >= 39rem) and (pointer: fine) {
-			min-block-size: var(--baui-space-36);
-		}
+		min-block-size: var(--baui-target);
+		font-size: var(--baui-text-lg);
 	}
 }
 
 @container baui-sidebar-drawer (width < 12rem) {
 	.baui-sidebar-group > .baui-sidebar-list {
-		margin-inline-start: 0;
+		margin-inline-start: var(--baui-space-8);
 	}
 }
 
@@ -42,31 +36,5 @@
 	.baui-sidebar-group > .baui-sidebar-list,
 	.baui-sidebar-summary > .baui-sidebar-chevron {
 		display: none;
-	}
-}
-
-/* While its links are out of view, in a closed group or the icon rail, the group stands in for the current page.
-   The panel outranks the hover fill that navigation links share. Forced colors drop the fill, so a frame marks it. */
-.baui-sidebar-panel
-	.baui-sidebar-group:where(:has(.baui-sidebar-link[aria-current]:not([aria-current="false"])))
-	> .baui-sidebar-summary {
-	&:where(.baui-sidebar-group:not([open]) > *) {
-		color: var(--baui-inverse);
-		background: var(--baui-action);
-	}
-
-	@container baui-sidebar-panel (width < 8rem) {
-		color: var(--baui-inverse);
-		background: var(--baui-action);
-	}
-
-	@media (forced-colors: active) {
-		&:where(.baui-sidebar-group:not([open]) > *) {
-			border: var(--baui-space-3) double Highlight;
-		}
-
-		@container baui-sidebar-panel (width < 8rem) {
-			border: var(--baui-space-3) double Highlight;
-		}
 	}
 }

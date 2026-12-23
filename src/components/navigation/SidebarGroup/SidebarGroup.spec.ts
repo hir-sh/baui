@@ -33,10 +33,10 @@ const toggleByKeyboard = async (page: Page, colorScheme: string | null | undefin
 	);
 	const row = page.locator("summary", { hasText: "Orders" });
 	const returns = page.getByRole("link", { name: "Returns" });
-	const inverse = media.dark ? "rgb(22, 23, 29)" : "rgb(255, 255, 255)";
+	const tile = media.dark ? "rgb(33, 35, 44)" : "rgb(255, 255, 255)";
 	await expect(returns).toBeHidden();
 	// Closed, the group stands in for the current page inside it, also under the pointer.
-	const [property, value] = media.forced ? ["border-top-style", "double"] : ["color", inverse];
+	const [property, value] = media.forced ? ["border-top-style", "double"] : ["background-color", tile];
 	await expect(row).toHaveCSS(property, value);
 	await row.hover();
 	await expect(row).toHaveCSS(property, value);
@@ -46,7 +46,7 @@ const toggleByKeyboard = async (page: Page, colorScheme: string | null | undefin
 	await page.keyboard.press("Enter");
 	await expect(returns).toBeVisible();
 	await expect(mark).toHaveCSS("rotate", "180deg");
-	await expect(row).not.toHaveCSS("color", inverse);
+	await expect(row).not.toHaveCSS("background-color", tile);
 	if (scripts) {
 		await checkTarget(row);
 		await checkFocus(row);
@@ -122,8 +122,8 @@ test("with an open group the automatic rail stays on tablets with scripts and sh
 }) => {
 	const width = async (at: Page) => (await panel(at).boundingBox())?.width;
 	for (const [at, expected] of [
-		[page, 64],
-		[noScripts, 256],
+		[page, 108],
+		[noScripts, 276],
 	] as const) {
 		await at.setViewportSize({ width: 1024, height: 768 });
 		await openUI(at, markup({ defaultCollapsed: "auto" }, true), colorScheme);
@@ -132,11 +132,11 @@ test("with an open group the automatic rail stays on tablets with scripts and sh
 	await expect(noScripts.getByRole("button", { name: "Menu" })).toHaveCount(0);
 	await expect(noScripts.getByRole("link", { name: "Returns" })).toBeVisible();
 	await summary(noScripts, "Orders").click();
-	expect(await width(noScripts)).toBe(64);
+	expect(await width(noScripts)).toBe(108);
 	await summary(noScripts, "Products").click();
 	await expect(noScripts.getByRole("link", { name: "Catalog" })).toBeVisible();
-	expect(await width(noScripts)).toBe(256);
+	expect(await width(noScripts)).toBe(276);
 	const plain = h(SidebarLink, { href: "#home", icon }, "Home");
 	await openUI(noScripts, h(Sidebar, { ...names, defaultCollapsed: "auto" }, plain), colorScheme);
-	expect(await width(noScripts)).toBe(256);
+	expect(await width(noScripts)).toBe(276);
 });

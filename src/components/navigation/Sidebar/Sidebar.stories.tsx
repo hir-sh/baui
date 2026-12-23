@@ -27,6 +27,13 @@ export const Translated = translated(Playground, names("ar"));
 /** Starts as the icon rail on wider screens. Hover or focus a link for its name, or open a group to see the labels. */
 export const Rail = { ...Playground, name: "Rail", args: { ...Playground.args, defaultCollapsed: true } };
 
+/** The page decides, for example while its own list needs the room, so no menu button shows. A group opens the labels over the page. */
+export const PageOwned = {
+	...Playground,
+	name: "Page owned",
+	args: { ...Playground.args, collapsed: true, onCollapsedChange: undefined },
+};
+
 /** A rounded panel beside the page instead of the window's edge. */
 export const Floating = { ...Playground, name: "Floating", args: { ...Playground.args, variant: "floating" as const } };
 

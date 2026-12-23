@@ -1,8 +1,10 @@
 import { render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import type { ComponentProps } from "react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import Sidebar from "@/components/navigation/Sidebar";
+import SidebarGroup from "@/components/navigation/SidebarGroup";
 import SidebarLink from "@/components/navigation/SidebarLink";
 
 const view = (props: Partial<ComponentProps<typeof Sidebar>>) => {
@@ -36,4 +38,27 @@ it("adds no wrapper for an empty slot and takes a look of its own", () => {
 	]);
 	expect(panel?.querySelector(".baui-sidebar-actions")).toBeNull();
 	expect(nav).toHaveAttribute("data-variant", "floating");
+});
+
+it("leaves the labels to a page that sets them without a handler, and a group shows them over the page", async () => {
+	const user = userEvent.setup();
+	for (const collapsed of [true, false, "auto"] as const) {
+		const { unmount } = render(
+			<Sidebar aria-label="Store" closeLabel="Close menu" collapsed={collapsed} menuLabel="Menu">
+				<SidebarGroup label="Orders">
+					<SidebarLink href="#returns">Returns</SidebarLink>
+				</SidebarGroup>
+			</Sidebar>,
+		);
+		const nav = screen.getByRole("navigation");
+		const showPopover = vi.fn();
+		Object.assign(nav.querySelector("[popover]") ?? {}, { showPopover });
+		// Only the button that opens the drawer on phones is left.
+		expect(screen.getAllByRole("button", { hidden: true, name: "Menu" })).toHaveLength(1);
+		await user.click(screen.getByText("Orders"));
+		expect(screen.getByText("Orders").closest("details")).toHaveAttribute("open");
+		expect(showPopover).toHaveBeenCalledTimes(collapsed === true ? 1 : 0);
+		expect(nav).toHaveAttribute("data-collapsed", String(collapsed));
+		unmount();
+	}
 });
