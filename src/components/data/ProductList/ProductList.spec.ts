@@ -51,6 +51,8 @@ const rows = ["Blue cap", "Green bag"].map((name) =>
 	h(Product, { detail: "32 sold", image: photo, key: name, name, price: "€14" }),
 );
 
+const third = h(Product, { detail: "8 sold", image: photo, name: "Jug", price: "€9" });
+
 for (const dir of ["ltr", "rtl"]) {
 	test(`expanded rows share the edges of a narrow panel in ${dir}`, async ({ colorScheme, page }) => {
 		const panel = h(
@@ -77,3 +79,49 @@ test("expanded rows outside a panel keep their fill and padding", async ({ color
 	expect((await bounds(row.locator("img"))).left - left).toBeGreaterThan(8);
 	await expect(row).not.toHaveCSS("background-color", /, 0\)$/u);
 });
+
+test("a wide panel shows the expanded rows in two columns with the same gap on both sides", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const panel = h(
+		Panel,
+		{ "aria-label": "Products", style: { width: "46rem" } },
+		h(ProductList, { "aria-label": "All", expanded: true }, rows, third),
+	);
+	await openUI(page, panel, colorScheme);
+	const gaps = await page.getByRole("listitem").evaluateAll((items) => {
+		const [first, second, last] = items.map((item) => item.getBoundingClientRect());
+		return first && second && last
+			? { across: second.left - first.right, down: last.top - first.bottom, step: second.top - first.top }
+			: undefined;
+	});
+	expect(gaps).toEqual({ across: 12, down: 12, step: 0 });
+});
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`the phone preview in a panel starts at the title and runs to the panel's edge in ${dir}`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		const panel = h(
+			Panel,
+			{ "aria-label": "Products" },
+			h(Heading, null, "Top products"),
+			h(ProductList, { "aria-label": "Top" }, rows, third),
+		);
+		await openUI(page, panel, colorScheme, dir);
+		const measure = async (locator: ReturnType<typeof page.locator>) => inline(await bounds(locator), dir);
+		const list = page.getByRole("list", { name: "Top" });
+		const frame = await measure(page.getByRole("region", { name: "Products" }));
+		const row = await measure(list);
+		// A border in forced colors takes one more pixel on each side.
+		expect(Math.abs(row.start - frame.start), "Start").toBeLessThanOrEqual(1);
+		expect(Math.abs(frame.end - row.end), "End").toBeLessThanOrEqual(1);
+		const title = await measure(page.getByRole("heading", { name: "Top products" }));
+		const picture = await measure(list.locator("img").first());
+		expect(picture.start).toBeCloseTo(title.start, 0);
+	});
+}

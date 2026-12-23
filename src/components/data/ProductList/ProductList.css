@@ -14,9 +14,9 @@
 }
 
 .baui-products[data-expanded="true"] {
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 	grid-auto-rows: auto;
-	gap: var(--baui-space-24);
+	column-gap: var(--baui-item-gap);
 
 	& > .baui-product {
 		--baui-shape-inset: var(--baui-space-16);
@@ -34,8 +34,6 @@
 	}
 
 	@media (width < 39rem) {
-		gap: var(--baui-item-gap);
-
 		& > .baui-product {
 			--baui-shape-inset: var(--baui-product-expanded-pad);
 		}
@@ -50,17 +48,27 @@
 
 @media (width < 39rem) {
 	.baui-products:not([data-expanded="true"]) {
+		--baui-bleed: 0rem;
+		--baui-product-pad: var(--baui-space-12);
 		display: flex;
+		padding-inline: var(--baui-bleed);
+		margin-inline: calc(-1 * var(--baui-bleed));
 		overflow-x: auto;
 		overscroll-behavior-inline: contain;
 		outline-offset: calc(-1 * var(--baui-space-3));
 		scroll-snap-type: inline mandatory;
+		scroll-padding-inline: var(--baui-bleed);
 		scrollbar-width: none;
 
+		/* In a panel the row runs to its edges. The tiles have the panel's color, so their pictures start at the title's edge. */
+		&:where(.baui-panel > *) {
+			--baui-bleed: var(--baui-pad);
+			--baui-product-pad: 0rem;
+		}
+
 		&:where([data-bleed="true"]) {
-			padding-inline: var(--baui-inset);
-			margin-inline: calc(-1 * var(--baui-inset));
-			scroll-padding-inline: var(--baui-inset);
+			--baui-bleed: var(--baui-inset);
+			--baui-product-pad: var(--baui-space-12);
 		}
 
 		& > :where(.baui-product) {
@@ -69,11 +77,11 @@
 			flex-direction: column;
 			gap: var(--baui-space-8);
 			align-items: stretch;
-			padding: var(--baui-space-12);
+			padding: var(--baui-product-pad);
 			scroll-snap-align: start;
 			background: var(--baui-panel);
 
-			--baui-shape-inset: var(--baui-space-12);
+			--baui-shape-inset: var(--baui-product-pad);
 			--baui-shape-inner: var(--baui-curve-tile);
 			border-radius: var(--baui-surface-radius);
 			corner-shape: var(--baui-card-shape);
