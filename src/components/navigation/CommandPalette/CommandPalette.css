@@ -12,6 +12,7 @@
 	max-block-size: calc(100dvh - var(--baui-palette-top) - var(--baui-space-16));
 	margin-block-start: var(--baui-palette-top);
 	overflow: hidden;
+	background: var(--baui-overlay);
 	border-radius: var(--baui-surface-radius);
 }
 
@@ -54,19 +55,17 @@
 }
 
 /*
- * A narrow palette, as at 200% zoom, moves the hint below the label instead of squeezing it.
- * The row's corner follows the key cap in its hint: the padding plus the cap's 6px curve.
+ * A result is a row as in a sidebar. A narrow palette, as at 200% zoom, moves the hint below the label instead of
+ * squeezing it.
  */
 .baui-command {
-	--baui-shape-inset: var(--baui-space-14);
-	--baui-shape-inner: var(--baui-space-6);
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--baui-space-2) var(--baui-space-12);
+	gap: var(--baui-space-2) var(--baui-space-16);
 	align-items: center;
 	inline-size: 100%;
-	min-block-size: var(--baui-target);
-	padding: var(--baui-button-gap) min(var(--baui-space-14), var(--baui-side-max));
+	min-block-size: var(--baui-row);
+	padding: var(--baui-button-gap) min(var(--baui-space-18), var(--baui-side-max));
 	font: inherit;
 	color: inherit;
 	text-align: start;
@@ -74,10 +73,11 @@
 	cursor: pointer;
 	background: transparent;
 	border: 0;
-	border-radius: var(--baui-surface-radius);
+	border-radius: var(--baui-row-radius);
 	corner-shape: var(--baui-card-shape);
 
 	& > .baui-icon {
+		inline-size: var(--baui-row-icon);
 		color: var(--baui-mute);
 	}
 
@@ -91,25 +91,30 @@
 		outline-offset: calc(-1 * var(--baui-space-2));
 	}
 
-	@media (hover: hover) {
-		&:hover {
-			background: var(--baui-hover);
-		}
-	}
-
-	/* While people type, mark the result that Enter opens. */
-	.baui-command-palette:where(:has(.baui-input:focus))
+	/* One result stands out: the one with focus, or while people type the one that Enter opens. That is the result under
+	   the pointer, else the first. */
+	&:is(:focus, [data-pointed]),
+	.baui-command-palette:where(:has(.baui-input:focus):not(:has([data-pointed])))
 		:where(.baui-command-results > :first-child li:first-child)
 		> & {
 		background: var(--baui-hover);
 
 		@media (forced-colors: active) {
-			outline: var(--baui-space-1) solid CanvasText;
+			&:not(:focus) {
+				outline: var(--baui-space-1) solid CanvasText;
+			}
 		}
 	}
 
-	@media (prefers-reduced-motion: no-preference) {
-		transition: background-color var(--baui-fast);
+	/* Without scripts nothing follows the pointer, and Enter in the field opens nothing. */
+	@media (scripting: none) and (hover: hover) {
+		&:hover {
+			background: var(--baui-hover);
+		}
+	}
+
+	&:active {
+		background: var(--baui-pressed);
 	}
 }
 
