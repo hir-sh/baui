@@ -147,4 +147,12 @@
 	& .baui-event-text {
 		flex: 1 1 6em;
 	}
+
+	/* Without a known category the title is alone. Its first line keeps its place when it wraps, so the time
+	   beside the card can line up with it. In a narrower timeline the time sits above the card. */
+	@container (inline-size >= 14em) {
+		&:where(:not([data-tone])) .baui-event-text {
+			padding-block: calc((var(--baui-event-mark) - 1lh) / 2);
+		}
+	}
 }
