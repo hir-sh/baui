@@ -3,7 +3,6 @@
 	flex-wrap: wrap;
 	gap: var(--baui-item-gap);
 	align-items: center;
-	justify-content: space-between;
 	max-inline-size: 100%;
 
 	& > * {
@@ -11,8 +10,20 @@
 		max-inline-size: 100%;
 	}
 
+	/* A search shares a wide row with the other controls. The last control ends the row, such as the one that applies or
+	   exports the filters. */
 	@container (width >= 44rem) {
-		gap: var(--baui-space-20);
+		& > .baui-input {
+			inline-size: auto;
+		}
+
+		& > :is([type="search"], .baui-input-group, .baui-combobox, .baui-suggest) {
+			inline-size: 20rem;
+		}
+
+		& > :where(:not(:first-child, .baui-filter-chips)):is(:last-child, :has(+ .baui-filter-chips)) {
+			margin-inline-start: auto;
+		}
 	}
 }
 
