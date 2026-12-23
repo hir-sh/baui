@@ -35,8 +35,8 @@
 	gap: var(--baui-space-6);
 	place-content: center;
 	justify-items: center;
-	padding: var(--baui-space-24) var(--baui-space-16);
-	font-size: var(--baui-text-md);
+	padding: var(--baui-space-28) var(--baui-space-16);
+	font-size: var(--baui-text-control);
 	font-weight: var(--baui-weight-560);
 	text-align: center;
 	pointer-events: none;
@@ -47,7 +47,7 @@
 	}
 
 	& > small {
-		font-size: var(--baui-text-sm);
+		font-size: var(--baui-text-md);
 		font-weight: var(--baui-weight-450);
 		color: var(--baui-mute);
 	}
@@ -146,12 +146,12 @@
 		}
 
 		& span {
-			font-size: var(--baui-text-md);
+			font-size: var(--baui-text-control);
 			font-weight: var(--baui-weight-560);
 		}
 
 		& small {
-			font-size: var(--baui-text-sm);
+			font-size: var(--baui-text-md);
 			color: var(--baui-mute);
 		}
 
