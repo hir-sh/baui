@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 
 import PaginationLink from "@/components/navigation/PaginationLink";
 
-import { pageItems } from "./pages";
+import { foldable, foldOf, pageItems } from "./pages";
 import Pagination from "./Pagination";
 
 const labels = { "aria-label": "Orders", nextLabel: "Next", previousLabel: "Previous" };
@@ -24,6 +24,7 @@ it("names a result set by its heading and keeps your own links", () => {
 	expect(pages).toHaveAttribute("dir", "rtl");
 	expect(within(pages).getByRole("link")).toHaveAccessibleName("2");
 	expect(pages.querySelector("p, select, button")).toBeNull();
+	expect(pages).not.toHaveAttribute("data-pages");
 });
 
 it("links the first, last and nearby pages with gaps and arrows that work without scripts", () => {
@@ -43,6 +44,8 @@ it("links the first, last and nearby pages with gaps and arrows that work withou
 	expect(within(pages).getByText("1–20 of 230 orders")).toHaveClass("baui-pagination-range");
 	const links = within(pages).getAllByRole("link");
 	expect(links.map((link) => link.getAttribute("href")?.slice(6)).join()).toBe("1,1,2,3,4,5,12,2");
+	expect(links.map((link) => link.getAttribute("data-fold")).join()).toBe(",,page,page,page,page,edge,");
+	expect(pages).toHaveAttribute("data-pages", "7");
 	expect(screen.getByRole("link", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
 	expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute("rel", "next");
 	expect(screen.getByRole("link", { name: "Next page" })).not.toHaveAttribute("aria-current");
@@ -65,6 +68,7 @@ it("shows the siblings you ask for and makes the next arrow unavailable on the l
 			.getAllByRole("link")
 			.map((link) => link.textContent),
 	).toEqual(["", "1", "14", "15", "16", "17", "18", "19", "20", ""]);
+	expect(pages).toHaveAttribute("data-pages", "8");
 	expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "#20");
 	expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute("href", "#19");
 	expect(screen.getByRole("link", { name: "20" })).toHaveAttribute("aria-current", "page");
@@ -131,6 +135,7 @@ it("keeps the item count once there are enough pages and gives each control its 
 	render(<Pagination {...labels} count={3} href={String} page={1} />);
 	render(<Pagination {...labels} count={3} page={1} />);
 	expect(failed).not.toHaveBeenCalled();
+	expect(render(<Pagination {...labels} count={0} page={1} />).container.querySelectorAll("button")).toHaveLength(2);
 });
 
 it("keeps the same arrows while paging, so focus stays on them", async () => {
@@ -235,4 +240,11 @@ it("pages without a known total and stops where no page follows", async () => {
 	// A known count wins.
 	rerender(<Pagination {...labels} count={3} page={1} hasNext />);
 	expect(shown()).toEqual(["", "1", "2", "3", ""]);
+});
+
+it("adds a gap for narrow pagers only where pages fold and none is shown yet", () => {
+	const list = (page: number, count: number) => foldable(pageItems(page, count, 1), page).join();
+	expect([list(1, 12), list(2, 3)]).toEqual(["1,2,3,4,5,gap-after,12", "1,2,3"]);
+	expect(list(3, 5)).toBe("1,2,fold-before,3,fold-after,4,5");
+	expect([1, 2, 6, 11, 12].map((item) => foldOf(item, 6, 12))).toEqual(["edge", "page", undefined, "page", "edge"]);
 });
