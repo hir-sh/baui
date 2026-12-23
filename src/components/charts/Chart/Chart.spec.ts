@@ -164,7 +164,7 @@ test("a gap shows which bars go on beyond the scale", async ({ colorScheme, page
 	expect(surface).not.toBe(whole[0]);
 });
 
-test("the limit crosses the bars at its value and stands apart from them", async ({ colorScheme, page }) => {
+test("the limit crosses the bars at its value, dashed like the sample in its note", async ({ colorScheme, page }) => {
 	const chart = createElement(Chart, { ...series, limit: 100, limitLabel: "Goal 100 W", variant: "bar" });
 	await openUI(page, chart, colorScheme);
 	const line = await bounds(page.locator(".baui-chart-limit"));
@@ -173,6 +173,16 @@ test("the limit crosses the bars at its value and stands apart from them", async
 	expect(Math.abs((line.top + line.bottom) / 2 - tuesday.top)).toBeLessThan(1);
 	expect([line.left, line.width]).toEqual([plot.left, plot.width]);
 	await expect(page.locator(".baui-chart-limit"), "The line prints").toHaveCSS("print-color-adjust", "exact");
+	const looks = await page.locator(".baui-chart-limit").evaluate((limit) => {
+		const note = getComputedStyle(limit.closest("figure")?.querySelector(".baui-chart-note") ?? limit, "::before");
+		const { borderBottomColor, borderBottomStyle, borderBottomWidth } = getComputedStyle(limit);
+		return [
+			[borderBottomColor, borderBottomStyle, borderBottomWidth],
+			[note.borderTopColor, note.borderTopStyle, note.borderTopWidth],
+		];
+	});
+	expect(looks[0]).toEqual(looks[1]);
+	expect(looks[0]).toContain("dashed");
 	await expect(page.getByText("Goal 100 W")).toBeVisible();
 	await expect(page.getByRole("slider")).toHaveAccessibleDescription("Goal 100 W");
 });
