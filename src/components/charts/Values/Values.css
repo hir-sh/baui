@@ -11,13 +11,16 @@
 	}
 }
 
-/* The table toggle shows the shared chevron after its label in place of the browser's triangle. */
+/* A quiet button as wide as its label, with the shared chevron in place of the browser's triangle. Its padding sits
+   outside the chart, so the label lines up with the title and the space below it stays even. */
 .baui-chart summary {
 	display: flex;
 	gap: var(--baui-space-8);
 	align-items: center;
+	inline-size: fit-content;
 	min-block-size: var(--baui-target);
-	padding: var(--baui-space-12);
+	padding: var(--baui-space-10) var(--baui-space-12);
+	margin-inline-start: calc(-1 * var(--baui-space-12));
 	font-size: var(--baui-text-md);
 	font-weight: var(--baui-weight-560);
 	border-radius: var(--baui-pill);
@@ -33,6 +36,11 @@
 		background: var(--baui-pressed);
 	}
 
+	/* Inside, because a chart without a panel can start close to the edge of the page. */
+	&:focus-visible {
+		outline-offset: calc(-1 * var(--baui-space-3));
+	}
+
 	&::-webkit-details-marker {
 		display: none;
 	}
@@ -42,78 +50,20 @@
 	rotate: 180deg;
 }
 
-.baui-chart table {
-	inline-size: 100%;
-	font-size: var(--baui-text-md);
-	text-align: end;
-	overflow-wrap: break-word;
-	table-layout: fixed;
-	border-spacing: 0;
-
-	/* In a narrow chart each date and amount stays on one line. While more columns follow, the table fades
-	   out at the edge of the chart. Its mask is wider than the table, so nothing fades at the end,
-	   without overflow or without scroll timelines. */
-	@container (width < 16rem) {
-		--baui-amounts-fade: var(--baui-space-24);
-		table-layout: auto;
-		mask: linear-gradient(to right, #000000 calc(100% - var(--baui-amounts-fade)), transparent) left no-repeat;
-		mask-size: calc(100% + var(--baui-amounts-fade)) 100%;
-
-		/* Written out, because Lightning CSS puts the timeline into the shorthand, where browsers reject it. */
-		animation-name: baui-amounts;
-		animation-timing-function: linear;
-		animation-timeline: --baui-amounts;
-
-		&:dir(rtl) {
-			mask-image: linear-gradient(to left, #000000 calc(100% - var(--baui-amounts-fade)), transparent);
-			mask-position: right;
-		}
-
-		& tbody > tr > * {
-			white-space: nowrap;
-		}
-	}
-}
-
-/* At large text sizes the table can be wider than a narrow chart. It scrolls on its own, and the arrow keys
-   scroll it from the toggle. A scroll box cuts off the toggle's focus ring, so the ring moves inside. */
 .baui-chart details {
-	@container (width < 20rem) {
-		overflow-x: auto;
-		scroll-timeline: --baui-amounts inline;
+	margin-block-start: var(--baui-space-8);
 
-		& > summary {
-			outline-offset: calc(-1 * var(--baui-space-3));
-		}
-	}
-
-	@container (width < 7rem) {
-		& > summary {
-			gap: var(--baui-space-4);
-			padding-inline: var(--baui-space-4);
-		}
+	&:not([open]) {
+		margin-block-end: calc(-1 * var(--baui-space-12));
 	}
 }
 
-@keyframes baui-amounts {
-	from {
-		mask-size: 100cqi 100%;
+/* Dates and amounts stay on one line. The table scrolls before a word breaks. */
+.baui-chart .baui-table-scroll {
+	max-inline-size: 40rem;
+	margin-block-start: var(--baui-space-8);
+
+	& tbody {
+		white-space: nowrap;
 	}
-}
-
-.baui-chart :is(td, th) {
-	padding: var(--baui-space-10) var(--baui-space-6);
-	text-align: end;
-}
-
-.baui-chart th {
-	font-weight: var(--baui-weight-580);
-}
-
-.baui-chart th:first-child {
-	text-align: start;
-}
-
-.baui-chart thead {
-	background: var(--baui-soft);
 }
