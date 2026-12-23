@@ -18,22 +18,12 @@
 		align-items: center;
 	}
 
-	.baui-list[data-variant="cards"] > & {
-		background: var(--baui-panel);
-		box-shadow: var(--baui-shadow);
-	}
-
-	.baui-list[data-variant="divided"] > & {
-		--baui-list-side: 0rem;
-		column-gap: var(--baui-space-12);
-		border-radius: 0;
-	}
-
-	/* A pill inside the row edge marks attention without cutting the corners. It comes last, so no fill covers it. */
+	/* A pill marks attention in the space beside the content, so the row keeps its place. It ends before the corners start and
+	   comes last, so no fill covers it. */
 	&[data-tone]::after {
 		position: absolute;
-		inset-block: var(--baui-space-12);
-		inset-inline-start: var(--baui-space-4);
+		inset-block: clamp(var(--baui-space-12), 25%, var(--baui-space-20));
+		inset-inline-start: calc(var(--baui-list-side) - var(--baui-space-8));
 		inline-size: var(--baui-space-4);
 		pointer-events: none;
 		content: "";
@@ -42,7 +32,8 @@
 	}
 
 	&[data-selected] {
-		--baui-list-fill: var(--baui-soft);
+		--baui-list-fill: var(--baui-hover);
+		--baui-list-weight: var(--baui-weight-620);
 	}
 
 	/* Muted, not faded, so a disabled link turned plain text keeps readable contrast. */
@@ -51,10 +42,6 @@
 	}
 
 	@media (forced-colors: active) {
-		.baui-list[data-variant="cards"] > & {
-			border: 1px solid CanvasText;
-		}
-
 		&[data-selected] {
 			outline: var(--baui-space-2) solid Highlight;
 		}
@@ -70,18 +57,10 @@
 		inset: 0;
 		z-index: -1;
 		content: "";
-		background: var(--baui-list-fill, transparent);
+		background: var(--baui-list-fill);
 		border-radius: inherit;
 		corner-shape: inherit;
 	}
-}
-
-/* The text of divided rows starts at the edge. Shadows widen their fill, so it keeps room beside the text without making the page scroll. */
-.baui-list[data-variant="divided"] .baui-list-row::before {
-	border-radius: var(--baui-surface-radius);
-	box-shadow:
-		calc(-1 * var(--baui-space-12)) 0 var(--baui-list-fill, transparent),
-		var(--baui-space-12) 0 var(--baui-list-fill, transparent);
 }
 
 /* Margins, not gaps, space the parts, so a missing part leaves no gap behind. */
@@ -110,11 +89,6 @@
 		flex-basis: calc(11rem + 3 * var(--baui-list-side));
 	}
 
-	/* The content starts clear of the attention stripe. */
-	[data-tone] > & {
-		padding-inline-start: var(--baui-space-20);
-	}
-
 	&:disabled {
 		cursor: not-allowed;
 	}
@@ -123,8 +97,8 @@
 		cursor: pointer;
 
 		@media (hover: hover) {
-			&:hover {
-				--baui-list-fill: var(--baui-hover);
+			&:where(:not([data-selected] > *)):hover {
+				--baui-list-fill: var(--baui-soft);
 			}
 		}
 
@@ -151,11 +125,10 @@
 	margin: var(--baui-space-12) var(--baui-list-side);
 	margin-inline-start: auto;
 
-	/* Secondary buttons have the same fill as a selected row, so there they take the panel color. */
-	[data-selected] > & {
-		--baui-control: var(--baui-panel);
-		--baui-control-hover: initial;
-		--baui-control-pressed: initial;
+	/* On a selected row a button takes the surface below it, and its hover one step more than the row. */
+	[data-selected] > & > :where(:not([popover], dialog)) {
+		--baui-soft: var(--baui-panel);
+		--baui-hover: var(--baui-pressed);
 	}
 }
 
@@ -183,12 +156,31 @@
 
 .baui-list-title {
 	font-size: var(--baui-text-lg);
-	font-weight: var(--baui-weight-560);
+	font-weight: var(--baui-list-weight, var(--baui-weight-560));
 	color: var(--baui-list-ink, var(--baui-ink));
 }
 
 .baui-list-meta {
 	font-size: var(--baui-text-sm);
+}
+
+/* A bar, a badge or a small chart needs more room around it than a line of text. */
+.baui-list-text > :where(span):has(> :is(.baui-badge, .baui-meter, .baui-progress, .baui-sparkline, .baui-tag)) {
+	margin-block: var(--baui-space-4);
+}
+
+/* The label of a Switch, Checkbox or Radio is the title of its row. Its hover fill hangs into the space beside the content. */
+.baui-list-text > .baui-choice-field {
+	--baui-choice-inset: var(--baui-space-8);
+
+	& > * {
+		margin-inline: calc(-1 * var(--baui-choice-inset));
+	}
+
+	& > .baui-choice {
+		font-weight: var(--baui-list-weight, var(--baui-weight-560));
+		color: var(--baui-list-ink, var(--baui-ink));
+	}
 }
 
 .baui-list-trailing {

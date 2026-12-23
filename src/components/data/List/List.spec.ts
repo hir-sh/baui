@@ -1,4 +1,4 @@
-import { bounds, textBounds } from "@e2e/bounds";
+import { bounds, inline, textBounds } from "@e2e/bounds";
 import { checkFocus } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { painted } from "@e2e/painted";
@@ -8,6 +8,7 @@ import { createElement as h } from "react";
 import Button from "@/components/actions/Button";
 import Badge from "@/components/data/Badge";
 import ListItem from "@/components/data/ListItem";
+import Switch from "@/components/forms/Switch";
 import Panel from "@/components/layout/Panel";
 
 import List from "./List";
@@ -109,3 +110,62 @@ test("a card's action stays clear of the row's focus ring and shows on the curre
 	await checkFocus(link);
 	expect((await textBounds(button)).left).toBeGreaterThan(action.left);
 });
+
+for (const variant of ["cards", "divided"] as const) {
+	test(`attention leaves the text of ${variant} rows in place, with its mark beside it`, async ({
+		colorScheme,
+		page,
+	}) => {
+		const list = h(
+			List,
+			{ "aria-label": "Runs", variant },
+			h(ListItem, { href: "#one", title: "Weekly digest" }),
+			h(ListItem, { attention: "danger", href: "#two", title: "Website check" }),
+		);
+		await openUI(page, list, colorScheme);
+		const [plain, marked] = await Promise.all(
+			["Weekly digest", "Website check"].map((name) => bounds(page.getByText(name))),
+		);
+		expect(marked?.left).toBe(plain?.left);
+		const mark = await page
+			.getByRole("listitem")
+			.last()
+			.evaluate((item) => {
+				const { inlineSize, insetInlineStart } = getComputedStyle(item, "::after");
+				return item.getBoundingClientRect().left + parseFloat(insetInlineStart) + parseFloat(inlineSize);
+			});
+		expect((marked?.left ?? 0) - mark, "Room between the mark and the text").toBeGreaterThanOrEqual(3);
+	});
+}
+
+test("the current row keeps its fill under the pointer", async ({ colorScheme, page }) => {
+	const list = h(
+		List,
+		{ "aria-label": "Posts", variant: "cards" },
+		h(ListItem, { href: "#one", title: "Morning post" }),
+		h(ListItem, { href: "#two", selected: true, title: "Lunch story" }),
+	);
+	await openUI(page, list, colorScheme);
+	const fill = (name: string) =>
+		page.getByRole("link", { name }).evaluate((row) => getComputedStyle(row, "::before").backgroundColor);
+	const current = await fill("Lunch story");
+	await page.getByRole("link", { name: "Lunch story" }).hover();
+	expect(await fill("Lunch story")).toBe(current);
+	await page.getByRole("link", { name: "Morning post" }).hover();
+	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+	expect((await fill("Morning post")) === current, "Hover is a step lighter than the current row").toBe(forced);
+});
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`a switch as a row lines up with both edges of the list in ${dir}`, async ({ colorScheme, page }) => {
+		const row = h(ListItem, null, h(Switch, { label: "Agent switched on" }));
+		await openUI(page, h(List, { "aria-label": "Agent", variant: "divided" }, row), colorScheme, dir);
+		const [item, label, control] = await Promise.all(
+			[page.getByRole("listitem"), page.getByText("Agent switched on"), page.getByRole("switch")].map(
+				async (part) => inline(await bounds(part), dir),
+			),
+		);
+		expect(label?.start).toBeCloseTo(item?.start ?? 0, 0);
+		expect(control?.end).toBeCloseTo(item?.end ?? 0, 0);
+	});
+}
