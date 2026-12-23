@@ -1,7 +1,7 @@
-/* One row reads as a pill. When segments wrap, the track's corners still follow them. */
+/* One row reads as a pill as tall as a button. When segments wrap, the track's corners still follow them. */
 .baui-segmented {
 	--baui-shape-inset: var(--baui-space-4);
-	--baui-shape-inner: calc(var(--baui-target) / 2);
+	--baui-shape-inner: calc((var(--baui-target) - var(--baui-space-8)) / 2);
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-segment-gap);
@@ -17,6 +17,7 @@
 		position: relative;
 		flex: auto;
 		justify-content: center;
+		min-block-size: calc(var(--baui-target) - var(--baui-space-8));
 		padding-inline: var(--baui-space-12);
 		font-size: var(--baui-text-md);
 		font-weight: var(--baui-weight-560);
@@ -36,15 +37,15 @@
 
 			@media (width >= 39rem) and (pointer: fine) {
 				min-inline-size: 2.6rem;
-				min-block-size: 2.15rem;
 			}
 		}
 
+		/* The radio also covers the track above and below, so the target is as tall as a button. */
 		& input {
 			position: absolute;
-			inset: 0;
+			inset: calc(-1 * var(--baui-space-4)) 0;
 			inline-size: 100%;
-			block-size: 100%;
+			block-size: calc(100% + 2 * var(--baui-space-4));
 			opacity: 0;
 		}
 

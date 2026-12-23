@@ -5,6 +5,9 @@
 	inline-size: fit-content;
 	padding: 0;
 	margin: 0;
+
+	/* A star is about 22px wide in the middle of its target. The room beside the first one hangs outside the column. */
+	margin-inline-start: calc((var(--baui-space-22) - var(--baui-target)) / 2);
 	color: var(--baui-mute);
 	border: 0;
 
@@ -61,7 +64,7 @@
 
 	&:where(:disabled) label {
 		cursor: not-allowed;
-		opacity: 0.55;
+		opacity: var(--baui-disabled);
 	}
 
 	& label:has(:focus-visible) {

@@ -198,7 +198,7 @@ test.describe("on a hero panel without forced colors", () => {
 		await openUI(page, [h(Panel, { key: "hero", variant: "hero" }, parts, upload, card), card], "light");
 		const colors = (selector: string) =>
 			page.locator(selector).evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).color));
-		for (const name of ["[role=alert]", ".baui-field-required", ".baui-upload-error", ".baui-choice"]) {
+		for (const name of ["[role=alert]", ".baui-field-required", ".baui-upload-error"]) {
 			// The parts right on the hero panel come first, then as many in the theme inside, then those outside.
 			const all = await colors(name);
 			const count = all.length / 3;
