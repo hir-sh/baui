@@ -233,3 +233,17 @@ test("a failure on a small phone keeps its words and buttons whole and the actio
 	expect(button.bottom).toBeLessThanOrEqual(box.bottom);
 	expect(box.top).toBeGreaterThanOrEqual(0);
 });
+
+test("a message fades in only where motion is welcome and ends in full view", async ({ colorScheme, page }) => {
+	await mountQueue(page, colorScheme, "duration: 60000");
+	const running = await page.evaluate(async () => {
+		document.querySelector("button")?.click();
+		await new Promise((resolve) => {
+			requestAnimationFrame(resolve);
+		});
+		return document.querySelector("output")?.getAnimations().length ?? 0;
+	});
+	const reduced = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+	expect(running > 0).toBe(!reduced);
+	await expect(page.getByRole("status")).toHaveCSS("opacity", "1");
+});

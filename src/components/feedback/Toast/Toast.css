@@ -39,8 +39,10 @@
 	}
 
 	& .baui-toast-message {
+		/* The first line stands in the middle of the button beside it. */
+		--baui-toast-line: calc((var(--baui-target) - 1lh) / 2);
 		flex: 1 1 auto;
-		padding-block: var(--baui-space-8);
+		padding-block: var(--baui-toast-line);
 		text-wrap: pretty;
 	}
 
@@ -50,15 +52,25 @@
 	}
 }
 
-/* A tone adds a tinted fill, an edge and the symbol it shares with Status and Alert. Its buttons add ink to
-   the tint, as a toned Chip does. */
+/* A tone adds the fill and the symbol it shares with Status and Alert. Panel.css has the colors of its buttons. */
 .baui-toast[data-tone]:not(:empty, [hidden]) {
-	--baui-soft: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 7%);
-	--baui-hover: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 13%);
-	--baui-pressed: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 20%);
 	padding-inline-start: var(--baui-space-16);
 	background: var(--baui-tone-surface);
-	border-color: var(--baui-tone-edge);
+	border-color: transparent;
+}
+
+/* An empty toast stays in the page as a live region, so its message can fade in from there. */
+@media (prefers-reduced-motion: no-preference) {
+	.baui-toast:empty {
+		opacity: 0;
+		translate: 0 var(--baui-space-8);
+	}
+
+	.baui-toast:not(:empty, [hidden]) {
+		transition:
+			opacity var(--baui-enter),
+			translate var(--baui-enter);
+	}
 }
 
 /* The symbol stands in front of the first line, wherever the row centers the message. Where the message has a
@@ -71,11 +83,13 @@
 
 .baui-toast[data-tone] .baui-toast-message {
 	position: relative;
-	padding-block-start: calc(var(--baui-space-8) + var(--baui-toast-symbol) - var(--baui-toast-column));
+	padding-block-start: calc(var(--baui-toast-line) + var(--baui-toast-symbol) - var(--baui-toast-column));
 
 	&::before {
 		position: absolute;
-		inset-block-start: calc(var(--baui-space-8) + min((1lh - var(--baui-space-20)) / 2, var(--baui-toast-column)));
+		inset-block-start: calc(
+			var(--baui-toast-line) + min((1lh - var(--baui-space-20)) / 2, var(--baui-toast-column))
+		);
 		inset-inline-start: calc(-1 * var(--baui-toast-column));
 	}
 }

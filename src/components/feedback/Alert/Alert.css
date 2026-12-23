@@ -1,10 +1,53 @@
-.baui-notice[data-tone="error"] {
-	--baui-notice: var(--baui-red);
-	--baui-notice-fill: color-mix(in srgb, var(--baui-red) 11%, var(--baui-panel));
-}
-
 :is(.baui-notice, .baui-toast)[data-tone="error"] {
 	--baui-notice-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><path d='M12 7.5v5.25M12 16.5h0'/></svg>");
+}
+
+/* Status and Alert share geometry. Empty live regions must stay in the accessibility tree. */
+.baui-notice:not(:empty) {
+	--baui-notice-side: var(--baui-space-16);
+	--baui-notice-block: var(--baui-space-12);
+	--baui-shape-inner: var(--baui-curve-field);
+	position: relative;
+	padding: var(--baui-notice-block) var(--baui-notice-side);
+	padding-inline-start: calc(var(--baui-notice-side) + var(--baui-space-20) + var(--baui-space-8));
+	color: var(--baui-ink);
+	text-wrap: pretty;
+	overflow-wrap: anywhere;
+	background: var(--baui-tone-surface);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+
+	&::before {
+		position: absolute;
+		inset-block-start: calc(var(--baui-notice-block) + (1lh - var(--baui-space-20)) / 2);
+		inset-inline-start: var(--baui-notice-side);
+	}
+
+	@media (forced-colors: active) {
+		border: 1px solid CanvasText;
+	}
+}
+
+/* Directly on the page a message is a card of its own, so it takes the corner and the side padding of a Panel. */
+.baui-notice:not(:empty, :where(.baui-panel, .baui-dialog, .baui-popover, .baui-sidebar, form) *) {
+	--baui-notice-side: var(--baui-pad);
+	--baui-notice-block: var(--baui-space-16);
+	--baui-shape-inset: var(--baui-pad);
+}
+
+@container (inline-size < 13rem) {
+	.baui-notice:not(:empty) {
+		--baui-notice-side: var(--baui-space-8);
+		--baui-notice-block: var(--baui-space-12);
+		--baui-shape-inset: 0rem;
+		padding-inline-start: var(--baui-notice-side);
+
+		&::before {
+			position: static;
+			display: block;
+			margin-block-end: var(--baui-space-6);
+		}
+	}
 }
 
 .baui-notice-heading {
@@ -12,35 +55,60 @@
 	font-weight: var(--baui-weight-620);
 }
 
+/* The text and its actions share a row while the text keeps a readable line. Else the actions stand below it. */
+.baui-notice:not([hidden]):has(> .baui-notice-actions) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-12) var(--baui-space-24);
+	align-items: center;
+
+	@container (inline-size < 13rem) {
+		display: block;
+	}
+}
+
+.baui-notice-text {
+	flex: 1 1 24rem;
+	min-inline-size: 0;
+}
+
 .baui-notice-actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-8);
-	margin-block-start: var(--baui-space-12);
+
+	/* A text link is as tall as a button for the finger only. */
+	& > .baui-link {
+		margin-block: calc(-1 * var(--baui-space-12));
+	}
+
+	@container (inline-size < 13rem) {
+		margin-block-start: var(--baui-space-12);
+	}
 }
 
-/* The dismiss button sits in the end corner. The text keeps clear of it. */
+/* The dismiss button's cross stands on the first line at the end, as the symbol does at the start. Button.css hangs
+   the rest of the button outside. The text keeps clear of it. */
 .baui-notice:not(:empty):has(> .baui-notice-dismiss) {
-	padding-inline-end: calc(var(--baui-target) + var(--baui-space-8));
+	padding-inline-end: calc(var(--baui-notice-side) + var(--baui-target));
 
 	/* In a narrow notice the button shares the first row with the symbol, and the text gets the full width. */
 	@container (inline-size < 13rem) {
-		padding-inline-end: var(--baui-space-8);
+		padding-inline-end: var(--baui-notice-side);
 
 		&::before {
-			--baui-notice-spare: calc((var(--baui-target) - var(--baui-space-20)) / 2);
-			margin-block: calc(var(--baui-notice-spare) - var(--baui-space-8)) var(--baui-notice-spare);
-
-			/* An icon button is a little smaller on the narrowest phones. */
-			@media (width < 23rem) {
-				--baui-notice-spare: calc((var(--baui-space-44) - var(--baui-space-20)) / 2);
-			}
+			margin-block-end: var(--baui-space-16);
 		}
 	}
 }
 
-.baui-notice-dismiss {
+.baui-notice > .baui-notice-dismiss {
 	position: absolute;
-	inset-block-start: var(--baui-space-4);
-	inset-inline-end: var(--baui-space-4);
+	inset-block-start: calc(var(--baui-notice-block) + (1lh - var(--baui-space-20)) / 2);
+	inset-inline-end: var(--baui-notice-side);
+	font: inherit;
+
+	@container (inline-size < 13rem) {
+		inset-block-start: var(--baui-notice-block);
+	}
 }
