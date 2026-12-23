@@ -67,7 +67,7 @@ Put a visible label above every field through `Field`. A placeholder is an examp
 
 - Give a `Chart` one main series and at most one dashed comparison. Label only enough ticks to read the scale. Write a `summary` with the period, total, comparison and peak.
 - An overview table shows a few recent rows and a "View all" link. The full view adds `FilterBar`, sorting and `Pagination`.
-- Mark `DataTable compact` cells with `data-cell` (`id`, `primary`, `secondary`, `date`, `status`, `amount`) so rows turn into compact records on phones. A header with buttons, such as `SortHeader`, keeps the full table, so on phones prefer a sort `Select` in the `FilterBar`.
+- Mark `DataTable compact` cells with `data-cell` (`id`, `primary`, `secondary`, `date`, `status`, `amount`) so rows turn into compact records on phones. A header with a `SortHeader` or a checkbox needs `compact="controls"`: its controls then stay above the records. Mark a column of row checkboxes with `select` and one of row buttons or menus with `actions`.
 - Use `Badge` with a word for status. Keep decimal precision consistent within a column.
 
 ## States

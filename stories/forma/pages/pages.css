@@ -52,7 +52,7 @@
 	}
 }
 
-/* Orders. The sortable table keeps its columns, so a narrow panel gets the compact list instead. */
+/* Orders. A narrow panel offers the filters as one select. */
 .store .store-narrow {
 	display: none;
 }
@@ -74,14 +74,10 @@
 	gap: var(--baui-record-avatar-gap);
 	align-items: center;
 	overflow-wrap: break-word;
-}
 
-.store .store-wide {
-	min-inline-size: 46rem;
-}
-
-.store .store-check {
-	inline-size: 1%;
+	& > :last-child {
+		flex: 1 1 min-content;
+	}
 }
 
 /* The number lines up with its column header. The quiet button's own padding hangs outside. */
@@ -94,24 +90,30 @@
 	}
 }
 
-/* The order number is the button, and its press area covers the whole block. */
-.store .store-records {
-	& tr {
-		position: relative;
-	}
+/* In a compact record the press area of the order number covers the whole block below the checkbox. */
+@container (width < 44rem) {
+	.store .store-list {
+		& tbody tr {
+			position: relative;
+		}
 
-	& .store-open {
-		min-inline-size: 0;
-		min-block-size: 0;
-		padding: 0;
-		margin: 0;
-		font: inherit;
-		color: inherit;
+		& [data-cell="select"] {
+			z-index: 1;
+		}
 
-		&::after {
-			position: absolute;
-			inset: 0;
-			content: "";
+		& .store-open {
+			min-inline-size: 0;
+			min-block-size: 0;
+			padding: 0;
+			margin: 0;
+			font: inherit;
+			color: inherit;
+
+			&::after {
+				position: absolute;
+				inset: 0;
+				content: "";
+			}
 		}
 	}
 }
