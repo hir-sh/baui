@@ -4,14 +4,13 @@ import * as Ui from "../../../src";
 import { today } from "../data";
 import { dayNumber, iso } from "../format";
 import { icon } from "../icons";
-import { useCopy, useNotify } from "../locale";
-import { type Closure, useShop } from "../shop";
+import { useCopy } from "../locale";
+import { type Closure, toasts, useShop } from "../shop";
 import { Setup, Shortcuts } from "./Setup";
 
 const Details = () => {
 	const t = useCopy();
 	const s = t.settings;
-	const notify = useNotify();
 	const [state, setState] = useState<"untouched" | "edited" | "saved">("untouched");
 	return (
 		<Ui.Panel aria-labelledby="details-title">
@@ -26,7 +25,6 @@ const Details = () => {
 				onSubmit={(event) => {
 					event.preventDefault();
 					setState("saved");
-					notify(s.savedToast);
 				}}
 			>
 				<Ui.Field label={s.storeName}>
@@ -55,9 +53,9 @@ const Details = () => {
 					</Ui.Field>
 				</div>
 				<Ui.Cluster justify="end">
-					{state === "saved" ? (
-						<Ui.Status tone="success">{s.saved}</Ui.Status>
-					) : (
+					{/* Always there, because screen readers only announce text that enters it. */}
+					<Ui.Status tone="success">{state === "saved" && s.saved}</Ui.Status>
+					{state !== "saved" && (
 						<Ui.Text tone="muted">{state === "edited" ? s.unsaved : s.lastSaved}</Ui.Text>
 					)}
 					<Ui.Button type="submit">{s.save}</Ui.Button>
@@ -162,7 +160,6 @@ const Closures = () => {
 const Opening = () => {
 	const t = useCopy();
 	const { paused, setPaused } = useShop();
-	const notify = useNotify();
 	return (
 		<Ui.Panel aria-labelledby="opening-title">
 			<Ui.PanelHeader>
@@ -178,7 +175,9 @@ const Opening = () => {
 							variant={paused ? "secondary" : "danger"}
 							onClick={() => {
 								setPaused(!paused);
-								notify(paused ? t.settings.reopened : t.settings.paused);
+								toasts.show(paused ? t.settings.reopened : t.settings.paused, {
+									tone: paused ? "success" : "warning",
+								});
 							}}
 						>
 							{paused ? t.settings.reopen : t.settings.pause}

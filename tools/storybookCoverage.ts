@@ -2,6 +2,9 @@ import { posix } from "node:path";
 
 import ts from "typescript";
 
+/** Components start with a capital letter. Other runtime exports, such as tokens, have no props or preview. */
+export const isComponent = (entry: { name: string; runtime: boolean }) => entry.runtime && /^[A-Z]/u.test(entry.name);
+
 const componentExports = (statement: ts.Statement) => {
 	if (!ts.isExportDeclaration(statement) || statement.isTypeOnly) {
 		return undefined;

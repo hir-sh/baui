@@ -1,5 +1,6 @@
-import { createContext, use, useState } from "react";
+import { createContext, type ReactNode, use, useState } from "react";
 
+import { createToasts } from "../../src";
 import { allOrders, deliveries, type Delivery, now, type Order, type OrderState } from "./data";
 import { iso } from "./format";
 
@@ -19,14 +20,17 @@ export interface Closure {
 	start: string;
 	end?: string | undefined;
 }
-type Change = "shipped" | "refunded" | "archived" | "shipping refunded";
+type Change = "shipped" | "refunded" | "archived" | "restored" | "shipping refunded";
+
+/** Actions anywhere in the store report their result here. One toast at the bottom of the page shows them in turn. */
+export const toasts = createToasts<ReactNode>();
 
 const newest: View = { filter: "all", query: "", sort: { key: "date", direction: "descending" }, page: 1 };
 
 // A refund keeps the progress its parcel had. An archived order stays in its customer's history.
 const update = (order: Order, change: Change): Order => {
-	if (change === "archived") {
-		return { ...order, archived: true };
+	if (change === "archived" || change === "restored") {
+		return { ...order, archived: change === "archived" };
 	}
 	if (change === "shipping refunded") {
 		return { ...order, shippingRefunded: now };

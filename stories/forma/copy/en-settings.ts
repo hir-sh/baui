@@ -16,7 +16,6 @@ export const settings = {
 		lastSaved: "Last saved on December 2",
 		saved: "All changes saved",
 		unsaved: "Unsaved changes",
-		savedToast: "Store details saved",
 		save: "Save changes",
 		alerts: "Notifications",
 		newOrders: "New orders",

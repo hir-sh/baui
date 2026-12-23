@@ -1,14 +1,20 @@
 .baui-toast:not(:empty, [hidden]) {
+	/* A Shell raises this above its bottom navigation. */
+	--baui-toast-end: max(var(--baui-gap), env(safe-area-inset-bottom));
 	position: fixed;
-	inset-block-end: max(var(--baui-gap), env(safe-area-inset-bottom));
+	inset-block-end: var(--baui-toast-end);
 	inset-inline: var(--baui-gap);
 	z-index: 1;
 	display: flex;
-	gap: var(--baui-space-8);
+	flex-wrap: wrap;
+	gap: var(--baui-space-4) var(--baui-space-8);
 	align-items: center;
+	justify-content: end;
 	inline-size: fit-content;
 	max-inline-size: min(28rem, 100% - 2 * var(--baui-gap));
-	max-block-size: 50dvh;
+
+	/* Half the screen, or more where large text would push the buttons out of sight, but never past its top. */
+	max-block-size: min(100% - var(--baui-toast-end) - var(--baui-gap), max(50dvh, 24rem));
 
 	/* Buttons sit as close to the end as the block padding so the curves stay concentric. */
 	padding-block: var(--baui-space-6);
@@ -18,24 +24,59 @@
 	font-size: var(--baui-text-lg);
 	border-radius: calc(var(--baui-space-20) * var(--baui-corner-scale));
 
-	/* The message and its action share a row while they fit. The dismiss button keeps its place. */
+	/* The message and its action share a row while they fit. Else the action stands under the message, as in an
+	   Alert. The dismiss button keeps its place beside them. Once large text makes the screen narrower than
+	   16rem, the message takes a row of its own. */
 	& > span {
+		--baui-toast-pad: clamp(0px, (16rem - 100vi) * 999, var(--baui-space-14));
 		display: flex;
-		flex: 1 1 auto;
+		flex: 1 1 clamp(0px, (16rem - 100vi) * 999, 100%);
 		flex-wrap: wrap;
 		gap: var(--baui-space-4) var(--baui-space-8);
 		align-items: center;
 		min-inline-size: 0;
+		padding-inline-end: var(--baui-toast-pad);
 	}
 
-	& > span > span {
+	& .baui-toast-message {
 		flex: 1 1 auto;
 		padding-block: var(--baui-space-8);
 		text-wrap: pretty;
 	}
 
-	& > span > .baui-action {
-		margin-inline-start: auto;
+	/* The dismiss button stays beside the first line, as in an Alert. */
+	& > .baui-icon-button {
+		align-self: start;
+	}
+}
+
+/* A tone adds a tinted fill, an edge and the symbol it shares with Status and Alert. Its buttons add ink to
+   the tint, as a toned Chip does. */
+.baui-toast[data-tone]:not(:empty, [hidden]) {
+	--baui-soft: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 7%);
+	--baui-hover: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 13%);
+	--baui-pressed: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 20%);
+	padding-inline-start: var(--baui-space-16);
+	background: var(--baui-tone-surface);
+	border-color: var(--baui-tone-edge);
+}
+
+/* The symbol stands in front of the first line, wherever the row centers the message. Where the message has a
+   row of its own, the symbol stands above it, so that long words get the full width. */
+.baui-toast[data-tone] > span {
+	--baui-toast-symbol: calc(var(--baui-space-20) + var(--baui-space-8));
+	--baui-toast-column: clamp(0px, (100vi - 16rem) * 999, var(--baui-toast-symbol));
+	padding-inline-start: var(--baui-toast-column);
+}
+
+.baui-toast[data-tone] .baui-toast-message {
+	position: relative;
+	padding-block-start: calc(var(--baui-space-8) + var(--baui-toast-symbol) - var(--baui-toast-column));
+
+	&::before {
+		position: absolute;
+		inset-block-start: calc(var(--baui-space-8) + min((1lh - var(--baui-space-20)) / 2, var(--baui-toast-column)));
+		inset-inline-start: calc(-1 * var(--baui-toast-column));
 	}
 }
 
