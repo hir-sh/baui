@@ -1,4 +1,5 @@
 import { type ComponentPropsWithRef, type ReactNode, useImperativeHandle, useRef } from "react";
+import { createPortal } from "react-dom";
 
 import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
@@ -8,6 +9,7 @@ import { filled } from "@/shared/content";
 import type { ToastOptions } from "@/shared/toasts";
 
 import { useCountdown } from "./useCountdown";
+import { useLayer } from "./useLayer";
 import { type ToastSource, useFocusReturn, useMessage } from "./useMessage";
 
 type ToastProps = ComponentPropsWithRef<"output"> & {
@@ -47,7 +49,8 @@ const dismissButton = (label: string, dismiss: () => void) => (
 
 /**
  * Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,
- * replace children to announce the next message.
+ * replace children to announce the next message. While a modal dialog is open, the message moves into it and covers
+ * it, so its buttons keep working.
  */
 const Toast = ({
 	action,
@@ -63,10 +66,15 @@ const Toast = ({
 }: ToastProps) => {
 	// Effects read the element from this ref. The caller's ref gets it before its own effects run.
 	const toastRef = useRef<HTMLOutputElement>(null);
-	useImperativeHandle<HTMLOutputElement | null, HTMLOutputElement | null>(ref, () => toastRef.current, []);
-	useFocusReturn(toastRef);
+	const { layer, settled } = useLayer();
+	useImperativeHandle<HTMLOutputElement | null, HTMLOutputElement | null>(
+		ref,
+		() => (layer ? layer.querySelector("output") : toastRef.current),
+		[layer],
+	);
+	useFocusReturn(toastRef, layer);
 	const shown = useMessage(toasts, { duration, message: children, tone });
-	const message = filled(shown.message);
+	const message = settled && filled(shown.message);
 	const dismiss = useCountdown(toastRef, {
 		duration: shown.duration,
 		id: shown.id,
@@ -79,7 +87,7 @@ const Toast = ({
 			}
 		},
 	});
-	return (
+	const region = (
 		<output {...props} ref={toastRef} className={classes("baui-toast", className)} data-tone={shown.tone}>
 			{message && (
 				<>
@@ -94,6 +102,7 @@ const Toast = ({
 			)}
 		</output>
 	);
+	return layer ? createPortal(region, layer) : region;
 };
 
 export default Toast;
