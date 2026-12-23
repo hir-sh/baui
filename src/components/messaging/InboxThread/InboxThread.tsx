@@ -11,7 +11,7 @@ type ThreadProps = ComponentPropsWithRef<"a"> & {
 	href: string;
 	/** Name of the person or group, shown first. */
 	sender: ReactNode;
-	/** Portrait before the text. Use alt="" because the sender is visible. */
+	/** Portrait before the text, 60 px in every row whatever its own size. Use alt="" because the sender is visible. */
 	avatar?: ReactNode;
 	/** Time of the latest message, such as a time element, at the end of the first line. */
 	meta?: ReactNode;
