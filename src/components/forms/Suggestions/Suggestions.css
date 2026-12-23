@@ -1,6 +1,4 @@
 .baui-suggestions {
-	/* The clear button ends before the chevron, so a press on the chevron still opens the list. */
-	--baui-clear-end: 0;
 	text-overflow: ellipsis;
 
 	/* Before scripts load, the browser's list button opens the datalist. It shows Select's chevron. */
@@ -13,6 +11,10 @@
 		background: currentcolor;
 		opacity: 1;
 		mask: var(--baui-chevron) center / contain no-repeat;
+	}
+
+	&[type="search"]::-webkit-calendar-picker-indicator {
+		display: none;
 	}
 }
 
@@ -33,20 +35,21 @@
 		pointer-events: none;
 	}
 
-	&:has(> [aria-expanded="true"]) > .baui-chevron {
+	&:where(:has(.baui-suggestions[aria-expanded="true"])) > .baui-chevron {
 		rotate: 180deg;
 	}
 
-	&:has(> :disabled) > .baui-chevron {
-		opacity: 0.65;
+	&:where(:has(.baui-suggestions:disabled)) > .baui-chevron {
+		opacity: var(--baui-disabled);
 	}
 
-	/* The browser draws its own list button before scripts load, and a read-only field has no list to open. */
-	&:has(> :is([list], [readonly])) > .baui-chevron {
+	/* The browser draws its own list button before scripts load, a read-only field has no list to open, and a search field
+	   looks like one. Its clear button takes this place. */
+	&:where(:has(.baui-suggestions:is([list], [readonly], [type="search"]))) > .baui-chevron {
 		display: none;
 	}
 
-	& > .baui-suggestions:not([list], [readonly]) {
+	& .baui-suggestions:not([list], [readonly], [type="search"]) {
 		padding-inline-end: calc(var(--baui-space-16) + var(--baui-chevron-size) + var(--baui-space-8));
 	}
 }

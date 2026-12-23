@@ -2,7 +2,9 @@
 .baui-combobox {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--baui-space-8);
+
+	/* Close enough that an action in the same row still stands beside the field. */
+	gap: var(--baui-space-6);
 	min-inline-size: 0;
 }
 
@@ -11,4 +13,8 @@
 	flex-wrap: wrap;
 	gap: var(--baui-space-8);
 	list-style: none;
+
+	.baui-suggest:has(> :disabled) ~ & {
+		opacity: var(--baui-disabled);
+	}
 }

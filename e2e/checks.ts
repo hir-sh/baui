@@ -18,7 +18,10 @@ export const checkTarget = async (target: Locator, minimum = 44) => {
 		const { height, width } = element.getBoundingClientRect();
 		return Math.min(width, height);
 	});
-	expect(size, `Smallest target dimension: ${target.toString()}`).toBeGreaterThanOrEqual(minimum);
+	// Boxes sit on 64ths of a pixel, so one of 44px can measure 43.99999.
+	expect(Math.round(size * 1000) / 1000, `Smallest target dimension: ${target.toString()}`).toBeGreaterThanOrEqual(
+		minimum,
+	);
 };
 
 type Box = Awaited<ReturnType<typeof bounds>>;

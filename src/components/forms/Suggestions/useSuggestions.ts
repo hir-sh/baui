@@ -28,9 +28,8 @@ interface Options {
 	ref: Ref<HTMLInputElement> | undefined;
 }
 
-/** Track the typed text, the open list and the active option of one combobox. */
-export const useSuggestions = ({ filter = true, handlers, onOptionSelect, options: all, ref }: Options) => {
-	const { attach, enhanced, input, lang, name } = useInput(ref);
+// The open list, the text that filters it and its active option.
+const useList = (all: Suggested, filter: boolean, lang: string | undefined) => {
 	const { activeIn, close, open, show } = useOpenList<Suggestion>();
 	const [query, setQuery] = useState("");
 	const shown = (text: string) => {
@@ -43,6 +42,27 @@ export const useSuggestions = ({ filter = true, handlers, onOptionSelect, option
 		setQuery(text);
 		show(option);
 	};
+	// A press or a key opens the list with every option. Typing narrows it.
+	const openAll = (text: string, option?: Suggestion) => {
+		openWith(filter ? "" : text, option);
+	};
+	// The first arrow starts at the option the field holds.
+	const step = (text: string, offset: 1 | -1) => {
+		if (open) {
+			show(stepFrom(active, enabled(options), offset));
+			return;
+		}
+		const every = enabled(shown(""));
+		const held = every.find(({ value }) => value === text);
+		openAll(text, stepFrom(held, every, offset));
+	};
+	return { active, close, open, openAll, openWith, options, query, step };
+};
+
+/** Track the typed text, the open list and the active option of one combobox. */
+export const useSuggestions = ({ filter = true, handlers, onOptionSelect, options: all, ref }: Options) => {
+	const { attach, enhanced, input, lang, name } = useInput(ref);
+	const { active, close, open, openAll, openWith, options, query, step } = useList(all, filter, lang);
 	const choose = (option: Suggestion) => {
 		enter(input, option.value);
 		close();
@@ -57,12 +77,12 @@ export const useSuggestions = ({ filter = true, handlers, onOptionSelect, option
 			}),
 		escape: open ? close : undefined,
 		open: ({ value }) => {
-			openWith(value);
+			openAll(value);
 		},
 		step:
 			(offset) =>
 			({ value }) => {
-				openWith(value, stepFrom(active, enabled(shown(value)), offset));
+				step(value, offset);
 			},
 	});
 	const events = {
@@ -75,7 +95,7 @@ export const useSuggestions = ({ filter = true, handlers, onOptionSelect, option
 		onClick: (event: MouseEvent<HTMLInputElement>) => {
 			handlers.onClick?.(event);
 			if (!open && !event.defaultPrevented && !event.currentTarget.readOnly) {
-				openWith(event.currentTarget.value);
+				openAll(event.currentTarget.value);
 			}
 		},
 		onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {

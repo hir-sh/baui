@@ -1,4 +1,4 @@
-import { type ComponentPropsWithRef, useId } from "react";
+import { type ComponentPropsWithRef, type ReactNode, useId } from "react";
 
 import Input from "@/components/forms/Input";
 import OptionPopup from "@/components/forms/OptionPopup";
@@ -11,7 +11,10 @@ import type { Suggested, Suggestion } from "./suggestion";
 import { useSuggestions } from "./useSuggestions";
 
 type SuggestionsProps = Omit<ComponentPropsWithRef<"input">, "children" | "list" | "type"> & {
+	/** A search field shows no chevron. Give it a magnifier as start. */
 	type?: "text" | "search" | "email" | "tel" | "url" | "number";
+	/** Content before the text: an icon, or short text. Clicks on it reach the field. */
+	start?: ReactNode;
 	// Spelled out, so the API catalog shows the shape instead of the name of a type.
 	/** Localized suggestions. The submitted value is the text the user enters. An entry with options becomes a group. */
 	options: readonly (Suggestion | OptionGroup<Suggestion>)[];
