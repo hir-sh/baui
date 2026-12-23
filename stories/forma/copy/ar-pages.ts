@@ -1,8 +1,10 @@
 import { formats, plural } from "../format";
+import { levels } from "./ar-levels";
 
 const f = formats("ar-EG");
 
 export const pages = {
+	levels,
 	products: {
 		top: "الأكثر مبيعًا",
 		all: "كل المنتجات",

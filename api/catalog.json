@@ -2675,6 +2675,535 @@
 			"element": "HTMLDivElement"
 		},
 		{
+			"name": "DataGrid",
+			"runtime": true,
+			"description": "Sort and page many similar records. Describe each column once. Pass filtered rows, for example from a FilterBar.",
+			"signature": "<Row>({ empty, error, labels, pageHref, pageSizes, rowId, sortName, ...props }: DataGridProps<Row>) => Element",
+			"properties": [
+				{
+					"name": "labels",
+					"optional": false,
+					"type": "DataGridLabels",
+					"description": "Translated visible text and accessible names.",
+					"fields": [
+						{
+							"name": "pages",
+							"optional": false,
+							"type": "string",
+							"description": "Name of the page navigation, such as \"Pages of orders\"."
+						},
+						{
+							"name": "previous",
+							"optional": false,
+							"type": "string",
+							"description": "Accessible name of the previous page control."
+						},
+						{
+							"name": "next",
+							"optional": false,
+							"type": "string",
+							"description": "Accessible name of the next page control."
+						},
+						{
+							"name": "range",
+							"optional": false,
+							"type": "(first: number, last: number, total: number | undefined) => string",
+							"description": "Visible rows, such as \"21–40 of 312 orders\". Also announced after paging. The total is missing while a server does not know it."
+						},
+						{
+							"name": "number",
+							"optional": true,
+							"type": "((value: number) => string) | undefined",
+							"description": "Text of a page number or page size, such as in Arabic digits. Defaults to plain digits."
+						},
+						{
+							"name": "page",
+							"optional": true,
+							"type": "((page: number) => string) | undefined",
+							"description": "Accessible name of a page, such as \"Page 3\". Defaults to the bare number."
+						},
+						{
+							"name": "pageSize",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "Visible label of the page size picker, such as \"Per page\". Required to show it."
+						},
+						{
+							"name": "loading",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "Takes the place of range while aria-busy is set, such as \"Loading orders\"."
+						}
+					]
+				},
+				{
+					"name": "pageHref",
+					"optional": true,
+					"type": "((page: number) => string) | undefined",
+					"description": "URL of a page, so paging works without scripts."
+				},
+				{
+					"name": "pageSizes",
+					"optional": true,
+					"type": "readonly number[] | undefined",
+					"description": "Choices for the page size picker. It also needs labels.pageSize."
+				},
+				{
+					"name": "scrollProps",
+					"optional": true,
+					"type": "DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement> | undefined",
+					"description": "Props for the scroll area around the table, e.g. a ref to move focus to the results."
+				},
+				{
+					"name": "stickyColumn",
+					"optional": true,
+					"type": "\"both\" | \"first\" | \"last\" | undefined",
+					"description": "Keep the first column, the last or both in view while a wide table scrolls sideways. Kept columns should take less than half the width together. A first column marked with data-cell=\"select\" keeps the next one too. A cell across several columns scrolls along, and so do all of them in an area narrower than 14em, such as a phone with large text. Compact records have no columns to keep. Behind a table that is not on a plain Panel, set --baui-table-row in its style to the color there."
+				},
+				{
+					"name": "stickyHeader",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Keep the header in view while the rows scroll. Limit the height of the scroll area through scrollProps, or the header leaves with the page."
+				},
+				{
+					"name": "columns",
+					"optional": false,
+					"type": "readonly DataGridColumn<Row>[]",
+					"description": "Columns in reading order. Define them outside the component, or the rows sort again on every render.",
+					"fields": [
+						{
+							"name": "id",
+							"optional": false,
+							"type": "string",
+							"description": "Stable key, also the value of sort.column."
+						},
+						{
+							"name": "header",
+							"optional": false,
+							"type": "string",
+							"description": "Visible column name."
+						},
+						{
+							"name": "value",
+							"optional": true,
+							"type": "(row: Row) => string | number | null | undefined",
+							"description": "What the column sorts by, and its text without cell. Use a timestamp or an ISO date for dates."
+						},
+						{
+							"name": "cell",
+							"optional": true,
+							"type": "(row: Row) => ReactNode",
+							"description": "Content of the cell, such as a formatted price, a Badge or a Link. Defaults to the value."
+						},
+						{
+							"name": "slot",
+							"optional": true,
+							"type": "\"id\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\"",
+							"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, and \"field\" shows the column name beside its content. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
+						},
+						{
+							"name": "align",
+							"optional": true,
+							"type": "\"end\"",
+							"description": "Set it for numbers, so the header, the cells and the total line up at the end. An \"amount\" and the last column do so without it."
+						},
+						{
+							"name": "rowHeader",
+							"optional": true,
+							"type": "boolean",
+							"description": "Names each row for screen readers. Set it on the column that identifies the record."
+						},
+						{
+							"name": "sortable",
+							"optional": true,
+							"type": "boolean",
+							"description": "Offer sorting in the header. Needs value or compare, unless a server sorts."
+						},
+						{
+							"name": "firstDirection",
+							"optional": true,
+							"type": "\"ascending\" | \"descending\"",
+							"description": "Direction of the first press, such as descending for newest first. Defaults to ascending."
+						},
+						{
+							"name": "compare",
+							"optional": true,
+							"type": "(a: Row, b: Row) => number",
+							"description": "Own ascending order. By default numbers sort by size, text by the rules of lang, and rows without a value come last."
+						},
+						{
+							"name": "footer",
+							"optional": true,
+							"type": "ReactNode | ((rows: readonly Row[]) => ReactNode)",
+							"description": "Content of the totals row, such as a sum. A function gets all rows of the grid, not only the visible page. With server the grid has just one page, so pass the server's own total as content instead."
+						}
+					]
+				},
+				{
+					"name": "rows",
+					"optional": false,
+					"type": "readonly Row[]",
+					"description": "Records to show, already filtered."
+				},
+				{
+					"name": "server",
+					"optional": true,
+					"type": "{ total?: number | undefined; hasNext?: boolean | undefined; } | undefined",
+					"description": "Set it when a server sorts and pages. Then rows holds one finished page, and pageSize is required: the number of rows on a full page. Pass the total, or hasNext when the server does not count. Handle onSortChange and onPageChange, or let sortName and pageHref load the next page.",
+					"fields": [
+						{
+							"name": "total",
+							"optional": true,
+							"type": "number | undefined",
+							"description": ""
+						},
+						{
+							"name": "hasNext",
+							"optional": true,
+							"type": "boolean | undefined",
+							"description": ""
+						}
+					],
+					"variants": [
+						[
+							{
+								"name": "server",
+								"optional": true,
+								"type": "undefined",
+								"description": "Set it when a server sorts and pages. Then rows holds one finished page, and pageSize is required: the number of rows on a full page. Pass the total, or hasNext when the server does not count. Handle onSortChange and onPageChange, or let sortName and pageHref load the next page."
+							},
+							{
+								"name": "pageSize",
+								"optional": true,
+								"type": "number | undefined",
+								"description": "Rows per page. Omit it and defaultPageSize to show every row."
+							}
+						],
+						[
+							{
+								"name": "server",
+								"optional": true,
+								"type": "{ total?: number | undefined; hasNext?: boolean | undefined; } | undefined",
+								"description": "Set it when a server sorts and pages. Then rows holds one finished page, and pageSize is required: the number of rows on a full page. Pass the total, or hasNext when the server does not count. Handle onSortChange and onPageChange, or let sortName and pageHref load the next page."
+							},
+							{
+								"name": "pageSize",
+								"optional": false,
+								"type": "number",
+								"description": "Rows per page. Omit it and defaultPageSize to show every row."
+							}
+						]
+					]
+				},
+				{
+					"name": "sort",
+					"optional": true,
+					"type": "DataGridSort | undefined",
+					"description": "Sorted column and direction. Omit it to let the grid keep them.",
+					"fields": [
+						{
+							"name": "column",
+							"optional": false,
+							"type": "string",
+							"description": "id of the sorted column."
+						},
+						{
+							"name": "direction",
+							"optional": false,
+							"type": "\"ascending\" | \"descending\"",
+							"description": ""
+						}
+					]
+				},
+				{
+					"name": "defaultSort",
+					"optional": true,
+					"type": "DataGridSort | undefined",
+					"description": "First order when sort is not controlled.",
+					"fields": [
+						{
+							"name": "column",
+							"optional": false,
+							"type": "string",
+							"description": "id of the sorted column."
+						},
+						{
+							"name": "direction",
+							"optional": false,
+							"type": "\"ascending\" | \"descending\"",
+							"description": ""
+						}
+					]
+				},
+				{
+					"name": "onSortChange",
+					"optional": true,
+					"type": "((sort: DataGridSort) => void) | undefined",
+					"description": "Called with the next order when people press a column name. The grid then starts again at page 1 without calling onPageChange, so load page 1 here, and set page to 1 if you control it."
+				},
+				{
+					"name": "page",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Current page, counted from 1. When filtered or removed rows no longer reach it, the grid shows the last page instead. With server it asks for the last page through onPageChange, or links to it below empty."
+				},
+				{
+					"name": "defaultPage",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "First page when page is not controlled."
+				},
+				{
+					"name": "onPageChange",
+					"optional": true,
+					"type": "((page: number) => void) | undefined",
+					"description": "Called with the picked page. With server, also with the last page once the total no longer reaches the current one. A new order or page size does not call it."
+				},
+				{
+					"name": "pageSize",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Rows per page. Omit it and defaultPageSize to show every row.",
+					"variants": [
+						[
+							{
+								"name": "server",
+								"optional": true,
+								"type": "undefined",
+								"description": "Set it when a server sorts and pages. Then rows holds one finished page, and pageSize is required: the number of rows on a full page. Pass the total, or hasNext when the server does not count. Handle onSortChange and onPageChange, or let sortName and pageHref load the next page."
+							},
+							{
+								"name": "pageSize",
+								"optional": true,
+								"type": "number | undefined",
+								"description": "Rows per page. Omit it and defaultPageSize to show every row."
+							}
+						],
+						[
+							{
+								"name": "server",
+								"optional": true,
+								"type": "{ total?: number | undefined; hasNext?: boolean | undefined; } | undefined",
+								"description": "Set it when a server sorts and pages. Then rows holds one finished page, and pageSize is required: the number of rows on a full page. Pass the total, or hasNext when the server does not count. Handle onSortChange and onPageChange, or let sortName and pageHref load the next page."
+							},
+							{
+								"name": "pageSize",
+								"optional": false,
+								"type": "number",
+								"description": "Rows per page. Omit it and defaultPageSize to show every row."
+							}
+						]
+					]
+				},
+				{
+					"name": "defaultPageSize",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "First number of rows per page when pageSize is not controlled."
+				},
+				{
+					"name": "onPageSizeChange",
+					"optional": true,
+					"type": "((pageSize: number) => void) | undefined",
+					"description": "Called with the picked page size. The grid then starts again at page 1 without calling onPageChange, so load page 1 here, and set page to 1 if you control it."
+				},
+				{
+					"name": "rowId",
+					"optional": false,
+					"type": "(row: Row) => string",
+					"description": "Stable key of a row."
+				},
+				{
+					"name": "empty",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Shown instead of the table when there are no rows, such as an EmptyState. Say so when a filter hides them. With server it also shows on an empty page while others may have rows, so do not say there that none exist."
+				},
+				{
+					"name": "error",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Shown instead of the table when loading failed, such as an Alert with a button to try again."
+				},
+				{
+					"name": "sortName",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Name of the sort buttons in a surrounding form, so sorting works without scripts. The value is a column id and a direction, such as \"amount.descending\"."
+				}
+			],
+			"native": [
+				1, 16, 298, 46, 309, 40, 28, 24, 15, 19, 21, 310, 23, 12, 311, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10,
+				14, 53, 18, 22, 0, 312, 313, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41,
+				42, 43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72,
+				73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98,
+				99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120,
+				121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141,
+				142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162,
+				163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183,
+				184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204,
+				205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225,
+				226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246,
+				247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267,
+				268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 314, 315, 316
+			],
+			"element": "HTMLTableElement"
+		},
+		{
+			"name": "DataGridColumn",
+			"runtime": false,
+			"description": "One column of a DataGrid. It describes the table and the compact record on a phone at once.",
+			"type": "DataGridColumn<Row>",
+			"properties": [
+				{
+					"name": "id",
+					"optional": false,
+					"type": "string",
+					"description": "Stable key, also the value of sort.column."
+				},
+				{
+					"name": "header",
+					"optional": false,
+					"type": "string",
+					"description": "Visible column name."
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "((row: Row) => string | number | null | undefined) | undefined",
+					"description": "What the column sorts by, and its text without cell. Use a timestamp or an ISO date for dates."
+				},
+				{
+					"name": "cell",
+					"optional": true,
+					"type": "((row: Row) => ReactNode) | undefined",
+					"description": "Content of the cell, such as a formatted price, a Badge or a Link. Defaults to the value."
+				},
+				{
+					"name": "slot",
+					"optional": true,
+					"type": "\"id\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\" | undefined",
+					"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, and \"field\" shows the column name beside its content. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
+				},
+				{
+					"name": "align",
+					"optional": true,
+					"type": "\"end\" | undefined",
+					"description": "Set it for numbers, so the header, the cells and the total line up at the end. An \"amount\" and the last column do so without it."
+				},
+				{
+					"name": "rowHeader",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Names each row for screen readers. Set it on the column that identifies the record."
+				},
+				{
+					"name": "sortable",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Offer sorting in the header. Needs value or compare, unless a server sorts."
+				},
+				{
+					"name": "firstDirection",
+					"optional": true,
+					"type": "\"ascending\" | \"descending\" | undefined",
+					"description": "Direction of the first press, such as descending for newest first. Defaults to ascending."
+				},
+				{
+					"name": "compare",
+					"optional": true,
+					"type": "((a: Row, b: Row) => number) | undefined",
+					"description": "Own ascending order. By default numbers sort by size, text by the rules of lang, and rows without a value come last."
+				},
+				{
+					"name": "footer",
+					"optional": true,
+					"type": "ReactNode | ((rows: readonly Row[]) => ReactNode)",
+					"description": "Content of the totals row, such as a sum. A function gets all rows of the grid, not only the visible page. With server the grid has just one page, so pass the server's own total as content instead."
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "DataGridLabels",
+			"runtime": false,
+			"description": "Visible text and accessible names of a DataGrid's pages, in the page's language.",
+			"type": "DataGridLabels",
+			"properties": [
+				{
+					"name": "pages",
+					"optional": false,
+					"type": "string",
+					"description": "Name of the page navigation, such as \"Pages of orders\"."
+				},
+				{
+					"name": "previous",
+					"optional": false,
+					"type": "string",
+					"description": "Accessible name of the previous page control."
+				},
+				{
+					"name": "next",
+					"optional": false,
+					"type": "string",
+					"description": "Accessible name of the next page control."
+				},
+				{
+					"name": "range",
+					"optional": false,
+					"type": "(first: number, last: number, total: number | undefined) => string",
+					"description": "Visible rows, such as \"21–40 of 312 orders\". Also announced after paging. The total is missing while a server does not know it."
+				},
+				{
+					"name": "number",
+					"optional": true,
+					"type": "((value: number) => string) | undefined",
+					"description": "Text of a page number or page size, such as in Arabic digits. Defaults to plain digits."
+				},
+				{
+					"name": "page",
+					"optional": true,
+					"type": "((page: number) => string) | undefined",
+					"description": "Accessible name of a page, such as \"Page 3\". Defaults to the bare number."
+				},
+				{
+					"name": "pageSize",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Visible label of the page size picker, such as \"Per page\". Required to show it."
+				},
+				{
+					"name": "loading",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Takes the place of range while aria-busy is set, such as \"Loading orders\"."
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "DataGridSort",
+			"runtime": false,
+			"description": "Order of the rows in a DataGrid: one column and its direction.",
+			"type": "DataGridSort",
+			"properties": [
+				{
+					"name": "column",
+					"optional": false,
+					"type": "string",
+					"description": "id of the sorted column."
+				},
+				{
+					"name": "direction",
+					"optional": false,
+					"type": "\"ascending\" | \"descending\"",
+					"description": ""
+				}
+			],
+			"native": []
+		},
+		{
 			"name": "DataTable",
 			"runtime": true,
 			"description": "Supply a caption or accessible name. For compact records, mark cells with data-cell=\"id\", \"primary\", \"secondary\", \"date\", \"status\" or \"amount\". Mark the date header too. Compact previews hide static dates on narrow screens. With compact=\"controls\", a date with a sort button or an action stays visible. Mark the column of row checkboxes with data-cell=\"select\", with visually hidden labels, and the column of row buttons or menus with data-cell=\"actions\", in the header too. Any other column can be a data-cell=\"field\" with its name in data-label, which gives it a line of its own in the record. Set data-align=\"end\" on the header and the cells of a column of numbers. Put totals in a tfoot with the same markers. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status message. A checked checkbox in a row's first cell marks the row as selected.",
