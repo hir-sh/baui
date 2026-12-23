@@ -148,3 +148,31 @@ test("results keep whole words and stay inside the palette at 200% text", async 
 	await enlarge(page, 320);
 	expect(await results.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+test("a dialog that closes inside the palette keeps the palette open and its search", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import { Button, CommandPalette, Dialog } from "./src";
+		const closed = () => { document.title = "Tips closed"; };
+		const empty = h("div", null,
+			h(Button, { command: "show-modal", commandfor: "tips" }, "Search tips"),
+			h(Dialog, { "aria-label": "Search tips", id: "tips", onClose: closed }, "Try an order number."));
+		render(h(CommandPalette, { "aria-label": "Search", closeLabel: "Close", empty, groups: [], id: "search", shortcut: "k" }));`,
+		colorScheme,
+	);
+	await page.keyboard.press("ControlOrMeta+k");
+	const field = page.getByRole("textbox", { name: "Search" });
+	await field.fill("returns");
+	await page.getByRole("button", { name: "Search tips" }).click();
+	const tips = page.getByRole("dialog", { name: "Search tips" });
+	await expect(tips).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(tips).toBeHidden();
+	// Browsers send the event after the dialog has gone.
+	await expect(page).toHaveTitle("Tips closed");
+	await expect(field).toHaveValue("returns");
+	await page.keyboard.press("Escape");
+	await expect(field).toBeHidden();
+	await page.keyboard.press("ControlOrMeta+k");
+	await expect(field).toHaveValue("");
+});
