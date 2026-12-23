@@ -53,26 +53,15 @@ const row = ({ customer, id, price, state, status }: (typeof rows)[number]) => (
 );
 
 const Pager = ({ count, goTo, page }: { page: number; count: number; goTo: (page: number) => void }) => (
-	<Ui.Cluster justify="end">
-		<Ui.Button
-			disabled={page === 0}
-			variant="secondary"
-			onClick={() => {
-				goTo(page - 1);
-			}}
-		>
-			Previous
-		</Ui.Button>
-		<Ui.Button
-			disabled={(page + 1) * pageSize >= count}
-			variant="secondary"
-			onClick={() => {
-				goTo(page + 1);
-			}}
-		>
-			Next
-		</Ui.Button>
-	</Ui.Cluster>
+	<Ui.Pagination
+		aria-label="Order pages"
+		count={Math.ceil(count / pageSize)}
+		nextLabel="Next page"
+		page={page}
+		pageLabel={(item) => `Page ${String(item)}`}
+		previousLabel="Previous page"
+		onPageChange={goTo}
+	/>
 );
 
 const Empty = ({ reset }: { reset: () => void }) => (
@@ -92,13 +81,13 @@ export const OrderSearch = () => {
 	const resultsRef = useRef<HTMLDivElement>(null);
 	const [query, setQuery] = useState("");
 	const [sort, setSort] = useState<Sort>({ by: "id", direction: "descending" });
-	const [page, setPage] = useState(0);
+	const [page, setPage] = useState(1);
 	const results = list(query, sort);
 	const update = (next: Sort) => {
 		setSort(next);
-		setPage(0);
+		setPage(1);
 	};
-	const start = page * pageSize;
+	const start = (page - 1) * pageSize;
 	const visible = results.slice(start, start + pageSize);
 	const reset = () => {
 		setQuery("");
@@ -120,7 +109,7 @@ export const OrderSearch = () => {
 							value={query}
 							onChange={(event) => {
 								setQuery(event.currentTarget.value);
-								setPage(0);
+								setPage(1);
 							}}
 						/>
 					)}

@@ -179,6 +179,9 @@ const store = {
 		copied: "Copied",
 		failed: "Copy failed",
 		historyLabel: "History",
+		others: "Other orders",
+		newer: "Newer order",
+		older: "Older order",
 		history: [
 			{ title: "Order placed", detail: "On the online store" },
 			{ title: "Paid", detail: "Visa ending in 4242" },

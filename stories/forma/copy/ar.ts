@@ -214,6 +214,9 @@ const store = {
 		copied: "تم النسخ",
 		failed: "تعذّر النسخ",
 		historyLabel: "السجل",
+		others: "طلبات أخرى",
+		newer: "طلب أحدث",
+		older: "طلب أقدم",
 		history: [
 			{ title: "تم الطلب", detail: "من المتجر الإلكتروني" },
 			{ title: "تم الدفع", detail: "بطاقة فيزا تنتهي بـ ٤٢٤٢" },
