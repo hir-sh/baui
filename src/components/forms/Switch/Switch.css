@@ -18,6 +18,11 @@
 
 @media (forced-colors: none) {
 	.baui-choice [role="switch"] {
+		--baui-choice-on: var(--baui-action);
+		--baui-choice-mark: var(--baui-inverse);
+		--baui-switch-ring: transparent;
+		--baui-switch-knob: var(--baui-white);
+		--baui-switch-scale: 1;
 		display: grid;
 		align-items: center;
 		inline-size: 2.625rem;
@@ -27,21 +32,23 @@
 		background: var(--baui-switch-off);
 		border: 0;
 		border-radius: var(--baui-pill);
+		box-shadow: inset 0 0 0 var(--baui-space-2) var(--baui-switch-ring);
 
 		&::before {
 			inline-size: var(--baui-space-18);
 			aspect-ratio: 1;
 			content: "";
-			background: var(--baui-white);
+			background: var(--baui-switch-knob);
 			border-radius: 50%;
+			scale: var(--baui-switch-scale);
 		}
 
 		&:checked {
-			background: var(--baui-action);
+			background: var(--baui-choice-on);
 		}
 
 		&:checked::before {
-			background: var(--baui-inverse);
+			background: var(--baui-choice-mark);
 			translate: var(--baui-space-18);
 		}
 
