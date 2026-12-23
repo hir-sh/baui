@@ -120,7 +120,7 @@ for (const dir of ["ltr", "rtl"] as const) {
 	test(`worked out labels stay clear of the plot (${dir})`, async ({ colorScheme, page }) => {
 		const data = [1_240_000, 860_000, 990_000].map((value, index) => ({ label: `Q${String(index + 1)}`, value }));
 		await openUI(page, createElement(Chart, { ...unscaled, data, dir, formatValue: amount }), colorScheme);
-		const scale = page.locator(".baui-chart-axis span");
+		const scale = page.locator(".baui-chart-scale span");
 		await expect(scale).toHaveText(["$0", "$500,000", "$1,000,000", "$1,500,000"]);
 		const plot = await bounds(page.locator(".baui-chart-plot"));
 		for (const label of await scale.all()) {

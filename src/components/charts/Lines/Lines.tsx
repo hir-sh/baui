@@ -1,6 +1,6 @@
 import { Fragment, useId } from "react";
 
-import { across, curve, runs } from "@/shared/curve";
+import { across, bridges, curve, runs } from "@/shared/curve";
 import { beyond, within } from "@/shared/plot";
 import { known } from "@/shared/scale";
 import { comparisonClass, type PlotSeries } from "@/shared/series";
@@ -17,6 +17,19 @@ const marked = (levels: readonly (number | undefined)[]) =>
 		const lone = levels[index - 1] === undefined && levels[index + 1] === undefined;
 		return level !== undefined && (lone || beyond(level)) ? [{ index, level }] : [];
 	});
+
+const defs = (id: string, width: number, depth: number) => (
+	<defs>
+		<linearGradient id={id} x2="0" y2="1">
+			<stop stopColor="var(--baui-primary)" stopOpacity=".24" />
+			<stop offset="1" stopColor="var(--baui-primary)" stopOpacity=".015" />
+		</linearGradient>
+		{/* A value beyond the scale leaves the plot here. Half a stroke fits above a value at the very top. */}
+		<clipPath id={`${id}-plot`}>
+			<rect height={depth * 1.01} width={3 * width} x={-width} y={depth * -0.005} />
+		</clipPath>
+	</defs>
+);
 
 const Lines = ({ baseline, height, labels, overview, series }: Plot) => {
 	const id = useId();
@@ -43,6 +56,10 @@ const Lines = ({ baseline, height, labels, overview, series }: Plot) => {
 		);
 		return marks.length > 0 && <path key={entry.key} {...look(entry)} d={marks.join(" ")} data-dots="true" />;
 	};
+	const bridge = (entry: PlotSeries) => {
+		const path = bridges(runs(levels(entry)), frame);
+		return path !== "" && <path key={entry.key} {...look(entry)} d={path} data-gap="true" />;
+	};
 	const zero = String(depth - (baseline * depth) / 100);
 	// The fill shows an amount, so a scale without zero has none. Fills of several series would hide each other.
 	const fills = series.filter(({ key, tone }) => tone === undefined && key === "value");
@@ -51,16 +68,7 @@ const Lines = ({ baseline, height, labels, overview, series }: Plot) => {
 	const layers = series.toReversed();
 	return (
 		<svg className="baui-chart-lines" preserveAspectRatio="none" viewBox={`0 0 ${String(width)} ${String(depth)}`}>
-			<defs>
-				<linearGradient id={id} x2="0" y2="1">
-					<stop stopColor="var(--baui-primary)" stopOpacity=".24" />
-					<stop offset="1" stopColor="var(--baui-primary)" stopOpacity=".015" />
-				</linearGradient>
-				{/* A value beyond the scale leaves the plot here. Half a stroke fits above a value at the very top. */}
-				<clipPath id={`${id}-plot`}>
-					<rect height={depth * 1.01} width={3 * width} x={-width} y={depth * -0.005} />
-				</clipPath>
-			</defs>
+			{defs(id, width, depth)}
 			<g clipPath={`url(#${id}-plot)`}>
 				{filled.length > 0 && (
 					<path
@@ -70,6 +78,7 @@ const Lines = ({ baseline, height, labels, overview, series }: Plot) => {
 						fill={`url(#${id})`}
 					/>
 				)}
+				{layers.map(bridge)}
 				{layers.map(line)}
 			</g>
 			{layers.map(dots)}

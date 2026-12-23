@@ -54,7 +54,7 @@ export const plan = ({
 	const labels = data.map(({ label }) => label);
 	const amounts = [...reach(lines, labels.length, stack), limit].filter(known);
 	const limits = fixed({ data, max, min, yTicks });
-	const { height, style, ticks } = plotScale({ amounts, bars, formatTick, formatValue, ...limits });
+	const { height, ticks } = plotScale({ amounts, bars, formatTick, formatValue, ...limits });
 	const format: FormatAmount = (value) => (known(value) ? formatValue(value) : missingLabel);
 	const rows = stack ? [totals(lines, valueLabel, labels.length), ...lines] : lines;
 	return {
@@ -67,7 +67,6 @@ export const plan = ({
 		rest,
 		shapes: shapesOf(bars, overview),
 		start: peakIndex,
-		style,
 		ticks,
 	};
 };

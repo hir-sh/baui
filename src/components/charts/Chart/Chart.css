@@ -11,18 +11,18 @@
 	}
 }
 
+/* The longest label sets the width of the scale, so the plot starts close to it in every font and language. */
 .baui-chart-graph {
-	/* Tabular digits are one ch wide, so generated labels fit next to the plot. */
-	--baui-chart-labels: 0rem;
-	--baui-chart-gutter: max(var(--baui-chart-axis), min(var(--baui-chart-labels) + 1.5ch, 40cqi));
-	display: flex;
+	display: grid;
 	flex: 1;
-	flex-direction: column;
+	grid-template-rows: minmax(0, 1fr) auto;
+	grid-template-columns: auto minmax(0, 1fr);
 	padding-block-start: var(--baui-chart-top);
-	padding-inline: var(--baui-chart-gutter) var(--baui-chart-end);
+	padding-inline-end: var(--baui-chart-end);
 	font-size: var(--baui-chart-text);
 	color: var(--baui-mute);
 }
+
 .baui-chart-scale {
 	display: grid;
 	min-inline-size: var(--baui-chart-axis);
@@ -39,12 +39,10 @@
 }
 
 /* The readout marks a slot behind the bars, within this layer. */
-
 .baui-chart-plot {
 	position: relative;
-	isolation: isolate;
-	flex: 1;
 	min-block-size: clamp(15rem, 28vw, 26rem);
+	isolation: isolate;
 }
 
 /* The limit is quieter than the data. On a bar the gaps between its dashes take the color of the panel, so it
@@ -123,10 +121,6 @@
 	}
 }
 
-.baui-chart-axis span {
-	inset-inline-start: calc(-1 * var(--baui-chart-gutter));
-}
-
 .baui-chart-lines {
 	position: absolute;
 	inset: 0;
@@ -139,6 +133,7 @@
 	--baui-chart-tick-shift: -50%;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
+	grid-column: 2;
 	min-block-size: var(--baui-space-20);
 	margin-block-start: var(--baui-chart-tick-gap);
 }
@@ -185,8 +180,8 @@
 	.baui-chart-ticks:where(:has([data-tick="major"] ~ [data-tick="major"])) {
 		display: flex;
 		gap: var(--baui-space-12);
-		align-self: end;
 		justify-content: space-between;
+		justify-self: end;
 		inline-size: max-content;
 		min-inline-size: calc(100% + var(--baui-chart-end));
 		max-inline-size: 100cqi;
@@ -219,7 +214,7 @@
 			display: none;
 		}
 
-		& :where(.baui-chart-axis div:nth-child(even):nth-last-child(even)) {
+		& :where(.baui-chart-axis div, .baui-chart-scale span):where(:nth-child(even):nth-last-child(even)) {
 			visibility: hidden;
 		}
 	}

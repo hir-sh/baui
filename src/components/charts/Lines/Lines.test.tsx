@@ -94,7 +94,8 @@ test("a missing value breaks the line and the fill, and a reading between two ga
 	const data = values.map((value, index) => ({ label: String(index), value: value ?? null }));
 	const { container } = render(<Chart {...labels} data={data} max={100} yTicks={["0", "100"]} />);
 	expect(container.querySelector("svg")).toHaveAttribute("viewBox", "0 0 21 100");
-	expect(paths(container, ".baui-chart-line")).toEqual([
+	expect(paths(container, "[data-gap]"), "A dotted line bridges each gap").toEqual(["M3 60 L9 40 M9 40 L18 20"]);
+	expect(paths(container, ".baui-chart-line:not([data-gap])")).toEqual([
 		expect.stringMatching(/^M0 80 C1 73\.3\d* 2 66\.6\d* 3 60$/u),
 		expect.stringMatching(/^M18 20 C19 13\.3\d* 20 6\.6\d* 21 0$/u),
 		"M9 40h0",
@@ -144,7 +145,7 @@ test("a shorter comparison stays at its own dates", () => {
 
 test("draws several series in their own tones without a fill, the first one on top", () => {
 	const { container } = render(<Chart {...channels} max={100} />);
-	const lines = Array.from(container.querySelectorAll<SVGElement>(".baui-chart-lines .baui-chart-line"), (path) => [
+	const lines = Array.from(container.querySelectorAll<SVGElement>(".baui-chart-line:not([data-gap])"), (path) => [
 		path.dataset["tone"],
 		path.getAttribute("d"),
 	]);

@@ -57,6 +57,18 @@ test("a missing value is named, without a dot", () => {
 	expect(rows(container)).toEqual(["Mon", "–"]);
 });
 
+test("the label of a missing day stands where the line bridges it, or level with the nearest reading", () => {
+	const data = [null, 200, null, null, 50, null].map((value, index) => ({ label: `Day ${String(index)}`, value }));
+	const { container } = render(<Chart {...labels} data={data} />);
+	const slider = screen.getByRole("slider");
+	fireEvent.focus(slider);
+	const heights = data.map((_, index) => {
+		fireEvent.change(slider, { target: { value: String(index) } });
+		return guide(container)?.style.insetBlockStart;
+	});
+	expect(heights).toEqual(["0%", "0%", "25%", "50%", "75%", "75%"]);
+});
+
 test("a value beyond the scale is marked at the edge and read out in full", () => {
 	const data = [500, -500].map((value) => ({ label: String(value), value }));
 	const { container } = render(<Chart {...labels} data={data} />);

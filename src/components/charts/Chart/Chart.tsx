@@ -11,15 +11,28 @@ import { percent, position } from "@/shared/plot";
 import type { ChartProps, Plot } from "@/types/chart";
 
 import { plan } from "./plan";
+import { tickRows } from "./ticks";
 
-const tickLabels = (data: ChartProps["data"], bars: boolean) => (
+type Planned = ReturnType<typeof plan>;
+
+const scaleLabels = (ticks: Planned["ticks"]) => (
+	<div aria-hidden="true" className="baui-chart-scale">
+		{ticks.map(({ label, level }) => (
+			<span key={level} style={{ insetBlockEnd: percent(level) }}>
+				{label}
+			</span>
+		))}
+	</div>
+);
+
+const tickLabels = (rows: ReturnType<typeof tickRows>, bars: boolean) => (
 	<div key={String(bars)} aria-hidden="true" className="baui-chart-ticks" data-bars={bars}>
-		{data.map(({ label, tick, tickLabel = label }, index) => {
-			const style = { insetInlineStart: percent(100 * position(index, data.length, bars)) };
+		{rows.map(({ label, text, tick }, index) => {
+			const style = { insetInlineStart: percent(100 * position(index, rows.length, bars)) };
 			return (
 				tick !== undefined && (
 					<span key={label} data-tick={tick} style={style}>
-						{tickLabel}
+						{text}
 					</span>
 				)
 			);
@@ -35,11 +48,10 @@ const limitLine = ({ level }: NonNullable<Planned["limit"]>) =>
 const graph = (plot: Plot, bars: boolean, limit: Planned["limit"]) => (
 	<>
 		{bars && <Bars {...plot} />}
+		{limit && limitLine(limit)}
 		{(!bars || plot.overview) && <Lines {...plot} />}
 	</>
 );
-
-type Planned = ReturnType<typeof plan>;
 
 interface HeadingProps extends Pick<Planned, "limit" | "names">, Pick<ChartProps, "variant"> {
 	legend: boolean | undefined;
@@ -48,7 +60,6 @@ interface HeadingProps extends Pick<Planned, "limit" | "names">, Pick<ChartProps
 
 const heading = ({ legend = false, limit, names, noteId, variant }: HeadingProps) =>
 	(legend || limit) && (
-		{limit && limitLine(limit)}
 		<figcaption>
 			{legend && <ChartLegend {...names} variant={variant} />}
 			{limit && (
@@ -94,11 +105,11 @@ const drawing = (
 	</>
 );
 
-/** Plot evenly spaced samples. Use unique row labels and mark only the dates to show. Set aria-busy while data loads. */
+/** Plot evenly spaced samples. Use unique row labels. Set aria-busy while data loads. */
 const Chart = (options: ChartProps) => {
 	const noteId = useId();
 	const planned = plan(options);
-	const { format, limit, names, plot, rest, shapes, style } = planned;
+	const { format, limit, names, plot, rest, shapes, ticks } = planned;
 	const { caption, className, columnLabel, detailsHref, detailsLabel, legend, summary, ...props } = rest;
 	const { data, overview, valueLabel, variant = "line" } = options;
 	const root = { ...props, className: classes("baui-chart", className) };
@@ -109,9 +120,10 @@ const Chart = (options: ChartProps) => {
 	return (
 		<figure aria-label={summary} {...root} data-overview={overview} data-variant={variant}>
 			{heading({ legend, limit, names, noteId, variant })}
-			<div className="baui-chart-graph" style={style}>
+			<div className="baui-chart-graph">
+				{scaleLabels(empty ? [] : ticks)}
 				<div className="baui-chart-plot">{empty ? waiting(summary) : drawing(planned, valueLabel, noteId)}</div>
-				{shapes.map((shape) => tickLabels(data, shape))}
+				{shapes.map((shape) => tickLabels(tickRows(data), shape))}
 			</div>
 			<Values
 				caption={caption}

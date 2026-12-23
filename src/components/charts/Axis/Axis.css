@@ -19,11 +19,6 @@
 	}
 }
 
-.baui-chart-axis span {
-	position: absolute;
-	translate: 0 -55%;
-}
-
 @media (forced-colors: active) {
 	/* The grid stays behind the lines and the guide. */
 	.baui-chart-axis div {

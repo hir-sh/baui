@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 import Chart from "./Chart";
 
 const axis = (container: HTMLElement) =>
-	Array.from(container.querySelectorAll<HTMLElement>(".baui-chart-axis div"), ({ style, textContent }) => [
+	Array.from(container.querySelectorAll<HTMLElement>(".baui-chart-scale span"), ({ style, textContent }) => [
 		textContent,
 		style.insetBlockEnd,
 	]);
@@ -61,11 +61,8 @@ test("the worked out scale holds the comparison too and formats its labels", () 
 		["60 W", "75%"],
 		["80 W", "100%"],
 	]);
-	const graph = container.querySelector<HTMLElement>(".baui-chart-graph");
-	expect(graph?.style.getPropertyValue("--baui-chart-labels"), "Room for the longest label").toBe("3.5ch");
 	rerender(<Chart {...chart} formatTick={(n) => `${String(n / 10)} daW`} yTicks={["ignored without max"]} />);
 	expect(axis(container).map(([label]) => label)).toEqual(["0 daW", "2 daW", "4 daW", "6 daW", "8 daW"]);
-	expect(graph?.style.getPropertyValue("--baui-chart-labels")).toBe("4.5ch");
 });
 
 test("given bounds stay as they are, with round labels between them", () => {
@@ -93,8 +90,6 @@ test("given bounds stay as they are, with round labels between them", () => {
 	expect(axis(container)).toEqual([["Start", "0%"]]);
 	rerender(<Chart {...labels} data={samples(10)} yTicks={[]} />);
 	expect(axis(container)).toEqual([]);
-	const graph = container.querySelector<HTMLElement>(".baui-chart-graph");
-	expect(graph?.style.getPropertyValue("--baui-chart-labels"), "Without labels the plot keeps its edges").toBe("0ch");
 });
 
 test("a line can start above zero and then leaves out the fill", () => {
@@ -129,7 +124,8 @@ test("names the figure with the summary and keeps native attributes, refs and st
 	expect(figure.querySelector("figcaption")).toBeNull();
 	const layers = plot?.querySelector(".baui-chart-layers");
 	expect(layers).toHaveAttribute("aria-hidden", "true");
-	expect(layers?.querySelector(".baui-chart-axis")).toHaveTextContent("0 W100 W200 W");
+	expect(figure.querySelector(".baui-chart-scale")).toHaveTextContent("0 W100 W200 W");
+	expect(figure.querySelector(".baui-chart-scale")).toHaveAttribute("aria-hidden", "true");
 	expect(figure.querySelector(".baui-chart-ticks")).toHaveAttribute("aria-hidden", "true");
 	expect(layers?.querySelectorAll(".baui-chart-axis [data-base=true]")).toHaveLength(1);
 	expect(plot?.querySelector(".baui-chart-readout")).toBeNull();
@@ -211,7 +207,8 @@ test("a loading chart holds its place with an empty grid", () => {
 	const loading = <Chart {...unscaled} data={[]} summary="Loading power" aria-busy legend overview />;
 	const { container, rerender } = render(loading);
 	expect(container.querySelector(".baui-chart-wait")).toHaveTextContent("Loading power");
-	expect(axis(container).map(([label]) => label)).toEqual(["", "", "", "", ""]);
+	expect(axis(container)).toEqual([]);
+	expect(container.querySelectorAll(".baui-chart-axis div")).toHaveLength(5);
 	expect(container.querySelector("figcaption")).toHaveTextContent("Power");
 	expect(container.querySelector("figure")).toHaveAttribute("data-overview", "true");
 	expect(screen.queryByRole("slider")).toBeNull();

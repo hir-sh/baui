@@ -61,7 +61,7 @@ const now = [3100, 2480, 3920, 3650, 3340, 4400, 4120, 3680, 3290, 4550, 5240, 4
 const before = [2100, 2380, 2920, 2600, 2840, 3400, 3120, 2700, 2900, 3000, 3300, 3150, 3500, 3600];
 const closed = [3, 10, 12];
 
-/** A day without a reading breaks the line. A reading between two gaps shows as a dot. */
+/** A thin dotted line bridges a day without a reading. A reading between two gaps shows as a dot. */
 export const MissingValues = {
 	render: () => (
 		<Panel>
@@ -72,6 +72,19 @@ export const MissingValues = {
 					value: closed.includes(index) ? null : value,
 				}))}
 				summary="Revenue peaked at $4,936 on December 14. Three days have no data."
+			/>
+		</Panel>
+	),
+};
+
+/** Without tick on any row, the chart labels evenly spaced ones, as many as fit. */
+export const AutomaticDates = {
+	render: () => (
+		<Panel>
+			<Chart
+				{...shared}
+				data={[...now, ...before].map((value, index) => ({ label: `Dec ${String(index + 1)}`, value }))}
+				summary="Revenue peaked at $5,240 on December 11 and never passed $3,600 after December 14."
 			/>
 		</Panel>
 	),
