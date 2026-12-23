@@ -31,6 +31,7 @@ export const Playground = example(
 			pageSize: "Per page",
 			range: (first, last, total) => `${String(first)}–${String(last)} of ${String(total)} products`,
 			loading: "Loading products",
+			none: "No products yet",
 		},
 		onPageChange: report.page,
 		onPageSizeChange: report.pageSize,
@@ -69,6 +70,7 @@ export const Translated = translated(Playground, {
 		range: (first, last, total = 0) =>
 			`${digits.format(first)}–${digits.format(last)} من ${digits.format(total)} منتجات`,
 		loading: "جارٍ تحميل المنتجات",
+		none: "لا توجد منتجات بعد",
 	},
 });
 

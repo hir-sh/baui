@@ -51,4 +51,6 @@ export interface DataGridLabels {
 	pageSize?: string | undefined;
 	/** Takes the place of range while aria-busy is set, such as "Loading orders". */
 	loading?: string | undefined;
+	/** The one line in the table when there are no rows and empty is not set, such as "No orders yet". Also announced. Without it the line is range with zeros, so set one of the two. */
+	none?: string | undefined;
 }
