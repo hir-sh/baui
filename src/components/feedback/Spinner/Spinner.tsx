@@ -1,12 +1,15 @@
 import type { ComponentPropsWithRef, ReactElement } from "react";
 
 import { classes } from "@/shared/classes";
+import type { ToneName } from "@/shared/tones";
 
 type SpinnerProps = Omit<ComponentPropsWithRef<"progress">, "max" | "value"> & {
 	/** Says what is loading, such as "Loading orders". */
 	"aria-label": string;
-	/** Large fills an empty panel in the primary color. The default follows the surrounding text, as in a button. */
+	/** Large fills an empty panel. The default is as tall as the text around it, as in a button. */
 	size?: "large";
+	/** Colors the arc. Without it the arc has the color of the text around it. */
+	tone?: ToneName;
 };
 
 /**
@@ -14,8 +17,8 @@ type SpinnerProps = Omit<ComponentPropsWithRef<"progress">, "max" | "value"> & {
  * Set aria-busy on the region that is loading, since screen readers may not announce a new
  * spinner. In a button, keep visible text such as "Saving" beside it.
  */
-const Spinner = ({ className, size, ...props }: SpinnerProps): ReactElement => (
-	<progress {...props} className={classes("baui-spinner", className)} data-size={size} />
+const Spinner = ({ className, size, tone, ...props }: SpinnerProps): ReactElement => (
+	<progress {...props} className={classes("baui-spinner", className)} data-size={size} data-tone={tone} />
 );
 
 export default Spinner;

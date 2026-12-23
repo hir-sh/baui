@@ -1,6 +1,8 @@
 import { bounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
+import { contrast, distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
+import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
@@ -40,3 +42,44 @@ for (const { size, width } of [
 		expect(note.top).toBeGreaterThanOrEqual(bar.bottom);
 	});
 }
+
+test("poor levels take the solid of their tone, and the fill ends round on a track that shows", async ({
+	colorScheme,
+	page,
+}) => {
+	const level = (value: number, name: string) =>
+		h(Meter, { "aria-label": name, high: 90, key: name, low: 60, max: 100, optimum: 20, value });
+	const tones = ["warning", "danger"].map((tone) =>
+		h("i", { "data-tone": tone, key: tone, style: { background: "var(--baui-tone-solid)" } }),
+	);
+	// Forced colors keep the native meter.
+	await page.emulateMedia({ forcedColors: "none" });
+	await openUI(
+		page,
+		h(
+			Panel,
+			null,
+			h("div", { style: { width: "200px" } }, level(75, "warning"), h("hr"), level(95, "danger")),
+			tones,
+		),
+		colorScheme,
+	);
+	for (const [name, share] of [
+		["warning", 0.75],
+		["danger", 0.95],
+	] as const) {
+		const { left, top, width } = await bounds(page.getByRole("meter", { name }));
+		const end = left + width * share;
+		const at = (x: number, y: number) => painted(page, Math.round(x), Math.round(top + y));
+		const solid = await page
+			.locator(`i[data-tone="${name}"]`)
+			.evaluate((element) => getComputedStyle(element).backgroundColor);
+		const fill = await at(left + 40, 4);
+		expect(distance(fill, solid), name).toBeLessThanOrEqual(6);
+		const track = await at(left + width - 5, 4);
+		// The corner of the fill's end shows the track.
+		expect(distance(await at(end - 1, 0), fill), name).toBeGreaterThan(distance(await at(end - 4, 4), fill));
+		const surface = await painted(page, left - 8, top);
+		expect(contrast(track, surface), name).toBeGreaterThanOrEqual(1.25);
+	}
+});

@@ -1,10 +1,14 @@
 import { bounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkReducedMotion } from "@e2e/checks";
+import { distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
+import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Meter from "@/components/data/Meter";
+import ProgressCircle from "@/components/feedback/ProgressCircle";
 import Panel from "@/components/layout/Panel";
 
 import Progress from "./Progress";
@@ -55,4 +59,35 @@ test("a label longer than the row breaks instead of widening the page", async ({
 	await enlarge(page, 320);
 	const wider = await page.evaluate(() => document.body.scrollWidth - document.documentElement.clientWidth);
 	expect(wider).toBeLessThanOrEqual(0);
+});
+
+test("the amount done is ink until the caller gives it a tone", async ({ colorScheme, page }) => {
+	// Forced colors keep the native bars.
+	await page.emulateMedia({ forcedColors: "none" });
+	const gauges = (tone?: "mint") => [
+		h(Progress, { "aria-label": "Packed", tone, value: 0.6 }),
+		h(Meter, { "aria-label": "Storage", tone, value: 0.6 }),
+		h(ProgressCircle, { "aria-label": "Profile", value: 0.6, ...(tone && { tone }) }),
+	];
+	await openUI(page, h(Panel, null, ...gauges(), h("div", { className: "toned" }, ...gauges("mint"))), colorScheme);
+	const ink = await page.locator(".baui-panel").evaluate((element) => getComputedStyle(element).color);
+	// The start of a bar, and the end of a ring, which fills clockwise from the top.
+	const fills = async (within: string) => [
+		...(
+			await Promise.all(
+				(await page.locator(`${within} > :is(.baui-progress, .baui-meter)`).all()).map((bar) => bounds(bar)),
+			)
+		).map((box) => [box.left + 12, box.top + 4] as const),
+		...(
+			await Promise.all(
+				(await page.locator(`${within} > .baui-progress-circle`).all()).map((ring) => bounds(ring)),
+			)
+		).map((box) => [box.right - 2, box.top + 20] as const),
+	];
+	for (const [x, y] of await fills(".baui-panel")) {
+		expect(distance(await painted(page, x, y), ink)).toBeLessThan(12);
+	}
+	for (const [x, y] of await fills(".toned")) {
+		expect(distance(await painted(page, x, y), ink)).toBeGreaterThan(60);
+	}
 });

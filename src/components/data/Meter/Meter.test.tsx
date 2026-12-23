@@ -104,3 +104,11 @@ it("marks a limit on the bar and warns above it unless the thresholds say otherw
 	rerender(<Meter aria-label="Weekly usage" limit={60} max={100} min="20" value={50} />);
 	expect(screen.getByRole("meter")).toMatchObject({ high: 60, optimum: 20 });
 });
+
+it("passes a tone to the meter only when the caller sets one", () => {
+	const { rerender } = render(<Meter label="Storage" value={0.4} />);
+	const gauge = screen.getByRole("meter", { name: "Storage" });
+	expect(gauge).not.toHaveAttribute("data-tone");
+	rerender(<Meter label="Storage" tone="mint" value={0.4} />);
+	expect(gauge).toHaveAttribute("data-tone", "mint");
+});

@@ -46,3 +46,11 @@ it("counts against max and keeps the ring between empty and full", () => {
 	rerender(<ProgressCircle aria-label="Tasks done" max={8} value={Number.NaN} />);
 	expect(done(ring)).toBe("0%");
 });
+
+it("passes a tone to the ring only when the caller sets one", () => {
+	const { rerender } = render(<ProgressCircle aria-label="Profile" value={0.4} />);
+	const ring = screen.getByRole("progressbar", { name: "Profile" });
+	expect(ring).not.toHaveAttribute("data-tone");
+	rerender(<ProgressCircle aria-label="Profile" tone="mint" value={0.4} />);
+	expect(ring).toHaveAttribute("data-tone", "mint");
+});

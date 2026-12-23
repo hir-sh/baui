@@ -2,6 +2,7 @@ import { type ComponentPropsWithRef, type ReactNode, useId } from "react";
 
 import { classes } from "@/shared/classes";
 import { formatReading, readingText, shareOf } from "@/shared/reading";
+import type { ToneName } from "@/shared/tones";
 
 type MeterProps = ComponentPropsWithRef<"meter"> & {
 	/** Current level between min and max. */
@@ -16,6 +17,8 @@ type MeterProps = ComponentPropsWithRef<"meter"> & {
 	limit?: number | undefined;
 	/** Note under the bar's end that describes the limit, such as "Limit 80%". Defaults to the formatted limit. */
 	limitLabel?: ReactNode;
+	/** Colors a good level, such as to match a category. It is dark by default. Poor levels stay amber and red. */
+	tone?: ToneName | undefined;
 };
 
 interface Range {
@@ -63,9 +66,15 @@ const bar = ({ gauge, limit, note, range }: BarProps) => {
 };
 
 /** Show a level such as storage usage. Set low, high and optimum, or a limit, to color poor levels. Use Progress for ongoing work. */
-const Meter = ({ className, formatOptions, id, label, limit, limitLabel, valueLabel, ...props }: MeterProps) => {
+const Meter = ({ className, formatOptions, id, label, limit, limitLabel, tone, valueLabel, ...props }: MeterProps) => {
 	const generatedId = useId();
-	const gauge = { ...props, ...thresholds({ ...props, limit }), className: classes("baui-meter", className), id };
+	const gauge = {
+		...props,
+		...thresholds({ ...props, limit }),
+		className: classes("baui-meter", className),
+		"data-tone": tone,
+		id,
+	};
 	if (label === undefined && limit === undefined) {
 		return <meter {...gauge} />;
 	}
