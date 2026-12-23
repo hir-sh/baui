@@ -6,6 +6,11 @@
 	/* Overlays arrive gently and leave quickly. */
 	--baui-enter: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	--baui-leave: 120ms ease-in;
+
+	/* Rows in a sidebar, a list and an inbox share one height, corner, icon and picture. */
+	--baui-row: 3.75rem;
+	--baui-row-radius: calc(1rem * var(--baui-corner-scale));
+	--baui-row-icon: 1.375rem;
 }
 
 /* Every element that sets a color scheme declares these again, like the colors in theme.css. */

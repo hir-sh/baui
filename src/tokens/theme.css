@@ -30,7 +30,7 @@
 	/* The most side padding that a narrow column has room for. It never limits text at its normal size. */
 	--baui-side-max: max(18px, 6cqi);
 	--baui-item-gap: clamp(0.625rem, 2.7vw, 0.75rem);
-	--baui-gap: clamp(1rem, 1.45vw, 1.5rem);
+	--baui-gap: clamp(0.875rem, 1.7vw, 1.5rem);
 	--baui-pad: clamp(1.25rem, 6.4vw, 1.5rem);
 	--baui-inset: clamp(1rem, 5.2vw, 1.75rem);
 	--baui-target: 3rem;
@@ -47,8 +47,8 @@
 	--baui-text-md: 0.875rem;
 	--baui-text-lg: 0.9375rem;
 	--baui-text-body: 1rem;
-	--baui-text-heading: 1.22rem;
-	--baui-text-title: clamp(1.65rem, 7.5vw, 2rem);
+	--baui-text-heading: 1.1875rem;
+	--baui-text-title: 1.875rem;
 	--baui-weight-450: 450;
 	--baui-weight-500: 500;
 	--baui-weight-540: 540;
@@ -64,8 +64,8 @@
 
 	/* Children inherit the computed length, so tight spacing would swallow the spaces in small text. Titles set their own. */
 	--baui-tracking: 0;
-	--baui-tracking-heading: -0.044em;
-	--baui-tracking-title: -0.055em;
+	--baui-tracking-heading: -0.03em;
+	--baui-tracking-title: -0.045em;
 	--baui-fast: 140ms;
 	--baui-move: 160ms;
 	--baui-wait: 1.5s;
@@ -100,7 +100,7 @@
 	--baui-mint: light-dark(#c8efdf, #204639);
 	--baui-peach: light-dark(#ffe0c7, #533528);
 	--baui-blue: light-dark(#cee5ff, #233c5d);
-	--baui-canvas: linear-gradient(light-dark(#eeeffa, #1e1f2d), transparent 22rem) light-dark(#f5f6f9, #15161e);
+	--baui-canvas: light-dark(#f5f4f9, #15161e);
 	--baui-dock-shadow:
 		0 1px 3px -1px light-dark(#34346209, #08091b18), 0 4px 12px -4px light-dark(#3434620e, #08091b24),
 		0 10px 28px -10px light-dark(#34346210, #08091b28);
@@ -123,14 +123,6 @@
 	--baui-badge-info: light-dark(#345799, #b9d3ff);
 	--baui-badge-info-fill: light-dark(#e6efff, #273a5b);
 	--baui-chat-tint: color-mix(in srgb, var(--baui-lavender) 57%, var(--baui-panel));
-
-	@media (width >= 39rem) {
-		--baui-canvas:
-			radial-gradient(ellipse 58% 62% at 0% 0%, light-dark(#e0edf9, #1b2536), transparent),
-			radial-gradient(ellipse 62% 51% at 100% 0%, light-dark(#fbeee4, #29212b), transparent),
-			radial-gradient(ellipse 64% 50% at 45% 0%, light-dark(#eeebfd, #232139), transparent),
-			light-dark(#f1f3f7, #14151d);
-	}
 }
 
 @supports (corner-shape: superellipse(1.4)) {
@@ -142,12 +134,9 @@
 
 @media (width >= 39rem) {
 	:root {
-		--baui-target: 2.75rem;
-		--baui-pad: clamp(1.5rem, 2vw, 2rem);
+		--baui-pad: clamp(1.5rem, 2.25vw, 2rem);
 		--baui-inset: clamp(0.875rem, 3.7vw, 1.75rem);
-		--baui-text-title: clamp(1.875rem, 2.65vw, 2.75rem);
-		--baui-weight-title: 570;
-		--baui-text-heading: clamp(1.15rem, 1.48vw, 1.45rem);
+		--baui-text-title: clamp(1.875rem, 2.36vw, 2.125rem);
 	}
 }
 
