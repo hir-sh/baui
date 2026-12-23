@@ -16,12 +16,13 @@ const links = (Link: typeof NavbarLink | typeof SidebarLink) => [
 const names = { "aria-label": "Store", closeLabel: "Close menu", menuLabel: "Menu" };
 const bar = h(Navbar, { "aria-label": "Store", position: "auto-sidebar" }, links(NavbarLink));
 
-for (const [place, width, navigation] of [
-	["the phone dock", 390, bar],
-	["the icon rail of a Navbar", 800, bar],
-	["a Navbar as sidebar", 1280, bar],
-	["the icon rail of a Sidebar", 1280, h(Sidebar, { ...names, defaultCollapsed: true }, links(SidebarLink))],
-	["a Sidebar", 1280, h(Sidebar, names, links(SidebarLink))],
+for (const [place, width, navigation, size] of [
+	["the phone dock", 390, bar, 20],
+	["the icon rail of a Navbar", 800, bar, 20],
+	["a Navbar as sidebar", 1280, bar, 26],
+	["the icon rail of a Sidebar", 1280, h(Sidebar, { ...names, defaultCollapsed: true }, links(SidebarLink)), 20],
+	["a Sidebar", 1280, h(Sidebar, names, links(SidebarLink)), 26],
+	["a bar", 1280, h(Navbar, { "aria-label": "Store" }, links(NavbarLink)), 20],
 ] as const) {
 	test(`the count of the current page and of others shows on its link in ${place}`, async ({ colorScheme, page }) => {
 		await page.setViewportSize({ width, height: 700 });
@@ -35,13 +36,15 @@ for (const [place, width, navigation] of [
 			expect(pill.left, name).toBeGreaterThanOrEqual(row.left);
 			expect(pill.right, name).toBeLessThanOrEqual(row.right);
 			expect(pill.top, name).toBeGreaterThanOrEqual(row.top);
+			expect(pill.height, name).toBeCloseTo(size, 0);
 			const [fill, under] = await Promise.all(
 				[count, link].map((node) => node.evaluate((element) => getComputedStyle(element).backgroundColor)),
 			);
 			fills.push(fill);
-			expect(fill === under, name).toBe(forced);
+			// Forced colors choose the fills themselves.
+			expect(forced || fill !== under, name).toBe(true);
 		}
-		// The filled link of the current page swaps the colors.
-		expect(new Set(fills).size).toBe(forced ? 1 : 2);
+		// Only on the dark link of the current page in a bar the count swaps its colors.
+		expect(new Set(fills).size).toBe(!forced && place === "a bar" ? 2 : 1);
 	});
 }

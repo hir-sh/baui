@@ -109,11 +109,12 @@ const sections: readonly Section[] = [
 		],
 	],
 	["apps", "Apps", "التطبيقات"],
+	["settings", "Settings", "الإعدادات"],
 ];
 
 const slug = (label: string) => `#${label.toLowerCase().replaceAll(" ", "-")}`;
 
-/** The links of a store admin with ten sections. The current page sits in an open group. */
+/** The links of a store admin with eleven sections. The current page sits in an open group. */
 export const links = (lang?: string, current = "All orders") => {
 	const pick = (pair: readonly [string, string]) => (lang === "ar" ? pair[1] : pair[0]);
 	return sections.map(([id, en, arabic, pages]) =>
@@ -159,26 +160,23 @@ export const names = (lang?: string) =>
 		? { "aria-label": "المتجر", menuLabel: "القائمة", closeLabel: "إغلاق القائمة" }
 		: { "aria-label": "Store", menuLabel: "Menu", closeLabel: "Close menu" };
 
-/** What stays in view on every page: notifications beside the brand, the search, and the settings and profile at the end. */
+/** What stays in view on every page: the search above the links, the profile and the notifications at the end. */
 export const fixed = (lang?: string) => ({
-	actions: (
-		<Ui.IconButton aria-label={lang === "ar" ? "الإشعارات" : "Notifications"} variant="quiet">
-			{icon("bell")}
-		</Ui.IconButton>
-	),
 	search: (
-		<Ui.Button endIcon={<Ui.Kbd>/</Ui.Kbd>} startIcon={icon("search")} variant="secondary">
+		<Ui.Button endIcon={<Ui.Kbd>/</Ui.Kbd>} startIcon={icon("search")} variant="quiet">
 			{lang === "ar" ? "بحث" : "Search"}
 		</Ui.Button>
 	),
 	pinned: (
 		<>
-			<Ui.SidebarLink href="#settings" icon={icon("settings")}>
-				{lang === "ar" ? "الإعدادات" : "Settings"}
-			</Ui.SidebarLink>
-			<Ui.SidebarLink href="#profile" icon={<Ui.Avatar alt="" name="Sam Lee" tone="mint" />}>
+			<Ui.SidebarLink href="#profile" icon={<Ui.Avatar alt="" name="Sam Lee" size="lg" tone="mint" />}>
 				{lang === "ar" ? "سام لي" : "Sam Lee"}
 			</Ui.SidebarLink>
+			<li>
+				<Ui.IconButton aria-label={lang === "ar" ? "الإشعارات" : "Notifications"} variant="quiet">
+					{icon("bell")}
+				</Ui.IconButton>
+			</li>
 		</>
 	),
 });

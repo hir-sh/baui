@@ -7,30 +7,29 @@ interface SidebarPanelProps {
 	id: string;
 	rail: Collapsed;
 	children: ReactNode;
-	/** Runs when a group in the rail needs the labels. */
-	onExpand: () => void;
+	/** Runs with the panel when a group in the rail needs the labels. */
+	onExpand: (panel: HTMLElement) => void;
 }
 
 // Browsers send toggle events in a later task, so a press or focus change right after opening could
 // still see the old state. The panel itself always knows. Browsers without popovers reject the selector.
 const isDrawer = (panel: HTMLElement) => "hidePopover" in panel && panel.matches(":popover-open");
 
-// With "auto" only CSS knows whether the rail shows. The menu button that reports a rail shows only there.
-const isRail = (panel: HTMLElement) =>
-	Array.from(panel.querySelectorAll('.baui-sidebar-toggle[aria-expanded="false"]')).some(
-		(button) => getComputedStyle(button).display !== "none",
+// With "auto" only CSS knows whether the rail shows. There it hides the chevron of every group.
+const isRail = (group: Element) =>
+	Array.from(group.querySelectorAll(".baui-sidebar-chevron")).some(
+		(chevron) => getComputedStyle(chevron).display === "none",
 	);
 
 // A link or focus leaving the drawer closes it. In the icon rail a group opens in the full sidebar, since the rail has
 // no room for its links.
-const panelEvents = (rail: Collapsed, expand: () => void) => {
+const panelEvents = (rail: Collapsed, expand: SidebarPanelProps["onExpand"]) => {
 	const widen = (event: MouseEvent<HTMLDivElement>, target: Element | undefined) => {
 		const group = target?.closest(".baui-sidebar-summary")?.parentElement;
-		const narrow = rail === "auto" ? isRail(event.currentTarget) : rail;
-		if (narrow && group instanceof HTMLDetailsElement) {
+		if (group instanceof HTMLDetailsElement && (rail === "auto" ? isRail(group) : rail)) {
 			event.preventDefault();
 			group.open = true;
-			expand();
+			expand(event.currentTarget);
 		}
 	};
 	const onClick = (event: MouseEvent<HTMLDivElement>) => {

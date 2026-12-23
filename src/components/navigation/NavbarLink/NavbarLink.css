@@ -1,7 +1,7 @@
 /* One link height for the links and the corner of the bar or docked link group, so the two stay concentric. */
 .baui-navbar,
 .baui-navbar-link {
-	--baui-dock-link: 3.375rem;
+	--baui-dock-link: 3.625rem;
 }
 
 .baui-navbar .baui-navbar-links {
@@ -17,8 +17,9 @@
 	gap: var(--baui-dock-gap) var(--baui-space-4);
 	place-content: center;
 	align-items: center;
+	min-inline-size: var(--baui-target);
 	min-block-size: var(--baui-target);
-	padding-inline: var(--baui-space-12);
+	padding-inline: min(var(--baui-space-12), 2vw);
 	font-size: var(--baui-text-xs);
 	line-height: var(--baui-dock-leading);
 	text-align: center;
@@ -73,6 +74,20 @@
 	.baui-navbar-link {
 		min-block-size: var(--baui-dock-link);
 		padding-inline: var(--baui-space-2);
+		color: var(--baui-mute);
+
+		& > [aria-hidden] {
+			inline-size: var(--baui-row-icon);
+			block-size: var(--baui-row-icon);
+			margin-inline: calc(50% - var(--baui-row-icon) / 2);
+		}
+
+		/* The dock is white, so the current page is a quiet tile in it. Bars keep the dark pill. */
+		&[aria-current]:not([aria-current="false"]) {
+			font-weight: var(--baui-weight-600);
+			color: var(--baui-ink);
+			background: var(--baui-hover);
+		}
 	}
 
 	:where(.baui-navbar:not(:has(.baui-navbar-count))) .baui-navbar-link {
@@ -128,33 +143,6 @@
 		& > [aria-hidden] {
 			display: none;
 		}
-	}
-}
-
-/* In the sidebar links are the same rows as SidebarLink, and the icon rail centers them. */
-@container baui-sidebar (width >= 0) {
-	.baui-navbar-link {
-		flex: none;
-		flex-wrap: nowrap;
-		gap: var(--baui-space-12);
-		justify-content: start;
-		padding: var(--baui-space-8) var(--baui-space-16);
-		font-size: var(--baui-text-md);
-		line-height: var(--baui-tight);
-		text-align: start;
-
-		& > [aria-hidden] {
-			inline-size: var(--baui-space-18);
-			block-size: var(--baui-space-18);
-			margin-inline: 0;
-		}
-	}
-}
-
-@container baui-sidebar (width < 8rem) {
-	.baui-navbar-link {
-		justify-content: center;
-		padding: 0;
 	}
 }
 

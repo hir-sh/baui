@@ -15,17 +15,17 @@ type SidebarProps = Navigation & {
 	closeLabel: string;
 	/** Logo first, then the product name in its own element. The icon rail keeps the logo. */
 	brand?: ReactNode;
-	/** An IconButton or two beside the brand, such as notifications. The icon rail stacks them under the logo. */
+	/** An IconButton or two beside the brand, for example to create something. The icon rail stacks them under the logo. */
 	actions?: ReactNode;
 	/** A Button above the links that opens the search, with startIcon and its shortcut in a Kbd as endIcon. It stays in view while the links scroll, and the icon rail keeps its icon. */
 	search?: ReactNode;
 	/** Content under the links, such as a status card. Hidden in the icon rail. */
 	footer?: ReactNode;
-	/** SidebarLinks that stay in view at the very end, such as the settings and the profile with an Avatar as icon. For a menu use a li with a Button and startIcon. The icon rail keeps their icons. */
+	/** SidebarLinks that stay in view at the very end, such as the profile with an Avatar as icon. A li with an IconButton shares the row of the link before it, such as notifications. For a menu use a li with a Button and startIcon. The icon rail keeps their icons. */
 	pinned?: ReactNode;
-	/** docked fills the start edge of the window from top to bottom. floating is a rounded panel beside the page. Defaults to docked right inside a Shell, else to floating. Phones show the drawer. */
+	/** docked, the default, stands on the page at the start edge of the window, from top to bottom. floating is a rounded panel beside the page. Phones show the drawer. */
 	variant?: "docked" | "floating";
-	/** Show only icons beside the page, always or with "auto" below 76rem. Store the state that onCollapsedChange reports. */
+	/** Show only icons beside the page, always or with "auto" below 76rem. Store the state that onCollapsedChange reports. Without onCollapsedChange the page alone decides, for example while its own list needs the room, and no menu button shows beside it. */
 	collapsed?: boolean | "auto" | undefined;
 	/** Start as an icon rail without controlling the state afterwards. "auto" does so only below 76rem. */
 	defaultCollapsed?: boolean | "auto" | undefined;
@@ -40,6 +40,10 @@ const glyph = (path: string) => (
 );
 
 const menu = "M4 7h16M4 12h16M4 17h16";
+
+// A page that sets the state without a handler decides alone.
+const isFree = (collapsed: Collapsed | undefined, onChange: SidebarProps["onCollapsedChange"]) =>
+	collapsed === undefined || onChange !== undefined;
 
 interface ToggleProps {
 	label: string;
@@ -97,6 +101,7 @@ const Sidebar = ({
 }: SidebarProps) => {
 	const id = useId();
 	const [rail, change] = useControlled<boolean, Collapsed>(collapsed, () => defaultCollapsed, onCollapsedChange);
+	const free = isFree(collapsed, onCollapsedChange);
 	return (
 		<nav {...props} className={classes("baui-sidebar", className)} data-collapsed={rail} data-variant={variant}>
 			<IconButton aria-label={menuLabel} className="baui-sidebar-open" popoverTarget={`${id}-panel`}>
@@ -105,14 +110,18 @@ const Sidebar = ({
 			<SidebarPanel
 				id={`${id}-panel`}
 				rail={rail}
-				onExpand={() => {
-					change(false);
+				onExpand={(panel) => {
+					if (free) {
+						change(false);
+					} else {
+						panel.showPopover();
+					}
 				}}
 			>
 				<div className="baui-sidebar-head">
-					<Toggle label={menuLabel} list={`${id}-list`} rail={rail} onChange={change} />
 					{filled(brand) && <div className="baui-sidebar-brand">{brand}</div>}
 					{filled(actions) && <div className="baui-sidebar-actions">{actions}</div>}
+					{free && <Toggle label={menuLabel} list={`${id}-list`} rail={rail} onChange={change} />}
 					<IconButton
 						aria-label={closeLabel}
 						className="baui-sidebar-close"

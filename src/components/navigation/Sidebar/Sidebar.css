@@ -1,30 +1,41 @@
-/*
- * The menu button, the rows inside the panel and what the icon rail and a narrow drawer leave of them. SidebarPanel.css
- * draws the panel itself.
- */
+/* What the panel of a sidebar holds around its links. SidebarPanel.css draws the panel, SidebarLink.css the rows. */
 .baui-sidebar {
-	--baui-side-pad: var(--baui-space-8);
-	--baui-side-line: 0px;
 	min-inline-size: 0;
 	color: var(--baui-ink);
+}
+
+/* The brand starts at the icons of the links and leaves the same room before them as after itself. */
+@container baui-side (width >= 0) {
+	.baui-navbar-brand,
+	.baui-sidebar-brand {
+		display: flex;
+		gap: var(--baui-space-12);
+		align-items: center;
+		min-inline-size: 0;
+		min-block-size: var(--baui-target);
+		padding-inline: var(--baui-space-18);
+		font-size: calc(var(--baui-text-heading) * 1.2);
+		font-weight: var(--baui-weight-640);
+		line-height: var(--baui-tight);
+		color: var(--baui-ink);
+		letter-spacing: var(--baui-tracking-title);
+	}
+
+	.baui-navbar-brand,
+	.baui-sidebar-head {
+		margin-block-end: var(--baui-space-20);
+	}
 }
 
 .baui-sidebar-head {
 	display: flex;
 	gap: var(--baui-space-4);
 	align-items: center;
+	justify-content: end;
 }
 
 .baui-sidebar-brand {
-	display: flex;
 	flex: 1;
-	gap: var(--baui-space-10);
-	align-items: center;
-	min-inline-size: 0;
-	min-block-size: var(--baui-target);
-	padding-inline: var(--baui-space-8);
-	font-weight: var(--baui-weight-640);
-	line-height: var(--baui-tight);
 
 	& > :first-child {
 		flex: none;
@@ -35,17 +46,6 @@
 	display: flex;
 	flex: none;
 	gap: var(--baui-space-2);
-	margin-inline-start: auto;
-}
-
-/* The menu icon stands over the icons of the links, and the brand starts where their labels do. */
-.baui-sidebar-toggle {
-	margin-inline: var(--baui-space-3) calc(-1 * var(--baui-space-2));
-
-	& + .baui-sidebar-brand,
-	& + .baui-sidebar-toggle + .baui-sidebar-brand {
-		padding-inline-start: 0;
-	}
 }
 
 /* With "auto" there is a menu button for each state. The one that matches the panel shows. */
@@ -66,43 +66,44 @@
 	}
 }
 
-/* A Button is a row like the links: icon, words, then its shortcut at the end. */
-:is(.baui-sidebar-search, :where(.baui-sidebar-pinned) > li) > .baui-action:where(:not(.baui-icon-button)) {
-	flex-wrap: nowrap;
-	gap: var(--baui-space-12);
-	justify-content: start;
-	inline-size: 100%;
-	padding-inline: var(--baui-space-16);
-	font-size: var(--baui-text-md);
-	line-height: var(--baui-tight);
-	color: var(--baui-mute);
-	text-align: start;
-
-	& > .baui-kbd {
-		margin-inline-start: auto;
-	}
-
-	& > .baui-avatar {
-		margin-inline: calc(-1 * var(--baui-space-8)) calc(-1 * var(--baui-space-5));
-	}
+/* A shortcut ends the row of its Button. */
+:is(.baui-sidebar-search, .baui-sidebar-pinned) .baui-kbd {
+	margin-inline-start: auto;
 }
 
-/* The gap fits a focus ring, so the current page's fill next to it does not cover the ring. */
+/* The gap fits a focus ring, so the current page's tile next to it does not cover the ring. */
 :is(.baui-sidebar-list, .baui-sidebar-pinned) {
-	display: flex;
-	flex-direction: column;
+	display: grid;
 	gap: var(--baui-space-4);
+	align-content: start;
 	padding: 0;
 	margin: 0;
-	color: var(--baui-mute);
 	list-style: none;
 }
 
-/* Content starts on the icon column and stays clear of the round corner. */
+:is(.baui-sidebar-search, .baui-sidebar-list) {
+	color: var(--baui-mute);
+}
+
+/* An IconButton shares the row of the link before it, such as notifications beside the profile. */
+.baui-sidebar-pinned {
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+
+	& > li:not(:has(> .baui-icon-button)) {
+		grid-column: 1 / -1;
+	}
+
+	& > li:has(+ li > .baui-icon-button) {
+		grid-column: 1;
+	}
+}
+
+/* Content starts on the icon column. */
 :is(.baui-sidebar-footer, .baui-navbar-footer) {
 	align-content: center;
 	min-block-size: var(--baui-target);
-	padding: 0 var(--baui-space-16) var(--baui-space-8);
+	padding: 0 var(--baui-space-18) var(--baui-space-8);
 
 	/* A badge keeps its own width in a column that stretches its items. */
 	& .baui-badge {
@@ -110,70 +111,41 @@
 	}
 }
 
-/* A window this low, as at 200% zoom, has no room for a list that scrolls between the head and the end. The whole panel
-   scrolls instead. */
-@media (height < 30rem) {
+/* At large text sizes the brand name moves under the logo before its words break, and the buttons beside it move below.
+   The whole drawer scrolls. */
+@container baui-sidebar-drawer (width < 12rem) {
+	.baui-sidebar-head {
+		flex-wrap: wrap;
+	}
+
+	.baui-sidebar-brand {
+		flex-wrap: wrap;
+		gap: var(--baui-space-4);
+		min-inline-size: min-content;
+		padding-inline: var(--baui-space-8) 0;
+		font-size: var(--baui-text-heading);
+		overflow-wrap: break-word;
+	}
+
 	.baui-sidebar-panel > .baui-sidebar-list {
 		flex: none;
 		overflow: visible;
 	}
 }
 
-/* At large text sizes the brand name moves under the logo before its words break, and the buttons beside it move below.
-   The whole drawer scrolls. */
-@container baui-sidebar-drawer (width < 12rem) {
-	.baui-sidebar-brand {
-		flex-wrap: wrap;
-		gap: var(--baui-space-4);
-		padding-inline-end: 0;
-	}
-
-	.baui-sidebar-head:has(> .baui-sidebar-actions) {
-		flex-wrap: wrap;
-
-		& > .baui-sidebar-actions {
-			flex-basis: 100%;
-			order: 1;
-		}
-	}
-
-	/* The rows reach further out, so their words line up with the head and stay whole. */
-	:is(.baui-sidebar-panel > .baui-sidebar-list, .baui-sidebar-pinned) {
-		flex: none;
-		padding-inline: var(--baui-space-4);
-		margin-inline: calc(-1 * var(--baui-space-12));
-		overflow: visible;
-	}
-
-	:is(.baui-sidebar-search, :where(.baui-sidebar-pinned) > li) > .baui-action:where(:not(.baui-icon-button)) {
-		padding-inline: var(--baui-space-8);
-
-		& > :where(.baui-icon, .baui-avatar):first-child {
-			display: none;
-		}
-	}
-}
-
+/* The icon rail stacks the head and the end, with the portrait of a profile at the very bottom. */
 @container baui-sidebar-panel (width < 8rem) {
 	.baui-sidebar-head,
 	.baui-sidebar-actions {
 		flex-direction: column;
-		margin: 0;
 	}
 
-	.baui-sidebar-toggle {
-		margin: 0;
-	}
+	.baui-sidebar-pinned {
+		grid-template-columns: minmax(0, 1fr);
 
-	/* A Button keeps only its icon. Its words have no element of their own, so they lose their size and stay its name. */
-	:is(.baui-sidebar-search, :where(.baui-sidebar-pinned) > li) > .baui-action:where(:not(.baui-icon-button)) {
-		gap: 0;
-		justify-content: center;
-		padding: 0;
-		font-size: 0;
-
-		& > .baui-avatar {
-			margin: 0;
+		& > li:has(> .baui-icon-button) {
+			justify-self: center;
+			order: -1;
 		}
 	}
 
@@ -184,5 +156,21 @@
 
 	:where([data-collapsed="auto"]) .baui-sidebar-toggle:where([aria-expanded="false"]) {
 		display: inline-flex;
+	}
+}
+
+/* Only the logo stays of the brand. The rest stays readable to screen readers. */
+@container baui-sidebar (width < 8rem) {
+	:is(.baui-navbar-brand, .baui-sidebar-brand) {
+		justify-content: center;
+		padding: 0;
+
+		& > :not(:first-child) {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
 	}
 }
