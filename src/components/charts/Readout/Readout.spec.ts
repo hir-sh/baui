@@ -8,9 +8,7 @@ import { createElement } from "react";
 
 import Chart from "@/components/charts/Chart";
 
-const days = series.data.map(
-	({ comparison, label, value }) => `${label}Power${String(value)} WPrevious week${String(comparison)} W`,
-);
+const days = series.data.map(({ comparison, label, value }) => `${label}${String(value)} W${String(comparison)} W`);
 const [mon = "", tue = "", wed = "", thu = "", fri = ""] = days;
 
 const mount = async (page: Page, colorScheme: string | null, dir: "ltr" | "rtl" = "ltr") => {

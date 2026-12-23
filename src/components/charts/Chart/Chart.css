@@ -53,6 +53,11 @@
 	background: var(--baui-panel);
 	border-block-end: 1.5px dashed var(--baui-mute);
 	translate: 0 50%;
+
+	/* It also runs over the stronger bars of the readout, and under its label. */
+	&:where([data-variant="bar"] *) {
+		z-index: 1;
+	}
 }
 
 .baui-chart figcaption {

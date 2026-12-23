@@ -18,14 +18,14 @@ test("shows nothing at rest, then the point under the pointer until it leaves th
 	const marker = readout(container);
 	expect(marker).toHaveAttribute("aria-hidden", "true");
 	expect(scrub?.nextElementSibling, "The readout paints above the focus ring").toBe(marker);
-	expect(guide(container)).toHaveStyle({ insetInlineStart: "25%", insetBlockStart: "0" });
+	expect(guide(container)).toHaveStyle({ insetInlineStart: "25%", insetBlockStart: "50%" });
 	expect(dots(container)).toEqual([
 		["25%", "50%"],
 		["25%", "75%"],
 	]);
-	expect(rows(container)).toEqual(["Tue", "Power", "100 W", "Previous week", "50 W"]);
+	expect(rows(container)).toEqual(["Tue", "100 W", "50 W"]);
 	fireEvent.pointerEnter(wednesday ?? document.body);
-	expect(rows(container)).toEqual(["Wed", "Power", "160 W", "Previous week", "140 W"]);
+	expect(rows(container)).toEqual(["Wed", "160 W", "140 W"]);
 	fireEvent.pointerLeave(scrub ?? document.body);
 	expect(readout(container)).toBeNull();
 });
@@ -151,7 +151,7 @@ test("bars have the same slider and readout", () => {
 	expect(container.querySelector(".baui-chart-scrub")).toHaveStyle({ gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr" });
 	fireEvent.pointerEnter(zones(container)[1] ?? document.body);
 	expect(readout(container)).toHaveAttribute("data-bars", "true");
-	expect(rows(container)).toEqual(["Tue", "Power", "100 W", "Previous week", "50 W"]);
+	expect(rows(container)).toEqual(["Tue", "100 W", "50 W"]);
 });
 
 test("a click or Enter hands over the picked point, and moving does not", async () => {

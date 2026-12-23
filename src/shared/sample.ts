@@ -25,6 +25,7 @@ export const sampleAt = ({ labels, rows }: Samples, index: number, bars: boolean
 	return label === undefined
 		? undefined
 		: {
+				index,
 				label,
 				/** Place of the sample, and the width of a bar's slot, as shares of the plot. */
 				share: position(index, labels.length, bars),
