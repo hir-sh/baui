@@ -8,7 +8,7 @@
 	align-items: baseline;
 	justify-content: space-between;
 	padding-inline-start: var(--baui-space-32);
-	font-size: var(--baui-text-lg);
+	font-size: var(--baui-text-body);
 
 	/* At large text sizes on a phone the words need the room more than the marker does. */
 	@container (width < 7rem) {
@@ -49,9 +49,19 @@
 		}
 	}
 
+	/* In the narrowest column the words take the room of the marker too. */
+	@container (width < 6rem) {
+		padding-inline-start: 0;
+
+		&::before,
+		&:not(:last-child)::after {
+			display: none;
+		}
+	}
+
 	/* The event's name has the weight of the titles in lists and tables. */
 	& :where(strong, b) {
-		font-weight: var(--baui-weight-560);
+		font-weight: var(--baui-weight-580);
 	}
 
 	/* A title and its details stack, even when the details are inline text. */

@@ -26,6 +26,9 @@ it("pairs each term with its details and keeps native props", () => {
 	expect(list).toHaveAttribute("data-layout", "rows");
 	expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual(["Status", "Ship to"]);
 	expect(screen.getAllByRole("definition")).toHaveLength(3);
+	expect(list).not.toHaveAttribute("data-align");
+	rerender(<DescriptionList align="end" aria-label="Order details" />);
+	expect(list).toHaveAttribute("data-align", "end");
 	rerender(<DescriptionList aria-label="Order details" layout="grid" />);
 	expect(list).toHaveAttribute("data-layout", "grid");
 });

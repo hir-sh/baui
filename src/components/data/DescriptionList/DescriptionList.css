@@ -3,7 +3,7 @@
 	grid-template-columns: minmax(0, 1fr);
 	min-inline-size: 0;
 	container-type: inline-size;
-	font-size: var(--baui-text-lg);
+	font-size: var(--baui-text-body);
 
 	& > div {
 		display: grid;
@@ -11,11 +11,7 @@
 		gap: var(--baui-space-2);
 		align-items: baseline;
 		min-inline-size: 0;
-		padding-block: var(--baui-space-14);
-
-		& + div {
-			border-block-start: 1px solid var(--baui-line);
-		}
+		padding-block: var(--baui-space-10);
 
 		&:first-child {
 			padding-block-start: 0;
@@ -48,6 +44,19 @@
 		}
 	}
 
+	/* Amounts under each other end in one line. Beside a long one the term wraps first. */
+	&[data-align="end"]:where(:not([data-layout="grid"])) > div {
+		@container (inline-size >= 12rem) {
+			grid-template-columns: minmax(0, 1fr) fit-content(60%);
+			column-gap: var(--baui-space-16);
+
+			& > dd {
+				grid-column: 2;
+				text-align: end;
+			}
+		}
+	}
+
 	&[data-layout="grid"] {
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
 		gap: var(--baui-space-20) var(--baui-item-gap);
@@ -55,7 +64,6 @@
 		& > div {
 			align-content: start;
 			padding: 0;
-			border: 0;
 		}
 
 		& dd {

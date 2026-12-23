@@ -66,4 +66,26 @@ export const Playground = example("DescriptionList", { layout: "rows" }, (props)
 	</Panel>
 ));
 
+/** The amounts of an order summary end in one line. */
+export const Amounts = {
+	render: () => (
+		<Panel style={{ maxInlineSize: "24rem" }}>
+			<DescriptionList align="end" aria-label="Order summary">
+				<div>
+					<dt>Subtotal</dt>
+					<dd>$172.00</dd>
+				</div>
+				<div>
+					<dt>Shipping</dt>
+					<dd>$15.00</dd>
+				</div>
+				<div>
+					<dt>Total</dt>
+					<dd>$187.00</dd>
+				</div>
+			</DescriptionList>
+		</Panel>
+	),
+};
+
 export const Translated = translated(Playground);
