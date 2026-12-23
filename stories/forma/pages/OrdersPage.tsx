@@ -1,3 +1,5 @@
+import { useRef, useState } from "react";
+
 import * as Ui from "../../../src";
 import type { Order } from "../data";
 import { useCopy } from "../locale";
@@ -183,32 +185,53 @@ const List = (orders: Orders) => {
 	);
 };
 
+/** Orders that need packing today. Once dismissed, it comes back only when there are more. */
+const Waiting = ({ onDismiss, orders, show }: Orders & { onDismiss: () => void }) => {
+	const t = useCopy();
+	const [seen, setSeen] = useState(0);
+	const waiting = orders.filter(({ state }) => state === "pending").length;
+	return (
+		waiting > seen && (
+			<Ui.Alert
+				actions={
+					<Ui.Link
+						href="#orders"
+						onClick={() => {
+							show({ filter: "pending", query: "" });
+						}}
+					>
+						{t.orders.review(waiting)}
+					</Ui.Link>
+				}
+				dismissLabel={t.dismiss}
+				heading={t.orders.waiting(waiting)}
+				tone="info"
+				onDismiss={() => {
+					setSeen(waiting);
+					onDismiss();
+				}}
+			>
+				{t.orders.waitingDetail(waiting)}
+			</Ui.Alert>
+		)
+	);
+};
+
 export const OrdersPage = () => {
 	const t = useCopy();
 	const orders = useOrders();
 	const { opened } = useShop();
-	const waiting = orders.orders.filter(({ state }) => state === "pending").length;
+	const pageRef = useRef<HTMLElement>(null);
 	const current = orders.orders.find(({ id }) => id === opened) ?? orders.orders[0];
 	return (
-		<section className="store-page" id="orders" tabIndex={-1}>
-			{waiting > 0 && (
-				<Ui.Alert
-					actions={
-						<Ui.Link
-							href="#orders"
-							onClick={() => {
-								orders.show({ filter: "pending", query: "" });
-							}}
-						>
-							{t.orders.review(waiting)}
-						</Ui.Link>
-					}
-					heading={t.orders.waiting(waiting)}
-					tone="warning"
-				>
-					{t.orders.waitingDetail(waiting)}
-				</Ui.Alert>
-			)}
+		<section ref={pageRef} className="store-page" id="orders" tabIndex={-1}>
+			<Waiting
+				{...orders}
+				onDismiss={() => {
+					// The button leaves with its notice.
+					pageRef.current?.focus();
+				}}
+			/>
 			<Ui.Panel aria-labelledby="orders-title" fullWidth>
 				<Ui.PanelHeader>
 					<Ui.Heading id="orders-title">{t.orders.all}</Ui.Heading>

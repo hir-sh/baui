@@ -63,3 +63,33 @@ it("stays an empty live region with a dismiss button set up until an error arriv
 	rerender(<Alert dismissLabel="Close" heading="Upload failed" onDismiss={vi.fn()} />);
 	expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
 });
+
+it.each(["info", "success"] as const)("lets a banner with the %s tone wait for a pause", async (tone) => {
+	const onDismiss = vi.fn();
+	render(
+		<Alert
+			actions={<a href="#plans">See plans</a>}
+			dismissLabel="Dismiss"
+			heading="Your trial ends in 5 days"
+			tone={tone}
+			onDismiss={onDismiss}
+		>
+			Pick a plan to keep your store open.
+		</Alert>,
+	);
+	const banner = screen.getByRole("status");
+	expect(banner).toHaveAttribute("data-tone", tone);
+	expect(banner).toHaveTextContent("Your trial ends in 5 daysPick a plan to keep your store open.See plans");
+	expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+	await userEvent.setup().click(screen.getByRole("button", { name: "Dismiss" }));
+	expect(onDismiss).toHaveBeenCalledOnce();
+});
+
+it("keeps a role of its own", () => {
+	render(
+		<Alert role="note" tone="info">
+			Pick orders up by 4 PM.
+		</Alert>,
+	);
+	expect(screen.getByRole("note")).toHaveTextContent("Pick orders up by 4 PM.");
+});

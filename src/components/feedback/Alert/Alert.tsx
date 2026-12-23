@@ -4,13 +4,16 @@ import IconButton from "@/components/actions/IconButton";
 import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
+import type { MessageTone } from "@/shared/tones";
+
+const urgent: ReadonlySet<MessageTone> = new Set(["error", "warning"]);
 
 type AlertProps = ComponentPropsWithRef<"div"> & {
-	/** Error, the default, or warning. */
-	tone?: "error" | "warning";
+	/** Error, the default, and warning interrupt a screen reader. Info and success wait for a pause. */
+	tone?: MessageTone | undefined;
 	/** Short bold summary above the message. */
 	heading?: ReactNode;
-	/** Buttons or links below the message that fix the problem. */
+	/** Buttons or links below the message, such as one that fixes the problem. */
 	actions?: ReactNode;
 	/** Accessible name of the dismiss button, shown with onDismiss while the alert has content. Omit it to hide the button. */
 	dismissLabel?: string | undefined;
@@ -18,7 +21,10 @@ type AlertProps = ComponentPropsWithRef<"div"> & {
 	onDismiss?: (() => void) | undefined;
 };
 
-/** Reserve assertive announcements for urgent errors and include a correction. */
+/**
+ * Keep error and warning for urgent problems and include a correction. Use info or success for a banner that can wait,
+ * such as a trial that ends soon.
+ */
 const Alert = ({
 	actions,
 	children,
@@ -29,7 +35,12 @@ const Alert = ({
 	tone = "error",
 	...props
 }: AlertProps) => (
-	<div className={classes("baui-notice", className)} data-tone={tone} role="alert" {...props}>
+	<div
+		className={classes("baui-notice", className)}
+		data-tone={tone}
+		role={urgent.has(tone) ? "alert" : "status"}
+		{...props}
+	>
 		{filled(heading) && <strong className="baui-notice-heading">{heading}</strong>}
 		{children}
 		{filled(actions) && <div className="baui-notice-actions">{actions}</div>}

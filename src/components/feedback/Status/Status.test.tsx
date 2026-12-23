@@ -12,4 +12,8 @@ it("links a result to its input and updates it in place", () => {
 	rerender(<Status tone="success">3 orders shipped</Status>);
 	expect(result).toHaveAttribute("data-tone", "success");
 	expect(result).toHaveTextContent("3 orders shipped");
+	// A problem next to its field can wait for a pause as well.
+	rerender(<Status tone="error">Enter at least one piece</Status>);
+	expect(screen.getByRole("status")).toHaveAttribute("data-tone", "error");
+	expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
