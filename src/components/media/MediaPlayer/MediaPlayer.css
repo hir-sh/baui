@@ -115,13 +115,13 @@
 	inline-size: 100%;
 	block-size: var(--baui-space-24);
 	margin: 0;
-	accent-color: var(--baui-primary);
+	accent-color: var(--baui-action);
 	cursor: pointer;
 
 	/* The focus ring follows the pill track. */
 	border-radius: var(--baui-pill);
 
-	/* A pill track that fills with the primary color up to a round thumb, like a point on a chart. */
+	/* A pill track that fills with the action color up to a round thumb, like a point on a chart. */
 	@media (forced-colors: none) {
 		/* A panel ring sets the thumb off the filled track. */
 		--baui-player-thumb: inset 0 0 0 var(--baui-space-3) var(--baui-panel);
@@ -132,7 +132,7 @@
 			block-size: var(--baui-space-6);
 			background: linear-gradient(
 				to right,
-				var(--baui-primary) var(--baui-player-done),
+				var(--baui-action) var(--baui-player-done),
 				var(--baui-metric-track) var(--baui-player-done)
 			);
 			border-radius: var(--baui-pill);
@@ -141,7 +141,7 @@
 		&:dir(rtl)::-webkit-slider-runnable-track {
 			background: linear-gradient(
 				to left,
-				var(--baui-primary) var(--baui-player-done),
+				var(--baui-action) var(--baui-player-done),
 				var(--baui-metric-track) var(--baui-player-done)
 			);
 		}
@@ -151,7 +151,7 @@
 			block-size: var(--baui-space-18);
 			margin-block-start: calc((var(--baui-space-6) - var(--baui-space-18)) / 2);
 			appearance: none;
-			background: var(--baui-primary);
+			background: var(--baui-action);
 			border-radius: 50%;
 			box-shadow: var(--baui-player-thumb);
 		}
@@ -164,14 +164,14 @@
 
 		&::-moz-range-progress {
 			block-size: var(--baui-space-6);
-			background: var(--baui-primary);
+			background: var(--baui-action);
 			border-radius: var(--baui-pill);
 		}
 
 		&::-moz-range-thumb {
 			inline-size: var(--baui-space-18);
 			block-size: var(--baui-space-18);
-			background: var(--baui-primary);
+			background: var(--baui-action);
 			border: 0;
 			border-radius: 50%;
 			box-shadow: var(--baui-player-thumb);
@@ -182,7 +182,7 @@
 			&:hover {
 				--baui-player-thumb:
 					inset 0 0 0 var(--baui-space-3) var(--baui-panel),
-					0 0 0 var(--baui-space-4) color-mix(in srgb, var(--baui-primary) 18%, transparent);
+					0 0 0 var(--baui-space-4) color-mix(in srgb, var(--baui-action) 18%, transparent);
 			}
 		}
 	}
