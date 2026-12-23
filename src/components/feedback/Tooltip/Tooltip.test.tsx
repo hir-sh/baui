@@ -133,6 +133,20 @@ it("follows the open prop, reports only native changes and undoes ignored ones",
 	expect(hidePopover).toHaveBeenCalledTimes(2);
 });
 
+it("keeps its own state when something inside the tip opens or closes", () => {
+	const { hidePopover } = stubPopover();
+	const onOpenChange = vi.fn();
+	render(
+		<Tooltip tip={<span data-testid="inner" popover="manual" />} open onOpenChange={onOpenChange}>
+			Total
+		</Tooltip>,
+	);
+	toggle(screen.getByRole("tooltip", { hidden: true }), "open");
+	toggle(screen.getByTestId("inner"), "closed");
+	expect(onOpenChange).not.toHaveBeenCalled();
+	expect(hidePopover).not.toHaveBeenCalled();
+});
+
 it("shows by default until a native change hides it", () => {
 	const { hidePopover, showPopover } = stubPopover();
 	const onOpenChange = vi.fn();
