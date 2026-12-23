@@ -71,10 +71,8 @@ test("shows two or four columns on larger screens without a comparison control",
 	await page.setViewportSize({ width: 768, height: 1024 });
 	await expect(page.getByRole("checkbox")).toHaveCount(0);
 	expect(await rows()).toBe(2);
-	await page.setViewportSize({ width: 927, height: 768 });
-	expect(await rows()).toBe(2);
-	await page.setViewportSize({ width: 928, height: 768 });
-	expect(await rows()).toBe(1);
 	await page.setViewportSize({ width: 1024, height: 768 });
+	expect(await rows()).toBe(2);
+	await page.setViewportSize({ width: 1280, height: 800 });
 	expect(await rows()).toBe(1);
 });

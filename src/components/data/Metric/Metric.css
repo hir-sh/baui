@@ -21,20 +21,15 @@
 
 	& > div {
 		--baui-tile-pad: var(--baui-metric-pad);
-		--baui-tile-side: var(--baui-space-24);
+		--baui-tile-side: var(--baui-tile-pad);
 		--baui-tile-curve: var(--baui-inner-curve);
-		--baui-art-lane: 0cqi;
-		--baui-art-width: 34%;
-		--baui-art-max: 7.5rem;
-		--baui-art-end: 1.2rem;
-		--baui-art-bottom: 1.35rem;
 		position: relative;
 		min-block-size: 100%;
 		padding: var(--baui-tile-pad) var(--baui-tile-side);
 		container-type: inline-size;
 		overflow: clip;
 		background: linear-gradient(
-			122deg,
+			150deg,
 			color-mix(in srgb, var(--baui-tone) 57%, var(--baui-panel)),
 			var(--baui-tone)
 		);
@@ -46,25 +41,33 @@
 		isolation: isolate;
 	}
 
-	/* Reserve the illustration lane without changing the container used by cqi. */
+	/* An illustration sits below the value, beside the change. A wide tile has room for a larger one at its end. */
 	& > div:has(img) {
-		--baui-art-lane: 45cqi;
+		--baui-art-size: min(5rem, 45cqi);
+		min-block-size: 13rem;
+
+		@container (width >= 20rem) {
+			& > :is(dt, dd) {
+				--baui-art-size: 8rem;
+				--baui-art-lane: 8.5rem;
+			}
+		}
+	}
+
+	/* The change is as high as the illustration beside it, so a label of two lines never pushes the value into it. */
+	& :where(div:has(img) > [data-trend]) {
+		min-block-size: calc(
+			var(--baui-art-size) + var(--baui-space-20) - var(--baui-metric-pad) - var(--baui-metric-after)
+		);
+
+		@container (width >= 20rem) {
+			min-block-size: 0;
+		}
 	}
 
 	&[data-tone="neutral"] > div {
 		background: var(--baui-panel);
 		box-shadow: var(--baui-shadow);
-	}
-
-	&[data-tone="peach"] > div {
-		--baui-art-width: 36%;
-		--baui-art-bottom: 1.6rem;
-	}
-
-	&[data-tone="blue"] > div {
-		--baui-art-width: 30%;
-		--baui-art-end: 1.4rem;
-		--baui-art-bottom: 1.45rem;
 	}
 
 	& dt {
@@ -82,43 +85,41 @@
 
 	& dd:first-of-type {
 		/* The longest word or number shrinks to stay whole. A digit takes a little over half an em. Before the
-		   value gets smaller than its label, it reaches over the illustration. */
+		   value gets smaller than its label, it reaches over an illustration at its end. */
 		--baui-metric-length: 1;
 		--baui-metric-em: calc(1.8 / var(--baui-metric-length));
 		--baui-metric-fit: max(
-			(100cqi - var(--baui-art-lane)) * var(--baui-metric-em),
+			(100cqi - var(--baui-art-lane, 0cqi)) * var(--baui-metric-em),
 			min(var(--baui-metric-compact-label), 100cqi * var(--baui-metric-em))
 		);
 		margin-block: var(--baui-metric-before) var(--baui-metric-after);
-		font: var(--baui-weight-580) min(var(--baui-metric-size), var(--baui-metric-fit)) / var(--baui-metric-leading)
+		font: var(--baui-weight-600) min(var(--baui-metric-size), var(--baui-metric-fit)) / var(--baui-metric-leading)
 			var(--baui-display-font);
 		letter-spacing: var(--baui-metric-tracking);
 	}
 
 	& :is(dt, dd) {
-		margin-inline-end: var(--baui-art-lane);
+		margin-inline-end: var(--baui-art-lane, 0);
 	}
 
 	& img {
 		position: absolute;
-		inset-block-end: var(--baui-art-bottom);
-		inset-inline-end: var(--baui-art-end);
+		inset-block-end: var(--baui-space-20);
+		inset-inline-end: var(--baui-space-20);
 		z-index: -1;
-		inline-size: var(--baui-art-width);
-		max-inline-size: var(--baui-art-max);
-		max-block-size: 90%;
+		inline-size: var(--baui-art-size);
+		block-size: var(--baui-art-size);
 		object-fit: contain;
 		filter: saturate(1.26) drop-shadow(0 0.5rem 0.45rem var(--baui-shade));
 	}
 
-	&[data-tone="blue"] img {
-		rotate: 9deg;
+	& [data-trend] {
+		font: var(--baui-weight-600) var(--baui-text-md) / var(--baui-tight) var(--baui-body-font);
+		letter-spacing: var(--baui-metric-delta-tracking);
 	}
 
-	& [data-trend] {
-		margin-block-end: var(--baui-space-14);
-		font: var(--baui-weight-640) var(--baui-text-sm) / var(--baui-tight) var(--baui-body-font);
-		letter-spacing: var(--baui-metric-delta-tracking);
+	& > div:has(img) > [data-trend] {
+		margin-inline-end: var(--baui-art-size);
 	}
 
 	& [data-trend] > [aria-hidden="true"] {
@@ -160,66 +161,6 @@
 	@media (width < 23rem) {
 		& > div {
 			--baui-tile-side: min(var(--baui-space-18), var(--baui-side-max));
-		}
-	}
-
-	@media (width >= 39rem) {
-		& > div {
-			--baui-tile-side: var(--baui-tile-pad);
-			--baui-art-width: 36%;
-			--baui-art-max: 7.75rem;
-			--baui-art-end: 2%;
-			--baui-art-bottom: 5%;
-		}
-
-		&[data-tone="mint"] > div {
-			--baui-art-bottom: 6%;
-		}
-
-		&[data-tone="peach"] > div {
-			--baui-art-width: 38%;
-			--baui-art-bottom: 11%;
-		}
-
-		&[data-tone="blue"] > div {
-			--baui-art-width: 31%;
-			--baui-art-end: 2%;
-			--baui-art-bottom: 11%;
-		}
-
-		&[data-tone="blue"] > div:has(img) {
-			--baui-art-lane: 35cqi;
-		}
-
-		& [data-trend] {
-			margin-block-end: 0;
-		}
-	}
-
-	@media (width >= 58rem) {
-		& > div {
-			--baui-art-bottom: 6%;
-			--baui-art-max: none;
-		}
-	}
-
-	@media (width >= 69rem) {
-		& > div {
-			--baui-art-width: 39%;
-			--baui-art-end: 3%;
-		}
-
-		&[data-tone="peach"] > div {
-			--baui-art-width: 41%;
-		}
-
-		&[data-tone="blue"] > div {
-			--baui-art-width: 35%;
-			--baui-art-end: 6%;
-		}
-
-		&[data-tone="blue"] > div:has(img) {
-			--baui-art-lane: 45cqi;
 		}
 	}
 

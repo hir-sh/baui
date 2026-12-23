@@ -4,39 +4,20 @@
 	--baui-metric-peach-shade: #b96f302c;
 	--baui-metric-blue-shade: #3766ae2b;
 	--baui-metric-track-inset: 0.18rem;
-	--baui-metric-pad: var(--baui-space-22);
-	--baui-metric-label: 0.9375rem;
+	--baui-metric-pad: var(--baui-pad);
+	--baui-metric-label: 1rem;
 	--baui-metric-label-tracking: 0;
-	--baui-metric-leading: 1.22;
-	--baui-metric-tracking: -0.058em;
-	--baui-metric-size: clamp(2rem, 15cqi, 2.55rem);
-	--baui-metric-before: 0.35rem;
+	--baui-metric-leading: 1.1;
+	--baui-metric-tracking: -0.055em;
+	--baui-metric-size: 2.5rem;
+	--baui-metric-before: var(--baui-space-10);
 	--baui-metric-after: var(--baui-space-14);
-	--baui-metric-delta-pad: 0.3rem min(0.5rem, max(8px, 5cqi));
-	--baui-metric-delta-gap: 0.15rem;
+	--baui-metric-delta-pad: 0.3rem min(0.7rem, max(8px, 5cqi));
+	--baui-metric-delta-gap: 0.2rem;
 	--baui-metric-delta-tracking: 0;
 	--baui-metric-compact-pad: 0.9rem;
 	--baui-metric-compact-label: 0.875rem;
 	--baui-metric-compact-size: clamp(1.45rem, 18cqi, 1.875rem);
 	--baui-metric-compact-margin: 0.35rem 0.7rem;
 	--baui-metric-compact-delta: 0.75rem;
-}
-
-@media (height < 48rem) {
-	:root {
-		--baui-metric-pad: var(--baui-space-16);
-		--baui-metric-after: var(--baui-space-10);
-	}
-}
-
-@media (width >= 39rem) {
-	:root {
-		--baui-metric-pad: clamp(1.1rem, 1.75vw, 1.75rem);
-		--baui-metric-label: 0.9375rem;
-		--baui-metric-size: clamp(1.9rem, 14cqi, 2.8rem);
-		--baui-metric-before: 0.56rem;
-		--baui-metric-after: 0.68rem;
-		--baui-metric-delta-pad: 0.27rem 0.54rem;
-		--baui-metric-delta-gap: 0.2rem;
-	}
 }
