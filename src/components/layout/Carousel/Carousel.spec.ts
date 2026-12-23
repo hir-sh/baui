@@ -1,5 +1,5 @@
 import { activate } from "@e2e/activateChoice";
-import { bounds } from "@e2e/bounds";
+import { bounds, inline } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { arrows, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
@@ -203,5 +203,25 @@ test("in a narrow card the controls and slides stay inside at 200% text", async 
 	for (const { left, right } of await Promise.all(parts.map(bounds))) {
 		expect(left).toBeGreaterThanOrEqual(card.left - 1);
 		expect(right).toBeLessThanOrEqual(card.right + 1);
+	}
+});
+
+test("on a phone the row runs to the panel's edges while its slides line up with the content", async ({
+	colorScheme,
+	page,
+}) => {
+	const slides = names.map((name) => h("li", { key: name }, name));
+	const view = h(Panel, null, h("p", null, "Photos"), h(Carousel, { "aria-label": "Photos" }, slides));
+	for (const dir of ["ltr", "rtl"]) {
+		await openUI(page, view, colorScheme, dir);
+		await page.setViewportSize({ width: 390, height: 640 });
+		const panel = await bounds(page.locator(".baui-panel"));
+		const title = await bounds(page.locator("p"));
+		const row = await bounds(page.getByRole("list"));
+		const slide = await bounds(page.getByRole("listitem").first());
+		// Forced colors add a border of 1px.
+		expect(Math.abs(row.left - panel.left)).toBeLessThanOrEqual(1);
+		expect(Math.abs(row.right - panel.right)).toBeLessThanOrEqual(1);
+		expect(inline(slide, dir).start).toBeCloseTo(inline(title, dir).start, 0);
 	}
 });

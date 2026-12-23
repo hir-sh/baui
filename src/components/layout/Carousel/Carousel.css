@@ -37,6 +37,48 @@
 	scrollbar-width: thin;
 	animation: baui-carousel-appear;
 
+	/* On phones the row runs to the edge of the screen or of its panel, and the slides still rest on the content's
+	   edge. */
+	@media (width < 39rem) {
+		--baui-bleed: 0px;
+		padding-inline: var(--baui-bleed);
+		margin-inline: calc(-1 * var(--baui-bleed));
+		scroll-padding-inline: var(--baui-bleed);
+
+		.baui-shell & {
+			--baui-bleed: var(--baui-inset);
+		}
+
+		.baui-panel & {
+			--baui-bleed: var(--baui-pad);
+		}
+	}
+
+	/* On wider screens the last strip fades while more slides follow. The fade moves out of the row at its end. */
+	@media (width >= 39rem) and (forced-colors: none) {
+		@supports (animation-timeline: scroll(self inline)) {
+			--baui-side: right;
+			mask: linear-gradient(to var(--baui-side), black calc(100% - var(--baui-space-24)), transparent) no-repeat;
+			mask-size: calc(100% + var(--baui-space-24)) 100%;
+			animation-name: baui-carousel-appear, baui-carousel-fade;
+			animation-fill-mode: none, both;
+			animation-range:
+				normal,
+				calc(100% - var(--baui-space-48)) 100%;
+			animation-timeline: auto, scroll(self inline);
+
+			&:dir(rtl) {
+				--baui-side: left;
+				mask-position: right;
+			}
+
+			/* A mask would cut the focus ring off. */
+			&:focus-visible {
+				mask: none;
+			}
+		}
+	}
+
 	/* A single child, such as a Panel, fills its slide so the slides line up. */
 	& > li {
 		display: grid;
@@ -54,6 +96,12 @@
 @keyframes baui-carousel-appear {
 	to {
 		visibility: visible;
+	}
+}
+
+@keyframes baui-carousel-fade {
+	from {
+		mask-size: 100% 100%;
 	}
 }
 
@@ -109,7 +157,7 @@
 
 	& [aria-disabled="true"] {
 		cursor: not-allowed;
-		opacity: 0.55;
+		opacity: 0.5;
 
 		@media (forced-colors: active) {
 			color: GrayText;
