@@ -21,6 +21,24 @@ it("preserves the list name, ref and reading order across different kinds of ent
 	expect(list).toHaveClass("baui-inbox", "priority");
 	expect(list).toHaveAttribute("dir", "rtl");
 	const items = within(list).getAllByRole("listitem");
+	expect(items).toHaveLength(2);
 	expect(items[0]).toHaveTextContent("Noor Pickup");
 	expect(items[1]).toHaveTextContent("End of history");
+});
+
+it("adds the empty message after any threads, so styles can show it only when nothing matches", () => {
+	const { rerender } = render(<Inbox aria-label="Support" empty="No conversations match" />);
+	const empty = screen.getByRole("listitem");
+	expect(empty).toHaveClass("baui-inbox-empty");
+	expect(empty).toHaveTextContent("No conversations match");
+	rerender(
+		<Inbox aria-label="Support" empty="No conversations match">
+			<InboxThread href="#first" sender="Noor">
+				Pickup
+			</InboxThread>
+		</Inbox>,
+	);
+	expect(screen.getAllByRole("listitem")[1]).toBe(empty);
+	rerender(<Inbox aria-label="Support" empty={false} />);
+	expect(screen.queryByRole("listitem")).toBeNull();
 });
