@@ -99,14 +99,19 @@ const fields = (labels: string[], invalid: boolean) => {
 // The control itself, not the suggestion list that shares its name.
 const control = (page: Page, name: string) => page.locator(`:is(input, select, textarea)[aria-label="${name}"]`);
 
-// The theme's error color, or the system mark color that forced colors use for errors.
-const errorColor = (page: Page) =>
+// How an error changes the focus ring at rest, and on hover or focus: the theme's error color. No system color stands
+// for errors, so in forced colors dashes mark them, in the text color at rest and then in the focus ring's own color.
+const errorRing = (page: Page) =>
 	page.locator("main").evaluate((main) => {
+		const forced = matchMedia("(forced-colors: active)").matches;
 		const probe = main.appendChild(document.createElement("i"));
-		probe.style.outlineColor = matchMedia("(forced-colors: active)").matches ? "Mark" : "var(--baui-red)";
-		const { outlineColor } = getComputedStyle(probe);
+		const ring = (system: string) => {
+			probe.style.outlineColor = forced ? system : "var(--baui-red)";
+			return { color: getComputedStyle(probe).outlineColor, style: forced ? "dashed" : "solid" };
+		};
+		const rings = { active: ring("Highlight"), rest: ring("CanvasText") };
 		probe.remove();
-		return outlineColor;
+		return rings;
 	});
 
 for (const [half, labels] of Object.entries(halves)) {
@@ -116,7 +121,7 @@ for (const [half, labels] of Object.entries(halves)) {
 	}) => {
 		await openUI(page, h("div", null, ...fields(labels, false), ...fields(labels, true)), colorScheme);
 		const hovers = await page.evaluate(() => matchMedia("(hover: hover)").matches);
-		const red = await errorColor(page);
+		const error = await errorRing(page);
 		for (const label of labels) {
 			const valid = await states(control(page, label), hovers);
 			expect([valid.rest.ring.style, valid.focused.ring.style], label).toEqual(["none", "solid"]);
@@ -125,12 +130,37 @@ for (const [half, labels] of Object.entries(halves)) {
 			expect(valid.hovered.fill, label).toBe(valid.rest.fill);
 			// One error ring at rest, on hover and with focus, as wide as the focus ring, and no red border or shadow.
 			const invalid = await states(control(page, `${label} error`), hovers);
-			expect([invalid.hovered.ring, invalid.focused.ring], label).toEqual([invalid.rest.ring, invalid.rest.ring]);
-			expect(invalid.rest.ring, label).toEqual({ ...valid.focused.ring, color: red });
+			const active = { ...valid.focused.ring, ...error.active };
+			expect(invalid.rest.ring, label).toEqual({ ...valid.focused.ring, ...error.rest });
+			expect([invalid.hovered.ring, invalid.focused.ring], label).toEqual([
+				hovers ? active : invalid.rest.ring,
+				active,
+			]);
 			expect([invalid.rest.border, invalid.rest.shadow], label).toEqual([valid.rest.border, valid.rest.shadow]);
 		}
 	});
 }
+
+test("forced colors keep the error ring visible on a light and a dark canvas", async ({ forcedColors, page }) => {
+	for (const theme of ["dark", "light"] as const) {
+		await page.emulateMedia({ colorScheme: theme, forcedColors: "active", reducedMotion: "reduce" });
+		const locked = h(Input, { "aria-invalid": true, "aria-label": "read-only error", readOnly: true });
+		await openUI(page, h("div", null, ...fields(["text", "textarea", "select"], true), locked), theme);
+		const ring = await errorRing(page);
+		const canvas = await page.locator("main").evaluate((main) => getComputedStyle(main).backgroundColor);
+		for (const label of ["text", "textarea", "select", "read-only"]) {
+			const { focused, hovered, rest } = await states(control(page, `${label} error`), label === "read-only");
+			expect(rest.ring, `${label}, ${theme}`).toMatchObject(ring.rest);
+			expect(contrast(rest.ring.color, canvas), `${label}, ${theme}`).toBeGreaterThanOrEqual(3);
+			// The highlight color can be close to the text color, so on focus the fill changes too.
+			expect(focused.ring, `${label}, ${theme}`).toMatchObject(ring.active);
+			expect(focused.fill, `${label}, ${theme}`).not.toBe(rest.fill);
+			// Like a valid one, a read-only field does not react to the pointer.
+			expect(hovered.ring, `${label}, ${theme}`).toEqual(rest.ring);
+		}
+	}
+	await page.emulateMedia({ forcedColors });
+});
 
 test("a required reply sent empty gets the error ring in place of the focus ring", async ({ colorScheme, page }) => {
 	const reply = h("form", null, h(Textarea, { "aria-label": "Reply", required: true }), h("button", null, "Send"));

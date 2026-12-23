@@ -133,7 +133,9 @@
 		}
 
 		&:has(:user-invalid, [aria-invalid="true"]) {
-			border: var(--baui-space-2) solid Mark;
+			background-clip: padding-box;
+			border: var(--baui-space-2) dashed CanvasText;
+			box-shadow: none;
 		}
 	}
 

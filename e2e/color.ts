@@ -1,4 +1,7 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import type { ReactNode } from "react";
+
+import { openUI } from "./ui";
 
 // Red, green and blue from 0 to 255. Mixed colors compute to color(srgb ...) with channels from 0 to 1.
 const channels = (color: string) =>
@@ -78,4 +81,18 @@ export const states = async (control: Locator, hovers: boolean) => {
 	const both = await look(control);
 	await control.blur();
 	return { both, focused, hovered, rest };
+};
+
+// The edges of chips or step marks in forced colors, each with its contrast against the page, in light or dark.
+export const forcedEdges = async (page: Page, node: ReactNode, theme: "dark" | "light", parts: string) => {
+	await page.emulateMedia({ colorScheme: theme, forcedColors: "active", reducedMotion: "reduce" });
+	await openUI(page, node, theme);
+	const edges = await page.locator(parts).evaluateAll((nodes) =>
+		nodes.map((part) => {
+			const { backgroundClip, borderTopColor, borderTopStyle, boxShadow } = getComputedStyle(part);
+			const canvas = getComputedStyle(part.closest("main") ?? part).backgroundColor;
+			return { canvas, color: borderTopColor, look: [borderTopStyle, backgroundClip, boxShadow] };
+		}),
+	);
+	return edges.map(({ canvas, color, look: drawn }) => ({ look: drawn, ratio: contrast(color, canvas) }));
 };

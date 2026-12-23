@@ -59,10 +59,11 @@
 		outline-style: solid;
 		background-color: var(--baui-focus-fill);
 
-		/* Forced colors drop the fill, and only a field that takes typing shows a caret. The others mix some selection
-		   color into the canvas. Without their own system colors the browser would paint a plate behind the text. */
+		/* Forced colors drop the fill. A field that takes typing shows a caret and gains its ring. The others, and fields
+		   with an error ring, mix some selection color into the canvas. Without their own system colors the browser would
+		   paint a plate behind the text. */
 		@media (forced-colors: active) {
-			&:read-only {
+			&:is(:read-only, [aria-invalid="true"], :user-invalid) {
 				--baui-focus-fill: color-mix(in srgb, Highlight 25%, Canvas);
 				--baui-mute: CanvasText;
 				color: CanvasText;
@@ -84,13 +85,20 @@
 		outline-color: var(--baui-red);
 	}
 
-	/* System colors keep hover and focus alike and errors apart from both. */
+	/* No system color stands for errors, and Mark is yellow, also on white. So dashes in the text color mark an error, and
+	   on hover and focus the dashes take the color that a valid field's ring has then. The select in the list lifts the
+	   rule above the focus rule. */
 	@media (forced-colors: active) {
 		outline-color: Highlight;
 		border-color: CanvasText;
 
-		&:is([aria-invalid="true"], :user-invalid) {
-			outline-color: Mark;
+		&:is([aria-invalid="true"], :user-invalid, select:user-invalid) {
+			outline-style: dashed;
+			outline-color: Highlight;
+
+			&:where(:not(:enabled:not([readonly]):hover, :focus)) {
+				outline-color: CanvasText;
+			}
 		}
 	}
 }

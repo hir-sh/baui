@@ -134,13 +134,12 @@ test("an invalid field on a hero card shows one error ring and a message that re
 		});
 	};
 	const focus = await ring("Valid");
-	// The error ring takes the focus ring's place at its width.
-	expect((await ring("Title")).rest).toEqual(focus.rest);
+	// The error ring takes the focus ring's place at its width. In forced colors dashes mark it.
+	expect((await ring("Title")).rest).toEqual({ ...focus.rest, outlineStyle: forced ? "dashed" : "solid" });
 	for (const name of ["Title", "Note", "Dates"]) {
-		const { color } = await ring(name);
-		expect(color, name).not.toBe(focus.color);
-		// Forced colors swap in the system's mark color.
-		expect(contrast(color, hero), name).toBeGreaterThanOrEqual(forced ? 1 : 3);
+		const { color, rest } = await ring(name);
+		expect([color, rest.outlineStyle], name).not.toEqual([focus.color, focus.rest.outlineStyle]);
+		expect(contrast(color, hero), name).toBeGreaterThanOrEqual(3);
 	}
 	const box = await page.getByRole("checkbox").evaluate((element) => getComputedStyle(element).borderTopColor);
 	expect(contrast(box, hero)).toBeGreaterThanOrEqual(forced ? 1 : 3);
@@ -201,7 +200,7 @@ test("an invalid chip shows its error ring on a hero card, and in a theme and an
 	];
 	const nested = h(Theme, { mode: "light" }, chip("Nested"), h(Panel, { variant: "hero" }, chip("Inner")));
 	await openUI(page, h(Panel, { variant: "hero" }, chip("Open"), ...chips, nested), colorScheme);
-	// Forced colors drop shadows and draw a border in the system's mark color, which Chip's own styles cover.
+	// Forced colors drop shadows and draw a dashed border, which Chip's own styles cover.
 	// Reduced motion skips the fill transition that leaving them would start.
 	await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
 	const read = await readChips(page);
