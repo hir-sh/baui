@@ -30,9 +30,15 @@ test("the illustration leaves room for a translated RTL title and a large amount
 		if (!image) {
 			throw new Error("Missing metric image");
 		}
-		return element.getBoundingClientRect().left - image.getBoundingClientRect().right;
+		const text = document.createRange();
+		text.setStart(element, 0);
+		text.setEndBefore(image);
+		const [words, art] = [text.getBoundingClientRect(), image.getBoundingClientRect()];
+		// The box of a line is higher than its digits, by a different amount in each font.
+		const bottom = (words.top + words.bottom + parseFloat(getComputedStyle(element).fontSize)) / 2;
+		return Math.max(words.left - art.right, art.top - bottom);
 	});
-	expect(gap).toBeGreaterThan(0);
+	expect(gap, "Beside the amount or below it").toBeGreaterThan(0);
 });
 
 for (const { art, tile } of [

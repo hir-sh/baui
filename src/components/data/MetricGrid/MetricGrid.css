@@ -8,7 +8,7 @@
 .baui-metrics {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
-	gap: var(--baui-item-gap);
+	gap: var(--baui-gap);
 
 	&:focus-visible {
 		outline-offset: calc(-1 * var(--baui-space-3));
@@ -16,13 +16,11 @@
 
 	@container (width >= 36rem) {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--baui-gap);
 	}
 
-	@media (width >= 58rem) {
-		@container (width >= 54rem) {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
+	/* Four in a line only where each has room for a large number. */
+	@container (width >= 64rem) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 }
 
@@ -46,8 +44,11 @@
 		scrollbar-width: thin;
 		scroll-timeline: --baui-metrics inline;
 
-		.baui-shell & {
-			--baui-bleed: var(--baui-inset);
+		/* On larger screens another column can stand beside this one. */
+		@media (width < 39rem) {
+			.baui-shell & {
+				--baui-bleed: var(--baui-inset);
+			}
 		}
 
 		/* A panel has a padding of its own, also in a shell. */
@@ -140,6 +141,7 @@
 		--baui-tile-pad: var(--baui-metric-compact-pad);
 		--baui-tile-side: var(--baui-tile-pad);
 		--baui-tile-curve: var(--baui-space-6);
+		min-block-size: 100%;
 	}
 }
 
@@ -153,10 +155,6 @@
 		--baui-art-lane: 35cqi;
 	}
 
-	.baui-metric[data-tone="blue"] :where(div:has(img)) > dd {
-		--baui-art-lane: 39cqi;
-	}
-
 	.baui-metric dd:first-of-type {
 		--baui-metric-size: var(--baui-metric-compact-size);
 		margin-block: var(--baui-metric-compact-margin);
@@ -166,20 +164,18 @@
 		inset-block-end: var(--baui-space-8);
 		inset-inline-end: 0.35rem;
 		inline-size: 33%;
-		max-inline-size: 5rem;
 		max-block-size: 4rem;
 	}
 
 	.baui-metric [data-trend] {
-		margin-block-end: 0;
+		min-block-size: 0;
 		font-size: var(--baui-metric-compact-delta);
 	}
 }
 
 /* At large text sizes on a phone the value needs the room more than a decorative illustration does. */
-@container (width < 7rem) {
-	.baui-metric dd,
-	.baui-metric[data-tone="blue"] :where(div:has(img)) > dd {
+@container (width < 6rem) {
+	.baui-metric dd {
 		--baui-art-lane: 0cqi;
 	}
 
