@@ -1,8 +1,7 @@
-import { type ReactNode, useId } from "react";
+import type { ReactNode } from "react";
 
 import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
-import Radio from "@/components/forms/Radio";
 import Segmented from "@/components/forms/Segmented";
 import Heading from "@/components/foundations/Heading";
 import type { CalendarView, EventCalendarLabels } from "@/types/calendar";
@@ -18,29 +17,22 @@ interface CalendarToolbarProps {
 	children?: ReactNode;
 }
 
-type SwitchProps = Pick<CalendarToolbarProps, "labels" | "onViewChange" | "view"> & { name: string };
+type SwitchProps = Pick<CalendarToolbarProps, "labels" | "onViewChange" | "view">;
 
-const viewSwitch = ({ labels: { views }, name, onViewChange, view }: SwitchProps) => {
-	if (views === undefined) {
-		return undefined;
-	}
-	return (
-		<Segmented aria-label={views.name}>
-			{(["day", "month"] as const).map((option) => (
-				<Radio
-					key={option}
-					checked={view === option}
-					label={views[option]}
-					name={name}
-					value={option}
-					onChange={() => {
-						onViewChange(option);
-					}}
-				/>
-			))}
-		</Segmented>
+const viewSwitch = ({ labels: { views }, onViewChange, view }: SwitchProps) =>
+	views && (
+		<Segmented
+			aria-label={views.name}
+			options={[
+				{ value: "day", label: views.day },
+				{ value: "month", label: views.month },
+			]}
+			value={view}
+			onValueChange={(next) => {
+				onViewChange(next === "day" ? "day" : "month");
+			}}
+		/>
 	);
-};
 
 /** Period title with previous, today and next buttons, a view switch and caller actions. */
 const CalendarToolbar = ({
@@ -53,7 +45,6 @@ const CalendarToolbar = ({
 	titleId,
 	view,
 }: CalendarToolbarProps) => {
-	const switchId = useId();
 	const day = view === "day" ? labels.views : undefined;
 	return (
 		<header className="baui-calendar-toolbar">
@@ -88,7 +79,7 @@ const CalendarToolbar = ({
 					<span aria-hidden="true" className="baui-chevron" data-toward="end" />
 				</IconButton>
 			</div>
-			{viewSwitch({ labels, name: switchId, onViewChange, view })}
+			{viewSwitch({ labels, onViewChange, view })}
 			{children}
 		</header>
 	);
