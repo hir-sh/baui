@@ -1,6 +1,6 @@
 import { bounds } from "@e2e/bounds";
 import { checkFocus } from "@e2e/checks";
-import { contrast, distance } from "@e2e/color";
+import { contrast, distance, look, states } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Locator, Page } from "@playwright/test";
@@ -78,68 +78,14 @@ test("a search field keeps its slots clear of the text at the plain field height
 	}
 });
 
-interface Look {
-	border: string;
-	fill: string;
-	inks: string[];
-	ring: { color: string; offset: string; style: string; width: string };
-	shadow: string;
-}
-
-// The ring is the outline. The fill is the control's background, or the one that shows through a clear control. A
-// slider paints none, so its track color counts. The inks sit on the fill: text, a placeholder and the icons beside it.
-const look = (control: Locator) =>
-	control.evaluate((element): Look => {
-		const style = getComputedStyle(element);
-		let ground: Element = element;
-		while (ground.parentElement && getComputedStyle(ground).backgroundColor === "rgba(0, 0, 0, 0)") {
-			ground = ground.parentElement;
-		}
-		const slider = element.matches("[type=range]");
-		const icons = element.parentElement?.querySelectorAll(":scope > [aria-hidden]") ?? [];
-		const inks = [
-			style.color,
-			...(element.matches("select") ? [] : [getComputedStyle(element, "::placeholder").color]),
-			...[...icons].map((icon) => getComputedStyle(icon).color),
-		];
-		return {
-			border: style.borderTopColor,
-			fill: slider ? style.accentColor : getComputedStyle(ground).backgroundColor,
-			inks: slider ? [] : inks,
-			ring: {
-				color: style.outlineColor,
-				offset: style.outlineOffset,
-				style: style.outlineStyle,
-				width: style.outlineWidth,
-			},
-			shadow: style.boxShadow,
-		};
-	});
-
-// Rest, hover where the device can hover, and focus, each with the pointer and focus elsewhere first. Then both.
-const states = async (control: Locator, hovers: boolean) => {
-	const page = control.page();
-	await page.mouse.move(0, 0);
-	const rest = await look(control);
-	if (hovers) {
-		await control.hover();
-	}
-	const hovered = await look(control);
-	await page.mouse.move(0, 0);
-	await control.focus();
-	const focused = await look(control);
-	if (hovers) {
-		await control.hover();
-	}
-	const both = await look(control);
-	await control.blur();
-	return { both, focused, hovered, rest };
+const types = ["text", "email", "number", "date", "search", "password", "file", "color", "range"];
+// Two halves, because each field takes a few seconds in a slow browser.
+const halves = {
+	"one-line": types.slice(0, 6),
+	other: [...types.slice(6), "textarea", "suggestions", "select", "period"],
 };
 
-const types = ["text", "email", "number", "date", "search", "password", "file", "color", "range"];
-const labels = [...types, "textarea", "suggestions", "select", "period"];
-
-const fields = (invalid: boolean) => {
+const fields = (labels: string[], invalid: boolean) => {
 	const props = (label: string) => ({ "aria-invalid": invalid, "aria-label": `${label}${invalid ? " error" : ""}` });
 	return [
 		...types.map((type) => h(Input, { ...props(type), key: type, type })),
@@ -147,7 +93,7 @@ const fields = (invalid: boolean) => {
 		h(Suggestions, { ...props("suggestions"), key: "suggestions", options: [{ value: "Freiburg" }] }),
 		h(Select, { ...props("select"), key: "select" }, h("option", null, "Pending")),
 		h(Select, { ...props("period"), icon: glass, key: "period", variant: "period" }, h("option", null, "Week")),
-	];
+	].filter(({ key }) => labels.includes(String(key)));
 };
 
 // The control itself, not the suggestion list that shares its name.
@@ -163,27 +109,32 @@ const errorColor = (page: Page) =>
 		return outlineColor;
 	});
 
-test("hover shows the focus ring, and an error ring takes its place at the same width on every field", async ({
-	colorScheme,
-	page,
-}) => {
+for (const [half, labels] of Object.entries(halves)) {
+	test(`hover shows the focus ring, and an error ring takes its place at the same width on ${half} fields`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await openUI(page, h("div", null, ...fields(labels, false), ...fields(labels, true)), colorScheme);
+		const hovers = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+		const red = await errorColor(page);
+		for (const label of labels) {
+			const valid = await states(control(page, label), hovers);
+			expect([valid.rest.ring.style, valid.focused.ring.style], label).toEqual(["none", "solid"]);
+			// Hover draws the focus ring and changes nothing else.
+			expect(valid.hovered.ring, label).toEqual(hovers ? valid.focused.ring : valid.rest.ring);
+			expect(valid.hovered.fill, label).toBe(valid.rest.fill);
+			// One error ring at rest, on hover and with focus, as wide as the focus ring, and no red border or shadow.
+			const invalid = await states(control(page, `${label} error`), hovers);
+			expect([invalid.hovered.ring, invalid.focused.ring], label).toEqual([invalid.rest.ring, invalid.rest.ring]);
+			expect(invalid.rest.ring, label).toEqual({ ...valid.focused.ring, color: red });
+			expect([invalid.rest.border, invalid.rest.shadow], label).toEqual([valid.rest.border, valid.rest.shadow]);
+		}
+	});
+}
+
+test("a required reply sent empty gets the error ring in place of the focus ring", async ({ colorScheme, page }) => {
 	const reply = h("form", null, h(Textarea, { "aria-label": "Reply", required: true }), h("button", null, "Send"));
-	await openUI(page, h("div", null, ...fields(false), ...fields(true), reply), colorScheme);
-	const hovers = await page.evaluate(() => matchMedia("(hover: hover)").matches);
-	const red = await errorColor(page);
-	for (const label of labels) {
-		const valid = await states(control(page, label), hovers);
-		expect([valid.rest.ring.style, valid.focused.ring.style], label).toEqual(["none", "solid"]);
-		// Hover draws the focus ring and changes nothing else.
-		expect(valid.hovered.ring, label).toEqual(hovers ? valid.focused.ring : valid.rest.ring);
-		expect(valid.hovered.fill, label).toBe(valid.rest.fill);
-		// One error ring at rest, on hover and with focus, as wide as the focus ring, and no red border or shadow.
-		const invalid = await states(control(page, `${label} error`), hovers);
-		expect([invalid.hovered.ring, invalid.focused.ring], label).toEqual([invalid.rest.ring, invalid.rest.ring]);
-		expect(invalid.rest.ring, label).toEqual({ ...valid.focused.ring, color: red });
-		expect([invalid.rest.border, invalid.rest.shadow], label).toEqual([valid.rest.border, valid.rest.shadow]);
-	}
-	// A required reply sent empty gets the same error ring in place of the focus ring.
+	await openUI(page, h("div", null, ...fields(["textarea"], true), reply), colorScheme);
 	const marked = await states(control(page, "textarea error"), false);
 	await page.getByRole("button", { name: "Send" }).click();
 	await expect(page.getByLabel("Reply")).toBeFocused();
@@ -192,41 +143,50 @@ test("hover shows the focus ring, and an error ring takes its place at the same 
 
 // In forced colors a caret marks focus in a field that takes typing. The others show a fill, except a slider, which
 // takes a system color that computed styles do not report.
-const filled = (forced: boolean) =>
-	[...labels, ...labels.map((label) => `${label} error`), "read-only", "hero", "hero period"].filter(
-		(name) => !forced || /select|period|file|color|read-only/u.test(name),
-	);
+const filled = (names: string[], forced: boolean) =>
+	names.filter((name) => !forced || /select|period|file|color|read-only/u.test(name));
 
-test("focus fills every field in a color apart from rest and hover that keeps its text readable", async ({
-	colorScheme,
-	page,
-}) => {
-	// The fill fades in. Read it at once.
-	await page.emulateMedia({ reducedMotion: "reduce" });
-	const period = { "aria-label": "hero period", icon: glass, variant: "period" } as const;
-	const others = [
-		h(Input, { "aria-label": "read-only", defaultValue: "December sales", key: "read-only", readOnly: true }),
-		h(
-			Panel,
-			{ key: "hero", variant: "hero" },
-			h(Input, { "aria-label": "hero" }),
-			h(Select, period, h("option", null, "Week")),
-		),
-	];
-	await openUI(page, h("div", null, ...fields(false), ...fields(true), ...others), colorScheme);
-	const { forced, hovers } = await page.evaluate(() => ({
-		forced: matchMedia("(forced-colors: active)").matches,
-		hovers: matchMedia("(hover: hover)").matches,
-	}));
-	for (const name of filled(forced)) {
-		const { both, focused, hovered, rest } = await states(control(page, name), hovers);
-		expect(distance(focused.fill, rest.fill), `${name} at rest`).toBeGreaterThanOrEqual(30);
-		expect(distance(focused.fill, hovered.fill), `${name} on hover`).toBeGreaterThanOrEqual(30);
-		expect(both, name).toEqual(focused);
-		const readable = Math.min(...focused.inks.map((ink) => contrast(ink, focused.fill)));
-		expect(readable, `${name} text`).toBeGreaterThanOrEqual(4.5);
-	}
-});
+const period = { "aria-label": "hero period", icon: glass, variant: "period" } as const;
+const special = [
+	h(Input, { "aria-label": "read-only", defaultValue: "December sales", key: "read-only", readOnly: true }),
+	h(
+		Panel,
+		{ key: "hero", variant: "hero" },
+		h(Input, { "aria-label": "hero" }),
+		h(Select, period, h("option", null, "Week")),
+	),
+];
+const sets = [
+	...Object.entries(halves).map(([half, labels]) => ({
+		half,
+		names: labels.flatMap((label) => [label, `${label} error`]),
+		nodes: [...fields(labels, false), ...fields(labels, true)],
+	})),
+	{ half: "read-only and hero", names: ["read-only", "hero", "hero period"], nodes: special },
+];
+
+for (const { half, names, nodes } of sets) {
+	test(`focus fills ${half} fields in a color apart from rest and hover that keeps their text readable`, async ({
+		colorScheme,
+		page,
+	}) => {
+		// The fill fades in. Read it at once.
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await openUI(page, h("div", null, ...nodes), colorScheme);
+		const { forced, hovers } = await page.evaluate(() => ({
+			forced: matchMedia("(forced-colors: active)").matches,
+			hovers: matchMedia("(hover: hover)").matches,
+		}));
+		for (const name of filled(names, forced)) {
+			const { both, focused, hovered, rest } = await states(control(page, name), hovers);
+			expect(distance(focused.fill, rest.fill), `${name} at rest`).toBeGreaterThanOrEqual(30);
+			expect(distance(focused.fill, hovered.fill), `${name} on hover`).toBeGreaterThanOrEqual(30);
+			expect(both, name).toEqual(focused);
+			const readable = Math.min(...focused.inks.map((ink) => contrast(ink, focused.fill)));
+			expect(readable, `${name} text`).toBeGreaterThanOrEqual(4.5);
+		}
+	});
+}
 
 test("a press on the slot after a search field keeps the text", async ({ colorScheme, page }) => {
 	const field = h(Input, {
