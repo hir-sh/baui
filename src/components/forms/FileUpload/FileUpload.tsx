@@ -60,8 +60,8 @@ const bar = (id: string, done: boolean, progress: number | undefined) => {
 	return done ? <VisuallyHidden>{track}</VisuallyHidden> : track;
 };
 
-const paper = <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zv5h5" />;
-const check = <path d="m5 12.5 4.5 4.5L19 7.5" />;
+const paper = "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zv5h5";
+const check = "m5 12.5 4.5 4.5L19 7.5";
 
 const outcome = (invalid: string | undefined, state: UploadStatus | undefined) => {
 	const [error, progress] = [invalid ?? state?.error, state?.progress];
@@ -73,7 +73,9 @@ const fileRow = ({ alert, file, id, invalid, onRemove, removeLabel, rowKey, size
 	const { done, error, progress } = outcome(invalid, state);
 	return (
 		<li key={rowKey} data-done={done || undefined} data-invalid={error === undefined ? undefined : true}>
-			<Icon>{done ? check : paper}</Icon>
+			<Icon>
+				<path d={done ? check : paper} />
+			</Icon>
 			<div>
 				<span id={id}>{file.name}</span>
 				<small>{size}</small>
