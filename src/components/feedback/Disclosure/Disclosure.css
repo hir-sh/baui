@@ -6,7 +6,7 @@
 	justify-content: space-between;
 	min-block-size: var(--baui-target);
 	padding: var(--baui-space-10) min(var(--baui-space-16), var(--baui-side-max));
-	font-weight: var(--baui-weight-580);
+	font-weight: var(--baui-weight-560);
 	list-style: none;
 	background: var(--baui-soft);
 	border-radius: var(--baui-surface-radius);

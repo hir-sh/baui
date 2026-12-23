@@ -7,24 +7,24 @@
 	--baui-photo-radius: calc(var(--baui-curve-photo) * var(--baui-corner-scale));
 	--baui-product-gap: 0.88rem;
 	--baui-product-gap-compact: 0.6rem;
-	--baui-product-tracking: -0.026em;
-	--baui-product-detail-tracking: -0.01em;
+	--baui-product-tracking: 0;
+	--baui-product-detail-tracking: 0;
 	--baui-product-detail-gap: 0.18rem;
 	--baui-product-tile-detail-gap: 0.05rem;
 	--baui-product-tile-photo-pad: 0.1rem;
-	--baui-product-tile-text: 0.9rem;
-	--baui-product-tile-price: 1.02rem;
+	--baui-product-tile-text: 0.875rem;
+	--baui-product-tile-price: 1rem;
 	--baui-product-expanded-pad: 0.85rem;
 	--baui-product-expanded-pad-small: 0.55rem;
-	--baui-record-text: 0.95rem;
-	--baui-table-text: 0.915rem;
+	--baui-record-text: 0.9375rem;
+	--baui-table-text: 0.875rem;
 	--baui-table-pad: 0.94rem;
 	--baui-table-header-pad: 0.72rem;
 	--baui-table-header-radius: calc(var(--baui-curve-header) * var(--baui-corner-scale));
-	--baui-table-header-weight: 520;
-	--baui-table-label: 0.84rem;
-	--baui-record-primary-weight: 570;
-	--baui-record-primary-text: 0.94rem;
+	--baui-table-header-weight: 500;
+	--baui-table-label: 0.8125rem;
+	--baui-record-primary-weight: 560;
+	--baui-record-primary-text: 0.9375rem;
 	--baui-record-avatar-gap: 0.65rem;
 	--baui-record-avatar-gap-small: 0.4rem;
 	--baui-record-indent: 2.6rem;
@@ -33,12 +33,12 @@
 	--baui-record-gap-small: 0.2rem;
 	--baui-record-phone-pad: 0.8rem;
 	--baui-record-phone-gap: 0.15rem;
-	--baui-record-phone-label: 0.78rem;
+	--baui-record-phone-label: 0.8125rem;
 	--baui-badge-gap: min(0.43rem, max(6.88px, 3cqi));
 	--baui-badge-count: 1.25rem;
 
 	/* With larger text the ends of a pill grow only as far as the column has space for them. */
 	--baui-badge-pad: 0.3rem min(0.7rem, max(11.2px, 5cqi));
 	--baui-badge-compact-pad: 0.2rem 0.5rem;
-	--baui-badge-compact-text: 0.74rem;
+	--baui-badge-compact-text: 0.75rem;
 }

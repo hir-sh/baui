@@ -5,7 +5,7 @@
 	max-inline-size: 100%;
 	padding: var(--baui-badge-pad);
 	font-size: var(--baui-text-sm);
-	font-weight: var(--baui-weight-580);
+	font-weight: var(--baui-weight-560);
 	line-height: var(--baui-leading);
 	color: var(--baui-ink);
 	overflow-wrap: anywhere;
@@ -25,7 +25,7 @@
 		min-block-size: var(--baui-badge-count);
 		padding: 0 var(--baui-space-5);
 		font-size: var(--baui-text-xs);
-		font-weight: var(--baui-weight-640);
+		font-weight: var(--baui-weight-620);
 		font-variant-numeric: tabular-nums;
 		line-height: var(--baui-tight);
 		color: var(--baui-inverse);

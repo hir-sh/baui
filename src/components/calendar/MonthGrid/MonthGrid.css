@@ -83,7 +83,7 @@
 	padding: var(--baui-day-pad);
 	font: inherit;
 	font-size: var(--baui-day-text);
-	font-weight: var(--baui-weight-580);
+	font-weight: var(--baui-weight-560);
 	font-variant-numeric: tabular-nums;
 	color: var(--baui-ink);
 	cursor: pointer;

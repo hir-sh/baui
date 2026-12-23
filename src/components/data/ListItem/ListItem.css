@@ -182,7 +182,7 @@
 
 .baui-list-title {
 	font-size: var(--baui-text-lg);
-	font-weight: var(--baui-weight-580);
+	font-weight: var(--baui-weight-560);
 	color: var(--baui-list-ink, var(--baui-ink));
 }
 

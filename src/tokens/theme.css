@@ -61,7 +61,9 @@
 	--baui-weight-title: 620;
 	--baui-leading: 1.45;
 	--baui-tight: 1.2;
-	--baui-tracking: -0.02em;
+
+	/* Children inherit the computed length, so tight spacing would swallow the spaces in small text. Titles set their own. */
+	--baui-tracking: 0;
 	--baui-tracking-heading: -0.044em;
 	--baui-tracking-title: -0.055em;
 	--baui-fast: 140ms;
