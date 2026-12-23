@@ -9,7 +9,7 @@ type PanelProps = ComponentPropsWithRef<"section"> & {
 	dismiss?: ReactNode;
 	/** Spans the dashboard for tables or reports. */
 	fullWidth?: boolean;
-	/** Tints an attention card. Use the status tone when something stopped or waits, else the tone of its subject. */
+	/** Tints a card. Use the status tone when something stopped or waits, sand for a note, else the tone of its subject. */
 	tone?: ToneName;
 	/** hero fills the one card a screen is about with the accent and ignores tone. pending dashes the edge of content awaiting approval. */
 	variant?: "default" | "hero" | "pending";

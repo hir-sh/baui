@@ -8,6 +8,7 @@ export const tones = [
 	"yellow",
 	"amber",
 	"peach",
+	"sand",
 	"pink",
 	"red",
 	"lavender",

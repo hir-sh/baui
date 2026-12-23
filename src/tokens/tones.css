@@ -63,6 +63,13 @@
 	--baui-tone-solid: light-dark(#c45f1c, #ff9a5c);
 }
 
+:where([data-tone="sand"]) {
+	--baui-tone-surface: light-dark(#f7eedd, #3d362a);
+	--baui-tone-edge: light-dark(#d3bf98, #786a4c);
+	--baui-tone-ink: light-dark(#665027, #ead9b5);
+	--baui-tone-solid: light-dark(#93763d, #cdb37d);
+}
+
 :where([data-tone="pink"]) {
 	--baui-tone-surface: light-dark(#fcdde8, #4d2537);
 	--baui-tone-edge: light-dark(#ec9ab9, #8c4766);
