@@ -12,7 +12,9 @@
 	}
 }
 
-.baui-calendar-nav {
+/* The arrows wrap as a pair below the today button. */
+.baui-calendar-nav,
+.baui-calendar-nav > div {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-4);
@@ -20,5 +22,14 @@
 
 	& > * {
 		flex: none;
+	}
+}
+
+.baui-calendar-nav > div {
+	flex-wrap: nowrap;
+
+	/* At 320px and 200% text the two of them fill the panel. */
+	@media (width < 23rem) {
+		gap: 0;
 	}
 }
