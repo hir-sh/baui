@@ -1,10 +1,3 @@
-.baui-table-scroll {
-	position: relative;
-	min-inline-size: 0;
-	container-type: inline-size;
-	overflow-x: auto;
-}
-
 .baui-table {
 	inline-size: 100%;
 	font-size: var(--baui-table-text);
@@ -24,11 +17,12 @@
 		}
 	}
 
-	& :where(thead th, [data-cell="date"], [aria-busy="true"] > tbody) {
+	& :where(thead th, [data-cell="date"], [aria-busy="true"] > :is(tbody, tfoot)) {
 		color: var(--baui-mute);
 	}
 
-	& :where(tr > :last-child, [data-cell="amount"]) {
+	& :where(tr > :last-child:not(:only-child), [data-cell="amount"], [data-align="end"]) {
+		--baui-table-field-align: end;
 		text-align: end;
 	}
 
@@ -50,12 +44,8 @@
 		}
 	}
 
-	& :where(tbody tr:has(> :first-child input[type="checkbox"]:not([role="switch"]):checked)) {
-		background: var(--baui-soft);
-	}
-
 	@media (forced-colors: active) {
-		& :where([aria-busy="true"] > tbody) {
+		& :where([aria-busy="true"] > :is(tbody, tfoot)) {
 			color: GrayText;
 		}
 	}
@@ -79,6 +69,9 @@
 
 		@container (width < 44rem) {
 			--baui-row-pad: var(--baui-record-pad);
+			--baui-table-field: flex;
+			--baui-table-field-align: end;
+			--baui-table-columns: none;
 			display: block;
 			overflow-wrap: anywhere;
 
@@ -94,13 +87,13 @@
 				display: block;
 			}
 
-			& tbody {
+			& :is(tbody, tfoot) {
 				display: grid;
 				grid-template-columns: minmax(0, 1fr);
 				row-gap: var(--baui-row-pad);
 			}
 
-			& :where(tbody tr:not([hidden])) {
+			& :where(:is(tbody, tfoot) tr:not([hidden])) {
 				display: grid;
 				grid-template-areas: "primary amount" "secondary status" "id status";
 				grid-template-columns: minmax(0, 1fr) fit-content(45%);
@@ -111,13 +104,14 @@
 				border-block-start: 1px solid var(--baui-line);
 			}
 
-			& :where(tbody tr > *) {
+			& :where(:is(tbody, tfoot) tr > *) {
 				padding: 0;
 				border: 0;
 			}
 
 			& :where([data-cell="secondary"], [data-cell="id"]) {
 				color: var(--baui-mute);
+				text-align: start;
 			}
 
 			& :where([colspan]) {
@@ -144,7 +138,7 @@
 
 			&
 				:where(tr:has([data-cell="primary"] :is(img, .baui-avatar):not([hidden])))
-				:where([data-cell="secondary"], [data-cell="id"]) {
+				:where([data-cell="secondary"], [data-cell="id"], [data-cell="field"]) {
 				padding-inline-start: var(--baui-record-indent);
 			}
 
@@ -171,7 +165,7 @@
 
 		/* In a narrow column a cell takes its own line before a word or an amount in it breaks. */
 		@container (width < 15.5rem) {
-			& :where(tbody tr:not([hidden])) {
+			& :where(:is(tbody, tfoot) tr:not([hidden])) {
 				display: flex;
 				flex-wrap: wrap;
 				gap: 0 var(--baui-record-gap-small);
@@ -184,7 +178,7 @@
 				}
 			}
 
-			& :where(tbody tr > *) {
+			& :where(:is(tbody, tfoot) tr > *) {
 				flex: none;
 				max-inline-size: 100%;
 				padding: 0;
@@ -231,18 +225,22 @@
 			@container (15.5rem <= width < 44rem) {
 				--baui-row-pad: var(--baui-record-phone-pad);
 
-				& :where(tbody tr) {
+				& :where(:is(tbody, tfoot) tr) {
 					grid-template-areas: "primary primary amount" "id secondary status";
 					grid-template-columns: fit-content(36%) minmax(0, 1fr) fit-content(40%);
 					row-gap: var(--baui-record-phone-gap);
 				}
 
-				& :is([data-cell="id"], [data-cell="secondary"]) {
+				& :is([data-cell="id"], [data-cell="secondary"], [data-cell="field"]) {
 					font-size: var(--baui-record-phone-label);
 				}
 
-				& [data-cell="secondary"] {
+				& :where(tr:has(> [data-cell="id"])) > [data-cell="secondary"] {
 					padding: 0;
+				}
+
+				& :where(tr:not(:has(> [data-cell="id"]))) > [data-cell="secondary"] {
+					grid-column-start: 1;
 				}
 			}
 		}

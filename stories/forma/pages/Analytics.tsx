@@ -1,9 +1,84 @@
 import * as Ui from "../../../src";
 import { channelPeriods } from "../chart";
-import { channels, goal } from "../data";
+import { channels, goal, products } from "../data";
 import { icon } from "../icons";
 import { useCopy } from "../locale";
-import { Revenue } from "../Overview";
+import { Revenue, Term } from "../Overview";
+
+type Periods = readonly [fortnight: number, week: number];
+const sum = (list: readonly Periods[]): Periods => [
+	list.reduce((total, [long]) => total + long, 0),
+	list.reduce((total, [, short]) => total + short, 0),
+];
+const sales = products.map(({ category, id, price, sold }) => ({
+	category,
+	id,
+	revenue: [price * sold[0], price * sold[1]] as const,
+	sold,
+}));
+const units = sum(sales.map(({ sold }) => sold));
+const revenue = sum(sales.map((product) => product.revenue));
+
+const Figures = ({ amount, count }: { amount: Periods; count: Periods }) => {
+	const t = useCopy();
+	const share = (period: 0 | 1) => t.f.percent((amount[period] / revenue[period]) * 100, 0);
+	return (
+		<>
+			<td data-align="end" data-cell="field" data-label={t.analytics.units}>
+				<Term long={t.f.count(count[0])} short={t.f.count(count[1])} />
+			</td>
+			<td data-align="end" data-cell="field" data-label={t.analytics.share}>
+				<Term long={share(0)} short={share(1)} />
+			</td>
+			<td data-cell="amount">
+				<Term long={t.f.money(amount[0])} short={t.f.money(amount[1])} />
+			</td>
+		</>
+	);
+};
+
+/** Every product with its part of the revenue in the picked period. On a phone each one turns into a record. */
+const Sales = () => {
+	const t = useCopy();
+	const columns = [t.orders.product, t.newProduct.category, t.analytics.units, t.analytics.share, t.chart.title];
+	return (
+		<Ui.Panel aria-labelledby="sales-title">
+			<Ui.PanelHeader>
+				<Ui.Heading id="sales-title">{t.analytics.byProduct}</Ui.Heading>
+			</Ui.PanelHeader>
+			<Ui.DataTable aria-labelledby="sales-title" compact>
+				<thead>
+					<tr>
+						{columns.map((column, index) => (
+							<th key={column} data-align={index > 1 ? "end" : undefined} scope="col">
+								{column}
+							</th>
+						))}
+					</tr>
+				</thead>
+				<tbody>
+					{sales.map((product) => (
+						<tr key={product.id}>
+							<th data-cell="primary" scope="row">
+								{t.products.names[product.id]}
+							</th>
+							<td data-cell="secondary">{t.products.category[product.category]}</td>
+							<Figures amount={product.revenue} count={product.sold} />
+						</tr>
+					))}
+				</tbody>
+				<tfoot>
+					<tr>
+						<th colSpan={2} data-cell="primary" scope="row">
+							{t.analytics.total}
+						</th>
+						<Figures amount={revenue} count={units} />
+					</tr>
+				</tfoot>
+			</Ui.DataTable>
+		</Ui.Panel>
+	);
+};
 
 const Channels = () => {
 	const t = useCopy();
@@ -108,6 +183,7 @@ const Film = () => {
 export const Analytics = () => (
 	<section className="store-page" id="analytics" tabIndex={-1}>
 		<Revenue detail />
+		<Sales />
 		<Ui.Grid className="store-analytics" columns={2} minColumnWidth="lg">
 			<Channels />
 			<div className="store-stack">

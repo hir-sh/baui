@@ -60,6 +60,104 @@ export const Selection = {
 	name: "Selection",
 };
 
+const stock = [
+	{ item: "City tote", sku: "CT-1", counted: "Dec 14", shelf: 120, held: 14, due: 40, value: "$2,400" },
+	{ item: "Travel bag", sku: "TB-2", counted: "Dec 13", shelf: 80, held: 6, due: 0, value: "$4,100" },
+	{ item: "Mini tote", sku: "MT-3", counted: "Dec 12", shelf: 112, held: 20, due: 40, value: "$2,520" },
+	{ item: "Weekender", sku: "WE-4", counted: "Dec 11", shelf: 36, held: 2, due: 24, value: "$3,960" },
+	{ item: "Card holder", sku: "CH-5", counted: "Dec 10", shelf: 240, held: 31, due: 0, value: "$1,680" },
+	{ item: "Belt bag", sku: "BB-6", counted: "Dec 9", shelf: 58, held: 9, due: 60, value: "$1,160" },
+];
+
+const stockHead = (
+	<thead>
+		<tr>
+			<th>Item</th>
+			<th>SKU</th>
+			<th data-cell="date">Counted</th>
+			<th data-align="end">On hand</th>
+			<th data-align="end">Reserved</th>
+			<th data-align="end">Incoming</th>
+			<th>Value</th>
+		</tr>
+	</thead>
+);
+
+const stockRows = (
+	<tbody>
+		{stock.map(({ counted, due, held, item, shelf, sku, value }) => (
+			<tr key={sku}>
+				<th data-cell="primary">{item}</th>
+				<td data-cell="id">{sku}</td>
+				<td data-cell="date">{counted}</td>
+				<td data-align="end" data-cell="field" data-label="On hand">
+					{shelf}
+				</td>
+				<td data-align="end" data-cell="field" data-label="Reserved">
+					{held}
+				</td>
+				<td data-align="end" data-cell="field" data-label="Incoming">
+					{due}
+				</td>
+				<td data-cell="amount">{value}</td>
+			</tr>
+		))}
+	</tbody>
+);
+
+/** Fields take lines of their own in a record. The totals keep the same places as the cells above. */
+export const Totals = {
+	...example("DataTable", { "aria-label": "Stock", compact: true }, (props) => (
+		<Panel>
+			<DataTable {...props}>
+				{stockHead}
+				{stockRows}
+				<tfoot>
+					<tr>
+						<th data-cell="primary">Total</th>
+						<td data-cell="id">6 items</td>
+						<td data-cell="date">{null}</td>
+						<td data-align="end" data-cell="field" data-label="On hand">
+							646
+						</td>
+						<td data-align="end" data-cell="field" data-label="Reserved">
+							82
+						</td>
+						<td data-align="end" data-cell="field" data-label="Incoming">
+							164
+						</td>
+						<td data-cell="amount">$15,820</td>
+					</tr>
+				</tfoot>
+			</DataTable>
+		</Panel>
+	)),
+	name: "Totals and fields",
+};
+
+/** Scroll in both directions. The header and the item names stay. */
+export const Sticky = {
+	...example(
+		"DataTable",
+		{
+			"aria-label": "Stock",
+			scrollProps: { style: { maxBlockSize: "18rem" } },
+			stickyColumn: "first",
+			stickyHeader: true,
+			style: { minInlineSize: "46rem" },
+		},
+		(props) => (
+			<Panel>
+				<DataTable {...props}>
+					{stockHead}
+					{stockRows}
+				</DataTable>
+			</Panel>
+		),
+	),
+	name: "Sticky header and column",
+};
+
 const deliveries = [
 	{ id: "#1048", name: "Avery Lee", item: "City tote", date: "Dec 14", amount: "$120" },
 	{ id: "#1047", name: "Sam Rivera", item: "Travel bag", date: "Dec 13", amount: "$160" },
