@@ -28,7 +28,7 @@ export const useMessage = (toasts: ToastSource | undefined, own: Own): Shown => 
  * A message takes its focused button with it. Code that shows messages from anywhere has no element to focus next,
  * so focus returns to where it was before it entered the toast.
  */
-export const useFocusReturn = (toastRef: RefObject<HTMLElement | null>) => {
+export const useFocusReturn = (toastRef: RefObject<HTMLElement | null>, layer: Element | undefined) => {
 	const originRef = useRef<EventTarget | null>(null);
 	const focusedRef = useRef<EventTarget | null>(null);
 	useEffect(() => {
@@ -57,7 +57,8 @@ export const useFocusReturn = (toastRef: RefObject<HTMLElement | null>) => {
 			toast?.removeEventListener("focusin", enter);
 			toast?.removeEventListener("focusout", exit);
 		};
-	}, [toastRef]);
+		// Another layer comes with another element.
+	}, [layer, toastRef]);
 	useEffect(() => {
 		if (!(focusedRef.current instanceof Node) || focusedRef.current.isConnected) {
 			return;

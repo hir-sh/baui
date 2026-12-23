@@ -1,10 +1,13 @@
+import { useRef } from "react";
+
 import * as Ui from "../../../src";
 import { image, type Moment, type Order, products, shippingPrice, states, total } from "../data";
 import { isoTime } from "../format";
 import { icon } from "../icons";
 import { useCopy } from "../locale";
 import { Person } from "../Portrait";
-import { toasts, useShop } from "../shop";
+import { toasts } from "../shop";
+import { Neighbors } from "./OrderTools";
 import { type OrderProps, Refund } from "./Refund";
 
 // Paid, packed, shipped and delivered, as far as the parcel has come. Every order is paid when it is placed.
@@ -132,68 +135,10 @@ const History = ({ order }: { order: Order }) => {
 	);
 };
 
-interface StepProps {
-	children: string;
-	id: number | undefined;
-	rel: "next" | "prev";
-}
-
-const chevron = (path: string) => (
-	<Ui.Icon>
-		<path d={path} />
-	</Ui.Icon>
-);
-
-// The drawer stays open and shows the other order. Without scripts the link leads to the list.
-const Neighbor = ({ children, id, rel }: StepProps) => {
-	const { open } = useShop();
-	return (
-		<Ui.PaginationLink
-			aria-disabled={id === undefined}
-			href="#orders"
-			rel={rel}
-			onClick={(event) => {
-				if (event.ctrlKey || event.metaKey || event.shiftKey) {
-					return;
-				}
-				event.preventDefault();
-				if (id !== undefined) {
-					open(id);
-				}
-			}}
-		>
-			{rel === "prev" && chevron("m15 18-6-6 6-6")}
-			{children}
-			{rel === "next" && chevron("m9 18 6-6-6-6")}
-		</Ui.PaginationLink>
-	);
-};
-
-const Neighbors = ({ order }: { order: Order }) => {
-	const t = useCopy();
-	const ids = useShop()
-		.orders.map(({ id }) => id)
-		.toSorted((a, b) => b - a);
-	const at = ids.indexOf(order.id);
-	return (
-		<Ui.Pagination aria-label={t.order.others}>
-			<Neighbor id={ids[at - 1]} rel="prev">
-				{t.order.newer}
-			</Neighbor>
-			<Neighbor id={ids[at + 1]} rel="next">
-				{t.order.older}
-			</Neighbor>
-			{/* The focus stays on the link, so say which order the drawer shows now. */}
-			<Ui.VisuallyHidden>
-				<output>{t.orders.order(order.id)}</output>
-			</Ui.VisuallyHidden>
-		</Ui.Pagination>
-	);
-};
-
 /** One order with its progress, items, delivery and history. It can be shipped or refunded here. */
 export const OrderDrawer = ({ change, order }: OrderProps) => {
 	const t = useCopy();
+	const titleRef = useRef<HTMLElement>(null);
 	return (
 		<>
 			<Ui.Drawer
@@ -224,7 +169,11 @@ export const OrderDrawer = ({ change, order }: OrderProps) => {
 						</Ui.Button>
 					</>
 				}
-				heading={t.orders.order(order.id)}
+				heading={
+					<span ref={titleRef} tabIndex={-1}>
+						{t.orders.order(order.id)}
+					</span>
+				}
 				id="order"
 			>
 				<Ui.Stack gap="lg">
@@ -241,7 +190,7 @@ export const OrderDrawer = ({ change, order }: OrderProps) => {
 					<Neighbors order={order} />
 				</Ui.Stack>
 			</Ui.Drawer>
-			<Refund key={order.id} change={change} order={order} />
+			<Refund key={order.id} change={change} order={order} titleRef={titleRef} />
 		</>
 	);
 };

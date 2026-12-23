@@ -15602,7 +15602,7 @@
 		{
 			"name": "Toast",
 			"runtime": true,
-			"description": "Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,\nreplace children to announce the next message.",
+			"description": "Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,\nreplace children to announce the next message. While a modal dialog is open, the message moves into it and covers\nit, so its buttons keep working.",
 			"signature": "({ action, children, className, dismissLabel, duration, onDismiss, ref, toasts, tone, ...props }: ToastProps) => Element",
 			"properties": [
 				{

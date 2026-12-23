@@ -76,8 +76,3 @@ export const showDialogOn = (page: Page, id: string) => {
 	location.hash = page;
 	showDialog(id);
 };
-
-/** Closes a dialog of the store from a script, such as the drawer below a finished dialog. */
-export const closeDialog = (id: string) => {
-	findDialog(id)?.close();
-};
