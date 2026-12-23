@@ -1,0 +1,66 @@
+import { checkAnchored } from "@e2e/checks";
+import { checkState, expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
+
+test("a followed link closes the menu and the popover it stands in", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import { Button, Link, Menu, Popover } from "./src";
+		const route = (event) => { event.preventDefault(); history.pushState(null, "", event.currentTarget.href); };
+		render(h("div", null,
+			h(Button, { popoverTarget: "account" }, "Account"),
+			h(Popover, { "aria-label": "Account", id: "account" },
+				h(Link, { href: "#settings" }, "Settings")),
+			h(Button, { "aria-haspopup": "menu", popoverTarget: "go" }, "Go to"),
+			h(Menu, { "aria-label": "Go to", id: "go" },
+				h("a", { href: "#orders", onClick: route, role: "menuitem" }, "Orders")),
+		));`,
+		colorScheme,
+	);
+	const account = page.getByRole("region", { name: "Account" });
+	await page.getByRole("button", { name: "Account" }).click();
+	await account.getByRole("link", { name: "Settings" }).click();
+	await expect(page).toHaveURL(/#settings$/u);
+	await expect(account).toBeHidden();
+	// The router changes the page itself, which no browser counts as following the link.
+	await page.getByRole("button", { name: "Go to" }).press("Enter");
+	const orders = page.getByRole("menuitem", { name: "Orders" });
+	await expect(orders).toBeFocused();
+	await page.keyboard.press("Enter");
+	await expect(page).toHaveURL(/#orders$/u);
+	await expect(orders).toBeHidden();
+	await expect(page.getByRole("button", { name: "Go to" })).toBeFocused();
+});
+
+test("a panel can start open and follow the app's state beside its button", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import { useState } from "react";
+		import { Button, Menu, MenuItem, Popover } from "./src";
+		const App = () => {
+			const [open, setOpen] = useState(false);
+			return h("div", null,
+				h(Button, { popoverTarget: "tour" }, "Tour"),
+				h(Popover, { "aria-label": "Tour", defaultOpen: true, id: "tour" }, "Start with your first product."),
+				h(Button, { onClick: () => setOpen(true) }, "Add a product"),
+				h(Button, { "aria-haspopup": "menu", popoverTarget: "add", style: { marginInlineStart: "9rem" } }, "Add"),
+				h(Menu, { "aria-label": "Add", id: "add", onOpenChange: setOpen, open },
+					h(MenuItem, null, "Product"), h(MenuItem, null, "Discount")),
+				h("output", null, open ? "Menu open" : "Menu closed"));
+		};
+		render(h(App));`,
+		colorScheme,
+	);
+	const tour = page.getByRole("region", { name: "Tour" });
+	await expect(tour).toBeVisible();
+	await checkState(page);
+	await page.keyboard.press("Escape");
+	await expect(tour).toBeHidden();
+	await page.getByRole("button", { name: "Add a product" }).click();
+	const menu = page.getByRole("menu", { name: "Add" });
+	await expect(menu.getByRole("menuitem", { name: "Product" })).toBeFocused();
+	await checkAnchored(menu, page.getByRole("button", { name: "Add", exact: true }));
+	await page.keyboard.press("Escape");
+	await expect(menu).toBeHidden();
+	await expect(page.getByRole("status")).toHaveText("Menu closed");
+});

@@ -17,7 +17,6 @@
 	box-shadow: var(--baui-floating-shadow);
 
 	&:popover-open {
-		display: grid;
 		gap: var(--baui-option-gap);
 	}
 

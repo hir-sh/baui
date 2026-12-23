@@ -2899,7 +2899,7 @@
 			"name": "Menu",
 			"runtime": true,
 			"description": "Offer a short list of actions or options behind one button, such as row actions.\nGive the trigger popoverTarget set to this id and aria-haspopup=\"menu\", then render the menu\nright after it.",
-			"signature": "({ className, onKeyDown, onToggle, popover, ...props }: MenuProps) => Element",
+			"signature": "({ className, onKeyDown, onToggle, ...props }: MenuProps) => Element",
 			"properties": [
 				{
 					"name": "id",
@@ -2912,6 +2912,24 @@
 					"optional": false,
 					"type": "string",
 					"description": "Defines a string value that labels the current element.\nNames the menu, usually like its trigger."
+				},
+				{
+					"name": "open",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Show or hide the panel from state. Escape and outside clicks still close it, so update open from onOpenChange."
+				},
+				{
+					"name": "defaultOpen",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Show the panel once scripts run, until a user action hides it."
+				},
+				{
+					"name": "onOpenChange",
+					"optional": true,
+					"type": "((open: boolean) => void) | undefined",
+					"description": "Called with true or false whenever the panel opens or closes, including light dismissal."
 				}
 			],
 			"native": [
@@ -3508,8 +3526,8 @@
 		{
 			"name": "Popover",
 			"runtime": true,
-			"description": "Match id to the button's popoverTarget. Auto mode supports Escape and outside clicks.",
-			"signature": "({ className, onOpenChange, onToggle, open, popover, ref, ...props }: PopoverProps) => Element",
+			"description": "Match id to the button's popoverTarget. Auto mode supports Escape and outside clicks, and closes after a followed link.",
+			"signature": "({ className, side, ...props }: PopoverProps) => Element",
 			"properties": [
 				{
 					"name": "id",
@@ -3521,13 +3539,25 @@
 					"name": "open",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": "Show or hide the popover from state. Escape and outside clicks still close it, so update open from onOpenChange."
+					"description": "Show or hide the panel from state. Escape and outside clicks still close it, so update open from onOpenChange."
+				},
+				{
+					"name": "defaultOpen",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Show the panel once scripts run, until a user action hides it."
 				},
 				{
 					"name": "onOpenChange",
 					"optional": true,
 					"type": "((open: boolean) => void) | undefined",
-					"description": "Called with true or false whenever the popover opens or closes, including light dismissal."
+					"description": "Called with true or false whenever the panel opens or closes, including light dismissal."
+				},
+				{
+					"name": "side",
+					"optional": true,
+					"type": "\"top\" | \"bottom\" | undefined",
+					"description": "Preferred side of the opener. The panel takes the other side when it only fits there. Leave it out for the roomier side."
 				}
 			],
 			"native": [

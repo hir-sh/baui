@@ -1,15 +1,17 @@
 import type { ComponentPropsWithRef, KeyboardEvent, ToggleEvent } from "react";
 
+import Popup, { type PopupState } from "@/components/feedback/Popup";
 import { classes } from "@/shared/classes";
 import { direct } from "@/shared/events";
 import { rove } from "@/shared/rove";
 
-type MenuProps = ComponentPropsWithRef<"div"> & {
-	/** Matches the trigger's popoverTarget. */
-	id: string;
-	/** Names the menu, usually like its trigger. */
-	"aria-label": string;
-};
+type MenuProps = ComponentPropsWithRef<"div"> &
+	PopupState & {
+		/** Matches the trigger's popoverTarget. */
+		id: string;
+		/** Names the menu, usually like its trigger. */
+		"aria-label": string;
+	};
 
 const items = "[role^=menuitem]:not(:disabled, [aria-disabled=true])";
 const steps = { ArrowDown: 1, ArrowUp: -1 };
@@ -46,18 +48,18 @@ const focusFirst = (event: ToggleEvent<HTMLDivElement>) => {
  * Give the trigger popoverTarget set to this id and aria-haspopup="menu", then render the menu
  * right after it.
  */
-const Menu = ({ className, onKeyDown, onToggle, popover = "auto", ...props }: MenuProps) => (
-	<div
+const Menu = ({ className, onKeyDown, onToggle, ...props }: MenuProps) => (
+	<Popup
 		{...props}
+		as="div"
 		className={classes("baui-menu", className)}
-		popover={popover}
 		role="menu"
 		tabIndex={-1}
-		onKeyDown={(event) => {
+		onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
 			onKeyDown?.(event);
 			move(event);
 		}}
-		onToggle={(event) => {
+		onToggle={(event: ToggleEvent<HTMLDivElement>) => {
 			onToggle?.(event);
 			direct(focusFirst)(event);
 		}}
