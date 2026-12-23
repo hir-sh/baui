@@ -1,5 +1,6 @@
 import { activate } from "@e2e/activateChoice";
 import { checkTarget } from "@e2e/checks";
+import { forcedEdges } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
@@ -55,6 +56,33 @@ const readChips = (page: Page) =>
 			return result;
 		}),
 	);
+
+test("forced colors mark an invalid chip with dashes that show on a light and a dark canvas", async ({
+	forcedColors,
+	page,
+}) => {
+	const chips = [
+		h(Chip, { children: "Email", key: "email" }),
+		h(Chip, { "aria-invalid": true, children: "Phone", key: "phone" }),
+		h(Chip, { "aria-invalid": true, children: "Post", defaultChecked: true, key: "post" }),
+	];
+	for (const theme of ["dark", "light"] as const) {
+		const [valid, ...invalid] = await forcedEdges(
+			page,
+			h(ChipGroup, { "aria-label": "Contact" }, chips),
+			theme,
+			".baui-chip",
+		);
+		expect(valid?.look[0], theme).toBe("solid");
+		expect(invalid, theme).toHaveLength(2);
+		for (const { look, ratio } of invalid) {
+			// The fill of a checked chip ends inside the dashes, so they stay apart from it.
+			expect(look, theme).toEqual(["dashed", "padding-box", "none"]);
+			expect(ratio, theme).toBeGreaterThanOrEqual(3);
+		}
+	}
+	await page.emulateMedia({ forcedColors });
+});
 
 test("tints toned chips at rest and keeps the dark fill once checked", async ({
 	colorScheme,
