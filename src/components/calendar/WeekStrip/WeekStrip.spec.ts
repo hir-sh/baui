@@ -101,21 +101,21 @@ const large = (dir: string, date: string, hidden = false) =>
 		h(WeekStrip, { "aria-label": "This week", date, labels: { events: String }, lang: "en-GB", now: date }),
 	);
 
-test("at 200% text the selected day is in view from the start, and the page stays put", async ({
-	colorScheme,
-	noScripts,
-	page,
-}) => {
-	for (const target of [noScripts, page]) {
-		await target.setViewportSize({ width: 375, height: 700 });
-		for (const dir of ["ltr", "rtl"]) {
+for (const dir of ["ltr", "rtl"]) {
+	test(`at 200% text the selected day is in view from the start in ${dir}, and the page stays put`, async ({
+		colorScheme,
+		noScripts,
+		page,
+	}) => {
+		for (const target of [noScripts, page]) {
+			await target.setViewportSize({ width: 375, height: 700 });
 			for (const date of ["2026-12-07", "2026-12-10", "2026-12-13"]) {
 				await openUI(target, large(dir, date), colorScheme);
-				await expect.poll(() => place(target.locator(".baui-week-days")), `${dir} ${date}`).toEqual(shown);
+				await expect.poll(() => place(target.locator(".baui-week-days")), date).toEqual(shown);
 			}
 		}
-	}
-});
+	});
+}
 
 test("a strip in a page that starts hidden opens on its selected day and still scrolls freely", async ({
 	colorScheme,
