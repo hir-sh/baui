@@ -30,6 +30,13 @@ test("toggles filter chips by pointer and Space and reads the count after the te
 		.locator(".baui-chip")
 		.evaluateAll((chips) => chips.map((node) => getComputedStyle(node).backgroundColor));
 	expect(fills[0]).not.toBe(fills[1]);
+	// The fill alone does not tell a picked chip from a pressed one, so it shows a check too.
+	const check = (name: string) =>
+		page
+			.locator(".baui-chip")
+			.filter({ hasText: name })
+			.evaluate((node) => getComputedStyle(node, "::before").content);
+	expect(await check("Waiting")).not.toBe(await check("Shipped"));
 	await activate(page.getByRole("checkbox", { name: "Shipped" }), hasTouch);
 	await expect(page.getByRole("checkbox", { name: "Shipped" })).toBeChecked();
 	await waiting.focus();

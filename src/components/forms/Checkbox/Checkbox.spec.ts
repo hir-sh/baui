@@ -56,7 +56,7 @@ test("a long right-to-left label wraps beside the box and keeps its error", asyn
 });
 
 test("a label moves under its box before a word breaks at 200% text", async ({ colorScheme, page }) => {
-	const label = "Order confirmation";
+	const label = "Order reminders";
 	await openUI(page, h(Panel, null, h(Checkbox, { label })), colorScheme);
 	await enlarge(page, 320);
 	const name = page.getByText(label);

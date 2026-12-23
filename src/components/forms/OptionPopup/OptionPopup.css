@@ -1,23 +1,22 @@
-/* The list looks like Select's picker: the same surface, corner, padding and gap to the field. Its padding is the
-   shape inset, which leaves out the 1px border so the corner matches the picker's. */
+/* The list looks like Select's picker: the same surface, corner, padding and gap to the field. */
 .baui-suggest-popup:not([hidden]) {
-	--baui-shape-inset: var(--baui-space-6);
-	--baui-shape-inner: var(--baui-curve-field);
+	--baui-shape-inset: var(--baui-space-8);
+	--baui-shape-inner: var(--baui-space-16);
 	position: absolute;
 	inset: calc(100% + var(--baui-space-10)) 0 auto;
 	z-index: 5;
 	display: grid;
 
 	/* About five and a half rows of one line or four and a half of two: the cut row shows that more options follow. */
-	max-block-size: min(5.5 * (var(--baui-target) + var(--baui-option-gap)) + var(--baui-space-10), 50dvh);
-	padding: var(--baui-shape-inset);
+	max-block-size: min(5.5 * (var(--baui-target) + var(--baui-option-gap)) + var(--baui-space-12), 50dvh);
+	padding: var(--baui-space-8);
 	container-type: inline-size;
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	font-size: var(--baui-text-md);
+	font-size: var(--baui-text-control);
 	font-weight: var(--baui-weight-500);
 	color: var(--baui-ink);
-	scroll-padding-block: var(--baui-shape-inset);
+	scroll-padding-block: var(--baui-space-8);
 	background: var(--baui-overlay);
 	border: 1px solid var(--baui-line);
 	border-radius: var(--baui-surface-radius);
@@ -40,9 +39,10 @@
 	   option shows below it. The shadow covers the last pixel, which rounding can leave open. */
 	& > p {
 		position: sticky;
-		inset-block-end: calc(-1 * var(--baui-space-6));
-		padding: var(--baui-button-gap) var(--baui-space-14) calc(var(--baui-button-gap) + var(--baui-space-6));
-		margin-block-end: calc(-1 * var(--baui-space-6));
+		inset-block-end: calc(-1 * var(--baui-space-8));
+		padding: var(--baui-button-gap) var(--baui-space-16) calc(var(--baui-button-gap) + var(--baui-space-8));
+		margin-block-end: calc(-1 * var(--baui-space-8));
+		font-size: var(--baui-text-md);
 		color: var(--baui-mute);
 		background: var(--baui-overlay);
 		box-shadow: 0 var(--baui-space-4) var(--baui-overlay);
@@ -91,7 +91,7 @@
 /* A heading is smaller and heavier than a disabled option, which shares its color. The room above it is larger than
    the room below, so it belongs to its own options. */
 .baui-option-group legend {
-	padding: var(--baui-space-16) var(--baui-space-14) var(--baui-space-2);
+	padding: var(--baui-space-16) var(--baui-space-16) var(--baui-space-2);
 	font-size: var(--baui-text-xs);
 	font-weight: var(--baui-weight-700);
 	color: var(--baui-mute);
@@ -103,27 +103,26 @@
 
 /* Rows match Select's options: size, padding, curve, hover fill and the keyboard ring. */
 .baui-suggest-popup :is(option, [role="option"]) {
-	--baui-shape-inner: var(--baui-curve-field);
 	display: flex;
 	flex-wrap: wrap;
 	align-content: center;
 	align-items: center;
 	min-block-size: var(--baui-target);
-	padding: var(--baui-button-gap) var(--baui-space-14);
+	padding: var(--baui-button-gap) var(--baui-space-16);
 	font: inherit;
 	color: inherit;
 	overflow-wrap: anywhere;
 	white-space: normal;
 	cursor: pointer;
 	background-color: transparent;
-	border-radius: var(--baui-surface-radius);
+	border-radius: var(--baui-row-radius);
 	corner-shape: var(--baui-card-shape);
 
 	/* Browsers show no elements inside an option, so its second line comes from the attribute. */
 	&[data-description]::after,
 	& small {
 		flex-basis: 100%;
-		font-size: var(--baui-text-sm);
+		font-size: var(--baui-text-md);
 		color: var(--baui-mute);
 	}
 

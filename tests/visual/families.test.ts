@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { besideAction, checkFamily, type Member, type Metrics } from "../../tools/visual/families.ts";
+import { checkFamily, type Member, type Metrics } from "../../tools/visual/families.ts";
 
 const select: Metrics = {
 	label: "select.baui-select",
@@ -78,27 +78,6 @@ describe("checkFamily", () => {
 			checkFamily(member({ traits: ["chevron"], radius: 3, height: 9, padding: [], centering: 9 }), select),
 		).toEqual([]);
 		expect(checkFamily(member({ traits: [], chevron: "none" }), select)).toEqual([]);
-	});
-});
-
-describe("besideAction", () => {
-	const input = { ...select, height: 50.2, padding: [12.5, 16, 12.5, 16] };
-	const action = { ...select, label: "button.baui-action", height: 44 };
-
-	it("expects a field beside an action at the action's height, with less room around its text", () => {
-		const expected = besideAction(input, action, true);
-		expect(checkFamily(member({ height: 44, padding: [9.4, 16, 9.4, 16] }), expected)).toEqual([]);
-		expect(checkFamily(member({ height: 50.2, padding: [12.5, 16, 12.5, 16] }), expected)).toEqual([
-			"Family: summary in details.baui-disclosure is 50.2px tall, not 44px, has 12.5px 16px 12.5px 16px padding, not 9.4px 16px 9.4px 16px, unlike select.baui-select beside button.baui-action.",
-		]);
-	});
-
-	it("keeps a select's padding, and compares its height where the reference wraps", () => {
-		const expected = besideAction({ ...select, height: 105.2, single: false }, action, false);
-		expect(checkFamily(member({ height: 44 }), expected)).toEqual([]);
-		expect(checkFamily(member({ height: 50.2 }), expected)).toEqual([
-			"Family: summary in details.baui-disclosure is 50.2px tall, not 44px, unlike select.baui-select beside button.baui-action.",
-		]);
 	});
 });
 

@@ -1,11 +1,14 @@
 /* Outside a Field a select is a pill like the buttons beside it. In a Field it keeps the look of the other fields. */
 .baui-select:where(:not([multiple], [size]:not([size="1"]), .baui-field *), .baui-picker *) {
+	/* On the page it has the panel's color already, so focus takes the fill of a pressed button. */
+	--baui-focus-fill: var(--baui-pressed);
 	inline-size: auto;
-	font-size: var(--baui-text-md);
+	font-size: var(--baui-text-control);
 	font-weight: var(--baui-weight-560);
 	letter-spacing: inherit;
 	outline-width: 0.19rem;
 	outline-offset: 0.2rem;
+	background: var(--baui-control, var(--baui-soft));
 	border: 0;
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);
@@ -39,19 +42,19 @@
 			min-inline-size: min(100vw - var(--baui-space-32), max(12.75em, anchor-size(width)));
 			max-inline-size: calc(100vw - var(--baui-space-32));
 			max-block-size: min(18rem, 70dvh);
-			padding: var(--baui-space-6);
+			padding: var(--baui-space-8);
 			margin-block: var(--baui-space-10);
 			overscroll-behavior: contain;
 			font: inherit;
-			font-size: var(--baui-text-md);
+			font-size: var(--baui-text-control);
 			color: var(--baui-ink);
 			letter-spacing: normal;
 			background: var(--baui-overlay);
 			border: 1px solid var(--baui-line);
 
-			/* The inset leaves out the 1px border on purpose, which keeps the picker's 20px corner. */
-			--baui-shape-inset: var(--baui-space-6);
-			--baui-shape-inner: var(--baui-curve-field);
+			/* The corner follows the rows inside. */
+			--baui-shape-inset: var(--baui-space-8);
+			--baui-shape-inner: var(--baui-space-16);
 			border-radius: var(--baui-surface-radius);
 			corner-shape: var(--baui-card-shape);
 			box-shadow: var(--baui-floating-shadow);
@@ -62,7 +65,7 @@
 			gap: var(--baui-space-16);
 			align-items: center;
 			min-block-size: var(--baui-target);
-			padding: var(--baui-button-gap) var(--baui-space-14);
+			padding: var(--baui-button-gap) var(--baui-space-16);
 			font: inherit;
 			font-weight: var(--baui-weight-500);
 			color: var(--baui-ink);
@@ -70,9 +73,7 @@
 			cursor: pointer;
 			outline-offset: calc(-1 * var(--baui-space-3));
 			background-color: transparent;
-
-			--baui-shape-inner: var(--baui-curve-field);
-			border-radius: var(--baui-surface-radius);
+			border-radius: var(--baui-row-radius);
 			corner-shape: var(--baui-card-shape);
 
 			& + option {

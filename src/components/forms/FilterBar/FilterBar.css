@@ -18,7 +18,8 @@
 		}
 
 		& > :is([type="search"], .baui-input-group, .baui-combobox, .baui-suggest) {
-			inline-size: 20rem;
+			flex: 1 1 14rem;
+			max-inline-size: 20rem;
 		}
 
 		& > :where(:not(:first-child, .baui-filter-chips)):is(:last-child, :has(+ .baui-filter-chips)) {
