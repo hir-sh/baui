@@ -4,12 +4,12 @@
 
 /* Status and Alert share geometry. Empty live regions must stay in the accessibility tree. */
 .baui-notice:not(:empty) {
-	--baui-notice-side: var(--baui-space-16);
-	--baui-notice-block: var(--baui-space-12);
-	--baui-shape-inner: var(--baui-curve-field);
+	--baui-notice-side: var(--baui-space-20);
+	--baui-notice-block: var(--baui-space-16);
+	--baui-shape-inner: 1rem;
 	position: relative;
 	padding: var(--baui-notice-block) var(--baui-notice-side);
-	padding-inline-start: calc(var(--baui-notice-side) + var(--baui-space-20) + var(--baui-space-8));
+	padding-inline-start: calc(var(--baui-notice-side) + var(--baui-space-20) + var(--baui-space-12));
 	color: var(--baui-ink);
 	text-wrap: pretty;
 	overflow-wrap: anywhere;
@@ -31,7 +31,7 @@
 /* Directly on the page a message is a card of its own, so it takes the corner and the side padding of a Panel. */
 .baui-notice:not(:empty, :where(.baui-panel, .baui-dialog, .baui-popover, .baui-sidebar, form) *) {
 	--baui-notice-side: var(--baui-pad);
-	--baui-notice-block: var(--baui-space-16);
+	--baui-notice-block: var(--baui-space-24);
 	--baui-shape-inset: var(--baui-pad);
 }
 

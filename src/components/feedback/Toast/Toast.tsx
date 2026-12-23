@@ -25,7 +25,7 @@ type ToastProps = ComponentPropsWithRef<"output"> & {
 	actions?: ReactNode;
 	/** The earlier name of actions, which still works. */
 	action?: ReactNode;
-	/** Tints the toast and adds a symbol, so its kind shows without color too. Leave it out for a neutral message. */
+	/** Adds a symbol in the color of its kind. Leave it out for a neutral message. */
 	tone?: ToastOptions["tone"];
 };
 
@@ -52,7 +52,7 @@ const dismissButton = (label: string, dismiss: () => void) => (
 /**
  * Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,
  * replace children to announce the next message. While a modal dialog is open, the message moves into it and covers
- * it, so its buttons keep working.
+ * it, so its buttons keep working. It is dark in both themes.
  */
 const Toast = ({
 	action,
@@ -91,7 +91,13 @@ const Toast = ({
 		},
 	});
 	const region = (
-		<output {...props} ref={toastRef} className={classes("baui-toast", className)} data-tone={shown.tone}>
+		<output
+			data-theme="dark"
+			{...props}
+			ref={toastRef}
+			className={classes("baui-toast", className)}
+			data-tone={shown.tone}
+		>
 			{message && (
 				<>
 					{/* A new key inserts the same words again, which announces a repeated message. It also keeps

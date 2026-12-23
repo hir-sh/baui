@@ -3,13 +3,13 @@
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--baui-space-8);
 	justify-items: center;
-	padding-block: var(--baui-pad);
+	padding-block: calc(var(--baui-pad) + var(--baui-space-16)) var(--baui-pad);
 	text-align: center;
 	text-wrap: balance;
 	overflow-wrap: anywhere;
 
 	& > :is(a, button, .baui-cluster) {
-		margin-block-start: var(--baui-space-8);
+		margin-block-start: var(--baui-space-16);
 	}
 }
 
