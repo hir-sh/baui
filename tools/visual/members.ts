@@ -10,21 +10,26 @@ const shape: Trait[] = ["radius", "height", "padding", "centering"];
 const families: readonly { family: string; selector: string; traits: readonly Trait[] }[] = [
 	{
 		family: "trigger",
-		selector: "select.baui-select:not([multiple], [size]:not([size='1']), .baui-picker *)",
+		selector: "select.baui-select:not([multiple], [size]:not([size='1']), .baui-picker *, .baui-field *)",
 		traits: ["chevron", ...shape],
 	},
-	{ family: "trigger", selector: ".baui-picker, details > summary, [role=combobox]", traits: ["chevron"] },
+	{
+		family: "trigger",
+		selector: ".baui-picker, details > summary, [role=combobox], .baui-field select.baui-select:not([multiple])",
+		traits: ["chevron"],
+	},
 	{
 		family: "field",
 		selector:
 			":is(input.baui-input, textarea.baui-textarea):not([role=combobox], .baui-input-group *, [type=range], [type=color], [type=file], [type=checkbox], [type=radio], [type=image])",
 		traits: shape,
 	},
-	// You type in a combobox, so it has a text field's shape. Its chevron takes room at the end, like an
-	// icon or button inside a field.
+	// You type in a combobox, so it has a text field's shape, and a select in a Field looks like the fields around it.
+	// Their chevron takes room at the end, like an icon or button inside a field.
 	{
 		family: "field",
-		selector: "input.baui-input:is([role=combobox], .baui-input-group *)",
+		selector:
+			"input.baui-input:is([role=combobox], .baui-input-group *), .baui-field select.baui-select:not([multiple], .baui-picker *)",
 		traits: ["radius", "height", "centering"],
 	},
 	{

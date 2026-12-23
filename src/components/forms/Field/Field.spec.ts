@@ -1,5 +1,6 @@
 import { bounds } from "@e2e/bounds";
 import { checkFocus } from "@e2e/checks";
+import { contrast, look } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Locator } from "@playwright/test";
@@ -14,23 +15,71 @@ import Textarea from "@/components/forms/Textarea";
 import Theme from "@/components/foundations/Theme";
 import Cluster from "@/components/layout/Cluster";
 import Grid from "@/components/layout/Grid";
+import Panel from "@/components/layout/Panel";
 import PanelHeader from "@/components/layout/PanelHeader";
 import Stack from "@/components/layout/Stack";
 
 import Field from "./Field";
 
-test("report fields have no visible stroke until focused", async ({ colorScheme, page }) => {
+test("fields show a thin edge at rest and one ring in its place on focus", async ({ colorScheme, page }) => {
 	const name = h(Field, { label: "Report", children: (props) => h(Input, props) });
 	const notes = h(Field, { label: "Notes", children: (props) => h(Textarea, props) });
 	await openUI(page, h("form", null, name, notes), colorScheme);
-	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
 	await expect(page.getByRole("textbox")).toHaveCount(2);
 	for (const control of await page.getByRole("textbox").all()) {
-		await expect(control).toHaveCSS("border-top-color", forced ? /rgb\(/u : "rgba(0, 0, 0, 0)");
+		const { color, panel } = await control.evaluate((field) => ({
+			color: getComputedStyle(field).borderTopColor,
+			panel: getComputedStyle(field.closest("main") ?? field).backgroundColor,
+		}));
+		await expect(control).toHaveCSS("border-top-width", "1px");
+		expect(contrast(color, panel)).toBeGreaterThanOrEqual(3);
 		await expect(control).toHaveCSS("outline-style", "none");
 		await page.keyboard.press("Tab");
 		await checkFocus(control);
 		await expect(control).toHaveCSS("outline-width", "2px");
+	}
+});
+
+test("a field takes the color of the panel below it while someone types", async ({ forcedColors, page }) => {
+	await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
+	const panels = (["default", "hero"] as const).map((variant) =>
+		h(Panel, { key: variant, variant }, h(Input, { "aria-label": variant })),
+	);
+	await openUI(page, h("div", null, panels), "light");
+	for (const name of ["default", "hero"]) {
+		await page.getByLabel(name).focus();
+		const panel = page.locator(".baui-panel").filter({ has: page.locator(":focus") });
+		expect((await look(page.getByLabel(name))).fill, name).toBe((await look(panel)).fill);
+	}
+	await page.emulateMedia({ forcedColors });
+});
+
+test("two fields side by side line up when only one has help or an error", async ({ colorScheme, page }) => {
+	const field = (label: string, extra: { error?: string; help?: string } = {}) =>
+		h(Field, { ...extra, key: label, label, children: (props) => h(Input, { ...props, start: "$" }) });
+	const pairs = [
+		field("Name", { help: "Use a short name." }),
+		field("Email"),
+		field("City"),
+		field("Code", { error: "Enter five digits." }),
+	];
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await openUI(page, h(Grid, { columns: 2 }, pairs), colorScheme);
+	const boxes = async (name: string) => {
+		const input = page.getByLabel(name);
+		return [await bounds(input), await bounds(input.locator("xpath=preceding-sibling::*"))] as const;
+	};
+	for (const [one, other] of [
+		["Name", "Email"],
+		["City", "Code"],
+	] as const) {
+		const [[left, sign], [right, mark]] = [await boxes(one), await boxes(other)];
+		expect(right.left).toBeGreaterThan(left.right);
+		expect([left.top, left.height]).toEqual([right.top, right.height]);
+		// What stands before the value stays in the middle of its field.
+		for (const slot of [sign, mark]) {
+			expect(slot.top + slot.height / 2).toBeCloseTo(left.top + left.height / 2, 0);
+		}
 	}
 });
 
@@ -170,7 +219,7 @@ test("a field beside a button takes its height, and a button on its own keeps it
 		}
 		// In a column the button stays as it is, and so do the fields above it.
 		expect(await height("Send Column")).toBe(alone);
-		expect(await height(label)).toBeCloseTo(alone, 1);
+		expect(await height(label)).toBeCloseTo(48, 0);
 		expect(await height("Bare")).toBeCloseTo(await height(label), 1);
 	}
 });

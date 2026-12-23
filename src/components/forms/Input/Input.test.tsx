@@ -41,6 +41,18 @@ it("places slots around the field and keeps props and the ref on the input", () 
 	expect(group?.lastElementChild).toBe(search);
 });
 
+it("makes room for a text prefix by its length and gives an icon the usual room", () => {
+	const { rerender } = render(<Input aria-label="Price" start="USD" />);
+	const group = screen.getByRole("textbox").parentElement;
+	expect(group).toHaveTextContent("USD");
+	const width = () => group?.style.getPropertyValue("--baui-input-prefix");
+	expect(width()).toBe("3");
+	rerender(<Input aria-label="Price" start="https://" />);
+	expect(width()).toBe("5.5");
+	rerender(<Input aria-label="Price" start={<svg />} />);
+	expect(width()).toBe("");
+});
+
 it.each([
 	["no slots", {}],
 	["a null start", { start: null }],

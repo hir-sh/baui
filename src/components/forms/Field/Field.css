@@ -2,13 +2,12 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--baui-field-gap);
+
+	/* Beside a taller field in a grid, the rows keep their height, so both controls start on one line. */
+	align-content: start;
 	min-inline-size: 0;
 	font-size: var(--baui-text-field);
 	font-weight: var(--baui-weight-500);
-
-	& .baui-select {
-		inline-size: 100%;
-	}
 
 	& .baui-field-required {
 		margin-inline-start: var(--baui-space-2);

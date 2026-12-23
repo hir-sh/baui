@@ -93,8 +93,8 @@
 	--baui-edge: light-dark(#82848f, #9093a2);
 	--baui-focus: light-dark(#4936bb, #f9e191);
 
-	/* A focused field's fill: the ring's hue, as strong as muted text on it allows. */
-	--baui-focus-fill: light-dark(#e2dcff, #4c4940);
+	/* A field takes the panel's color while someone types in it. */
+	--baui-focus-fill: var(--baui-panel);
 	--baui-green: light-dark(#11653c, #8ff1bd);
 	--baui-red: light-dark(#9b382e, #ffafa2);
 	--baui-info: light-dark(#194f90, #b1d6ff);
