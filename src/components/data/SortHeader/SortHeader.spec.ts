@@ -1,9 +1,12 @@
-import { checkHoverFill } from "@e2e/checks";
+import { enlarge } from "@e2e/brokenWords";
+import { checkFocus, checkHoverFill } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import IconButton from "@/components/actions/IconButton";
 import DataTable from "@/components/data/DataTable";
+import Checkbox from "@/components/forms/Checkbox";
 
 import SortHeader from "./SortHeader";
 
@@ -59,4 +62,57 @@ test("the hover fill sits evenly inside the header strip", async ({ colorScheme,
 	expect(gaps.bottom).toBeCloseTo(gaps.top, 0);
 	expect(gaps.side).toBeCloseTo(gaps.top, 0);
 	await checkHoverFill(control);
+});
+
+test("sort buttons above records wrap before they cover another control", async ({ colorScheme, page }) => {
+	const widths = Array.from({ length: 16 }, (_, index) => `${String(12 + index)}rem`);
+	const strip = (width: string) =>
+		h(
+			DataTable,
+			{ "aria-label": width, compact: "controls", key: width, scrollProps: { style: { maxInlineSize: width } } },
+			h(
+				"thead",
+				null,
+				h(
+					"tr",
+					null,
+					h(
+						"th",
+						{ "data-cell": "select" },
+						h(Checkbox, { label: "", "aria-label": `Select all in ${width}` }),
+					),
+					["Date", "Status", "Amount"].map((name) => h(SortHeader, { key: name }, name)),
+					h(
+						"th",
+						{ "data-cell": "actions" },
+						h(IconButton, { "aria-label": `Columns in ${width}`, variant: "quiet" }, "⋯"),
+					),
+				),
+			),
+			h("tbody", null, h("tr", null, h("td", { "data-cell": "primary" }, "Avery Lee"))),
+		);
+	await openUI(page, h("div", null, widths.map(strip)), colorScheme);
+	const covered = () =>
+		page.locator("thead").evaluateAll((heads) =>
+			heads.flatMap((head) => {
+				const boxes = Array.from(head.querySelectorAll("label, button"), (one) => one.getBoundingClientRect());
+				const meets = (a: DOMRect, b: DOMRect) =>
+					a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+				return boxes.flatMap((a, index) => boxes.slice(index + 1).filter((b) => meets(a, b)));
+			}),
+		);
+	const spills = () =>
+		page
+			.locator(".baui-table-scroll")
+			.evaluateAll((areas) =>
+				areas.map((area) => area.scrollWidth - area.clientWidth).filter((spill) => spill > 0),
+			);
+	expect(await covered()).toEqual([]);
+	expect(await spills()).toEqual([]);
+	const columns = page.getByRole("button", { name: "Columns in 20rem" });
+	await columns.focus();
+	await checkFocus(columns);
+	await enlarge(page, 390);
+	expect(await covered()).toEqual([]);
+	expect(await spills()).toEqual([]);
 });

@@ -1,0 +1,231 @@
+/* A row's checkbox and its actions. Their press areas hang into the padding, so the marks meet the text edges. */
+.baui-table {
+	--baui-table-hang: min((var(--baui-target) - var(--baui-space-20)) / 2, 5cqi);
+
+	& [data-cell="select"],
+	& [data-cell="actions"] {
+		inline-size: 1%;
+		padding-block: 0;
+	}
+
+	& :where([data-cell="select"]) {
+		padding-inline: var(--baui-space-16);
+	}
+
+	/* The press areas need the last row as tall as the others. */
+	& :where(tbody tr:has(> [data-cell="select"], > [data-cell="actions"]) > *) {
+		padding-block-end: var(--baui-table-pad);
+	}
+
+	& :where(tr:has(> [data-cell="select"], > [data-cell="actions"])) > [data-cell="primary"] > .baui-avatar {
+		inset-block-end: var(--baui-table-pad);
+	}
+
+	& [data-cell="select"] :where(.baui-choice) {
+		justify-content: center;
+		inline-size: calc(var(--baui-space-20) + 2 * var(--baui-table-hang));
+		min-inline-size: 0;
+		padding-inline: 0;
+		margin-inline: calc(-1 * var(--baui-table-hang));
+
+		& > span {
+			position: absolute;
+		}
+	}
+
+	/* Several buttons share a line. A menu beside them wraps as usual. */
+	& :where([data-cell="actions"]) {
+		padding-inline-end: var(--baui-space-16);
+		white-space: nowrap;
+
+		& > [popover] {
+			white-space: normal;
+		}
+	}
+
+	/* The table clips a focus ring outside its edge, so this one goes inside the button. */
+	& [data-cell="actions"] > :where(:nth-last-child(1 of .baui-action)[data-variant="quiet"]) {
+		outline-offset: calc(-1 * var(--baui-space-3));
+
+		/* A header has no padding to hang into. */
+		&:where(:is(tbody, tfoot) *) {
+			margin-inline-end: calc(-1 * var(--baui-table-hang));
+		}
+	}
+}
+
+@container (width < 44rem) {
+	/* Records with controls. The checkbox and the actions get a column of their own beside the lines. */
+	.baui-table[data-compact="controls"] {
+		--baui-row-pad: var(--baui-record-pad);
+
+		@media (width < 39rem) {
+			@container (width >= 15.5rem) {
+				--baui-row-pad: var(--baui-record-phone-pad);
+			}
+		}
+
+		& tbody {
+			row-gap: 0;
+		}
+
+		& :where(tbody tr:not([hidden])) {
+			padding: var(--baui-row-pad) var(--baui-table-hang);
+		}
+
+		& tbody :is([data-cell="select"], [data-cell="actions"]) {
+			inline-size: auto;
+			padding: 0;
+		}
+
+		& tbody [data-cell="select"] {
+			grid-area: 1 / span 1 / -1 / primary-start;
+			margin-inline-end: var(--baui-space-8);
+		}
+
+		& tbody [data-cell="actions"] {
+			grid-area: 1 / amount-end / -1 / span 1;
+		}
+	}
+
+	/* The header keeps its controls in a strip above the records. Plain names stay for screen readers. */
+	.baui-table[data-compact="controls"]:has(
+			:where(thead) :where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls])
+		) {
+		& thead {
+			position: static;
+			display: block;
+			inline-size: auto;
+			block-size: auto;
+			overflow: visible;
+			clip-path: none;
+		}
+
+		& thead tr {
+			position: relative;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: end;
+			padding: var(--baui-space-4);
+			background: var(--baui-soft);
+
+			--baui-shape-inner: var(--baui-curve-header);
+			border-radius: var(--baui-surface-radius);
+			corner-shape: var(--baui-card-shape);
+		}
+
+		& thead th {
+			display: block;
+			inline-size: auto;
+			padding: 0;
+			background: transparent;
+
+			&:not(
+				:has(:where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls]))
+			) {
+				position: absolute;
+				inline-size: 1px;
+				block-size: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+			}
+		}
+
+		& thead [data-cell] {
+			order: 0;
+			margin: 0;
+		}
+
+		/* The end holds the whole press area, so a sort button wraps before it reaches the checkbox. */
+		& thead [data-cell="select"] {
+			padding-inline: calc(var(--baui-table-hang) - var(--baui-space-4))
+				calc((var(--baui-target) - var(--baui-space-20)) / 2);
+			margin-inline-end: auto;
+		}
+
+		@media (forced-colors: none) {
+			& :where(tbody tr:nth-child(1 of :not([hidden]))) {
+				border: 0;
+			}
+		}
+	}
+
+	/* A narrow record starts with the checkbox, the name and the actions. The name takes its own line before it breaks. */
+	@container (width < 15.5rem) {
+		.baui-table[data-compact="controls"] {
+			& :where(tbody tr:has(> [data-cell="select"], > [data-cell="actions"]))::after {
+				flex-basis: 100%;
+				order: -4;
+				content: "";
+			}
+
+			& tbody [data-cell="select"] {
+				order: -7;
+				margin-block-start: 0;
+				margin-inline-end: max(0px, var(--baui-table-hang) - var(--baui-space-2));
+			}
+
+			& tbody :where([data-cell="select"]) ~ [data-cell="primary"],
+			& tbody [data-cell="primary"]:where(:has(~ [data-cell="actions"])) {
+				flex: 1 1 min-content;
+				order: -6;
+				overflow-wrap: break-word;
+			}
+
+			& tbody [data-cell="actions"] {
+				order: -5;
+				margin-block-start: 0;
+				margin-inline-start: auto;
+			}
+		}
+	}
+}
+
+/* Keep a date that sorts the table or has an action. In a record it ends the last line. */
+@container (width < 57rem) {
+	.baui-table[data-compact="controls"]:has(
+			:where([data-cell="date"]):where([tabindex], [contenteditable]),
+			:where([data-cell="date"])
+				:where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls])
+		) {
+		& [data-cell="date"] {
+			display: table-cell;
+		}
+
+		@container (width < 44rem) {
+			& :where(tbody tr) {
+				grid-template-areas: "primary amount" "secondary status" "id date";
+				grid-template-columns: minmax(0, 1fr) fit-content(45%);
+			}
+
+			& tbody [data-cell="date"] {
+				display: block;
+				flex-basis: 100%;
+				grid-area: date;
+				order: 2;
+				text-align: end;
+
+				@container (width < 15.5rem) {
+					text-align: start;
+				}
+			}
+
+			/* Without a status the date has room beside the amount. */
+			& tbody :where(tr:not(:has(> [data-cell="status"]))) > [data-cell="date"] {
+				flex-basis: auto;
+				order: 0;
+			}
+
+			& :is([data-cell="secondary"], [data-cell="id"]) {
+				font-size: inherit;
+			}
+		}
+
+		@container (15.5rem <= width < 44rem) {
+			& :where(tr:has([data-cell="primary"] :is(img, .baui-avatar):not([hidden]))) [data-cell="secondary"] {
+				padding-inline-start: var(--baui-record-indent);
+			}
+		}
+	}
+}
