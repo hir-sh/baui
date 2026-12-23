@@ -1,15 +1,11 @@
-import { type ComponentPropsWithRef, type ReactNode } from "react";
+import { type ComponentPropsWithRef, type ReactNode, useId } from "react";
 
-import { dateFormat, monthWeeks, weekdayNames } from "@/shared/calendarDates";
+import IconButton from "@/components/actions/IconButton";
+import { addMonths, dateFormat, monthWeeks, weekdayNames } from "@/shared/calendarDates";
 import { classes } from "@/shared/classes";
 
-/** A span of dates as YYYY-MM-DD. The end stays empty until people pick it. */
-interface DateRange {
-	start: string;
-	end?: string | undefined;
-}
-
-type Selection = string | DateRange | undefined;
+import { type DateRange, nextRange, placeOf, rangeOf, type Selection } from "./range";
+import { useDayKeys } from "./useDayKeys";
 
 interface Day {
 	date: string;
@@ -39,7 +35,13 @@ type CalendarProps = Omit<ComponentPropsWithRef<"table">, "children"> & {
 	selected?: Selection;
 	/** Marks this YYYY-MM-DD date as today. Pass it from the server to match the page's time zone. */
 	today?: string | undefined;
-	/** Shows days as buttons. Runs with the pressed date and the range it makes with selected. After a single date or a complete range, the range starts again. */
+	/** Called with the month to show, as YYYY-MM, after a month button or a key that leaves the month. Pass previousLabel and nextLabel too to show the buttons. */
+	onMonthChange?: ((month: string) => void) | undefined;
+	/** Accessible name of the previous month button, such as "Previous month". */
+	previousLabel?: string | undefined;
+	/** Accessible name of the next month button, such as "Next month". */
+	nextLabel?: string | undefined;
+	/** Shows days as buttons in one tab stop, with arrow, Home, End and Page keys between them. Runs with the pressed date and the range it makes with selected. After a single date or a complete range, the range starts again. */
 	onSelectDate?: ((date: string, range: DateRange) => void) | undefined;
 	/** Render links or buttons in place of the onSelectDate buttons. Use label as their accessible name and follow disabled, selected and today. */
 	renderDay?: (day: Day) => ReactNode;
@@ -53,45 +55,31 @@ const firstOf = (month: string) => {
 	return first;
 };
 
-// A new range starts after a complete one. The second press completes it in either order.
-const nextRange = (selected: Selection, date: string): DateRange => {
-	if (typeof selected !== "object" || selected.end !== undefined) {
-		return { start: date };
-	}
-	return date < selected.start ? { start: date, end: selected.start } : { start: selected.start, end: date };
-};
+/** A day of the month and its place in a range. */
+interface Cell {
+	day: Day;
+	place: ReturnType<typeof placeOf>;
+}
 
-// A range kept with its end first still marks the same days.
-const rangeOf = (selected: Selection) => {
-	if (selected === undefined) {
-		return undefined;
-	}
-	if (typeof selected === "string") {
-		return { start: selected, end: selected };
-	}
-	const end = selected.end ?? selected.start;
-	return selected.start <= end ? { start: selected.start, end } : { start: end, end: selected.start };
-};
+type ReadProps = Pick<CalendarProps, "isDateDisabled" | "lang" | "max" | "min" | "selected" | "today">;
 
-// Range days carry their place in the band. A single date or an open range is only selected.
-const placeOf = (range: ReturnType<typeof rangeOf>, date: string) => {
-	if (range === undefined || date < range.start || date > range.end) {
-		return undefined;
-	}
-	if (range.start === range.end) {
-		return "only";
-	}
-	if (date === range.start) {
-		return "start";
-	}
-	return date === range.end ? "end" : "inside";
+const dayReader = ({ isDateDisabled, lang, max, min, selected, today }: ReadProps) => {
+	const [number, label] = [dateFormat(lang, { day: "numeric" }), dateFormat(lang, { dateStyle: "full" })];
+	const range = rangeOf(selected);
+	const outside = (iso: string) => (min !== undefined && iso < min) || (max !== undefined && iso > max);
+	return (iso: string): Cell => {
+		const place = placeOf(range, iso);
+		const day = {
+			date: iso,
+			day: number.format(Date.parse(iso)),
+			label: label.format(Date.parse(iso)),
+			disabled: outside(iso) || (isDateDisabled?.(iso) ?? false),
+			selected: place !== undefined,
+			today: iso === today,
+		};
+		return { day, place };
+	};
 };
-
-const formatsFor = (lang: string) => ({
-	day: dateFormat(lang, { day: "numeric" }),
-	label: dateFormat(lang, { dateStyle: "full" }),
-	month: dateFormat(lang, { month: "long", year: "numeric" }),
-});
 
 const weekHeader = (lang: string, weekStartsOn: number) => (
 	<tr>
@@ -106,30 +94,109 @@ const weekHeader = (lang: string, weekStartsOn: number) => (
 	</tr>
 );
 
-const dayContent = (day: Day, onSelectDate: CalendarProps["onSelectDate"], selected: Selection) => {
-	const current = day.today ? "date" : undefined;
-	if (onSelectDate === undefined) {
-		return (
-			<time aria-current={current} dateTime={day.date}>
-				{day.day}
-			</time>
-		);
-	}
-	return (
+const plainDay = (day: Day) => (
+	<time aria-current={day.today ? "date" : undefined} dateTime={day.date}>
+		{day.day}
+	</time>
+);
+
+interface DaysProps extends Pick<CalendarProps, "month" | "weekStartsOn"> {
+	dayOf: (date: string) => Cell;
+	render: (day: Day) => ReactNode;
+}
+
+const days = ({ dayOf, month, render, weekStartsOn = 1 }: DaysProps) => (
+	<tbody>
+		{monthWeeks(`${month}-01`, weekStartsOn).map((week) => (
+			<tr key={week[0]}>
+				{week.map((iso) => {
+					// Padding days of the neighboring months stay empty.
+					const cell = iso.startsWith(month) ? dayOf(iso) : undefined;
+					return (
+						<td key={iso} data-range={cell?.place}>
+							{cell && <div>{render(cell.day)}</div>}
+						</td>
+					);
+				})}
+			</tr>
+		))}
+	</tbody>
+);
+
+type PickableProps = Omit<DaysProps, "render"> &
+	Pick<CalendarProps, "onMonthChange" | "selected" | "today"> & {
+		onSelectDate: NonNullable<CalendarProps["onSelectDate"]>;
+	};
+
+// Apart from Calendar, so a month without day buttons keeps no state.
+const PickableDays = ({ onMonthChange, onSelectDate, selected, today, weekStartsOn = 1, ...props }: PickableProps) => {
+	const range = rangeOf(selected);
+	const { keysOf, visit } = useDayKeys({
+		month: props.month,
+		onMonthChange,
+		open: (date) => !props.dayOf(date).day.disabled,
+		starts: [range?.start, range?.end, today],
+		weekStartsOn,
+	});
+	const render = (day: Day) => (
 		<button
-			aria-current={current}
+			{...keysOf(day.date)}
+			aria-current={day.today ? "date" : undefined}
 			aria-label={day.label}
 			aria-pressed={day.selected}
 			disabled={day.disabled}
 			type="button"
 			onClick={() => {
+				visit(day.date);
 				onSelectDate(day.date, nextRange(selected, day.date));
 			}}
 		>
 			{day.day}
 		</button>
 	);
+	return days({ ...props, render, weekStartsOn });
 };
+
+type StepProps = Pick<CalendarProps, "max" | "min" | "month" | "nextLabel" | "onMonthChange" | "previousLabel">;
+
+// The buttons show once all the props they need are there. At min and max they stay in place, so focus stays on them.
+const monthSteps = ({ max, min, month, nextLabel, onMonthChange, previousLabel }: StepProps) => {
+	if (onMonthChange === undefined || previousLabel === undefined || nextLabel === undefined) {
+		return undefined;
+	}
+	const step = (count: number, label: string, toward: "end" | "start", last: boolean) => (
+		<IconButton
+			aria-disabled={last ? true : undefined}
+			aria-label={label}
+			variant="quiet"
+			onClick={() => {
+				if (!last) {
+					onMonthChange(addMonths(`${month}-01`, count).slice(0, 7));
+				}
+			}}
+		>
+			<span aria-hidden="true" className="baui-chevron" data-toward={toward} />
+		</IconButton>
+	);
+	return (
+		<div>
+			{step(-1, previousLabel, "start", min !== undefined && month <= min.slice(0, 7))}
+			{step(1, nextLabel, "end", max !== undefined && month >= max.slice(0, 7))}
+		</div>
+	);
+};
+
+const heading = (title: ReactNode, id: string, steps: ReactNode) =>
+	steps === undefined ? (
+		title
+	) : (
+		<div className="baui-calendar-title">
+			<span aria-live="polite" id={id}>
+				{title}
+			</span>
+			{steps}
+		</div>
+	);
 
 /** Month grid in any locale. Pick dates with onSelectDate, or render your own links or buttons with renderDay. */
 const Calendar = ({
@@ -140,55 +207,32 @@ const Calendar = ({
 	max,
 	min,
 	month,
+	nextLabel,
+	onMonthChange,
 	onSelectDate,
+	previousLabel,
 	renderDay,
 	selected,
 	today,
 	weekStartsOn = 1,
 	...props
 }: CalendarProps) => {
+	const titleId = useId();
 	const first = firstOf(month);
-	const format = formatsFor(lang);
-	const range = rangeOf(selected);
-	const outside = (iso: string) => (min !== undefined && iso < min) || (max !== undefined && iso > max);
-	const dayOf = (iso: string) => {
-		const place = placeOf(range, iso);
-		const disabled = outside(iso) || (isDateDisabled?.(iso) ?? false);
-		const day = {
-			date: iso,
-			day: format.day.format(Date.parse(iso)),
-			label: format.label.format(Date.parse(iso)),
-			disabled,
-			selected: place !== undefined,
-			today: iso === today,
-		};
-		return { day, place };
-	};
+	const title = caption ?? dateFormat(lang, { month: "long", year: "numeric" }).format(first);
+	const steps = monthSteps({ max, min, month, nextLabel, onMonthChange, previousLabel });
+	// The buttons share the caption, so the title alone names the table.
+	const name = steps && props["aria-label"] === undefined ? titleId : undefined;
+	const grid = { dayOf: dayReader({ isDateDisabled, lang, max, min, selected, today }), month, weekStartsOn };
 	return (
-		<table className={classes("baui-calendar", className)} lang={lang} {...props}>
-			<caption>{caption ?? format.month.format(first)}</caption>
+		<table aria-labelledby={name} className={classes("baui-calendar", className)} lang={lang} {...props}>
+			<caption>{heading(title, titleId, steps)}</caption>
 			<thead>{weekHeader(lang, weekStartsOn)}</thead>
-			<tbody>
-				{monthWeeks(`${month}-01`, weekStartsOn).map((week) => (
-					<tr key={week[0]}>
-						{week.map((iso) => {
-							// Padding days of the neighboring months stay empty.
-							const cell = iso.startsWith(month) ? dayOf(iso) : undefined;
-							return (
-								<td key={iso} data-range={cell?.place}>
-									{cell && (
-										<div>
-											{renderDay
-												? renderDay(cell.day)
-												: dayContent(cell.day, onSelectDate, selected)}
-										</div>
-									)}
-								</td>
-							);
-						})}
-					</tr>
-				))}
-			</tbody>
+			{renderDay === undefined && onSelectDate !== undefined ? (
+				<PickableDays {...grid} {...{ onMonthChange, onSelectDate, selected, today }} />
+			) : (
+				days({ ...grid, render: renderDay ?? plainDay })
+			)}
 		</table>
 	);
 };

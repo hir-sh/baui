@@ -50,6 +50,28 @@
 	padding: var(--baui-space-2) 0;
 }
 
+/* The title and the month buttons. The title gets 6em beside them in every month, so they never change rows. */
+.baui-calendar-title {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-item-gap);
+	align-items: center;
+
+	& > span {
+		flex: 1 1 6em;
+		min-inline-size: 0;
+	}
+
+	& > div {
+		display: flex;
+		gap: var(--baui-space-4);
+
+		@media (width < 23rem) {
+			gap: 0;
+		}
+	}
+}
+
 .baui-calendar :is(th, td) > div {
 	container-type: inline-size;
 }
@@ -93,6 +115,16 @@
 
 .baui-calendar :where(a, button:enabled):active {
 	background: var(--baui-pressed);
+}
+
+/* A month button at min or max keeps its place. It does not react to the pointer. */
+.baui-calendar-title [aria-disabled="true"] {
+	cursor: not-allowed;
+	opacity: 0.4;
+
+	&:is(:hover, :active) {
+		background: none;
+	}
 }
 
 /* Outranks the reset of day content above, which would remove the underline. */

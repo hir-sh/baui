@@ -375,7 +375,7 @@
 			"name": "Calendar",
 			"runtime": true,
 			"description": "Month grid in any locale. Pick dates with onSelectDate, or render your own links or buttons with renderDay.",
-			"signature": "({ caption, className, isDateDisabled, lang, max, min, month, onSelectDate, renderDay, selected, today, weekStartsOn, ...props }: CalendarProps) => Element",
+			"signature": "({ caption, className, isDateDisabled, lang, max, min, month, nextLabel, onMonthChange, onSelectDate, previousLabel, renderDay, selected, today, weekStartsOn, ...props }: CalendarProps) => Element",
 			"properties": [
 				{
 					"name": "lang",
@@ -432,10 +432,28 @@
 					"description": "Marks this YYYY-MM-DD date as today. Pass it from the server to match the page's time zone."
 				},
 				{
+					"name": "onMonthChange",
+					"optional": true,
+					"type": "((month: string) => void) | undefined",
+					"description": "Called with the month to show, as YYYY-MM, after a month button or a key that leaves the month. Pass previousLabel and nextLabel too to show the buttons."
+				},
+				{
+					"name": "previousLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Accessible name of the previous month button, such as \"Previous month\"."
+				},
+				{
+					"name": "nextLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Accessible name of the next month button, such as \"Next month\"."
+				},
+				{
 					"name": "onSelectDate",
 					"optional": true,
 					"type": "((date: string, range: DateRange) => void) | undefined",
-					"description": "Shows days as buttons. Runs with the pressed date and the range it makes with selected. After a single date or a complete range, the range starts again."
+					"description": "Shows days as buttons in one tab stop, with arrow, Home, End and Page keys between them. Runs with the pressed date and the range it makes with selected. After a single date or a complete range, the range starts again."
 				},
 				{
 					"name": "renderDay",
