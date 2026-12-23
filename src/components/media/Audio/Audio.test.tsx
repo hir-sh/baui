@@ -25,7 +25,7 @@ it("keeps controls, source order and a labeled audio caption track", () => {
 	expect(track).toHaveAttribute("label", "Deutsch");
 });
 
-it("keeps caption tracks for more languages after the required one", () => {
+it("keeps caption tracks for more languages alongside the required one", () => {
 	render(
 		<Audio aria-label="Voice note" captions={{ default: true, label: "English", src: "en.vtt", srcLang: "en" }}>
 			<track kind="captions" label="العربية" src="ar.vtt" srcLang="ar" />

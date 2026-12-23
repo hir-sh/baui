@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 
 import Text from "./Text";
 
-it("keeps numeric styling local to the inline count", () => {
+it("keeps styling attributes local to the styled count", () => {
 	render(
 		<p>
 			<Text>Remaining</Text>{" "}

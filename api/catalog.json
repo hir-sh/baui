@@ -14922,7 +14922,7 @@
 		{
 			"name": "Stack",
 			"runtime": true,
-			"description": "Space items vertically. Use gap=\"xs\" to pair a label and a hint.",
+			"description": "Space items vertically, or side by side with rowAt. Use gap=\"xs\" to pair a label and a hint.",
 			"signature": "({ className, gap, rowAt, ...props }: StackProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -14935,7 +14935,7 @@
 					"name": "rowAt",
 					"optional": true,
 					"type": "\"sm\" | \"md\" | \"lg\" | undefined",
-					"description": "Put two or three items side by side once the stack is this wide: sm 24rem, md 36rem, lg 48rem."
+					"description": "Put every visible item side by side once the stack is this wide: sm 24rem, md 36rem, lg 48rem."
 				}
 			],
 			"native": [
@@ -15384,7 +15384,7 @@
 		{
 			"name": "Text",
 			"runtime": true,
-			"description": "Style inline copy. Use tabular for aligned numbers and tone=\"muted\" for supporting text.",
+			"description": "Style inline copy; lines makes it a block. Use tabular for aligned numbers and tone=\"muted\" for supporting text.",
 			"signature": "({ className, lines, size, tabular, tone, weight, ...props }: TextProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
