@@ -74,24 +74,24 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 
 ## Corners
 
-| Rule                                                                  | Group    | Check                                             |
-| --------------------------------------------------------------------- | -------- | ------------------------------------------------- |
-| Every free-standing card has four equal corners                       | Rendered | Corners: equal corners                            |
-| A neighbor, open summary or filter must not change a corner           | Rendered | Corners: equal corners. Judgment: after opening   |
-| Joined surfaces round only their exposed corners                      | Rendered | Corners: square corner meets neighbor or viewport |
-| Radius is inset plus inner radius, capped at 2rem                     | Rendered | Corners: inside-out radius, ±1px                  |
-| A shape in a line of text, like a key cap, does not set the inset     | Rendered | Corners: inside-out radius skips it               |
-| Pill groups follow their inner pills and knobs                        | Rendered | Corners: inside-out radius                        |
-| Surface radius comes from shape tokens                                | Rendered | Corners: inside-out radius. Judgment: token use   |
-| Radii are `0`, `50%`, `inherit`, pill or surface radius               | Rendered | Corners: family and inside-out radius             |
-| Never redeclare the surface radius                                    | Judgment | Reviewer list                                     |
-| Shape inset and inner take only tokens                                | Judgment | Reviewer list                                     |
-| Text fields use the 14px field radius                                 | Rendered | Corners: field radius                             |
-| Select triggers are pills                                             | Rendered | Corners: select trigger                           |
-| Pills above 3.5rem only on navigation and control groups              | Rendered | Corners: pill height                              |
-| Surfaces use `superellipse(1.4)`, pills `superellipse(1.14)` or round | Rendered | Corners: shape                                    |
-| Circles, knobs and switch tracks use round corners                    | Rendered | Corners: shape                                    |
-| Without `corner-shape`, plain `border-radius` still looks right       | Rendered | Corners run with and without support              |
+| Rule                                                                   | Group    | Check                                             |
+| ---------------------------------------------------------------------- | -------- | ------------------------------------------------- |
+| Every free-standing card has four equal corners                        | Rendered | Corners: equal corners                            |
+| A neighbor, open summary or filter must not change a corner            | Rendered | Corners: equal corners. Judgment: after opening   |
+| Joined surfaces round only their exposed corners                       | Rendered | Corners: square corner meets neighbor or viewport |
+| Radius is inset plus inner radius, capped at 2rem                      | Rendered | Corners: inside-out radius, ±1px                  |
+| A shape in a line of text, like a key cap, does not set the inset      | Rendered | Corners: inside-out radius skips it               |
+| Pill groups follow their inner pills and knobs                         | Rendered | Corners: inside-out radius                        |
+| Surface radius comes from shape tokens                                 | Rendered | Corners: inside-out radius. Judgment: token use   |
+| Radii are `0`, `50%`, `inherit`, pill or surface radius                | Rendered | Corners: family and inside-out radius             |
+| Never redeclare the surface radius                                     | Judgment | Reviewer list                                     |
+| Shape inset and inner take only tokens                                 | Judgment | Reviewer list                                     |
+| Text fields use the 14px field radius                                  | Rendered | Corners: field radius                             |
+| A select is a pill, but in a labeled `Field` it takes the field radius | Rendered | Corners: select trigger, field radius             |
+| Pills above 3.5rem only on navigation and control groups               | Rendered | Corners: pill height                              |
+| Surfaces use `superellipse(1.4)`, pills `superellipse(1.14)` or round  | Rendered | Corners: shape                                    |
+| Circles, knobs and switch tracks use round corners                     | Rendered | Corners: shape                                    |
+| Without `corner-shape`, plain `border-radius` still looks right        | Rendered | Corners run with and without support              |
 
 ## Typography
 
@@ -196,12 +196,14 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | Errors sit next to the field, linked with `aria-describedby`               | Rendered   | axe ARIA reference rules. Judgment: placement                         |
 | Keep typed values after a failure; explain empty results                   | Judgment   | Reviewer list                                                         |
 
-On its own a field is about 50px tall. In a row with an action it takes the action's height, not the other way around. So a button below a field in a form never grows.
+On its own a field is 48px tall. In a row with an action it takes the action's height, not the other way around. So a button below a field in a form never grows.
 
 - An `Input`, `Select`, `Combobox` or `Suggestions` does this in any row, right beside the action.
 - A labeled `Field` does it in `Cluster`, `FilterBar`, `Grid`, `PanelHeader`, `Toolbar` and a `Stack` with `rowAt`. CSS cannot tell a row of your own from a stacked form, so put a `Field` and its `Button` in a `Cluster`.
 
 <img src="design-checks/field-beside-action.webp" width="362" alt="An input, a select and a labeled field, each as tall as the button beside it. In a stack the field is taller than the button below it." />
+
+A `Select` in a `Field` is compared with Input. Elsewhere it is compared with the Select reference.
 
 **Family** covers Select, text fields, Textarea, choice rows and the labels that hovering brings up. Some members share fewer traits: pickers and summaries, such as Disclosure's, only the chevron, a combobox and a field with an icon or button all but the padding, and a switch row the radius and centering. Checkbox, radio, slider, color, file and image inputs outside a choice row are not compared. A field beside an action is compared at the height of a Button.
 

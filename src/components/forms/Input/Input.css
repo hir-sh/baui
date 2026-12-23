@@ -31,17 +31,32 @@
 	line-height: var(--baui-leading);
 	letter-spacing: var(--baui-field-tracking);
 
-	/* One field's rings share a width and place. Hover, focus and errors only switch them on and color them. */
+	/* The one ring lies over the edge. Hover, focus and errors only switch it on and color it. */
 	outline: var(--baui-space-2) none var(--baui-focus);
-	outline-offset: 0;
-	background-color: var(--baui-control, var(--baui-soft));
-	border: 1px solid transparent;
+	outline-offset: calc(-1 * var(--baui-space-2));
+	background-color: var(--baui-soft);
+	border: 1px solid var(--baui-edge);
 	border-radius: var(--baui-radius);
 	corner-shape: var(--baui-card-shape);
 
 	&::placeholder {
 		color: var(--baui-mute);
 		opacity: 1;
+	}
+
+	/* A field that takes no text is quieter than the others, unless people ask for more contrast. */
+	@media not (prefers-contrast: more) {
+		&[readonly] {
+			border-color: var(--baui-line);
+		}
+
+		&:disabled {
+			border-color: transparent;
+		}
+	}
+
+	@media (prefers-contrast: more) {
+		border-color: var(--baui-ink);
 	}
 
 	/* Pointing shows the focus ring, so hover, press and focus read as one step. */
@@ -51,9 +66,9 @@
 		}
 	}
 
-	/* Hover shows the same ring, so the fill marks focus, also under the pointer or an error ring. Browsers paint no fill
-	   behind a slider, so its track takes the ring's color. The select in the list lifts this rule above the clear fill
-	   of compact triggers and the read-only fill. */
+	/* Hover shows the same ring, so the fill tells focus apart, also under the pointer or an error ring. Browsers paint no
+	   fill behind a slider, so its track takes the ring's color. The select in the list lifts this rule above the clear
+	   fill of compact triggers. */
 	&:is(:focus, select:focus) {
 		accent-color: var(--baui-focus);
 		outline-style: solid;
@@ -75,11 +90,8 @@
 
 	&[readonly] {
 		background-color: var(--baui-panel);
-		border-color: var(--baui-edge);
-		border-style: dashed;
 	}
 
-	/* The error ring takes the focus ring's place, so the two never show together. */
 	&:is([aria-invalid="true"], :user-invalid) {
 		outline-style: solid;
 		outline-color: var(--baui-red);
@@ -90,6 +102,7 @@
 	   rule above the focus rule. */
 	@media (forced-colors: active) {
 		outline-color: Highlight;
+		outline-offset: 0;
 		border-color: CanvasText;
 
 		&:is([aria-invalid="true"], :user-invalid, select:user-invalid) {
@@ -109,28 +122,13 @@
 	padding-block: var(--baui-field-pad);
 }
 
-/* Beside actions a field takes their height, not the other way around. CSS cannot tell a row from a column, and this way
-   a button below a field never grows. A plain Stack is left out, and a labeled Field, which mostly stands in a column,
-   joins only in the library's own rows. A compact select outside a Field always has this height. */
+/* Beside actions a field takes their height. CSS cannot tell a row from a column, so a plain Stack is left out, and a
+   labeled Field, which mostly stands in a column, joins only in the library's own rows. */
 :is(.baui-filters, .baui-pagination, .baui-toolbar),
 :is(.baui-cluster, .baui-panel-header, :has(> .baui-action)):where(:not(.baui-stack:not([data-row])))
 	> :is(.baui-combobox, .baui-input, .baui-input-group, .baui-picker, .baui-select, .baui-suggest),
-:is(.baui-cluster, .baui-grid, .baui-panel-header, .baui-stack:where([data-row])):has(> .baui-action) > .baui-field,
-.baui-picker:not(.baui-field *) {
+:is(.baui-cluster, .baui-grid, .baui-panel-header, .baui-stack:where([data-row])):has(> .baui-action) > .baui-field {
 	--baui-field-height: var(--baui-target);
-}
-
-/* The hidden placeholder option reads muted on the trigger. A real empty choice and the options in the list keep the ink color. */
-.baui-select:where(:has(> option[value=""][hidden]:checked)) {
-	color: var(--baui-mute);
-
-	& > :is(option, optgroup) {
-		color: var(--baui-ink);
-	}
-
-	@media (forced-colors: active) {
-		color: GrayText;
-	}
 }
 
 .baui-input:is([type="range"], [type="color"]) {
@@ -154,19 +152,41 @@
 		center / var(--baui-chevron-size) no-repeat;
 }
 
+/* The browser's own button opens its calendar or clock. It shows one of the library's icons. */
+.baui-input::-webkit-calendar-picker-indicator {
+	box-sizing: border-box;
+	inline-size: var(--baui-space-20);
+	block-size: var(--baui-space-20);
+	padding: 0;
+	margin: 0;
+	cursor: pointer;
+	forced-color-adjust: var(--baui-chevron-adjust);
+	background: var(--baui-ink);
+	opacity: 1;
+	mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'/></svg>")
+		center / contain no-repeat;
+}
+
+.baui-input[type="time"]::-webkit-calendar-picker-indicator {
+	mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.5'/><path d='M12 7v5l3.5 2'/></svg>");
+}
+
+/* An empty date reads muted, like a placeholder. CSS sees only the value a date starts with or React sets, so a date
+   keeps the ink from the first change on. */
+.baui-input:is([type="date"], [type="datetime-local"], [type="month"], [type="time"], [type="week"]):where(
+		:not([value]:not([value=""]), :focus, :user-valid, :user-invalid)
+	) {
+	color: var(--baui-mute);
+}
+
 /* The button does nothing in these fields, but WebKit draws it, and an empty one would lose room for its placeholder. */
 .baui-input:is(:disabled, [readonly], :placeholder-shown)::-webkit-search-cancel-button {
 	display: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	:is(.baui-select, .baui-textarea, .baui-input) {
-		transition: background-color var(--baui-fast);
-	}
-}
-
 /* The slots sit over the input's padding, so the field keeps its own look and focus ring. */
 .baui-input-group {
+	--baui-input-prefix: 0;
 	position: relative;
 	display: block;
 	inline-size: 100%;
@@ -182,6 +202,8 @@
 
 	& > .baui-input-start {
 		inset-inline-start: var(--baui-space-16);
+		font-size: var(--baui-text-body);
+		font-weight: var(--baui-weight-450);
 	}
 
 	& > .baui-input-end {
@@ -199,6 +221,12 @@
 		padding-inline-start: calc(var(--baui-space-16) + var(--baui-space-20) + var(--baui-space-8));
 	}
 
+	/* Text such as a currency sign stands right before the value, so both read as one. Its width in digits is in the
+	   variable. */
+	&[data-prefix] > .baui-input {
+		padding-inline-start: calc(var(--baui-space-16) + var(--baui-input-prefix) * 1ch + var(--baui-space-4));
+	}
+
 	/* A search field's clear button ends before the slot. */
 	&:has(> .baui-input-end) > .baui-input {
 		--baui-clear-end: 0;
@@ -206,22 +234,17 @@
 	}
 
 	&:has(> :disabled) > :is(.baui-input-start, .baui-input-end) {
-		opacity: 0.65;
+		opacity: var(--baui-disabled);
 	}
 }
 
-:is(.baui-input, .baui-textarea, .baui-select):disabled,
-.baui-picker:has(> :disabled) > [aria-hidden],
-.baui-choice:has(:disabled) {
-	color: var(--baui-mute);
+@media (prefers-reduced-motion: no-preference) {
+	:is(.baui-select, .baui-textarea, .baui-input) {
+		transition: background-color var(--baui-fast);
+	}
+}
+
+:is(.baui-input, .baui-textarea, .baui-select):disabled {
 	cursor: not-allowed;
-	opacity: 0.65;
-}
-
-/* The system's disabled color, for a compact select's icons as for its label. */
-@media (forced-colors: active) {
-	.baui-select:disabled,
-	.baui-picker:has(> :disabled) > [aria-hidden] {
-		color: GrayText;
-	}
+	opacity: var(--baui-disabled);
 }

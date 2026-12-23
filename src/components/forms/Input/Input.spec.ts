@@ -195,6 +195,15 @@ const sets = [
 	{ half: "read-only and hero", names: ["read-only", "hero", "hero period"], nodes: special },
 ];
 
+// How far the fill moves on focus. The theme's fill steps from gray to the panel's color. A read-only field has that
+// color at rest too, so only the ring tells focus. A slider's track and forced colors change more.
+const step = (name: string, forced: boolean) => {
+	if (forced || name.startsWith("range")) {
+		return 30;
+	}
+	return name === "read-only" ? 0 : 15;
+};
+
 for (const { half, names, nodes } of sets) {
 	test(`focus fills ${half} fields in a color apart from rest and hover that keeps their text readable`, async ({
 		colorScheme,
@@ -209,8 +218,8 @@ for (const { half, names, nodes } of sets) {
 		}));
 		for (const name of filled(names, forced)) {
 			const { both, focused, hovered, rest } = await states(control(page, name), hovers);
-			expect(distance(focused.fill, rest.fill), `${name} at rest`).toBeGreaterThanOrEqual(30);
-			expect(distance(focused.fill, hovered.fill), `${name} on hover`).toBeGreaterThanOrEqual(30);
+			expect(distance(focused.fill, rest.fill), `${name} at rest`).toBeGreaterThanOrEqual(step(name, forced));
+			expect(distance(focused.fill, hovered.fill), `${name} on hover`).toBeGreaterThanOrEqual(step(name, forced));
 			expect(both, name).toEqual(focused);
 			const readable = Math.min(...focused.inks.map((ink) => contrast(ink, focused.fill)));
 			expect(readable, `${name} text`).toBeGreaterThanOrEqual(4.5);

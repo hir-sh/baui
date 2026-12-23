@@ -7,7 +7,7 @@ import { labelled } from "./labels.ts";
 const shapeRoles = [
 	[
 		"field",
-		"textarea,input:is(:not([type]),[type=text],[type=email],[type=search],[type=url],[type=tel],[type=number])",
+		"textarea,input:is(:not([type]),[type=text],[type=email],[type=search],[type=url],[type=tel],[type=number]),.baui-field select:not(.baui-picker *)",
 	],
 	["select", "select"],
 	["group", "nav,fieldset,[role=navigation],[role=tablist],[role=radiogroup],[role=group],[role=toolbar]"],
