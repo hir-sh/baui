@@ -50,6 +50,11 @@
 			--baui-bleed: var(--baui-inset);
 		}
 
+		/* A panel has a padding of its own, also in a shell. */
+		.baui-panel > .baui-metric-grid > & {
+			--baui-bleed: var(--baui-pad);
+		}
+
 		@media (width < 23rem) {
 			--baui-peek: var(--baui-space-16);
 		}
