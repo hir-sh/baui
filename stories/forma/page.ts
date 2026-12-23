@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import { type Page, pages } from "./data";
 
@@ -38,27 +38,6 @@ export const usePage = (): { page: Page; fragment: string } => {
 	}, []);
 	useEffect(closeHidden, [fragment]);
 	return { page: pages.find(({ page }) => page === fragment)?.page ?? "overview", fragment };
-};
-
-// Between a phone and a wide desktop the sidebar would take a third of the page.
-const tablet = "(39rem <= width < 76rem)";
-const watchTablet = (onChange: () => void) => {
-	const query = matchMedia(tablet);
-	query.addEventListener("change", onChange);
-	return () => {
-		query.removeEventListener("change", onChange);
-	};
-};
-
-/** Starts the sidebar as an icon rail on tablets. The menu button overrules that. */
-export const useRail = () => {
-	const narrow = useSyncExternalStore(
-		watchTablet,
-		() => matchMedia(tablet).matches,
-		() => false,
-	);
-	const [choice, setChoice] = useState<boolean>();
-	return { collapsed: choice ?? narrow, onCollapsedChange: setChoice };
 };
 
 const findDialog = (id: string) => {
