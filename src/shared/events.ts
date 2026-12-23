@@ -5,3 +5,12 @@ export const chain =
 		own(event);
 		theirs?.(event);
 	};
+
+/** Close, cancel and toggle don't bubble in browsers, but React also hands a component those of the ones inside it. Skip them. */
+export const direct =
+	<E extends { currentTarget: unknown; target: unknown }>(handle: (event: E) => void) =>
+	(event: E) => {
+		if (event.target === event.currentTarget) {
+			handle(event);
+		}
+	};
