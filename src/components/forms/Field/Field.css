@@ -14,10 +14,19 @@
 		color: var(--baui-red);
 	}
 
+	& > small {
+		font-size: var(--baui-text-md);
+	}
+
 	& [role="alert"] {
 		font-weight: var(--baui-weight-560);
 		color: var(--baui-red);
 	}
+}
+
+/* Fields stand further apart than a field and its label, unless the app picks a gap. */
+:is(.baui-grid, .baui-stack):where(:not([data-gap], [data-row])):has(> .baui-field, > .baui-grid > .baui-field) {
+	gap: var(--baui-space-24);
 }
 
 /* In a row the action lines up with the control instead of stretching over the label too. After a label alone the
