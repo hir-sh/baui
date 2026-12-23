@@ -1,0 +1,10 @@
+/* The table brings its own look. The grid only spaces the parts around it. */
+.baui-data-grid:where(:not([hidden])) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-space-16);
+}
+
+.baui-data-grid-wait {
+	min-inline-size: var(--baui-space-32);
+}

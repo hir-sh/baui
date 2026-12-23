@@ -173,6 +173,12 @@
 	padding: 0.3rem;
 }
 
+/* In a table a photo is as wide as an avatar, so the lines of a record start below the name. */
+.store .store-person .store-thumb {
+	inline-size: 2rem;
+	padding: 0.2rem;
+}
+
 /* Customers */
 .store .store-messages {
 	align-items: start;

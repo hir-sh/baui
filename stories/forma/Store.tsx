@@ -18,7 +18,7 @@ import { Inbox } from "./pages/Inbox";
 import { OrdersPage } from "./pages/OrdersPage";
 import { Products } from "./pages/Products";
 import { Settings } from "./pages/Settings";
-import { Stock } from "./pages/Stock";
+import { Stock } from "./pages/stock/Stock";
 import { Storefront } from "./pages/Storefront";
 import { Report } from "./Report";
 import { ShopContext, toasts, useShopState } from "./shop";

@@ -1,12 +1,13 @@
 import { useState } from "react";
 
-import * as Ui from "../../../src";
-import { type Delivery, image, products, reorderLevel, states, stockCapacity, stockHistory, today } from "../data";
-import { dayNumber, iso } from "../format";
-import { icon } from "../icons";
-import { useCopy } from "../locale";
-import { toasts, useShop } from "../shop";
-import { useRequest } from "./useRequest";
+import * as Ui from "../../../../src";
+import { type Delivery, image, products, reorderLevel, states, stockCapacity, stockHistory, today } from "../../data";
+import { dayNumber, iso } from "../../format";
+import { icon } from "../../icons";
+import { useCopy } from "../../locale";
+import { toasts, useShop } from "../../shop";
+import { useRequest } from "../useRequest";
+import { Levels } from "./Levels";
 
 const Sync = () => {
 	const t = useCopy();
@@ -139,7 +140,7 @@ const Incoming = ({ list }: { list: readonly Delivery[] }) => {
 	);
 };
 
-/** Products that run out soon and the deliveries that refill them. Reordering adds a delivery. */
+/** Products that run out soon, the deliveries that refill them and the stock of every product. Reordering adds a delivery. */
 export const Stock = () => {
 	const t = useCopy();
 	const { incoming, reorder } = useShop();
@@ -155,6 +156,7 @@ export const Stock = () => {
 				/>
 				<Incoming list={incoming} />
 			</div>
+			<Levels />
 		</section>
 	);
 };

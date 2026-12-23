@@ -3,6 +3,7 @@ import type { ComponentPropsWithRef } from "react";
 import Button from "@/components/actions/Button";
 import { classes } from "@/shared/classes";
 import { chain } from "@/shared/events";
+import { nextDirection } from "@/shared/sorting";
 
 type Direction = "ascending" | "descending";
 
@@ -16,8 +17,6 @@ type SortProps = Omit<ComponentPropsWithRef<"th">, "aria-sort"> & {
 	/** Set type="submit", name and value for server sorting, or use onSort to reorder local rows. */
 	buttonProps?: Omit<ComponentPropsWithRef<typeof Button>, "children">;
 };
-
-const reverse = { ascending: "descending", descending: "ascending" } as const;
 
 /** Place in a DataTable header row. Use a visible column name. Keep sorting in the data source. */
 const SortHeader = ({
@@ -33,10 +32,7 @@ const SortHeader = ({
 	<th {...props} aria-sort={direction} className={classes("baui-sort-header", className)} scope={scope}>
 		<Button
 			{...buttonProps}
-			onClick={chain(
-				() => onSort?.(direction === undefined ? firstDirection : reverse[direction]),
-				buttonProps?.onClick,
-			)}
+			onClick={chain(() => onSort?.(nextDirection(direction, firstDirection)), buttonProps?.onClick)}
 		>
 			{children}
 		</Button>

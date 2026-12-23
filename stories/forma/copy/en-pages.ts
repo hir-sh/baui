@@ -1,8 +1,10 @@
 import { formats, plural } from "../format";
+import { levels } from "./en-levels";
 
 const f = formats("en-US");
 
 export const pages = {
+	levels,
 	products: {
 		top: "Top products",
 		all: "All products",
