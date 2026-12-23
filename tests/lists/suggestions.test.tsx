@@ -7,6 +7,9 @@ import Suggestions from "@/components/forms/Suggestions";
 
 watchLists();
 
+const cities = [{ value: "Freiburg" }, { value: "Frankfurt" }, { value: "Hamburg" }];
+const selected = () => screen.getAllByRole<HTMLOptionElement>("option").map((option) => option.selected);
+
 it("tells an option with an empty value from no option and a group from an option of the same name", async () => {
 	const user = userEvent.setup();
 	const failed = vi.spyOn(console, "error");
@@ -31,4 +34,27 @@ it("tells an option with an empty value from no option and a group from an optio
 	expect(within(screen.getByRole("group", { name: "Bremen" })).getAllByRole("option")).toHaveLength(1);
 	expect(names()).toEqual(["Verden"]);
 	expect(failed).not.toHaveBeenCalled();
+});
+
+it("opens with every option, starts the arrows at the one the field holds and narrows the list once someone types", async () => {
+	const user = userEvent.setup();
+	render(<Suggestions aria-label="City" defaultValue="Frankfurt" options={cities} />);
+	const city = screen.getByRole("combobox", { name: "City" });
+	await user.click(city);
+	expect(selected()).toEqual([false, false, false]);
+	await user.keyboard("{Escape}{ArrowDown}");
+	expect(selected()).toEqual([false, false, true]);
+	await user.keyboard("{Escape}{ArrowUp}");
+	expect(selected()).toEqual([true, false, false]);
+	await user.type(city, "{Backspace}");
+	expect(selected()).toEqual([false]);
+});
+
+it("puts an icon before the text and keeps the list on the field", async () => {
+	const user = userEvent.setup();
+	render(<Suggestions aria-label="City" options={cities} start={<svg data-testid="icon" />} type="search" />);
+	const city = screen.getByRole("combobox", { name: "City" });
+	expect(screen.getByTestId("icon").parentElement?.nextElementSibling).toBe(city);
+	await user.click(city);
+	expect(city).toHaveAttribute("aria-expanded", "true");
 });

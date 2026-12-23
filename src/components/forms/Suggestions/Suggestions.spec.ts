@@ -41,8 +41,7 @@ test("the free text fallback keeps native validation and reset with scripts off"
 const mountForm = (page: Page, colorScheme: string | null | undefined, children: string) =>
 	mountUI(
 		page,
-		`import Button from "./src/components/actions/Button";
-		import Select from "./src/components/forms/Select";
+		`import Select from "./src/components/forms/Select";
 		import Suggestions from "./src/components/forms/Suggestions";
 		render(h("form", { "aria-label": "Delivery" }, ${children}));`,
 		colorScheme,
@@ -182,15 +181,12 @@ test("the open list has a name and passes the accessibility scan", async ({ colo
 	await expect(page.getByRole("group", { name: "Cities" }).getByRole("option")).toBeVisible();
 });
 
-// The cross takes the text color. Its target ends before the chevron and is as large as an action's.
+// The cross takes the text color and the place of the chevron, which a search field leaves out.
 const pressCross = async (page: Page, city: Locator, touch: boolean) => {
-	const [box, arrow] = [await bounds(city), await bounds(page.locator(".baui-suggest > .baui-chevron"))];
-	const reset = await bounds(page.getByRole("button", { name: "Reset" }));
-	const middle = { x: arrow.left - 8 - reset.height / 2, y: box.top + box.height / 2 };
+	const [box, arrow] = [await bounds(city), await bounds(page.locator(".baui-chevron:visible"))];
+	const middle = { x: arrow.left + arrow.width / 2, y: box.top + box.height / 2 };
 	const ink = await city.evaluate((element) => getComputedStyle(element).color);
 	expect(distance(await inkColor(page, { ...middle, size: 16 }), ink), "Color of the cross").toBeLessThan(10);
-	await pressAt(page, touch, arrow.left + 2, middle.y);
-	await expect(city, "A press on the chevron keeps the text").toHaveValue("Freiburg");
 	await pressAt(page, touch, middle.x - 14, middle.y + 14);
 };
 
@@ -214,9 +210,10 @@ test.describe("on a screen with three device pixels per pixel", () => {
 			page,
 			colorScheme,
 			`h(Suggestions, { 'aria-label': 'City', defaultValue: 'Freiburg', options: [{ value: 'Freiburg' }],
-			type: 'search' }), h(Button, { type: 'reset' }, 'Reset')`,
+			type: 'search' }), h(Suggestions, { 'aria-label': 'Street', options: [] })`,
 		);
 		const city = page.getByRole("combobox", { name: "City" });
+		await expect(page.locator(".baui-chevron:visible")).toHaveCount(1);
 		await city.focus();
 		await clear[browserName](page, city, hasTouch);
 		await expect(city).toHaveValue("");
@@ -237,9 +234,11 @@ test("an empty search field leaves its placeholder all the room", async ({ color
 	const city = page.getByRole("combobox", { name: "City" });
 	await city.focus();
 	const search = await city.screenshot();
-	// A text field has no clear button, so it shows the most of the placeholder.
+	// A text field has no clear button. Without its chevron it shows the most of the placeholder.
 	await city.evaluate((input) => {
 		input.setAttribute("type", "text");
+		input.style.paddingInlineEnd = getComputedStyle(input).paddingInlineStart;
+		input.parentElement?.querySelector(".baui-chevron")?.remove();
 	});
 	expect(search.equals(await city.screenshot()), "The placeholder is cut off earlier").toBe(true);
 });

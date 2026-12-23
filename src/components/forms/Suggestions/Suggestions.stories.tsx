@@ -30,7 +30,6 @@ export const Playground = example(
 			},
 			{ value: "Hamburg", description: "No delivery this week", disabled: true },
 		],
-		type: "search",
 	},
 	({ id, ...props }) => (
 		<Field
