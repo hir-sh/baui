@@ -2780,9 +2780,15 @@
 		{
 			"name": "ListItem",
 			"runtime": true,
-			"description": "One row of a List: media, a title with details, and trailing content. The whole row is a link, a button or static.",
-			"signature": "({ attention, chevron, children, className, description, disabled, href, media, meta, onClick, selected, title, trailing, ...props }: ListItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"description": "One row of a List: media, a title with details, trailing content and actions. The whole row is a link, a button or static.",
+			"signature": "({ actions, attention, chevron, children, className, description, disabled, href, media, meta, onClick, rowProps, selected, title, trailing, ...props }: ListItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
+				{
+					"name": "actions",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Controls beside the link or button, such as an IconButton that opens a Menu. They keep their own press and focus, and take a line of their own when space is short."
+				},
 				{
 					"name": "attention",
 					"optional": true,
@@ -2811,7 +2817,7 @@
 					"name": "href",
 					"optional": true,
 					"type": "string | undefined",
-					"description": "Makes the whole row a link. Keep trailing content free of controls."
+					"description": "Makes the whole row a link. Keep trailing content free of controls and put them in actions."
 				},
 				{
 					"name": "media",
@@ -2828,8 +2834,22 @@
 				{
 					"name": "onClick",
 					"optional": true,
-					"type": "MouseEventHandler<HTMLAnchorElement | HTMLButtonElement> | undefined",
-					"description": "Makes the whole row a button when there is no href. Keep trailing content free of controls."
+					"type": "MouseEventHandler<Target> | undefined",
+					"description": "Makes the whole row a button when there is no href. Keep trailing content free of controls and put them in actions."
+				},
+				{
+					"name": "rowProps",
+					"optional": true,
+					"type": "RowAttributes | undefined",
+					"description": "Attributes of the link or button inside, such as target or download. Without href they make the row a button, so command and commandfor open a Dialog without scripts. A disabled link is plain text and takes none of them. Other props go to the li.",
+					"fields": [
+						{
+							"name": "ref",
+							"optional": true,
+							"type": "Ref<Target> | undefined",
+							"description": ""
+						}
+					]
 				},
 				{
 					"name": "selected",
@@ -2847,7 +2867,7 @@
 					"name": "trailing",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "End content: a Badge, a time or, on a row without href and onClick, a control."
+					"description": "End content: a Badge, a time or, on a row without href, onClick and rowProps, a control."
 				}
 			],
 			"native": [
