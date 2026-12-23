@@ -2,6 +2,7 @@
 import {
 	Button,
 	Cluster,
+	createToasts,
 	Dashboard,
 	Field,
 	FileUpload,
@@ -21,6 +22,9 @@ import {
 	Toast,
 } from "baui";
 import { useState } from "react";
+
+// One store for the whole app. Keep it in its own module, so code outside React can show messages too.
+const toasts = createToasts();
 
 const notices = [
 	{ name: "orders", label: "Order updates", on: true },
@@ -51,7 +55,7 @@ const RegionFields = () => (
 	</Grid>
 );
 
-const Profile = ({ onSave }: { onSave: (message: string) => void }) => (
+const Profile = () => (
 	<Panel aria-labelledby="profile-title">
 		<PanelHeader>
 			<Heading id="profile-title">Profile</Heading>
@@ -59,7 +63,7 @@ const Profile = ({ onSave }: { onSave: (message: string) => void }) => (
 		<form
 			onSubmit={(event) => {
 				event.preventDefault();
-				onSave("Profile saved.");
+				toasts.show("Profile saved.", { tone: "success" });
 			}}
 		>
 			<Stack gap="lg">
@@ -119,22 +123,19 @@ const Notifications = () => {
 	);
 };
 
-export const Settings = () => {
-	const [saved, setSaved] = useState("");
-	return (
-		<Theme className="app" lang="en">
-			<Shell>
-				<main>
-					<Stack>
-						<Heading level={1}>Account settings</Heading>
-						<Dashboard>
-							<Profile onSave={setSaved} />
-							<Notifications />
-						</Dashboard>
-					</Stack>
-					<Toast>{saved}</Toast>
-				</main>
-			</Shell>
-		</Theme>
-	);
-};
+export const Settings = () => (
+	<Theme className="app" lang="en">
+		<Shell>
+			<main>
+				<Stack>
+					<Heading level={1}>Account settings</Heading>
+					<Dashboard>
+						<Profile />
+						<Notifications />
+					</Dashboard>
+				</Stack>
+				<Toast dismissLabel="Dismiss" toasts={toasts} />
+			</main>
+		</Shell>
+	</Theme>
+);

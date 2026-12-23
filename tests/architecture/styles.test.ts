@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { expect, it } from "vitest";
 
-import { checkSources } from "../tools/architecture/sources.ts";
+import { checkSources } from "../../tools/architecture/sources.ts";
 
 const css = "src/components/data/Tag/tag.css";
 const theme = "src/tokens/theme.css";

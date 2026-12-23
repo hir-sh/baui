@@ -2,8 +2,9 @@ import { useState } from "react";
 
 import * as Ui from "../../../src";
 import { type Order, shippingPrice, total } from "../data";
-import { customerName, useCopy, useNotify } from "../locale";
+import { customerName, useCopy } from "../locale";
 import { closeDialog } from "../page";
+import { toasts } from "../shop";
 import type { Orders } from "./useOrders";
 
 export interface OrderProps {
@@ -53,13 +54,12 @@ const Amount = ({ all, onChange, order }: AmountProps) => {
 /** Gives the money back, in full or only for shipping. The button always names the chosen amount. */
 export const Refund = ({ change, order }: OrderProps) => {
 	const t = useCopy();
-	const notify = useNotify();
 	const [all, setAll] = useState(true);
 	const amount = t.f.price(all ? full(order) : shippingPrice);
 	// The toast stands on the page, so the drawer closes too. It closes last, which returns focus to the order.
 	const finish = () => {
 		change([order.id], all ? "refunded" : "shipping refunded");
-		notify(all ? t.refund.done(order.id) : t.refund.shippingDone(order.id));
+		toasts.show(all ? t.refund.done(order.id) : t.refund.shippingDone(order.id), { tone: "success" });
 		closeDialog("order");
 	};
 	return (

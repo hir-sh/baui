@@ -1,6 +1,7 @@
 import * as Ui from "../../../src";
 import { icon } from "../icons";
-import { useCopy, useNotify } from "../locale";
+import { useCopy } from "../locale";
+import { toasts } from "../shop";
 
 const megabyte = 1024 * 1024;
 // Whole dollars or dollars and cents, in Latin or Arabic digits.
@@ -88,7 +89,6 @@ const Fields = () => {
 /** Opened from the catalog or from search. Saving reports in the store's toast. */
 export const ProductDrawer = () => {
 	const t = useCopy();
-	const notify = useNotify();
 	return (
 		<Ui.Drawer
 			closeLabel={t.close}
@@ -114,7 +114,7 @@ export const ProductDrawer = () => {
 				method="dialog"
 				onSubmit={(event) => {
 					const active = new FormData(event.currentTarget).get("status") === "active";
-					notify(active ? t.newProduct.savedActive : t.newProduct.saved);
+					toasts.show(active ? t.newProduct.savedActive : t.newProduct.saved, { tone: "success" });
 				}}
 			>
 				<Fields />

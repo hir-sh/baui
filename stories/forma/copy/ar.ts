@@ -12,6 +12,7 @@ const store = {
 	skip: "انتقل إلى المحتوى",
 	close: "إغلاق",
 	dismiss: "تجاهل",
+	undo: "تراجع",
 	viewAll: "عرض الكل",
 	footer: { copyright: `© ${f.code(2026)} Forma` },
 	customers: {

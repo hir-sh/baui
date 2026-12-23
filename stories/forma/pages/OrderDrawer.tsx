@@ -2,8 +2,9 @@ import * as Ui from "../../../src";
 import { image, type Moment, type Order, products, shippingPrice, states, total } from "../data";
 import { isoTime } from "../format";
 import { icon } from "../icons";
-import { useCopy, useNotify } from "../locale";
+import { useCopy } from "../locale";
 import { Person } from "../Portrait";
+import { toasts } from "../shop";
 import { type OrderProps, Refund } from "./Refund";
 
 // Paid, packed, shipped and delivered, as far as the parcel has come. Every order is paid when it is placed.
@@ -134,7 +135,6 @@ const History = ({ order }: { order: Order }) => {
 /** One order with its progress, items, delivery and history. It can be shipped or refunded here. */
 export const OrderDrawer = ({ change, order }: OrderProps) => {
 	const t = useCopy();
-	const notify = useNotify();
 	return (
 		<>
 			<Ui.Drawer
@@ -158,7 +158,7 @@ export const OrderDrawer = ({ change, order }: OrderProps) => {
 							startIcon={icon("truck")}
 							onClick={() => {
 								change([order.id], "shipped");
-								notify(t.order.shipped(order.id));
+								toasts.show(t.order.shipped(order.id), { tone: "success" });
 							}}
 						>
 							{t.orders.ship}

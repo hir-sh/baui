@@ -4,8 +4,8 @@ import * as Ui from "../../../src";
 import { type Delivery, image, products, reorderLevel, states, stockCapacity, today } from "../data";
 import { dayNumber, iso } from "../format";
 import { icon } from "../icons";
-import { useCopy, useNotify } from "../locale";
-import { useShop } from "../shop";
+import { useCopy } from "../locale";
+import { toasts, useShop } from "../shop";
 import { useRequest } from "./useRequest";
 
 const Sync = () => {
@@ -135,7 +135,6 @@ const Incoming = ({ list }: { list: readonly Delivery[] }) => {
 /** Products that run out soon and the deliveries that refill them. Reordering adds a delivery. */
 export const Stock = () => {
 	const t = useCopy();
-	const notify = useNotify();
 	const { incoming, reorder } = useShop();
 	return (
 		<section className="store-page" id="stock" tabIndex={-1}>
@@ -144,7 +143,7 @@ export const Stock = () => {
 					ordered={new Set(incoming.map(({ id }) => id))}
 					onReorder={(id) => {
 						reorder(id);
-						notify(t.stock.reordered(t.products.names[id]));
+						toasts.show(t.stock.reordered(t.products.names[id]), { tone: "success" });
 					}}
 				/>
 				<Incoming list={incoming} />

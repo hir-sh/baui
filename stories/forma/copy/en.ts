@@ -10,6 +10,7 @@ const store = {
 	skip: "Skip to content",
 	close: "Close",
 	dismiss: "Dismiss",
+	undo: "Undo",
 	viewAll: "View all",
 	footer: { copyright: "© 2026 Forma" },
 	customers: {

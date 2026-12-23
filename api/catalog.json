@@ -1285,6 +1285,14 @@
 			"element": "HTMLButtonElement"
 		},
 		{
+			"name": "createToasts",
+			"runtime": true,
+			"description": "Create one store per app, next to its other shared modules, and pass it to a Toast. Any code can then show a\nmessage, such as a request handler outside React. Use createToasts<ReactNode>() for messages with markup.",
+			"signature": "<Content = string>() => Toasts<Content>",
+			"properties": [],
+			"native": []
+		},
+		{
 			"name": "Dashboard",
 			"runtime": true,
 			"description": "Pair a wide primary panel with a supporting panel. MetricGrid spans both columns.",
@@ -15409,20 +15417,40 @@
 		{
 			"name": "Toast",
 			"runtime": true,
-			"description": "Keep one toast mounted and show one message at a time. Replace children to announce the next message.",
-			"signature": "({ action, children, className, dismissLabel, duration, onDismiss, ref, ...props }: ToastProps) => Element",
+			"description": "Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,\nreplace children to announce the next message.",
+			"signature": "({ action, children, className, dismissLabel, duration, onDismiss, ref, toasts, tone, ...props }: ToastProps) => Element",
 			"properties": [
+				{
+					"name": "toasts",
+					"optional": true,
+					"type": "ToastSource | undefined",
+					"description": "Shows messages from createToasts one after the other. While one shows, it replaces children, action and tone.",
+					"fields": [
+						{
+							"name": "current",
+							"optional": false,
+							"type": "() => ToastMessage<ReactNode> | undefined",
+							"description": "The message on screen. Toast reads it."
+						},
+						{
+							"name": "subscribe",
+							"optional": false,
+							"type": "(listener: () => void) => () => void",
+							"description": "Follow the message on screen. Toast uses it. Returns a function that stops."
+						}
+					]
+				},
 				{
 					"name": "duration",
 					"optional": true,
 					"type": "number | undefined",
-					"description": "Milliseconds until onDismiss runs. Pointer or keyboard focus inside pauses the count, which restarts when both leave."
+					"description": "Milliseconds until onDismiss runs, 6000 for messages from toasts unless set. The count pauses under the pointer, with keyboard focus inside and while the window is in the background, then restarts."
 				},
 				{
 					"name": "onDismiss",
 					"optional": true,
 					"type": "(() => void) | undefined",
-					"description": "Runs when the duration ends or the dismiss button is pressed. Show the next message here to start a fresh count."
+					"description": "Runs when the duration of the Toast's own children ends or their dismiss button is pressed, not for messages from toasts. Show the next message here to start a fresh count."
 				},
 				{
 					"name": "dismissLabel",
@@ -15435,6 +15463,12 @@
 					"optional": true,
 					"type": "ReactNode",
 					"description": "One short action for the message, such as an Undo Button."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "\"error\" | \"info\" | \"warning\" | \"success\" | undefined",
+					"description": "Tints the toast and adds a symbol, so its kind shows without color too. Leave it out for a neutral message."
 				}
 			],
 			"native": [
@@ -15453,6 +15487,139 @@
 				270, 271, 272, 273, 274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLOutputElement"
+		},
+		{
+			"name": "ToastMessage",
+			"runtime": false,
+			"description": "A message on screen or waiting for its turn.",
+			"type": "ToastMessage<Content>",
+			"properties": [
+				{
+					"name": "close",
+					"optional": false,
+					"type": "() => void",
+					"description": ""
+				},
+				{
+					"name": "id",
+					"optional": false,
+					"type": "number",
+					"description": ""
+				},
+				{
+					"name": "message",
+					"optional": false,
+					"type": "Content",
+					"description": ""
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "\"error\" | \"info\" | \"warning\" | \"success\" | undefined",
+					"description": "Tints the message and adds a symbol, so its kind shows without color too. Leave it out for a neutral one."
+				},
+				{
+					"name": "duration",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Milliseconds on screen instead of the Toast's own duration. Infinity keeps the message until someone dismisses it."
+				},
+				{
+					"name": "action",
+					"optional": true,
+					"type": "{ label: string; onAction: () => void; } | undefined",
+					"description": "One button, such as Undo. Pressing it also removes the message.",
+					"fields": [
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "onAction",
+							"optional": false,
+							"type": "() => void",
+							"description": ""
+						}
+					]
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "ToastOptions",
+			"runtime": false,
+			"description": "What a message can have besides its text.",
+			"type": "ToastOptions",
+			"properties": [
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "\"error\" | \"info\" | \"warning\" | \"success\" | undefined",
+					"description": "Tints the message and adds a symbol, so its kind shows without color too. Leave it out for a neutral one."
+				},
+				{
+					"name": "duration",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Milliseconds on screen instead of the Toast's own duration. Infinity keeps the message until someone dismisses it."
+				},
+				{
+					"name": "action",
+					"optional": true,
+					"type": "{ label: string; onAction: () => void; } | undefined",
+					"description": "One button, such as Undo. Pressing it also removes the message.",
+					"fields": [
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "onAction",
+							"optional": false,
+							"type": "() => void",
+							"description": ""
+						}
+					]
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "Toasts",
+			"runtime": false,
+			"description": "Messages for one Toast, from createToasts.",
+			"type": "Toasts<Content>",
+			"properties": [
+				{
+					"name": "show",
+					"optional": false,
+					"type": "(message: Content, options?: ToastOptions | undefined) => () => void",
+					"description": "Show a message once the earlier ones have had their turn. Returns a function that takes it back. Call it in the browser, since nothing takes messages off a server's queue. An empty message shows nothing."
+				},
+				{
+					"name": "clear",
+					"optional": false,
+					"type": "() => void",
+					"description": "Drop the message on screen and all waiting ones, such as after signing out."
+				},
+				{
+					"name": "current",
+					"optional": false,
+					"type": "() => ToastMessage<Content> | undefined",
+					"description": "The message on screen. Toast reads it."
+				},
+				{
+					"name": "subscribe",
+					"optional": false,
+					"type": "(listener: () => void) => () => void",
+					"description": "Follow the message on screen. Toast uses it. Returns a function that stops."
+				}
+			],
+			"native": []
 		},
 		{
 			"name": "tokens",

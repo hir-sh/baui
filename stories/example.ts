@@ -10,7 +10,7 @@ export const choice = (label: string, value: unknown) => ({
 	mapping: { [label]: value, "Left out": undefined },
 });
 
-type Name = Exclude<keyof typeof Ui, "tokens">;
+type Name = Extract<keyof typeof Ui, Capitalize<string>>;
 type Props<N extends Name> = ComponentProps<(typeof Ui)[N]>;
 type Field = (typeof catalog.definitions)[number];
 

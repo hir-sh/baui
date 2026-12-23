@@ -4,9 +4,9 @@ import * as Ui from "../../../src";
 import { now, today } from "../data";
 import { dayNumber, iso, isoTime } from "../format";
 import { icon } from "../icons";
-import { type Copy, useCopy, useNotify } from "../locale";
+import { type Copy, useCopy } from "../locale";
 import { showDialog } from "../page";
-import { useShop } from "../shop";
+import { toasts, useShop } from "../shop";
 import { arrival, categories, closing, type Entry, plan } from "./plan";
 
 // A date field takes years up to 275760. A typing mistake should stay in the form.
@@ -55,7 +55,6 @@ const Details = ({ day }: { day: string }) => {
 
 const EventForm = ({ day, onSave }: { day: string; onSave: (entry: Entry) => void }) => {
 	const t = useCopy();
-	const notify = useNotify();
 	return (
 		<Ui.Dialog
 			aria-labelledby="event-title"
@@ -81,7 +80,7 @@ const EventForm = ({ day, onSave }: { day: string; onSave: (entry: Entry) => voi
 						start,
 						end: iso(dayNumber(start) + 1),
 					});
-					notify(t.plan.saved(title));
+					toasts.show(t.plan.saved(title), { tone: "success" });
 				}}
 			>
 				<Ui.Field label={t.plan.title} required>
