@@ -55,27 +55,36 @@ const period = (t: Copy, start: number, comparison: readonly number[]) => {
 
 export const periods = (t: Copy) => ({ fortnight: period(t, 0, prior), week: period(t, 7, daily) });
 
-/** Daily revenue by channel. Each channel keeps the tone of its tile. */
+/** Revenue by channel, in sum and by day. Each channel keeps its tone. */
 const byChannel = (t: Copy, start: number) => {
 	const range = t.chart.range(start + 1, 14);
+	const rows = daily.slice(start).map((total, index) => {
+		const day = index + start;
+		const [market = 0, shop = null] = [marketplace[day], retail[day]];
+		return { day: day + 1, values: { store: total - market - (shop ?? 0), marketplace: market, retail: shop } };
+	});
+	const series = channels.map(({ key, tone }) => ({ key, label: t.analytics.channel[key], tone }));
+	const total = daily.slice(start).reduce((sum, amount) => sum + amount, 0);
+	const items = series.map(({ key, label, tone }) => ({
+		label,
+		tone,
+		value: rows.reduce((sum, { values }) => sum + (values[key] ?? 0), 0),
+	}));
 	return {
-		data: daily.slice(start).map((total, index) => {
-			const day = index + start;
-			const [market = 0, shop = null] = [marketplace[day], retail[day]];
-			return {
-				...slot(t, start, day + 1),
-				values: { store: total - market - (shop ?? 0), marketplace: market, retail: shop },
-			};
-		}),
-		series: channels.map(({ key, tone }) => ({ key, label: t.analytics.channel[key], tone })),
-		summary: t.chart.channelSummary(range, t.f.percent(channels[0].share, 0)),
-		caption: t.chart.channelCaption(range),
-		columnLabel: t.chart.date,
-		valueLabel: t.chart.title,
-		detailsLabel: t.chart.amounts,
-		missingLabel: t.chart.closed,
-		formatTick: t.chart.tick,
-		formatValue: t.f.money,
+		items,
+		total,
+		chart: {
+			data: rows.map(({ day, values }) => ({ ...slot(t, start, day), values })),
+			series,
+			summary: t.chart.channelSummary(range, t.f.percent((100 * (items[0]?.value ?? 0)) / total, 0)),
+			caption: t.chart.channelCaption(range),
+			columnLabel: t.chart.date,
+			valueLabel: t.chart.title,
+			detailsLabel: t.chart.amounts,
+			missingLabel: t.chart.closed,
+			formatTick: t.chart.tick,
+			formatValue: t.f.money,
+		},
 	};
 };
 

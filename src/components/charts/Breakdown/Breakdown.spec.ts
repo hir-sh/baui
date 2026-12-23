@@ -1,0 +1,113 @@
+import { bounds } from "@e2e/bounds";
+import { expect, test } from "@e2e/fixture";
+import { painted } from "@e2e/painted";
+import { openUI } from "@e2e/ui";
+import { createElement } from "react";
+
+import Breakdown from "./Breakdown";
+
+const items = [
+	{ label: "Online store", value: 50 },
+	{ label: "Shops", value: 30 },
+	{ label: "Marketplace", value: 20 },
+];
+
+for (const { dir, left, right } of [
+	{ dir: "ltr", left: 0, right: 2 },
+	{ dir: "rtl", left: 2, right: 0 },
+]) {
+	test(`the parts of a bar fill it in proportion, from the start in ${dir}`, async ({ colorScheme, page }) => {
+		await openUI(page, createElement(Breakdown, { items, lang: "en" }), colorScheme, dir);
+		const bar = await bounds(page.locator(".baui-breakdown-parts"));
+		const fills = page.locator(".baui-breakdown-parts > *");
+		await expect(fills).toHaveCount(3);
+		const parts = await Promise.all((await fills.all()).map(async (part) => bounds(part)));
+		expect(parts[left]?.left).toBeCloseTo(bar.left, 0);
+		expect(parts[right]?.right).toBeCloseTo(bar.right, 0);
+		const drawn = parts.reduce((sum, { width }) => sum + width, 0);
+		for (const [index, { value }] of items.entries()) {
+			expect((100 * (parts[index]?.width ?? 0)) / drawn).toBeCloseTo(value, 0);
+		}
+	});
+}
+
+test("a ring starts at the top, runs clockwise and leaves its middle free", async ({ colorScheme, page }) => {
+	const quarters = [
+		{ label: "Paid", value: 50 },
+		{ label: "Open", value: 25 },
+		{ label: "Late", value: 25 },
+	];
+	await openUI(page, createElement(Breakdown, { items: quarters, lang: "en", variant: "ring" }), colorScheme);
+	const ring = await bounds(page.locator(".baui-breakdown-parts"));
+	expect(ring.height).toBeCloseTo(ring.width, 0);
+	const middle = { x: ring.left + ring.width / 2, y: ring.top + ring.height / 2 };
+	const reach = ring.width / 2 - 8;
+	// A pixel on a line of the pattern has another color, so read a short row of them.
+	const colors = async (turn: number) => {
+		const angle = 2 * Math.PI * turn;
+		const row: string[] = [];
+		for (const step of [-3, -2, -1, 0, 1, 2, 3]) {
+			const x = Math.round(middle.x + reach * Math.sin(angle) + step);
+			row.push(await painted(page, x, Math.round(middle.y - reach * Math.cos(angle))));
+		}
+		return row;
+	};
+	const fills = await page
+		.locator(".baui-breakdown-parts > *")
+		.evaluateAll((parts) => parts.map((part) => getComputedStyle(part).backgroundColor.replaceAll(",", "")));
+	expect(fills).not.toContain(await painted(page, Math.round(middle.x), Math.round(middle.y)));
+	expect(await colors(0.25)).toContain(fills[0]);
+	expect(await colors(0.625)).toContain(fills[1]);
+	expect(await colors(0.875)).toContain(fills[2]);
+});
+
+test("a ring prints as a bar with every part", async ({ colorScheme, page }) => {
+	const ring = createElement(Breakdown, { items, lang: "en", total: "$100", variant: "ring" });
+	await openUI(page, ring, colorScheme);
+	await page.emulateMedia({ media: "print" });
+	const bar = await bounds(page.locator(".baui-breakdown-parts"));
+	const total = await bounds(page.locator(".baui-breakdown-total"));
+	expect(total.bottom, "The total stands above the bar").toBeLessThanOrEqual(bar.top);
+	const fills = page.locator(".baui-breakdown-parts > *");
+	const parts = await Promise.all((await fills.all()).map(async (part) => bounds(part)));
+	const drawn = parts.reduce((sum, { width }) => sum + width, 0);
+	for (const [index, { value }] of items.entries()) {
+		await expect(fills.nth(index)).toHaveCSS("print-color-adjust", "exact");
+		expect(parts[index]?.height).toBeCloseTo(bar.height, 0);
+		expect((100 * (parts[index]?.width ?? 0)) / drawn).toBeCloseTo(value, 0);
+	}
+});
+
+test("amounts stay whole and names wrap between words at large text sizes", async ({ colorScheme, page }) => {
+	const breakdown = createElement(Breakdown, {
+		formatValue: (value: number) => `$${String(value)},210.00`,
+		items: [{ label: "Online store and mobile app", value: 32 }, ...items],
+		lang: "en",
+		style: { maxInlineSize: "17rem" },
+		total: "$132,210.00",
+		variant: "ring",
+	});
+	await openUI(
+		page,
+		createElement("div", null, createElement("style", null, "html { font-size: 200% }"), breakdown),
+		colorScheme,
+	);
+	const list = await bounds(page.getByRole("list"));
+	for (const row of await page.getByRole("listitem").all()) {
+		const cells = await row.evaluate((node) =>
+			[...node.children].slice(1).map((cell) => {
+				const range = document.createRange();
+				range.selectNodeContents(cell);
+				const { left, right } = cell.getBoundingClientRect();
+				return { left, right, lines: new Set([...range.getClientRects()].map(({ top }) => top)).size };
+			}),
+		);
+		expect(cells.slice(1).map(({ lines }) => lines)).toEqual([1, 1]);
+		for (const { left, right } of cells) {
+			expect(left).toBeGreaterThanOrEqual(list.left - 0.5);
+			expect(right).toBeLessThanOrEqual(list.right + 0.5);
+		}
+	}
+	const ring = await bounds(page.locator(".baui-breakdown-parts"));
+	expect(ring.right).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+});

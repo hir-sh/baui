@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import * as Ui from "../../../src";
-import { type Delivery, image, products, reorderLevel, states, stockCapacity, today } from "../data";
+import { type Delivery, image, products, reorderLevel, states, stockCapacity, stockHistory, today } from "../data";
 import { dayNumber, iso } from "../format";
 import { icon } from "../icons";
 import { useCopy } from "../locale";
@@ -43,7 +43,8 @@ const Low = ({ onReorder, ordered }: LowProps) => {
 			<Ui.List aria-label={t.stock.low} variant="divided">
 				{products
 					.filter(({ stock }) => stock < reorderLevel)
-					.map(({ id, stock }) => (
+					.map((item) => ({ ...item, history: stockHistory(item) }))
+					.map(({ history, id, stock }) => (
 						<Ui.ListItem
 							key={id}
 							actions={
@@ -70,7 +71,12 @@ const Low = ({ onReorder, ordered }: LowProps) => {
 							}
 							href="#products"
 							media={<img alt="" className="store-thumb" src={image(id)} />}
-							meta={t.stock.left(stock)}
+							meta={
+								<>
+									{t.stock.left(stock)}{" "}
+									<Ui.Sparkline label={t.chart.stockTrend(history[0] ?? 0, stock)} values={history} />
+								</>
+							}
 							title={t.products.names[id]}
 						/>
 					))}

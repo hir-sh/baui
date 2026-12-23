@@ -14,6 +14,8 @@ interface Trend {
 }
 
 type MetricProps = Omit<ComponentPropsWithRef<"dl">, "children"> & {
+	/** Trend under the value, such as a Sparkline with a written label. */
+	chart?: ReactElement | null;
 	/** Decorative icon before the label. */
 	icon?: ReactElement | null;
 	/** Decorative illustration URL for a gradient tile. */
@@ -46,7 +48,7 @@ const fitted = (value: ReactNode): (CSSProperties & Record<"--baui-metric-length
 };
 
 /** Pass formatted values, a decorative image URL and a trend label including direction and period. */
-const Metric = ({ className, icon, image, label, tone, trend, value, ...props }: MetricProps) => (
+const Metric = ({ chart, className, icon, image, label, tone, trend, value, ...props }: MetricProps) => (
 	<dl {...props} className={classes("baui-metric", className)} data-tone={tone}>
 		<div>
 			<dt>
@@ -79,6 +81,7 @@ const Metric = ({ className, icon, image, label, tone, trend, value, ...props }:
 					</span>
 				</dd>
 			)}
+			{chart && <dd className="baui-metric-chart">{chart}</dd>}
 		</div>
 	</dl>
 );

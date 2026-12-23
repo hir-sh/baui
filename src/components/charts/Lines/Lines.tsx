@@ -1,11 +1,10 @@
 import { Fragment, useId } from "react";
 
+import { across, curve, runs } from "@/shared/curve";
 import { beyond, within } from "@/shared/plot";
 import { known } from "@/shared/scale";
 import { comparisonClass, type PlotSeries } from "@/shared/series";
 import type { Plot } from "@/types/chart";
-
-import { across, curve, runs } from "./curve";
 
 interface Mark {
 	index: number;

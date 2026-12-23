@@ -78,6 +78,18 @@ export const chart = {
 	data: sales.data.map((day, index) => ({ ...day, label: days[index] ?? day.label })),
 	formatValue: (value: number) => value.toLocaleString("ar-EG"),
 };
+export const breakdown = {
+	"aria-label": "الإيرادات حسب القناة",
+	formatValue: (value: number) => `${value.toLocaleString("ar-EG")} دولار`,
+	items: [
+		{ label: "المتجر الإلكتروني", value: 32210 },
+		{ label: "المتاجر", value: 12690 },
+		{ label: "السوق الإلكترونية", value: 6296 },
+	],
+	lang: "ar-EG",
+	total: "٥١٬١٩٦ دولار",
+};
+export const sparkline = "ارتفعت الإيرادات من ٢٠٥٠ إلى ٤٩٣٦ دولارًا في ١٤ يومًا";
 export const channels = [
 	{ key: "online", label: "المتجر الإلكتروني" },
 	{ key: "shop", label: "المتاجر" },
