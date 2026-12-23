@@ -46,20 +46,7 @@ const Low = ({ onReorder, ordered }: LowProps) => {
 					.map(({ id, stock }) => (
 						<Ui.ListItem
 							key={id}
-							description={
-								<Ui.Meter
-									aria-label={t.stock.level(t.products.names[id])}
-									high={stockCapacity / 2}
-									low={reorderLevel}
-									max={stockCapacity}
-									optimum={stockCapacity}
-									value={stock}
-								/>
-							}
-							media={<img alt="" className="store-thumb" src={image(id)} />}
-							meta={t.stock.left(stock)}
-							title={t.products.names[id]}
-							trailing={
+							actions={
 								<Ui.Button
 									disabled={ordered.has(id)}
 									variant="secondary"
@@ -71,6 +58,20 @@ const Low = ({ onReorder, ordered }: LowProps) => {
 									<Ui.VisuallyHidden> {t.products.names[id]}</Ui.VisuallyHidden>
 								</Ui.Button>
 							}
+							description={
+								<Ui.Meter
+									aria-label={t.stock.level(t.products.names[id])}
+									high={stockCapacity / 2}
+									low={reorderLevel}
+									max={stockCapacity}
+									optimum={stockCapacity}
+									value={stock}
+								/>
+							}
+							href="#products"
+							media={<img alt="" className="store-thumb" src={image(id)} />}
+							meta={t.stock.left(stock)}
+							title={t.products.names[id]}
 						/>
 					))}
 			</Ui.List>

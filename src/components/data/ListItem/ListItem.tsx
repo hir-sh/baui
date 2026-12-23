@@ -1,10 +1,30 @@
-import type { ComponentPropsWithRef, MouseEventHandler, ReactElement, ReactNode } from "react";
+import {
+	type AnchorHTMLAttributes,
+	type ButtonHTMLAttributes,
+	type ComponentPropsWithRef,
+	createElement,
+	type MouseEventHandler,
+	type ReactElement,
+	type ReactNode,
+	type Ref,
+} from "react";
 
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
 import type { ToneName } from "@/shared/tones";
+import type { ButtonProps } from "@/types/actions";
+
+type Target = HTMLAnchorElement | HTMLButtonElement;
+
+// The row sets its own content, destination, click and state.
+type RowAttributes = Omit<
+	AnchorHTMLAttributes<Target> & ButtonHTMLAttributes<Target>,
+	"children" | "disabled" | "href" | "onClick"
+> & { [Key in "command" | "commandfor"]?: ButtonProps[Key] | undefined } & { ref?: Ref<Target> | undefined };
 
 type ListItemProps = Omit<ComponentPropsWithRef<"li">, "onClick" | "title"> & {
+	/** Controls beside the link or button, such as an IconButton that opens a Menu. They keep their own press and focus, and take a line of their own when space is short. */
+	actions?: ReactNode;
 	/** Marks a row that needs attention with a stripe in this tone. Pair it with a status Badge that says why. */
 	attention?: ToneName;
 	/** Shows a chevron at the end, for rows that open a detail view. */
@@ -13,19 +33,21 @@ type ListItemProps = Omit<ComponentPropsWithRef<"li">, "onClick" | "title"> & {
 	description?: ReactNode;
 	/** Mutes the title and turns off the button, or turns the link into plain text. */
 	disabled?: boolean;
-	/** Makes the whole row a link. Keep trailing content free of controls. */
+	/** Makes the whole row a link. Keep trailing content free of controls and put them in actions. */
 	href?: string;
 	/** Leading IconTile, Avatar or thumbnail. Hide it from screen readers when the title says the same. */
 	media?: ReactNode;
 	/** Small line after the description, such as a date or a channel. */
 	meta?: ReactNode;
-	/** Makes the whole row a button when there is no href. Keep trailing content free of controls. */
-	onClick?: MouseEventHandler<HTMLAnchorElement | HTMLButtonElement> | undefined;
+	/** Makes the whole row a button when there is no href. Keep trailing content free of controls and put them in actions. */
+	onClick?: MouseEventHandler<Target> | undefined;
+	/** Attributes of the link or button inside, such as target or download. Without href they make the row a button, so command and commandfor open a Dialog without scripts. A disabled link is plain text and takes none of them. Other props go to the li. */
+	rowProps?: RowAttributes | undefined;
 	/** Marks the current row, such as the open conversation. */
 	selected?: boolean;
 	/** First line of the row. A link or button row is named by all its text, title first. Use children for a label with its own markup, such as a Switch. */
 	title?: ReactNode;
-	/** End content: a Badge, a time or, on a row without href and onClick, a control. */
+	/** End content: a Badge, a time or, on a row without href, onClick and rowProps, a control. */
 	trailing?: ReactNode;
 };
 
@@ -45,42 +67,36 @@ const part = (children: ReactNode, className: string) =>
 // Data attributes are present for true and absent otherwise, so CSS can test presence.
 const flag = (on: boolean | undefined) => (on === true ? "" : undefined);
 
-interface RowProps {
-	body: ReactNode;
-	disabled: boolean | undefined;
-	href: string | undefined;
-	onClick: ListItemProps["onClick"];
-	selected: boolean | undefined;
-}
+type RowProps = { [Key in "disabled" | "href" | "onClick" | "rowProps" | "selected"]: ListItemProps[Key] };
+
+const linkRow = ({ href, selected }: RowProps) =>
+	({ "aria-current": selected === true ? "page" : undefined, href }) as const;
+const buttonRow = ({ disabled, selected }: RowProps) =>
+	({ "aria-current": selected, disabled, type: "button" }) as const;
 
 // A link, a button or a plain row, named by its text. A disabled link becomes plain text, out of the tab order.
-const row = ({ body, disabled, href, onClick, selected }: RowProps) => {
-	const plain = <div className="baui-list-row">{body}</div>;
-	if (href !== undefined) {
-		return disabled === true ? (
-			plain
-		) : (
-			<a
-				aria-current={selected === true ? "page" : undefined}
-				className="baui-list-row"
-				href={href}
-				onClick={onClick}
-			>
-				{body}
-			</a>
-		);
+const row = (props: RowProps, body: ReactNode) => {
+	const { disabled, href, onClick, rowProps } = props;
+	const link = href !== undefined;
+	if (link ? disabled === true : onClick === undefined && rowProps === undefined) {
+		return <div className="baui-list-row">{body}</div>;
 	}
-	return onClick === undefined ? (
-		plain
-	) : (
-		<button aria-current={selected} className="baui-list-row" disabled={disabled} type="button" onClick={onClick}>
-			{body}
-		</button>
+	// JSX would need a branch for each, because a ref to a link does not fit a button.
+	return createElement(
+		link ? "a" : "button",
+		{
+			...(link ? linkRow(props) : buttonRow(props)),
+			...rowProps,
+			className: classes("baui-list-row", rowProps?.className),
+			onClick,
+		},
+		body,
 	);
 };
 
-/** One row of a List: media, a title with details, and trailing content. The whole row is a link, a button or static. */
+/** One row of a List: media, a title with details, trailing content and actions. The whole row is a link, a button or static. */
 const ListItem = ({
+	actions,
 	attention,
 	chevron,
 	children,
@@ -91,12 +107,13 @@ const ListItem = ({
 	media,
 	meta,
 	onClick,
+	rowProps,
 	selected,
 	title,
 	trailing,
 	...props
 }: ListItemProps): ReactElement => {
-	const interactive = href !== undefined || onClick !== undefined;
+	const interactive = [href, onClick, rowProps].some((prop) => prop !== undefined);
 	const body = (
 		<>
 			{part(media, "baui-list-media")}
@@ -118,7 +135,8 @@ const ListItem = ({
 			data-selected={flag(selected)}
 			data-tone={attention}
 		>
-			{row({ body, disabled, href, onClick, selected })}
+			{row({ disabled, href, onClick, rowProps, selected }, body)}
+			{filled(actions) && <div className="baui-list-actions">{actions}</div>}
 		</li>
 	);
 };

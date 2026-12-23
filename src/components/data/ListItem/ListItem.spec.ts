@@ -1,9 +1,13 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, inline } from "@e2e/bounds";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
+import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
-import { createElement as h } from "react";
+import type { Page } from "@playwright/test";
+import { type ComponentProps, createElement as h } from "react";
 
+import Button from "@/components/actions/Button";
+import IconButton from "@/components/actions/IconButton";
 import Badge from "@/components/data/Badge";
 import List from "@/components/data/List";
 
@@ -126,17 +130,16 @@ test("the current row has its own fill, or an outline in forced colors, in both 
 	// Forced colors replace fills with Canvas, so the current row shows a Highlight outline instead.
 	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
 	for (const variant of ["cards", "divided"] as const) {
-		const marks = await page
-			.getByRole("list", { name: variant })
-			.locator(".baui-list-item")
-			.evaluateAll(
-				(items, outline) =>
-					items.map((item) => {
-						const style = getComputedStyle(item);
-						return outline ? style.outlineStyle : style.backgroundColor;
-					}),
-				forced,
-			);
+		const items = page.getByRole("list", { name: variant }).locator(".baui-list-item");
+		const marks = await items.evaluateAll(
+			(nodes, outline) =>
+				nodes.map((item) =>
+					outline
+						? getComputedStyle(item).outlineStyle
+						: getComputedStyle(item.firstElementChild ?? item, "::before").backgroundColor,
+				),
+			forced,
+		);
 		expect(marks[1]).not.toBe(marks[0]);
 	}
 });
@@ -151,7 +154,7 @@ test("rows show hover, keyboard focus, the current row and a disabled row apart"
 	);
 	await openUI(page, rows, colorScheme);
 	const morning = page.getByRole("link", { name: "Morning post" });
-	const fill = () => morning.evaluate((element) => getComputedStyle(element).backgroundColor);
+	const fill = () => morning.evaluate((element) => getComputedStyle(element, "::before").backgroundColor);
 	const rest = await fill();
 	const hovers = await page.evaluate(() => matchMedia("(hover: hover)").matches);
 	await morning.hover();
@@ -167,4 +170,80 @@ test("rows show hover, keyboard focus, the current row and a disabled row apart"
 	await expect(page.getByRole("link", { name: "Old reel" })).toHaveCount(0);
 	const ink = (text: string) => page.getByText(text).evaluate((element) => getComputedStyle(element).color);
 	expect(await ink("Old reel")).not.toBe(await ink("Morning post"));
+});
+
+const inboxRow = (props: ComponentProps<typeof ListItem> = {}) =>
+	h(ListItem, {
+		actions: h(IconButton, { "aria-label": "More for Weekly digest", variant: "quiet" }, "⋯"),
+		description: "Newsletter agent",
+		href: "#digest",
+		title: "Weekly digest",
+		...props,
+	});
+
+// What a press hits at this distance from the item's start, or from its end when negative.
+const pressed = async (page: Page, dir: string, inset: number) => {
+	const { bottom, left, right, top } = await bounds(page.getByRole("listitem"));
+	const x = (inset < 0 ? right - left : 0) + inset;
+	const point = [dir === "rtl" ? right - x : left + x, (top + bottom) / 2] as const;
+	return page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest("a, button")?.tagName, point);
+};
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`the whole row opens and its action stays separate in ${dir}`, async ({ colorScheme, page }) => {
+		const props = { "aria-label": "Runs", style: { maxWidth: "20rem" }, variant: "cards" } as const;
+		await openUI(page, h(List, props, inboxRow({ attention: "warning" })), colorScheme, dir);
+		const action = page.getByRole("button", { name: "More for Weekly digest" });
+		await checkTarget(action);
+		const { end, start } = inline(await bounds(action), dir);
+		expect(start).toBeGreaterThan(inline(await bounds(page.getByText("Newsletter agent")), dir).end - 1);
+		const inset = inline(await bounds(page.getByRole("listitem")), dir).end - end;
+		expect(Math.abs(inset - 12), "12px, plus a border in forced colors").toBeLessThanOrEqual(1);
+		expect(await pressed(page, dir, 6), "The attention stripe").toBe("A");
+		expect(await pressed(page, dir, -4), "Past the action").toBe("A");
+		expect(await pressed(page, dir, -30)).toBe("BUTTON");
+	});
+}
+
+test("hover fills the whole item under its action, and focus reaches the link first", async ({ colorScheme, page }) => {
+	await openUI(page, h(List, { "aria-label": "Runs", variant: "cards" }, inboxRow()), colorScheme);
+	const link = page.getByRole("link", { name: "Weekly digest" });
+	const item = await bounds(page.getByRole("listitem"));
+	const fill = (x: number) => painted(page, x, item.top + 5);
+	const rest = await fill(item.left + 40);
+	await link.hover();
+	const [hovers, forced] = await page.evaluate(() =>
+		["(hover: hover)", "(forced-colors: active)"].map((query) => matchMedia(query).matches),
+	);
+	const near = await fill(item.left + 40);
+	expect(near !== rest).toBe(hovers === true && forced !== true);
+	expect(await fill(item.right - 40)).toBe(near);
+	await page.keyboard.press("Tab");
+	await checkFocus(link);
+	await page.keyboard.press("Tab");
+	await checkFocus(page.getByRole("button", { name: "More for Weekly digest" }));
+});
+
+test("wide actions take their own line before the text gets too narrow", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const actions = h(Button, { variant: "secondary" }, "Order more bags");
+	const list = (width: string) =>
+		h(List, { "aria-label": width, style: { width }, variant: "divided" }, inboxRow({ actions }));
+	await openUI(page, h("div", null, list("16rem"), list("30rem")), colorScheme);
+	const measure = async (name: string) => {
+		const row = page.getByRole("list", { name });
+		return Promise.all([bounds(row.getByRole("link")), bounds(row.getByRole("button"))]);
+	};
+	const [narrowLink, below] = await measure("16rem");
+	expect(below.top).toBeGreaterThanOrEqual(narrowLink.bottom - 1);
+	const [wideLink, beside] = await measure("30rem");
+	expect(beside.left - wideLink.right, "Clear of the text").toBeCloseTo(12, 0);
+});
+
+test("a row opens a dialog through its own attributes", async ({ colorScheme, page }) => {
+	const row = h(ListItem, { rowProps: { command: "show-modal", commandfor: "run" }, title: "Weekly digest" });
+	const dialog = h("dialog", { "aria-label": "Run details", id: "run" }, "Finished at 07:04");
+	await openUI(page, h("div", null, h(List, { "aria-label": "Runs" }, row), dialog), colorScheme);
+	await page.getByRole("button", { name: "Weekly digest" }).click();
+	await expect(page.getByRole("dialog", { name: "Run details" })).toBeVisible();
 });

@@ -1,10 +1,17 @@
 import { example, translated } from "@stories/example";
 import { fn } from "storybook/test";
 
+import Button from "@/components/actions/Button";
+import IconButton from "@/components/actions/IconButton";
+import Menu from "@/components/actions/Menu";
+import MenuItem from "@/components/actions/MenuItem";
 import Badge from "@/components/data/Badge";
 import List from "@/components/data/List";
+import Dialog from "@/components/feedback/Dialog";
 import Switch from "@/components/forms/Switch";
+import Heading from "@/components/foundations/Heading";
 import Icon from "@/components/foundations/Icon";
+import VisuallyHidden from "@/components/foundations/VisuallyHidden";
 import IconTile from "@/components/media/IconTile";
 
 import ListItem from "./ListItem";
@@ -83,5 +90,71 @@ export const States = {
 				<Switch label="Agent switched on" defaultChecked />
 			</ListItem>
 		</List>
+	),
+};
+
+const more = (
+	<Icon>
+		<path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} />
+	</Icon>
+);
+
+/** Rows that open and keep their own controls apart. The first one is a link with a menu, the second opens a dialog without scripts. The third is a download without controls. */
+export const Actions = {
+	render: () => (
+		<>
+			<List variant="cards">
+				<ListItem
+					actions={
+						<>
+							<IconButton
+								aria-haspopup="menu"
+								aria-label="More for Weekly digest"
+								popoverTarget="digest-menu"
+								variant="quiet"
+							>
+								{more}
+							</IconButton>
+							<Menu aria-label="More for Weekly digest" id="digest-menu" popover="auto">
+								<MenuItem>Rename</MenuItem>
+								<MenuItem>Archive</MenuItem>
+							</Menu>
+						</>
+					}
+					description="Newsletter agent"
+					href="#run-1"
+					media={sparkle}
+					meta="Mon 07:00"
+					title="Weekly digest"
+				/>
+				<ListItem
+					actions={
+						<Button variant="secondary">
+							Run again<VisuallyHidden> Website check</VisuallyHidden>
+						</Button>
+					}
+					attention="warning"
+					description="Skipped because the usage limit was reached"
+					media={sparkle}
+					rowProps={{ command: "show-modal", commandfor: "check-details" }}
+					title="Website check"
+					trailing={<Badge tone="warning">Skipped</Badge>}
+				/>
+				<ListItem
+					description="Text file, 1 KB"
+					href="data:text/plain,Report"
+					media={calendar}
+					rowProps={{ download: "report.txt" }}
+					title="December report"
+				/>
+			</List>
+			<Dialog aria-labelledby="check-title" id="check-details">
+				<Heading id="check-title">Website check</Heading>
+				<p>The check starts again tomorrow at 07:00.</p>
+				<form method="dialog">
+					<Button type="submit">Close</Button>
+				</form>
+			</Dialog>
+		</>
 	),
 };
