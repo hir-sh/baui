@@ -25,13 +25,17 @@ const scaleLabels = (ticks: Planned["ticks"]) => (
 	</div>
 );
 
+// A label at either end of the plot, where the dates of a line start and stop.
+const edges: Partial<Record<number, string>> = { 0: "start", 1: "end" };
+
 const tickLabels = (rows: ReturnType<typeof tickRows>, bars: boolean) => (
 	<div key={String(bars)} aria-hidden="true" className="baui-chart-ticks" data-bars={bars}>
 		{rows.map(({ label, text, tick }, index) => {
-			const style = { insetInlineStart: percent(100 * position(index, rows.length, bars)) };
+			const share = position(index, rows.length, bars);
+			const style = { insetInlineStart: percent(100 * share) };
 			return (
 				tick !== undefined && (
-					<span key={label} data-tick={tick} style={style}>
+					<span key={label} data-edge={edges[share]} data-tick={tick} style={style}>
 						{text}
 					</span>
 				)

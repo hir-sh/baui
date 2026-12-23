@@ -1,13 +1,18 @@
 import type { ChartProps } from "@/types/chart";
 
 // Room under the plot, in rem: in a chart that hides minor labels, and in a wide one.
-const narrow = 12.5;
+const narrow = 13;
 const wide = 32;
+
+// A few labels are enough to read a period. Only a week shows all of its days.
+const most = 6;
+const week = 7;
 
 // Every how many samples a label fits. Long labels wrap after about ten letters.
 const every = (labels: readonly string[], room: number) => {
-	const width = 0.5 + 0.42 * Math.min(10, Math.max(...labels.map(({ length }) => length)));
-	return Math.ceil(labels.length / Math.max(1, Math.floor(room / width)));
+	const width = 0.5 + 0.45 * Math.min(10, Math.max(...labels.map(({ length }) => length)));
+	const fits = Math.max(1, Math.floor(room / width));
+	return Math.ceil(labels.length / Math.min(fits, labels.length > week ? most : week));
 };
 
 /** The labels under the plot. If no row asks for one, evenly spaced rows get them, as many as fit. */

@@ -12,19 +12,11 @@ const data = [
 ];
 
 for (const dir of ["ltr", "rtl"] as const) {
-	test(`long scale labels stay beside the plot, and only zero has a solid line (${dir})`, async ({
-		colorScheme,
-		page,
-	}) => {
+	test(`long scale labels stay beside the plot, each at its line (${dir})`, async ({ colorScheme, page }) => {
 		await openUI(page, createElement(Chart, { ...unscaled, data, dir, variant: "bar" }), colorScheme);
 		const plot = inline(await bounds(page.locator(".baui-chart-plot")), dir);
 		const label = inline(await bounds(page.locator(".baui-chart-scale span").first()), dir);
 		expect(plot.start - label.end, "Close to the longest label, clear of it").toBeCloseTo(10, 0);
-		await expect(page.locator(".baui-chart-zero")).toHaveCSS("border-bottom-style", "solid");
-		const styles = await page
-			.locator(".baui-chart-axis div")
-			.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).borderBottomStyle));
-		expect(new Set(styles)).toEqual(new Set(["dashed"]));
 		const middles = async (part: string, edge: number) =>
 			page.locator(part).evaluateAll(
 				(parts, share) =>

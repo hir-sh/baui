@@ -21,7 +21,7 @@
 	min-block-size: var(--baui-target);
 	padding: var(--baui-space-10) var(--baui-space-12);
 	margin-inline-start: calc(-1 * var(--baui-space-12));
-	font-size: var(--baui-text-md);
+	font-size: var(--baui-text-control);
 	font-weight: var(--baui-weight-560);
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);

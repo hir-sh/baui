@@ -127,7 +127,7 @@ test("names the figure with the summary and keeps native attributes, refs and st
 	expect(figure.querySelector(".baui-chart-scale")).toHaveTextContent("0 W100 W200 W");
 	expect(figure.querySelector(".baui-chart-scale")).toHaveAttribute("aria-hidden", "true");
 	expect(figure.querySelector(".baui-chart-ticks")).toHaveAttribute("aria-hidden", "true");
-	expect(layers?.querySelectorAll(".baui-chart-axis [data-base=true]")).toHaveLength(1);
+	expect(layers?.querySelectorAll(".baui-chart-axis > div")).toHaveLength(3);
 	expect(plot?.querySelector(".baui-chart-readout")).toBeNull();
 	expect(plot).toContainElement(screen.getByRole("slider", { name: series.valueLabel }));
 });

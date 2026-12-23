@@ -7,17 +7,15 @@ import Chart from "@/components/charts/Chart";
 import Axis from "./Axis";
 
 test.each([
-	[-1, undefined, "true"],
-	[0, undefined, "true"],
-	[40, "40%", "false"],
-	[100, "100%", "false"],
-	[101, undefined, "false"],
-])("a zero line at %s is drawn once, inside the plot", (baseline, zero, base) => {
+	[-1, undefined],
+	[0, undefined],
+	[40, "40%"],
+	[100, "100%"],
+	[101, undefined],
+])("a zero line at %s is drawn once, inside the plot", (baseline, zero) => {
 	const { container } = render(<Axis baseline={baseline} ticks={[{ label: "Low", level: 0 }]} />);
 	expect(container.querySelector<HTMLElement>(".baui-chart-zero")?.style.insetBlockEnd).toBe(zero);
-	const line = container.querySelector<HTMLElement>(".baui-chart-axis div");
-	expect(line).toHaveAttribute("data-base", base);
-	expect(line).toHaveStyle({ insetBlockEnd: "0%" });
+	expect(container.querySelector(".baui-chart-axis div")).toHaveStyle({ insetBlockEnd: "0%" });
 });
 
 test("signed values share a zero line, including a negative-only period", () => {
@@ -42,7 +40,6 @@ test("signed values share a zero line, including a negative-only period", () => 
 		/>,
 	);
 	expect(container.querySelector(".baui-chart-zero")).toHaveStyle({ insetBlockEnd: "25%" });
-	expect(container.querySelector("[data-base=true]"), "The base is dashed when zero sits above it").toBeNull();
 	expect(container.querySelector("figcaption")).toHaveTextContent("PowerPrevious week");
 	const [positive, negative] = container.querySelectorAll(".baui-chart-bars .baui-chart-fill");
 	expect(positive).toHaveStyle({ insetBlockEnd: "25%", blockSize: "50%" });
@@ -61,18 +58,16 @@ const ticks = (names: readonly string[], tick?: "major") => {
 };
 const month = Array.from({ length: 31 }, (_, index) => `Dec ${String(index + 1)}`);
 
-test("rows without a tick get evenly spaced labels, as many as fit", () => {
+test("rows without a tick get evenly spaced labels, a few of them", () => {
 	const week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 	expect(ticks(week), "A week fits on a phone").toEqual(week);
 	expect(ticks(month), "A month keeps every other label on a phone").toEqual([
 		"Dec 1",
-		"(Dec 5)",
-		"Dec 9",
-		"(Dec 13)",
-		"Dec 17",
-		"(Dec 21)",
+		"(Dec 7)",
+		"Dec 13",
+		"(Dec 19)",
 		"Dec 25",
-		"(Dec 29)",
+		"(Dec 31)",
 	]);
 	const long = ["Online store", "Marketplace", "Shops in train stations"];
 	expect(ticks(long), "Long names wrap").toEqual(["Online store", "(Marketplace)", "Shops in train stations"]);

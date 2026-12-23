@@ -101,6 +101,36 @@ for (const { dates, dir, major } of [
 	});
 }
 
+for (const dir of ["ltr", "rtl"] as const) {
+	test(`the outer dates of a line stand inside the plot, clear of the next ones (${dir})`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		const chart = (month: string) => {
+			const data = Array.from({ length: 14 }, (_, index) => ({
+				label: `${month} ${String(index + 1)}`,
+				tick: [0, 4, 8, 13].includes(index) ? ("major" as const) : undefined,
+				value: index,
+			}));
+			return createElement(Panel, { dir }, createElement(Chart, { ...unscaled, data }));
+		};
+		const plot = page.locator(".baui-chart-plot");
+		const dates = async () => {
+			const boxes = await Promise.all((await page.locator(".baui-chart-ticks span").all()).map(bounds));
+			return boxes.toSorted((one, other) => one.left - other.left);
+		};
+		await openUI(page, chart("Dec"), colorScheme);
+		const [short, area] = [await dates(), await bounds(plot)];
+		expect(short[0]?.left).toBeCloseTo(area.left, 0);
+		expect(short.at(-1)?.right).toBeCloseTo(area.right, 0);
+		await openUI(page, chart("Sept."), colorScheme);
+		const long = await dates();
+		const gaps = long.slice(1).map((box, index) => box.left - (long[index]?.right ?? 0));
+		expect(Math.min(...gaps)).toBeGreaterThan(4);
+	});
+}
+
 test("labels longer than half the chart break instead of overlapping at 200% text", async ({ colorScheme, page }) => {
 	const data = ["Wednesday", "Thursday", "Friday"].map((label) => ({ label, tick: "major" as const, value: 40 }));
 	const chart = createElement(Chart, { ...labels, data, formatValue: String });
@@ -171,7 +201,8 @@ test("the limit crosses the bars at its value, dashed like the sample in its not
 	const plot = await bounds(page.locator(".baui-chart-plot"));
 	const tuesday = await bounds(page.locator(".baui-chart-bars > div").nth(1).locator("span").first());
 	expect(Math.abs((line.top + line.bottom) / 2 - tuesday.top)).toBeLessThan(1);
-	expect([line.left, line.width]).toEqual([plot.left, plot.width]);
+	expect(line.left).toBe(plot.left);
+	expect(line.width - plot.width, "It ends with the grid").toBeCloseTo(8, 0);
 	await expect(page.locator(".baui-chart-limit"), "The line prints").toHaveCSS("print-color-adjust", "exact");
 	const looks = await page.locator(".baui-chart-limit").evaluate((limit) => {
 		const note = getComputedStyle(limit.closest("figure")?.querySelector(".baui-chart-note") ?? limit, "::before");

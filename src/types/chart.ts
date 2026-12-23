@@ -19,7 +19,7 @@ type Series =
 	| {
 			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out. */
 			data: readonly (Point & { comparison?: number | null | undefined })[];
-			/** Name of the dashed comparison series, e.g. "Last year". Required when points have comparison values. */
+			/** Name of the dotted comparison series, e.g. "Last year". Required when points have comparison values. */
 			comparisonLabel: string;
 			series?: never;
 			stacked?: never;
@@ -52,7 +52,7 @@ export type ChartNames =
 	| {
 			/** Name of the main series, as on the Chart. */
 			valueLabel: string;
-			/** Name of the dashed comparison, as on the Chart. */
+			/** Name of the dotted comparison, as on the Chart. */
 			comparisonLabel?: string | undefined;
 			series?: never;
 	  }

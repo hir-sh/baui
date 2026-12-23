@@ -1,6 +1,6 @@
 .baui-chart-zero {
 	position: absolute;
-	inset-inline: 0;
+	inset-inline: 0 calc(-1 * var(--baui-chart-end));
 	border-block-end: 1px solid var(--baui-edge);
 }
 
@@ -11,12 +11,8 @@
 
 .baui-chart-axis div {
 	position: absolute;
-	inset-inline: 0;
-	border-block-end: 1px dashed color-mix(in srgb, var(--baui-ink) 12%, transparent);
-
-	&:where([data-base="true"]) {
-		border-block-end-style: solid;
-	}
+	inset-inline: 0 calc(-1 * var(--baui-chart-end));
+	border-block-end: 1px solid var(--baui-line);
 }
 
 @media (forced-colors: active) {

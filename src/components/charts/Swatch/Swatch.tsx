@@ -16,7 +16,7 @@ const Swatch = ({ bars, entry }: SwatchProps) =>
 		/>
 	) : (
 		<svg aria-hidden="true" className="baui-chart-swatch" viewBox="0 0 20 4">
-			<path className={comparisonClass(entry) ?? "baui-chart-line"} d="M2 2H18" data-tone={entry.tone} />
+			<path className={comparisonClass(entry) ?? "baui-chart-line"} d="M1.5 2H18.5" data-tone={entry.tone} />
 		</svg>
 	);
 
