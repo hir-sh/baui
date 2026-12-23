@@ -173,7 +173,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | Never remove the outline                                                   | Write time | stylelint `outline: none` and `outline: 0`                            |
 | Hover must not hide the focus ring                                         | Rendered   | States: hover with focus at 390 and 1440                              |
 | Look-alike controls share chevron, radius, height, padding and centering   | Rendered   | Family: compared with Select, Input, Checkbox and Tooltip (see below) |
-| Chevrons and triangles come only from the shared `--baui-chevron` mask     | Write time | stylelint and ESLint `baui/no-drawn-chevron` (see below)              |
+| Chevrons and triangles come only from the shared `--baui-chevron` mask     | Write time | stylelint and ESLint `baui/no-drawn-chevron`, one exception (below)   |
 | A field's hover outline equals its focus outline                           | Rendered   | State: hover and focus at 390 and 1440                                |
 | An invalid field shows one error outline, as wide as the focus outline     | Rendered   | State: invalid at rest, hovered and focused                           |
 | A hover fill keeps even room around its content, never touching it         | Rendered   | Hover: insets of the fill and its cell at 390 and 1440                |
@@ -213,7 +213,7 @@ On its own a field is about 50px tall. In a row with an action it takes the acti
 
 **Rest** passes a story that sets `open`, `defaultOpen`, `highlighted` or `defaultHighlighted`.
 
-**`baui/no-drawn-chevron`** finds turned borders and squares, border triangles, clip paths with three or six points, arrowhead characters, and svg paths of two mirrored strokes, open or filled with a right angle at the tip. A path that uses other commands, such as `h` or `v`, passes, so reviewers still look at new icons.
+**`baui/no-drawn-chevron`** finds turned borders and squares, border triangles, clip paths with three or six points, arrowhead characters, and svg paths of two mirrored strokes, open or filled with a right angle at the tip. A path that uses other commands, such as `h` or `v`, passes, so reviewers still look at new icons. The one exception is the plain Select in browsers without base-select, such as Firefox: `Icon.css` draws the same shape there with two gradients, because a mask would hide the label. The rule does not see gradients. Never draw another chevron this way.
 
 ## Data and images
 

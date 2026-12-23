@@ -62,6 +62,21 @@ export const inkOffset = async (control: Locator) => {
 	return (Math.min(...rows) + Math.max(...rows) + 1) / 2 - shot.height / 2;
 };
 
+// How many rows a control's label spans from its highest to its lowest ink, in CSS pixels.
+export const inkHeight = async (control: Locator) => {
+	const shot = await shoot(control);
+	const rows = inkRows(shot, shot.width / 4, (shot.width * 3) / 4);
+	return Math.max(...rows) - Math.min(...rows) + 1;
+};
+
+// Whether the middle third of a control shows ink between two distances from its end edge, in CSS pixels.
+export const inkNearEnd = async (control: Locator, from: number, to: number) => {
+	const shot = await shoot(control);
+	const rtl = await control.evaluate((element) => getComputedStyle(element).direction === "rtl");
+	const rows = rtl ? inkRows(shot, from, to) : inkRows(shot, shot.width - to, shot.width - from);
+	return rows.some((row) => Math.abs(row + 0.5 - shot.height / 2) < shot.height / 6);
+};
+
 // Columns of the row that a label must leave blank: from its own box to the chevron's stroke, and past the trigger.
 // Hidden is how much of the label's width the trigger does not show, although the row has space for it.
 const compactParts = (row: Element) => {
