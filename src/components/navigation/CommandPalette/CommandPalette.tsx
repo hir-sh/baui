@@ -15,6 +15,7 @@ import Dialog from "@/components/feedback/Dialog";
 import Input from "@/components/forms/Input";
 import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
+import { direct } from "@/shared/events";
 
 import { travel } from "./keys";
 import { type CommandGroup, type Found, search } from "./search";
@@ -95,6 +96,12 @@ const keys = (onKeyDown: CommandPaletteProps["onKeyDown"]) => (event: KeyboardEv
 	}
 };
 
+// The next search starts empty once the palette closes, but not when a dialog inside it does.
+const clear = (update: (value: string) => void) =>
+	direct(() => {
+		update("");
+	});
+
 /**
  * Search pages and actions from anywhere, in a modal with grouped results. Arrow keys move between
  * the search field and the results, and Enter in the field opens the first result. Searching needs
@@ -134,7 +141,7 @@ const CommandPalette = ({
 			{...props}
 			className={classes("baui-command-palette", className)}
 			onClose={(event) => {
-				update("");
+				clear(update)(event);
 				onClose?.(event);
 			}}
 			onKeyDown={keys(onKeyDown)}

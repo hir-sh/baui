@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { classes } from "@/shared/classes";
+import { direct } from "@/shared/events";
 
 type TooltipProps = Omit<ComponentPropsWithRef<"button">, "popoverTarget" | "popoverTargetAction" | "type"> & {
 	/** Short, non-interactive help. It also describes the button. */
@@ -121,7 +122,9 @@ const Tooltip = ({
 				id={id}
 				popover="hint"
 				role="tooltip"
-				onToggle={onToggle}
+				onToggle={(event) => {
+					direct(onToggle)(event);
+				}}
 			>
 				<span>{tip}</span>
 			</span>
