@@ -1,5 +1,5 @@
 .baui-list-item {
-	--baui-list-pad: var(--baui-space-12);
+	--baui-list-side: var(--baui-space-12);
 	position: relative;
 	min-inline-size: 0;
 	container-type: inline-size;
@@ -10,30 +10,39 @@
 	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
 
+	/* The row and its actions share a line while the text keeps a readable width. */
+	&:has(> .baui-list-actions) {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: var(--baui-space-6);
+		align-items: center;
+	}
+
 	.baui-list[data-variant="cards"] > & {
 		background: var(--baui-panel);
 		box-shadow: var(--baui-shadow);
 	}
 
 	.baui-list[data-variant="divided"] > & {
-		--baui-list-pad: var(--baui-space-12) 0;
+		--baui-list-side: 0rem;
+		column-gap: var(--baui-space-12);
 		border-radius: 0;
 	}
 
-	/* A pill inside the row edge marks attention without cutting the corners. */
-	&[data-tone]::before {
+	/* A pill inside the row edge marks attention without cutting the corners. It comes last, so no fill covers it. */
+	&[data-tone]::after {
 		position: absolute;
 		inset-block: var(--baui-space-12);
 		inset-inline-start: var(--baui-space-4);
 		inline-size: var(--baui-space-4);
+		pointer-events: none;
 		content: "";
 		background: var(--baui-tone-solid);
 		border-radius: var(--baui-pill);
 	}
 
-	/* As specific as the card fill and after it, so a selected card shows the fill too. */
-	.baui-list > &[data-selected] {
-		background: var(--baui-soft);
+	&[data-selected] {
+		--baui-list-fill: var(--baui-soft);
 	}
 
 	/* Muted, not faded, so a disabled link turned plain text keeps readable contrast. */
@@ -52,16 +61,41 @@
 	}
 }
 
+/* One fill for the whole item, behind the text and the actions. The press reaches as far. */
+.baui-list-row:where(a[href], button:enabled, [data-selected] > *) {
+	isolation: isolate;
+
+	&::before {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		content: "";
+		background: var(--baui-list-fill, transparent);
+		border-radius: inherit;
+		corner-shape: inherit;
+	}
+}
+
+/* The text of divided rows starts at the edge. Shadows widen their fill, so it keeps room beside the text without making the page scroll. */
+.baui-list[data-variant="divided"] .baui-list-row::before {
+	border-radius: var(--baui-surface-radius);
+	box-shadow:
+		calc(-1 * var(--baui-space-12)) 0 var(--baui-list-fill, transparent),
+		var(--baui-space-12) 0 var(--baui-list-fill, transparent);
+}
+
 /* Margins, not gaps, space the parts, so a missing part leaves no gap behind. */
 .baui-list-row {
 	box-sizing: border-box;
 	display: grid;
+	flex: 1 1 calc(9.5rem + 3 * var(--baui-list-side));
 	grid-template-areas: "media text trailing chevron";
 	grid-template-columns: auto minmax(0, 1fr) auto auto;
 	align-items: center;
 	inline-size: 100%;
+	min-inline-size: 0;
 	min-block-size: var(--baui-target);
-	padding: var(--baui-list-pad);
+	padding: var(--baui-space-12) var(--baui-list-side);
 	margin: 0;
 	font: inherit;
 	color: inherit;
@@ -71,6 +105,11 @@
 	border: 0;
 	border-radius: inherit;
 	corner-shape: inherit;
+
+	/* Room for the media, the padding and the stripe, so the text beside the actions stays readable. */
+	&:where(:has(> .baui-list-media)) {
+		flex-basis: calc(11rem + 3 * var(--baui-list-side));
+	}
 
 	/* The content starts clear of the attention stripe. */
 	[data-tone] > & {
@@ -86,18 +125,36 @@
 
 		@media (hover: hover) {
 			&:hover {
-				background: var(--baui-hover);
+				--baui-list-fill: var(--baui-hover);
 			}
 		}
 
 		&:active {
-			background: var(--baui-pressed);
+			--baui-list-fill: var(--baui-pressed);
 		}
 
 		&:focus-visible {
 			outline: var(--baui-space-2) solid var(--baui-focus);
 			outline-offset: var(--baui-space-2);
 		}
+	}
+}
+
+/* Positioned, so it stays above the press area of the row. The space around it belongs to the row. */
+.baui-list-actions {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	align-items: center;
+	justify-content: end;
+	max-inline-size: calc(100% - 2 * var(--baui-list-side));
+	margin: var(--baui-space-12) var(--baui-list-side);
+	margin-inline-start: auto;
+
+	/* Secondary buttons have the same fill as a selected row, so there they take the surface below it. */
+	[data-selected] > & {
+		--baui-soft: var(--baui-panel);
 	}
 }
 
@@ -163,6 +220,19 @@
 	.baui-list-trailing {
 		justify-self: start;
 		margin: var(--baui-space-6) 0 0;
+	}
+}
+
+/* Beside actions a row is narrower than its item, so the trailing part goes under the text sooner. */
+@container (width < 34rem) {
+	.baui-list-row:where(:has(+ .baui-list-actions)) {
+		grid-template-areas: "media text chevron" "media trailing chevron";
+		grid-template-columns: auto minmax(0, 1fr) auto;
+
+		& > .baui-list-trailing {
+			justify-self: start;
+			margin: var(--baui-space-6) 0 0;
+		}
 	}
 }
 

@@ -1,5 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
 import { expect, it, vi } from "vitest";
+
+import Button from "@/components/actions/Button";
 
 import ListItem from "./ListItem";
 
@@ -103,4 +106,73 @@ it("leaves an unselected link without a current state and passes its clicks on",
 	expect(link.querySelector(".baui-list-chevron")).toBeNull();
 	fireEvent.click(link);
 	expect(open).toHaveBeenCalledOnce();
+});
+
+it("passes rowProps to the link and keeps other props on the item", () => {
+	const link = createRef<HTMLAnchorElement>();
+	render(
+		<ul>
+			<ListItem
+				href="/report.pdf"
+				id="report"
+				rowProps={{
+					"aria-current": "true",
+					className: "file",
+					download: "report",
+					ref: link,
+					target: "_blank",
+				}}
+				title="Report"
+				selected
+			/>
+		</ul>,
+	);
+	expect(screen.getByRole("link", { name: "Report" })).toBe(link.current);
+	expect(link.current).toHaveClass("baui-list-row", "file");
+	expect(link.current).toHaveAttribute("download", "report");
+	expect(link.current).toHaveAttribute("target", "_blank");
+	expect(link.current).toHaveAttribute("aria-current", "true");
+	expect(link.current).not.toHaveAttribute("type");
+	expect(screen.getByRole("listitem")).toHaveAttribute("id", "report");
+});
+
+it("becomes a button for rowProps alone", () => {
+	render(
+		<ul>
+			<ListItem rowProps={{ command: "show-modal", commandfor: "rename" }} title="Rename" selected />
+		</ul>,
+	);
+	const button = screen.getByRole("button", { name: "Rename" });
+	expect(button).toHaveAttribute("type", "button");
+	expect(button).toHaveAttribute("command", "show-modal");
+	expect(button).toHaveAttribute("commandfor", "rename");
+	expect(screen.getByRole("listitem")).not.toHaveAttribute("aria-current");
+});
+
+it("keeps actions beside the link, out of its name and its press", () => {
+	const [open, archive] = [vi.fn(), vi.fn()];
+	const { rerender } = render(
+		<ul>
+			<ListItem
+				actions={<Button onClick={archive}>Archive</Button>}
+				href="#digest"
+				title="Weekly digest"
+				trailing="Mon"
+				onClick={open}
+			/>
+		</ul>,
+	);
+	const link = screen.getByRole("link", { name: "Weekly digest Mon" });
+	const action = screen.getByRole("button", { name: "Archive" });
+	expect(link).not.toContainElement(action);
+	expect(link.nextElementSibling).toHaveClass("baui-list-actions");
+	fireEvent.click(action);
+	expect(archive).toHaveBeenCalledOnce();
+	expect(open).not.toHaveBeenCalled();
+	rerender(
+		<ul>
+			<ListItem actions={false} title="Weekly digest" />
+		</ul>,
+	);
+	expect(screen.getByRole("listitem").childElementCount).toBe(1);
 });
