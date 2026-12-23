@@ -3,6 +3,7 @@ import { bounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Badge from "@/components/data/Badge";
@@ -42,7 +43,24 @@ test("the avatar moves above, so names and times stay whole at 200% text", async
 	expect(name.top).toBeGreaterThanOrEqual(portrait.bottom);
 });
 
-test("aligns times across read and unread threads and marks the open one beyond its fill", async ({
+// A fill marks the open row. Forced colors would paint it as the canvas, so there a bar does.
+const checkOpen = async (row: Locator, other: Locator) => {
+	const forced = await row.page().evaluate(() => matchMedia("(forced-colors: active)").matches);
+	const fill = (element: Element) => getComputedStyle(element).backgroundColor;
+	const bar = await row.evaluate((element) => {
+		const { backgroundColor, content, width } = getComputedStyle(element, "::before");
+		return { canvas: getComputedStyle(document.body).backgroundColor, content, fill: backgroundColor, width };
+	});
+	if (forced) {
+		expect(bar.width).toBe("3px");
+		expect(bar.fill).not.toBe(bar.canvas);
+	} else {
+		expect(bar.content).toBe("none");
+		expect(await row.evaluate(fill)).not.toBe(await other.evaluate(fill));
+	}
+};
+
+test("aligns times across read and unread threads and marks the open one with a fill or a system color", async ({
 	colorScheme,
 	page,
 }) => {
@@ -65,13 +83,48 @@ test("aligns times across read and unread threads and marks the open one beyond 
 	const current = page.getByRole("link", { name: /Cleo/u });
 	await expect(current).toHaveAttribute("aria-current", "page");
 	const row = page.getByRole("listitem").filter({ has: current });
-	const marker = await row.evaluate((element) => {
-		const { backgroundColor, width } = getComputedStyle(element, "::before");
-		return { backgroundColor, canvas: getComputedStyle(document.body).backgroundColor, width };
-	});
-	expect(marker.width).toBe("2px");
-	// Forced colors would paint a plain fill in the canvas color.
-	expect(marker.backgroundColor).not.toBe(marker.canvas);
+	await checkOpen(row, page.getByRole("listitem").first());
+	// The row keeps its fill under the pointer, because the link on it stays clear.
+	await current.hover();
+	await expect(current).toHaveCSS("background-color", /, 0\)$/u);
+	await expect(current.getByText("Cleo")).toHaveCSS("font-weight", "620");
+});
+
+test("avatars and checkboxes stay beside the name and preview, with or without a status", async ({
+	colorScheme,
+	page,
+}) => {
+	const row = (sender: string, status: boolean) =>
+		h(
+			InboxThread,
+			{
+				avatar: h(Avatar, { alt: "", name: sender }),
+				href: `#${sender}`,
+				selection: h(Checkbox, { label: h(VisuallyHidden, null, `Select ${sender}`) }),
+				sender,
+				status: status && h(Badge, { tone: "warning" }, "Waiting"),
+			},
+			"Hello",
+		);
+	const inbox = h(
+		Inbox,
+		{ "aria-label": "Support", style: { maxWidth: "22rem" } },
+		row("Ada", true),
+		row("Ben", false),
+	);
+	await openUI(page, inbox, colorScheme);
+	for (const sender of ["Ada", "Ben"]) {
+		const link = page.getByRole("link", { name: new RegExp(sender, "u") });
+		const [avatar, box, name, preview] = await Promise.all([
+			bounds(link.locator(".baui-avatar")),
+			bounds(page.getByRole("checkbox", { name: `Select ${sender}` })),
+			bounds(link.getByText(sender, { exact: true })),
+			bounds(link.getByText("Hello")),
+		]);
+		const middle = (name.top + preview.bottom) / 2;
+		expect(Math.abs(avatar.top + avatar.height / 2 - middle)).toBeLessThanOrEqual(1.5);
+		expect(Math.abs(box.top + box.height / 2 - middle)).toBeLessThanOrEqual(1.5);
+	}
 });
 
 test("shows two lines of preview when the list is very narrow", async ({ colorScheme, page }) => {
@@ -146,7 +199,12 @@ test("only selected threads are filled, their checkbox included", async ({ color
 	const item = await bounds(items.first());
 	expect(link.left - box.right).toBeCloseTo(box.left - item.left, 0);
 	expect(Math.round(link.left - item.left)).toBeGreaterThanOrEqual(44);
-	expect(box.top + box.height / 2).toBeCloseTo(link.top + link.height / 2, 0);
+	const [name, preview] = await Promise.all([
+		bounds(items.first().getByText("Ada", { exact: true })),
+		bounds(items.first().getByText("Hello")),
+	]);
+	// It stays beside the name and the preview, not in the middle of a row with a status.
+	expect(Math.abs(box.top + box.height / 2 - (name.top + preview.bottom) / 2)).toBeLessThanOrEqual(1.5);
 	expect(Math.min(link.width, link.height)).toBeGreaterThanOrEqual(44);
 });
 

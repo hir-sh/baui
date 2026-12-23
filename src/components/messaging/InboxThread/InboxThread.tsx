@@ -84,7 +84,7 @@ const InboxThread = ({
 				onKeyDown={chain(moveFocus, onKeyDown)}
 				{...props}
 			>
-				{avatar}
+				{filled(avatar) && <span className="baui-thread-avatar">{avatar}</span>}
 				<span className="baui-thread-content">
 					<span className="baui-thread-heading">
 						<bdi>{sender}</bdi> {filled(meta) && <small>{meta}</small>}
