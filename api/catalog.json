@@ -3177,7 +3177,7 @@
 					"name": "siblings",
 					"optional": true,
 					"type": "number | undefined",
-					"description": "Whole pages shown on each side of the current one, next to the first and last. Defaults to 1; use 0 on phones."
+					"description": "Whole pages shown on each side of the current one, next to the first and last. Defaults to 1. A narrow Panel, Dialog or Shell folds them into a gap to keep one row, and so does any narrow space once the pager has a range or page size."
 				},
 				{
 					"name": "href",
