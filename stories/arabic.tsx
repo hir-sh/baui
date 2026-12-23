@@ -112,10 +112,12 @@ export const views = (
 	</>
 );
 export const message = { sender: "ليلى حسن", meta: "١٠:١٥", children: "هل تم شحن طلبي ومتى يمكنني توقع وصوله؟" };
+export const you = <Ui.VisuallyHidden>أنت</Ui.VisuallyHidden>;
 export const history = (
 	<>
 		<Ui.ChatMessage {...message} />
-		<Ui.ChatMessage sender="أنت" outgoing>
+		<Ui.ChatMessage {...message}>طلبت الحقيبة الزرقاء يوم الاثنين.</Ui.ChatMessage>
+		<Ui.ChatMessage meta="١٠:١٧" sender={you} outgoing>
 			سيصل طلبك يوم الجمعة.
 		</Ui.ChatMessage>
 	</>

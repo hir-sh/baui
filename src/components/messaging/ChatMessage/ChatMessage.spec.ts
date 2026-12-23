@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge, lineCount } from "@e2e/brokenWords";
 import { checkReducedMotion } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
@@ -177,4 +177,51 @@ test("a system note has no frame, also in forced colors", async ({ colorScheme, 
 	const note = h(ChatMessage, { system: true }, "Avery joined");
 	await openUI(page, h(ChatLog, { "aria-label": "Order" }, note), colorScheme);
 	await expect(page.locator(".baui-chat-bubble")).toHaveCSS("border-top-width", "0px");
+});
+
+test("the time ends the last line, and stands beside the words of a centered note", async ({ colorScheme, page }) => {
+	for (const dir of ["ltr", "rtl"]) {
+		const log = h(
+			ChatLog,
+			{ "aria-label": "Order", dir, style: { maxWidth: "20rem" } },
+			h(ChatMessage, { meta: "10:15", sender: "Avery" }, "Hello"),
+			h(ChatMessage, { meta: "10:20", system: true }, "Avery joined"),
+		);
+		await openUI(page, log, colorScheme);
+		const [text, time, words, joined, area] = await Promise.all([
+			textBounds(page.getByText("Hello")),
+			bounds(page.getByText("10:15")),
+			textBounds(page.getByText("Avery joined")),
+			bounds(page.getByText("10:20")),
+			bounds(page.getByRole("log")),
+		]);
+		for (const [left, right] of [
+			[text, time],
+			[words, joined],
+		] as const) {
+			expect(right.top).toBeLessThan(left.bottom);
+			expect(right.bottom).toBeGreaterThan(left.top);
+		}
+		const start = Math.min(words.left, joined.left);
+		const end = Math.max(words.right, joined.right);
+		expect((start + end) / 2).toBeCloseTo((area.left + area.right) / 2, 0);
+	}
+});
+
+test("the edge and the note of a draft share one tone", async ({ colorScheme, page }) => {
+	const draft = h(ChatMessage, { draft: "Waiting for your OK", outgoing: true }, "On its way");
+	await openUI(page, h(ChatLog, { "aria-label": "Order" }, draft), colorScheme);
+	const token = (name: string) =>
+		page.locator(".baui-chat-content").evaluate((element, property) => {
+			const probe = element.appendChild(document.createElement("i"));
+			probe.style.color = `var(${property})`;
+			const { color } = getComputedStyle(probe);
+			probe.remove();
+			return color;
+		}, name);
+	await expect(page.locator(".baui-chat-content")).toHaveAttribute("data-tone", "warning");
+	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+	const solid = await token("--baui-tone-solid");
+	await expect(page.locator(".baui-chat-content")).toHaveCSS("border-top-color", forced ? /rgb/u : solid);
+	await expect(page.getByText("Waiting for your OK")).toHaveCSS("color", await token("--baui-tone-ink"));
 });

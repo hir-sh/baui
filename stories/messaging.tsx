@@ -13,12 +13,19 @@ const clip = (
 		<path d="m15.5 7.5-6.8 6.8a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.6-5.6l-7 7a6 6 0 0 0 8.5 8.5l6.1-6.1" />
 	</Ui.Icon>
 );
+const you = <Ui.VisuallyHidden>You</Ui.VisuallyHidden>;
 export const history = (
 	<>
 		<h3>Yesterday</h3>
 		<Ui.ChatMessage {...message} avatar={portrait("maya")} />
-		<Ui.ChatMessage meta="10:17" sender="You" status="Read" outgoing>
+		<Ui.ChatMessage {...message} avatar={portrait("maya")}>
+			I ordered the blue bag on Monday and need it for a trip.
+		</Ui.ChatMessage>
+		<Ui.ChatMessage meta="10:17" sender={you} status="Read" outgoing>
 			Yes, it arrives on Friday.
+		</Ui.ChatMessage>
+		<Ui.ChatMessage meta="10:17" sender={you} status="Read" outgoing>
+			The tracking link is in your email.
 		</Ui.ChatMessage>
 		<h3>Today</h3>
 		<Ui.ChatMessage avatar={portrait("maya")} meta="09:02" sender="Avery Lee">
@@ -28,7 +35,7 @@ export const history = (
 			actions={<Ui.Button variant="quiet">Retry</Ui.Button>}
 			error="Not sent. Check your connection."
 			meta="09:04"
-			sender="You"
+			sender={you}
 			outgoing
 		>
 			Sure. Which address should we use?
@@ -44,7 +51,7 @@ const arabicHistory = (
 			actions={<Ui.Button variant="quiet">إعادة المحاولة</Ui.Button>}
 			error="لم تُرسل الرسالة. تحقق من اتصالك بالإنترنت."
 			meta="٠٩:٠٤"
-			sender="أنت"
+			sender={ar.you}
 			outgoing
 		>
 			بالتأكيد. ما العنوان الجديد للتسليم؟
@@ -73,7 +80,7 @@ export const Replies = (props: ComponentProps<typeof Ui.ChatComposer>) => {
 			>
 				{text.history}
 				{messages.map(({ id, text: reply }) => (
-					<Ui.ChatMessage key={id} sender={props.lang === "ar" ? "أنت" : "You"} status={text.sent} outgoing>
+					<Ui.ChatMessage key={id} sender={props.lang === "ar" ? ar.you : you} status={text.sent} outgoing>
 						{reply}
 					</Ui.ChatMessage>
 				))}

@@ -5,6 +5,8 @@ import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
 import { chain } from "@/shared/events";
 
+import { watchGroups } from "./grouping";
+
 type LogProps = ComponentPropsWithRef<"div"> & {
 	/** Open at the newest message and follow new replies until the reader scrolls up. */
 	followLatest?: boolean;
@@ -29,6 +31,7 @@ const jump = (log: HTMLElement, follow: boolean | undefined) => {
 /**
  * Name the keyboard-scrollable log and append messages in chronological order.
  * Headings between messages mark dates. Set aria-busy while earlier messages load.
+ * Messages of one person in a row stand close together and show the name, portrait and a repeated time or status once.
  * It takes the width of its container, not of its messages. Its edges fade into the space above and below,
  * so keep the gap that Chat gives it and put extra padding on the container.
  */
@@ -56,7 +59,7 @@ const ChatLog = ({
 			}, onScroll)}
 			{...props}
 		>
-			<div className="baui-chat-history">
+			<div ref={watchGroups} className="baui-chat-history">
 				{Boolean(earlier) && <div className="baui-chat-earlier">{earlier}</div>}
 				{children}
 				{Boolean(typing) && <p className="baui-chat-typing">{typing}</p>}

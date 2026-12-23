@@ -1,11 +1,12 @@
 import { type ComponentPropsWithRef, type ReactNode, useId } from "react";
 
 import { classes } from "@/shared/classes";
+import { filled } from "@/shared/content";
 
 type MessageProps = ComponentPropsWithRef<"article"> & {
-	/** Visible name, also on your own messages. Omit it only for a system note or a draft. */
+	/** Name of the person, shown once above messages in a row. Pass your own name in VisuallyHidden, because the side already shows whose message it is. Omit it only for a system note or a draft. */
 	sender?: ReactNode;
-	/** Details beside the sender, such as a time element. */
+	/** Details after the text, such as a time element. The log shows the same time once for messages in a row. */
 	meta?: ReactNode;
 	/** Align a message from the current user to the end. */
 	outgoing?: boolean;
@@ -13,7 +14,7 @@ type MessageProps = ComponentPropsWithRef<"article"> & {
 	system?: boolean;
 	/** Portrait beside the bubble. Use alt="" when the sender is visible. */
 	avatar?: ReactNode;
-	/** Delivery or read state below the bubble, such as "Read". */
+	/** Delivery or read state below the bubble, such as "Read". The log shows the same state once for messages in a row. */
 	status?: ReactNode;
 	/** Why sending failed. Replaces the status, marks the bubble and needs a retry in actions. */
 	error?: ReactNode;
@@ -39,7 +40,17 @@ const details = ({ actions, error, status }: Pick<MessageProps, "actions" | "err
 		</footer>
 	);
 
-/** One message in a ChatLog. Set aria-busy while its text streams in. */
+const heading = (sender: ReactNode) =>
+	filled(sender) && (
+		<header>
+			<bdi>{sender}</bdi>
+		</header>
+	);
+
+/**
+ * One message in a ChatLog. Set aria-busy while its text streams in.
+ * The log moves messages of one person in a row together. Screen readers still hear the name and time of each one.
+ */
 const ChatMessage = ({
 	actions,
 	"aria-describedby": describedBy,
@@ -67,21 +78,17 @@ const ChatMessage = ({
 			{...props}
 		>
 			{Boolean(avatar) && <span className="baui-chat-avatar">{avatar}</span>}
-			<div className="baui-chat-content" data-tone={held ? "mint" : undefined}>
+			<div className="baui-chat-content" data-tone={held ? "warning" : undefined}>
 				<div className="baui-chat-bubble">
 					{held && (
 						<p className="baui-chat-draft" id={draftId}>
 							{draft}
 						</p>
 					)}
-					{[sender, meta].some(Boolean) && (
-						<header>
-							<bdi>{sender}</bdi>
-							{meta}
-						</header>
-					)}
+					{heading(sender)}
 					<div className="baui-chat-body" dir="auto">
-						{children}
+						<div className="baui-chat-text">{children}</div>
+						{filled(meta) && <span className="baui-chat-time">{meta}</span>}
 					</div>
 				</div>
 				{details({ actions, error, status })}
