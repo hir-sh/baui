@@ -19,7 +19,7 @@ type ChatHeaderProps = ComponentPropsWithRef<"header"> & {
 	subtitle?: ReactNode;
 };
 
-/** Top of a Chat: who the conversation is with, above a hairline. Pass a Badge with the channel or a few actions as children. */
+/** Top of a Chat: who the conversation is with. Pass a Badge with the channel or a few actions as children. */
 const ChatHeader = ({
 	avatar,
 	back,

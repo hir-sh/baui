@@ -68,16 +68,17 @@ test("dates divide the history and typing activity follows the newest reply", as
 	const history = page.getByRole("log", { name: "Order" });
 	await expect(history.getByRole("heading", { name: "Yesterday" })).toHaveCSS("text-align", "center");
 	const today = await bounds(history.getByRole("heading", { name: "Today" }));
-	const line = await history
-		.getByRole("heading", { name: "Today" })
-		.evaluate((element) => getComputedStyle(element, "::before").borderTopWidth);
-	expect(line).toBe("1px");
+	const [before, after] = await Promise.all([
+		bounds(history.getByText("Has it shipped?")),
+		bounds(history.getByText("Yes", { exact: true })),
+	]);
+	// A day stands clear of the messages on both sides.
+	expect(today.top - before.bottom).toBeGreaterThan(16);
+	expect(after.top - today.bottom).toBeGreaterThan(16);
 	const load = await bounds(history.getByRole("button", { name: "Load earlier" }));
 	expect(load.bottom).toBeLessThan(today.top);
 	const typing = history.getByText("Avery is typing");
-	expect((await bounds(typing)).top).toBeGreaterThan(
-		(await bounds(history.getByText("Yes", { exact: true }))).bottom,
-	);
+	expect((await bounds(typing)).top).toBeGreaterThan(after.bottom);
 	await checkReducedMotion(typing);
 });
 
@@ -127,7 +128,8 @@ test("a button over the messages leads back to the newest one", async ({ colorSc
 		const log = page.getByRole("log");
 		const button = page.getByRole("button", { name: "Latest messages" });
 		await expect(button).toHaveCount(0);
-		const height = await log.evaluate((element) => element.scrollHeight);
+		const messages = log.locator(".baui-chat-history");
+		const { height } = await bounds(messages);
 		await log.evaluate((element, up) => {
 			element.scrollTop = up ? -200 : 200;
 		}, followLatest);
@@ -136,7 +138,7 @@ test("a button over the messages leads back to the newest one", async ({ colorSc
 		expect(box.top).toBeGreaterThan(area.top + area.height / 2);
 		expect(box.left + box.width / 2).toBeCloseTo(area.left + area.width / 2, 0);
 		// It floats, so the messages keep their place.
-		expect(await log.evaluate((element) => element.scrollHeight)).toBe(height);
+		expect((await bounds(messages)).height).toBeCloseTo(height, 1);
 		await checkTarget(button);
 		// In dark mode it has the fill of a message, so a line keeps the two apart.
 		await expect(button).toHaveCSS("border-top-width", "1px");

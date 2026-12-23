@@ -5,6 +5,8 @@ import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Kbd from "@/components/foundations/Kbd";
+import VisuallyHidden from "@/components/foundations/VisuallyHidden";
+import Panel from "@/components/layout/Panel";
 
 import ChatComposer from "./ChatComposer";
 
@@ -58,7 +60,7 @@ test("a closed conversation disables the reply and its actions with or without s
 	}
 });
 
-test("holds the field and its buttons in one frame that grows with the text", async ({ colorScheme, page }) => {
+test("holds the field and its buttons in one line that grows with the text", async ({ colorScheme, page }) => {
 	const composer = (width: string, label: string) =>
 		h(
 			"div",
@@ -70,12 +72,12 @@ test("holds the field and its buttons in one frame that grows with the text", as
 					label,
 					remaining: (left: number) => `${String(left)} left`,
 				},
-				h("button", { type: "button" }, `Attach ${label}`),
-				h("button", { type: "submit" }, `Send ${label}`),
+				h("button", { type: "button" }, h(VisuallyHidden, null, `Attach ${label}`), "+"),
+				h("button", { type: "submit" }, h(VisuallyHidden, null, `Send ${label}`), "Go"),
 			),
 		);
-	await openUI(page, h("div", null, composer("40rem", "Wide"), composer("13rem", "Narrow")), colorScheme);
-	for (const [index, label] of ["Wide", "Narrow"].entries()) {
+	await openUI(page, h("div", null, composer("21rem", "Wide"), composer("13rem", "Slim")), colorScheme);
+	const measure = async (label: string, index: number) => {
 		const input = page.getByRole("textbox", { name: label });
 		const [frame, field, attach, send, count] = await Promise.all([
 			bounds(frameOf(input)),
@@ -84,22 +86,27 @@ test("holds the field and its buttons in one frame that grows with the text", as
 			bounds(page.getByRole("button", { name: `Send ${label}` })),
 			bounds(page.getByText("80 left").nth(index)),
 		]);
-		// The text has the whole width, so the buttons take the row below it.
-		expect(frame.width - field.width).toBeLessThan(12);
-		expect(send.top).toBeGreaterThanOrEqual(field.bottom);
-		expect(send.bottom).toBeLessThan(frame.bottom);
-		expect(frame.right - send.right).toBeCloseTo(frame.bottom - send.bottom, 0);
-		expect(attach.left - frame.left).toBeCloseTo(frame.right - send.right, 0);
 		expect(count.top).toBeGreaterThan(frame.bottom);
 		expect(count.right).toBeCloseTo(frame.right, 0);
-	}
+		// The send button ends the frame with the same space at its side and below.
+		expect(frame.right - send.right).toBeCloseTo(frame.bottom - send.bottom, 0);
+		return { attach, field, frame, send };
+	};
+	const slim = await measure("Slim", 1);
+	// Without room beside the text the buttons take a row below it.
+	expect(slim.send.top).toBeGreaterThanOrEqual(slim.field.bottom);
+	expect(slim.frame.width - slim.field.width).toBeLessThan(12);
 	const field = page.getByRole("textbox", { name: "Wide" });
 	const sizing = await field.evaluate(() => CSS.supports("field-sizing", "content"));
 	await expect(field).toHaveCSS("resize", sizing ? "none" : "vertical");
-	const before = (await bounds(frameOf(field))).height;
+	const wide = await measure("Wide", 0);
+	expect(wide.field.right).toBeLessThanOrEqual(wide.attach.left);
+	expect(wide.attach.right).toBeLessThan(wide.send.left);
+	// One line of text is as tall as the buttons. Browsers that cannot grow the field start with more.
+	expect(sizing ? wide.frame.height : 56).toBeCloseTo(56, 0);
 	await field.fill("One\nTwo\nThree\nFour");
-	const after = (await bounds(frameOf(field))).height;
-	expect(sizing ? after > before : after === before).toBe(true);
+	const grown = (await bounds(frameOf(field))).height;
+	expect(sizing ? grown > wide.frame.height : grown === wide.frame.height).toBe(true);
 	await field.fill("A line\n".repeat(40));
 	expect((await bounds(field)).height).toBeLessThanOrEqual(192);
 });
@@ -140,7 +147,7 @@ test("the frame shows focus with a new fill, an error in its own color and a clo
 		field("Wrong", { "aria-invalid": true, defaultValue: "Hi" }),
 		field("Closed", {}, true),
 	];
-	await openUI(page, h("div", null, ...forms), colorScheme);
+	await openUI(page, h(Panel, null, ...forms), colorScheme);
 	const input = (name: string) => page.getByRole("textbox", { name });
 	await checkLooks(page, input("Open"), input("Wrong"), input("Closed"));
 	await expect(input("Closed")).toBeDisabled();

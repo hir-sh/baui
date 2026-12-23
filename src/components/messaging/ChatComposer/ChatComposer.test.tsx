@@ -35,7 +35,7 @@ it("runs form actions only for valid replies and keeps line breaks in the payloa
 	expect(screen.getByRole("form", { name: "Respond" })).toHaveClass("baui-chat-composer", "reply");
 	const field = screen.getByRole("textbox", { name: "Message" });
 	expect(field).toBe(ref.current);
-	expect(field).toHaveAttribute("rows", "2");
+	expect(field).toHaveAttribute("rows", "1");
 	expect(field).toHaveAttribute("enterkeyhint", "send");
 	await user.click(screen.getByRole("button", { name: "Send" }));
 	expect(field).toBeInvalid();

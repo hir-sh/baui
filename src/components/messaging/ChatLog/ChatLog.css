@@ -1,10 +1,15 @@
 .baui-chat-history {
-	--baui-chat-gap: var(--baui-space-16);
+	--baui-chat-gap: var(--baui-space-24);
 	display: grid;
 	flex: none;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--baui-chat-gap);
 	align-content: start;
+
+	/* The button over the messages takes back one gap from the last of them, so none is smaller than that. */
+	& > :where(:not(.baui-chat-latest)) {
+		min-block-size: var(--baui-chat-gap);
+	}
 
 	/* Messages of one person in a row. */
 	& > [data-continued] {
@@ -39,10 +44,7 @@
 
 	/* A heading between messages marks a new day or the first unread reply. */
 	& > :is(h2, h3, h4, h5, h6) {
-		display: flex;
-		gap: var(--baui-space-12);
-		align-items: center;
-		margin-block: var(--baui-space-8) var(--baui-space-2);
+		margin-block: var(--baui-space-8) 0;
 		font-family: inherit;
 		font-size: var(--baui-text-sm);
 		font-weight: var(--baui-weight-560);
@@ -50,13 +52,6 @@
 		color: var(--baui-mute);
 		text-align: center;
 		letter-spacing: var(--baui-tracking);
-
-		&::before,
-		&::after {
-			flex: 1 1 0;
-			content: "";
-			border-block-start: 1px solid var(--baui-line);
-		}
 	}
 }
 
@@ -74,18 +69,14 @@
 	align-items: center;
 	justify-self: start;
 	max-inline-size: 100%;
-	padding: var(--baui-space-10) var(--baui-space-14);
+	padding: var(--baui-space-14) var(--baui-space-18);
 	font-size: var(--baui-text-sm);
 	color: var(--baui-mute);
-	background: var(--baui-soft);
-	border: 1px solid transparent;
-	border-radius: var(--baui-radius);
-	corner-shape: var(--baui-card-shape);
 
 	/* It lines up with received messages that have a portrait. */
 	@container (width >= 14rem) {
 		:has(> :not([data-outgoing="true"]) > .baui-chat-avatar) > & {
-			margin-inline-start: calc(var(--baui-space-32) + var(--baui-space-8));
+			margin-inline-start: calc(var(--baui-space-32) + var(--baui-space-12));
 		}
 	}
 
@@ -206,6 +197,6 @@
 	& .baui-chat-draft {
 		position: sticky;
 		inset-block-start: var(--baui-scroll-edge);
-		background: var(--baui-panel);
+		background: var(--baui-tile-fill);
 	}
 }

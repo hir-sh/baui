@@ -125,7 +125,7 @@
 	--baui-badge-warning-fill: light-dark(#fff1cf, #4e3d23);
 	--baui-badge-info: light-dark(#345799, #b9d3ff);
 	--baui-badge-info-fill: light-dark(#e6efff, #273a5b);
-	--baui-chat-tint: color-mix(in srgb, var(--baui-lavender) 57%, var(--baui-panel));
+	--baui-chat-tint: var(--baui-hover);
 }
 
 @supports (corner-shape: superellipse(1.4)) {
