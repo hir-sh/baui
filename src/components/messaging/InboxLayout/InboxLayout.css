@@ -7,16 +7,16 @@
 .baui-inbox-parts {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--baui-gap);
+	gap: calc(var(--baui-gap) + var(--baui-space-12));
 	align-items: start;
 
 	@container baui-inbox (width >= 39rem) {
-		grid-template-columns: clamp(15rem, 34cqi, 20rem) minmax(0, 1fr);
+		grid-template-columns: clamp(16rem, 36cqi, 20rem) minmax(0, 1fr);
 	}
 
 	@container baui-inbox (width >= 64rem) {
 		&:has(> [data-part="details"]) {
-			grid-template-columns: clamp(15rem, 26cqi, 20rem) minmax(0, 1fr) clamp(15rem, 23cqi, 18rem);
+			grid-template-columns: clamp(16rem, 26cqi, 20rem) minmax(0, 1fr) clamp(15rem, 23cqi, 18rem);
 		}
 	}
 }
@@ -27,9 +27,26 @@
 	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 	min-inline-size: 0;
 
-	/* The conversation keeps its reply field in view and scrolls its messages. */
+	/* The row fills of the list reach out to both sides, also where it scrolls. */
+	&[data-part="list"] {
+		padding-inline: var(--baui-space-12);
+		margin-inline: calc(-1 * var(--baui-space-12));
+	}
+
+	/* The conversation stands on the page, so its messages and its reply field are the tiles. It keeps the field in view
+	   and scrolls its messages. */
 	&[data-part="chat"] {
 		block-size: var(--baui-inbox-height);
+
+		& > :where(.baui-chat) {
+			--baui-tile-fill: var(--baui-panel);
+			--baui-chat-edge: transparent;
+			padding: 0;
+			background: none;
+			border: 0;
+			border-radius: 0;
+			box-shadow: none;
+		}
 
 		& > :where(.baui-chat) > .baui-chat-log {
 			flex: 1 1 auto;
@@ -59,17 +76,10 @@
 
 	@container baui-inbox (width >= 39rem) {
 		&[data-part="list"] {
-			block-size: var(--baui-inbox-height);
-
 			/* A long list scrolls beside the conversation. */
-			& > .baui-panel {
-				overflow: auto;
-				overscroll-behavior: contain;
-			}
-		}
-
-		&[data-part="details"] {
-			align-self: stretch;
+			block-size: var(--baui-inbox-height);
+			overflow: auto;
+			overscroll-behavior: contain;
 		}
 	}
 }

@@ -4,7 +4,7 @@ import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
 
 type LayoutProps = ComponentPropsWithRef<"div"> & {
-	/** The list, such as a Panel with a heading and an Inbox. */
+	/** The list, such as a Stack with a heading and an Inbox. It stands on the page without a box. */
 	list: ReactNode;
 	/** More about the person, such as a Panel with their orders. */
 	details?: ReactNode;

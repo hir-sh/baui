@@ -177,3 +177,19 @@ test("keeps whole words at 200% text on a phone", async ({ colorScheme, page }) 
 		expect(await brokenWords(part(page, step))).toEqual([]);
 	}
 });
+
+test("the conversation stands on the page and its messages are the tiles", async ({ colorScheme, page }) => {
+	await openUI(page, support({ step: "chat" }), colorScheme);
+	const chat = page.getByRole("region", { name: "Ada Lee" });
+	await expect(chat).toHaveCSS("background-color", /, 0\)$/u);
+	const [box, header, reply] = await Promise.all([
+		bounds(chat),
+		bounds(chat.locator(".baui-chat-header")),
+		bounds(chat.locator("form")),
+	]);
+	// Without a box there is no padding, so all three share both sides.
+	for (const { left, right } of [header, reply]) {
+		expect(left).toBeCloseTo(box.left, 0);
+		expect(right).toBeCloseTo(box.right, 0);
+	}
+});
