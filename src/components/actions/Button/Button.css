@@ -79,18 +79,23 @@ form .baui-action:where(:not(.baui-icon-button)) {
 	color: var(--baui-ink);
 	background: transparent;
 
-	&:where([data-variant="secondary"]:not(.baui-icon-button)) {
-		background: var(--baui-soft);
+	&:where([data-variant="secondary"]) {
+		background: var(--baui-control, var(--baui-soft));
+		box-shadow: var(--baui-control-shadow, none);
+	}
+
+	&:where([data-variant="secondary"].baui-icon-button) {
+		background: var(--baui-control-icon, var(--baui-soft));
 	}
 
 	@media (hover: hover) {
 		&:where(:enabled:not([aria-disabled="true"]), :any-link):hover {
-			background: var(--baui-hover);
+			background: var(--baui-control-hover, var(--baui-hover));
 		}
 	}
 
 	&:where(:enabled:not([aria-disabled="true"]), :any-link):active {
-		background: var(--baui-pressed);
+		background: var(--baui-control-pressed, var(--baui-pressed));
 	}
 }
 

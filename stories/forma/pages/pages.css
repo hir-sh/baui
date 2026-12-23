@@ -221,6 +221,11 @@
 	padding: 1rem;
 	overflow: clip;
 	background: var(--baui-canvas);
+
+	/* Its buttons are raised again, as on every page. */
+	--baui-control: var(--baui-raised);
+	--baui-control-icon: var(--baui-raised);
+	--baui-control-shadow: var(--baui-shadow);
 	border: 1px solid var(--baui-line);
 	border-radius: calc(var(--baui-curve-tile) * var(--baui-corner-scale));
 	corner-shape: var(--baui-card-shape);
