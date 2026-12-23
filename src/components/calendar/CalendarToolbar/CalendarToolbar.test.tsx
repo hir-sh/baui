@@ -66,4 +66,7 @@ it("switches views with radios named by the labels and names the steps for the v
 	expect(views).toContainElement(screen.getByRole("radio", { name: "Day" }));
 	rerender(switcher("month", change));
 	expect(screen.getByRole("button", { name: "Previous month" })).toBeVisible();
+	expect(screen.getByRole("radio", { name: "Month" })).toBeChecked();
+	await user.click(screen.getByRole("radio", { name: "Day" }));
+	expect(change).toHaveBeenLastCalledWith("day");
 });
