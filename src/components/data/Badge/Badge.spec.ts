@@ -96,3 +96,34 @@ for (const [dir, ...labels] of statuses) {
 		}
 	});
 }
+
+test("a status looks the same in both kinds of records and keeps whole words in columns", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 800 });
+	const table = (compact: "controls" | true, width: string) => {
+		const name = `${String(compact)} ${width}`;
+		const cells = [
+			h("td", { "data-cell": "primary", key: "name" }, "Avery Lee"),
+			h("td", { "data-cell": "status", key: "status" }, h(Badge, { tone: "info" }, "Shipped")),
+		];
+		const props = { "aria-label": name, compact, key: name, scrollProps: { style: { width } } };
+		return h(DataTable, props, h("tbody", null, h("tr", null, cells)));
+	};
+	const tables = [table(true, "20rem"), table("controls", "20rem"), table("controls", "50rem")];
+	await openUI(page, h("div", { style: { overflow: "auto" } }, tables), colorScheme);
+	const pill = (name: string) =>
+		page
+			.getByRole("table", { name })
+			.locator(".baui-badge")
+			.evaluate((element) => {
+				const { fontSize, overflowWrap, padding } = getComputedStyle(element);
+				return { fontSize, overflowWrap, padding };
+			});
+	const record = await pill("true 20rem");
+	expect(await pill("controls 20rem")).toEqual(record);
+	const column = await pill("controls 50rem");
+	expect(column.overflowWrap).toBe("break-word");
+	expect(column.fontSize).not.toBe(record.fontSize);
+});

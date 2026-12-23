@@ -1402,14 +1402,14 @@
 		{
 			"name": "DataTable",
 			"runtime": true,
-			"description": "Supply a caption or accessible name. For compact records, mark cells with data-cell=\"id\", \"primary\", \"secondary\", \"date\", \"status\" or \"amount\". Mark the date header too. Compact previews hide static dates on narrow screens. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status message. A checked checkbox in a row's first cell marks the row as selected.",
-			"signature": "({ className, compact, scrollProps, ...props }: TableProps) => Element",
+			"description": "Supply a caption or accessible name. For compact records, mark cells with data-cell=\"id\", \"primary\", \"secondary\", \"date\", \"status\" or \"amount\". Mark the date header too. Compact previews hide static dates on narrow screens. With compact=\"controls\", a date with a sort button or an action stays visible. Mark the column of row checkboxes with data-cell=\"select\", with visually hidden labels, and the column of row buttons or menus with data-cell=\"actions\", in the header too. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status message. A checked checkbox in a row's first cell marks the row as selected.",
+			"signature": "({ compact, scrollProps, ...props }: TableProps) => Element",
 			"properties": [
 				{
 					"name": "compact",
 					"optional": true,
-					"type": "boolean | undefined",
-					"description": "Reflow rows marked with data-cell into compact records when the table is narrow."
+					"type": "boolean | \"controls\" | undefined",
+					"description": "Reflow rows marked with data-cell into compact records when the table is narrow. A header with sort buttons or a checkbox keeps its columns, unless you set \"controls\": then these controls stay above the records."
 				},
 				{
 					"name": "scrollProps",

@@ -60,14 +60,20 @@
 		block-size: 100%;
 	}
 
-	/* A full table scrolls, so its statuses keep their words. */
+	/* A full table scrolls, so its statuses keep their words. Records wrap them to leave room for the other lines. */
 	.baui-table:not([data-compact="true"]) & {
 		overflow-wrap: break-word;
 	}
 
+	@container (width < 44rem) {
+		.baui-table[data-compact="controls"] & {
+			overflow-wrap: anywhere;
+		}
+	}
+
 	@media (width < 39rem) {
 		@container (15.5rem <= width < 44rem) {
-			.baui-table[data-compact="true"] & {
+			.baui-table:is([data-compact="true"], [data-compact="controls"]) & {
 				padding: var(--baui-badge-compact-pad);
 				font-size: var(--baui-badge-compact-text);
 			}

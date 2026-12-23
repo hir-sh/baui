@@ -1,7 +1,7 @@
 import * as Ui from "../../../src";
 import type { Order } from "../data";
 import { useCopy } from "../locale";
-import { columns, NoOrders, OrderCells, PlainHeader } from "../Orders";
+import { columns, NoOrders, OrderCells } from "../Orders";
 import { type Sort, useShop } from "../shop";
 import { OrderDrawer } from "./OrderDrawer";
 import { Filters } from "./OrderFilters";
@@ -20,7 +20,7 @@ const Header = ({ rows, select, selected, show, sort }: Orders) => {
 	return (
 		<thead>
 			<tr>
-				<th className="store-check" scope="col">
+				<th data-cell="select" scope="col">
 					<Ui.Checkbox
 						checked={checked === rows.length}
 						indeterminate={checked > 0 && checked < rows.length}
@@ -41,6 +41,7 @@ const Header = ({ rows, select, selected, show, sort }: Orders) => {
 					) : (
 						<Ui.SortHeader
 							key={label}
+							data-cell={key === "date" ? "date" : undefined}
 							direction={sort.key === key ? sort.direction : undefined}
 							firstDirection="descending"
 							onSort={(direction) => {
@@ -84,7 +85,7 @@ const Row = ({ onOpen, onToggle, order, selected }: RowProps) => {
 	const t = useCopy();
 	return (
 		<tr>
-			<td>
+			<td data-cell="select">
 				<Ui.Checkbox
 					checked={selected}
 					label={<Ui.VisuallyHidden>{t.orders.select(order.id)}</Ui.VisuallyHidden>}
@@ -108,7 +109,7 @@ const Table = ({ onOpen, orders }: TableProps) => {
 	const t = useCopy();
 	const { rows, select, selected } = orders;
 	return (
-		<Ui.DataTable aria-label={t.orders.all} className="store-wide">
+		<Ui.DataTable aria-label={t.orders.all} className="store-list" compact="controls">
 			<Header {...orders} />
 			<tbody>
 				{rows.map((order) => (
@@ -130,33 +131,6 @@ const Table = ({ onOpen, orders }: TableProps) => {
 	);
 };
 
-// Narrow panels show each order as one block without checkboxes. The whole block opens the order.
-const Records = ({ onOpen, orders }: TableProps) => {
-	const t = useCopy();
-	return (
-		<div className="store-narrow store-records">
-			<Ui.DataTable aria-label={t.orders.all} compact>
-				<PlainHeader />
-				<tbody>
-					{orders.rows.map((order) => (
-						<tr key={order.id}>
-							<th data-cell="id" scope="row">
-								<Open
-									id={order.id}
-									onOpen={() => {
-										onOpen(order.id);
-									}}
-								/>
-							</th>
-							<OrderCells order={order} />
-						</tr>
-					))}
-				</tbody>
-			</Ui.DataTable>
-		</div>
-	);
-};
-
 const List = (orders: Orders) => {
 	const { rows, show } = orders;
 	const { open } = useShop();
@@ -165,11 +139,8 @@ const List = (orders: Orders) => {
 			<Filters {...orders} />
 			{rows.length ? (
 				<>
-					<Ui.Stack className="store-roomy" gap="md">
-						<Bulk {...orders} />
-						<Table orders={orders} onOpen={open} />
-					</Ui.Stack>
-					<Records orders={orders} onOpen={open} />
+					<Bulk {...orders} />
+					<Table orders={orders} onOpen={open} />
 					<Pages {...orders} />
 				</>
 			) : (

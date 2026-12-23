@@ -30,7 +30,7 @@ export const columns = (t: ReturnType<typeof useCopy>) =>
 	[t.orders.id, t.orders.customer, t.orders.product, t.orders.date, t.orders.status, t.orders.amount] as const;
 
 /** Column names without sorting, so a narrow table turns into a compact list. */
-export const PlainHeader = () => (
+const PlainHeader = () => (
 	<thead>
 		<tr>
 			{columns(useCopy()).map((label, index) => (
