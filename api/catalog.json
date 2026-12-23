@@ -2592,7 +2592,7 @@
 					"name": "stickyColumn",
 					"optional": true,
 					"type": "\"both\" | \"first\" | \"last\" | undefined",
-					"description": "Keep the first column, the last or both in view while a wide table scrolls sideways. Kept columns should take less than half the width together. A first column marked with data-cell=\"select\" keeps the next one too. A cell across several columns scrolls along, and so do all of them where a phone shows large text. Compact records have no columns to keep. Behind a table that is not on a plain Panel, set --baui-table-row in its style to the color there."
+					"description": "Keep the first column, the last or both in view while a wide table scrolls sideways. Kept columns should take less than half the width together. A first column marked with data-cell=\"select\" keeps the next one too. A cell across several columns scrolls along, and so do all of them in an area narrower than 14em, such as a phone with large text. Compact records have no columns to keep. Behind a table that is not on a plain Panel, set --baui-table-row in its style to the color there."
 				},
 				{
 					"name": "scrollProps",

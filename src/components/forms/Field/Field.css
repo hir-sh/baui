@@ -22,16 +22,21 @@
 }
 
 /* In a row the action lines up with the control instead of stretching over the label too. After a label alone the
-   control ends the field. With one line of help or an error below it, the control is in the middle. A Grid can have
-   several rows, so there only the action right after the field moves. Quiet links keep the place that their row gives
-   them. */
+   control ends the field. With one line of help, an error or picks below it, the control is in the middle. A Grid can
+   have several rows, so there only the action right after the field moves. Quiet links keep the place that their row
+   gives them. */
 :is(.baui-cluster, .baui-grid, .baui-panel-header, .baui-stack:where([data-row])):has(> .baui-field)
 	> .baui-action:where(:not(a[data-variant="quiet"])) {
 	align-self: end;
 }
 
-:is(.baui-cluster, .baui-panel-header, .baui-stack:where([data-row])):has(> .baui-field > small)
+:is(.baui-cluster, .baui-panel-header, .baui-stack:where([data-row])):has(
+		> .baui-field > small,
+		> .baui-field > :where(.baui-combobox) > :where(.baui-combobox-picks)
+	)
 	> .baui-action:where(:not(a[data-variant="quiet"])),
-.baui-grid > .baui-field:has(> small) + .baui-action:where(:not(a[data-variant="quiet"])) {
+.baui-grid
+	> .baui-field:has(> small, > :where(.baui-combobox) > :where(.baui-combobox-picks))
+	+ .baui-action:where(:not(a[data-variant="quiet"])) {
 	align-self: center;
 }
