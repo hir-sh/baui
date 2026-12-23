@@ -26,9 +26,12 @@
 }
 
 .baui-dialog {
+	/* A Toast in this dialog looks for a footer here, not in another open dialog. */
+	anchor-scope: --baui-footer;
 	container-type: inline-size;
 
-	& > p {
+	& > p,
+	&:where(:not([data-edge])) > :where(.baui-dialog-body) > p {
 		color: var(--baui-mute);
 		text-wrap: pretty;
 	}
@@ -39,8 +42,76 @@
 	}
 
 	@container (inline-size < 17rem) {
+		& > .baui-dialog-footer > .baui-action,
 		& > form:where([method="dialog"]) > .baui-cluster > .baui-action:where(:not(.baui-icon-button)) {
 			inline-size: 100%;
 		}
 	}
+}
+
+/* With a header or footer, those stay in view and only the body scrolls. The footer follows short content. */
+.baui-dialog[data-framed][open] {
+	display: flex;
+	flex-direction: column;
+}
+
+.baui-dialog-header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	align-items: center;
+	justify-content: end;
+
+	& > .baui-heading {
+		flex: 1 1 10rem;
+		min-inline-size: 0;
+	}
+}
+
+.baui-dialog-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+}
+
+/* The body scrolls and fades like a ChatLog, which holds the shared rule. */
+.baui-dialog-body {
+	display: grid;
+	flex: 0 1 auto;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-gap);
+	align-content: start;
+	min-block-size: 0;
+
+	/* Room for focus rings beside the content. */
+	padding-inline: var(--baui-space-6);
+	margin-inline: calc(-1 * var(--baui-space-6));
+
+	/* Zoomed in, a screen this short has no room for all three, so everything scrolls. */
+	@media (height < 20rem) {
+		.baui-dialog > & {
+			flex: none;
+			overflow: visible;
+			mask-image: none;
+		}
+	}
+
+	/* The same goes for large text on a phone. A drawer has the height to keep its frame. */
+	@container (inline-size < 12rem) {
+		.baui-dialog:not([data-edge]) > & {
+			flex: none;
+			overflow: visible;
+			mask-image: none;
+		}
+	}
+}
+
+.baui-dialog-footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-12);
+	justify-content: end;
+
+	/* A Toast above the dialog keeps clear of these buttons. */
+	anchor-name: --baui-footer;
 }

@@ -91,7 +91,7 @@ it("follows the open prop as a modal, reports changes the user makes and keeps t
 	toggle(dialog, "open");
 	expect(onOpenChange).not.toHaveBeenCalled();
 	closeNatively(dialog);
-	expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+	expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false, "close");
 	expect(showModal).toHaveBeenCalledTimes(3);
 	expect(dialog).toHaveAttribute("open");
 });
@@ -129,7 +129,7 @@ it("opens by default, moves focus as asked and remembers native changes", () => 
 		dialog.close();
 	});
 	expect(back.current).toHaveFocus();
-	expect(onOpenChange).toHaveBeenLastCalledWith(false);
+	expect(onOpenChange).toHaveBeenLastCalledWith(false, "close");
 	expect(onClose).toHaveBeenCalledOnce();
 	back.current?.blur();
 	act(() => {
@@ -152,7 +152,7 @@ it("lets a native close stick on a non-modal dialog, as the open attribute alway
 	const dialog = screen.getByRole("dialog", { name: "Help" });
 	expect(dialog).toHaveAttribute("open");
 	closeNatively(dialog);
-	expect(onOpenChange).toHaveBeenLastCalledWith(false);
+	expect(onOpenChange).toHaveBeenLastCalledWith(false, "close");
 	expect(dialog).not.toHaveAttribute("open");
 	rerender(<Dialog aria-label="Help" open={false} onOpenChange={onOpenChange} />);
 	rerender(<Dialog aria-label="Help" open onOpenChange={onOpenChange} />);
@@ -166,8 +166,9 @@ const box = { bottom: 110, height: 100, left: 10, right: 110, top: 10, width: 10
 
 it("dismisses on a backdrop click only where closedby is missing", () => {
 	const onClick = vi.fn();
+	const onOpenChange = vi.fn();
 	const { rerender } = render(
-		<Dialog aria-label="Filters" closedby="any" defaultOpen onClick={onClick}>
+		<Dialog aria-label="Filters" closedby="any" defaultOpen onClick={onClick} onOpenChange={onOpenChange}>
 			<button type="button">Apply</button>
 		</Dialog>,
 	);
@@ -201,6 +202,7 @@ it("dismisses on a backdrop click only where closedby is missing", () => {
 		fireEvent.click(dialog, { clientX, clientY });
 	}
 	expect(close).toHaveBeenCalledTimes(4);
+	expect(onOpenChange).toHaveBeenCalledWith(false, "outside");
 	const pressBackdrop = () => {
 		fireEvent.mouseDown(dialog, { clientX: 0, clientY: 0 });
 		fireEvent.click(dialog, { clientX: 0, clientY: 0 });

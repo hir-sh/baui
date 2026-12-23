@@ -53,52 +53,10 @@
 		}
 	}
 
-	/* With a header or footer, those stay in view and only the body scrolls. The footer follows short content. */
-	&[data-framed][open] {
-		display: flex;
-		flex-direction: column;
-		overflow: hidden;
+	/* One full-width row per action, as in a sheet's confirm and cancel pair. */
+	& > .baui-dialog-footer {
+		display: grid;
+		gap: var(--baui-space-8);
+		justify-content: normal;
 	}
-}
-
-.baui-drawer-header {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--baui-space-8);
-	align-items: center;
-	justify-content: end;
-
-	& > .baui-heading {
-		flex: 1 1 10rem;
-		min-inline-size: 0;
-	}
-}
-
-.baui-drawer-actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--baui-space-8);
-}
-
-/* The body scrolls and fades like a ChatLog, which holds the shared rule. */
-.baui-drawer-body {
-	display: grid;
-	flex: 0 1 auto;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--baui-gap);
-	align-content: start;
-	min-block-size: 0;
-
-	/* Room for focus rings beside the content. */
-	padding-inline: var(--baui-space-6);
-	margin-inline: calc(-1 * var(--baui-space-6));
-}
-
-/* One full-width row per action, as in a sheet's confirm and cancel pair. */
-.baui-drawer-footer {
-	display: grid;
-	gap: var(--baui-space-8);
-
-	/* A Toast above the drawer keeps clear of these buttons. */
-	anchor-name: --baui-footer;
 }

@@ -47,9 +47,9 @@ it("frames a heading, actions, a close button and a footer around a scrolling bo
 	const close = screen.getByRole("button", { name: "Close notifications" });
 	expect(close).toHaveAttribute("command", "close");
 	expect(close).toHaveAttribute("commandfor", "inbox");
-	expect(screen.getByText("Two replies need you.").parentElement).toHaveClass("baui-drawer-body");
+	expect(screen.getByText("Two replies need you.").parentElement).toHaveClass("baui-dialog-body");
 	expect(screen.getByRole("button", { name: "Notification settings" }).parentElement).toHaveClass(
-		"baui-drawer-footer",
+		"baui-dialog-footer",
 	);
 	expect(screen.queryByRole("banner")).toBeNull();
 	expect(screen.queryByRole("contentinfo")).toBeNull();
@@ -66,7 +66,7 @@ it("leaves out the parts a drawer does not use", () => {
 	const unnamed = screen.getByRole("dialog", { name: "Filters" });
 	expect(unnamed).not.toHaveAttribute("aria-labelledby");
 	expect(screen.getByRole("button", { name: "Close" })).toHaveAttribute("commandfor", unnamed.id);
-	expect(unnamed.querySelector(".baui-drawer-footer, .baui-heading, .baui-drawer-actions")).toBeNull();
+	expect(unnamed.querySelector(".baui-dialog-footer, .baui-heading, .baui-dialog-actions")).toBeNull();
 	rerender(
 		<Drawer closeLabel="" heading="Filters" open>
 			<p>Body</p>
@@ -80,7 +80,7 @@ it("leaves out the parts a drawer does not use", () => {
 		</Drawer>,
 	);
 	expect(screen.getByRole("dialog")).toHaveAttribute("data-framed");
-	expect(screen.getByRole("dialog").querySelector(".baui-drawer-header")).toBeNull();
+	expect(screen.getByRole("dialog").querySelector(".baui-dialog-header")).toBeNull();
 	rerender(
 		<Drawer aria-label="Filters" closeLabel="" open>
 			<p>Body</p>
