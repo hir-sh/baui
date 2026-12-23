@@ -1,4 +1,12 @@
-import { type ComponentPropsWithRef, type KeyboardEvent, type ReactNode, useId, useState } from "react";
+import {
+	type ComponentPropsWithRef,
+	type KeyboardEvent,
+	type ReactNode,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+} from "react";
 
 import { classes } from "@/shared/classes";
 import { rove, rowSteps } from "@/shared/rove";
@@ -67,6 +75,20 @@ const useSelection = (
 	return { enabled, select, selected };
 };
 
+// Moves the chosen tab to the middle of a row that scrolls. CSS can only start with it in view, and not in every browser.
+const useInView = (selected: string | undefined) => {
+	const listRef = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const row = listRef.current;
+		const tab = row?.querySelector('[aria-selected="true"]');
+		if (row && tab) {
+			const [outer, inner] = [row.getBoundingClientRect(), tab.getBoundingClientRect()];
+			row.scrollLeft += inner.left - outer.left + (inner.width - outer.width) / 2;
+		}
+	}, [selected]);
+	return listRef;
+};
+
 /**
  * Switch between related views of one record, such as items, shipping and history.
  * Use Segmented to choose a value and Navbar to move between pages. Switching needs scripts;
@@ -85,10 +107,17 @@ const Tabs = ({
 }: TabsProps) => {
 	const baseId = useId();
 	const { enabled, select, selected } = useSelection(items, defaultValue, value, onValueChange);
+	const listRef = useInView(selected);
 	const onKey = keys(enabled, activation === "automatic" ? select : undefined);
 	return (
 		<div {...props} className={classes("baui-tabs", className)}>
-			<div aria-label={label} aria-labelledby={labelledBy} role="tablist">
+			<div
+				ref={listRef}
+				aria-label={label}
+				aria-labelledby={labelledBy}
+				className="baui-scroll-fade"
+				role="tablist"
+			>
 				{items.map((item, index) => (
 					<button
 						key={item.id}
@@ -104,7 +133,7 @@ const Tabs = ({
 						}}
 						onKeyDown={onKey(item)}
 					>
-						{item.label}
+						<span>{item.label}</span>
 					</button>
 				))}
 			</div>

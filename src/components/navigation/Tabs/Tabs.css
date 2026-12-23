@@ -4,59 +4,103 @@
 	gap: var(--baui-gap);
 	min-inline-size: 0;
 
+	/* The tabs keep one row. Without room they give up padding first, then the row scrolls and fades out toward the hidden
+	   tabs, as below. */
 	& > [role="tablist"] {
+		--baui-fade-toward: to right;
 		display: flex;
-		flex-wrap: wrap;
-		gap: var(--baui-segment-gap);
 		justify-self: start;
-		padding: var(--baui-space-4);
-		background: var(--baui-soft);
-
-		/* One row reads as a pill. Wrapped rows keep corners concentric with the tabs. */
-		--baui-shape-inset: var(--baui-space-4);
-		--baui-shape-inner: calc(var(--baui-target) / 2);
-		border-radius: var(--baui-group-radius);
+		max-inline-size: 100%;
+		padding-inline: var(--baui-space-2);
+		overflow: auto hidden;
+		overscroll-behavior-inline: contain;
+		color: var(--baui-mute);
+		white-space: nowrap;
+		scroll-padding-inline: var(--baui-space-36);
+		scrollbar-width: none;
+		background: color-mix(in srgb, var(--baui-ink) 4%, var(--baui-canvas));
+		border-radius: var(--baui-pill);
 		corner-shape: var(--baui-pill-shape);
+		animation-timeline: scroll(self inline);
+
+		&:dir(rtl) {
+			--baui-fade-toward: to left;
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			scroll-behavior: smooth;
+		}
 	}
 
+	/* A tab is as high as the track, a full target. The pill inside it is lower. */
 	& [role="tab"] {
-		display: inline-flex;
-		flex: auto;
-		gap: var(--baui-space-8);
-		align-items: center;
-		justify-content: center;
-		min-inline-size: var(--baui-target);
+		display: grid;
+		flex: 0 1 auto;
+		grid-template: 1fr / minmax(min-content, 1fr);
 		min-block-size: var(--baui-target);
-		padding: 0 min(var(--baui-space-16), var(--baui-side-max));
+		padding: var(--baui-space-4) var(--baui-space-2);
 		font-size: var(--baui-text-md);
 		font-weight: var(--baui-weight-560);
 		line-height: var(--baui-tight);
-		color: var(--baui-mute);
-		text-align: center;
+		color: inherit;
 		background: transparent;
 		border: 0;
 		border-radius: var(--baui-pill);
 		corner-shape: var(--baui-pill-shape);
 
-		&:focus-visible {
-			outline-width: var(--baui-space-2);
-			outline-offset: var(--baui-space-2);
-		}
+		& > span {
+			display: flex;
+			gap: var(--baui-space-8);
+			align-items: center;
+			justify-content: center;
 
-		@media (hover: hover) {
-			&:where(:enabled):hover {
-				color: var(--baui-ink);
-				background: var(--baui-hover);
+			/* With the room around it a tab with a short name, such as a digit, is as wide as a target. */
+			min-inline-size: calc(var(--baui-target) - var(--baui-space-4));
+			padding-inline: var(--baui-space-2);
+			border-radius: inherit;
+			corner-shape: inherit;
+
+			/* The padding that a tab gives up: these are as wide as their column, which shrinks to nothing. */
+			&::before,
+			&::after {
+				display: grid;
+				grid-template-columns: minmax(0, var(--baui-space-6));
+				content: "";
+			}
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition:
+					background-color var(--baui-fast),
+					color var(--baui-fast);
 			}
 		}
 
-		&:where(:enabled):active {
+		/* The ring runs along the edge of the track, so the row never cuts it off. */
+		&:focus-visible {
+			outline-width: var(--baui-space-2);
+			outline-offset: calc(-1 * var(--baui-space-2));
+		}
+
+		@media (hover: hover) {
+			&:where(:enabled):hover > span {
+				color: var(--baui-ink);
+				background: color-mix(in srgb, var(--baui-raised) 50%, transparent);
+			}
+		}
+
+		&:where(:enabled):active > span {
 			background: var(--baui-pressed);
 		}
 
+		/* Browsers that know it start with the chosen tab in view. Scripts do the same in the others. */
 		&[aria-selected="true"] {
-			color: var(--baui-inverse);
-			background: var(--baui-action);
+			scroll-initial-target: nearest;
+		}
+
+		&[aria-selected="true"] > span {
+			color: var(--baui-ink);
+			background: var(--baui-raised);
+			box-shadow: var(--baui-shadow);
 		}
 
 		&:disabled {
@@ -64,15 +108,9 @@
 			opacity: 0.55;
 		}
 
-		& > .baui-icon {
+		& .baui-icon {
 			flex: none;
 			inline-size: var(--baui-space-18);
-		}
-
-		@media (prefers-reduced-motion: no-preference) {
-			transition:
-				background-color var(--baui-fast),
-				color var(--baui-fast);
 		}
 	}
 
@@ -86,22 +124,67 @@
 	}
 }
 
+/*
+ * Lists that scroll: a sidebar's links and a row of tabs. Each fades out evenly at an edge with more behind it, and shows
+ * in full at its ends or when everything fits. Browsers without scroll timelines cut it off plainly.
+ */
+@property --baui-fade-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --baui-fade-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@keyframes baui-fade {
+	0% {
+		--baui-fade-end: 1.75rem;
+	}
+
+	15%,
+	85% {
+		--baui-fade-start: 1.75rem;
+		--baui-fade-end: 1.75rem;
+	}
+
+	100% {
+		--baui-fade-start: 1.75rem;
+	}
+}
+
+@media (forced-colors: none) {
+	:where(.baui-scroll-fade) {
+		--baui-fade-toward: to bottom;
+		mask-image: linear-gradient(
+			var(--baui-fade-toward),
+			transparent,
+			#000000 var(--baui-fade-start) calc(100% - var(--baui-fade-end)),
+			transparent
+		);
+
+		/* The rail's tooltips stand beside the list. */
+		mask-clip: no-clip;
+
+		/* Written out, because Lightning CSS puts the timeline into the shorthand, where browsers reject it. */
+		animation-name: baui-fade;
+		animation-timing-function: linear;
+		animation-timeline: scroll(self);
+	}
+}
+
 @media (forced-colors: active) {
 	.baui-tabs {
 		& > [role="tablist"] {
 			border: 1px solid CanvasText;
 		}
 
-		& [role="tab"][aria-selected="true"] {
-			position: relative;
-
-			&::before {
-				position: absolute;
-				inset: var(--baui-space-3);
-				content: "";
-				border: var(--baui-space-2) solid Highlight;
-				border-radius: inherit;
-			}
+		& [role="tab"][aria-selected="true"] > span {
+			outline: var(--baui-space-2) solid Highlight;
+			outline-offset: calc(-1 * var(--baui-space-3));
 		}
 	}
 }
