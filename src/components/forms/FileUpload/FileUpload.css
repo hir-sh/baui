@@ -3,7 +3,6 @@
 	text-overflow: ellipsis;
 	font-size: var(--baui-text-sm);
 	cursor: pointer;
-	border-color: var(--baui-edge);
 	border-style: dashed;
 
 	&::file-selector-button {
@@ -45,7 +44,6 @@
 	& > .baui-icon {
 		inline-size: var(--baui-space-24);
 		margin-block-end: var(--baui-space-2);
-		color: var(--baui-action);
 	}
 
 	& > small {
@@ -55,7 +53,7 @@
 	}
 
 	:disabled + & {
-		opacity: 0.65;
+		opacity: var(--baui-disabled);
 	}
 }
 
@@ -91,10 +89,9 @@
 		list-style: none;
 	}
 
-	/* A row's corner wraps its nearest inner shape: the border and padding plus that shape's curve. */
+	/* A row has the fill and corner of the zone above it. */
 	& li {
-		--baui-shape-inset: calc(var(--baui-space-1) + var(--baui-space-4));
-		--baui-shape-inner: calc(var(--baui-space-6) + var(--baui-inner-curve));
+		position: relative;
 		display: flex;
 		gap: var(--baui-space-12);
 		align-items: center;
@@ -102,17 +99,17 @@
 		padding-inline: var(--baui-space-14);
 		background: var(--baui-soft);
 		border: 1px solid transparent;
-		border-radius: var(--baui-surface-radius);
+		border-radius: var(--baui-radius);
 		corner-shape: var(--baui-card-shape);
 
-		/* The round remove button sits in the top end corner, so its radius sets the curve. */
 		&:has(> .baui-icon-button) {
-			--baui-shape-inner: calc(var(--baui-target) / 2);
 			padding-inline-end: var(--baui-space-4);
 		}
 
+		/* The same outline as on an invalid field. */
 		&[data-invalid] {
-			border-color: var(--baui-red);
+			outline: var(--baui-space-2) solid var(--baui-red);
+			outline-offset: calc(-1 * var(--baui-space-2));
 		}
 
 		& > .baui-icon-button {
@@ -128,6 +125,16 @@
 			inline-size: var(--baui-space-20);
 			margin-block: calc((var(--baui-target) - var(--baui-space-20)) / 2);
 			color: var(--baui-mute);
+		}
+
+		/* The check of a finished upload. */
+		&:where([data-done]) > .baui-icon {
+			color: var(--baui-green);
+		}
+
+		/* They are in the middle of a row that holds only a name and its size. */
+		&:where(:not(:has(> div > :is(.baui-progress, .baui-upload-error)))) > :is(.baui-icon, .baui-icon-button) {
+			align-self: center;
 		}
 
 		& > div {
@@ -167,7 +174,9 @@
 			}
 		}
 
+		/* The track is darker than the row it lies on. */
 		& .baui-progress {
+			--baui-soft: var(--baui-pressed);
 			margin-block: var(--baui-space-4);
 		}
 	}
