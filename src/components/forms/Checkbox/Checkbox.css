@@ -1,6 +1,20 @@
+/* An empty box takes the fill of its row. */
+.baui-choice {
+	--baui-box: var(--baui-panel);
+
+	@media (hover: hover) {
+		&:where(:has(:enabled)):hover {
+			--baui-box: var(--baui-hover);
+		}
+	}
+
+	&:where(:has(:enabled)):active {
+		--baui-box: var(--baui-pressed);
+	}
+}
+
 /* Center the box on the first line so long labels wrap beside it. */
 .baui-choice:has(> [type="checkbox"]:where(:not([role="switch"]))) {
-	--baui-box: var(--baui-panel);
 	--baui-choice-curve: var(--baui-space-5);
 	align-items: start;
 
@@ -12,20 +26,28 @@
 
 	@media (hover: hover) {
 		&:where(:has(:enabled)):hover {
-			--baui-box: var(--baui-hover);
 			--baui-edge: var(--baui-ink);
 			--baui-action: var(--baui-action-hover);
 		}
 	}
 
 	&:where(:has(:enabled)):active {
-		--baui-box: var(--baui-pressed);
 		--baui-action: var(--baui-action-pressed);
 	}
 }
 
+/* A radio on a hero panel is drawn too. In a theme inside the panel it looks as it does elsewhere. With a second hero
+   panel in that theme it is drawn from there on, also in a theme inside that one. */
 @media (forced-colors: none) {
-	.baui-choice > [type="checkbox"]:where(:not([role="switch"])) {
+	.baui-choice > [type="checkbox"]:where(:not([role="switch"])),
+	:where(.baui-panel[data-variant="hero"])
+		.baui-choice:where(:not(.baui-segmented *)):where(
+			:not(.baui-panel[data-variant="hero"] :is(.baui, [data-theme]) *),
+			.baui-panel[data-variant="hero"] .baui-panel[data-variant="hero"] *
+		)
+		> [type="radio"] {
+		--baui-choice-on: var(--baui-action);
+		--baui-choice-mark: var(--baui-inverse);
 		display: grid;
 		place-content: center;
 		margin-inline: 0;
@@ -39,15 +61,16 @@
 			inline-size: var(--baui-space-14);
 			block-size: var(--baui-space-14);
 			content: "";
-			background: var(--baui-inverse);
+			background: var(--baui-choice-mark);
 			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
 				center / contain no-repeat;
 			scale: 0;
 		}
 
-		&:is(:checked, :indeterminate) {
-			--baui-box: var(--baui-action);
-			--baui-edge: var(--baui-action);
+		/* A radio counts as indeterminate while its group has no choice yet. */
+		&:is(:checked, :where([type="checkbox"]):indeterminate) {
+			--baui-box: var(--baui-choice-on);
+			--baui-edge: var(--baui-box);
 
 			&::before {
 				scale: 1;
