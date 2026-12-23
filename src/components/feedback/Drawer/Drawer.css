@@ -98,4 +98,7 @@
 .baui-drawer-footer {
 	display: grid;
 	gap: var(--baui-space-8);
+
+	/* A Toast above the drawer keeps clear of these buttons. */
+	anchor-name: --baui-footer;
 }

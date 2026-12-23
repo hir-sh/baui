@@ -1,7 +1,9 @@
 import { bounds } from "@e2e/bounds";
 import { checkState, expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
 import { checkRing, checkScrollFade, tall } from "@e2e/scrollFade";
 import { openUI } from "@e2e/ui";
+import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
@@ -155,4 +157,75 @@ test("content stays in place when the focus enters the body and the fade makes w
 	await note.focus();
 	expect(await bounds(note)).toEqual(before);
 	expect(await bounds(page.getByRole("button", { name: "Ship" }))).toEqual(footer);
+});
+
+// An order opens in a drawer, and its refund in a dialog above it. Both show their result in the app's one toast.
+const mountOrder = async (page: Page, colorScheme?: string | null) =>
+	mountUI(
+		page,
+		`import { useState } from "react";
+		import { Button, createToasts, Dialog, Drawer, Navbar, Shell, Toast } from "./src";
+		const toasts = createToasts();
+		const show = (message) => () => toasts.show(message, {
+			action: { label: "Undo", onAction: () => toasts.show("Restored") }, duration: Infinity,
+		});
+		const App = () => {
+			const [order, setOrder] = useState(false);
+			const [refund, setRefund] = useState(false);
+			return h(Shell, null,
+				h(Navbar, { "aria-label": "Store", position: "bottom" }, h("a", { href: "#orders" }, "Orders")),
+				h(Button, { onClick: () => setOrder(true) }, "Order"),
+				h(Toast, { dismissLabel: "Dismiss", toasts }),
+				order && h(Drawer, { closeLabel: "Close order", closedby: "any", footer: h(Button, null, "Ship"), heading: "Order #1047", modal: true, onOpenChange: setOrder, open: true },
+					h(Button, { onClick: show("Order archived") }, "Archive"),
+					h(Button, { onClick: () => setRefund(true) }, "Refund"),
+					h(Dialog, { "aria-label": "Refund order", modal: true, onOpenChange: setRefund, open: refund },
+						h(Button, { onClick: show("Shipping refunded") }, "Refund shipping"),
+						h(Button, { onClick: () => setOrder(false) }, "Close all"))));
+		};
+		render(h(App));`,
+		colorScheme,
+	);
+
+test("a toast covers a modal drawer, and its buttons work without closing it", async ({ colorScheme, page }) => {
+	await mountOrder(page, colorScheme);
+	const toast = page.getByRole("status");
+	const drawer = page.getByRole("dialog", { name: "Order #1047" });
+	await page.getByRole("button", { name: "Order", exact: true }).click();
+	await drawer.getByRole("button", { name: "Archive" }).click();
+	await expect(toast).toContainText("Order archived");
+	await expect(toast).toBeInViewport({ ratio: 1 });
+	await checkState(page);
+	// The message keeps clear of the footer. A trial click fails if anything covers the button.
+	await drawer.getByRole("button", { name: "Ship" }).click({ trial: true });
+	await toast.getByText("Order archived").click();
+	await toast.getByRole("button", { name: "Undo" }).click();
+	await expect(toast).toHaveText("Restored");
+	await expect(drawer).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(drawer).toBeHidden();
+	await expect(toast).toHaveText("Restored");
+});
+
+test("a toast follows nested dialogs and outlives them", async ({ colorScheme, page }) => {
+	await mountOrder(page, colorScheme);
+	const toast = page.getByRole("status");
+	const refund = page.getByRole("dialog", { name: "Refund order" });
+	await page.getByRole("button", { name: "Order", exact: true }).click();
+	await page.getByRole("button", { name: "Refund" }).click();
+	await refund.getByRole("button", { name: "Refund shipping" }).click();
+	await expect(toast).toContainText("Shipping refunded");
+	await toast.getByRole("button", { name: "Undo" }).click();
+	await expect(toast).toHaveText("Restored");
+	await page.keyboard.press("Escape");
+	await expect(refund).toBeHidden();
+	await page.getByRole("button", { name: "Archive" }).click();
+	await expect(toast).toHaveText("Restored");
+	await toast.getByRole("button", { name: "Dismiss" }).click();
+	await expect(toast).toContainText("Order archived");
+	await page.getByRole("button", { name: "Refund" }).click();
+	await refund.getByRole("button", { name: "Close all" }).click();
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await toast.getByRole("button", { name: "Undo" }).click();
+	await expect(toast).toHaveText("Restored");
 });

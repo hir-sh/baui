@@ -82,3 +82,31 @@
 .baui-toast > :only-child > span:only-child {
 	padding-inline-end: calc(var(--baui-space-20) - var(--baui-space-6));
 }
+
+/* Fills the screen above an open modal dialog and holds the toast there. Presses go through to the dialog. */
+.baui-toast-layer {
+	/* The dialog also covers the bottom navigation of a Shell. */
+	--baui-shell-bottom: 0px;
+	position: fixed;
+	inset: 0;
+	inline-size: auto;
+	block-size: auto;
+	padding: 0;
+	margin: 0;
+	contain: layout;
+	overflow: visible;
+	pointer-events: none;
+	background: none;
+	border: 0;
+
+	/* It ends above a footer near the end of the screen, so the footer's buttons stay in reach. A footer
+	   further up, as in a dialog at the center, changes nothing. */
+	@supports (inset-block-end: anchor(--baui-footer start, 0)) {
+		--baui-toast-footer: anchor(--baui-footer start, 0px);
+		inset-block-end: max(0px, min(var(--baui-toast-footer), (14rem - var(--baui-toast-footer)) * 999));
+	}
+
+	& > .baui-toast {
+		pointer-events: auto;
+	}
+}

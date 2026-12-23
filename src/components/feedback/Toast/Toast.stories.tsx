@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { fn } from "storybook/test";
 
 import Button from "@/components/actions/Button";
+import Drawer from "@/components/feedback/Drawer";
 import Heading from "@/components/foundations/Heading";
 import Text from "@/components/foundations/Text";
 import Cluster from "@/components/layout/Cluster";
@@ -18,9 +19,17 @@ export default { title: "Feedback/Toast", component: Toast };
 const toasts = createToasts<ReactNode>();
 const undo = fn();
 
+type Message = Pick<ComponentProps<typeof Toast>, "action" | "children" | "tone">;
+
+const send =
+	({ action, children, tone }: Message) =>
+	() => {
+		const label = typeof action === "string" ? action : "";
+		toasts.show(children, { tone, action: label === "" ? undefined : { label, onAction: undo } });
+	};
+
 const Notification = ({ action, children, tone, ...props }: ComponentProps<typeof Toast>) => {
 	const ar = props.lang === "ar";
-	const label = typeof action === "string" ? action : "";
 	return (
 		<Panel aria-labelledby="weekly" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "32rem" }}>
 			<Stack gap="md">
@@ -33,16 +42,7 @@ const Notification = ({ action, children, tone, ...props }: ComponentProps<typeo
 							forma.shop
 						</bdi>
 					</Text>
-					<Button
-						onClick={() => {
-							toasts.show(children, {
-								tone,
-								action: label === "" ? undefined : { label, onAction: undo },
-							});
-						}}
-					>
-						{ar ? "إرسال التقرير" : "Send report"}
-					</Button>
+					<Button onClick={send({ action, children, tone })}>{ar ? "إرسال التقرير" : "Send report"}</Button>
 				</Cluster>
 			</Stack>
 			<Toast {...props} />
@@ -90,4 +90,26 @@ export const Failed = {
 		children: "The report wasn't sent. Check the connection.",
 		action: "Try again",
 	},
+};
+
+/** An open Drawer or modal Dialog covers the page. The toast moves above it, clear of the footer, until it closes. */
+export const AboveDrawer = {
+	...Playground,
+	args: { ...Playground.args, tone: "success" },
+	render: ({ action, children, tone, ...props }: ComponentProps<typeof Toast>) => (
+		<>
+			<Button command="show-modal" commandfor="report">
+				Open report
+			</Button>
+			<Drawer
+				closeLabel="Close"
+				footer={<Button onClick={send({ action, children, tone })}>Send report</Button>}
+				heading="Weekly report"
+				id="report"
+			>
+				<p>Sales, returns and low stock from Monday to Sunday.</p>
+			</Drawer>
+			<Toast {...props} />
+		</>
+	),
 };

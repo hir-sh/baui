@@ -1,3 +1,5 @@
+import { useRef } from "react";
+
 import * as Ui from "../../../src";
 import { image, type Moment, type Order, products, shippingPrice, states, total } from "../data";
 import { isoTime } from "../format";
@@ -135,6 +137,7 @@ const History = ({ order }: { order: Order }) => {
 /** One order with its progress, items, delivery and history. It can be shipped or refunded here. */
 export const OrderDrawer = ({ change, order }: OrderProps) => {
 	const t = useCopy();
+	const titleRef = useRef<HTMLElement>(null);
 	return (
 		<>
 			<Ui.Drawer
@@ -165,7 +168,11 @@ export const OrderDrawer = ({ change, order }: OrderProps) => {
 						</Ui.Button>
 					</>
 				}
-				heading={t.orders.order(order.id)}
+				heading={
+					<span ref={titleRef} tabIndex={-1}>
+						{t.orders.order(order.id)}
+					</span>
+				}
 				id="order"
 			>
 				<Ui.Stack gap="lg">
@@ -181,7 +188,7 @@ export const OrderDrawer = ({ change, order }: OrderProps) => {
 					/>
 				</Ui.Stack>
 			</Ui.Drawer>
-			<Refund key={order.id} change={change} order={order} />
+			<Refund key={order.id} change={change} order={order} titleRef={titleRef} />
 		</>
 	);
 };
