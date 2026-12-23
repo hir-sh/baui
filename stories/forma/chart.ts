@@ -1,4 +1,4 @@
-import { daily, prior } from "./data";
+import { channels, daily, marketplace, prior, retail } from "./data";
 import { iso } from "./format";
 import type { Copy } from "./locale";
 
@@ -11,6 +11,11 @@ const tick = (start: number, day: number): "major" | "minor" | undefined => {
 		return "major";
 	}
 	return [3, 7, 11].includes(day) ? "minor" : undefined;
+};
+
+const slot = (t: Copy, start: number, day: number) => {
+	const mark = tick(start, day);
+	return { label: t.f.day(day), ...(mark && { tick: mark }) };
 };
 
 const period = (t: Copy, start: number, comparison: readonly number[]) => {
@@ -30,11 +35,11 @@ const period = (t: Copy, start: number, comparison: readonly number[]) => {
 		range,
 		href: `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`,
 		chart: {
-			data: rows.map(({ comparison: before, day, value }) => {
-				const mark = tick(start, day);
-				const point = { label: f.day(day), value, comparison: before };
-				return mark ? { ...point, tick: mark } : point;
-			}),
+			data: rows.map(({ comparison: before, day, value }) => ({
+				...slot(t, start, day),
+				value,
+				comparison: before,
+			})),
 			peakIndex: 10 - start,
 			summary: t.chart.summary({ range, total, previous, peak: f.money(5240), day: f.day(11) }),
 			caption: t.chart.caption(range),
@@ -49,3 +54,29 @@ const period = (t: Copy, start: number, comparison: readonly number[]) => {
 };
 
 export const periods = (t: Copy) => ({ fortnight: period(t, 0, prior), week: period(t, 7, daily) });
+
+/** Daily revenue by channel. Each channel keeps the tone of its tile. */
+const byChannel = (t: Copy, start: number) => {
+	const range = t.chart.range(start + 1, 14);
+	return {
+		data: daily.slice(start).map((total, index) => {
+			const day = index + start;
+			const [market = 0, shop = null] = [marketplace[day], retail[day]];
+			return {
+				...slot(t, start, day + 1),
+				values: { store: total - market - (shop ?? 0), marketplace: market, retail: shop },
+			};
+		}),
+		series: channels.map(({ key, tone }) => ({ key, label: t.analytics.channel[key], tone })),
+		summary: t.chart.channelSummary(range, t.f.percent(channels[0].share, 0)),
+		caption: t.chart.channelCaption(range),
+		columnLabel: t.chart.date,
+		valueLabel: t.chart.title,
+		detailsLabel: t.chart.amounts,
+		missingLabel: t.chart.closed,
+		formatTick: t.chart.tick,
+		formatValue: t.f.money,
+	};
+};
+
+export const channelPeriods = (t: Copy) => ({ fortnight: byChannel(t, 0), week: byChannel(t, 7) });

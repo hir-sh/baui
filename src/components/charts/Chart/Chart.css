@@ -36,37 +36,6 @@
 	border-block-end: 1px solid var(--baui-edge);
 }
 
-.baui-chart-key {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--baui-space-8) var(--baui-space-20);
-	font-size: var(--baui-text-sm);
-	color: var(--baui-mute);
-
-	& span {
-		display: flex;
-		gap: var(--baui-field-gap);
-		align-items: center;
-	}
-
-	& span::before {
-		flex: none;
-		inline-size: 1.2rem;
-		content: "";
-		border-block-start: 3px solid var(--baui-primary);
-	}
-
-	& span + span::before {
-		border-block-start: 3px dashed var(--baui-secondary);
-	}
-}
-
-.baui-chart[data-variant="bar"] .baui-chart-key :where(span)::before {
-	inline-size: var(--baui-space-10);
-	border-block-start-style: solid;
-	border-block-start-width: var(--baui-space-8);
-}
-
 .baui-chart[data-overview="true"] .baui-chart-plot {
 	min-block-size: var(--baui-chart-overview-height);
 }
@@ -76,7 +45,7 @@
 	inset: 0;
 }
 
-.baui-chart-plot svg,
+.baui-chart-lines,
 .baui-chart-axis {
 	position: absolute;
 	inset: 0;
@@ -119,7 +88,7 @@
 	translate: var(--baui-chart-tick-shift);
 }
 
-.baui-chart:dir(rtl) svg {
+.baui-chart-lines:dir(rtl) {
 	scale: -1 1;
 }
 
@@ -201,14 +170,6 @@
 }
 
 @media (forced-colors: active) {
-	.baui-chart-plot :is(path, stop, .baui-chart-dot),
-	.baui-chart-key span::before {
-		--baui-panel: Canvas;
-		--baui-primary: CanvasText;
-		--baui-secondary: LinkText;
-		forced-color-adjust: none;
-	}
-
 	/* The grid stays behind the lines and the guide. */
 	.baui-chart-axis div {
 		border-color: GrayText;

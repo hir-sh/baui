@@ -1,0 +1,192 @@
+.baui-chart-readout {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* A dashed guide from the point down to the axis. A list of values starts it at the top of the plot. */
+.baui-chart-guide {
+	position: absolute;
+	inset-block-end: 0;
+	border-inline-start: 1px dashed var(--baui-primary);
+}
+
+.baui-chart-dot {
+	position: absolute;
+	box-sizing: content-box;
+	inline-size: 0.68rem;
+	aspect-ratio: 1;
+	background: var(--baui-primary);
+	border: 3px solid var(--baui-panel);
+	border-radius: 50%;
+	box-shadow: 0 0 0 var(--baui-space-4) color-mix(in srgb, var(--baui-primary) 18%, transparent);
+	translate: -50% -50%;
+
+	&:dir(rtl) {
+		translate: 50% -50%;
+	}
+}
+
+.baui-chart-dot.baui-chart-comparison,
+.baui-chart-dot[data-tone] {
+	inline-size: 0.5rem;
+	background: var(--baui-secondary);
+	box-shadow: none;
+}
+
+/* Points of several series often sit close together. */
+.baui-chart-dot[data-tone] {
+	background: var(--baui-tone-solid);
+	border-width: 2px;
+}
+
+/* The lead reaches from the edge of the plot to the guide. It gives way where the list needs its room. */
+.baui-chart-list {
+	--baui-chart-lead: 0;
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: start;
+
+	&[data-flipped="true"] {
+		flex-direction: row-reverse;
+	}
+
+	&::before {
+		flex: 0 1 calc(100% * var(--baui-chart-lead));
+		content: "";
+	}
+
+	& > .baui-tooltip {
+		flex: none;
+		padding-block: 0;
+		margin-inline: var(--baui-space-12);
+	}
+}
+
+/* The date, then a name and a value per row. */
+.baui-chart-list .baui-chart-rows {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: var(--baui-space-2) var(--baui-space-12);
+	overflow-wrap: break-word;
+}
+
+:where(.baui-chart-rows > :first-child) {
+	grid-column: 1 / -1;
+}
+
+/* The names stay quieter than the values beside them, and wrap next to their sample. */
+:where(.baui-chart-rows > :nth-child(even)) {
+	display: flex;
+	gap: var(--baui-space-8);
+	align-items: center;
+	min-inline-size: 0;
+	font-weight: var(--baui-weight-500);
+}
+
+/* The samples keep the colors of the plot, on a chip in the color of the panel. */
+.baui-chart-rows .baui-chart-swatch {
+	box-sizing: content-box;
+	padding: var(--baui-space-2) var(--baui-space-3);
+	background: var(--baui-panel);
+	border-radius: var(--baui-space-4);
+}
+
+:where(.baui-chart-rows > :nth-child(2n + 3)) {
+	text-align: end;
+}
+
+/* A narrow plot has no room beside the guide. The list moves above it, clear of the finger, and travels
+   from edge to edge with the point. */
+@container (width < 32rem) {
+	.baui-chart-list {
+		/* Clear of the top label, which is centered on the edge of the plot. */
+		inset-block: auto calc(100% + 0.6em);
+		inset-inline: auto calc(-1 * var(--baui-chart-end));
+		inline-size: 100cqi;
+
+		&::before {
+			flex: var(--baui-chart-lead) 1 0;
+		}
+
+		&::after {
+			flex: calc(1 - var(--baui-chart-lead)) 1 0;
+			content: "";
+		}
+
+		& > .baui-tooltip {
+			max-inline-size: 100%;
+			margin-inline: 0;
+		}
+	}
+}
+
+/* At large text sizes each value goes below its name, in line with it. */
+@container (width < 14rem) {
+	.baui-chart-list .baui-chart-rows {
+		grid-template-columns: 1fr;
+	}
+
+	:where(.baui-chart-rows > *) {
+		text-align: start;
+	}
+
+	:where(.baui-chart-rows > :nth-child(even)) {
+		gap: var(--baui-space-4);
+		overflow-wrap: anywhere;
+	}
+
+	:where(.baui-chart-rows > :nth-child(2n + 3)) {
+		padding-inline-start: calc(var(--baui-space-12) + 2 * var(--baui-space-3) + var(--baui-space-4));
+	}
+
+	.baui-chart-rows .baui-chart-swatch {
+		inline-size: var(--baui-space-12);
+	}
+}
+
+/* The label is a Tooltip tip. Its transparent block padding counts toward the gap to the point. */
+.baui-chart-guide > .baui-tooltip {
+	position: absolute;
+	inset-block-end: calc(100% + var(--baui-chart-peak-gap) - var(--baui-space-8));
+	inline-size: max-content;
+	max-inline-size: 12rem;
+	translate: -50%;
+
+	&:dir(rtl) {
+		translate: 50%;
+	}
+
+	& > span {
+		display: flex;
+		gap: var(--baui-space-6);
+	}
+
+	&[data-align] {
+		translate: none;
+	}
+
+	&[data-align="start"] {
+		inset-inline-start: calc(-1 * var(--baui-space-16));
+	}
+
+	&[data-align="end"] {
+		inset-inline-end: calc(-1 * var(--baui-space-16));
+	}
+}
+
+/* High points leave no room above, so their label hangs below the dot. */
+.baui-chart-guide[data-below="true"] > .baui-tooltip {
+	inset-block: calc(var(--baui-chart-peak-gap) - var(--baui-space-8)) auto;
+}
+
+@media (forced-colors: active) {
+	.baui-chart-dot {
+		--baui-panel: Canvas;
+		--baui-primary: CanvasText;
+		--baui-secondary: LinkText;
+		--baui-tone-solid: CanvasText;
+		forced-color-adjust: none;
+	}
+}

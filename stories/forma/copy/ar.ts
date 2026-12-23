@@ -1,5 +1,6 @@
-import { type ChartSummary, formats, plural } from "../format";
+import { formats, plural } from "../format";
 import type { Copy } from "../locale";
+import { chart } from "./ar-chart";
 import { chat } from "./ar-chat";
 import { pages } from "./ar-pages";
 import { settings } from "./ar-settings";
@@ -83,24 +84,6 @@ const store = {
 		conversion: "معدل التحويل",
 		money: f.count,
 		trend: (down: boolean, change: string) => `${down ? "انخفاض" : "ارتفاع"} بنسبة ${change} عن الفترة السابقة`,
-	},
-	chart: {
-		title: "الإيرادات",
-		details: "التفاصيل",
-		detailsLabel: "تفاصيل الإيرادات",
-		current: "الفترة الحالية",
-		previous: "الفترة السابقة",
-		type: "نوع مخطط الإيرادات",
-		line: "مخطط خطي",
-		bar: "مخطط أعمدة",
-		range: f.days,
-		date: "التاريخ",
-		amounts: "المبالغ اليومية",
-		csvHeader: "التاريخ,الإيرادات (دولار أمريكي),الفترة السابقة (دولار أمريكي)",
-		tick: f.count,
-		caption: (range: string) => `الإيرادات اليومية بالدولار الأمريكي، ${range}`,
-		summary: ({ day, peak, previous, range, total }: ChartSummary) =>
-			`بلغت الإيرادات ${total} في الفترة ${range}، ارتفاعًا من ${previous}. وكانت الذروة ${peak} في ${day}.`,
 	},
 	orders: {
 		recent: "أحدث الطلبات",
@@ -247,4 +230,4 @@ const store = {
 	},
 };
 
-export const ar: Copy = { ...store, ...pages, ...settings, chat, strangers: arabic };
+export const ar: Copy = { ...store, ...pages, ...settings, chart, chat, strangers: arabic };

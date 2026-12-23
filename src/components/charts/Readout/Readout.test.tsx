@@ -1,19 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { labels, series } from "@tests/chartData";
+import { dots, guide, labels, rows, series, zones } from "@tests/chartData";
 import { expect, test } from "vitest";
 
 import Chart from "@/components/charts/Chart";
 
 const readout = (container: HTMLElement) => container.querySelector<HTMLElement>(".baui-chart-readout");
-const guide = (container: HTMLElement) => container.querySelector<HTMLElement>(".baui-chart-guide");
-const dots = (container: HTMLElement) =>
-	Array.from(container.querySelectorAll<HTMLElement>(".baui-chart-dot"), ({ style }) => [
-		style.insetInlineStart,
-		style.insetBlockStart,
-	]);
-const rows = (container: HTMLElement) =>
-	Array.from(container.querySelectorAll(".baui-tooltip > span > span"), ({ textContent }) => textContent);
-const zones = (container: HTMLElement) => Array.from(container.querySelectorAll(".baui-chart-scrub > span"));
 
 test("shows nothing at rest, then the point under the pointer until it leaves the plot", () => {
 	const { container } = render(<Chart {...series} />);
@@ -134,21 +125,6 @@ test("a press outside the plot leaves the slider, and a press on it keeps the sl
 });
 
 test.each([
-	[0, "start", "true"],
-	[1, null, "false"],
-	[2, null, "true"],
-	[4, null, "false"],
-	[5, "end", "true"],
-] as const)("keeps the readout of sample %i in bounds", (index, alignment, below) => {
-	const data = [200, 176, 178, 80, 120, 190].map((value) => ({ label: String(value), value }));
-	const { container } = render(<Chart {...labels} data={data} peakIndex={index} />);
-	fireEvent.focus(screen.getByRole("slider"));
-	expect(guide(container)).toHaveAttribute("data-below", below);
-	expect(guide(container)?.firstElementChild).toHaveClass("baui-tooltip");
-	expect(guide(container)?.firstElementChild?.getAttribute("data-align")).toBe(alignment);
-});
-
-test.each([
 	[-3, "0", "Mon 40 W, Previous week 20 W"],
 	[9, "4", "Fri 40 W, Previous week 0 W"],
 ])("clamps a start of %i to the data", (peakIndex, value, text) => {
@@ -165,55 +141,6 @@ test("centers a lone sample and starts on the first point by default", () => {
 	expect(dots(container)).toEqual([["50%", "75%"]]);
 	expect(rows(container)).toEqual(["Fri", "50"]);
 	expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "Fri 50");
-});
-
-test("lists the values beside the guide, on the side with more room", () => {
-	const { container } = render(<Chart {...series} />);
-	const list = (index: number) => {
-		fireEvent.pointerEnter(zones(container)[index] ?? document.body);
-		const element = container.querySelector<HTMLElement>(".baui-chart-list");
-		return [element?.dataset["flipped"], element?.style.getPropertyValue("--baui-chart-lead")];
-	};
-	expect([0, 1, 2, 3, 4].map(list)).toEqual([
-		["false", "0"],
-		["false", "0.25"],
-		["false", "0.5"],
-		["true", "0.25"],
-		["true", "0"],
-	]);
-});
-
-test("a missing value is named, without a dot", () => {
-	const data = [
-		{ label: "Mon", value: null, comparison: 50 },
-		{ label: "Tue", value: 100, comparison: null },
-	];
-	const chart = <Chart {...series} data={data} missingLabel="No data" peakIndex={0} />;
-	const { container, rerender } = render(chart);
-	const slider = screen.getByRole("slider");
-	fireEvent.focus(slider);
-	expect(dots(container)).toEqual([["0%", "75%"]]);
-	expect(container.querySelector(".baui-chart-dot")).toHaveClass("baui-chart-comparison");
-	expect(rows(container)).toEqual(["Mon", "Power", "No data", "Previous week", "50 W"]);
-	expect(slider).toHaveAttribute("aria-valuetext", "Mon No data, Previous week 50 W");
-	fireEvent.change(slider, { target: { value: "1" } });
-	expect(dots(container)).toEqual([["100%", "50%"]]);
-	expect(container.querySelector(".baui-chart-dot")).not.toHaveClass("baui-chart-comparison");
-	rerender(<Chart {...labels} data={[{ label: "Mon", value: null }]} min={-200} />);
-	expect(dots(container)).toEqual([]);
-	expect(guide(container), "The label stands on the zero line").toHaveStyle({ insetBlockStart: "50%" });
-	expect(rows(container)).toEqual(["Mon", "–"]);
-});
-
-test("a value beyond the scale is marked at the edge and read out in full", () => {
-	const data = [500, -500].map((value) => ({ label: String(value), value }));
-	const { container } = render(<Chart {...labels} data={data} />);
-	fireEvent.focus(screen.getByRole("slider"));
-	expect(dots(container)).toEqual([["0%", "0%"]]);
-	expect(guide(container)).toHaveAttribute("data-below", "true");
-	expect(rows(container)).toEqual(["500", "500"]);
-	fireEvent.change(screen.getByRole("slider"), { target: { value: "1" } });
-	expect(dots(container)).toEqual([["100%", "100%"]]);
 });
 
 test("bars have no readout", () => {

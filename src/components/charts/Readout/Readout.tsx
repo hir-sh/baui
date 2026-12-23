@@ -1,120 +1,20 @@
-import { type CSSProperties, Fragment, type KeyboardEvent, type RefObject, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from "react";
 
-import { classes } from "@/shared/classes";
-import { percent, position, within } from "@/shared/plot";
+import Callout from "@/components/charts/Callout";
 import { rowSteps, shortcut } from "@/shared/rove";
-import { known } from "@/shared/scale";
-import type { FormatAmount, Plot } from "@/types/chart";
+import { sampleAt, spoken } from "@/shared/sample";
+import type { FormatAmount } from "@/shared/series";
+import type { Plot } from "@/types/chart";
 
 interface ReadoutProps {
 	plot: Plot;
 	/** Writes the values in the readout and the slider's value text. */
 	format: FormatAmount;
-	/** Accessible name of the slider, e.g. the series name. */
+	/** Accessible name of the slider: the main series, or what several series count. */
 	label: string;
 	/** Point the slider stands on until the user picks one. */
 	start: number;
 }
-
-const alignment = (share: number) => {
-	if (share < 0.2) {
-		return "start";
-	}
-	return share > 0.8 ? "end" : undefined;
-};
-
-/** What the readout says about a point: its values with their series names, the main one first. */
-const reading = ({ comparisonLabel, data }: Plot, index: number, name: string) => {
-	const point = data[index];
-	return (
-		point && {
-			label: point.label,
-			share: position(index, data.length),
-			values: [
-				{ name, value: point.value },
-				...(comparisonLabel === undefined ? [] : [{ name: comparisonLabel, value: point.comparison }]),
-			],
-		}
-	);
-};
-
-type Reading = NonNullable<ReturnType<typeof reading>>;
-
-/** The point in one sentence for the slider, such as "Tue 100 W, Previous week 50 W". */
-const spoken = ({ label, values: [main, ...others] }: Reading, format: FormatAmount) =>
-	[`${label} ${format(main?.value)}`, ...others.map(({ name, value }) => `${name} ${format(value)}`)].join(", ");
-
-// The label of a single series sits above its point, or below a high one that leaves no room above.
-const callout = ({ label, share, values: [main] }: Reading, { baseline, height }: Plot, format: FormatAmount) => {
-	const level = within(known(main?.value) ? height(main.value) : baseline);
-	return (
-		<div
-			className="baui-chart-guide"
-			data-below={level > 88}
-			style={{ insetInlineStart: percent(100 * share), insetBlockStart: percent(100 - level) }}
-		>
-			<span className="baui-tooltip" data-align={alignment(share)}>
-				<span>
-					<span>{label}</span>
-					<span>{format(main?.value)}</span>
-				</span>
-			</span>
-		</div>
-	);
-};
-
-// A phone overview hides the comparison, so its dot and its row go with the line.
-const part = (index: number) => (index > 0 ? "baui-chart-comparison" : undefined);
-
-const dots = ({ share, values }: Reading, { height }: Plot) =>
-	values.map(
-		({ name, value }, index) =>
-			known(value) && (
-				<span
-					key={name}
-					className={classes("baui-chart-dot", part(index))}
-					style={{
-						insetInlineStart: percent(100 * share),
-						insetBlockStart: percent(100 - within(height(value))),
-					}}
-				/>
-			),
-	);
-
-// Several values are listed beside the guide, on the side with more room.
-const listing = ({ label, share, values }: Reading, format: FormatAmount) => {
-	const flipped = share > 0.5;
-	const lead: CSSProperties & Record<"--baui-chart-lead", number> = {
-		"--baui-chart-lead": flipped ? 1 - share : share,
-	};
-	return (
-		<div className="baui-chart-list" data-flipped={flipped} style={lead}>
-			<span className="baui-tooltip">
-				<span className="baui-chart-rows">
-					<span>{label}</span>
-					{values.map(({ name, value }, index) => (
-						<Fragment key={name}>
-							<span className={part(index)}>{name}</span>
-							<span className={part(index)}>{format(value)}</span>
-						</Fragment>
-					))}
-				</span>
-			</span>
-		</div>
-	);
-};
-
-const overlay = (shown: Reading, plot: Plot, format: FormatAmount) => {
-	const single = shown.values.length === 1;
-	const guide = { insetInlineStart: percent(100 * shown.share), insetBlockStart: 0 };
-	return (
-		<div aria-hidden="true" className="baui-chart-readout">
-			{single ? callout(shown, plot, format) : <div className="baui-chart-guide" style={guide} />}
-			{dots(shown, plot)}
-			{!single && listing(shown, format)}
-		</div>
-	);
-};
 
 // WebKit keeps focus on the slider when a tap lands on something that cannot take focus.
 // A press outside the plot leaves the slider, as a click does in other engines.
@@ -194,29 +94,29 @@ const columns = (count: number) =>
  * after a tap. Scripts pick the point, so the slider and its hover areas are hidden without them.
  */
 const Readout = ({ format, label, plot, start }: ReadoutProps) => {
-	const { data } = plot;
+	const { labels } = plot;
 	const [hover, setHover] = useState<number>();
 	const [focused, setFocused] = useState(false);
 	const [picked, setPicked] = useState<number>();
 	const scrubRef = useRef<HTMLLabelElement>(null);
 	useLeaveOnPressOutside(scrubRef, focused);
-	const selected = Math.max(0, Math.min(picked ?? start, data.length - 1));
-	const current = reading(plot, selected, label);
+	const selected = Math.max(0, Math.min(picked ?? start, labels.length - 1));
+	const current = sampleAt(plot, selected);
 	const active = hover ?? (focused ? selected : undefined);
-	const shown = active === undefined ? undefined : reading(plot, active, label);
+	const shown = active === undefined ? undefined : sampleAt(plot, active);
 	return (
 		<>
 			<label
 				ref={scrubRef}
 				className="baui-chart-scrub"
-				style={{ gridTemplateColumns: columns(data.length) }}
+				style={{ gridTemplateColumns: columns(labels.length) }}
 				onPointerLeave={() => {
 					setHover(undefined);
 				}}
 			>
-				{data.map((point, index) => (
+				{labels.map((point, index) => (
 					<span
-						key={point.label}
+						key={point}
 						onPointerDown={() => {
 							setPicked(index);
 						}}
@@ -227,7 +127,7 @@ const Readout = ({ format, label, plot, start }: ReadoutProps) => {
 				))}
 				{slider({
 					label,
-					last: data.length - 1,
+					last: labels.length - 1,
 					selected,
 					text: current && spoken(current, format),
 					onFocusChange: setFocused,
@@ -239,7 +139,7 @@ const Readout = ({ format, label, plot, start }: ReadoutProps) => {
 				})}
 			</label>
 			{/* Comes last, so the slider's focus ring stays behind the label of an edge point. */}
-			{shown && overlay(shown, plot, format)}
+			{shown && <Callout format={format} plot={plot} sample={shown} />}
 		</>
 	);
 };

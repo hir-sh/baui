@@ -112,7 +112,7 @@ const checkCommands = (cwd: string, installed: string, pkg: Package) => {
 	const chart = lookup("Chart", "data");
 	checkMcp(cwd, cli, chart);
 	partialDeepStrictEqual(JSON.parse(chart), [
-		{ fields: [{ name: "value", type: "number | null", optional: false }] },
+		{ fields: [{ name: "value", type: "number | null | undefined", optional: true }] },
 	]);
 };
 

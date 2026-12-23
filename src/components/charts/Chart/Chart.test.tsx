@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { labels, series, unscaled } from "@tests/chartData";
+import { channels, labels, series, unscaled } from "@tests/chartData";
 import { createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
@@ -137,12 +137,11 @@ test("signed values share a zero line, including a negative-only period", () => 
 		/>,
 	);
 	expect(container.querySelector(".baui-chart-zero")).toHaveStyle({ insetBlockEnd: "25%" });
+	expect(container.querySelector("[data-base=true]"), "Only zero has a solid line").toBeNull();
 	expect(container.querySelector("figcaption")).toHaveTextContent("PowerPrevious week");
-	const [positive, negative] = container.querySelectorAll("rect");
-	expect(positive).toHaveAttribute("y", "25");
-	expect(positive).toHaveAttribute("height", "50");
-	expect(negative).toHaveAttribute("y", "75");
-	expect(negative).toHaveAttribute("height", "25");
+	const [positive, negative] = container.querySelectorAll(".baui-chart-bars .baui-chart-fill");
+	expect(positive).toHaveStyle({ insetBlockEnd: "25%", blockSize: "50%" });
+	expect(negative).toHaveStyle({ insetBlockEnd: "0%", blockSize: "25%" });
 });
 
 test("names the figure with the summary and keeps native attributes, refs and styling", () => {
@@ -187,7 +186,7 @@ test("places only selected ticks at sample positions or at grouped bar centers",
 	]);
 	expect(screen.getByRole("figure")).toHaveAttribute("data-variant", "bar");
 	expect(container.querySelector(".baui-chart-scrub")).toBeNull();
-	expect(container.querySelector("rect")).toBeInTheDocument();
+	expect(container.querySelector(".baui-chart-bars")).toBeInTheDocument();
 });
 
 test("centers the tick of a lone sample", () => {
@@ -195,8 +194,37 @@ test("centers the tick of a lone sample", () => {
 	expect(container.querySelector(".baui-chart-ticks span")).toHaveStyle({ insetInlineStart: "50%" });
 });
 
-test("shows the caller's empty state instead of axes or a disclosure", () => {
-	render(<Chart {...labels} data={[]} summary="No readings" />);
+test("the scale holds every series, or every stack in both directions", () => {
+	const { container, rerender } = render(<Chart {...channels} />);
+	const top = () => axis(container).at(-1);
+	expect(top(), "The largest amount is 50").toEqual(["60", "100%"]);
+	rerender(<Chart {...channels} variant="bar" />);
+	expect(top()).toEqual(["60", "100%"]);
+	rerender(<Chart {...channels} variant="bar" stacked />);
+	expect(top(), "The largest total is 75").toEqual(["80", "100%"]);
+	rerender(<Chart {...channels} stacked />);
+	expect(top(), "Lines stay apart").toEqual(["60", "100%"]);
+	const data = [{ label: "Q1", values: { online: 30, shop: -10, market: -25 } }];
+	rerender(<Chart {...channels} data={data} variant="bar" stacked />);
+	expect(axis(container).map(([label]) => label)).toEqual(["-40", "-20", "0", "20", "40"]);
+});
+
+test("the legend names every series with a sample of its line or bar", () => {
+	const { container, rerender } = render(<Chart {...channels} legend />);
+	const caption = container.querySelector("figcaption");
+	const names = Array.from(caption?.querySelectorAll("li") ?? [], ({ textContent }) => textContent);
+	expect(names).toEqual(["Online store", "Shops", "Marketplace"]);
+	expect(caption?.querySelectorAll("path")).toHaveLength(3);
+	rerender(<Chart {...channels} variant="bar" legend />);
+	expect(caption?.querySelectorAll("path")).toHaveLength(0);
+	expect(caption?.querySelectorAll(".baui-chart-fill")).toHaveLength(3);
+});
+
+// A max worked out from the data, like Math.max(), is no scale while there is none.
+const scales = [{}, { max: 0 }, { max: Math.max() }, { max: 0, yTicks: ["0"] }, { min: 5, variant: "bar" as const }];
+
+test.each(scales)("shows the caller's empty state instead of axes or a disclosure: %o", (scale) => {
+	render(<Chart {...unscaled} {...scale} data={[]} summary="No readings" />);
 	expect(screen.getByRole("figure")).toHaveTextContent(/^No readings$/u);
 	expect(screen.getByRole("figure").children).toHaveLength(0);
 });
