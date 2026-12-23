@@ -7,8 +7,11 @@
 	min-inline-size: var(--baui-target);
 	max-inline-size: 100%;
 	min-block-size: var(--baui-target);
-	padding: 0 var(--baui-space-16);
-	font-size: var(--baui-text-md);
+
+	/* The room beside the label. Beside the icon of an icon button it is the rest of the square. */
+	--baui-action-pad: min(var(--baui-space-20), var(--baui-side-max));
+	padding: 0 var(--baui-action-pad);
+	font-size: var(--baui-text-control);
 	font-weight: var(--baui-weight-560);
 	line-height: var(--baui-leading);
 	color: var(--baui-inverse);
@@ -22,15 +25,15 @@
 	corner-shape: var(--baui-pill-shape);
 
 	@media (width >= 39rem) {
-		padding-inline: var(--baui-space-20);
-		font-size: var(--baui-text-control);
+		--baui-action-pad: min(var(--baui-space-24), var(--baui-side-max));
 	}
 
 	/* In a very narrow column an icon takes a line of its own before a word breaks. */
 	@container (width < 6rem) {
 		flex-wrap: wrap;
 		row-gap: 0;
-		padding-inline: var(--baui-space-6);
+
+		--baui-action-pad: var(--baui-space-6);
 	}
 
 	/* So does a shortcut in every column. */
@@ -56,18 +59,19 @@
 
 	&:disabled {
 		cursor: not-allowed;
-		opacity: 0.55;
+		opacity: 0.5;
 	}
 }
 
 .baui-action[data-variant="danger"] {
-	--baui-action: var(--baui-red);
+	--baui-action: var(--baui-solid-red);
 	--baui-action-hover: color-mix(in srgb, var(--baui-action) 85%, var(--baui-ink));
 	--baui-action-pressed: color-mix(in srgb, var(--baui-action) 70%, var(--baui-ink));
 }
 
 .baui-action:where(:not(.baui-icon-button)) > .baui-icon {
 	inline-size: var(--baui-space-18);
+	stroke-width: 2;
 }
 
 form .baui-action:where(:not(.baui-icon-button)) {
@@ -81,11 +85,6 @@ form .baui-action:where(:not(.baui-icon-button)) {
 
 	&:where([data-variant="secondary"]) {
 		background: var(--baui-control, var(--baui-soft));
-		box-shadow: var(--baui-control-shadow, none);
-	}
-
-	&:where([data-variant="secondary"].baui-icon-button) {
-		background: var(--baui-control-icon, var(--baui-soft));
 	}
 
 	@media (hover: hover) {

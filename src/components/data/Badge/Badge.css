@@ -61,6 +61,7 @@
 	& > .baui-badge-icon svg {
 		inline-size: 100%;
 		block-size: 100%;
+		stroke-width: 2.1;
 	}
 
 	/* A full table scrolls, so its statuses keep their words. Records wrap them to leave room for the other lines. */
