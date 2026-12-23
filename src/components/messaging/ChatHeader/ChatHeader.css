@@ -3,14 +3,6 @@
 	flex-wrap: wrap;
 	gap: var(--baui-space-8) var(--baui-item-gap);
 	align-items: center;
-	padding-block-end: var(--baui-gap);
-	border-block-end: 1px solid var(--baui-line);
-
-	/* The hairline spans the conversation panel edge to edge. */
-	.baui-chat > & {
-		padding-inline: var(--baui-pad);
-		margin-inline: calc(-1 * var(--baui-pad));
-	}
 
 	& > :where(img, svg, .baui-avatar) {
 		flex: none;

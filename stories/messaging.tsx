@@ -26,6 +26,12 @@ const clip = (
 		<path d="m15.5 7.5-6.8 6.8a2 2 0 0 0 2.8 2.8l7-7a4 4 0 0 0-5.6-5.6l-7 7a6 6 0 0 0 8.5 8.5l6.1-6.1" />
 	</Ui.Icon>
 );
+// Up is the same in both directions of text.
+const arrow = (
+	<Ui.Icon>
+		<path d="M12 19V5m-6 6 6-6 6 6" />
+	</Ui.Icon>
+);
 const you = <Ui.VisuallyHidden>You</Ui.VisuallyHidden>;
 export const history = (
 	<>
@@ -102,7 +108,9 @@ export const Replies = (props: ComponentProps<typeof Ui.ChatComposer>) => {
 				<Ui.IconButton aria-label={text.attach} variant="quiet">
 					{clip}
 				</Ui.IconButton>
-				<Ui.Button type="submit">{text.send}</Ui.Button>
+				<Ui.IconButton aria-label={text.send} type="submit" variant="primary">
+					{arrow}
+				</Ui.IconButton>
 			</Ui.ChatComposer>
 		</>
 	);

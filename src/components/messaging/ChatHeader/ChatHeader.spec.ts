@@ -27,10 +27,7 @@ const conversation = (width: string, name: string, dir: "ltr" | "rtl" = "ltr") =
 		h("p", null, `${name} history`),
 	);
 
-test("draws the hairline across the whole conversation and keeps the channel at the end", async ({
-	colorScheme,
-	page,
-}) => {
+test("starts with the messages and keeps the channel at the end", async ({ colorScheme, page }) => {
 	await page.setViewportSize({ width: 900, height: 700 });
 	await openUI(
 		page,
@@ -41,20 +38,15 @@ test("draws the hairline across the whole conversation and keeps the channel at 
 		["Wide", "right"],
 		["Mirrored", "left"],
 	] as const) {
-		// Inside the panel's border, which forced colors add.
-		const chat = await page.getByRole("region", { name }).evaluate((element) => {
-			const left = element.getBoundingClientRect().left + element.clientLeft;
-			return { left, right: left + element.clientWidth };
-		});
 		const header = await bounds(page.getByRole("region", { name }).locator("header"));
 		const heading = await bounds(page.getByRole("heading", { name }));
 		const channel = await bounds(page.getByText(`${name} email`));
-		expect(header.left).toBeCloseTo(chat.left, 0);
-		expect(header.right).toBeCloseTo(chat.right, 0);
-		await expect(page.getByRole("region", { name }).locator("header")).toHaveCSS("border-bottom-style", "solid");
-		expect(Math.abs(channel[end] - header[end])).toBeGreaterThan(8);
+		const messages = await bounds(page.getByText(`${name} history`));
+		expect(header.left).toBeCloseTo(messages.left, 0);
+		expect(header.right).toBeCloseTo(messages.right, 0);
+		expect(channel[end]).toBeCloseTo(header[end], 0);
 		expect(channel.top).toBeLessThan(heading.bottom);
-		expect((await bounds(page.getByText(`${name} history`))).top).toBeGreaterThan(header.bottom);
+		expect(messages.top).toBeGreaterThan(header.bottom);
 	}
 });
 

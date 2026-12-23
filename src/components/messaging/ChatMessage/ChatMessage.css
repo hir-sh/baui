@@ -1,12 +1,12 @@
 .baui-chat-message {
 	--baui-chat-error-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><path d='M12 7.5v5.25M12 16.5h0'/></svg>");
 	display: flex;
-	gap: var(--baui-space-8);
+	gap: var(--baui-space-12);
 	align-items: start;
 	justify-self: start;
 	min-inline-size: 0;
-	max-inline-size: min(88%, 56ch);
-	font-size: var(--baui-text-lg);
+	max-inline-size: min(84%, 52ch);
+	font-size: var(--baui-text-body);
 
 	/* In a very narrow log, such as 200% zoom on a phone, put the portrait above the bubble. */
 	@container (width < 14rem) {
@@ -64,9 +64,10 @@
 	/* A reply that waits for approval: one dashed frame holds the note, the text and its actions. */
 	[data-draft="true"] > & {
 		justify-items: start;
-		padding: var(--baui-space-12) var(--baui-space-16);
+		padding: var(--baui-space-16) var(--baui-space-20);
+		background: var(--baui-tile-fill);
 		border: var(--baui-space-2) dashed var(--baui-tone-solid);
-		border-radius: var(--baui-radius);
+		border-radius: var(--baui-chat-corner);
 		corner-shape: var(--baui-card-shape);
 
 		@container (width < 14rem) {
@@ -79,14 +80,19 @@
 	}
 }
 
+/* The typing note of a ChatLog looks like a message. */
+.baui-chat-bubble,
+.baui-chat-typing {
+	background: var(--baui-tile-fill);
+	border: 1px solid transparent;
+	border-radius: var(--baui-chat-corner);
+	corner-shape: var(--baui-card-shape);
+}
+
 .baui-chat-bubble {
 	min-inline-size: 0;
 	max-inline-size: 100%;
-	padding: var(--baui-space-10) min(var(--baui-space-14), var(--baui-side-max));
-	background: var(--baui-soft);
-	border: 1px solid transparent;
-	border-radius: var(--baui-radius);
-	corner-shape: var(--baui-card-shape);
+	padding: var(--baui-space-12) min(var(--baui-space-18), 7cqi);
 
 	:where(.baui-chat-content:has(> footer > .baui-chat-error)) > & {
 		border-color: var(--baui-red);

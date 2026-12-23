@@ -52,7 +52,7 @@ const notes = ({ hintId, leftId }: ReturnType<typeof noteIds>, hint: ReactNode, 
 
 /**
  * Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children.
- * They share one frame with the field: the send button ends its last row, and buttons before it start the row.
+ * They share one frame with the field and end its last line. Where they don't fit beside the text, they take a row below.
  * It takes the width of its container, not of the draft.
  */
 const ChatComposer = ({
@@ -99,7 +99,7 @@ const ChatComposer = ({
 				<div className="baui-chat-composer-field">
 					{Boolean(attachments) && <div className="baui-chat-attachments">{attachments}</div>}
 					<Textarea
-						rows={2}
+						rows={1}
 						{...field}
 						{...draft.fieldProps}
 						aria-describedby={ids.describedBy}
