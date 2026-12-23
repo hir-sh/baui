@@ -97,7 +97,7 @@
 
 		&[data-pages] > :is(a, button) {
 			min-inline-size: min(var(--baui-target), 33cqi - var(--baui-space-6));
-			padding-inline: var(--baui-space-2);
+			padding-inline: 0;
 		}
 	}
 
