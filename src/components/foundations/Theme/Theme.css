@@ -14,9 +14,6 @@
 }
 
 :where(.baui) {
-	/* Overlays arrive gently and leave quickly. */
-	--baui-enter: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-	--baui-leave: 120ms ease-in;
 	font: var(--baui-weight-500) var(--baui-text-body)/var(--baui-leading) var(--baui-body-font);
 	color: var(--baui-ink);
 	letter-spacing: var(--baui-tracking);

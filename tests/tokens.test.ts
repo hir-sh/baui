@@ -5,10 +5,16 @@ import { expect, it } from "vitest";
 
 import { tones as toneNames } from "../src/shared/tones.ts";
 import { tokens } from "../src/tokens/index.ts";
-import { tokenNames } from "../tools/styles.ts";
+import { publicTokenNames, tokenNames } from "../tools/styles.ts";
 
 it("exposes a live reference for every CSS token, including responsive overrides", () => {
-	expect(tokens).toEqual(Object.fromEntries(tokenNames().map((name) => [name, `var(${name})`])));
+	expect(tokens).toEqual(Object.fromEntries(publicTokenNames().map((name) => [name, `var(${name})`])));
+});
+
+it("keeps the internal variables known to the checks but out of the public tokens", () => {
+	const internal = tokenNames().filter((name) => !publicTokenNames().includes(name));
+	expect(internal).toContain("--baui-enter");
+	expect(internal.filter((name) => name in tokens)).toEqual([]);
 });
 
 type Pair = readonly [light: string, dark: string];
