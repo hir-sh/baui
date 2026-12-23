@@ -5,7 +5,7 @@ import PaginationLink from "@/components/navigation/PaginationLink";
 import { classes } from "@/shared/classes";
 import type { Navigation } from "@/types/navigation";
 
-import { pageItems } from "./pages";
+import { type Fold, foldable, foldOf, gapFold, reach } from "./pages";
 
 interface Format {
 	/** Text of a page number or page size, e.g. in Arabic digits. Defaults to plain digits. pageLabel gets the plain number, so format it there too. */
@@ -23,7 +23,7 @@ interface Paging extends Format {
 	previousLabel: string;
 	/** Accessible name of the next page control, such as "Next page". */
 	nextLabel: string;
-	/** Whole pages shown on each side of the current one, next to the first and last. Defaults to 1; use 0 on phones. */
+	/** Whole pages shown on each side of the current one, next to the first and last. Defaults to 1. A narrow Panel, Dialog or Shell folds them into a gap to keep one row, and so does any narrow space once the pager has a range or page size. */
 	siblings?: number;
 	/** URL of a page, so the pages are links that work without scripts. */
 	href?: (page: number) => string;
@@ -73,6 +73,8 @@ const plain = (event: MouseEvent) =>
 interface Control {
 	children: ReactNode;
 	current?: boolean;
+	/** What a page does when the row gets too narrow. */
+	fold?: Fold | undefined;
 	label: string | undefined;
 	/** Missing on the arrow that would leave the first or last page. */
 	page: number | undefined;
@@ -88,6 +90,7 @@ const button = (paging: Paging, item: Control) => (
 		aria-current={item.current === true ? "page" : undefined}
 		aria-disabled={item.page === undefined ? true : undefined}
 		aria-label={item.label}
+		data-fold={item.fold}
 		type="button"
 		onClick={() => {
 			const page = pick(item);
@@ -107,6 +110,7 @@ const link = (paging: Paging, href: (page: number) => string, item: Control) => 
 		active={item.current === true}
 		aria-disabled={item.page === undefined ? true : undefined}
 		aria-label={item.label}
+		data-fold={item.fold}
 		href={href(item.page ?? paging.page)}
 		rel={item.page === undefined ? undefined : item.rel}
 		onClick={(event) => {
@@ -131,42 +135,37 @@ const control = (paging: Paging, item: Control) =>
 // Built on render, so importing the package runs no code.
 const arrow = (toward: "end" | "start") => <span aria-hidden="true" className="baui-chevron" data-toward={toward} />;
 
-// Without a count only the current page is certain. A page outside the range shows as the nearest one.
-const reach = ({ count, hasNext = false, page, siblings = 1 }: Paging) => {
-	if (count === undefined) {
-		const current = Math.max(page, 1);
-		return { items: [current], last: hasNext ? current + 1 : current, page: current };
-	}
-	const current = Math.max(Math.min(page, count), 1);
-	return { items: pageItems(current, count, siblings), last: count, page: current };
-};
-
 // Previous, the pages around the current one with gaps, then next.
 const pages = (props: Paging) => {
 	const { items, last, page } = reach(props);
 	const paging = { ...props, page };
 	const { formatNumber = String, nextLabel, pageLabel, previousLabel } = props;
-	const shown = items.map((item) =>
+	const shown = foldable(items, page).map((item) =>
 		typeof item === "number" ? (
 			control(paging, {
 				children: formatNumber(item),
 				current: item === page,
+				fold: foldOf(item, page, last),
 				label: pageLabel?.(item),
 				page: item,
 			})
 		) : (
-			<span key={item} aria-hidden="true" className="baui-pagination-gap">
+			<span key={item} aria-hidden="true" className="baui-pagination-gap" data-fold={gapFold(item)}>
 				…
 			</span>
 		),
 	);
 	const before = page > 1 ? page - 1 : undefined;
 	const after = page < last ? page + 1 : undefined;
-	return [
-		control(paging, { children: arrow("start"), label: previousLabel, page: before, rel: "prev" }),
-		...shown,
-		control(paging, { children: arrow("end"), label: nextLabel, page: after, rel: "next" }),
-	];
+	return {
+		controls: [
+			control(paging, { children: arrow("start"), label: previousLabel, page: before, rel: "prev" }),
+			...shown,
+			control(paging, { children: arrow("end"), label: nextLabel, page: after, rel: "next" }),
+		],
+		// The stylesheet folds eight or more items alike.
+		size: Math.min(items.length, 8),
+	};
 };
 
 const picker = (
@@ -225,12 +224,13 @@ const Pagination = ({
 		previousLabel,
 		siblings,
 	};
+	const listed = isPaging(paging) ? pages(paging) : undefined;
 	const sizing = { formatNumber, onPageSizeChange, pageSize, pageSizeLabel, pageSizes };
 	return (
-		<nav {...props} className={classes("baui-pagination", className)}>
+		<nav {...props} className={classes("baui-pagination", className)} data-pages={listed?.size}>
 			{range !== undefined && <p className="baui-pagination-range">{range}</p>}
 			{children}
-			{isPaging(paging) && pages(paging)}
+			{listed?.controls}
 			{isSizing(sizing) && picker(sizing, id)}
 		</nav>
 	);
