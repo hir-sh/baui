@@ -1,3 +1,4 @@
+import { inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
@@ -78,6 +79,50 @@ test("right-to-left text mirrors the chevron and the arrows, and server markup s
 	);
 	await expect(noScripts.getByRole("treeitem", { name: "Totes" })).toHaveAttribute("aria-selected", "true");
 	await expect(noScripts.getByRole("treeitem", { name: "Duffels" })).toBeHidden();
+});
+
+const dot = h("svg", { viewBox: "0 0 24 24" }, h("circle", { cx: 12, cy: 12, r: 8 }));
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`children stand clearly inside their parent, with and without icons, ${dir}`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await page.setViewportSize({ width: 500, height: 640 });
+		const start = async (name: string) =>
+			inline(await textBounds(page.getByRole("treeitem", { name }).getByText(name)), dir).start;
+		const pictured = items.map((item) => (item.id === "bags" ? { ...item, icon: dot } : item));
+		for (const list of [items, pictured]) {
+			const tree = h(Tree, { "aria-label": "Categories", defaultExpanded: ["bags", "travel"], items: list });
+			await openUI(page, tree, colorScheme, dir);
+			for (const [parent, child] of [
+				["Bags", "Totes"],
+				["Travel", "Duffels"],
+			] as const) {
+				expect((await start(child)) - (await start(parent)), child).toBeGreaterThanOrEqual(24);
+			}
+			// A row without an icon starts its label where the others do.
+			expect(await start("Wallets")).toBeCloseTo(await start("Bags"), 0);
+		}
+	});
+}
+
+test("the selected row stands out more than the one under the pointer and keeps its fill there", async ({
+	colorScheme,
+	page,
+}) => {
+	await openUI(page, h(Tree, { "aria-label": "Categories", defaultValue: "bags", items }), colorScheme);
+	const fill = (row: Locator) => row.evaluate((element) => getComputedStyle(element).backgroundColor);
+	const [selected, other] = [
+		page.getByRole("treeitem", { name: "Bags" }),
+		page.getByRole("treeitem", { name: "Wallets" }),
+	];
+	const [chosen, plain] = [await fill(selected), await fill(other)];
+	expect(chosen).not.toBe(plain);
+	await selected.hover();
+	await expect.poll(async () => fill(selected)).toBe(chosen);
+	await other.hover();
+	await expect.poll(async () => fill(other)).not.toBe(chosen);
 });
 
 test("nested labels stay inside their row and keep whole words at 200% text", async ({ colorScheme, page }) => {

@@ -1,10 +1,14 @@
 /* One row per item, indented by level. The chevron turns toward the reading direction while closed. */
 .baui-tree {
-	--baui-tree-indent: var(--baui-space-24);
-	--baui-tree-start: var(--baui-space-8);
+	--baui-tree-indent: var(--baui-space-28);
+	--baui-tree-start: var(--baui-space-12);
+
+	/* An icon and the gap after it. */
+	--baui-tree-icon: calc(var(--baui-row-icon) + var(--baui-space-12));
 	--baui-tree-turn: -90deg;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-space-4);
 	padding: 0;
 	margin: 0;
 	list-style: none;
@@ -16,13 +20,13 @@
 	& [role="treeitem"] {
 		--baui-tree-level: 1;
 		display: flex;
-		gap: var(--baui-space-8);
+		gap: var(--baui-space-12);
 		align-items: center;
-		min-block-size: var(--baui-target);
+		min-block-size: var(--baui-row);
 		padding-inline: calc(var(--baui-tree-start) + (var(--baui-tree-level) - 1) * var(--baui-tree-indent))
-			var(--baui-space-12);
+			var(--baui-space-18);
 		cursor: pointer;
-		border-radius: var(--baui-radius);
+		border-radius: var(--baui-row-radius);
 		corner-shape: var(--baui-card-shape);
 
 		/* Rows touch, so the focus ring sits inside the row. */
@@ -30,19 +34,29 @@
 			outline-offset: calc(-1 * var(--baui-space-4));
 		}
 
-		&[aria-selected="true"] {
-			font-weight: var(--baui-weight-620);
-			background: var(--baui-soft);
-		}
-
 		@media (hover: hover) {
 			&:hover {
-				background: var(--baui-hover);
+				background: color-mix(in srgb, var(--baui-tile-fill) 50%, transparent);
 			}
+		}
+
+		&[aria-selected="true"] {
+			font-weight: var(--baui-weight-600);
+			background: var(--baui-tile-fill);
+		}
+
+		&:active {
+			background: var(--baui-pressed);
 		}
 
 		&[aria-disabled="true"] {
 			color: var(--baui-mute);
+		}
+
+		& > :where(svg, .baui-icon):not(.baui-tree-chevron) {
+			flex: none;
+			inline-size: var(--baui-row-icon);
+			block-size: var(--baui-row-icon);
 		}
 
 		& > :last-child {
@@ -53,12 +67,18 @@
 		@container (width < 9rem) {
 			--baui-tree-indent: var(--baui-space-8);
 			--baui-tree-start: var(--baui-space-4);
+			--baui-tree-icon: 0rem;
 			gap: var(--baui-space-4);
 			padding-inline-end: var(--baui-space-4);
 		}
 
 		&:where(:not([aria-expanded])) > .baui-tree-chevron {
 			visibility: hidden;
+		}
+
+		/* In a tree with icons a label without one starts where the others do. */
+		:where(.baui-tree:has(.baui-tree-chevron + * + *)) > & > .baui-tree-chevron:where(:nth-last-child(2)) {
+			margin-inline-end: var(--baui-tree-icon);
 		}
 
 		&:where([aria-expanded="false"]) > .baui-tree-chevron {
