@@ -168,12 +168,13 @@ for (const [name, { code, find }] of Object.entries(inside)) {
 			${code}`,
 			colorScheme,
 		);
-		const day = (start: RegExp) => find(page).getByRole("radio", { name: start });
-		await day(/^Thursday/u).focus();
+		// Days are found by date, since each browser writes the dates in their names its own way.
+		const day = (date: string) => find(page).locator(`input[value="${date}"]`);
+		await day("2026-12-10").focus();
 		for (const [key, next] of [
-			["ArrowRight", /^Friday, 11/u],
-			["PageDown", /^Friday, 18/u],
-			["Home", /^Monday, 14/u],
+			["ArrowRight", "2026-12-11"],
+			["PageDown", "2026-12-18"],
+			["Home", "2026-12-14"],
 		] as const) {
 			await page.keyboard.press(key);
 			await expect(day(next)).toBeChecked();
