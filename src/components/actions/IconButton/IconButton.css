@@ -19,19 +19,12 @@
 	}
 
 	&[data-variant="secondary"] {
-		background: transparent;
-
-		@media (width >= 39rem) {
-			background: var(--baui-raised);
-			box-shadow: var(--baui-shadow);
-
-			& > .baui-icon-button-count {
-				box-shadow: 0 0 0 var(--baui-space-2) var(--baui-raised);
-			}
+		@media (width < 39rem) {
+			box-shadow: none;
 		}
 
 		&:has(+ :popover-open) {
-			background: var(--baui-hover);
+			background: var(--baui-control-hover, var(--baui-hover));
 		}
 	}
 

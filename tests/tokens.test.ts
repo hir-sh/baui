@@ -55,6 +55,7 @@ const shared = new Map([
 	...(rules("src/tokens/theme.css").get(":root") ?? []),
 	...(colors ?? []),
 	...(rules("src/tokens/records.css").get(":root") ?? []),
+	...(rules("src/tokens/internal.css").get(colorScope) ?? []),
 ]);
 const resolve = (value: string): string => {
 	const [, name] = /^var\((--[\w-]+)\)$/u.exec(value) ?? [];
@@ -91,6 +92,7 @@ it("keeps text on every tone readable and its marks visible in both themes", () 
 		check(`${selector} solid on surface`, roles.get("--baui-tone-solid"), surface, 3);
 		check(`${selector} solid on panel`, roles.get("--baui-tone-solid"), panel, 3);
 	}
+	check("danger button", theme?.get("--baui-inverse"), pair(resolve("var(--baui-solid-red)")), 4.5);
 	const roles = [...tones.values()].find((values) => values.has("--baui-accent"));
 	const accent = (name: string) => roles?.get(`--baui-accent${name}`);
 	for (const fill of ["", "-hover", "-pressed"]) {

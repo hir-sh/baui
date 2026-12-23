@@ -15,6 +15,42 @@
 	--baui-off-hover: var(--baui-switch-off);
 }
 
+/* What stands on these surfaces takes the soft fill instead of the page's raised one, also in a theme of its own. */
+:where(
+	.baui-panel,
+	.baui-dialog,
+	.baui-popover,
+	.baui-menu,
+	.baui-suggest-popup,
+	.baui-command-palette,
+	.baui-toast,
+	.baui-notice,
+	.baui-metric,
+	.baui-navbar,
+	.baui-sidebar-panel,
+	.baui-list[data-variant="cards"]
+) {
+	&,
+	& :where(.baui, [data-theme]) {
+		--baui-control: initial;
+		--baui-control-hover: initial;
+		--baui-control-pressed: initial;
+		--baui-control-icon: initial;
+		--baui-control-shadow: initial;
+		--baui-badge-fill: initial;
+	}
+}
+
+/* A toned Panel, Alert, Status and Toast share one recipe: the tone's surface, no edge, buttons that add ink to the
+   tint, as a toned Chip does, and badges on the panel color, so one of the same tone stays visible. */
+:where(.baui-panel:not([data-variant="pending"], [data-variant="hero"]), .baui-notice, .baui-toast)[data-tone] {
+	--baui-control: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 7%);
+	--baui-control-hover: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 13%);
+	--baui-control-pressed: color-mix(in srgb, var(--baui-tone-surface), var(--baui-ink) 20%);
+	--baui-control-icon: var(--baui-control);
+	--baui-badge-fill: var(--baui-panel);
+}
+
 .baui-panel {
 	min-inline-size: 0;
 	padding: var(--baui-pad);

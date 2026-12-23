@@ -53,7 +53,7 @@
 	--baui-tone-surface: var(--baui-badge-warning-fill);
 	--baui-tone-edge: light-dark(#ecc271, #8a6a34);
 	--baui-tone-ink: var(--baui-badge-warning);
-	--baui-tone-solid: light-dark(#b06f05, #f2b04a);
+	--baui-tone-solid: var(--baui-solid-amber);
 }
 
 :where([data-tone="peach"]) {
@@ -74,7 +74,7 @@
 	--baui-tone-surface: light-dark(#fde4e1, #4a2a2c);
 	--baui-tone-edge: light-dark(#e7a49b, #8a4f4a);
 	--baui-tone-ink: var(--baui-red);
-	--baui-tone-solid: light-dark(#cf3f30, #ff7b69);
+	--baui-tone-solid: var(--baui-solid-red);
 }
 
 :where([data-tone="lavender"]) {

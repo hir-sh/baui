@@ -2,6 +2,9 @@
 	display: inline-flex;
 	gap: var(--baui-badge-gap);
 	align-items: center;
+
+	/* Its fill ends with its text in a Stack, too. */
+	justify-self: start;
 	max-inline-size: 100%;
 	padding: var(--baui-badge-pad);
 	font-size: var(--baui-text-sm);
@@ -9,7 +12,7 @@
 	line-height: var(--baui-leading);
 	color: var(--baui-ink);
 	overflow-wrap: anywhere;
-	background: var(--baui-soft);
+	background: var(--baui-control, var(--baui-soft));
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);
 
@@ -35,7 +38,7 @@
 
 	&[data-tone] {
 		color: var(--baui-tone-ink);
-		background: var(--baui-tone-surface);
+		background: var(--baui-badge-fill, var(--baui-tone-surface));
 	}
 
 	&[data-tone]:not([data-variant="count"], :has(> .baui-badge-icon))::before {
