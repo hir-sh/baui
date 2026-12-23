@@ -13,12 +13,29 @@ type AlertProps = ComponentPropsWithRef<"div"> & {
 	tone?: MessageTone | undefined;
 	/** Short bold summary above the message. */
 	heading?: ReactNode;
-	/** Buttons or links below the message, such as one that fixes the problem. */
+	/** Buttons or links after the message, such as one that fixes the problem. In a narrow alert they stand below it. */
 	actions?: ReactNode;
 	/** Accessible name of the dismiss button, shown with onDismiss while the alert has content. Omit it to hide the button. */
 	dismissLabel?: string | undefined;
 	/** Runs when the dismiss button is pressed. Clear the message here; an empty alert shows nothing. */
 	onDismiss?: (() => void) | undefined;
+};
+
+const message = ({ actions, children, heading }: Pick<AlertProps, "actions" | "children" | "heading">) => {
+	const text = (
+		<>
+			{filled(heading) && <strong className="baui-notice-heading">{heading}</strong>}
+			{children}
+		</>
+	);
+	return filled(actions) ? (
+		<>
+			{[heading, children].some(filled) && <div className="baui-notice-text">{text}</div>}
+			<div className="baui-notice-actions">{actions}</div>
+		</>
+	) : (
+		text
+	);
 };
 
 /**
@@ -41,9 +58,7 @@ const Alert = ({
 		role={urgent.has(tone) ? "alert" : "status"}
 		{...props}
 	>
-		{filled(heading) && <strong className="baui-notice-heading">{heading}</strong>}
-		{children}
-		{filled(actions) && <div className="baui-notice-actions">{actions}</div>}
+		{message({ actions, children, heading })}
 		{/* A dismiss button needs a name, something to run and something to dismiss. An alert that waits in
 		the page for its first error must stay an empty element, which the notice styles leave invisible. */}
 		{filled(dismissLabel) && onDismiss !== undefined && [heading, children, actions].some(filled) && (

@@ -2,21 +2,6 @@
 	display: block;
 }
 
-.baui-notice[data-tone="info"] {
-	--baui-notice: var(--baui-info);
-	--baui-notice-fill: color-mix(in srgb, var(--baui-badge-info-fill) 64%, var(--baui-panel));
-}
-
-.baui-notice[data-tone="success"] {
-	--baui-notice: var(--baui-green);
-	--baui-notice-fill: color-mix(in srgb, var(--baui-badge-success-fill) 64%, var(--baui-panel));
-}
-
-.baui-notice[data-tone="warning"] {
-	--baui-notice: var(--baui-warning);
-	--baui-notice-fill: color-mix(in srgb, var(--baui-badge-warning-fill) 72%, var(--baui-panel));
-}
-
 /* Status, Alert and Toast share one symbol per tone. Alert.css adds the one for errors. */
 :is(.baui-notice, .baui-toast)[data-tone="info"] {
 	--baui-notice-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><path d='M12 7.5h0M12 11v5.5'/></svg>");
@@ -35,45 +20,11 @@
 	inline-size: var(--baui-space-20);
 	aspect-ratio: 1;
 	content: "";
-	background-color: var(--baui-notice, var(--baui-tone-solid));
+	background-color: var(--baui-tone-solid);
 	mask: var(--baui-notice-icon) center / contain no-repeat;
 
 	@media (forced-colors: active) {
 		forced-color-adjust: none;
 		background-color: CanvasText;
-	}
-}
-
-/* Status and Alert share geometry. Empty live regions must stay in the accessibility tree. */
-.baui-notice:not(:empty) {
-	--baui-shape-inner: var(--baui-curve-field);
-	position: relative;
-	padding: var(--baui-space-12) var(--baui-space-16);
-	padding-inline-start: calc(var(--baui-space-16) + var(--baui-space-20) + var(--baui-space-8));
-	color: var(--baui-ink);
-	text-wrap: pretty;
-	overflow-wrap: anywhere;
-	background: var(--baui-notice-fill);
-	border-radius: var(--baui-surface-radius);
-	corner-shape: var(--baui-card-shape);
-
-	&::before {
-		position: absolute;
-		inset-block-start: calc(var(--baui-space-12) + (1lh - var(--baui-space-20)) / 2);
-		inset-inline-start: var(--baui-space-16);
-	}
-
-	@container (inline-size < 13rem) {
-		padding-inline: var(--baui-space-8);
-
-		&::before {
-			position: static;
-			display: block;
-			margin-block-end: var(--baui-space-6);
-		}
-	}
-
-	@media (forced-colors: active) {
-		border: 1px solid CanvasText;
 	}
 }

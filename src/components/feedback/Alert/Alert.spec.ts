@@ -1,9 +1,11 @@
+import { bounds, inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Locator } from "@playwright/test";
 import { createElement } from "react";
 
+import Link from "@/components/actions/Link";
 import Panel from "@/components/layout/Panel";
 
 import Alert from "./Alert";
@@ -72,4 +74,59 @@ test("a message that can be dismissed keeps whole words at 200% text", async ({ 
 	const notice = page.getByRole("alert");
 	await expect(notice.getByRole("button", { name: "Dismiss" })).toBeVisible();
 	expect(await brokenWords(notice)).toEqual([]);
+});
+
+test("on the page an alert has a panel's corner and side padding, inside a panel a smaller one", async ({
+	colorScheme,
+	page,
+}) => {
+	const alert = createElement(Alert, { tone: "info" }, "2 orders wait");
+	await openUI(
+		page,
+		createElement("div", null, alert, createElement(Panel, null, createElement("p", null, "Orders"), alert)),
+		colorScheme,
+	);
+	const alone = page.getByRole("status").first();
+	const nested = page.getByRole("status").last();
+	const panel = page.locator(".baui-panel");
+	const corner = (box: Locator) =>
+		box.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopLeftRadius));
+	expect(await corner(alone)).toBeCloseTo(await corner(panel), 0);
+	expect(await corner(nested)).toBeLessThan(await corner(alone));
+	const inset = (await bounds(page.getByText("Orders", { exact: true }))).left - (await bounds(panel)).left;
+	const padding = await alone.evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingRight));
+	// Forced colors give the panel a border.
+	expect(Math.abs(padding - inset)).toBeLessThanOrEqual(1);
+});
+
+test("actions end the row where there is room, else stand below the text", async ({ colorScheme, page }) => {
+	const actions = createElement(Link, { href: "#orders" }, "Show 2 orders");
+	const alert = createElement(
+		Alert,
+		{ actions, dismissLabel: "Dismiss", heading: "2 orders wait", onDismiss: () => undefined, tone: "info" },
+		"Pack them by 4 PM.",
+	);
+	for (const dir of ["ltr", "rtl"]) {
+		await openUI(page, alert, colorScheme, dir);
+		const link = page.getByRole("link");
+		const dismiss = page.getByRole("button", { name: "Dismiss" });
+		const place = async () => ({
+			cross: await bounds(dismiss.locator("svg")),
+			heading: await textBounds(page.getByText("2 orders wait")),
+			label: await textBounds(link),
+			text: await bounds(page.locator(".baui-notice-text")),
+		});
+		await page.setViewportSize({ width: 1280, height: 640 });
+		const wide = await place();
+		expect(wide.label.top).toBeLessThan(wide.text.bottom);
+		expect(inline(wide.label, dir).start).toBeGreaterThan(inline(wide.text, dir).end);
+		expect(inline(wide.label, dir).end).toBeLessThan(inline(wide.cross, dir).start);
+		await page.setViewportSize({ width: 390, height: 640 });
+		const phone = await place();
+		expect(phone.label.top).toBeGreaterThanOrEqual(phone.text.bottom);
+		expect(inline(phone.label, dir).start).toBeCloseTo(inline(phone.heading, dir).start, 0);
+		// The cross stands on the first line.
+		const middle = ({ bottom, top }: { bottom: number; top: number }) => (bottom + top) / 2;
+		expect(Math.abs(middle(phone.cross) - middle(phone.heading))).toBeLessThanOrEqual(1.5);
+	}
 });
