@@ -3103,8 +3103,8 @@
 		{
 			"name": "Pagination",
 			"runtime": true,
-			"description": "Name the result set. Pass page, count and labels to list the pages, or add your own PaginationLink children.",
-			"signature": "({ children, className, count, href, nextLabel, onPageChange, onPageSizeChange, page, pageLabel, pageSize, pageSizeLabel, pageSizes, previousLabel, range, siblings, ...props }: PaginationProps) => Element",
+			"description": "Name the result set. Pass page, count and labels to list the pages, hasNext in place of an unknown count, or add your own PaginationLink children.",
+			"signature": "({ children, className, count, formatNumber, hasNext, href, nextLabel, onPageChange, onPageSizeChange, page, pageLabel, pageSize, pageSizeLabel, pageSizes, previousLabel, range, siblings, ...props }: PaginationProps) => Element",
 			"properties": [
 				{
 					"name": "data-theme",
@@ -3116,13 +3116,19 @@
 					"name": "page",
 					"optional": true,
 					"type": "number | undefined",
-					"description": "Current page, counted from 1. Pass count, previousLabel and nextLabel too and the pages are listed for you."
+					"description": "Current page, counted from 1. Pass count or hasNext, previousLabel and nextLabel too and the pages are listed for you."
 				},
 				{
 					"name": "count",
 					"optional": true,
 					"type": "number | undefined",
-					"description": "Number of pages."
+					"description": "Number of pages. Leave it out and pass hasNext when you don't know it."
+				},
+				{
+					"name": "hasNext",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Whether another page follows, for results without a known count. Shows the arrows and the current page, without siblings. Pass false on the last page. Ignored when count is set."
 				},
 				{
 					"name": "previousLabel",
@@ -3158,7 +3164,13 @@
 					"name": "pageLabel",
 					"optional": true,
 					"type": "((page: number) => string) | undefined",
-					"description": "Accessible name of a page, such as \"Page 3\". Defaults to the bare number."
+					"description": "Accessible name of a page, such as \"Page 3\". Defaults to the visible number."
+				},
+				{
+					"name": "formatNumber",
+					"optional": true,
+					"type": "((value: number) => string) | undefined",
+					"description": "Text of a page number or page size, e.g. in Arabic digits. Defaults to plain digits. pageLabel gets the plain number, so format it there too."
 				},
 				{
 					"name": "pageSize",

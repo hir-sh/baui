@@ -29,6 +29,7 @@ test("a narrow right-to-left pager mirrors its arrows and keeps the range and pa
 	const pager = h(Pagination, {
 		"aria-label": "صفحات الطلبات",
 		count: 12,
+		formatNumber: (value: number) => value.toLocaleString("ar-EG"),
 		nextLabel: "الصفحة التالية",
 		onPageSizeChange: () => undefined,
 		page: 6,
@@ -36,11 +37,11 @@ test("a narrow right-to-left pager mirrors its arrows and keeps the range and pa
 		pageSizeLabel: "لكل صفحة",
 		pageSizes: [10, 20, 50],
 		previousLabel: "الصفحة السابقة",
-		range: "101–120 من 230 طلبًا",
+		range: "١٠١–١٢٠ من ٢٣٠ طلبًا",
 	});
 	await openUI(page, h("div", { dir: "rtl", lang: "ar", style: { maxInlineSize: "20rem" } }, pager), colorScheme);
 	const nav = page.getByRole("navigation", { name: "صفحات الطلبات" });
-	await expect(nav.getByRole("button", { name: "6" })).toHaveAttribute("aria-current", "page");
+	await expect(nav.getByRole("button", { name: "٦" })).toHaveAttribute("aria-current", "page");
 	const next = nav.getByRole("button", { name: "الصفحة التالية" });
 	await checkTarget(next);
 	await expect(next.locator(".baui-chevron")).toHaveCSS("rotate", "90deg");
@@ -53,4 +54,28 @@ test("a narrow right-to-left pager mirrors its arrows and keeps the range and pa
 	expect(rows[0]).toBeLessThan(rows[1] ?? 0);
 	expect(rows[1]).toBeLessThan(rows[2] ?? 0);
 	expect(await nav.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+});
+
+test("pages without a known total are links that also work without scripts", async ({
+	colorScheme,
+	noScripts,
+	page,
+}) => {
+	const pager = h(Pagination, {
+		"aria-label": "Orders",
+		hasNext: true,
+		href: (item: number) => `#page-${String(item)}`,
+		nextLabel: "Next page",
+		page: 3,
+		previousLabel: "Previous page",
+	});
+	for (const browserPage of [page, noScripts]) {
+		await openUI(browserPage, pager, colorScheme);
+		const links = browserPage.getByRole("navigation", { name: "Orders" }).getByRole("link");
+		await expect(links).toHaveCount(3);
+		await expect(links.nth(1)).toHaveText("3");
+		await checkTarget(links.last());
+		await browserPage.getByRole("link", { name: "Next page" }).click();
+		await expect(browserPage).toHaveURL(/#page-4$/u);
+	}
 });
