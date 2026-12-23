@@ -18,6 +18,6 @@ export const Portrait = ({ customer, size }: { customer: Buyer; size?: "sm" | "l
 
 export const Person = ({ customer }: { customer: Buyer }) => (
 	<span className="store-person">
-		<Portrait customer={customer} /> {customerName(useCopy(), customer)}
+		<Portrait customer={customer} /> <span>{customerName(useCopy(), customer)}</span>
 	</span>
 );
