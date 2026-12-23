@@ -1,6 +1,6 @@
 import * as ar from "@stories/arabic";
 import { example, translated } from "@stories/example";
-import { composer, conversation, Replies } from "@stories/messaging";
+import { composer, conversation, keys, Replies } from "@stories/messaging";
 
 import Heading from "@/components/foundations/Heading";
 
@@ -13,12 +13,9 @@ export const Playground = example("Chat", conversation, (props) => (
 		<Heading>{props.lang === "ar" ? "الطلب رقم ١٠٤٢" : "Order #1042"}</Heading>
 		<Replies
 			{...(props.lang === "ar" ? ar.composer : composer)}
-			hint={
-				props.lang === "ar"
-					? "اضغط Enter للإرسال و Shift+Enter لسطر جديد."
-					: "Enter sends. Shift+Enter adds a line."
-			}
+			hint={props.lang === "ar" ? keys.ar : keys.en}
 			lang={props.lang}
+			hideLabel
 		/>
 	</Chat>
 ));

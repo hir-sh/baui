@@ -20,7 +20,7 @@ type ComposerProps = ComponentPropsWithRef<"form"> & {
 	sending?: boolean;
 	/** Files or links ready to send, shown above the field. */
 	attachments?: ReactNode;
-	/** Help below the field, read with it. */
+	/** Help below the field, read with it. Help that names a key in a Kbd shows only where people can point precisely, not on phones. */
 	hint?: ReactNode;
 	/** Characters left, never below 0, when field.maxLength is set, e.g. (left) => `${left} left`. Uses field.value when controlled. */
 	remaining?: (left: number) => ReactNode;
@@ -52,6 +52,7 @@ const notes = ({ hintId, leftId }: ReturnType<typeof noteIds>, hint: ReactNode, 
 
 /**
  * Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children.
+ * They share one frame with the field: the send button ends its last row, and buttons before it start the row.
  * It takes the width of its container, not of the draft.
  */
 const ChatComposer = ({
@@ -95,9 +96,17 @@ const ChatComposer = ({
 				<label className={hideLabel === true ? "baui-sr" : undefined} htmlFor={draft.id}>
 					{label}
 				</label>
-				{Boolean(attachments) && <div className="baui-chat-attachments">{attachments}</div>}
-				<Textarea rows={2} {...field} {...draft.fieldProps} aria-describedby={ids.describedBy} id={draft.id} />
-				<div className="baui-chat-composer-actions">{children}</div>
+				<div className="baui-chat-composer-field">
+					{Boolean(attachments) && <div className="baui-chat-attachments">{attachments}</div>}
+					<Textarea
+						rows={2}
+						{...field}
+						{...draft.fieldProps}
+						aria-describedby={ids.describedBy}
+						id={draft.id}
+					/>
+					<div className="baui-chat-composer-actions">{children}</div>
+				</div>
 				{notes(ids, hint, left)}
 			</fieldset>
 		</form>

@@ -25,7 +25,7 @@ export const Playground = example(
 	(props) => (
 		<Chat aria-labelledby={props.nameId} style={{ maxWidth: "44rem" }}>
 			<ChatHeader {...props} />
-			<Replies {...(props.lang === "ar" ? ar.composer : composer)} lang={props.lang} />
+			<Replies {...(props.lang === "ar" ? ar.composer : composer)} lang={props.lang} hideLabel />
 		</Chat>
 	),
 	{

@@ -1,6 +1,6 @@
 import * as ar from "@stories/arabic";
 import { example, translated } from "@stories/example";
-import { composer, Replies } from "@stories/messaging";
+import { composer, keys, Replies } from "@stories/messaging";
 
 import Panel from "@/components/layout/Panel";
 import Stack from "@/components/layout/Stack";
@@ -16,7 +16,7 @@ export const Playground = example(
 	{
 		...composer,
 		field: { ...composer.field, maxLength: 500 },
-		hint: "Enter sends. Shift+Enter adds a line.",
+		hint: keys.en,
 		remaining: charactersLeft,
 		disabled: false,
 		sending: false,
@@ -41,7 +41,7 @@ export const Playground = example(
 export const Translated = translated(Playground, {
 	...ar.composer,
 	field: { ...ar.composer.field, maxLength: 500 },
-	hint: "اضغط Enter للإرسال و Shift+Enter لسطر جديد.",
+	hint: keys.ar,
 	remaining: (left) => `${left.toLocaleString("ar-EG")} حرفًا متبقيًا`,
 });
 

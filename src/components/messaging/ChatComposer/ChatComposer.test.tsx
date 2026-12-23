@@ -189,7 +189,12 @@ it("describes the field with its hint and the characters left, and resets the co
 	);
 	const field = screen.getByRole("textbox", { name: "Message" });
 	expect(screen.getByText("Message")).toHaveClass("baui-sr");
+	const frame = field.parentElement;
+	expect(frame).toHaveClass("baui-chat-composer-field");
 	expect(screen.getByText("invoice.pdf").parentElement).toHaveClass("baui-chat-attachments");
+	expect(frame?.firstElementChild).toContainElement(screen.getByText("invoice.pdf"));
+	expect(frame?.lastElementChild).toContainElement(screen.getByRole("button", { name: "Clear" }));
+	expect(frame).not.toContainElement(screen.getByText("Enter sends"));
 	expect(field).toHaveAttribute("id", "reply");
 	expect(field).toHaveAttribute("aria-describedby", "policy reply-hint reply-left");
 	expect(screen.getByText("Enter sends")).toHaveAttribute("id", "reply-hint");
@@ -237,5 +242,5 @@ it("counts a controlled draft and omits notes it cannot show", () => {
 	const field = screen.getByRole("textbox", { name: "Message" });
 	expect(field).not.toHaveAttribute("aria-describedby");
 	expect(screen.getByText("Message")).not.toHaveClass("baui-sr");
-	expect(field.parentElement?.querySelector(".baui-chat-composer-notes, .baui-chat-attachments")).toBeNull();
+	expect(field.closest("form")?.querySelector(".baui-chat-composer-notes, .baui-chat-attachments")).toBeNull();
 });

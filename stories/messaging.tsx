@@ -7,6 +7,19 @@ export const thread = { ...message, href: "#avery", unreadLabel: "Unread" };
 export const inbox = { "aria-label": "Conversations" };
 export const composer = { label: "Reply", field: { name: "message", placeholder: "Type a message", required: true } };
 export const conversation = { "aria-label": "Order #1042" };
+/** Which keys send, for a hint. Phones leave it out. */
+export const keys = {
+	en: (
+		<>
+			<Ui.Kbd>Enter</Ui.Kbd> sends. <Ui.Kbd>Shift</Ui.Kbd> + <Ui.Kbd>Enter</Ui.Kbd> adds a line.
+		</>
+	),
+	ar: (
+		<>
+			<Ui.Kbd>Enter</Ui.Kbd> للإرسال، و <Ui.Kbd>Shift</Ui.Kbd> + <Ui.Kbd>Enter</Ui.Kbd> لسطر جديد.
+		</>
+	),
+};
 const portrait = (name: string) => <Ui.Avatar alt="" src={`./forma/${name}.webp`} />;
 const clip = (
 	<Ui.Icon>
