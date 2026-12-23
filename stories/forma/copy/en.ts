@@ -1,4 +1,5 @@
 import { type ChartSummary, formats, plural } from "../format";
+import { chat } from "./en-chat";
 import { pages } from "./en-pages";
 import { settings } from "./en-settings";
 import { english } from "./names";
@@ -180,6 +181,9 @@ const store = {
 		copied: "Copied",
 		failed: "Copy failed",
 		historyLabel: "History",
+		others: "Other orders",
+		newer: "Newer order",
+		older: "Older order",
 		history: [
 			{ title: "Order placed", detail: "On the online store" },
 			{ title: "Paid", detail: "Visa ending in 4242" },
@@ -205,4 +209,4 @@ const store = {
 	},
 };
 
-export const en = { ...store, ...pages, ...settings, strangers: english };
+export const en = { ...store, ...pages, ...settings, chat, strangers: english };

@@ -8,6 +8,8 @@ import PaginationLink from "@/components/navigation/PaginationLink";
 import { pageItems } from "./pages";
 import Pagination from "./Pagination";
 
+const labels = { "aria-label": "Orders", nextLabel: "Next", previousLabel: "Previous" };
+
 it("names a result set by its heading and keeps your own links", () => {
 	render(
 		<>
@@ -56,17 +58,7 @@ it("links the first, last and nearby pages with gaps and arrows that work withou
 });
 
 it("shows the siblings you ask for and makes the next arrow unavailable on the last page", () => {
-	render(
-		<Pagination
-			aria-label="Orders"
-			count={20}
-			href={(page) => `#${String(page)}`}
-			nextLabel="Next"
-			page={20}
-			previousLabel="Previous"
-			siblings={2}
-		/>,
-	);
+	render(<Pagination {...labels} count={20} href={(page) => `#${String(page)}`} page={20} siblings={2} />);
 	const pages = screen.getByRole("navigation");
 	expect(
 		within(pages)
@@ -81,17 +73,7 @@ it("shows the siblings you ask for and makes the next arrow unavailable on the l
 it("lets scripts handle plain clicks on linked pages and leaves other clicks to the browser", async () => {
 	const user = userEvent.setup();
 	const handlePage = vi.fn();
-	render(
-		<Pagination
-			aria-label="Orders"
-			count={3}
-			href={(page) => `#${String(page)}`}
-			nextLabel="Next"
-			page={2}
-			previousLabel="Previous"
-			onPageChange={handlePage}
-		/>,
-	);
+	render(<Pagination {...labels} count={3} href={(page) => `#${String(page)}`} page={2} onPageChange={handlePage} />);
 	await user.click(screen.getByRole("link", { name: "3" }));
 	expect(handlePage).toHaveBeenLastCalledWith(3);
 	expect(window.location.hash).toBe("");
@@ -105,16 +87,7 @@ it("lets scripts handle plain clicks on linked pages and leaves other clicks to 
 it("uses buttons without URLs and keeps disabled arrows focusable", async () => {
 	const user = userEvent.setup();
 	const handlePage = vi.fn();
-	const { rerender } = render(
-		<Pagination
-			aria-label="Orders"
-			count={2}
-			nextLabel="Next"
-			page={1}
-			previousLabel="Previous"
-			onPageChange={handlePage}
-		/>,
-	);
+	const { rerender } = render(<Pagination {...labels} count={2} page={1} onPageChange={handlePage} />);
 	const previous = screen.getByRole("button", { name: "Previous" });
 	expect(previous).toHaveAttribute("aria-disabled", "true");
 	expect(previous).toHaveAttribute("type", "button");
@@ -125,7 +98,7 @@ it("uses buttons without URLs and keeps disabled arrows focusable", async () => 
 	expect(screen.getByRole("button", { name: "2" })).not.toHaveAttribute("aria-current");
 	await user.click(screen.getByRole("button", { name: "Next" }));
 	expect(handlePage).toHaveBeenLastCalledWith(2);
-	rerender(<Pagination aria-label="Orders" count={2} nextLabel="Next" page={2} previousLabel="Previous" />);
+	rerender(<Pagination {...labels} count={2} page={2} />);
 	expect(screen.getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
 	expect(screen.getByRole("button", { name: "Previous" })).not.toHaveAttribute("aria-disabled");
 	await user.click(screen.getByRole("button", { name: "1" }));
@@ -155,10 +128,8 @@ it("keeps the item count once there are enough pages and gives each control its 
 	const lists = [pageItems(6, 12, 1), pageItems(1, 20, 2), pageItems(2, 3, 1), pageItems(1, 4, 0)];
 	expect(lists.join(" ")).toBe("1,gap-before,5,6,7,gap-after,12 1,2,3,4,5,6,7,gap-after,20 1,2,3 1,2,3,4");
 	const failed = vi.spyOn(console, "error");
-	render(
-		<Pagination aria-label="Orders" count={3} href={String} nextLabel="Next" page={1} previousLabel="Previous" />,
-	);
-	render(<Pagination aria-label="Orders" count={3} nextLabel="Next" page={1} previousLabel="Previous" />);
+	render(<Pagination {...labels} count={3} href={String} page={1} />);
+	render(<Pagination {...labels} count={3} page={1} />);
 	expect(failed).not.toHaveBeenCalled();
 });
 
@@ -166,16 +137,7 @@ it("keeps the same arrows while paging, so focus stays on them", async () => {
 	const user = userEvent.setup();
 	const Pager = () => {
 		const [page, setPage] = useState(1);
-		return (
-			<Pagination
-				aria-label="Orders"
-				count={5}
-				nextLabel="Next"
-				page={page}
-				previousLabel="Previous"
-				onPageChange={setPage}
-			/>
-		);
+		return <Pagination {...labels} count={5} page={page} onPageChange={setPage} />;
 	};
 	render(<Pager />);
 	const forward = screen.getByRole("button", { name: "Next" });
@@ -215,31 +177,12 @@ it("waits for every prop the pages or the picker need", () => {
 it("shows a page outside the range as the nearest one and ignores picking the current page", async () => {
 	const user = userEvent.setup();
 	const handlePage = vi.fn();
-	const { rerender } = render(
-		<Pagination
-			aria-label="Orders"
-			count={12}
-			nextLabel="Next"
-			page={15}
-			previousLabel="Previous"
-			onPageChange={handlePage}
-		/>,
-	);
+	const { rerender } = render(<Pagination {...labels} count={12} page={15} onPageChange={handlePage} />);
 	expect(screen.getByRole("button", { name: "12" })).toHaveAttribute("aria-current", "page");
 	expect(screen.getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
 	await user.click(screen.getByRole("button", { name: "12" }));
 	expect(handlePage).not.toHaveBeenCalled();
-	rerender(
-		<Pagination
-			aria-label="Orders"
-			count={12}
-			href={String}
-			nextLabel="Next"
-			page={0}
-			previousLabel="Previous"
-			onPageChange={handlePage}
-		/>,
-	);
+	rerender(<Pagination {...labels} count={12} href={String} page={0} onPageChange={handlePage} />);
 	expect(screen.getByRole("link", { name: "1" })).toHaveAttribute("aria-current", "page");
 	expect(fireEvent.click(screen.getByRole("link", { name: "1" }))).toBe(false);
 	expect(fireEvent.click(screen.getByRole("link", { name: "1" }), { ctrlKey: true })).toBe(true);
@@ -247,4 +190,49 @@ it("shows a page outside the range as the nearest one and ignores picking the cu
 	expect(handlePage).not.toHaveBeenCalled();
 	await user.click(screen.getByRole("link", { name: "Next" }));
 	expect(handlePage).toHaveBeenCalledExactlyOnceWith(2);
+});
+
+it("writes pages and page sizes in the digits you choose", () => {
+	const sizing = { onPageSizeChange: vi.fn(), pageSize: 10, pageSizeLabel: "Per page", pageSizes: [10, 20] };
+	const digits = (value: number) => value.toLocaleString("ar-EG");
+	const { rerender } = render(<Pagination {...labels} {...sizing} count={12} formatNumber={digits} page={12} />);
+	expect(screen.getByRole("button", { name: "١٢" })).toHaveAttribute("aria-current", "page");
+	expect(screen.getByRole("option", { name: "٢٠" })).toHaveValue("20");
+	// A page name replaces the digits for screen readers only.
+	rerender(
+		<Pagination
+			{...labels}
+			count={2}
+			formatNumber={digits}
+			page={1}
+			pageLabel={(page) => `Page ${String(page)}`}
+		/>,
+	);
+	expect(screen.getByRole("button", { name: "Page 2" })).toHaveTextContent("٢");
+});
+
+it("pages without a known total and stops where no page follows", async () => {
+	const user = userEvent.setup();
+	const handlePage = vi.fn();
+	const pager = (page: number, hasNext: boolean) => (
+		<Pagination {...labels} hasNext={hasNext} page={page} onPageChange={handlePage} />
+	);
+	const { rerender } = render(pager(7, true));
+	const shown = () => screen.getAllByRole("button").map((button) => button.textContent);
+	expect(shown()).toEqual(["", "7", ""]);
+	await user.click(screen.getByRole("button", { name: "Next" }));
+	expect(handlePage).toHaveBeenLastCalledWith(8);
+	rerender(pager(8, false));
+	await user.click(screen.getByRole("button", { name: "Next" }));
+	expect(screen.getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
+	expect(handlePage).toHaveBeenCalledOnce();
+	await user.click(screen.getByRole("button", { name: "Previous" }));
+	expect(handlePage).toHaveBeenLastCalledWith(7);
+	rerender(pager(0, true));
+	expect(shown()).toEqual(["", "1", ""]);
+	expect(screen.getByRole("button", { name: "Previous" })).toHaveAttribute("aria-disabled", "true");
+	expect(screen.getByRole("button", { name: "Next" })).not.toHaveAttribute("aria-disabled");
+	// A known count wins.
+	rerender(<Pagination {...labels} count={3} page={1} hasNext />);
+	expect(shown()).toEqual(["", "1", "2", "3", ""]);
 });

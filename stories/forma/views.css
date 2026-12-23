@@ -27,7 +27,8 @@
 	scroll-margin-block-start: 20rem;
 }
 
-.store a:not(:where(.store-brand)):dir(rtl) svg {
+/* Arrows in links follow the reading direction. A check or a clock in a badge keeps its shape. */
+.store a:not(:where(.store-brand)):dir(rtl) svg:not(:where(.baui-badge *)) {
 	scale: -1 1;
 }
 

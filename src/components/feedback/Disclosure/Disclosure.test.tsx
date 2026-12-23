@@ -80,3 +80,21 @@ it("follows the open prop and reports only changes people make", async () => {
 	expect(content).not.toBeVisible();
 	expect(onOpenChange).toHaveBeenCalledOnce();
 });
+
+it("reports nothing when a section inside it closes", async () => {
+	const onOpenChange = vi.fn();
+	const onInnerChange = vi.fn();
+	render(
+		<Disclosure summary="Filters" open onOpenChange={onOpenChange}>
+			<Disclosure summary="Status" defaultOpen onOpenChange={onInnerChange}>
+				Paid
+			</Disclosure>
+		</Disclosure>,
+	);
+	await userEvent.click(screen.getByText("Status"));
+	await waitFor(() => {
+		expect(onInnerChange).toHaveBeenCalledExactlyOnceWith(false);
+	});
+	expect(onOpenChange).not.toHaveBeenCalled();
+	expect(screen.getByText("Status")).toBeVisible();
+});

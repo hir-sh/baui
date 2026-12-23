@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, KeyboardEvent, ToggleEvent } from "react";
 
 import { classes } from "@/shared/classes";
+import { direct } from "@/shared/events";
 import { rove } from "@/shared/rove";
 
 type MenuProps = ComponentPropsWithRef<"div"> & {
@@ -58,7 +59,7 @@ const Menu = ({ className, onKeyDown, onToggle, popover = "auto", ...props }: Me
 		}}
 		onToggle={(event) => {
 			onToggle?.(event);
-			focusFirst(event);
+			direct(focusFirst)(event);
 		}}
 	/>
 );

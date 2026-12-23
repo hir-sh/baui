@@ -120,60 +120,27 @@ export const Actions = ({ change, orders }: Orders) => {
 	);
 };
 
-// The first and last page, the current one and its neighbors. A gap stands for the pages between.
-const near = (page: number, count: number) =>
-	[...new Set([1, page - 1, page, page + 1, count])].filter((item) => item >= 1 && item <= count);
-
-const Step = ({ label, orders, step }: { orders: Orders; step: -1 | 1; label: string }) => {
-	const target = orders.page + step;
-	const end = target < 1 || target > orders.count;
-	return (
-		<Ui.PaginationLink
-			aria-disabled={end}
-			aria-label={label}
-			href="#orders"
-			rel={step === 1 ? "next" : "prev"}
-			onClick={() => {
-				if (!end) {
-					orders.show({ page: target });
-				}
-			}}
-		>
-			<Ui.Icon>
-				<path d={step === 1 ? "m9 18 6-6-6-6" : "m15 18-6-6 6-6"} />
-			</Ui.Icon>
-		</Ui.PaginationLink>
-	);
-};
-
-export const Pages = (orders: Orders) => {
+export const Pages = ({ count, page, range, show }: Orders) => {
 	const t = useCopy();
-	const { count, page: current, range, show } = orders;
 	return (
-		<Ui.Pagination aria-label={t.orders.pages} range={range}>
-			<Step label={t.orders.previous} orders={orders} step={-1} />
-			{near(current, count).flatMap((page, index, shown) => [
-				...(index > 0 && page - (shown[index - 1] ?? page) > 1
-					? [
-							<span key={`gap-${String(page)}`} aria-hidden="true" className="baui-pagination-gap">
-								…
-							</span>,
-						]
-					: []),
-				<Ui.PaginationLink
-					key={page}
-					active={page === current}
-					aria-label={t.orders.page(page)}
-					href="#orders"
-					onClick={() => {
-						show({ page });
-					}}
-				>
-					{t.f.count(page)}
-				</Ui.PaginationLink>,
-			])}
-			<Step label={t.orders.next} orders={orders} step={1} />
-		</Ui.Pagination>
+		<Ui.Pagination
+			aria-label={t.orders.pages}
+			count={count}
+			formatNumber={t.f.count}
+			href={() => "#orders"}
+			nextLabel={t.orders.next}
+			page={page}
+			pageLabel={t.orders.page}
+			previousLabel={t.orders.previous}
+			range={range}
+			onPageChange={(next) => {
+				show({ page: next });
+				// The new orders start above, so go back up and read from there.
+				const list = document.querySelector<HTMLElement>("#orders");
+				list?.scrollIntoView();
+				list?.focus({ preventScroll: true });
+			}}
+		/>
 	);
 };
 

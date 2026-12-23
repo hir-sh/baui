@@ -7,9 +7,9 @@ import { join } from "node:path";
 
 import { afterAll, expect, it } from "vitest";
 
-import { inspectApi } from "../tools/package/api.ts";
-import { checkBreaking } from "../tools/package/release.ts";
-import { enforceSize, measure } from "../tools/package/size.ts";
+import { inspectApi } from "../../tools/package/api.ts";
+import { checkBreaking } from "../../tools/package/release.ts";
+import { enforceSize, measure } from "../../tools/package/size.ts";
 
 const cwd = mkdtempSync(join(tmpdir(), "package-test-"));
 afterAll(() => {
@@ -24,8 +24,8 @@ const entry = join(dist, "index.d.ts");
 mkdirSync(dist, { recursive: true });
 writeFileSync(manifest, JSON.stringify({ type: "module", sideEffects: false, exports: "./dist/index.js" }));
 
-// These fixtures use only ES types. The packed React consumer checks the full DOM library.
-const inspectSample = (file: string, previous?: string) => inspectApi(dist, file, previous, ["lib.es2024.d.ts"]);
+// These fixtures use only basic types, and the small library loads fast. The packed React consumer checks the full one.
+const inspectSample = (file: string, previous?: string) => inspectApi(dist, file, previous, ["lib.es5.d.ts"]);
 
 it("follows re-exports and compares public types, including removed optional members", () => {
 	const consumer = join(cwd, "sample.mts");

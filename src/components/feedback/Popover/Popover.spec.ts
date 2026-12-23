@@ -139,3 +139,33 @@ test("popover opened from state sits beside its button", async ({ colorScheme, p
 	const saved = page.getByRole("region", { name: "Saved" });
 	expect(await checkAnchored(saved, page.getByRole("button", { name: "Save" }))).toBe("bottom");
 });
+
+test("a popover that closes leaves the sidebar's drawer and the section around it open", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 375, height: 667 });
+	await mountUI(
+		page,
+		`import { Button, Disclosure, Popover, Sidebar } from "./src";
+		const report = (part) => (open) => { document.title += " " + part + (open ? " opened" : " closed"); };
+		const account = h(Disclosure, { onOpenChange: report("section"), open: true, summary: "Store" },
+			h(Button, { popoverTarget: "account" }, "Account"),
+			h(Popover, { "aria-label": "Account", id: "account", onOpenChange: report("account") }, "Signed in as Mina."));
+		render(h(Sidebar, { "aria-label": "Store", closeLabel: "Close menu", footer: account, menuLabel: "Menu" }));`,
+		colorScheme,
+	);
+	await page.getByRole("button", { name: "Menu" }).click();
+	const opener = page.getByRole("button", { name: "Account" });
+	const account = page.getByRole("region", { name: "Account" });
+	await opener.press("Enter");
+	await expect(account).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(account).toBeHidden();
+	// Browsers send the event after the popover has gone.
+	await expect(page).toHaveTitle(/account opened account closed$/u);
+	await expect(opener).toBeVisible();
+	await expect(opener).toBeFocused();
+	await page.keyboard.press("Escape");
+	await expect(opener).toBeHidden();
+});
