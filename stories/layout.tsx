@@ -1,14 +1,12 @@
 import * as Ui from "../src";
 import { group, metrics, products, records, sales } from "./samples";
-export const heading = (
-	<>
-		<Ui.Heading>Top products</Ui.Heading>
-		<Ui.Link href="#products">View all</Ui.Link>
-	</>
-);
+export const heading = {
+	children: <Ui.Heading>Top products</Ui.Heading>,
+	link: { children: "View all", href: "#products" },
+};
 export const list = (
 	<>
-		<Ui.PanelHeader>{heading}</Ui.PanelHeader>
+		<Ui.PanelHeader {...heading} />
 		<Ui.ProductList>{products}</Ui.ProductList>
 	</>
 );

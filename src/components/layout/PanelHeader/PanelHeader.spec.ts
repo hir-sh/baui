@@ -5,9 +5,12 @@ import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
+import IconButton from "@/components/actions/IconButton";
 import Field from "@/components/forms/Field";
 import Input from "@/components/forms/Input";
 import Heading from "@/components/foundations/Heading";
+import Icon from "@/components/foundations/Icon";
+import Cluster from "@/components/layout/Cluster";
 import Grid from "@/components/layout/Grid";
 import Panel from "@/components/layout/Panel";
 
@@ -41,6 +44,12 @@ const panels = {
 	Both: h(PanelHeader, { link, subtitle: "Week" }, h(Heading, null, "Revenue")),
 	Action: h(PanelHeader, null, h(Heading, null, "Revenue"), h(Button, null, "Export")),
 	Wrapped: h(PanelHeader, null, h(Heading, null, long)),
+	Icon: h(
+		PanelHeader,
+		null,
+		h(Heading, null, "Revenue"),
+		h(Cluster, null, "Synced", h(IconButton, { "aria-label": "Sync", variant: "quiet" }, h(Icon))),
+	),
 	"Wrapped subtitle": h(PanelHeader, { subtitle: long }, h(Heading, null, "Revenue")),
 };
 
@@ -69,7 +78,7 @@ test("titles share one line with or without a subtitle, a link or an action", as
 	}
 	await page.setViewportSize({ width: 375, height: 800 });
 	const phone = await offsets();
-	for (const name of ["Subtitle", "Link", "Both", "Wrapped", "Wrapped subtitle"]) {
+	for (const name of ["Subtitle", "Link", "Both", "Action", "Icon", "Wrapped", "Wrapped subtitle"]) {
 		const distance = Math.abs((phone[name] ?? Number.NaN) - (phone["Plain"] ?? Number.NaN));
 		expect(distance, `${name} on a phone`).toBeLessThanOrEqual(1.5);
 	}
@@ -78,7 +87,7 @@ test("titles share one line with or without a subtitle, a link or an action", as
 for (const dir of ["ltr", "rtl"]) {
 	test(`a quiet link that wraps lines up with the title in ${dir}`, async ({ colorScheme, page }) => {
 		const cases = {
-			Action: h(PanelHeader, { link }, h(Heading, null, "Revenue"), h(Button, null, "Add")),
+			Action: h(PanelHeader, { link }, h(Heading, null, "Revenue"), h(Button, null, "Add order")),
 			Long: h(PanelHeader, { link: { ...link, children: "Open the full report" } }, h(Heading, null, "Revenue")),
 			Plain: h(PanelHeader, { link }, h(Heading, null, "Revenue")),
 			Subtitle: h(PanelHeader, { link, subtitle: "This week" }, h(Heading, null, "Revenue")),
@@ -123,4 +132,27 @@ test("on a phone the header's link stays beside a field", async ({ colorScheme, 
 	const all = await bounds(page.getByRole("link", { name: "All" }));
 	expect(all.left).toBeGreaterThan(field.right);
 	expect(all.bottom).toBeLessThanOrEqual(field.bottom);
+});
+
+test("a quiet button's icon ends on the panel's edge, and a filled one keeps its distance below", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 800 });
+	const more = h(IconButton, { "aria-label": "More", variant: "quiet" }, h(Icon));
+	const menu = h("div", { popover: "auto" }, "Print");
+	const views = {
+		alone: h(PanelHeader, null, h(Heading, null, "Orders"), more),
+		grouped: h(PanelHeader, null, h(Heading, null, "Orders"), h(Cluster, null, h(Button, null, "Add"), more, menu)),
+	};
+	for (const dir of ["ltr", "rtl"]) {
+		for (const [name, header] of Object.entries(views)) {
+			await openUI(page, h(Panel, null, header, h("p", null, "3 orders")), colorScheme, dir);
+			const row = await bounds(page.locator(".baui-panel-header"));
+			const icon = await bounds(page.locator("svg"));
+			expect(inline(icon, dir).end, name).toBeCloseTo(inline(row, dir).end, 0);
+		}
+		const add = await bounds(page.getByRole("button", { name: "Add" }));
+		expect((await bounds(page.getByText("3 orders"))).top - add.bottom).toBeGreaterThanOrEqual(8);
+	}
 });

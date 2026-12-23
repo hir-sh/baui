@@ -98,6 +98,26 @@ form .baui-action:where(:not(.baui-icon-button)) {
 	}
 }
 
+/*
+ * A quiet action has no edge of its own. Where a row ends on the edge of the content, its padding sits outside, so its
+ * words or its icon line up and only the fill on hover reaches past them. A popover after it takes no room in the row.
+ */
+:where(
+		.baui-panel-header:not(.baui-dialog-body > *),
+		.baui-panel-header:not(.baui-dialog-body > *) > :is(.baui-cluster, .baui-toolbar):last-child
+	)
+	> .baui-action[data-variant="quiet"]:not(:where(:has(~ :not([popover])))) {
+	margin-inline-end: calc(-1 * var(--baui-action-pad));
+}
+
+:where(.baui-panel-header:not(.baui-dialog-body > *)) > .baui-action[data-variant="quiet"]:where(:nth-child(-n + 2)) {
+	margin-inline-start: calc(-1 * var(--baui-action-pad));
+}
+
+:is(.baui-panel-dismiss > *, .baui-notice-dismiss)[data-variant="quiet"] {
+	margin: calc(-1 * var(--baui-action-pad));
+}
+
 button.baui-action:is([aria-pressed="true"], [aria-pressed="mixed"]) {
 	text-decoration: underline;
 	text-underline-offset: var(--baui-space-4);

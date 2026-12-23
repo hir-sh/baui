@@ -1,6 +1,29 @@
 .baui-panel-header {
 	justify-content: space-between;
-	margin-block-end: var(--baui-space-20);
+	min-block-size: var(--baui-target);
+
+	/* On the page the gap below belongs to the parent. In a panel the header sets it. */
+	margin-block-end: 0;
+
+	:where(.baui-panel, .baui-dialog, .baui-popover) & {
+		margin-block-end: var(--baui-space-16);
+	}
+
+	/* The title starts where any other text in the panel would. The controls beside it are taller and reach above it. */
+	:where(.baui-panel) & {
+		margin-block-start: calc((var(--baui-tight) * var(--baui-text-heading) - var(--baui-target)) / 2);
+	}
+
+	/* The first line of every title is centered on a control's height, so neighboring panels share one line. */
+	& > :where(h1, h2, h3, h4, h5, h6):first-child {
+		align-self: baseline;
+		padding-block-start: calc((var(--baui-target) - 1lh) / 2);
+	}
+
+	& > :is(.baui-action, .baui-picker, .baui-segmented, .baui-toolbar, .baui-cluster) {
+		align-self: start;
+		min-block-size: var(--baui-target);
+	}
 
 	&:has(> .baui-panel-subtitle) {
 		align-items: baseline;
@@ -25,35 +48,16 @@
 		text-align: start;
 	}
 
-	@media (width >= 39rem) {
-		min-block-size: var(--baui-target);
-		margin-block-end: var(--baui-space-16);
-
-		/* Center the first line of every title on a control's height, so neighboring panels share one line. */
-		& > :where(h1, h2, h3, h4, h5, h6):first-child {
-			align-self: baseline;
-			padding-block-start: calc((var(--baui-target) - 1lh) / 2);
-		}
-	}
-
 	@media (width < 39rem) {
-		row-gap: var(--baui-space-20);
-
-		& > :is(h2, .baui-panel-subtitle) {
-			text-box: trim-both cap alphabetic;
-		}
-
-		&:has(+ .baui-products[data-bleed="true"]) {
-			min-block-size: var(--baui-space-32);
-			margin-block-end: var(--baui-space-8);
-		}
-
-		& > :where(h2:first-child) + a:last-child:not([hidden]),
-		& a.baui-action[data-variant="quiet"] {
+		& > :where(h2:first-child) + a:last-child:not([hidden]) {
 			display: inline-flex;
 			align-items: center;
 			min-block-size: var(--baui-target);
-			margin-block: calc(-1 * var(--baui-space-16));
+		}
+
+		/* This panel has no padding of its own on phones. */
+		&:has(+ .baui-products[data-bleed="true"]) {
+			margin-block: 0 var(--baui-space-8);
 		}
 	}
 }

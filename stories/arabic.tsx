@@ -20,15 +20,13 @@ export const items = (
 		<Ui.Product {...product} name="حقيبة السفر الكبيرة" />
 	</>
 );
-export const heading = (
-	<>
-		<Ui.Heading>المنتجات الأكثر مبيعًا</Ui.Heading>
-		<Ui.Link href="#products">عرض الكل</Ui.Link>
-	</>
-);
+export const heading = {
+	children: <Ui.Heading>المنتجات الأكثر مبيعًا</Ui.Heading>,
+	link: { children: "عرض الكل", href: "#products" },
+};
 export const panel = (
 	<>
-		<Ui.PanelHeader>{heading}</Ui.PanelHeader>
+		<Ui.PanelHeader {...heading} />
 		<Ui.ProductList>{items}</Ui.ProductList>
 	</>
 );
