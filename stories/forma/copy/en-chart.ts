@@ -3,6 +3,7 @@ import { type ChartSummary, formats } from "../format";
 const f = formats("en-US");
 
 export const chart = {
+	stockTrend: (from: number, to: number) => `Stock went from ${f.count(from)} to ${f.count(to)} in 14 days`,
 	title: "Revenue",
 	details: "Details",
 	detailsLabel: "Revenue details",

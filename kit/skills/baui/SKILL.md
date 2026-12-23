@@ -51,6 +51,9 @@ Order the page by the question it answers: context (title, period), the answer (
 | Key numbers                                     | `MetricGrid` of up to four `Metric`s, tones lavender, mint, peach, blue, each with a written trend                                                    |
 | Trend over time                                 | `Chart` with a written `summary`, a dashed comparison, a `limit` for a goal and `null` for missing days. It works out its scale.                      |
 | Several series, or parts of a total over time   | `Chart` with `series`, and `variant="bar" stacked` for the parts. `ChartLegend` puts the names in a panel header instead of `legend`.                 |
+| Shares of one total                             | `Breakdown` with `items`, as a bar, or `variant="ring"` for two to six parts. It lists every amount and share.                                        |
+| A small trend in a tile, list or table          | `Sparkline` with a written `label`, beside the current value. In a tile, pass it to `Metric` as `chart`.                                              |
+| A ranking                                       | A `Stack` of `Meter`s with `label`, `valueLabel` and the highest value as `max`, sorted from high to low                                              |
 | Records                                         | `DataTable compact` with `data-cell` markers, `Badge` for status, `Pagination`, `EmptyState` when nothing matches                                     |
 | Facts about one record                          | `DescriptionList`, such as an order summary                                                                                                           |
 | Views of one record                             | `Tabs`. Not for pages (`Navbar`) or for choosing a value (`Segmented`).                                                                               |
