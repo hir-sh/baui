@@ -99,12 +99,12 @@ test("several series stand side by side in their own tones", () => {
 	expect(container.querySelector(".baui-chart-bars")).toHaveAttribute("data-columns", "3");
 	expect(bars(container)[1]).toEqual([
 		["1", "0%", "83.333%", "lavender"],
-		["2", "0%", "41.667%", "amber"],
+		["2", "0%", "41.667%", "peach"],
 	]);
 	expect(bars(container)[2]).toEqual([
 		["1", "0%", "66.667%", "lavender"],
-		["2", "0%", "0%", "amber"],
-		["3", "0%", "33.333%", "indigo"],
+		["2", "0%", "0%", "peach"],
+		["3", "0%", "33.333%", "sky"],
 	]);
 	expect(container.querySelector(".baui-chart-stack")).toBeNull();
 });
@@ -114,9 +114,9 @@ test("stacks the parts of a sample and leaves out missing and empty ones", () =>
 	expect(container.querySelector(".baui-chart-bars")).toHaveAttribute("data-columns", "1");
 	expect(container.querySelector(".baui-chart-scale")).toHaveTextContent("020406080");
 	expect(stacks(container)).toEqual([
-		[["up", "0%", "75%", "lavender 0.500", "amber 0.333", "indigo 0.167"]],
-		[["up", "0%", "93.75%", "lavender 0.667", "amber 0.333"]],
-		[["up", "0%", "75%", "lavender 0.667", "indigo 0.333"]],
+		[["up", "0%", "75%", "lavender 0.500", "peach 0.333", "sky 0.167"]],
+		[["up", "0%", "93.75%", "lavender 0.667", "peach 0.333"]],
+		[["up", "0%", "75%", "lavender 0.667", "sky 0.333"]],
 	]);
 });
 
@@ -129,10 +129,10 @@ test("negative parts of a stack hang below the zero line", () => {
 	const { container } = render(<Chart {...channels} data={data} max={40} min={-40} variant="bar" stacked />);
 	expect(stacks(container)).toEqual([
 		[
-			["up", "50%", "50%", "lavender 0.750", "indigo 0.250"],
-			["down", "37.5%", "12.5%", "amber 1.000"],
+			["up", "50%", "50%", "lavender 0.750", "sky 0.250"],
+			["down", "37.5%", "12.5%", "peach 1.000"],
 		],
-		[["down", "25%", "25%", "lavender 0.250", "amber 0.750"]],
+		[["down", "25%", "25%", "lavender 0.250", "peach 0.750"]],
 		[],
 	]);
 });

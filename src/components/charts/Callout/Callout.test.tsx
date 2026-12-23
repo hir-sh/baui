@@ -96,8 +96,8 @@ test("reads out every series by name, with a sample of its line", () => {
 	expect(rows(container)).toEqual(["Tue", "Online store", "50", "Shops", "25", "Marketplace", "–"]);
 	const marks = (selector: string) =>
 		Array.from(container.querySelectorAll<HTMLElement>(selector), ({ dataset }) => dataset["tone"]);
-	expect(marks(".baui-chart-dot")).toEqual(["lavender", "amber"]);
-	expect(marks(".baui-chart-rows path")).toEqual(["lavender", "amber", "indigo"]);
+	expect(marks(".baui-chart-dot")).toEqual(["lavender", "peach"]);
+	expect(marks(".baui-chart-rows path")).toEqual(["lavender", "peach", "sky"]);
 	expect(dots(container)).toEqual([
 		["50%", "50%"],
 		["50%", "75%"],

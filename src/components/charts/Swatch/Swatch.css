@@ -97,7 +97,7 @@
 			);
 		}
 
-		&[data-tone="indigo"] {
+		&[data-tone="gray"] {
 			background-image: repeating-conic-gradient(var(--baui-chart-grain) 0 25%, transparent 0 50%);
 			background-size: 6px 6px;
 		}
@@ -120,7 +120,7 @@
 			stroke-dasharray: 5 6;
 		}
 
-		&[data-tone="indigo"] {
+		&[data-tone="gray"] {
 			stroke-dasharray: 0 5;
 		}
 

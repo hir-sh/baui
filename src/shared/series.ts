@@ -1,27 +1,25 @@
 import { known, tidy } from "@/shared/scale";
 import type { Tone } from "@/shared/tones";
 
-/** A tone of a chart: a named tone, or the deep indigo that only charts have. */
-export type SeriesTone = Tone | "indigo";
+/** A tone of a chart: a named tone, or the quiet gray for a series that sums up the rest, such as "Other". */
+export type SeriesTone = Tone | "gray";
 
 /**
- * Tones for the series of a chart, in order. Neighbors differ in lightness as well as hue, so they stay apart in
- * both themes with each kind of color blindness, and so do any two of the first six. The colors sit in
- * src/tokens/internal.css.
+ * Tones for the series of a chart, in order. Neighbors stay apart in both themes with each kind of color blindness,
+ * and so do any two of the first five. The colors sit in src/tokens/internal.css. Gray is only used when asked for.
  */
-export const seriesTones: readonly SeriesTone[] = [
+export const seriesTones: readonly Tone[] = [
 	"lavender",
-	"amber",
-	"indigo",
-	"pink",
-	"mint",
-	"sky",
 	"peach",
-	"blue",
-	"lime",
+	"sky",
+	"mint",
 	"red",
 	"yellow",
+	"pink",
+	"lime",
+	"blue",
 	"green",
+	"amber",
 ];
 
 export interface ChartSeries {
@@ -29,7 +27,7 @@ export interface ChartSeries {
 	key: string;
 	/** Name in the legend, the readout and the table, e.g. "Online store". */
 	label: string;
-	/** Color. By default each series takes the next tone in an order that also works for color-blind readers. The first two follow the theme's primary and secondary color. Set it where series come and go, so each keeps its color, and use each tone once. */
+	/** Color. By default each series takes the next tone in an order that also works for color-blind readers. The first follows the theme's primary color. Use "gray" for the rest, such as "Other". Set it where series come and go, so each keeps its color, and use each tone once. */
 	tone?: SeriesTone | undefined;
 }
 

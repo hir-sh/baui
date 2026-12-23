@@ -44,12 +44,13 @@ test("the comparison is dotted and the readout is anchored to the curve", async 
 });
 
 test("a reading without a line shows as a round dot in every tone", async ({ colorScheme, page }) => {
-	const series = seriesTones.map((tone) => ({ key: tone, label: tone, tone }));
-	const values = Object.fromEntries(seriesTones.map((tone, index) => [tone, index + 1]));
+	const tones = [...seriesTones, "gray"] as const;
+	const series = tones.map((tone) => ({ key: tone, label: tone, tone }));
+	const values = Object.fromEntries(tones.map((tone, index) => [tone, index + 1]));
 	const chart = createElement(Chart, { ...unscaled, data: [{ label: "Mon", values }], series });
 	await openUI(page, chart, colorScheme);
 	const dots = page.locator('.baui-chart-lines [data-dots="true"]');
-	await expect(dots).toHaveCount(seriesTones.length);
+	await expect(dots).toHaveCount(tones.length);
 	const looks = await dots.evaluateAll((paths) =>
 		paths.map((path) => {
 			const { strokeDasharray, strokeLinecap, strokeWidth } = getComputedStyle(path);
