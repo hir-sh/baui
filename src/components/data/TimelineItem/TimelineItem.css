@@ -12,7 +12,7 @@
 
 	/* At large text sizes on a phone the words need the room more than the marker does. */
 	@container (width < 7rem) {
-		padding-inline-start: var(--baui-space-20);
+		padding-inline-start: var(--baui-space-18);
 	}
 
 	&:not(:last-child) {
@@ -41,24 +41,17 @@
 		border-inline-start: var(--baui-space-2) solid var(--baui-line);
 	}
 
-	&[data-tone]::before {
-		background: var(--baui-marker);
+	&[data-tone] {
+		--baui-marker: var(--baui-tone-solid);
+
+		&::before {
+			background: var(--baui-marker);
+		}
 	}
 
-	&[data-tone="success"] {
-		--baui-marker: var(--baui-green);
-	}
-
-	&[data-tone="danger"] {
-		--baui-marker: var(--baui-red);
-	}
-
-	&[data-tone="warning"] {
-		--baui-marker: var(--baui-badge-warning);
-	}
-
-	&[data-tone="info"] {
-		--baui-marker: var(--baui-badge-info);
+	/* The event's name has the weight of the titles in lists and tables. */
+	& :where(strong, b) {
+		font-weight: var(--baui-weight-560);
 	}
 
 	/* A title and its details stack, even when the details are inline text. */
