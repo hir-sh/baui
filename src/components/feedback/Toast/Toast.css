@@ -11,18 +11,28 @@
 	align-items: center;
 	justify-content: end;
 	inline-size: fit-content;
-	max-inline-size: min(28rem, 100% - 2 * var(--baui-gap));
+	max-inline-size: min(36rem, 100% - 2 * var(--baui-gap));
 
 	/* Half the screen, or more where large text would push the buttons out of sight, but never past its top. */
 	max-block-size: min(100% - var(--baui-toast-end) - var(--baui-gap), max(50dvh, 24rem));
 
 	/* Buttons sit as close to the end as the block padding so the curves stay concentric. */
 	padding-block: var(--baui-space-6);
-	padding-inline: var(--baui-space-20) var(--baui-space-6);
+	padding-inline: var(--baui-space-24) var(--baui-space-6);
 	margin-inline: auto;
 	overflow: auto;
 	font-size: var(--baui-text-lg);
-	border-radius: calc(var(--baui-space-20) * var(--baui-corner-scale));
+
+	/* It has the dark theme's colors, also on a light page. On a dark page it is a step lighter. One line makes a pill. */
+	background: var(--baui-inverse);
+	border-color: transparent;
+	border-radius: var(--baui-space-32);
+	corner-shape: round;
+	box-shadow: var(--baui-dock-shadow);
+
+	:where([data-theme="dark"]) & {
+		background: var(--baui-raised);
+	}
 
 	/* The message and its action share a row while they fit. Else the action stands under the message, as in an
 	   Alert. The dismiss button keeps its place beside them. Once large text makes the screen narrower than
@@ -32,7 +42,7 @@
 		display: flex;
 		flex: 1 1 clamp(0px, (16rem - 100vi) * 999, 100%);
 		flex-wrap: wrap;
-		gap: var(--baui-space-4) var(--baui-space-8);
+		gap: var(--baui-space-4) var(--baui-space-16);
 		align-items: center;
 		min-inline-size: 0;
 		padding-inline-end: var(--baui-toast-pad);
@@ -52,11 +62,15 @@
 	}
 }
 
-/* A tone adds the fill and the symbol it shares with Status and Alert. Panel.css has the colors of its buttons. */
+@media (forced-colors: none) {
+	.baui-toast[data-theme="dark"] {
+		color-scheme: dark;
+	}
+}
+
+/* A tone adds the symbol it shares with Status and Alert. */
 .baui-toast[data-tone]:not(:empty, [hidden]) {
-	padding-inline-start: var(--baui-space-16);
-	background: var(--baui-tone-surface);
-	border-color: transparent;
+	padding-inline-start: var(--baui-space-20);
 }
 
 /* An empty toast stays in the page as a live region, so its message can fade in from there. */

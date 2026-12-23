@@ -136,7 +136,7 @@ it("replaces the Toast's own message, action and tone while a queued one shows",
 it("never renders a message on the server, where requests share the store", () => {
 	const toasts = createToasts();
 	toasts.show("Order shipped");
-	expect(renderToString(<Toast toasts={toasts} />)).toBe('<output class="baui-toast"></output>');
+	expect(renderToString(<Toast toasts={toasts} />)).toBe('<output data-theme="dark" class="baui-toast"></output>');
 });
 
 it("stops telling a listener that left", () => {
