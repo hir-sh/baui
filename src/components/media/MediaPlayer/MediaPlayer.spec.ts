@@ -1,9 +1,11 @@
 import { bounds } from "@e2e/bounds";
+import { lineCount } from "@e2e/brokenWords";
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { checkFill, press, seekStart, serve } from "@e2e/setups/media";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Audio from "@/components/media/Audio";
@@ -145,4 +147,59 @@ test("the times follow the language of the page and keep their reading order", a
 		}),
 	);
 	expect(order).toEqual([...order].sort((a, b) => a - b));
+});
+
+// A pressed toggle has a quiet fill and no ring. Forced colors drop the fill, so they keep the double edge.
+const checkPressed = async (toggle: Locator) => {
+	const forced = await toggle.page().evaluate(() => matchMedia("(forced-colors: active)").matches);
+	const fill = () => toggle.evaluate((element) => getComputedStyle(element).backgroundColor);
+	const off = await fill();
+	await toggle.click();
+	await expect(toggle).toHaveAttribute("aria-pressed", "true");
+	await toggle.page().mouse.move(0, 0);
+	await expect(toggle).toHaveCSS("box-shadow", "none");
+	await expect(toggle).toHaveCSS("border-top-style", forced ? "double" : "none");
+	await expect.poll(async () => forced || (await fill()) !== off).toBe(true);
+};
+
+test("a video's controls take two rows on a phone, and a toggle that is on has a fill", async ({
+	colorScheme,
+	page,
+}) => {
+	const names = { ...labels, captions: "Captions", fullscreen: "Full screen" };
+	await serve(page);
+	await mountUI(
+		page,
+		`import Video from "./src/components/media/Video";
+		render(h("div", { style: { inlineSize: "16rem" } }, h(Video, { "aria-label": "Chart", src: "/chart.webm",
+			captions: { label: "English", srcLang: "en", src: "/chart.vtt" }, labels: ${JSON.stringify(names)} })));`,
+		colorScheme,
+	);
+	const group = page.getByRole("group", { name: "Chart" });
+	const toggle = group.getByRole("button", { name: "Captions" });
+	const place = async () =>
+		Promise.all([
+			bounds(group.getByRole("slider", { name: "Seek" })),
+			bounds(group.getByRole("button", { name: "Play" })),
+			bounds(toggle),
+			bounds(group),
+		]);
+	const [slider, play, captionsToggle, panel] = await place();
+	expect(slider.bottom).toBeLessThanOrEqual(play.top);
+	expect(slider.width).toBeGreaterThan(panel.width / 2);
+	expect(captionsToggle.top).toBeCloseTo(play.top, 0);
+	const times = group.locator(".baui-player-timeline > span");
+	const [elapsed, total] = await Promise.all([bounds(times.first()), bounds(times.last())]);
+	expect(elapsed.right).toBeLessThanOrEqual(slider.left);
+	expect(await lineCount(times.first())).toBe(1);
+	expect(total.left).toBeGreaterThanOrEqual(slider.right);
+	await checkPressed(toggle);
+	// With more room everything shares one row again.
+	await page.setViewportSize({ width: 900, height: 800 });
+	await group.evaluate((element) => {
+		(element.parentElement ?? element).style.inlineSize = "36rem";
+	});
+	const [wide, start] = await place();
+	expect(wide.top).toBeLessThan(start.bottom);
+	expect(wide.left).toBeGreaterThanOrEqual(start.right);
 });

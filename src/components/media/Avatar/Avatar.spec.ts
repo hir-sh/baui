@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, textBounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Locator } from "@playwright/test";
@@ -38,6 +38,14 @@ test("an avatar in a list or a table is 40px wide, unless it names a size", asyn
 			.evaluateAll((all) => all.map((one) => one.getBoundingClientRect().width));
 		expect(widths).toEqual([40, 24, 32, 40, 48]);
 	}
+});
+
+test("the smallest initials are readable and fit their circle", async ({ colorScheme, page }) => {
+	await openUI(page, h(Avatar, { alt: "Mia Weber", name: "Mia Weber", size: "sm" }), colorScheme);
+	const avatar = page.getByRole("img", { name: "Mia Weber" });
+	expect(Number.parseFloat(await avatar.evaluate((element) => getComputedStyle(element).fontSize))).toBe(10);
+	const [circle, text] = await Promise.all([bounds(avatar), textBounds(avatar)]);
+	expect(text.right - text.left).toBeLessThan(circle.width - 2);
 });
 
 const src = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="teal"/></svg>')}`;
