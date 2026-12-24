@@ -23,11 +23,11 @@
 	overflow: auto;
 	font-size: var(--baui-text-lg);
 
-	/* It has the dark theme's colors, also on a light page. On a dark page it is a step lighter. One line makes a pill. */
+	/* It has the dark theme's colors, also on a light page. On a dark page it is a step lighter. One line looks like a pill. */
 	background: var(--baui-inverse);
 	border-color: transparent;
-	border-radius: var(--baui-space-32);
-	corner-shape: round;
+	border-radius: calc(var(--baui-space-32) * var(--baui-corner-scale));
+	corner-shape: var(--baui-card-shape);
 	box-shadow: var(--baui-dock-shadow);
 
 	:where([data-theme="dark"]) & {
