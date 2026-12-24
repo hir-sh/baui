@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import "baui/styles.css";
+import "./font.css";
 
 import type { ComponentType } from "react";
 

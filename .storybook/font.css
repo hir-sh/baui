@@ -1,0 +1,7 @@
+/* The typeface of the design. Apps load it themselves, as the README says. */
+@font-face {
+	font-family: "DM Sans";
+	font-weight: 100 1000;
+	src: url("../stories/assets/forma/dm-sans.woff2") format("woff2");
+	font-display: swap;
+}
