@@ -150,7 +150,7 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 
 <!-- components:start -->
 
-99 components. Hover a name for its usage note, or open it for the source and stories.
+104 components. Hover a name for its usage note, or open it for the source and stories.
 
 - **Foundations:** [Heading](src/components/foundations/Heading "Use level 1 for the page title. Panel headings default to level 2."), [Icon](src/components/foundations/Icon "Decorative line art. Pass SVG children and put the accessible name on the enclosing control."), [Kbd](src/components/foundations/Kbd "A key people press, such as Esc. For a combination, nest one Kbd per key inside an outer Kbd,
 as HTML does: Ctrl + K. Write the key names in the reader's language and platform."), [Text](src/components/foundations/Text 'Style inline copy; lines makes it a block. Use tabular for aligned numbers and tone="muted" for supporting text.'), [Theme](src/components/foundations/Theme "Scope typography and the color scheme. Set lang and dir on this boundary or on html."), [VisuallyHidden](src/components/foundations/VisuallyHidden "Supplemental text for assistive technology. Keep interactive content outside.")
