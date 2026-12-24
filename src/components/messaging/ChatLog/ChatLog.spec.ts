@@ -27,6 +27,14 @@ test("a long message log scrolls independently by keyboard", async ({ colorSchem
 	await expect(log).toBeFocused();
 });
 
+test("what a long log hides for the eye adds no room below the page", async ({ colorScheme, page }) => {
+	const messages = Array.from({ length: 60 }, (_, index) =>
+		h(ChatMessage, { key: index, meta: "10:15", sender: "Alex" }, `Update ${String(index + 1)}`),
+	);
+	await openUI(page, h(ChatLog, { "aria-label": "Activity", style: { maxHeight: "10rem" } }, messages), colorScheme);
+	expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+});
+
 test("live chat follows replies until the reader scrolls back", async ({ colorScheme, page }) => {
 	const messages = Array.from({ length: 28 }, (_, index) => h("p", { key: index }, `Reply ${String(index)}`));
 	await openUI(

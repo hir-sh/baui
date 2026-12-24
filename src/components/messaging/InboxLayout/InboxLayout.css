@@ -77,7 +77,8 @@
 
 	@container baui-inbox (width >= 39rem) {
 		&[data-part="list"] {
-			/* A long list scrolls beside the conversation. */
+			/* A long list scrolls beside the conversation, and what it hides for the eye scrolls with it. */
+			position: relative;
 			block-size: var(--baui-inbox-height);
 			overflow: auto;
 			overscroll-behavior: contain;

@@ -31,7 +31,7 @@
 	outline: var(--baui-space-2) none var(--baui-focus);
 	outline-offset: calc(-1 * var(--baui-space-2));
 	background: var(--baui-tile-fill);
-	border: 1px solid var(--baui-chat-edge);
+	border: 1px solid var(--baui-chat-edge, var(--baui-edge));
 	border-radius: var(--baui-group-radius);
 	corner-shape: var(--baui-pill-shape);
 
@@ -62,7 +62,7 @@
 
 	&:has(> .baui-textarea:focus) {
 		outline-style: solid;
-		background: var(--baui-panel);
+		background: var(--baui-focus-fill);
 	}
 
 	&:has(> .baui-textarea:is([aria-invalid="true"], :user-invalid)) {
@@ -72,7 +72,10 @@
 
 	&:has(> .baui-textarea:disabled) {
 		background: color-mix(in srgb, var(--baui-soft) 60%, var(--baui-panel));
-		border-color: transparent;
+
+		@media not (prefers-contrast: more) {
+			border-color: transparent;
+		}
 	}
 
 	@media (prefers-contrast: more) {
