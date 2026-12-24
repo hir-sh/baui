@@ -27,7 +27,7 @@
 	--baui-space-44: 2.75rem;
 	--baui-space-48: 3rem;
 
-	/* The most side padding that a narrow column has room for. It never limits text at its normal size. */
+	/* The most side padding that a narrow column has room for. Only columns below 300px or larger text reach it. */
 	--baui-side-max: max(18px, 6cqi);
 	--baui-item-gap: clamp(0.625rem, 2.7vw, 0.75rem);
 	--baui-gap: clamp(0.875rem, 1.7vw, 1.5rem);
@@ -80,7 +80,7 @@
 	--baui-panel: light-dark(#ffffff, #21232c);
 	--baui-soft: light-dark(#f5f6f8, #30323e);
 
-	/* Buttons on the page background. The dark panel color is too close to the header's gradient. */
+	/* Buttons on the page background. In the dark the panel color is too close to the page. */
 	--baui-raised: light-dark(var(--baui-panel), var(--baui-soft));
 	--baui-action: light-dark(#1b1b21, #fafaff);
 	--baui-inverse: light-dark(#ffffff, #16171d);

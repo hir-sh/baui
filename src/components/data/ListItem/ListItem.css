@@ -152,9 +152,9 @@
 	margin: var(--baui-space-12) var(--baui-list-side);
 	margin-inline-start: auto;
 
-	/* Secondary buttons have the same fill as a selected row, so there they take the surface below it. */
+	/* Secondary buttons have the same fill as a selected row, so there they take the panel color. */
 	[data-selected] > & {
-		--baui-soft: var(--baui-panel);
+		--baui-control: var(--baui-panel);
 	}
 }
 
