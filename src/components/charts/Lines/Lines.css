@@ -1,3 +1,15 @@
+.baui-chart-lines {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: visible;
+
+	&:dir(rtl) {
+		scale: -1 1;
+	}
+}
+
 /* A reading between two gaps or beyond the scale has no line, so it shows as a dot. The element name lifts the
    rule above the width and dash of each tone in Swatch.css, which comes later. */
 .baui-chart-lines path[data-dots="true"] {

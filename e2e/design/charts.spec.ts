@@ -9,7 +9,7 @@ import { createElement as h } from "react";
 import Chart from "@/components/charts/Chart";
 import Panel from "@/components/layout/Panel";
 
-import { series } from "../../tests/chartData";
+import { series, unscaled } from "../../tests/chartData";
 
 const months = ["January", "February", "March", "April", "May", "June", "July", "August"];
 const year = months.map((label, index) => ({ comparison: 118_000 + index, label, value: 124_800 + index }));
@@ -66,4 +66,19 @@ test("dates that the chart picks stay whole on a phone", async ({ colorScheme, p
 	for (const date of dates) {
 		expect(await lineCount(date), await date.innerText()).toBe(1);
 	}
+});
+
+test("the days of a week stand apart on every phone, from the first to the last", async ({ colorScheme, page }) => {
+	const data = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((label, value) => ({ label, value }));
+	await openUI(page, h(Panel, null, h(Chart, { ...unscaled, data })), colorScheme);
+	const days = page.locator(".baui-chart-ticks span:visible");
+	for (const width of [320, 360, 390, 430, 560]) {
+		await page.setViewportSize({ width, height: 700 });
+		await expect(days.first()).toHaveText("Mon");
+		await expect(days.last()).toHaveText("Sun");
+		const boxes = await Promise.all((await days.all()).map(bounds));
+		const gaps = boxes.slice(1).map((box, index) => box.left - (boxes[index]?.right ?? 0));
+		expect(Math.min(...gaps), `At ${String(width)}px`).toBeGreaterThan(6);
+	}
+	await expect(days).toHaveCount(7);
 });
