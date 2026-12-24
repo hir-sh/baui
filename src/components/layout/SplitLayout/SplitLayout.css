@@ -38,7 +38,8 @@
 }
 
 @container baui-split (width >= 52rem) {
-	/* A long list scrolls beside the item. The fills of its rows reach out to both sides, also where it scrolls. */
+	/* A long list scrolls beside the item. At its end the page scrolls on, so the last rows come into view below a header.
+	   The fills of the rows reach out to both sides, also where the list scrolls. */
 	.baui-split-list {
 		position: sticky;
 		inset-block-start: 0;
@@ -47,6 +48,11 @@
 		padding-inline: var(--baui-space-12);
 		margin-inline: calc(-1 * var(--baui-space-12));
 		overflow: auto;
-		overscroll-behavior: contain;
+	}
+
+	/* A bar that sticks to the top of the Shell covers as much as Shell.css allows for. */
+	.baui-shell:has(.baui-navbar:where([data-position="sticky"]:not([hidden]))) .baui-split-list {
+		inset-block-start: calc(6rem + env(safe-area-inset-top));
+		max-block-size: calc(100dvh - 6rem - env(safe-area-inset-top));
 	}
 }
