@@ -37,6 +37,11 @@
 		grid-row: 1;
 		grid-column: calc(var(--baui-heatmap-column) + 1);
 		inline-size: max-content;
+
+		/* In the last of many narrow columns the name ends with its cell, so it stays inside the figure. */
+		&[data-last="true"] {
+			justify-self: var(--baui-heatmap-last, end);
+		}
 	}
 }
 
@@ -161,6 +166,7 @@
 		--baui-heatmap-turned: 1;
 		--baui-heatmap-lines: repeat(var(--baui-heatmap-column-count), 1.125rem);
 		--baui-heatmap-slots: repeat(var(--baui-heatmap-row-count), minmax(0, 1fr));
+		--baui-heatmap-last: start;
 		grid-template-areas: ". rows" "columns plot";
 	}
 

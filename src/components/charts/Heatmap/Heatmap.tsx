@@ -79,27 +79,31 @@ const tip = ({ column, key, row, value }: Cell, format: FormatAmount) => {
 	);
 };
 
-const labels = ({ columns, data }: Pick<HeatmapProps, "columns" | "data">) => (
-	<>
-		<div aria-hidden="true" className="baui-heatmap-rows">
-			{data.map(({ label, tickLabel = label }) => (
-				<span key={label}>{tickLabel}</span>
-			))}
-		</div>
-		<div aria-hidden="true" className="baui-heatmap-columns">
-			{columns.map((name, index) => {
-				const place: Variables = { "--baui-heatmap-column": index };
-				return (
-					index % Math.ceil(columns.length / labelsAtMost) === 0 && (
-						<span key={name} style={place}>
-							{name}
-						</span>
-					)
-				);
-			})}
-		</div>
-	</>
-);
+const labels = ({ columns, data }: Pick<HeatmapProps, "columns" | "data">) => {
+	const every = Math.ceil(columns.length / labelsAtMost);
+	return (
+		<>
+			<div aria-hidden="true" className="baui-heatmap-rows">
+				{data.map(({ label, tickLabel = label }) => (
+					<span key={label}>{tickLabel}</span>
+				))}
+			</div>
+			<div aria-hidden="true" className="baui-heatmap-columns">
+				{columns.map((name, index) => {
+					const place: Variables = { "--baui-heatmap-column": index };
+					const last = every > 1 && index === columns.length - 1;
+					return (
+						index % every === 0 && (
+							<span key={name} data-last={last || undefined} style={place}>
+								{name}
+							</span>
+						)
+					);
+				})}
+			</div>
+		</>
+	);
+};
 
 /** Shows when most happens, such as orders by weekday and hour, in steps of one color. */
 const Heatmap = ({
