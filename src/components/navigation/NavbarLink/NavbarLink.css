@@ -1,7 +1,7 @@
 /* One link height for the links and the corner of the bar or docked link group, so the two stay concentric. */
 .baui-navbar,
 .baui-navbar-link {
-	--baui-dock-link: 3.625rem;
+	--baui-dock-link: 3.5rem;
 }
 
 .baui-navbar .baui-navbar-links {

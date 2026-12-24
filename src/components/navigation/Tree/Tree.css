@@ -1,7 +1,7 @@
 /* One row per item, indented by level. The chevron turns toward the reading direction while closed. */
 .baui-tree {
 	--baui-tree-indent: var(--baui-space-28);
-	--baui-tree-start: var(--baui-space-12);
+	--baui-tree-start: var(--baui-space-14);
 
 	/* An icon and the gap after it. */
 	--baui-tree-icon: calc(var(--baui-row-icon) + var(--baui-space-12));

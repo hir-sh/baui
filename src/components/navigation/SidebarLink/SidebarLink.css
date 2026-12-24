@@ -50,6 +50,10 @@
 			margin-inline-start: calc(-1 * var(--baui-space-8));
 		}
 
+		&:where(:has(> .baui-avatar, > span > .baui-avatar)) {
+			padding-inline-end: var(--baui-space-10);
+		}
+
 		@media (hover: hover) {
 			&:hover {
 				color: var(--baui-ink);
