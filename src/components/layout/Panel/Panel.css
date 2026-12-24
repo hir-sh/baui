@@ -37,6 +37,7 @@
 		--baui-ground: var(--baui-tint);
 		--baui-mute: color-mix(in srgb, var(--baui-mute-plain) 45%, var(--baui-ink));
 		--baui-tile-fill: var(--baui-panel);
+		--baui-field-fill: var(--baui-panel);
 		--baui-chat-edge: transparent;
 		background: linear-gradient(
 			150deg,
@@ -44,13 +45,9 @@
 			color-mix(in srgb, var(--baui-tint), var(--baui-tone-solid) 6%)
 		);
 
-		& :where(.baui-input, .baui-textarea, .baui-select) {
-			--baui-soft: var(--baui-tile-fill);
-
-			/* An invalid field always shows its ring, so its fill tells the focus apart. */
-			&:where([aria-invalid="true"], :user-invalid) {
-				--baui-focus-fill: var(--baui-soft-panel);
-			}
+		/* An invalid field always shows its ring, so its fill tells the focus apart. */
+		& :where(.baui-input, .baui-textarea, .baui-select):where([aria-invalid="true"], :user-invalid) {
+			--baui-focus-fill: var(--baui-soft-panel);
 		}
 	}
 

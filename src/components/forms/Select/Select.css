@@ -8,7 +8,7 @@
 	letter-spacing: inherit;
 	outline-width: 0.19rem;
 	outline-offset: 0.2rem;
-	background: var(--baui-control, var(--baui-soft));
+	background: var(--baui-field-fill, var(--baui-control, var(--baui-soft)));
 	border: 0;
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);

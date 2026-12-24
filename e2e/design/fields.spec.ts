@@ -1,7 +1,8 @@
 import { bounds } from "@e2e/bounds";
+import { distance, look } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
@@ -75,5 +76,32 @@ test("fields stand out from a tinted panel, a pending one and a dialog inside, a
 		expect(await place(page.getByLabel("Name")), `A dialog on ${name}`).not.toBe(
 			await place(page.getByRole("dialog")),
 		);
+	}
+});
+
+// Browsers without base-select show a menu of their own, and a touch screen has no pointer that hovers.
+const pointedRowShows = async (page: Page, select: Locator) => {
+	const styled = await select.evaluate(
+		() => CSS.supports("appearance", "base-select") && matchMedia("(hover: hover)").matches,
+	);
+	if (!styled) {
+		return true;
+	}
+	await select.click();
+	const list = await select.evaluate((element) => getComputedStyle(element, "::picker(select)").backgroundColor);
+	const row = page.getByRole("option", { name: "York" });
+	await row.hover();
+	return distance((await look(row)).fill, list) > 5;
+};
+
+test("the row under the pointer shows in the list of a select on every kind of panel", async ({ page }) => {
+	await page.emulateMedia({ contrast: "no-preference", forcedColors: "none", reducedMotion: "reduce" });
+	const options = ["Leeds", "York"].map((label) => ({ label, value: label }));
+	for (const surface of [{}, { tone: "sand" }, { variant: "hero" }] as const) {
+		for (const scheme of ["light", "dark"]) {
+			await openUI(page, h(Panel, surface, h(Select, { "aria-label": "City", options })), scheme);
+			const select = page.getByRole("combobox", { name: "City" });
+			expect(await pointedRowShows(page, select), `${JSON.stringify(surface)} in ${scheme}`).toBe(true);
+		}
 	}
 });
