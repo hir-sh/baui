@@ -56,8 +56,14 @@ const bar = (id: string, done: boolean, progress: number | undefined) => {
 	if (progress === undefined) {
 		return undefined;
 	}
-	const track = <Progress aria-labelledby={id} max={1} value={progress} />;
-	return done ? <VisuallyHidden>{track}</VisuallyHidden> : track;
+	const amount = { "aria-labelledby": id, max: 1, value: progress };
+	return done ? (
+		<VisuallyHidden>
+			<progress {...amount} />
+		</VisuallyHidden>
+	) : (
+		<Progress {...amount} />
+	);
 };
 
 const paper = "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zv5h5";
