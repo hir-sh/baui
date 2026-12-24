@@ -67,7 +67,7 @@ test("fields stand out from a tinted panel, a pending one and a dialog inside, a
 		const select = page.getByRole("combobox", { name: "City" });
 		const rest = await place(select);
 		await select.focus();
-		expect(await place(select), `The focus on ${name}`).not.toBe(rest);
+		await expect.poll(() => place(select), `The focus on ${name}`).not.toBe(rest);
 		const [field, panel] = [page.locator(".baui-chat-composer-field"), page.getByRole("region", { name: "Shop" })];
 		const edge = await field.evaluate((element) => getComputedStyle(element).borderTopColor);
 		const seen = [(await place(field)) !== (await place(panel)), !edge.endsWith(", 0)")];
