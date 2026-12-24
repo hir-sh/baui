@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { createRef } from "react";
+import { createRef, type ReactNode } from "react";
 import { expect, it } from "vitest";
 
 import Input from "./Input";
@@ -41,16 +41,18 @@ it("places slots around the field and keeps props and the ref on the input", () 
 	expect(group?.lastElementChild).toBe(search);
 });
 
-it("makes room for a text prefix by its length and gives an icon the usual room", () => {
-	const { rerender } = render(<Input aria-label="Price" start="USD" />);
+it("makes room for a text prefix by its characters and gives an icon the usual room", () => {
+	const { rerender } = render(<Input aria-label="Price" start="$" />);
 	const group = screen.getByRole("textbox").parentElement;
-	expect(group).toHaveTextContent("USD");
-	const width = () => group?.style.getPropertyValue("--baui-input-prefix");
-	expect(width()).toBe("3");
-	rerender(<Input aria-label="Price" start="https://" />);
-	expect(width()).toBe("5.5");
-	rerender(<Input aria-label="Price" start={<svg />} />);
-	expect(width()).toBe("");
+	expect(group).toHaveTextContent("$");
+	const widthOf = (start: ReactNode) => {
+		rerender(<Input aria-label="Price" start={start} />);
+		return group?.style.getPropertyValue("--baui-input-prefix");
+	};
+	expect(["$", "https://", "元", "@", "KČ"].map(widthOf)).toEqual(["1", "5.5", "2", "1.7", "2.6"]);
+	// An accent of its own takes no room.
+	expect(widthOf("e\u0301")).toBe("1");
+	expect(widthOf(<svg />)).toBe("");
 });
 
 it.each([
