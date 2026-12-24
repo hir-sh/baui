@@ -42,10 +42,11 @@ it("starts at the first field of its form, but never at one below the visible pa
 	);
 	const field = screen.getByRole("textbox", { name: "Name" });
 	const open = () => fireEvent(screen.getByRole("dialog"), Object.assign(new Event("toggle"), { newState: "open" }));
-	const place = vi.spyOn(field, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 600, 200, 48));
+	const place = vi.spyOn(field, "getBoundingClientRect").mockReturnValue(new DOMRect(0, -46, 200, 48));
 	open();
 	expect(field).not.toHaveFocus();
-	place.mockReturnValue(new DOMRect(0, -48, 200, 48));
+	// Everything else ends at 0 here. Less than a pixel below is only rounding.
+	place.mockReturnValue(new DOMRect(0, -47.4, 200, 48));
 	open();
 	expect(field).toHaveFocus();
 });

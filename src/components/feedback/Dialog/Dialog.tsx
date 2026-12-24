@@ -48,7 +48,8 @@ const firstField = (dialog: HTMLDialogElement) => {
 	if (!body || !field || body.contains(document.activeElement)) {
 		return undefined;
 	}
-	return end(field) <= Math.min(end(body), end(dialog)) ? field : undefined;
+	// One pixel more, because the dialog may still grow into place and browsers round.
+	return end(field) <= Math.min(end(body), end(dialog)) + 1 ? field : undefined;
 };
 
 const focusStart = (dialog: HTMLDialogElement, initialFocus: DialogProps["initialFocus"]) => {
