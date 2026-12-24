@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, inline } from "@e2e/bounds";
 import { checkAnchored, checkOverlayMotion, directions } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
@@ -27,21 +27,19 @@ const row = (dir: string) =>
 		h(Popover, { "aria-label": "Help", id: "help" }, h("p", null, "Orders ship within two working days.")),
 	);
 
-const start = (box: { left: number; right: number }, dir: string) => (dir === "rtl" ? -box.right : box.left);
-const end = (box: { left: number; right: number }, dir: string) => (dir === "rtl" ? -box.left : box.right);
-
 // How far the menu is from the start edge of the first button and the popover from the end edge of the last one.
 const offsets = async (page: Page, dir: string) => {
 	const distances: number[] = [];
 	for (const [role, name, edge] of [
-		["menu", "Sort", start],
-		["region", "Help", end],
+		["menu", "Sort", "start"],
+		["region", "Help", "end"],
 	] as const) {
 		const button = page.getByRole("button", { name });
 		await button.click();
 		const panel = page.getByRole(role, { name });
 		await checkAnchored(panel, button);
-		distances.push(Math.abs(Math.round(edge(await bounds(panel), dir) - edge(await bounds(button), dir))));
+		const [from, to] = [inline(await bounds(button), dir), inline(await bounds(panel), dir)];
+		distances.push(Math.abs(Math.round(to[edge] - from[edge])));
 		await page.keyboard.press("Escape");
 		await expect(panel).toBeHidden();
 	}
@@ -86,6 +84,7 @@ test("a panel is as white as a card in light mode and a step lighter in the dark
 		["light", 0],
 		["dark", 9],
 	] as const) {
+		await page.emulateMedia({ colorScheme: theme });
 		await openUI(page, h(Panel, null, row("ltr")), theme);
 		await page.getByRole("button", { name: "Sort" }).click();
 		await expect(page.getByRole("menu")).toBeVisible();

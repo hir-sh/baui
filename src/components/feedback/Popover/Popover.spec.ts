@@ -172,11 +172,13 @@ test("a popover that closes leaves the sidebar's drawer and the section around i
 	await expect(opener).toBeHidden();
 });
 
+const sides = { any: {}, bottom: { side: "bottom" }, top: { side: "top" } } as const;
+
 test("a preferred side wins over the roomier one and gives way when the panel does not fit", async ({
 	colorScheme,
 	page,
 }) => {
-	const place = (side: "bottom" | "top", offset: string, lines: number) =>
+	const place = (side: "bottom" | "top" | "any", offset: string, lines: number) =>
 		openUI(
 			page,
 			h(
@@ -185,7 +187,7 @@ test("a preferred side wins over the roomier one and gives way when the panel do
 				h("button", { popoverTarget: "rates", type: "button" }, "Rates"),
 				h(
 					Popover,
-					{ "aria-label": "Rates", id: "rates", side },
+					{ "aria-label": "Rates", id: "rates", ...sides[side] },
 					h("div", { style: { blockSize: `${String(lines)}rem` } }, "Standard delivery takes three days."),
 				),
 			),
@@ -206,9 +208,13 @@ test("a preferred side wins over the roomier one and gives way when the panel do
 	await place("top", "4%", 6);
 	expect(await open()).toBe("bottom");
 	// Taller than either side, the panel stays whole in the middle of the screen.
-	for (const width of [390, 1000]) {
+	for (const [width, side] of [
+		[390, "top"],
+		[1000, "top"],
+		[390, "any"],
+	] as const) {
 		await page.setViewportSize({ width, height: 700 });
-		await place("top", "45%", 34);
+		await place(side, "45%", 34);
 		await button.evaluate((node) => {
 			node.style.float = "inline-start";
 		});

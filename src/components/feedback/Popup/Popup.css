@@ -1,4 +1,4 @@
-/* What opens beside a control: menus, popovers and lists of options. Dialog.css holds the rest of its surface. */
+/* What opens beside a control: menus and popovers. Dialog.css holds the rest of its surface. */
 .baui-overlay {
 	background: var(--baui-overlay);
 	border-radius: var(--baui-overlay-radius);
@@ -29,12 +29,12 @@
 	inset-inline: auto var(--baui-overlay-beside);
 }
 
-/* One too tall for the room above and below sits at the bottom of the screen, where the whole menu fits. */
+/* A menu too tall for the room above and below sits at the bottom of the screen, where all of it fits. */
 @position-try --baui-menu-low {
 	inset: auto var(--baui-space-8) 0;
 }
 
-/* A popover with a preferred side takes the middle of the screen instead. */
+/* A popover takes the middle of the screen instead, where the most of it shows. */
 @position-try --baui-popover-tall {
 	inset: 0 var(--baui-space-8);
 	justify-self: auto;
@@ -81,16 +81,11 @@
 			var(--baui-overlay-last);
 	}
 
-	.baui-popover[popover]:not([data-side]) {
-		max-block-size: calc(100% - var(--baui-space-24));
-		position-try-order: most-height;
-	}
-
 	.baui-popover[popover][data-side="top"] {
 		inset-block: auto anchor(start);
 	}
 
-	.baui-popover[popover][data-side] {
+	.baui-popover[popover] {
 		--baui-overlay-last: --baui-popover-tall;
 	}
 

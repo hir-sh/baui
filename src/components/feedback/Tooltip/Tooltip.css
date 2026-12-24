@@ -11,7 +11,7 @@
 	padding: var(--baui-space-8);
 	margin-inline: calc(-1 * var(--baui-space-8));
 	font-size: var(--baui-text-md);
-	text-decoration: underline dotted var(--baui-edge);
+	text-decoration: underline dotted var(--baui-off-edge, var(--baui-edge));
 	text-decoration-thickness: var(--baui-space-2);
 	text-underline-offset: var(--baui-space-5);
 	cursor: help;
@@ -60,7 +60,7 @@
 	border: 0;
 }
 
-/* Match the chart callout. */
+/* Tips and the callouts of charts share this box. */
 .baui-tooltip > span {
 	display: block;
 	padding: var(--baui-space-8) var(--baui-space-14);

@@ -233,6 +233,7 @@ test("a dialog comes up from the bottom of a phone and centers on wider screens"
 		const beside = { left: Math.round(left), right: Math.round(width - right) };
 		expect(beside).toEqual(width === 390 ? { left: 0, right: 0 } : { left: 110, right: 110 });
 		expect(Math.round(bottom)).toBe(width === 390 ? height : Math.round(height - top));
+		await expect(panel, "Forced colors need this edge").toHaveCSS("border-top-width", "1px");
 	}
 	await checkState(page);
 });

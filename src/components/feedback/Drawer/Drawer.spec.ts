@@ -41,22 +41,18 @@ test("a modal drawer follows the reading direction and closes without scripts", 
 	}
 });
 
-test("an RTL drawer opens at the right edge even on an LTR page", async ({ colorScheme, page }) => {
-	await openUI(
-		page,
-		h(
-			"div",
-			{ dir: "ltr" },
-			h(
-				Drawer,
-				{ dir: "rtl", edge: "start", open: true, "aria-label": "Filters", style: { inlineSize: "16rem" } },
-				"Filters",
-			),
-		),
-		colorScheme,
-	);
-	const { right } = await bounds(page.getByRole("dialog"));
-	expect(await page.evaluate((x) => document.documentElement.clientWidth - x, right)).toBe(gap(page));
+test("an RTL drawer opens at the right edge even on an LTR page, and never leaves it", async ({
+	colorScheme,
+	page,
+}) => {
+	for (const inlineSize of ["16rem", "120rem"]) {
+		const place = { dir: "rtl", edge: "start", open: true, style: { inlineSize } } as const;
+		const drawer = h(Drawer, { ...place, "aria-label": "Filters" }, "Filters");
+		await openUI(page, h("div", { dir: "ltr" }, drawer), colorScheme);
+		const { left, right } = await bounds(page.getByRole("dialog"));
+		expect(await page.evaluate((x) => document.documentElement.clientWidth - x, right)).toBe(gap(page));
+		expect(left).toBeGreaterThanOrEqual(gap(page));
+	}
 });
 
 test("a long sheet stays inside the viewport and scrolls to the last action", async ({ colorScheme, page }) => {
@@ -197,7 +193,6 @@ const mountOrder = async (page: Page, colorScheme?: string | null) =>
 				order && h(Drawer, { closeLabel: "Close order", closedby: "any", footer: h(Button, null, "Ship"), heading: "Order #1047", modal: true, onOpenChange: setOrder, open: true },
 					h(Button, { onClick: show("Order archived") }, "Archive"),
 					h(Button, { onClick: () => setRefund(true) }, "Refund"),
-					h("p", { style: { blockSize: "8rem" } }, "2 products"),
 					h(Dialog, { "aria-label": "Refund order", modal: true, onOpenChange: setRefund, open: refund },
 						h(Button, { onClick: show("Shipping refunded") }, "Refund shipping"),
 						h(Button, { onClick: () => setOrder(false) }, "Close all"))));

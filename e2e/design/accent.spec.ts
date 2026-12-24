@@ -10,6 +10,7 @@ import DataTable from "@/components/data/DataTable";
 import Product from "@/components/data/Product";
 import ProductList from "@/components/data/ProductList";
 import Alert from "@/components/feedback/Alert";
+import Tooltip from "@/components/feedback/Tooltip";
 import Segmented from "@/components/forms/Segmented";
 import Theme from "@/components/foundations/Theme";
 import Panel from "@/components/layout/Panel";
@@ -86,6 +87,19 @@ test("a view switch keeps readable labels on a hero panel, and on a panel and a 
 			expect(chosen.readable, `Chosen on ${name} in ${mode}`).toBeGreaterThanOrEqual(4.5);
 			expect(contrast(chosen.fill, rest.fill), `Tile on ${name} in ${mode}`).toBeGreaterThan(3);
 		}
+	}
+});
+
+test("the line below a word with a tip shows on a hero panel", async ({ page }) => {
+	await page.emulateMedia({ forcedColors: "none" });
+	for (const mode of themes) {
+		const panel = h(Panel, { variant: "hero" }, h(Tooltip, { tip: "Includes tax" }, "Total"));
+		await openUI(page, h(Theme, { mode }, panel), mode);
+		const [line, fill] = await page.getByRole("button", { name: "Total" }).evaluate((button) => {
+			const ground = button.closest(".baui-panel") ?? button;
+			return [getComputedStyle(button).textDecorationColor, getComputedStyle(ground).backgroundColor];
+		});
+		expect(contrast(line, fill), mode).toBeGreaterThan(3);
 	}
 });
 
