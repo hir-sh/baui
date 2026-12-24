@@ -201,10 +201,10 @@
 	}
 }
 
-/* Narrow rows all put the trailing part under the text, so the text keeps its width. */
+/* Narrow rows all put the trailing part under the text, so the text keeps its width. A text alone stays in the middle. */
 @container (width < 24rem) {
 	.baui-list-row {
-		grid-template: "media text chevron" "media trailing chevron" / auto minmax(0, 1fr) auto;
+		grid-template: "media text chevron" 1fr "media trailing chevron" / auto minmax(0, 1fr) auto;
 	}
 
 	.baui-list-trailing {
@@ -215,7 +215,7 @@
 
 @container (width < 34rem) {
 	.baui-list-row:where(:has(+ .baui-list-actions)) {
-		grid-template: "media text chevron" "media trailing chevron" / auto minmax(0, 1fr) auto;
+		grid-template: "media text chevron" 1fr "media trailing chevron" / auto minmax(0, 1fr) auto;
 
 		& > .baui-list-trailing {
 			justify-self: start;

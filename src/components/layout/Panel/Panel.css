@@ -104,8 +104,8 @@
 			--baui-red: var(--baui-error-ring);
 		}
 
-		/* A field's edge takes the ink of the nearest hero panel or theme. */
-		& :is(.baui-input, .baui-textarea, .baui-select, .baui-chat-composer-field) {
+		/* The edge of a field or a choice control takes the ink of the nearest hero panel or theme. */
+		& :is(.baui-input, .baui-textarea, .baui-select, .baui-choice, .baui-chat-composer-field) {
 			--baui-edge: var(--baui-off-edge);
 		}
 
@@ -130,12 +130,8 @@
 
 		/* Choice controls are an outline in the accent's ink when off and a fill in it when on. Besides it, only the error
 		   red reaches 3:1 on the accent. The light red of an invalid one would vanish beside that fill, so there the fill
-		   stays dark. On hover an empty control takes the fill of its row. */
-		& :where(.baui-choice) {
-			--baui-edge: var(--baui-off-edge);
-		}
-
-		/* The fills of a row's own theme would hide these colors, so the panel shows through instead. */
+		   stays dark. On hover an empty control takes the fill of its row. The fills of a row's own theme would hide
+		   these colors, so the panel shows through instead. */
 		& :where(.baui-choice[data-theme]) {
 			--baui-panel: transparent;
 			--baui-soft: transparent;

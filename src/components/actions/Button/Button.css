@@ -57,7 +57,8 @@
 		background: var(--baui-action-pressed);
 	}
 
-	&:disabled {
+	/* With aria-disabled a button keeps the focus and can say what is missing. While it loads, it stays in full color. */
+	&:where(:disabled, [aria-disabled="true"]:not([aria-busy="true"])) {
 		cursor: not-allowed;
 		opacity: var(--baui-disabled);
 	}

@@ -1,5 +1,10 @@
+/* The conversation fills the window, so the page itself does not scroll. Below it stays a gap or the dock. */
+.baui-shell:has(.baui-inbox-layout) {
+	padding-block-end: max(var(--baui-gap), var(--baui-shell-bottom));
+}
+
 .baui-inbox-layout {
-	--baui-inbox-height: max(32rem, 100dvh - 2 * var(--baui-gap) - var(--baui-shell-bottom));
+	--baui-inbox-height: max(32rem, 100dvh - var(--baui-shell-top) - max(var(--baui-gap), var(--baui-shell-bottom)));
 	min-inline-size: 0;
 	container: baui-inbox / inline-size;
 }

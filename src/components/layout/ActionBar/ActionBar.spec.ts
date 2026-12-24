@@ -10,6 +10,7 @@ import Heading from "@/components/foundations/Heading";
 import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
 import Shell from "@/components/layout/Shell";
+import SplitLayout from "@/components/layout/SplitLayout";
 import Stack from "@/components/layout/Stack";
 import Navbar from "@/components/navigation/Navbar";
 import NavbarLink from "@/components/navigation/NavbarLink";
@@ -83,4 +84,17 @@ test("lets people press what shows through beside its buttons", async ({ page })
 		[left + 4, top - 12] as const,
 	);
 	expect(covers).toBe(false);
+});
+
+test("the bar of an item behind its list leaves the dock on a phone", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 390, height: 640 });
+	const dock = page.getByRole("navigation", { name: "Shop" });
+	for (const open of [false, true]) {
+		const bar = h(ActionBar, null, h(Button, null, "Mark as packed"));
+		const orders = h(SplitLayout, { list: h("a", { href: "#1042" }, "Order 1042"), open }, bar);
+		const links = h(NavbarLink, { href: "#orders" }, "Orders");
+		await openUI(page, h(Shell, null, orders, h(Navbar, { "aria-label": "Shop" }, links)), colorScheme);
+		await expect(dock).toBeVisible({ visible: !open });
+		await expect(page.getByRole("button", { name: "Mark as packed" })).toBeVisible({ visible: open });
+	}
 });

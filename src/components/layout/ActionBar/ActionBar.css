@@ -26,8 +26,9 @@
 	}
 }
 
+/* The bar of an item that a SplitLayout hides behind its list leaves the dock in place. */
 @media (width < 39rem) {
-	.baui-shell:has(.baui-action-bar) {
+	.baui-shell:has(.baui-action-bar:where(:not(.baui-split:not([data-open]) .baui-split-item *))) {
 		--baui-shell-bottom: calc(6rem + env(safe-area-inset-bottom));
 
 		& > .baui-navbar:where([data-position="auto"], [data-position="auto-sidebar"], [data-position="bottom"]) {
