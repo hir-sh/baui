@@ -39,7 +39,7 @@ const shelf = [
 	{ item: products[5], tone: "lavender", narrow: "half" },
 ] as const;
 
-/** Three products as large tiles that link to them. */
+/** Three products as large tiles. Each one is a link. */
 const Shelf = () => {
 	const t = useCopy();
 	return (

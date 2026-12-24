@@ -50,12 +50,16 @@ const cellsOf = ({ columns, data }: Pick<HeatmapProps, "columns" | "data">) =>
 const levelOf = (value: Cell["value"], most: number) =>
 	known(value) ? Math.ceil(tidy((5 * Math.max(0, value)) / (most || 1))) : undefined;
 
-// Left and right, up and down follow the drawing, which is turned on phones.
-const stepsOf = (count: number) => (slider: Element) => {
+// Left and right, up and down follow the drawing, which is turned on phones. At the end of a row they stop, and the
+// slider itself stops at the first and the last row.
+const stepsOf = (count: number) => (slider: HTMLInputElement) => {
 	const { ArrowLeft, ArrowRight } = rowSteps(slider);
 	const turned = getComputedStyle(slider).getPropertyValue("--baui-heatmap-turned").trim() === "1";
-	const [across, down] = turned ? [count, 1] : [1, count];
-	return { ArrowDown: down, ArrowLeft: across * ArrowLeft, ArrowRight: across * ArrowRight, ArrowUp: -down };
+	const column = slider.valueAsNumber % count;
+	const within = (step: number) => (column + step < 0 || column + step === count ? 0 : step);
+	return turned
+		? { ArrowDown: within(1), ArrowLeft: count * ArrowLeft, ArrowRight: count * ArrowRight, ArrowUp: within(-1) }
+		: { ArrowDown: count, ArrowLeft: within(ArrowLeft), ArrowRight: within(ArrowRight), ArrowUp: -count };
 };
 
 const tip = ({ column, key, row, value }: Cell, format: FormatAmount) => {

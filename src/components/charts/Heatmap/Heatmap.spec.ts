@@ -6,6 +6,8 @@ import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
 import { createElement } from "react";
 
+import Panel from "@/components/layout/Panel";
+
 import Heatmap from "./Heatmap";
 
 const labels = {
@@ -90,26 +92,30 @@ for (const dir of ["ltr", "rtl"]) {
 	}
 }
 
-test("each step stands out more from the panel than the one before", async ({ colorScheme, page }) => {
-	await openUI(page, createElement(Heatmap, week), colorScheme);
-	const panel = await page.locator("main").evaluate((main) => getComputedStyle(main).backgroundColor);
-	const steps = await page.locator(".baui-heatmap-scale [data-level]").evaluateAll((swatches) => {
-		const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-		return swatches.map((swatch) => {
-			if (!context) {
-				return "";
-			}
-			context.fillStyle = getComputedStyle(swatch).backgroundColor;
-			context.fillRect(0, 0, 1, 1);
-			return `rgb(${context.getImageData(0, 0, 1, 1).data.slice(0, 3).join(", ")})`;
+for (const variant of ["default", "hero"] as const) {
+	test(`each step stands out more from a ${variant} panel than the one before`, async ({ colorScheme, page }) => {
+		const heatmap = createElement(Heatmap, week);
+		await openUI(page, createElement(Panel, { "aria-label": "Hours", variant }, heatmap), colorScheme);
+		const region = page.getByRole("region", { name: "Hours" });
+		const panel = await region.evaluate((main) => getComputedStyle(main).backgroundColor);
+		const steps = await page.locator(".baui-heatmap-scale [data-level]").evaluateAll((swatches) => {
+			const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+			return swatches.map((swatch) => {
+				if (!context) {
+					return "";
+				}
+				context.fillStyle = getComputedStyle(swatch).backgroundColor;
+				context.fillRect(0, 0, 1, 1);
+				return `rgb(${context.getImageData(0, 0, 1, 1).data.slice(0, 3).join(", ")})`;
+			});
 		});
+		const ratios = steps.map((step) => contrast(step, panel));
+		expect(ratios).toHaveLength(6);
+		expect(ratios).toEqual([...ratios].sort((a, b) => a - b));
+		expect(new Set(steps).size).toBe(6);
+		expect(ratios[5]).toBeGreaterThanOrEqual(3);
 	});
-	const ratios = steps.map((step) => contrast(step, panel));
-	expect(ratios).toHaveLength(6);
-	expect(ratios).toEqual([...ratios].sort((a, b) => a - b));
-	expect(new Set(steps).size).toBe(6);
-	expect(ratios[5]).toBeGreaterThanOrEqual(3);
-});
+}
 
 test("a finger has room for every cell, and nothing runs out of a phone at any text size", async ({
 	colorScheme,
@@ -127,6 +133,24 @@ test("a finger has room for every cell, and nothing runs out of a phone at any t
 		expect(scale.left).toBeGreaterThanOrEqual(figure.left - 0.5);
 		expect(scale.right).toBeLessThanOrEqual(figure.right + 0.5);
 		expect(scale.bottom, "The key above the cells").toBeLessThan((await bounds(cell(page, 0, 0))).top);
+	}
+});
+
+test("names enough rows and keeps the readout on a phone with large text", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 320, height: 640 });
+	const columns = ["9:00 AM", "10:00 PM"];
+	const rows = (names: readonly string[]) => names.map((label) => ({ label, tickLabel: label, values: [2, 7] }));
+	for (const [names, shown] of [
+		[["Sun", "Wednesday"], "Wednesday"],
+		[["Mo", "Tu", "We", "Th", "Fr", "Sa"], "Sa"],
+	] as const) {
+		await mount(page, colorScheme, { columns, data: rows(names) });
+		await page.addStyleTag({ content: "html { font-size: 200% }" });
+		await expect(page.locator(".baui-heatmap-rows").getByText(shown, { exact: true })).toBeVisible();
+		await page.locator(".baui-chart-scrub > span").last().hover();
+		const { left, right } = await bounds(tip(page));
+		expect(left).toBeGreaterThanOrEqual(0);
+		expect(right).toBeLessThanOrEqual(320);
 	}
 });
 
