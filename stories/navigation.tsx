@@ -11,14 +11,14 @@ export const account = (lang?: string) => (
 	<Ui.NavbarLink href="#account">{lang === "ar" ? "الحساب" : "Account"}</Ui.NavbarLink>
 );
 export const pages = { "aria-label": "Order pages" };
-export const first = (
+export const first = (lang?: string) => (
 	<Ui.PaginationLink href="#page-1" rel="prev">
-		1
+		{lang === "ar" ? "١" : "1"}
 	</Ui.PaginationLink>
 );
-export const last = (
+export const last = (lang?: string) => (
 	<Ui.PaginationLink href="#page-3" rel="next">
-		3
+		{lang === "ar" ? "٣" : "3"}
 	</Ui.PaginationLink>
 );
 export const flow = { "aria-label": "Checkout", start: 1 };

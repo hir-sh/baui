@@ -40,8 +40,9 @@ export const Playground = example(
 			<Carousel {...props}>
 				{(props.lang === "ar" ? arabic : english).map(([title, detail, action]) => (
 					<li key={title}>
-						<Panel>
-							<Stack>
+						<Panel style={{ display: "grid" }}>
+							{/* The text takes the free height, so the buttons of all slides stand in one line. */}
+							<Stack style={{ gridTemplateRows: "auto 1fr auto" }}>
 								<Heading level={3}>{title}</Heading>
 								<Text>{detail}</Text>
 								<Button variant="secondary">{action}</Button>

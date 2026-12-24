@@ -39,13 +39,13 @@ export const sales = {
 	detailsLabel: "View amounts",
 	comparisonLabel: "Previous week",
 	data: [
-		{ label: "Mon", value: 2200, comparison: 1700, tick: "major" },
+		{ label: "Mon", value: 2200, comparison: 1700 },
 		{ label: "Tue", value: 3420, comparison: 3100 },
-		{ label: "Wed", value: 2640, comparison: 3700, tick: "minor" },
-		{ label: "Thu", value: 5100, comparison: 2900, tick: "major" },
-		{ label: "Fri", value: 3500, comparison: 4300, tick: "minor" },
+		{ label: "Wed", value: 2640, comparison: 3700 },
+		{ label: "Thu", value: 5100, comparison: 2900 },
+		{ label: "Fri", value: 3500, comparison: 4300 },
 		{ label: "Sat", value: 3800, comparison: 3300 },
-		{ label: "Sun", value: 4200, comparison: 3980, tick: "major" },
+		{ label: "Sun", value: 4200, comparison: 3980 },
 	],
 } as const;
 

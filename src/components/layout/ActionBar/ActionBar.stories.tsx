@@ -19,7 +19,7 @@ export const Playground = example("ActionBar", {}, (props) => {
 			<ActionBar {...props}>
 				<IconButton aria-label={arabic ? "المزيد" : "More actions"}>
 					<Icon>
-						<path d="M5 12h.01M12 12h.01M19 12h.01" />
+						<path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} />
 					</Icon>
 				</IconButton>
 				<Button>{arabic ? "تحديد كمغلّف" : "Mark as packed"}</Button>
