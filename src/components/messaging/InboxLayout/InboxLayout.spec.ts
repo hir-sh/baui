@@ -19,6 +19,8 @@ import InboxStepLink from "@/components/messaging/InboxStepLink";
 import InboxThread from "@/components/messaging/InboxThread";
 import Navbar from "@/components/navigation/Navbar";
 import NavbarLink from "@/components/navigation/NavbarLink";
+import Sidebar from "@/components/navigation/Sidebar";
+import SidebarLink from "@/components/navigation/SidebarLink";
 
 import InboxLayout from "./InboxLayout";
 
@@ -203,15 +205,22 @@ test("the conversation stands on the page and its messages are the tiles", async
 	}
 });
 
-test("a Shell with an inbox is as high as the window, with a dock on a phone or without one", async ({
+test("a Shell with an inbox is as high as the window, with a dock, a sidebar or neither", async ({
 	colorScheme,
 	page,
 }) => {
 	const dock = h(Navbar, { "aria-label": "Shop" }, h(NavbarLink, { href: "#inbox" }, "Inbox"));
+	const side = h(
+		Sidebar,
+		{ "aria-label": "Shop", closeLabel: "Close", menuLabel: "Menu" },
+		h(SidebarLink, { href: "#inbox", icon: h("svg") }, "Inbox"),
+	);
 	const views = [
 		{ height: 700, width: 390, end: dock },
 		{ height: 844, width: 800, end: null },
 		{ height: 844, width: 1440, end: null },
+		{ height: 844, width: 800, end: side },
+		{ height: 844, width: 1440, end: side },
 	];
 	for (const { end, ...size } of views) {
 		await page.setViewportSize(size);

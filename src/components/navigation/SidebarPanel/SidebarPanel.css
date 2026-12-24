@@ -166,7 +166,8 @@
 		column-gap: var(--baui-side-gap);
 		justify-content: space-between;
 		max-inline-size: none;
-		padding-block-start: var(--baui-space-32);
+
+		--baui-shell-top: var(--baui-space-32);
 		padding-inline: 0 var(--baui-space-20);
 
 		/* Beside every row of the shell, so it stays in view to the end of the page. */
