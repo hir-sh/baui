@@ -122,6 +122,16 @@ const Heatmap = ({
 	const size: Variables = { "--baui-heatmap-column-count": columns.length, "--baui-heatmap-row-count": data.length };
 	return (
 		<figure aria-label={summary} {...root}>
+			<div aria-hidden="true" className="baui-heatmap-scale">
+				<span>{valueLabel}</span>
+				<span className="baui-heatmap-levels">
+					{format(0)}
+					{levels.map((level) => (
+						<span key={level} data-level={level} />
+					))}
+					{format(most)}
+				</span>
+			</div>
 			<div className="baui-heatmap-graph" style={size}>
 				{labels({ columns, data })}
 				<div className="baui-heatmap-plot">
@@ -135,16 +145,6 @@ const Heatmap = ({
 						{(index) => cells[index] && tip(cells[index], format)}
 					</Readout>
 				</div>
-			</div>
-			<div aria-hidden="true" className="baui-heatmap-scale">
-				<span>{valueLabel}</span>
-				<span className="baui-heatmap-levels">
-					{format(0)}
-					{levels.map((level) => (
-						<span key={level} data-level={level} />
-					))}
-					{format(most)}
-				</span>
 			</div>
 			<Values
 				caption={caption}
