@@ -6,7 +6,7 @@ import TableScroll from "@/components/data/TableScroll";
 type TableProps = ComponentPropsWithRef<"table"> & {
 	/** Reflow rows marked with data-cell into compact records when the table is narrow. A header with sort buttons or a checkbox keeps its columns, unless you set "controls": then these controls stay above the records. */
 	compact?: boolean | "controls";
-	/** Closer rows with lines between them, for long tables. */
+	/** Closer rows with lines between them, for long tables. Compact records keep their height, with lines and smaller pictures. */
 	dense?: boolean;
 	/** Keep the header in view while the rows scroll. Limit the height of the scroll area through scrollProps, or the header leaves with the page. */
 	stickyHeader?: boolean;

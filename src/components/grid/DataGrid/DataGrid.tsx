@@ -151,7 +151,7 @@ const statusText = <Row,>(labels: PagerProps["labels"], view: View<Row>, failed:
 	if (view.busy) {
 		return labels.loading;
 	}
-	return !failed && ((view.empty ? labels.none : undefined) ?? labels.range(...view.range));
+	return !failed && ((view.empty && !view.elsewhere ? labels.none : undefined) ?? labels.range(...view.range));
 };
 
 const pages = (pager: ReturnType<typeof usePager>, status: string | false | undefined) =>
