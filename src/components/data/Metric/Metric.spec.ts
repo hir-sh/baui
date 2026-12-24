@@ -1,7 +1,8 @@
 import { bounds, inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
+import { distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
-import { readable } from "@e2e/painted";
+import { painted, readable } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import { createElement } from "react";
 
@@ -209,5 +210,28 @@ test("the change keeps readable text on every tinted panel and on a hero panel",
 			const change = page.getByText(text, { exact: true });
 			expect(await readable(change), `${text} in ${scheme}`).toBeGreaterThanOrEqual(4.5);
 		}
+	}
+});
+
+test("in a plain panel the change keeps its fill, also when a tinted or a hero panel is around it", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.emulateMedia({ forcedColors: "none" });
+	const trend = { direction: "up", label: "More than last week", value: "8.2%" } as const;
+	const plain = createElement(
+		Panel,
+		null,
+		createElement(Metric, { label: "Sales", tone: "neutral", trend, value: "7" }),
+	);
+	const change = page.getByText("8.2%", { exact: true });
+	for (const outer of [{}, { tone: "peach" }, { variant: "hero" }] as const) {
+		await openUI(page, createElement(Panel, outer, plain), colorScheme);
+		const name = JSON.stringify(outer);
+		expect(await readable(change), `The text in ${name}`).toBeGreaterThanOrEqual(4.5);
+		const { bottom, left, top } = await bounds(change);
+		const middle = (top + bottom) / 2;
+		const [fill, around] = [await painted(page, left + 5, middle), await painted(page, left - 5, middle)];
+		expect(distance(fill, around), `The fill in ${name}`).toBeGreaterThan(15);
 	}
 });

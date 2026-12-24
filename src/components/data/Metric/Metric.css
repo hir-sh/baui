@@ -164,16 +164,9 @@
 		color: var(--baui-tone-ink);
 	}
 
-	/* On a white tile the change sits on a tint of its own color. */
+	/* On a white tile the change sits on a tint of its own color, unless the nearest panel asks for another fill. */
 	&[data-tone="neutral"] [data-trend] > :where([aria-hidden="true"]) {
-		background: color-mix(in srgb, currentcolor 12%, transparent);
-	}
-
-	/* On a tinted or a hero panel that leaves too little contrast, so it looks as it does on a tinted tile. */
-	:where(.baui-panel:is([data-tone], [data-variant="hero"]):not([data-variant="pending"])) & {
-		&[data-tone="neutral"] [data-trend] > :where([aria-hidden="true"]) {
-			background: color-mix(in srgb, var(--baui-panel) 72%, transparent);
-		}
+		background: var(--baui-change-fill, color-mix(in srgb, currentcolor 12%, transparent));
 	}
 
 	/* The accent leaves no room for a color of the change. */

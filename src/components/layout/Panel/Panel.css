@@ -39,6 +39,7 @@
 		--baui-tile-fill: var(--baui-panel);
 		--baui-field-fill: var(--baui-panel);
 		--baui-invalid-focus-fill: var(--baui-soft-panel);
+		--baui-change-fill: color-mix(in srgb, var(--baui-panel) 72%, transparent);
 		--baui-chat-edge: transparent;
 		background: linear-gradient(
 			150deg,
@@ -90,6 +91,7 @@
 		--baui-error-ink: var(--baui-accent-ink);
 		--baui-error-gap: var(--baui-accent);
 		--baui-ground: var(--baui-accent);
+		--baui-change-fill: color-mix(in srgb, var(--baui-panel) 72%, transparent);
 		color: var(--baui-ink);
 		background: var(--baui-accent);
 
