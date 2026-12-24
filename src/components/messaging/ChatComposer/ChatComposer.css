@@ -40,7 +40,6 @@
 		inline-size: auto;
 		min-block-size: calc(2 * var(--baui-target));
 		max-block-size: 12rem;
-		padding: var(--baui-field-pad) var(--baui-space-16);
 		field-sizing: content;
 		outline-style: none;
 		background: none;
