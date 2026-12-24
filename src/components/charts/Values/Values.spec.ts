@@ -72,7 +72,9 @@ test("the table keeps dates and amounts whole at 200% text and scrolls from the 
 	await enlarge(page);
 	const toggle = page.locator("summary");
 	await toggle.focus();
-	await toggle.scrollIntoViewIfNeeded();
+	await toggle.evaluate((element) => {
+		element.scrollIntoView({ block: "center" });
+	});
 	await checkFocus(toggle);
 	await page.keyboard.press("Space");
 	const table = page.getByRole("table", { name: series.caption });

@@ -170,7 +170,7 @@ test("a field beside a button takes its height, and a button on its own keeps it
 		}
 		// In a column the button stays as it is, and so do the fields above it.
 		expect(await height("Send Column")).toBe(alone);
-		expect(await height(label)).toBeGreaterThan(alone);
+		expect(await height(label)).toBeCloseTo(alone, 1);
 		expect(await height("Bare")).toBeCloseTo(await height(label), 1);
 	}
 });

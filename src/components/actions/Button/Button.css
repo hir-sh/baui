@@ -29,7 +29,7 @@
 	}
 
 	/* In a very narrow column an icon takes a line of its own before a word breaks. */
-	@container (width < 6rem) {
+	@container (width < 7rem) {
 		flex-wrap: wrap;
 		row-gap: 0;
 
@@ -59,7 +59,7 @@
 
 	&:disabled {
 		cursor: not-allowed;
-		opacity: 0.5;
+		opacity: var(--baui-disabled);
 	}
 }
 

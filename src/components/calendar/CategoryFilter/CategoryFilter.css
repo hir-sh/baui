@@ -25,7 +25,7 @@
 	corner-shape: var(--baui-pill-shape);
 
 	/* In a very narrow column the icon takes a line of its own before a word breaks. */
-	@container (width < 6rem) {
+	@container (width < 7rem) {
 		flex-wrap: wrap;
 		max-inline-size: 100%;
 

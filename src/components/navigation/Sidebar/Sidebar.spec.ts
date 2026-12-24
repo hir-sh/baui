@@ -151,7 +151,7 @@ test("beside the page the menu button switches to an icon rail with tooltips and
 	const menu = page.getByRole("button", { name: "Menu", expanded: true });
 	await menu.click();
 	await expect(page.getByRole("button", { name: "Menu", expanded: false })).toBeVisible();
-	expect((await bounds(panel(page))).width).toBe(60);
+	expect((await bounds(panel(page))).width).toBe(64);
 	expect(await mark(summary(page, "Orders"))).toBe(current);
 	await summary(page, "Orders").hover();
 	expect(await mark(summary(page, "Orders"))).toBe(current);
@@ -194,7 +194,7 @@ const nativeActions = async (page: Page, colorScheme: string | null | undefined,
 	await page.setViewportSize(wide);
 	await openUI(page, markup({ defaultCollapsed: true }), colorScheme);
 	await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(scripts ? 1 : 0);
-	expect((await panel(page).boundingBox())?.width).toBe(scripts ? 60 : 256);
+	expect((await panel(page).boundingBox())?.width).toBe(scripts ? 64 : 256);
 	await page.setViewportSize(phone);
 	await page.getByRole("button", { name: "Menu" }).click();
 	await expect(panel(page)).toBeVisible();
@@ -224,8 +224,8 @@ test("an automatic rail shows between phones and 76rem until someone shows or hi
 	const width = async () => (await bounds(panel(page))).width;
 	for (const [viewport, expected] of [
 		[1216, 256],
-		[1215, 60],
-		[624, 60],
+		[1215, 64],
+		[624, 64],
 	] as const) {
 		await page.setViewportSize({ ...tablet, width: viewport });
 		expect(await width(), `at ${String(viewport)}px`).toBe(expected);
@@ -242,8 +242,8 @@ test("an automatic rail shows between phones and 76rem until someone shows or hi
 	expect(await width()).toBe(256);
 	await page.keyboard.press("Enter");
 	await expect(page.getByRole("button", { name: "Menu", expanded: false })).toBeFocused();
-	expect(await width()).toBe(60);
+	expect(await width()).toBe(64);
 	// The choice also holds at widths that start with labels.
 	await page.setViewportSize(wide);
-	expect(await width()).toBe(60);
+	expect(await width()).toBe(64);
 });

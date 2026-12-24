@@ -23,7 +23,7 @@
 					"name": "actions",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Buttons or links below the message, such as one that fixes the problem."
+					"description": "Buttons or links after the message, such as one that fixes the problem. In a narrow alert they stand below it."
 				},
 				{
 					"name": "dismissLabel",
@@ -176,7 +176,7 @@
 				{
 					"name": "tone",
 					"optional": true,
-					"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | undefined",
+					"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
 					"description": "Tint behind the initials. Defaults to a stable tone picked from the name."
 				}
 			],
@@ -326,7 +326,7 @@
 						{
 							"name": "tone",
 							"optional": true,
-							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | undefined",
+							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
 							"description": "Color and pattern. By default each part takes the next tone of a Chart with the same number of series."
 						},
 						{
@@ -900,7 +900,7 @@
 						{
 							"name": "tone",
 							"optional": true,
-							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | undefined",
+							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
 							"description": "Color and pattern. By default each series takes the next tone in an order that also works for color-blind readers. Set it where series come and go, so each keeps its look, and use each tone once."
 						}
 					],
@@ -1460,7 +1460,7 @@
 						{
 							"name": "tone",
 							"optional": true,
-							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | undefined",
+							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
 							"description": "Color and pattern. By default each series takes the next tone in an order that also works for color-blind readers. Set it where series come and go, so each keeps its look, and use each tone once."
 						}
 					],
@@ -4821,7 +4821,7 @@
 			"name": "Meter",
 			"runtime": true,
 			"description": "Show a level such as storage usage. Set low, high and optimum, or a limit, to color poor levels. Use Progress for ongoing work.",
-			"signature": "({ className, formatOptions, id, label, limit, limitLabel, valueLabel, ...props }: MeterProps) => Element",
+			"signature": "({ className, formatOptions, id, label, limit, limitLabel, tone, valueLabel, ...props }: MeterProps) => Element",
 			"properties": [
 				{
 					"name": "value",
@@ -4858,6 +4858,12 @@
 					"optional": true,
 					"type": "ReactNode",
 					"description": "Note under the bar's end that describes the limit, such as \"Limit 80%\". Defaults to the formatted limit."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "ToneName | undefined",
+					"description": "Colors a good level, such as to match a category. It is dark by default. Poor levels stay amber and red."
 				}
 			],
 			"native": [
@@ -5285,7 +5291,7 @@
 					"name": "tone",
 					"optional": true,
 					"type": "ToneName | undefined",
-					"description": "Tints an attention card. Use the status tone when something stopped or waits, else the tone of its subject."
+					"description": "Tints a card. Use the status tone when something stopped or waits, sand for a note, else the tone of its subject."
 				},
 				{
 					"name": "variant",
@@ -5321,7 +5327,7 @@
 					"name": "link",
 					"optional": true,
 					"type": "(ClassAttributes<HTMLAnchorElement> & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; } & { children: ReactNode; }) | undefined",
-					"description": "Trailing link with a chevron, such as { href: \"/posts\", children: \"All posts\" }.",
+					"description": "Trailing link with an arrow, such as { href: \"/posts\", children: \"All posts\" }.",
 					"fields": [
 						{
 							"name": "href",
@@ -5503,7 +5509,7 @@
 			"name": "Progress",
 			"runtime": true,
 			"description": "Show the share of work done. Omit value while the amount is unknown to show an indeterminate bar.",
-			"signature": "({ className, formatOptions, id, label, valueLabel, ...props }: ProgressProps) => Element",
+			"signature": "({ className, formatOptions, id, label, tone, valueLabel, ...props }: ProgressProps) => Element",
 			"properties": [
 				{
 					"name": "label",
@@ -5522,6 +5528,12 @@
 					"optional": true,
 					"type": "NumberFormatOptions | undefined",
 					"description": "Number format for the value shown with label, in the lang locale. Defaults to a percent of max."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "ToneName | undefined",
+					"description": "Colors the amount done, such as to match a category. It is dark by default."
 				}
 			],
 			"native": [
@@ -5545,7 +5557,7 @@
 			"name": "ProgressCircle",
 			"runtime": true,
 			"description": "Shows how much of a known amount is done, as a compact ring for cards, rows and checklists.\nUse Progress for a full-width bar and Spinner when the amount is unknown.",
-			"signature": "({ className, max, style, value, ...props }: ProgressCircleProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ className, max, style, tone, value, ...props }: ProgressCircleProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "aria-label",
@@ -5564,6 +5576,12 @@
 					"optional": true,
 					"type": "number | undefined",
 					"description": "Defaults to 1, so pass 0.72 for 72%, or set max={100} to pass percentages."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "ToneName | undefined",
+					"description": "Colors the amount done, such as to match a category. It is dark by default."
 				}
 			],
 			"native": [
@@ -16847,7 +16865,7 @@
 			"name": "Spinner",
 			"runtime": true,
 			"description": "Shows that work of unknown length is running. Use Progress when the amount done is known.\nSet aria-busy on the region that is loading, since screen readers may not announce a new\nspinner. In a button, keep visible text such as \"Saving\" beside it.",
-			"signature": "({ className, size, ...props }: SpinnerProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ className, size, tone, ...props }: SpinnerProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "aria-label",
@@ -16859,7 +16877,13 @@
 					"name": "size",
 					"optional": true,
 					"type": "\"large\" | undefined",
-					"description": "Large fills an empty panel in the primary color. The default follows the surrounding text, as in a button."
+					"description": "Large fills an empty panel. The default is as tall as the text around it, as in a button."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "ToneName | undefined",
+					"description": "Colors the arc. Without it the arc has the color of the text around it."
 				}
 			],
 			"native": [
@@ -17522,7 +17546,7 @@
 		{
 			"name": "Toast",
 			"runtime": true,
-			"description": "Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,\nreplace children to announce the next message. While a modal dialog is open, the message moves into it and covers\nit, so its buttons keep working.",
+			"description": "Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,\nreplace children to announce the next message. While a modal dialog is open, the message moves into it and covers\nit, so its buttons keep working. It is dark in both themes.",
 			"signature": "({ action, actions, children, className, dismissLabel, duration, onDismiss, ref, toasts, tone, ...props }: ToastProps) => Element",
 			"properties": [
 				{
@@ -17579,7 +17603,7 @@
 					"name": "tone",
 					"optional": true,
 					"type": "MessageTone | undefined",
-					"description": "Tints the toast and adds a symbol, so its kind shows without color too. Leave it out for a neutral message."
+					"description": "Adds a symbol in the color of its kind. Leave it out for a neutral message."
 				}
 			],
 			"native": [
