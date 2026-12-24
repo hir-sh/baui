@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   # Verification runs as parallel jobs: static checks with the package, the browser matrix, and
-  # mutation testing in five shards. The verify job passes only when all of them pass.
+  # mutation testing in eight shards. The verify job passes only when all of them pass.
   static:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     concurrency:
@@ -98,11 +98,11 @@ jobs:
 
   mutation:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
-    name: mutation ${{ matrix.shard }}/5
+    name: mutation ${{ matrix.shard }}/8
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     concurrency:
       group: mutation-${{ matrix.shard }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -110,8 +110,8 @@ jobs:
     timeout-minutes: 30
     env:
       HUSKY: "0"
-      # Each shard mutates every fifth source file, so the five cover each file once.
-      MUTATION_SHARD: ${{ matrix.shard }}/5
+      # Each shard mutates every eighth source file, so the eight cover each file once.
+      MUTATION_SHARD: ${{ matrix.shard }}/8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
