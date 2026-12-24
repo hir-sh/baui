@@ -143,7 +143,7 @@
 
 		& .baui-breakdown-whole {
 			place-items: center;
-			inline-size: min(9rem, 100%);
+			inline-size: clamp(min(9rem, 100%), 34cqi, 13rem);
 		}
 
 		& :where(.baui-breakdown-total, .baui-breakdown-parts) {

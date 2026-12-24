@@ -70,10 +70,28 @@
 		box-shadow: var(--baui-shadow);
 	}
 
+	/* On a panel it is part of the panel: plain text, with the change beside the number where both fit. */
+	:where(.baui-panel) &[data-tone="neutral"] > div {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: var(--baui-space-14);
+		align-items: center;
+		min-block-size: 0;
+		padding: 0;
+		background: none;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
 	& dt {
 		font-size: var(--baui-metric-label);
 		font-weight: var(--baui-weight-560);
 		letter-spacing: var(--baui-metric-label-tracking);
+	}
+
+	:where(.baui-panel) &[data-tone="neutral"] dt {
+		flex: 1 1 100%;
 	}
 
 	/* The drawing inside is a block, so the box around it keeps it in the label's line. */

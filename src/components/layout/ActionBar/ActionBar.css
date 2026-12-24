@@ -1,0 +1,43 @@
+.baui-action-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	align-items: center;
+
+	@media (width < 39rem) {
+		position: fixed;
+		inset-block-end: 0;
+		inset-inline: 0;
+		z-index: 5;
+		flex-wrap: nowrap;
+		gap: var(--baui-space-12);
+		padding: var(--baui-space-24) var(--baui-inset) max(var(--baui-space-16), env(safe-area-inset-bottom));
+		pointer-events: none;
+		background: linear-gradient(transparent, var(--baui-canvas) 45%);
+
+		& > * {
+			pointer-events: auto;
+		}
+
+		/* The main action fills the row that the others leave. */
+		& > .baui-action:not(.baui-icon-button) {
+			flex: 1 1 0;
+		}
+	}
+}
+
+@media (width < 39rem) {
+	.baui-shell:has(.baui-action-bar) {
+		--baui-shell-bottom: calc(6rem + env(safe-area-inset-bottom));
+
+		& > .baui-navbar:where([data-position="auto"], [data-position="auto-sidebar"], [data-position="bottom"]) {
+			display: none;
+		}
+	}
+}
+
+@media print {
+	.baui-action-bar {
+		display: none;
+	}
+}

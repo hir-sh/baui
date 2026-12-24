@@ -6,6 +6,7 @@ import { createElement } from "react";
 
 import MetricGrid from "@/components/data/MetricGrid";
 import Icon from "@/components/foundations/Icon";
+import Panel from "@/components/layout/Panel";
 
 import Metric from "./Metric";
 
@@ -132,3 +133,25 @@ for (const dir of ["ltr", "rtl"]) {
 		expect(marked?.height).toBeCloseTo(plain?.height ?? 0, 0);
 	});
 }
+
+test("a plain number on a panel starts at the panel's text edge, with its change beside it", async ({
+	colorScheme,
+	page,
+}) => {
+	const metric = createElement(Metric, {
+		label: "Sales",
+		tone: "neutral",
+		trend: { direction: "up", label: "4% more than before", value: "4%" },
+		value: "$13,466",
+	});
+	const text = createElement("p", null, "In two weeks");
+	await openUI(page, createElement(Panel, { "aria-label": "Shop" }, metric, text), colorScheme);
+	const label = await textBounds(page.getByText("Sales", { exact: true }));
+	const amount = await textBounds(page.getByText("$13,466"));
+	const change = await bounds(page.getByText("4%", { exact: true }));
+	const note = await textBounds(page.getByText("In two weeks"));
+	expect(label.left).toBeCloseTo(note.left, 0);
+	expect(change.left).toBeGreaterThan(amount.right);
+	expect(change.top).toBeLessThan(amount.bottom);
+	expect(change.bottom).toBeGreaterThan(amount.top);
+});

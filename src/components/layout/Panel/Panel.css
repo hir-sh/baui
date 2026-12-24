@@ -43,6 +43,16 @@
 		);
 	}
 
+	/* Fields and messages on a tint are white like the page's tiles, not gray on a color. */
+	&[data-tone]:where(:not([data-variant="hero"])) {
+		--baui-tile-fill: var(--baui-panel);
+		--baui-chat-edge: transparent;
+
+		& :where(.baui-input, .baui-textarea, .baui-select) {
+			--baui-soft: var(--baui-panel);
+		}
+	}
+
 	/* The badges of these tones are paler than their cards. */
 	&:is([data-tone="blue"], [data-tone="info"]) {
 		--baui-tint: var(--baui-blue);

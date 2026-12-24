@@ -5,6 +5,8 @@ import { createElement as h } from "react";
 
 import Field from "@/components/forms/Field";
 import Input from "@/components/forms/Input";
+import Select from "@/components/forms/Select";
+import Panel from "@/components/layout/Panel";
 
 import Textarea from "./Textarea";
 
@@ -31,5 +33,36 @@ test("a read-only field shows focus by its ring", async ({ colorScheme, page }) 
 		expect([rest.ring.style, focused.ring.style, both.ring.style], name).toEqual(["none", "solid", "solid"]);
 		expect(contrast(focused.ring.color, focused.fill), name).toBeGreaterThanOrEqual(3);
 		expect(Math.min(...focused.inks.map((ink) => contrast(ink, focused.fill))), name).toBeGreaterThanOrEqual(4.5);
+	}
+});
+
+test("fields on a tinted card are filled like a plain card, and gray on a plain one", async ({ colorScheme, page }) => {
+	const fields = (name: string) => [
+		h(Input, { key: "input", "aria-label": `${name} city` }),
+		h(Textarea, { key: "area", "aria-label": `${name} note` }),
+		h(Field, {
+			key: "size",
+			label: `${name} size`,
+			children: (control) => h(Select, control, h("option", null, "Small")),
+		}),
+	];
+	// Forced colors replace every fill.
+	await page.emulateMedia({ forcedColors: "none" });
+	await openUI(
+		page,
+		h(
+			"div",
+			null,
+			h(Panel, { "aria-label": "Plain" }, fields("Plain")),
+			h(Panel, { "aria-label": "Sand", tone: "sand" }, fields("Sand")),
+		),
+		colorScheme,
+	);
+	const fill = async (name: string) =>
+		page.getByLabel(name, { exact: true }).evaluate((element) => getComputedStyle(element).backgroundColor);
+	const panel = await fill("Plain");
+	for (const field of ["city", "note", "size"]) {
+		expect(await fill(`Sand ${field}`)).toBe(panel);
+		expect(await fill(`Plain ${field}`)).not.toBe(panel);
 	}
 });
