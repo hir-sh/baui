@@ -9,7 +9,9 @@ import { type PlotSeries, plotted, type SeriesTone, sum } from "@/shared/series"
 interface BreakdownItem {
 	/** Unique name of the part, e.g. "Online store". */
 	label: string;
-	/** Color. By default each part takes the next tone of a Chart with the same number of series. */
+	/** Decorative picture or icon beside a ranked part, e.g. <img alt="" src={photo} />. */
+	media?: ReactNode;
+	/** Color. By default each part takes the next tone of a Chart with the same number of series, and ranked parts share the primary color. */
 	tone?: SeriesTone | undefined;
 	/** Amount, zero or more. */
 	value: number;
@@ -18,7 +20,7 @@ interface BreakdownItem {
 type BreakdownProps = Omit<ComponentPropsWithRef<"figure">, "children"> & {
 	/** Name of the whole, e.g. "Revenue by channel". Or point aria-labelledby to a heading. */
 	"aria-label"?: string;
-	/** Parts in the order of the list. Past about six, group the rest as "Other", or rank them with one Meter each. */
+	/** Parts in the order of the list. Past about six, group the rest as "Other", or rank them. Sort ranked parts from high to low. */
 	items: readonly BreakdownItem[];
 	/** Format the amounts, e.g. new Intl.NumberFormat(lang, { style: "currency", currency }).format. */
 	formatValue?: ((value: number) => string) | undefined;
@@ -26,14 +28,16 @@ type BreakdownProps = Omit<ComponentPropsWithRef<"figure">, "children"> & {
 	formatShare?: ((share: number) => string) | undefined;
 	/** Formatted total, shown above the bar or inside the ring. Keep it short in a ring, e.g. "$51.2K". */
 	total?: ReactNode;
-	/** One bar, or a ring beside the list. A ring prints as a bar. */
-	variant?: "bar" | "ring";
+	/** One bar, a ring beside the list, or a ranking with a bar for each part and no shares, for five to ten of them. A ring prints as a bar. */
+	variant?: "bar" | "ranked" | "ring";
 };
 
-type PartStyle = CSSProperties & Record<"--baui-part-from" | "--baui-part-share", string>;
+type RankStyle = CSSProperties & Record<"--baui-part-share", string>;
+type PartStyle = RankStyle & Record<"--baui-part-from", string>;
 
 // An amount below zero or without a value takes no part of the whole.
-const amountOf = ({ amounts }: PlotSeries) => Math.max(0, sum(amounts.filter(known)));
+const positive = (value: number) => (known(value) ? Math.max(0, value) : 0);
+const amountOf = ({ amounts }: PlotSeries) => positive(sum(amounts.filter(known)));
 
 const measured = (items: readonly BreakdownItem[]) => {
 	const series = items.map(({ label, tone }) => ({ key: label, label, tone }));
@@ -49,26 +53,22 @@ const measured = (items: readonly BreakdownItem[]) => {
 	});
 };
 
-/** Shows how a total splits up. The list names every part with its amount and share. */
-const Breakdown = ({
-	className,
-	formatShare,
-	formatValue = String,
-	items,
-	total,
-	variant = "bar",
-	...props
-}: BreakdownProps) => {
+interface PartsProps extends Pick<BreakdownProps, "formatShare" | "items" | "lang"> {
+	children: ReactNode;
+	formatValue: (value: number) => string;
+}
+
+const split = ({ children, formatShare, formatValue, items, lang }: PartsProps) => {
 	const parts = measured(items);
-	const share = new Intl.NumberFormat(props.lang, { style: "percent" });
+	const share = new Intl.NumberFormat(lang, { style: "percent" });
 	const style = (part: (typeof parts)[number]): PartStyle => ({
 		"--baui-part-from": percent(100 * part.from),
 		"--baui-part-share": percent(100 * part.share),
 	});
 	return (
-		<figure {...props} className={classes("baui-breakdown", className)} data-variant={variant}>
+		<>
 			<div className="baui-breakdown-whole">
-				{total !== undefined && <div className="baui-breakdown-total">{total}</div>}
+				{children}
 				<div aria-hidden="true" className="baui-breakdown-parts">
 					{parts.map(
 						(part) =>
@@ -93,6 +93,67 @@ const Breakdown = ({
 					</li>
 				))}
 			</ul>
+		</>
+	);
+};
+
+// Each bar is measured against the longest one.
+const ranking = ({ children, formatValue, items }: PartsProps) => {
+	const ranked = items.map((item) => ({ ...item, amount: positive(item.value) }));
+	const most = Math.max(0, ...ranked.map(({ amount }) => amount));
+	const style = (amount: number): RankStyle => ({
+		"--baui-part-share": percent(most > 0 ? (100 * amount) / most : 0),
+	});
+	return (
+		<>
+			{children}
+			<ol>
+				{ranked.map(({ amount, label, media, tone }) => (
+					<li key={label}>
+						{media !== undefined && (
+							<span aria-hidden="true" className="baui-breakdown-media" data-tone={tone}>
+								{media}
+							</span>
+						)}
+						<div>
+							<div className="baui-breakdown-line">
+								<span>{label}</span>
+								<span>{formatValue(amount)}</span>
+							</div>
+							<div
+								aria-hidden="true"
+								className="baui-chart-fill"
+								data-tone={tone}
+								style={style(amount)}
+							/>
+						</div>
+					</li>
+				))}
+			</ol>
+		</>
+	);
+};
+
+/** Shows how a total splits up, or ranks its parts. The list names every part with its amount, and its share of the total. */
+const Breakdown = ({
+	className,
+	formatShare,
+	formatValue = String,
+	items,
+	total,
+	variant = "bar",
+	...props
+}: BreakdownProps) => {
+	const draw = variant === "ranked" ? ranking : split;
+	return (
+		<figure {...props} className={classes("baui-breakdown", className)} data-variant={variant}>
+			{draw({
+				children: total !== undefined && <div className="baui-breakdown-total">{total}</div>,
+				formatShare,
+				formatValue,
+				items,
+				lang: props.lang,
+			})}
 		</figure>
 	);
 };

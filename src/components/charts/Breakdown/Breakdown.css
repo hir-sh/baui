@@ -4,7 +4,7 @@
 	margin: 0;
 	font-variant-numeric: tabular-nums;
 
-	& ul {
+	& :is(ul, ol) {
 		display: grid;
 		gap: var(--baui-space-10);
 		padding: 0;
@@ -13,25 +13,25 @@
 	}
 
 	/* The name wraps between words. Where its longest word leaves no room, the amounts move below it. */
-	& li {
+	& :is(ul > li, .baui-breakdown-line) {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 var(--baui-space-8);
 		align-items: baseline;
 	}
 
-	& li > :nth-child(2) {
+	& :is(ul > li > :nth-child(2), .baui-breakdown-line > :first-child) {
 		flex: 1 1 min-content;
 		overflow-wrap: break-word;
 	}
 
-	& li > :nth-child(3) {
+	& :is(ul > li > :nth-child(3), .baui-breakdown-line > :last-child) {
 		flex: none;
 		margin-inline-start: auto;
 		font-weight: var(--baui-weight-560);
 	}
 
-	& li > :last-child {
+	& ul > li > :last-child {
 		flex: none;
 		min-inline-size: 4ch;
 		color: var(--baui-mute);
@@ -68,6 +68,63 @@
 		--baui-part-share: 0%;
 		flex: 0 1 var(--baui-part-share);
 		min-inline-size: 2px;
+	}
+}
+
+/* A ranking: the name and the amount above a bar, beside an optional picture. */
+.baui-breakdown[data-variant="ranked"] {
+	& ol {
+		gap: var(--baui-space-20);
+	}
+
+	/* Where the longest word leaves no room beside the picture, the text moves below it. */
+	& li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--baui-space-8) var(--baui-space-16);
+		align-items: center;
+	}
+
+	& li > div {
+		display: grid;
+		flex: 1 1 min-content;
+		gap: var(--baui-space-8);
+		min-inline-size: 0;
+	}
+
+	/* The smallest amounts keep a visible bar, and none stays empty. */
+	& .baui-chart-fill {
+		--baui-part-share: 0%;
+		inline-size: var(--baui-part-share);
+		min-inline-size: min(var(--baui-space-4), 100 * var(--baui-part-share));
+		block-size: var(--baui-space-8);
+		border-radius: var(--baui-pill);
+	}
+}
+
+.baui-breakdown-media {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--baui-row);
+	aspect-ratio: 1;
+	overflow: hidden;
+	background: var(--baui-photo-lavender);
+	border-radius: var(--baui-row-radius);
+
+	&[data-tone] {
+		background: var(--baui-tone-surface);
+	}
+
+	&[data-tone="gray"] {
+		background: var(--baui-soft);
+	}
+
+	& > img {
+		inline-size: 100%;
+		block-size: 100%;
+		padding: var(--baui-photo-pad);
+		object-fit: contain;
 	}
 }
 
