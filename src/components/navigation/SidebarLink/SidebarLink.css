@@ -74,7 +74,7 @@
 			padding: var(--baui-chart-peak-padding);
 			position-anchor: --baui-sidebar-tip;
 			font-size: var(--baui-chart-peak-text);
-			font-weight: var(--baui-weight-620);
+			font-weight: var(--baui-weight-600);
 			line-height: var(--baui-chart-peak-leading);
 			color: var(--baui-inverse);
 			white-space: normal;

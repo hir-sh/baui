@@ -178,7 +178,7 @@
 	align-items: center;
 	min-block-size: var(--baui-target);
 	padding-inline: var(--baui-space-10);
-	font-weight: var(--baui-weight-620);
+	font-weight: var(--baui-weight-640);
 	line-height: var(--baui-tight);
 	color: var(--baui-ink);
 

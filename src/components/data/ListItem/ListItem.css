@@ -89,8 +89,7 @@
 	box-sizing: border-box;
 	display: grid;
 	flex: 1 1 calc(9.5rem + 3 * var(--baui-list-side));
-	grid-template-areas: "media text trailing chevron";
-	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	grid-template: "media text trailing chevron" / auto minmax(0, 1fr) auto auto;
 	align-items: center;
 	inline-size: 100%;
 	min-inline-size: 0;
@@ -155,6 +154,8 @@
 	/* Secondary buttons have the same fill as a selected row, so there they take the panel color. */
 	[data-selected] > & {
 		--baui-control: var(--baui-panel);
+		--baui-control-hover: initial;
+		--baui-control-pressed: initial;
 	}
 }
 
@@ -213,8 +214,7 @@
 /* Narrow rows all put the trailing part under the text, so the text keeps its width. */
 @container (width < 24rem) {
 	.baui-list-row {
-		grid-template-areas: "media text chevron" "media trailing chevron";
-		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template: "media text chevron" "media trailing chevron" / auto minmax(0, 1fr) auto;
 	}
 
 	.baui-list-trailing {
@@ -226,8 +226,7 @@
 /* Beside actions a row is narrower than its item, so the trailing part goes under the text sooner. */
 @container (width < 34rem) {
 	.baui-list-row:where(:has(+ .baui-list-actions)) {
-		grid-template-areas: "media text chevron" "media trailing chevron";
-		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template: "media text chevron" "media trailing chevron" / auto minmax(0, 1fr) auto;
 
 		& > .baui-list-trailing {
 			justify-self: start;
@@ -239,8 +238,7 @@
 /* The narrowest rows, such as a phone with large text, put the media above, so words and badges keep their width. */
 @container (width < 15rem) {
 	.baui-list-row {
-		grid-template-areas: "media chevron" "text chevron" "trailing chevron";
-		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template: "media chevron" "text chevron" "trailing chevron" / minmax(0, 1fr) auto;
 	}
 
 	.baui-list-media {

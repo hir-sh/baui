@@ -55,7 +55,7 @@
 	min-inline-size: 0;
 	min-block-size: var(--baui-target);
 	padding-inline: var(--baui-space-8);
-	font-weight: var(--baui-weight-620);
+	font-weight: var(--baui-weight-640);
 	line-height: var(--baui-tight);
 
 	& > :first-child {

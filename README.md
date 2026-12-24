@@ -108,7 +108,7 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 );
 ```
 
-- **Tokens.** Override any `--baui-*` custom property on `Theme` or in your own CSS. Each theme starts from the default colors, so set colors on `Theme` or `.baui` rather than `:root`. A Navbar, Sidebar, Pagination or Breadcrumb with its own `data-theme` starts over too: give `.baui-navbar`, `.baui-sidebar`, `.baui-pagination` or `.baui-breadcrumb` the same colors. Start with `--baui-primary`, `--baui-secondary`, `--baui-body-font` and `--baui-display-font`. The `style` prop type-checks token names.
+- **Tokens.** Override any `--baui-*` custom property on `Theme` or in your own CSS. Each theme starts from the default colors, so set colors on `Theme` or `.baui` rather than `:root`. A Navbar, Sidebar, Pagination or Breadcrumb with its own `data-theme` starts over too: give `.baui-navbar`, `.baui-sidebar`, `.baui-pagination` or `.baui-breadcrumb` the same colors. A Toast always starts over, because it is dark in both themes: set its colors on `.baui-toast`. Start with `--baui-primary`, `--baui-secondary`, `--baui-body-font` and `--baui-display-font`. The `style` prop type-checks token names.
 - **Your CSS wins.** All BAUI styles live in the `baui` cascade layer, so any unlayered rule in your app overrides them.
 - **Token references.** `tokens` maps each token name to its `var()` reference for inline styles, and it resolves in the current theme.
 - **Page color.** `Theme` paints the page in `--baui-canvas`, a light gray. Panels, secondary buttons and gray badges are white on it, and in a panel those buttons and badges are gray. If your page is white, set `--baui-raised` to `var(--baui-soft)` on `Theme`.
