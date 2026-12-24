@@ -1,5 +1,6 @@
 import { bounds } from "@e2e/bounds";
 import { checkFocus, checkTarget } from "@e2e/checks";
+import { distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -27,7 +28,10 @@ const checkFill = async (link: Locator, fill: string, state: "current" | "hover"
 	if (media.forced && state === "current") {
 		await expect(link).toHaveCSS("border-top-style", "double");
 	} else if (!media.forced && (media.hover || state === "current")) {
-		await expect(link).toHaveCSS("background-color", fill);
+		// A mixed color has decimals, so it is less than one step away.
+		const away = async () =>
+			distance(await link.evaluate((element) => getComputedStyle(element).backgroundColor), fill);
+		await expect.poll(away).toBeLessThan(1);
 	}
 };
 
