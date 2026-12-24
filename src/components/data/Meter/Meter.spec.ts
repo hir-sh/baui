@@ -6,6 +6,7 @@ import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import DataTable from "@/components/data/DataTable";
 import Panel from "@/components/layout/Panel";
 
 import Meter from "./Meter";
@@ -82,4 +83,20 @@ test("poor levels take the solid of their tone, and the fill ends round on a tra
 		const surface = await painted(page, left - 8, top);
 		expect(contrast(track, surface), name).toBeGreaterThanOrEqual(1.25);
 	}
+});
+
+test("bars in records are as long as each other, whatever the amounts beside them", async ({ colorScheme, page }) => {
+	const row = (amount: string) => [
+		h("th", { "data-cell": "primary", key: "name" }, "Lamp"),
+		h("td", { "data-cell": "secondary", key: "bar" }, h(Meter, { "aria-label": amount, value: 50 })),
+		h("td", { "data-cell": "amount", key: "amount" }, amount),
+	];
+	const rows = ["$9", "$12,480.00"].map((amount) => h("tr", { key: amount }, row(amount)));
+	await openUI(page, h(DataTable, { "aria-label": "Best", compact: true }, h("tbody", null, rows)), colorScheme);
+	await page.setViewportSize({ width: 390, height: 844 });
+	const [first, second] = await Promise.all(
+		["$9", "$12,480.00"].map((name) => bounds(page.getByRole("meter", { name }))),
+	);
+	expect(first?.width).toBeGreaterThan(200);
+	expect(second?.width).toBeCloseTo(first?.width ?? 0, 0);
 });
