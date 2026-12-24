@@ -44,10 +44,9 @@
 	gap: var(--baui-space-8);
 	align-items: center;
 
+	/* The chips share their lines with the button that clears them. */
 	& ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: inherit;
+		display: contents;
 		list-style: none;
 	}
 }
