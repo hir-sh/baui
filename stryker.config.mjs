@@ -20,7 +20,7 @@ export default {
 			"tools/visual/{behavior,corners,families,references,spacing,tints}.ts",
 			"tools/catalog/{init,kit,lookup,mcp}.js",
 			"tools/ci/shard.ts",
-			"tools/docs/{readme,rendered}.ts",
+			"tools/docs/{examples,readme}.ts",
 		],
 		process.env.MUTATION_SHARD,
 	),

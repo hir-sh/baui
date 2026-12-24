@@ -2,6 +2,7 @@ import { Calendar as AgentsCalendarScreen } from "@stories/agents/Calendar";
 import { Agent, Post } from "@stories/agents/Detail";
 import { Home } from "@stories/agents/Home";
 import { Inbox } from "@stories/agents/Inbox";
+import { AllComponents as Parts } from "@stories/all/AllComponents";
 import * as ar from "@stories/arabic";
 import { example, translated } from "@stories/example";
 import { Store } from "@stories/forma/Store";
@@ -16,9 +17,8 @@ import Shell from "./Shell";
 export default { title: "Layout/Shell", component: Shell };
 
 /**
- * The flagship: an online shop's back office that uses every public component. The sidebar and the search palette
- * open its nine pages, from orders and stock to the calendar and the storefront. The direction toolbar switches it
- * to Arabic.
+ * The flagship: an online shop's back office. The sidebar and the search palette open its nine pages, from orders and
+ * stock to the calendar and the storefront. The direction toolbar switches it to Arabic.
  */
 export const Forma = {
 	render: (_args: object, { globals }: { globals: Record<string, unknown> }) => (
@@ -46,6 +46,13 @@ export const AgentsAgent = { render: () => <Agent /> };
 
 /** One post with its slides, caption and the approve sheet. */
 export const AgentsPost = { render: () => <Post /> };
+
+/** The own example of every public component on one page. The direction toolbar switches to the Arabic ones. */
+export const AllComponents = {
+	render: (_args: object, { globals }: { globals: Record<string, unknown> }) => (
+		<Parts language={globals["direction"] === "rtl" ? "Translated" : "Playground"} />
+	),
+};
 
 export const Playground = example("Shell", {}, (props) => (
 	<Shell {...props}>

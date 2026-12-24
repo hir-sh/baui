@@ -1,8 +1,8 @@
 import * as ar from "@stories/arabic";
-import { Home } from "@stories/bento";
+import { Home } from "@stories/bento/bento";
+import { Parcel } from "@stories/bento/parcel";
 import { example, translated } from "@stories/example";
 import { report } from "@stories/layout";
-import { Parcel } from "@stories/parcel";
 import { revenue } from "@stories/samples";
 
 import Metric from "@/components/data/Metric";

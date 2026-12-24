@@ -14,14 +14,14 @@ export const Playground = example(
 	"Popover",
 	{ id: "tracking", children: "Your order left our warehouse today. Delivery is due on Friday.", popover: "auto" },
 	(props) => (
-		<Panel aria-labelledby="order" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "32rem" }}>
+		<Panel aria-labelledby="popover-order" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "32rem" }}>
 			<Cluster justify="between">
-				<Heading id="order">{props.lang === "ar" ? "الطلب رقم ١٠٤٢" : "Order #1042"}</Heading>
-				<Button id="delivery" popoverTarget={props.id} variant="secondary">
+				<Heading id="popover-order">{props.lang === "ar" ? "الطلب رقم ١٠٤٢" : "Order #1042"}</Heading>
+				<Button id="popover-delivery" popoverTarget={props.id} variant="secondary">
 					{props.lang === "ar" ? "التوصيل" : "Delivery"}
 				</Button>
 			</Cluster>
-			<Popover aria-labelledby="delivery" {...props} />
+			<Popover aria-labelledby="popover-delivery" {...props} />
 		</Panel>
 	),
 	{

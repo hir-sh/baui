@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { type Browser, chromium, type Page } from "@playwright/test";
 import { preview } from "vite";
 
+import { checkTogether } from "./docs/together.ts";
 import { inspectApi } from "./package/api.ts";
 import { inLanes, workers } from "./parallel.ts";
 import { checkRows, isComponent, storyId, storyPaths } from "./storybookCoverage.ts";
@@ -73,6 +74,10 @@ const run = async (base: string) => {
 		}
 		// Review opens a fresh context per story, so no state carries over between stories.
 		const open = async () => (await browser.newContext({ reducedMotion: "reduce" })).newPage();
+		if (!focused) {
+			const together = storyId(index, "src/components/layout/Shell/Shell.stories.tsx", "AllComponents");
+			await checkTogether(await open(), `${base}iframe.html?viewMode=story&id=${together}`, [...paths.keys()]);
+		}
 		await review(open, base, stories, focused ? process.argv.slice(3) : undefined);
 	} finally {
 		await browser.close();

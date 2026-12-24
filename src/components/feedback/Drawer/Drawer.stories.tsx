@@ -46,14 +46,14 @@ const Filters = ({ id, initialFocus, returnFocus, ...props }: ComponentProps<typ
 	return (
 		<Panel
 			ref={panelRef}
-			aria-labelledby="orders"
+			aria-labelledby="drawer-orders"
 			dir={props.dir}
 			lang={props.lang}
 			style={{ maxInlineSize: "42rem" }}
 			tabIndex={-1}
 		>
 			<Cluster justify="between">
-				<Heading id="orders">{labels.orders}</Heading>
+				<Heading id="drawer-orders">{labels.orders}</Heading>
 				<Button command="show-modal" commandfor={target} variant="secondary">
 					{labels.filter}
 				</Button>

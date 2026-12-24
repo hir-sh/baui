@@ -1,16 +1,16 @@
-import "./forma/layout.css";
+import "../forma/layout.css";
 
 import { useState } from "react";
 
-import * as Ui from "../src";
-import { composer as arabicComposer } from "./arabic";
-import { periods } from "./forma/chart";
-import { ar } from "./forma/copy/ar";
-import { en } from "./forma/copy/en";
-import { image } from "./forma/data";
-import { icon } from "./forma/icons";
-import type { Copy } from "./forma/locale";
-import { composer } from "./messaging";
+import * as Ui from "../../src";
+import { composer as arabicComposer } from "../arabic";
+import { periods } from "../forma/chart";
+import { ar } from "../forma/copy/ar";
+import { en } from "../forma/copy/en";
+import { image } from "../forma/data";
+import { icon } from "../forma/icons";
+import type { Copy } from "../forma/locale";
+import { composer } from "../messaging";
 
 const words = {
 	en: {
