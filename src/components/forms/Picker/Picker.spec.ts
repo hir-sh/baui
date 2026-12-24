@@ -56,7 +56,8 @@ test("a disabled compact trigger fades its icon and chevron with the label", asy
 	const shared = { icon: h(Icon), options, variant: "filter" } as const;
 	const off = h(Select, { "aria-label": "off", disabled: true, ...shared });
 	const on = h(Select, { "aria-label": "on", placeholder: "Any status", ...shared });
-	await openUI(page, h(Panel, null, off, on), colorScheme);
+	const empty = h(Select, { "aria-label": "empty", disabled: true, placeholder: "Any status", ...shared });
+	await openUI(page, h(Panel, null, off, on, empty), colorScheme);
 	const looks = (name: string) =>
 		page.getByLabel(name).evaluate((select) =>
 			[...(select.parentElement?.children ?? [])].map((part) => {
@@ -67,6 +68,8 @@ test("a disabled compact trigger fades its icon and chevron with the label", asy
 	const [icon, label, mark] = await looks("off");
 	expect(Number(label?.opacity)).toBeLessThan(1);
 	expect([icon, mark]).toEqual([label, label]);
+	const fades = (await looks("empty")).map(({ opacity }) => opacity);
+	expect(fades).toEqual([label?.opacity, label?.opacity, label?.opacity]);
 	// The hidden placeholder option is always disabled. It fades nothing.
 	expect((await looks("on")).map(({ opacity }) => opacity)).toEqual(["1", "1", "1"]);
 });
