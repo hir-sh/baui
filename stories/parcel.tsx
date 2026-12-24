@@ -61,7 +61,7 @@ export const Parcel = ({ lang }: { lang: keyof typeof parcel }) => {
 					</Ui.BentoItem>
 				))}
 				<Ui.BentoItem columns={4}>
-					<Ui.Tile description={text.wish[1]} title={text.wish[0]} tone="yellow" />
+					<Ui.Tile description={text.wish[1]} title={text.wish[0]} tone="sand" />
 				</Ui.BentoItem>
 				<Ui.BentoItem columns={4}>
 					<Ui.Tile description={text.address[1]} title={text.address[0]} tone="blue" />

@@ -147,7 +147,7 @@
 	}
 
 	/* With large text a word needs the whole width, so the text starts below the tick. */
-	@container (width < 6rem) {
+	@container (width < 7rem) {
 		&[aria-pressed] > :is(.baui-tile-title, .baui-tile-value, .baui-tile-description) {
 			padding-inline-end: 0;
 		}
