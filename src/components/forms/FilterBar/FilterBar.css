@@ -10,9 +10,9 @@
 		max-inline-size: 100%;
 	}
 
-	/* In a narrow bar the selects fill a row together, so nothing beside them stays empty. */
+	/* In a narrow bar several selects fill a row together, so nothing beside them stays empty. */
 	@container (width < 44rem) {
-		& > .baui-select {
+		&:where(:has(> .baui-select ~ .baui-select)) > .baui-select {
 			flex: 1 1 7.5rem;
 			min-inline-size: 0;
 		}
