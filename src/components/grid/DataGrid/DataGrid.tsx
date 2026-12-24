@@ -38,11 +38,16 @@ const submit = (name: string, value: string, handled: boolean) => ({
 	},
 });
 
+const place = <Row,>({ rowSelect, slot }: DataGridColumn<Row>) => (rowSelect === true ? "select" : slot);
+
 // DataTable reads the place of a date, of actions and of a checkbox in the header too. The other places are for records only.
-const headerMarks = <Row,>({ align, slot }: DataGridColumn<Row>) => ({
-	"data-align": slot === "amount" ? "end" : align,
-	"data-cell": slot === "actions" || slot === "date" || slot === "select" ? slot : undefined,
-});
+const headerMarks = <Row,>(column: DataGridColumn<Row>) => {
+	const cell = place(column);
+	return {
+		"data-align": cell === "amount" ? "end" : column.align,
+		"data-cell": cell === "actions" || cell === "date" || cell === "select" ? cell : undefined,
+	};
+};
 
 const sortCell = <Row,>(column: DataGridColumn<Row>, { changeSort, sort }: View<Row>, name: string | undefined) => {
 	const { firstDirection = "ascending", header, id } = column;
@@ -78,13 +83,17 @@ const headerRow = <Row,>(columns: Body<Row>["columns"], view: View<Row>, sortNam
 
 const cell = <Row,>(column: DataGridColumn<Row>, content: ReactNode) => {
 	const { align, header, id, rowHeader, slot } = column;
-	const place = { "data-align": align, "data-cell": slot, "data-label": slot === "field" ? header : undefined };
+	const marks = {
+		"data-align": align,
+		"data-cell": place(column),
+		"data-label": slot === "field" ? header : undefined,
+	};
 	return rowHeader === true ? (
-		<th key={id} {...place} scope="row">
+		<th key={id} {...marks} scope="row">
 			{content}
 		</th>
 	) : (
-		<td key={id} {...place}>
+		<td key={id} {...marks}>
 			{content}
 		</td>
 	);

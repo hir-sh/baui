@@ -45,7 +45,7 @@ it("gives the column that picks rows its place in the header and in every row", 
 			{
 				id: "pick",
 				header: "Pick",
-				slot: "select",
+				rowSelect: true,
 				cell: ({ name }) => <input aria-label={name} type="checkbox" />,
 			},
 			{ id: "name", header: "Name", slot: "primary", value: ({ name }) => name },
