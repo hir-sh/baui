@@ -185,5 +185,5 @@
 /* Keep the send button focusable while a reply is sending. The form blocks the next submission. */
 :where(.baui-chat-composer[aria-busy="true"]) .baui-chat-composer-actions > :is([type="submit"], button:not([type])) {
 	cursor: progress;
-	opacity: 0.55;
+	opacity: var(--baui-disabled);
 }

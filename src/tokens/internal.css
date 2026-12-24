@@ -62,6 +62,12 @@
 
 	/* How far a disabled control fades. */
 	--baui-disabled: 0.5;
+
+	/* A chat message, a draft and the typing note. */
+	--baui-chat-corner: calc(1.25rem * var(--baui-corner-scale));
+
+	/* What a dock covers at the end of the window. A Shell with a dock sets it. */
+	--baui-shell-bottom: 0px;
 }
 
 /* Every element that sets a color scheme declares these again, like the colors in theme.css. */
@@ -108,6 +114,18 @@
 
 	/* A toned badge has the color of its tone, unless it stands on that tone. */
 	--baui-badge-fill: initial;
+
+	/* The edge of a chat's reply field. InboxLayout drops it, because white stands out from the page by itself. */
+	--baui-chat-edge: var(--baui-edge);
+
+	/* The time before, quiet beside the main series of a chart. */
+	--baui-chart-quiet: light-dark(#8d8da3, #85879b);
+
+	/* Series colors of charts that differ from the tone of the same name. Gray is for the rest, such as "Other". */
+	--baui-chart-sky: light-dark(#2f8fd8, #84d2ff);
+	--baui-chart-mint: light-dark(#1f9d74, #3acb96);
+	--baui-chart-red: light-dark(#b32f22, #e2503f);
+	--baui-chart-gray: light-dark(#72738a, #85879b);
 
 	/* Switches between views: a soft track, which shows on a tile and on the page, and a tile for the chosen one. */
 	--baui-view-page: color-mix(in srgb, var(--baui-ink) 4%, var(--baui-canvas));

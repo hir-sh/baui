@@ -220,6 +220,6 @@
 
 	/* A neutral badge would vanish on the fill of an open, checked, hovered or pressed row. */
 	.baui-inbox-item:has(:checked, > :where([aria-current]:not([aria-current="false"])), > :is(:hover, :active)) & {
-		--baui-soft: var(--baui-pressed);
+		--baui-control: var(--baui-pressed);
 	}
 }
