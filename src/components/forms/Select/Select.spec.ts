@@ -186,3 +186,20 @@ test("a plain select centers its label like a compact select", async ({ colorSch
 	const compact = await inkOffset(page.getByRole("combobox", { name: "Filter" }));
 	expect(Math.abs(plain - compact)).toBeLessThanOrEqual(1);
 });
+
+// Browsers without base-select keep their own menu.
+test("the name of a group is smaller than its options and starts where they start", async ({ colorScheme, page }) => {
+	const options = [{ label: "Coastal", options: [{ label: "Harbor", value: "harbor" }] }];
+	await openUI(page, h(Select, { "aria-label": "Warehouse", options }), colorScheme);
+	const own = await page.evaluate(() => CSS.supports("appearance", "base-select"));
+	const read = async (selector: string) =>
+		page.locator(selector).evaluate((element) => {
+			const { fontSize, paddingInlineStart, textIndent } = getComputedStyle(element);
+			const size = parseFloat(fontSize);
+			return { size, start: parseFloat(paddingInlineStart) + parseFloat(textIndent), text: size / 2 };
+		});
+	const [group, option] = [await read("optgroup"), await read("option")];
+	expect(group.size < option.size).toBe(own);
+	// The browser indents the name by half an em.
+	expect(Math.abs(group.start + group.text - option.start) < 0.5).toBe(own);
+});
