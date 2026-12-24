@@ -67,7 +67,7 @@ export const Question = () => {
 	};
 	return (
 		<Ui.Panel aria-labelledby="question-title" tone="peach">
-			<Ui.Stack className="shop-question" gap="lg">
+			<Ui.Stack gap="lg">
 				<Asker customer={customer} minutes={last.minutes} />
 				<Ui.Heading level={3} size={2}>
 					{asked.map(({ text }) => of(text)).join(" ")}

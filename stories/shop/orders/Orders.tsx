@@ -12,7 +12,7 @@ import { OrderList } from "./OrderList";
 const Packing = ({ id }: { id: string | undefined }) => {
 	const { say } = useText();
 	const { toPack } = useShop();
-	const beside = useRoom(62);
+	const beside = useRoom("split");
 	const order = orders.find((item) => String(item.id) === id) ?? toPack[0] ?? orders[0];
 	return (
 		<Ui.SplitLayout

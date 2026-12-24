@@ -23,7 +23,7 @@ const Row = ({ note, order, selected }: { note?: string; order: Order; selected:
 };
 
 export const OrderList = ({ current }: { current: number | undefined }) => {
-	const { say, when } = useText();
+	const { near, say } = useText();
 	const { stateOf, toPack } = useShop();
 	const recent = orders.slice(0, 40);
 	const ready = recent.filter((order) => stateOf(order) === "packed");
@@ -56,10 +56,7 @@ export const OrderList = ({ current }: { current: number | undefined }) => {
 				{sent.slice(0, 8).map((order) => (
 					<Row
 						key={order.id}
-						note={say(
-							`Arrives ${when(order.arrives).replace("Tom", "tom").replace("Tod", "tod")}`,
-							`يصل ${when(order.arrives)}`,
-						)}
+						note={say(`Arrives ${near(order.arrives)}`, `يصل ${near(order.arrives)}`)}
 						order={order}
 						selected={order.id === current}
 					/>

@@ -26,7 +26,7 @@ const useOpen = () => {
 
 export const Inbox = () => {
 	const { open, part, shown } = useOpen();
-	const beside = useRoom(48);
+	const beside = useRoom("inbox");
 	const { of, say } = useText();
 	if (!shown) {
 		return (

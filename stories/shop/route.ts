@@ -59,9 +59,13 @@ export const useRoute = (): Route => {
 	return { page, id: rest.join("/") || undefined };
 };
 
+// The widths from which SplitLayout (52rem) and InboxLayout (39rem) put the list beside what is open, plus the folded
+// sidebar and the gutters around them. They change with those layouts.
+const rooms = { inbox: 48, split: 62 };
+
 /** Whether the page has room for a list beside what is open. */
-export const useRoom = (rem: number) => {
-	const query = `(width >= ${String(rem)}rem)`;
+export const useRoom = (layout: keyof typeof rooms) => {
+	const query = `(width >= ${String(rooms[layout])}rem)`;
 	return useSyncExternalStore(
 		(onChange) => {
 			const media = matchMedia(query);
