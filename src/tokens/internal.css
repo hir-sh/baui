@@ -123,6 +123,10 @@
 	   takes over from --baui-focus-fill, which is white too. */
 	--baui-invalid-focus-fill: initial;
 
+	/* The fill of the change in a neutral Metric. A tinted and a hero panel leave too little contrast for a tint of its own
+	   color, so it looks there as it does on a tinted tile. */
+	--baui-change-fill: initial;
+
 	/* The edge of a chat's reply field, unless it is that of any other field. InboxLayout and tinted panels drop it,
 	   because white stands out from the page and from a tint by itself. */
 	--baui-chat-edge: initial;
@@ -170,6 +174,12 @@
 		--baui-badge-fill: initial;
 		--baui-chat-edge: initial;
 		--baui-view-track: var(--baui-view-panel);
+	}
+
+	/* A Metric is a surface too, but its change follows the panel below. */
+	&:where(:not(.baui-metric)),
+	& :where(.baui, [data-theme]) {
+		--baui-change-fill: initial;
 	}
 
 	/* A surface with a theme of its own declares these colors itself. */
