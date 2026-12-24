@@ -31,7 +31,7 @@
 	--baui-side-max: max(18px, 6cqi);
 	--baui-item-gap: clamp(0.625rem, 2.7vw, 0.75rem);
 	--baui-gap: clamp(0.875rem, 1.7vw, 1.5rem);
-	--baui-pad: clamp(min(1.25rem, 8vw), 6.4vw, 1.5rem);
+	--baui-pad: clamp(1.25rem, 6.4vw, 1.5rem);
 	--baui-inset: clamp(1rem, 5.2vw, 1.75rem);
 	--baui-target: 3rem;
 	--baui-corner-scale: 1;
@@ -129,6 +129,13 @@
 	:root {
 		--baui-corner-scale: 1.268;
 		--baui-card-shape: superellipse(1.4);
+	}
+}
+
+/* Large text on the smallest phones needs the width for its words. Nothing changes at the normal text size. */
+@media (width < 22.5rem) {
+	:root {
+		--baui-pad: clamp(min(1.25rem, 8vw), 6.4vw, 1.5rem);
 	}
 }
 

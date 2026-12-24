@@ -29,7 +29,7 @@ const Columns = ({ lang }: { lang: string | undefined }) => {
 					setChecked(checked.map(() => target.checked));
 				}}
 			/>
-			<Stack gap="none" style={{ paddingInlineStart: "1.875rem" }}>
+			<Stack gap="none" style={{ paddingInlineStart: "min(1.875rem, 10vw)" }}>
 				{copy.items.map((label, index) => (
 					<Checkbox
 						key={label}
