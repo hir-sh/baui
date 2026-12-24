@@ -44,13 +44,12 @@
 	isolation: isolate;
 }
 
-/* The limit is quieter than the data. On a bar the gaps between its dashes take the color of the panel, so it
-   stays visible there. */
+/* Quieter than the data. On a bar the gaps between its dashes take the color below the chart, so it shows there. */
 .baui-chart-limit {
 	position: absolute;
 	inset-inline: 0 calc(-1 * var(--baui-chart-end));
 	print-color-adjust: exact;
-	background: var(--baui-panel);
+	background: var(--baui-ground);
 	border-block-end: 1.5px dashed var(--baui-mute);
 	translate: 0 50%;
 
@@ -151,8 +150,7 @@
 	overflow-wrap: anywhere;
 	translate: calc(50% * var(--baui-chart-tick-side));
 
-	/* The first and the last date of a line stay within the plot. Long ones on a phone move out a little, clear of
-	   the next date. */
+	/* The first and the last date of a line stay within the plot. Long ones on a phone move out a little. */
 	&:where([data-edge="start"]) {
 		translate: calc(clamp(0px, 100% - 14cqi, 50%) * var(--baui-chart-tick-side));
 	}
@@ -174,10 +172,14 @@
 	.baui-chart-ticks [data-tick="minor"] {
 		display: none;
 	}
+
+	/* Up to three labels can be longer. */
+	.baui-chart-ticks:where(:not(:has(:nth-child(4 of [data-tick="major"])))) span {
+		max-inline-size: min(33%, 4rem);
+	}
 }
 
-/* At large text sizes on a phone the labels between the first and the last major one have no room to stay on
-   one line. Three fit a little longer than four. */
+/* At large text sizes on a phone only three labels have the room to stay on one line. */
 @container (width < 14rem) {
 	.baui-chart-ticks:where(:has(:nth-child(4 of [data-tick="major"])))
 		:where([data-tick="major"] ~ [data-tick="major"]:has(~ [data-tick="major"])) {

@@ -12,7 +12,9 @@
 .baui-chart-axis div {
 	position: absolute;
 	inset-inline: 0 calc(-1 * var(--baui-chart-end));
-	border-block-end: 1px solid var(--baui-line);
+
+	/* A shade of the text, so it is as faint on a tinted or a hero panel. */
+	border-block-end: 1px solid color-mix(in srgb, var(--baui-ink) 9%, transparent);
 }
 
 @media (forced-colors: active) {

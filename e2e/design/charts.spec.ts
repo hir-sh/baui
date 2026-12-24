@@ -1,0 +1,54 @@
+import { bounds } from "@e2e/bounds";
+import { enlarge, lineCount } from "@e2e/brokenWords";
+import { contrast, distance } from "@e2e/color";
+import { expect, test } from "@e2e/fixture";
+import { painted } from "@e2e/painted";
+import { openUI } from "@e2e/ui";
+import { createElement as h } from "react";
+
+import Chart from "@/components/charts/Chart";
+import Panel from "@/components/layout/Panel";
+
+import { series } from "../../tests/chartData";
+
+const months = ["January", "February", "March", "April", "May", "June", "July", "August"];
+const year = months.map((label, index) => ({ comparison: 118_000 + index, label, value: 124_800 + index }));
+const surfaces = [{}, { variant: "hero" }, { tone: "peach" }] as const;
+
+test("grid lines stay faint and the series clear on every panel", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.emulateMedia({ contrast: "no-preference", forcedColors: "none" });
+	for (const theme of ["light", "dark"]) {
+		for (const surface of surfaces) {
+			const name = `${JSON.stringify(surface)} in ${theme}`;
+			await openUI(page, h(Panel, surface, h(Chart, { ...series, data: year })), theme);
+			const line = await bounds(page.locator(".baui-chart-axis div").nth(1));
+			const fill = await painted(page, line.left + 3, line.bottom + 8);
+			const grid = await painted(page, line.left + 3, line.bottom - 1);
+			expect(distance(grid, fill), `Grid on ${name}`).toBeGreaterThan(8);
+			expect(contrast(grid, fill), `Grid on ${name}`).toBeLessThan(1.4);
+			const colors = await page
+				.locator(".baui-chart-lines .baui-chart-line")
+				.evaluateAll((lines) => lines.map((one) => getComputedStyle(one).stroke));
+			for (const color of colors) {
+				expect(contrast(color, fill), `Series on ${name}`).toBeGreaterThan(2.6);
+			}
+		}
+	}
+});
+
+test("a wide readout stays on the page of a phone with large text", async ({ colorScheme, page }) => {
+	await openUI(page, h(Panel, null, h(Chart, { ...series, data: year })), colorScheme);
+	await enlarge(page, 320);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("dates that the chart picks stay whole on a phone", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 320, height: 700 });
+	await openUI(page, h(Panel, null, h(Chart, { ...series, data: year })), colorScheme);
+	const dates = await page.locator(".baui-chart-ticks span:visible").all();
+	expect(dates.length).toBeGreaterThan(1);
+	for (const date of dates) {
+		expect(await lineCount(date), await date.innerText()).toBe(1);
+	}
+});

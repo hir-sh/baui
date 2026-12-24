@@ -5,9 +5,9 @@ import type { Page } from "@playwright/test";
 import { createElement } from "react";
 
 import ChartLegend from "@/components/charts/ChartLegend";
-import { seriesTones } from "@/shared/series";
+import { tones as named } from "@/shared/tones";
 
-const tones = [...seriesTones, "gray"] as const;
+const tones = [...named, "gray"] as const;
 const series = tones.map((tone) => ({ key: tone, label: tone, tone }));
 
 // The pattern of each sample: the texture of a bar or the dash of a line.

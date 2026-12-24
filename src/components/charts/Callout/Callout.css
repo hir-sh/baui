@@ -94,7 +94,9 @@
 		inline-size: max-content;
 		min-inline-size: min-content;
 		max-inline-size: 100cqi;
-		translate: clamp(-100cqi * var(--baui-chart-share), -50%, 100cqi * (1 - var(--baui-chart-share)) - 100%);
+
+		/* The end edge wins over the start edge, because a page never scrolls to what hangs out at its start. */
+		translate: min(max(-100cqi * var(--baui-chart-share), -50%), 100cqi * (1 - var(--baui-chart-share)) - 100%);
 
 		&:dir(rtl) {
 			translate: clamp(100% - 100cqi * (1 - var(--baui-chart-share)), 50%, 100cqi * var(--baui-chart-share));
@@ -219,13 +221,12 @@
 
 @media (forced-colors: active) {
 	/* The text of a comparison has the class of its line, which keeps its own color. */
-	:is(.baui-chart-rows, .baui-chart-pair) > .baui-chart-comparison {
+	.baui-chart-pair > .baui-chart-comparison {
 		forced-color-adjust: auto;
 	}
 
 	.baui-chart-dot {
 		--baui-panel: Canvas;
-		--baui-primary: CanvasText;
 		--baui-chart-mark: CanvasText;
 		forced-color-adjust: none;
 

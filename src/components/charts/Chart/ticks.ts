@@ -15,7 +15,7 @@ const every = (labels: readonly string[], room: number) => {
 	return Math.ceil(labels.length / Math.min(fits, labels.length > week ? most : week));
 };
 
-/** The labels under the plot. If no row asks for one, evenly spaced rows get them, as many as fit. */
+/** The labels under the plot. If no row asks for one, up to six evenly spaced rows get them, or all seven of a week. */
 export const tickRows = (data: ChartProps["data"]) => {
 	const rows = data.map(({ label, tick, tickLabel = label }) => ({ label, text: tickLabel, tick }));
 	if (rows.some(({ tick }) => tick !== undefined)) {

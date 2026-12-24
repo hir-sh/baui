@@ -302,7 +302,7 @@
 		{
 			"name": "Breakdown",
 			"runtime": true,
-			"description": "Shows how a total splits up. The list names every part with its amount and share.",
+			"description": "Shows how a total splits up, or ranks its parts. The list names every part with its amount, and its share of the total.",
 			"signature": "({ className, formatShare, formatValue, items, total, variant, ...props }: BreakdownProps) => Element",
 			"properties": [
 				{
@@ -315,7 +315,7 @@
 					"name": "items",
 					"optional": false,
 					"type": "readonly BreakdownItem[]",
-					"description": "Parts in the order of the list. Past about six, group the rest as \"Other\", or rank them with one Meter each.",
+					"description": "Parts in the order of the list. Past about six, group the rest as \"Other\", or rank them. Sort ranked parts from high to low.",
 					"fields": [
 						{
 							"name": "label",
@@ -324,10 +324,16 @@
 							"description": "Unique name of the part, e.g. \"Online store\"."
 						},
 						{
+							"name": "media",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "Decorative picture or icon beside a ranked part, e.g. <img alt=\"\" src={photo} />."
+						},
+						{
 							"name": "tone",
 							"optional": true,
-							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
-							"description": "Color and pattern. By default each part takes the next tone of a Chart with the same number of series."
+							"type": "SeriesTone | undefined",
+							"description": "Color. By default each part takes the next tone of a Chart with the same number of series, and ranked parts share the primary color."
 						},
 						{
 							"name": "value",
@@ -358,8 +364,8 @@
 				{
 					"name": "variant",
 					"optional": true,
-					"type": "\"bar\" | \"ring\" | undefined",
-					"description": "One bar, or a ring beside the list. A ring prints as a bar."
+					"type": "\"bar\" | \"ranked\" | \"ring\" | undefined",
+					"description": "One bar, a ring beside the list, or a ranking with a bar for each part and no shares, for five to ten of them. A ring prints as a bar."
 				}
 			],
 			"native": [
@@ -630,14 +636,14 @@
 		{
 			"name": "Chart",
 			"runtime": true,
-			"description": "Plot evenly spaced samples. Use unique row labels and mark only the dates to show. Set aria-busy while data loads.",
+			"description": "Plot evenly spaced samples. Use unique row labels. Set aria-busy while data loads.",
 			"signature": "(options: ChartProps) => Element",
 			"properties": [
 				{
 					"name": "data",
 					"optional": false,
 					"type": "readonly (Point & { comparison?: number | null | undefined; })[] | readonly (Point & { comparison?: never; })[] | readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
-					"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out.\nEvenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: the line breaks there and the bar is left out.",
+					"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out.\nEvenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out.",
 					"fields": [
 						{
 							"name": "value",
@@ -660,8 +666,8 @@
 						{
 							"name": "tick",
 							"optional": true,
-							"type": "\"major\" | \"minor\"",
-							"description": ""
+							"type": "\"major\" | \"minor\" | undefined",
+							"description": "Print the label under the plot. Narrow charts leave minor ones out. If no row sets this, the chart picks up to six evenly spaced rows, or all seven of a week."
 						},
 						{
 							"name": "tickLabel",
@@ -682,7 +688,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -714,7 +720,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -746,7 +752,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "series",
@@ -786,7 +792,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -818,7 +824,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -850,7 +856,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "series",
@@ -900,8 +906,8 @@
 						{
 							"name": "tone",
 							"optional": true,
-							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
-							"description": "Color and pattern. By default each series takes the next tone in an order that also works for color-blind readers. Set it where series come and go, so each keeps its look, and use each tone once."
+							"type": "SeriesTone | undefined",
+							"description": "Color. By default each series takes the next tone in an order that also works for color-blind readers. The first follows the theme's primary color. Use \"gray\" for the rest, such as \"Other\". Set it where series come and go, so each keeps its color, and use each tone once."
 						}
 					],
 					"variants": [
@@ -910,7 +916,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -942,7 +948,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -974,7 +980,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "series",
@@ -1014,7 +1020,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -1046,7 +1052,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -1078,7 +1084,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "series",
@@ -1124,7 +1130,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -1156,7 +1162,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Point & { comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "comparisonLabel",
@@ -1188,7 +1194,7 @@
 								"name": "data",
 								"optional": false,
 								"type": "readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
-								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: the line breaks there and the bar is left out."
+								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
 								"name": "series",
@@ -1460,8 +1466,8 @@
 						{
 							"name": "tone",
 							"optional": true,
-							"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
-							"description": "Color and pattern. By default each series takes the next tone in an order that also works for color-blind readers. Set it where series come and go, so each keeps its look, and use each tone once."
+							"type": "SeriesTone | undefined",
+							"description": "Color. By default each series takes the next tone in an order that also works for color-blind readers. The first follows the theme's primary color. Use \"gray\" for the rest, such as \"Other\". Set it where series come and go, so each keeps its color, and use each tone once."
 						}
 					],
 					"variants": [

@@ -5,7 +5,7 @@ import { unscaled } from "@tests/chartData";
 import { createElement } from "react";
 
 import Chart from "@/components/charts/Chart";
-import { seriesTones } from "@/shared/series";
+import { tones as named } from "@/shared/tones";
 
 test("the comparison is dotted and the readout is anchored to the curve", async ({ colorScheme, page }) => {
 	// The readout needs React in the page. Static markup from openUI never shows it.
@@ -44,7 +44,7 @@ test("the comparison is dotted and the readout is anchored to the curve", async 
 });
 
 test("a reading without a line shows as a round dot in every tone", async ({ colorScheme, page }) => {
-	const tones = [...seriesTones, "gray"] as const;
+	const tones = [...named, "gray"] as const;
 	const series = tones.map((tone) => ({ key: tone, label: tone, tone }));
 	const values = Object.fromEntries(tones.map((tone, index) => [tone, index + 1]));
 	const chart = createElement(Chart, { ...unscaled, data: [{ label: "Mon", values }], series });

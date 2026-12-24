@@ -42,7 +42,7 @@ const tip = (sample: Sample, plot: Plot, format: FormatAmount) => {
 	);
 };
 
-// A phone overview hides the comparison, so its dot and its row go with the line.
+// A phone overview hides the comparison, so its dot goes with the line.
 const dots = ({ share, values }: Sample, { height }: Plot) =>
 	values.map(
 		({ value, ...entry }) =>
@@ -64,11 +64,11 @@ const list = ({ label, slot, values }: Sample, format: FormatAmount) => (
 		<span>{label}</span>
 		{values.map(({ value, ...entry }) => (
 			<Fragment key={entry.key}>
-				<span className={comparisonClass(entry)}>
+				<span>
 					{!isTotal(entry) && <Swatch bars={slot > 0} entry={entry} />}
 					{entry.name}
 				</span>
-				<span className={comparisonClass(entry)}>{format(value)}</span>
+				<span>{format(value)}</span>
 			</Fragment>
 		))}
 	</span>

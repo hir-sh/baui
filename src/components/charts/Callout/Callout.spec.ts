@@ -180,16 +180,16 @@ test("the samples and the text of the readout stand out from its label", async (
 	await mountUI(
 		page,
 		`import Chart from "./src/components/charts/Chart";
-		import { seriesTones } from "./src/shared/series";
+		import { tones as named } from "./src/shared/tones";
 		import { channels, series } from "./tests/chartData";
-		const tones = [...seriesTones, "gray"].map((tone) => ({ key: tone, label: tone, tone }));
+		const tones = [...named, "gray"].map((tone) => ({ key: tone, label: tone, tone }));
 		const values = Object.fromEntries(tones.map(({ key }) => [key, 10]));
 		render(h("div", null,
 			h(Chart, { ...channels, series: tones, data: [{ label: "Mon", values }], variant: "bar" }),
 			h(Chart, { ...series, variant: "bar" })));`,
 		colorScheme,
 	);
-	for (const [index, count] of [12, 1].entries()) {
+	for (const [index, count] of [13, 1].entries()) {
 		await page.locator(".baui-chart").nth(index).locator(".baui-chart-scrub > span").first().hover();
 		const samples = page.locator(".baui-chart-readout .baui-chart-swatch");
 		await expect(samples).toHaveCount(count);
