@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, inline } from "@e2e/bounds";
 import { contrast } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
@@ -151,6 +151,25 @@ test("names enough rows and keeps the readout on a phone with large text", async
 		const { left, right } = await bounds(tip(page));
 		expect(left).toBeGreaterThanOrEqual(0);
 		expect(right).toBeLessThanOrEqual(320);
+	}
+});
+
+test("the name of the last of many columns stays inside the figure", async ({ colorScheme, page }) => {
+	const columns = Array.from({ length: 31 }, (_, day) => `${String(day + 1)} December`);
+	const data = [{ label: "Orders", values: columns.map((_, day) => day) }];
+	for (const dir of ["ltr", "rtl"]) {
+		for (const inlineSize of ["36rem", "18rem"]) {
+			await openUI(
+				page,
+				createElement(Heatmap, { ...week, columns, data, dir, style: { inlineSize } }),
+				colorScheme,
+			);
+			const [figure, name] = [
+				inline(await bounds(page.getByRole("figure")), dir),
+				inline(await bounds(page.locator(".baui-heatmap-columns").getByText("31 December")), dir),
+			];
+			expect(name.end, `${dir} at ${inlineSize}`).toBeLessThanOrEqual(figure.end + 0.5);
+		}
 	}
 });
 

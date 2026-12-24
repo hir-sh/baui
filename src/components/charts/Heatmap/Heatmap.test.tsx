@@ -132,7 +132,7 @@ test("arrow keys stop at the end of a row that runs from the right", () => {
 test("names at most six columns, evenly spaced", () => {
 	const columns = Array.from({ length: 24 }, (_, hour) => `${String(hour)}:00`);
 	const data = [{ label: "Monday", values: columns.map((_, hour) => hour) }];
-	const { container } = render(<Heatmap {...labels} columns={columns} data={data} />);
+	const { container, rerender } = render(<Heatmap {...labels} columns={columns} data={data} />);
 	expect(texts(container, ".baui-heatmap-columns > span")).toEqual([
 		"0:00",
 		"4:00",
@@ -141,6 +141,11 @@ test("names at most six columns, evenly spaced", () => {
 		"16:00",
 		"20:00",
 	]);
+	expect(container.querySelector("[data-last]")).toBeNull();
+	rerender(<Heatmap {...labels} columns={columns.slice(0, 13)} data={data} />);
+	expect(texts(container, "[data-last]"), "Only where the last column has a name").toEqual(["12:00"]);
+	rerender(<Heatmap {...labels} columns={columns.slice(0, 6)} data={data} />);
+	expect(container.querySelector("[data-last]"), "Six columns are wide enough").toBeNull();
 });
 
 test("a week without any amount stays blank, and no data shows the summary", () => {
