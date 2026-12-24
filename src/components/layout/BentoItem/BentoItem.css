@@ -51,11 +51,14 @@
 			grid-column: span 12;
 		}
 
-		/* A tall half can stand beside two low ones, so this is for equally high ones only. */
-		&[data-medium-rows="1"]:where(
-				:is([data-medium="full"] + *, :first-child):is([data-medium="half"][data-medium-rows="1"])
+		/* A tall half can stand beside two low ones, so this is for three low or three tall ones only. */
+		&[data-medium="half"]:not(:has(+ [data-medium="half"])):where(
+				:is([data-medium="full"] + [data-medium="half"], [data-medium="half"]:first-child)[data-medium-rows="1"]
 					+ [data-medium="half"][data-medium-rows="1"]
-					+ [data-medium="half"]:not(:has(+ [data-medium="half"]))
+					+ [data-medium-rows="1"],
+				:is([data-medium="full"] + [data-medium="half"], [data-medium="half"]:first-child)[data-medium-rows="2"]
+					+ [data-medium="half"][data-medium-rows="2"]
+					+ [data-medium-rows="2"]
 			) {
 			grid-column: span 12;
 		}

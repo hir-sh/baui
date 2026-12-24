@@ -69,13 +69,17 @@ test("gives the third of three equal halves the whole row, before and after a fu
 	page,
 }) => {
 	const full = { columns: 12 } as const;
-	const third = { columns: 4, narrow: "half" } as const;
-	for (const width of ["48rem", "24rem"]) {
+	for (const [width, rows] of [
+		["48rem", 1],
+		["48rem", 2],
+		["24rem", 1],
+	] as const) {
+		const third = { columns: 4, narrow: "half", rows } as const;
 		const tile = await open(page, width, [third, third, third, full, third, third, third, full], colorScheme);
 		const whole = await tile("H");
 		for (const name of ["C", "G"]) {
 			const { left, right } = await tile(name);
-			expect([left, right], `${name} at ${width}`).toEqual([whole.left, whole.right]);
+			expect([left, right], `${name} at ${width} with ${String(rows)} rows`).toEqual([whole.left, whole.right]);
 		}
 		expect((await tile("F")).top).toBe((await tile("E")).top);
 	}
