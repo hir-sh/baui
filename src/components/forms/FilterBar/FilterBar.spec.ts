@@ -137,3 +137,25 @@ test("in a wide bar the search shares one row with the other controls, and the l
 	expect(status.left - search.right).toBeLessThanOrEqual(12);
 	expect(last.right).toBeCloseTo(row.right, 0);
 });
+
+test("in a narrow bar two selects fill a row together", async ({ colorScheme, page }) => {
+	const options = [{ label: "Any", value: "any" }];
+	const bar = h(
+		FilterBar,
+		{ "aria-label": "Orders" },
+		h(Input, { "aria-label": "Search", type: "search" }),
+		h(Select, { "aria-label": "Status", options }),
+		h(Select, { "aria-label": "Source", options }),
+	);
+	await page.setViewportSize({ width: 342, height: 600 });
+	await openUI(page, h(Panel, null, bar), colorScheme);
+	const [search, status, source] = await Promise.all([
+		bounds(page.getByLabel("Search")),
+		bounds(page.getByLabel("Status")),
+		bounds(page.getByLabel("Source")),
+	]);
+	expect(status.top).toBeGreaterThan(search.top);
+	expect(source.top).toBe(status.top);
+	expect(source.width).toBeCloseTo(status.width, 0);
+	expect(source.right - status.left).toBeGreaterThan(260);
+});
