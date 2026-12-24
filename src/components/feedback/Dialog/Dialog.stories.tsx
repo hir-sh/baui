@@ -1,6 +1,6 @@
 import { example } from "@stories/example";
 import { focusTarget } from "@stories/focus";
-import { type ComponentProps, type RefObject, useId, useRef, useState } from "react";
+import { type ComponentProps, useId, useRef, useState } from "react";
 import { fn } from "storybook/test";
 
 import Button from "@/components/actions/Button";
@@ -32,24 +32,6 @@ const copy = {
 	},
 };
 
-// The question and its two answers. Ship order is the main action.
-const decision = (text: (typeof copy)["en"], shipRef: RefObject<HTMLButtonElement | null>) => (
-	<>
-		<Heading id="review">{text.title}</Heading>
-		<p id="consequence">{text.consequence}</p>
-		<form method="dialog">
-			<Cluster justify="end">
-				<Button type="submit" value="cancel" variant="secondary">
-					{text.cancel}
-				</Button>
-				<Button ref={shipRef} type="submit" value="ship">
-					{text.ship}
-				</Button>
-			</Cluster>
-		</form>
-	</>
-);
-
 // Controlled examples keep the state in React and focus the main action. The others open
 // with a native command.
 const Modal = ({
@@ -65,6 +47,9 @@ const Modal = ({
 	const [open, setOpen] = useState(false);
 	const target = id ?? generatedId;
 	const text = props.lang === "ar" ? copy.ar : copy.en;
+	const show = () => {
+		setOpen(true);
+	};
 	const state = {
 		initialFocus: shipRef,
 		open,
@@ -84,27 +69,27 @@ const Modal = ({
 		>
 			<Cluster justify="between">
 				<Heading id="order">{text.order}</Heading>
-				<Button
-					{...(controlled
-						? {
-								onClick: () => {
-									setOpen(true);
-								},
-							}
-						: { command: "show-modal", commandfor: target })}
-				>
+				<Button {...(controlled ? { onClick: show } : { command: "show-modal", commandfor: target })}>
 					{text.review}
 				</Button>
 			</Cluster>
 			<Dialog
+				footer={
+					<>
+						<Button command="close" commandfor={target} value="cancel" variant="secondary">
+							{text.cancel}
+						</Button>
+						<Button ref={shipRef} command="close" commandfor={target} value="ship">
+							{text.ship}
+						</Button>
+					</>
+				}
 				id={target}
 				initialFocus={initialFocus && shipRef}
 				returnFocus={returnFocus && panelRef}
 				{...props}
 				{...(controlled ? state : {})}
-			>
-				{decision(text, shipRef)}
-			</Dialog>
+			/>
 		</Panel>
 	);
 };
@@ -112,8 +97,8 @@ const Modal = ({
 export const Playground = example(
 	"Dialog",
 	{
-		"aria-labelledby": "review",
-		"aria-describedby": "consequence",
+		heading: copy.en.title,
+		description: copy.en.consequence,
 		closedby: "any",
 		modal: true,
 		onOpenChange: fn(),
@@ -126,7 +111,16 @@ export const Playground = example(
 	},
 );
 
-export const Translated = { ...Playground, args: { ...Playground.args, dir: "rtl", lang: "ar" } };
+export const Translated = {
+	...Playground,
+	args: {
+		...Playground.args,
+		dir: "rtl",
+		lang: "ar",
+		heading: copy.ar.title,
+		description: copy.ar.consequence,
+	},
+};
 
 /** React state opens the dialog and focuses the main action. Every way of closing reports back. */
 export const Controlled = {
@@ -155,6 +149,7 @@ export const LongForm = {
 	args: {
 		closeLabel: "Close",
 		closedby: "any",
+		description: "We’ll email each customer a tracking link.",
 		heading: "Which orders ship today?",
 		modal: true,
 		onOpenChange: fn(),
@@ -178,7 +173,6 @@ export const LongForm = {
 				}
 				id={id}
 			>
-				<p>We’ll email each customer a tracking link.</p>
 				<form id="ship-form" method="dialog">
 					{orders.map(([order, customer, size]) => (
 						<Checkbox

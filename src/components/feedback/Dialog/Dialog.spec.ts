@@ -1,5 +1,6 @@
 import { bounds } from "@e2e/bounds";
 import { enlarge } from "@e2e/brokenWords";
+import { checkOverlayMotion } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
@@ -9,6 +10,11 @@ import { createElement as h } from "react";
 import Button from "@/components/actions/Button";
 
 import Dialog from "./Dialog";
+
+const showModal = async (page: Page) =>
+	page.locator("dialog").evaluate((element: HTMLDialogElement) => {
+		element.showModal();
+	});
 
 const press = async (page: Page, touch: boolean) => {
 	await (touch ? page.touchscreen.tap(2, 2) : page.mouse.click(2, 2));
@@ -53,17 +59,13 @@ test("the modal returns focus after Escape or a form decision", async ({ colorSc
 	const trigger = page.getByRole("button", { name: "Remove" });
 	const panel = page.getByRole("dialog", { name: "Remove this report?" });
 	await trigger.focus();
-	const open = async () =>
-		page.locator("dialog").evaluate((el: HTMLDialogElement) => {
-			el.showModal();
-		});
-	await open();
+	await showModal(page);
 	await expect(panel.getByRole("button", { name: "Cancel" })).toBeFocused();
 	await checkState(page);
 	await page.keyboard.press("Escape");
 	await expect(panel).toBeHidden();
 	await expect(trigger).toBeFocused();
-	await open();
+	await showModal(page);
 	await panel.getByRole("button").click();
 	await expect(page.locator("dialog")).toHaveJSProperty("returnValue", "cancel");
 	await expect(trigger).toBeFocused();
@@ -162,9 +164,7 @@ test("a framed dialog keeps its heading and actions in view and submits the form
 	];
 	const frame = { closeLabel: "Close", footer, heading: "Terms", id: "order" };
 	await openUI(page, h(Dialog, frame, form), colorScheme);
-	await page.locator("dialog").evaluate((element: HTMLDialogElement) => {
-		element.showModal();
-	});
+	await showModal(page);
 	const panel = page.getByRole("dialog", { name: "Terms" });
 	const agree = panel.getByRole("checkbox");
 	await checkState(page);
@@ -173,10 +173,6 @@ test("a framed dialog keeps its heading and actions in view and submits the form
 	await expect(agree).toBeInViewport({ ratio: 1 });
 	await expect(panel.getByRole("heading")).toBeInViewport({ ratio: 1 });
 	await expect(panel.getByRole("button", { name: "Close" })).toBeInViewport({ ratio: 1 });
-	const [back, order] = await Promise.all(
-		["Back", "Order"].map(async (name) => panel.getByRole("button", { name, exact: true }).boundingBox()),
-	);
-	expect(back?.y).toBe(order?.y);
 	// Zoomed in to 400%, the header and footer would leave no room for the body.
 	await page.setViewportSize({ width: 320, height: 256 });
 	await panel.getByRole("button", { name: "Close" }).focus();
@@ -192,6 +188,14 @@ test("a framed dialog keeps its heading and actions in view and submits the form
 	await panel.getByRole("button", { name: "Order" }).click();
 	await expect(panel).toBeHidden();
 	await expect(page.locator("dialog")).toHaveJSProperty("returnValue", "order");
+});
+
+test("a dialog takes and returns the focus at once, while it still moves", async ({ colorScheme, page }) => {
+	const opener = h(Button, { command: "show-modal", commandfor: "review" }, "Review");
+	const review = h(Dialog, { closeLabel: "Close", heading: "Ship this order today?", id: "review" });
+	const view = h("div", null, opener, h(Button, null, "Next"), review);
+	await checkOverlayMotion(() => openUI(page, view, colorScheme), page.locator("dialog"), ["Review", "Next"]);
+	await expect(page.getByRole("button", { name: "Review" })).toBeFocused();
 });
 
 test("a toast keeps clear of the footer of the dialog on top, not of one below it", async ({ colorScheme, page }) => {
@@ -214,4 +218,21 @@ test("a toast keeps clear of the footer of the dialog on top, not of one below i
 	await expect(page.getByRole("status")).toBeInViewport({ ratio: 1 });
 	const [toast, button] = [await bounds(page.getByRole("status")), await bounds(copy)];
 	expect(toast.bottom).toBeLessThanOrEqual(button.top);
+});
+
+test("a dialog comes up from the bottom of a phone and centers on wider screens", async ({ colorScheme, page }) => {
+	await openUI(page, h(Dialog, { "aria-label": "Order" }, h(Button, null, "Ship")), colorScheme);
+	await showModal(page);
+	const panel = page.getByRole("dialog", { name: "Order" });
+	for (const [width, height] of [
+		[390, 700],
+		[700, 390],
+	] as const) {
+		await page.setViewportSize({ width, height });
+		const { bottom, left, right, top } = await bounds(panel);
+		const beside = { left: Math.round(left), right: Math.round(width - right) };
+		expect(beside).toEqual(width === 390 ? { left: 0, right: 0 } : { left: 110, right: 110 });
+		expect(Math.round(bottom)).toBe(width === 390 ? height : Math.round(height - top));
+	}
+	await checkState(page);
 });

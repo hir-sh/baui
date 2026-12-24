@@ -15,21 +15,23 @@
 	inline-size: 30rem;
 	max-inline-size: calc(100% - 2 * var(--baui-space-16));
 	max-block-size: calc(100dvh - 2 * var(--baui-space-16));
-	padding: var(--baui-pad);
-	overflow: auto;
-	overscroll-behavior: contain;
-	border-radius: var(--baui-panel-radius);
-}
+	padding: var(--baui-dialog-pad);
 
-.baui-dialog::backdrop {
-	background: var(--baui-backdrop);
-}
-
-.baui-dialog {
 	/* A Toast in this dialog looks for a footer here, not in another open dialog. A menu keeps to its half. */
 	anchor-name: --baui-room;
 	anchor-scope: --baui-footer, --baui-room;
 	container-type: inline-size;
+	overflow: auto;
+	overscroll-behavior: contain;
+	border-radius: var(--baui-panel-radius);
+
+	&[open] {
+		display: grid;
+	}
+
+	&::backdrop {
+		background: var(--baui-backdrop);
+	}
 
 	& > p,
 	&:where(:not([data-edge])) > :where(.baui-dialog-body) > p {
@@ -37,83 +39,92 @@
 		text-wrap: pretty;
 	}
 
-	@container (inline-size < 17rem) {
-		& > .baui-dialog-footer > .baui-action,
-		& > form:where([method="dialog"]) > .baui-cluster > .baui-action:where(:not(.baui-icon-button)) {
+	/* On a phone it comes up from the bottom, where the thumb is. The command palette stays above the keyboard. */
+	@media (width <= 30rem) {
+		&:where(:not(.baui-command-palette)) {
+			position: fixed;
+			inset: auto 0 0;
 			inline-size: 100%;
+			max-inline-size: 100%;
+			padding-block-end: max(var(--baui-dialog-pad), env(safe-area-inset-bottom));
+			margin: 0;
+			border-width: 0;
+			border-end-start-radius: 0;
+			border-end-end-radius: 0;
+		}
+
+		/* A sheet without a footer counts as one, so a Toast stands above it and not on its buttons. */
+		&:where(:not(.baui-command-palette, [data-framed])) {
+			anchor-name: --baui-room, --baui-footer;
 		}
 	}
-}
-
-/* With a header or footer, those stay in view and only the body scrolls. The footer follows short content. */
-.baui-dialog[data-framed][open] {
-	display: flex;
-	flex-direction: column;
-}
-
-.baui-dialog-header {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--baui-space-8);
-	align-items: center;
-	justify-content: end;
-
-	& > .baui-heading {
-		flex: 1 1 10rem;
-		min-inline-size: 0;
-	}
-}
-
-.baui-dialog-actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--baui-space-8);
-}
-
-/* The body scrolls and fades like a ChatLog, which holds the shared rule. */
-.baui-dialog-body {
-	display: grid;
-	flex: 0 1 auto;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--baui-gap);
-	align-content: start;
-	min-block-size: 0;
-
-	/* Room for focus rings beside the content. */
-	padding-inline: var(--baui-space-6);
-	margin-inline: calc(-1 * var(--baui-space-6));
-
-	/* Zoomed in, a screen this short has no room for all three, so everything scrolls. */
-	@media (height < 20rem) {
-		.baui-dialog > & {
-			flex: none;
-			overflow: visible;
-			mask-image: none;
-		}
-	}
-
-	/* The same goes for large text on a phone. A drawer has the height to keep its frame. */
-	@container (inline-size < 12rem) {
-		.baui-dialog:not([data-edge]) > & {
-			flex: none;
-			overflow: visible;
-			mask-image: none;
-		}
-	}
-}
-
-.baui-dialog-footer {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--baui-space-12);
-	justify-content: end;
-
-	/* A Toast above the dialog keeps clear of these buttons. */
-	anchor-name: --baui-footer;
 }
 
 /* A title and its explanation read as one group. In a popover, several paragraphs are a list, not an explanation. */
 .baui-dialog > :is(h1, h2, h3, h4) + p,
 .baui-popover > :is(h1, h2, h3, h4) + p:not(:has(+ p)) {
 	margin-block-start: calc(var(--baui-space-6) - var(--baui-gap));
+}
+
+/*
+ * A dialog fades in and grows a little. A drawer, and any dialog on a phone, slides in from its edge. Browsers without
+ * the overlay property would drop a closing dialog behind the page, so there it closes at once.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	.baui-dialog {
+		--baui-dialog-fade: 0;
+		--baui-dialog-scale: 0.98;
+		--baui-dialog-move: 0;
+
+		@media (width <= 30rem) {
+			&:where(:not(.baui-command-palette)) {
+				--baui-dialog-fade: 1;
+				--baui-dialog-scale: 1;
+				--baui-dialog-move: 0 100%;
+			}
+		}
+
+		&[open],
+		&[open]::backdrop {
+			transition:
+				opacity var(--baui-enter),
+				scale var(--baui-enter),
+				translate var(--baui-enter);
+		}
+
+		@starting-style {
+			&[open] {
+				opacity: var(--baui-dialog-fade);
+				scale: var(--baui-dialog-scale);
+				translate: var(--baui-dialog-move);
+			}
+
+			&[open]::backdrop {
+				opacity: 0;
+			}
+		}
+
+		@supports (overlay: auto) {
+			&:not([open]) {
+				opacity: var(--baui-dialog-fade);
+				scale: var(--baui-dialog-scale);
+				translate: var(--baui-dialog-move);
+				interactivity: inert;
+			}
+
+			&:not([open])::backdrop {
+				opacity: 0;
+			}
+
+			&:not([open]),
+			&:not([open])::backdrop {
+				transition:
+					opacity var(--baui-leave),
+					scale var(--baui-leave),
+					translate var(--baui-leave),
+					display var(--baui-leave) allow-discrete,
+					overlay var(--baui-leave) allow-discrete;
+			}
+		}
+	}
 }
