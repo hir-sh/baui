@@ -80,6 +80,10 @@
 			background-image: repeating-linear-gradient(90deg, transparent 0 4px, var(--baui-chart-grain) 4px 6px);
 		}
 
+		&[data-tone="sand"] {
+			background-image: repeating-linear-gradient(90deg, transparent 0 3px, var(--baui-chart-grain) 3px 4px);
+		}
+
 		&[data-tone="mint"] {
 			background-image:
 				linear-gradient(var(--baui-chart-grain) 1px, transparent 1px),
@@ -118,6 +122,10 @@
 	.baui-chart-line {
 		&[data-tone="amber"] {
 			stroke-dasharray: 5 6;
+		}
+
+		&[data-tone="sand"] {
+			stroke-dasharray: 6 5 6 5 0 5;
 		}
 
 		&[data-tone="gray"] {

@@ -1,7 +1,7 @@
 import { enlarge, textPastBox } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
-import { series } from "@tests/chartData";
+import { channels } from "@tests/chartData";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
@@ -26,14 +26,16 @@ test("consumer fonts and both chart colors reach their rendered roles", async ({
 			{ style, mode: colorScheme === "dark" ? "dark" : "light" },
 			h(Heading, null, "Performance"),
 			h("p", null, "Readings"),
-			h(Chart, series),
+			h(Chart, channels),
 		),
 		colorScheme,
 	);
 	await expect(page.getByText("Readings", { exact: true })).toHaveCSS("font-family", "monospace");
 	await expect(page.getByRole("heading", { name: "Performance" })).toHaveCSS("font-family", "serif");
-	await expect(page.locator(".baui-chart-line")).toHaveCSS("stroke", "rgb(147, 117, 229)");
-	await expect(page.locator(".baui-chart-comparison")).toHaveCSS("stroke", "rgb(191, 118, 56)");
+	// The first two series take the primary and the secondary color.
+	const line = (tone: string) => page.locator(`.baui-chart-line[data-tone="${tone}"]`).first();
+	await expect(line("lavender")).toHaveCSS("stroke", "rgb(147, 117, 229)");
+	await expect(line("peach")).toHaveCSS("stroke", "rgb(191, 118, 56)");
 });
 
 test("a nested theme restores the light scheme but inherits text direction", async ({ colorScheme, page }) => {
