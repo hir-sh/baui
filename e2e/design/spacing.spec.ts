@@ -8,7 +8,7 @@ test("Spacing checks pass token gaps and name stray ones", async ({ page }) => {
 	]);
 	expect(await inspectSpacing(page.locator("#good"))).toEqual([]);
 	expect(await inspectSpacing(page.locator("#bad"))).toEqual([
-		"Spacing: div.baui-list has a 13px row gap. Use a spacing token. The nearest is 12px.",
+		"Spacing: div.baui-list has a 25px row gap. Use a spacing token. The nearest is 24px.",
 		"Spacing: p.baui-note in div.baui-list keeps its default 16px block-start margin. Reset it and let its parent's gap space it.",
 		"Spacing: p.baui-note in div.baui-list keeps its default 16px block-end margin. Reset it and let its parent's gap space it.",
 	]);

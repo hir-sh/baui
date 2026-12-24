@@ -33,5 +33,5 @@ h1 {
 .baui-list {
 	display: flex;
 	flex-direction: column;
-	row-gap: 13px;
+	row-gap: 25px;
 }
