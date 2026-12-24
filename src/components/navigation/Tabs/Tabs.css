@@ -18,7 +18,7 @@
 		white-space: nowrap;
 		scroll-padding-inline: var(--baui-space-36);
 		scrollbar-width: none;
-		background: color-mix(in srgb, var(--baui-ink) 4%, var(--baui-canvas));
+		background: var(--baui-view-track);
 		border-radius: var(--baui-pill);
 		corner-shape: var(--baui-pill-shape);
 		animation-timeline: scroll(self inline);
@@ -98,9 +98,9 @@
 		}
 
 		&[aria-selected="true"] > span {
-			color: var(--baui-ink);
-			background: var(--baui-raised);
-			box-shadow: var(--baui-shadow);
+			color: var(--baui-view-ink);
+			background: var(--baui-view-tile);
+			box-shadow: var(--baui-view-shadow);
 		}
 
 		&:disabled {
