@@ -1,0 +1,66 @@
+import * as Ui from "../../../src";
+import { customerOf } from "../data/customers";
+import { groups, type Product } from "../data/products";
+import { reviews } from "../data/reviews";
+import { between, returned, sold } from "../data/stats";
+import { Card, Portrait } from "../parts";
+import { useText } from "../text";
+
+export const Reviews = ({ product }: { product: Product }) => {
+	const { count, of, say, when } = useText();
+	const own = reviews.filter((review) => review.product === product.id);
+	return (
+		<Card id="reviews" title={say("What people say", "آراء العملاء")}>
+			{own.length ? (
+				<Ui.List variant="divided">
+					{own.map(({ customer, day, stars, text }) => (
+						<Ui.ListItem
+							key={day}
+							description={of(text)}
+							media={<Portrait customer={customerOf(customer)} />}
+							meta={`${of(customerOf(customer).name)}, ${when(day)}`}
+							title={say(`${count(stars)} of 5 stars`, `${count(stars)} من ٥ نجوم`)}
+						/>
+					))}
+				</Ui.List>
+			) : (
+				<Ui.EmptyState>
+					<Ui.Heading level={3}>{say("No reviews yet", "لا آراء بعد")}</Ui.Heading>
+					<p>
+						{say(
+							"Customers get a friendly question two weeks after the delivery.",
+							"يصل العملاء سؤال لطيف بعد أسبوعين من التسليم.",
+						)}
+					</p>
+				</Ui.EmptyState>
+			)}
+		</Card>
+	);
+};
+
+export const Facts = ({ product }: { product: Product }) => {
+	const { count, money, of, say } = useText();
+	const year = sold(product, -364, 0);
+	const back = returned(between(-364, 0)).filter(({ lines }) => lines.some((line) => line.product.id === product.id));
+	const facts = [
+		[say("Group", "المجموعة"), of(groups[product.group])],
+		[say("Shelf", "الرف"), product.shelf],
+		[say("Colors", "الألوان"), count(Math.max(product.variants.length, 1))],
+		[say("Worth in stock", "قيمة المخزون"), money(product.stock * product.price)],
+		[say("Sold in a year", "المبيع خلال سنة"), count(year)],
+		[say("Sales in a year", "المبيعات خلال سنة"), money(year * product.price)],
+		[say("Orders sent back", "طلبات مرتجعة"), count(back.length)],
+	] as const;
+	return (
+		<Card id="facts" title={say("Details", "التفاصيل")}>
+			<Ui.DescriptionList align="end">
+				{facts.map(([term, value]) => (
+					<div key={term}>
+						<dt>{term}</dt>
+						<dd>{value}</dd>
+					</div>
+				))}
+			</Ui.DescriptionList>
+		</Card>
+	);
+};
