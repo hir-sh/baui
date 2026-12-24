@@ -164,13 +164,20 @@ test("a toast is dark on light and dark pages, and its action stands out", async
 	}
 });
 
-test("a message on a hero panel keeps readable text, a clear symbol and a visible button", async ({ page }) => {
+test("a message on a hero panel keeps readable text, a clear symbol, badge and button", async ({ page }) => {
 	await page.setViewportSize({ width: 800, height: 1400 });
-	await page.emulateMedia({ forcedColors: "none" });
 	const kinds = ["error", "info", "success", "warning"] as const;
 	const actions = h(Button, { variant: "secondary" }, "Try again");
-	const notes = kinds.map((tone) => h(Alert, { actions, key: tone, tone }, `Payment ${tone}`));
-	for (const theme of ["light", "dark"] as const) {
+	const badge = h(Badge, { tone: "success" }, "Paid");
+	const notes = kinds.map((tone) => h(Alert, { actions, key: tone, tone }, `Payment ${tone} `, badge));
+	// With forced colors a border sets the button apart instead of its fill.
+	const looks = [
+		{ apart: 8, forcedColors: "none", theme: "light" },
+		{ apart: 8, forcedColors: "none", theme: "dark" },
+		{ apart: -1, forcedColors: "active", theme: "light" },
+	] as const;
+	for (const { apart, forcedColors, theme } of looks) {
+		await page.emulateMedia({ forcedColors });
 		await openUI(page, h(Theme, { mode: theme }, h(Panel, { variant: "hero" }, notes)), theme);
 		for (const note of await page.locator(".baui-notice").all()) {
 			const { ink, kind, symbol } = await note.evaluate((element) => ({
@@ -182,12 +189,14 @@ test("a message on a hero panel keeps readable text, a clear symbol and a visibl
 			const fill = await painted(page, left + 6, (top + bottom) / 2);
 			expect(contrast(ink, fill), `${kind} text`).toBeGreaterThan(4.5);
 			expect(contrast(symbol, fill), `${kind} symbol`).toBeGreaterThan(3);
-			const button = note.getByRole("button");
-			const label = await button.evaluate((element) => getComputedStyle(element).color);
-			const box = await bounds(button);
-			const surface = await painted(page, box.left + 6, (box.top + box.bottom) / 2);
-			expect(contrast(label, surface), `${kind} button text`).toBeGreaterThan(4.5);
-			expect(distance(surface, fill), `${kind} button`).toBeGreaterThan(8);
+			for (const part of [note.getByRole("button"), note.locator(".baui-badge")]) {
+				const label = await part.evaluate((element) => getComputedStyle(element).color);
+				const box = await bounds(part);
+				const surface = await painted(page, box.left + 6, (box.top + box.bottom) / 2);
+				const name = `${await part.innerText()}, ${kind}, ${forcedColors}`;
+				expect(contrast(label, surface), `${name}: text`).toBeGreaterThan(4.5);
+				expect(distance(surface, fill), `${name}: fill`).toBeGreaterThan(apart);
+			}
 		}
 	}
 });
