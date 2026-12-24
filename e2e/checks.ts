@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
-import { bounds } from "./bounds.ts";
+import { bounds, settle } from "./bounds.ts";
 import { expect } from "./fixture.ts";
 
 export const setTheme = async (page: Page, theme: "dark" | "light") => {
@@ -152,6 +152,8 @@ export const directions = [
 // Reads layout only, so it works on pages without scripts. Returns the side the overlay took.
 export const checkAnchored = async (overlay: Locator, anchor: Locator, centered = false, visible = overlay) => {
 	await expect(overlay).toBeInViewport({ ratio: 1 });
+	// The two boxes are read one after the other, so neither may still move.
+	await settle(overlay.page());
 	const [box, target] = await Promise.all([visible.boundingBox(), anchor.boundingBox()]);
 	if (!box || !target) {
 		throw new Error("Overlay or anchor is not rendered");

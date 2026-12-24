@@ -1,10 +1,12 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+import { scriptless } from "./ui.ts";
+
 // Overlays fade and slide in. Wait for the end of it before measuring sizes or colors. Endless motion such as a
 // spinner and fades that follow a scroll position never end, so those don't count. It asks again and again instead of
 // waiting inside the page, because promises in a page without scripts never settle in Firefox.
-export const settle = (page: Page) =>
-	expect
+export const settle = async (page: Page) => {
+	await expect
 		.poll(() =>
 			page.evaluate(
 				() =>
@@ -19,6 +21,16 @@ export const settle = (page: Page) =>
 			),
 		)
 		.toBe(0);
+	// WebKit still shows a middle step for up to two frames after the end.
+	if (!scriptless.has(page)) {
+		await page.evaluate(
+			() =>
+				new Promise((done) => {
+					requestAnimationFrame(() => requestAnimationFrame(done));
+				}),
+		);
+	}
+};
 
 export const bounds = async (locator: Locator) => {
 	await settle(locator.page());
