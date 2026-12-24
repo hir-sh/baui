@@ -142,7 +142,7 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 		<td width="50%">
 			<picture>
 				<source media="(prefers-color-scheme: dark)" srcset="docs/images/chart-dark.webp" />
-				<img alt="Line chart that compares the sales of twelve weeks with the time before." src="docs/images/chart-light.webp" />
+				<img alt="Line chart that compares the sales of three months with the time before." src="docs/images/chart-light.webp" />
 			</picture>
 		</td>
 	</tr>
