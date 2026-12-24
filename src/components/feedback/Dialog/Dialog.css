@@ -9,6 +9,8 @@
 }
 
 .baui-dialog {
+	/* A plain dialog has no layer of its own. It stands above the bars, and a Toast stands above it. */
+	z-index: 6;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--baui-gap);
 	inline-size: 30rem;
