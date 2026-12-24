@@ -38,17 +38,13 @@
 		--baui-mute: color-mix(in srgb, var(--baui-mute-plain) 45%, var(--baui-ink));
 		--baui-tile-fill: var(--baui-panel);
 		--baui-field-fill: var(--baui-panel);
+		--baui-invalid-focus-fill: var(--baui-soft-panel);
 		--baui-chat-edge: transparent;
 		background: linear-gradient(
 			150deg,
 			color-mix(in srgb, var(--baui-tint) 55%, var(--baui-panel)),
 			color-mix(in srgb, var(--baui-tint), var(--baui-tone-solid) 6%)
 		);
-
-		/* An invalid field always shows its ring, so its fill tells the focus apart. */
-		& :where(.baui-input, .baui-textarea, .baui-select):where([aria-invalid="true"], :user-invalid) {
-			--baui-focus-fill: var(--baui-soft-panel);
-		}
 	}
 
 	/* The badges of these tones are paler than their cards. */

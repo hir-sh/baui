@@ -63,6 +63,10 @@
 	&:has(> .baui-textarea:focus) {
 		outline-style: solid;
 		background: var(--baui-focus-fill);
+
+		&:where(:has(> .baui-textarea:is([aria-invalid="true"], :user-invalid))) {
+			background: var(--baui-invalid-focus-fill, var(--baui-focus-fill));
+		}
 	}
 
 	&:has(> .baui-textarea:is([aria-invalid="true"], :user-invalid)) {

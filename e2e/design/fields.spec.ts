@@ -79,6 +79,44 @@ test("fields stand out from a tinted panel, a pending one and a dialog inside, a
 	}
 });
 
+test("an invalid field shows its focus on every kind of panel, and in a panel and a dialog inside", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.emulateMedia({ contrast: "no-preference", forcedColors: "none" });
+	const options = [{ label: "Leeds", value: "leeds" }];
+	const invalid = { "aria-invalid": true } as const;
+	const fields = [
+		h(Input, { ...invalid, "aria-label": "Name", key: "name" }),
+		h(Select, { ...invalid, "aria-label": "City", key: "city", options }),
+		h(ChatComposer, {
+			children: h(Button, null, "Send"),
+			field: { ...invalid, name: "reply" },
+			key: "reply",
+			label: "Reply",
+		}),
+	];
+	const fill = (locator: Locator) =>
+		locator.evaluate((element) => {
+			const frame = element.closest(".baui-chat-composer-field") ?? element;
+			return getComputedStyle(frame).backgroundColor;
+		});
+	for (const surface of [{ tone: "sand" }, { tone: "mint", variant: "pending" }, { variant: "default" }] as const) {
+		const inside = [
+			h(Panel, { key: "panel" }, fields),
+			h(Dialog, { "aria-label": "New", key: "new", open: true }, fields),
+		];
+		await openUI(page, h(Panel, surface, fields, inside), colorScheme);
+		const all = page.locator(":is(input, select, textarea)[aria-invalid]");
+		await expect(all).toHaveCount(9);
+		for (const [index, field] of (await all.all()).entries()) {
+			const rest = await fill(field);
+			await field.focus();
+			await expect.poll(() => fill(field), `Field ${String(index)} on ${JSON.stringify(surface)}`).not.toBe(rest);
+		}
+	}
+});
+
 // Browsers without base-select show a menu of their own, and a touch screen has no pointer that hovers.
 const pointedRowShows = async (page: Page, select: Locator) => {
 	const styled = await select.evaluate(
