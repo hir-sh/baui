@@ -1,6 +1,5 @@
 import { bounds } from "@e2e/bounds";
 import { checkFocus, checkTarget } from "@e2e/checks";
-import { distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
