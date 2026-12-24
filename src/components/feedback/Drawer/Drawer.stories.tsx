@@ -1,6 +1,6 @@
 import { example } from "@stories/example";
 import { focusTarget } from "@stories/focus";
-import { image } from "@stories/forma/data";
+import { picture } from "@stories/shop/data/products";
 import { type ComponentProps, useId, useRef } from "react";
 import { fn } from "storybook/test";
 
@@ -194,18 +194,19 @@ export const Review = {
 					style={{ display: "flex", gap: "0.75rem", overflowX: "auto", scrollSnapType: "x mandatory" }}
 				>
 					{[
-						["backpack", "Backpack"],
-						["headphones", "Headphones"],
-						["sneakers", "Sneakers"],
+						["lounge-chair", "Lounge chair"],
+						["table-lamp", "Table lamp"],
+						["vase", "Vase"],
 					].map(([name = "", alt]) => (
 						<img
 							key={name}
 							alt={alt}
-							src={image(name)}
+							src={picture(name)}
 							style={{
 								flex: "0 0 70%",
 								aspectRatio: "4 / 3",
-								objectFit: "cover",
+								objectFit: "contain",
+								background: "var(--baui-soft)",
 								borderRadius: "var(--baui-photo-radius)",
 								scrollSnapAlign: "start",
 							}}

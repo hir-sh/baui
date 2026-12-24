@@ -11,31 +11,24 @@ interface Shot {
 	story: string;
 	width: number;
 	height: number;
-	/** Click this element first, e.g. to open an overlay. */
-	click?: string;
-	/** Crop to these elements plus a margin instead of capturing the viewport. */
-	crop?: string[];
+	/** Address of a page inside the story, as it stands after the # in the browser. */
+	address?: string;
+	/** Crop to this element plus a margin instead of capturing the viewport. */
+	crop?: string;
 	/** Device pixel ratio. Large shots use less to stay small. */
 	scale?: number;
 }
 
 const forma = "layout-shell--forma";
 // Close-ups share one viewport width, so they appear at the same scale side by side.
-// Below about 1100px the orders beside the sidebar turn from a table into a list.
-const detail = { width: 1100, height: 900 };
+const detail = { story: forma, width: 1100, height: 900 };
 const shots: Shot[] = [
 	{ name: "dashboard", story: forma, width: 1440, height: 900, scale: 1.5 },
 	{ name: "phone", story: forma, width: 390, height: 844 },
-	{ name: "forms", story: forma, ...detail, crop: ["#builder"] },
-	{ name: "table", story: forma, ...detail, crop: ["#recent"] },
-	{ name: "chart", story: "charts-chart--playground", ...detail, crop: ["#storybook-root .baui-panel"] },
-	{
-		name: "overlay",
-		story: forma,
-		...detail,
-		click: "[popovertarget='updates']",
-		crop: [".store-bar", "#updates", ".baui-metrics"],
-	},
+	{ name: "inbox", ...detail, address: "inbox/maya", crop: "main" },
+	{ name: "calendar", ...detail, address: "calendar", crop: "main" },
+	{ name: "table", ...detail, crop: ".baui-panel:has(#latest-title)" },
+	{ name: "chart", ...detail, address: "analytics", crop: ".baui-panel:has(#sales-title)" },
 ];
 const modes = ["light", "dark"] as const;
 const output = "docs/images";
@@ -45,8 +38,8 @@ const staging = "reports/docs-images";
 const quality = 0.86;
 const margin = 12;
 
-const load = async (page: Page, url: string, mode: (typeof modes)[number]) => {
-	await page.goto(`${url}&globals=mode:${mode};direction:ltr`);
+const load = async (page: Page, url: string, mode: (typeof modes)[number], address = "") => {
+	await page.goto(`${url}&globals=mode:${mode};direction:ltr#${address}`);
 	await page.locator(`#storybook-root > .baui[data-theme="${mode}"]`).waitFor();
 	await page.evaluate(async () => {
 		// Only the Forma story loads its font, so add it for every example.
@@ -58,35 +51,20 @@ const load = async (page: Page, url: string, mode: (typeof modes)[number]) => {
 };
 
 // Document coordinates, so a crop below the fold works without scrolling.
-const region = async (page: Page, selectors: string[]) => {
-	const boxes = await Promise.all(
-		selectors.map((selector) =>
-			page
-				.locator(selector)
-				.first()
-				.evaluate((element) => {
-					const { bottom, left, right, top } = element.getBoundingClientRect();
-					return {
-						bottom: bottom + scrollY,
-						left: left + scrollX,
-						right: right + scrollX,
-						top: top + scrollY,
-					};
-				}),
-		),
-	);
-	const left = Math.max(0, Math.min(...boxes.map((box) => box.left)) - margin);
-	const top = Math.max(0, Math.min(...boxes.map((box) => box.top)) - margin);
-	const right = Math.max(...boxes.map((box) => box.right)) + margin;
-	const bottom = Math.max(...boxes.map((box) => box.bottom)) + margin;
-	return { x: left, y: top, width: right - left, height: bottom - top };
+const region = async (page: Page, selector: string) => {
+	const box = await page.locator(selector).evaluate((element) => {
+		const { height, left, top, width } = element.getBoundingClientRect();
+		return { height, left: left + scrollX, top: top + scrollY, width };
+	});
+	return {
+		x: box.left - margin,
+		y: box.top - margin,
+		width: box.width + 2 * margin,
+		height: box.height + 2 * margin,
+	};
 };
 
 const capture = async (page: Page, shot: Shot) => {
-	if (shot.click !== undefined) {
-		await page.locator(shot.click).first().click();
-		await page.mouse.move(0, 0);
-	}
 	if (shot.crop === undefined) {
 		return page.screenshot({ animations: "disabled" });
 	}
@@ -125,7 +103,7 @@ const run = async (browser: Browser, base: string) => {
 			const page = await context.newPage();
 			page.setDefaultTimeout(15000);
 			try {
-				await load(page, `${base}iframe.html?viewMode=story&id=${shot.story}`, mode);
+				await load(page, `${base}iframe.html?viewMode=story&id=${shot.story}`, mode, shot.address);
 				const file = join(staging, `${shot.name}-${mode}.webp`);
 				writeFileSync(file, await encode(encoder, await capture(page, shot)));
 			} catch (error) {
