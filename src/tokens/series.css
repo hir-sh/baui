@@ -11,13 +11,21 @@
 	--baui-chart-mint: light-dark(#1f9d74, #3acb96);
 	--baui-chart-red: light-dark(#b32f22, #e2503f);
 	--baui-chart-gray: light-dark(#72738a, #85879b);
+
+	/* On the accent no shade of it stands out. There the main series takes its ink, and what stays quiet a part of it. */
+	--baui-chart-main: initial;
+	--baui-chart-rest: initial;
 }
 
-/* On the accent no shade of it stands out, so the main series takes its ink, and what stays quiet a part of that. */
+/* A panel inside a hero panel has the colors of the page again. */
+:where(.baui-panel) {
+	--baui-chart-main: initial;
+	--baui-chart-rest: initial;
+}
+
 :where(.baui-panel[data-variant="hero"]) {
-	--baui-primary: var(--baui-accent-ink);
-	--baui-chart-quiet: color-mix(in srgb, var(--baui-accent-ink) 70%, var(--baui-accent));
-	--baui-chart-gray: var(--baui-chart-quiet);
+	--baui-chart-main: var(--baui-accent-ink);
+	--baui-chart-rest: color-mix(in srgb, var(--baui-accent-ink) 70%, var(--baui-accent));
 }
 
 /*
@@ -26,14 +34,14 @@
  * themes. A single value and the first series take the primary color.
  */
 :where(.baui-chart-line, .baui-chart-fill, .baui-chart-dot) {
-	--baui-chart-series: var(--baui-primary);
+	--baui-chart-series: var(--baui-chart-main, var(--baui-primary));
 
 	&:where([data-tone]) {
 		--baui-chart-series: var(--baui-tone-solid);
 	}
 
 	&:where([data-tone="lavender"]) {
-		--baui-chart-series: var(--baui-primary);
+		--baui-chart-series: var(--baui-chart-main, var(--baui-primary));
 	}
 
 	&:where([data-tone="peach"]) {
@@ -53,7 +61,7 @@
 	}
 
 	&:where([data-tone="gray"]) {
-		--baui-chart-series: var(--baui-chart-gray);
+		--baui-chart-series: var(--baui-chart-rest, var(--baui-chart-gray));
 	}
 
 	&:where([data-tone="green"]) {
@@ -62,7 +70,7 @@
 }
 
 :where(.baui-chart-comparison, .baui-chart-fill[data-comparison="true"]) {
-	--baui-chart-series: var(--baui-chart-quiet);
+	--baui-chart-series: var(--baui-chart-rest, var(--baui-chart-quiet));
 }
 
 /*

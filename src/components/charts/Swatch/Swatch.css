@@ -173,6 +173,7 @@
 @media (forced-colors: active) {
 	.baui-chart-fill,
 	.baui-chart-line,
+	.baui-chart-dot,
 	.baui-chart-comparison {
 		--baui-chart-grain: Canvas;
 		--baui-chart-mark: CanvasText;
