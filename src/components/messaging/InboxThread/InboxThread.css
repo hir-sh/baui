@@ -147,7 +147,7 @@
 
 .baui-thread-status {
 	/* A neutral badge would vanish on the fill of an open, checked or hovered row. */
-	--baui-soft: var(--baui-pressed);
+	--baui-control: var(--baui-pressed);
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-6);
