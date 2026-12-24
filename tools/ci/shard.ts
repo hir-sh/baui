@@ -10,9 +10,10 @@ const parse = (spec: string) => {
 	return { count, index };
 };
 
-// CI splits mutation testing over parallel jobs. A spec like "2/5" takes every fifth file of the
-// sorted list, starting with the second, so the shards cover each file exactly once. Without a
-// spec, Stryker gets the patterns unchanged and mutates every file.
+// CI splits mutation testing and the browser specs over parallel jobs. A spec like "2/5" takes every
+// fifth file of the sorted list, starting with the second, so the shards cover each file exactly
+// once. Without a spec, Stryker and Playwright get the patterns unchanged and use every file. The
+// browser report works out with it which files a shard has to run.
 export const shard = (patterns: string[], spec: string | undefined, cwd = process.cwd()): string[] => {
 	if (spec === undefined || spec === "") {
 		return patterns;

@@ -6,7 +6,7 @@ export type SeriesTone = Tone | "gray";
 
 /**
  * Tones for the series of a chart, in order. Neighbors stay apart in both themes with each kind of color blindness,
- * and so do any two of the first five. The colors sit in src/tokens/internal.css. Gray is only used when asked for.
+ * and so do any two of the first five. The colors sit in src/tokens/series.css. Gray is only used when asked for.
  */
 export const seriesTones: readonly Tone[] = [
 	"lavender",

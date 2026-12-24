@@ -21,8 +21,8 @@ const marked = (levels: readonly (number | undefined)[]) =>
 const defs = (id: string, width: number, depth: number) => (
 	<defs>
 		<linearGradient id={id} x2="0" y2="1">
-			<stop stopColor="var(--baui-primary)" stopOpacity=".24" />
-			<stop offset="1" stopColor="var(--baui-primary)" stopOpacity=".015" />
+			<stop stopColor="var(--baui-chart-main, var(--baui-primary))" stopOpacity=".24" />
+			<stop offset="1" stopColor="var(--baui-chart-main, var(--baui-primary))" stopOpacity=".015" />
 		</linearGradient>
 		{/* A value beyond the scale leaves the plot here. Half a stroke fits above a value at the very top. */}
 		<clipPath id={`${id}-plot`}>

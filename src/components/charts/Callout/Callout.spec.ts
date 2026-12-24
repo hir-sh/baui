@@ -203,3 +203,30 @@ test("the samples and the text of the readout stand out from its label", async (
 		expect(new Set(inks).size, "Every name and value has one color").toBe(1);
 	}
 });
+
+test("with forced colors the dots of the readout have the colors of their lines", async ({
+	colorScheme,
+	forcedColors,
+	page,
+}) => {
+	await mountUI(
+		page,
+		`import Chart from "./src/components/charts/Chart";
+		import { channels, series } from "./tests/chartData";
+		render(h("div", null, h(Chart, series), h(Chart, channels)));`,
+		colorScheme,
+	);
+	await page.emulateMedia({ colorScheme, forcedColors: "active", reducedMotion: "reduce" });
+	for (const [index, count] of [2, 3].entries()) {
+		const chart = page.locator(".baui-chart").nth(index);
+		await chart.locator(".baui-chart-scrub > span").first().hover();
+		await expect(chart.locator(".baui-chart-dot")).toHaveCount(count);
+		const dots = await fills(chart.locator(".baui-chart-dot"));
+		const lines = await chart
+			.locator(".baui-chart-lines .baui-chart-line, .baui-chart-lines .baui-chart-comparison")
+			.evaluateAll((paths) => paths.map((path) => getComputedStyle(path).stroke));
+		expect(new Set(dots)).toEqual(new Set(lines));
+	}
+	// Axe reads the color that the text had before the system replaced it.
+	await page.emulateMedia({ forcedColors });
+});

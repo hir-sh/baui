@@ -56,9 +56,9 @@ test("each area references its own vertical gradient", () => {
 		ids.add(id);
 		expect(svg.querySelector("path")).toHaveAttribute("fill", `url(#${id})`);
 		const [top, bottom] = svg.querySelectorAll("stop");
-		expect(top).toHaveAttribute("stop-color", "var(--baui-primary)");
+		expect(top).toHaveAttribute("stop-color", "var(--baui-chart-main, var(--baui-primary))");
 		expect(top).toHaveAttribute("stop-opacity", ".24");
-		expect(bottom).toHaveAttribute("stop-color", "var(--baui-primary)");
+		expect(bottom).toHaveAttribute("stop-color", "var(--baui-chart-main, var(--baui-primary))");
 		expect(bottom).toHaveAttribute("stop-opacity", ".015");
 		expect(bottom).toHaveAttribute("offset", "1");
 	}

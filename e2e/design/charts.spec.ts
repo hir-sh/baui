@@ -33,8 +33,23 @@ test("grid lines stay faint and the series clear on every panel", async ({ page 
 			for (const color of colors) {
 				expect(contrast(color, fill), `Series on ${name}`).toBeGreaterThan(2.6);
 			}
+			const area = page.locator(".baui-chart-lines linearGradient stop").first();
+			const shade = await area.evaluate((stop) => getComputedStyle(stop).stopColor);
+			expect(colors, `The area on ${name} has the color of its line`).toContain(shade);
 		}
 	}
+});
+
+test("a panel inside a hero panel draws its chart as on the page", async ({ colorScheme, page }) => {
+	const chart = h(Chart, { ...series, data: year });
+	const strokes = async () =>
+		page
+			.locator(".baui-chart-lines .baui-chart-line")
+			.evaluateAll((lines) => lines.map((one) => getComputedStyle(one).stroke));
+	await openUI(page, h(Panel, null, chart), colorScheme);
+	const plain = await strokes();
+	await openUI(page, h(Panel, { variant: "hero" }, h(Panel, null, chart)), colorScheme);
+	expect(await strokes()).toEqual(plain);
 });
 
 test("a wide readout stays on the page of a phone with large text", async ({ colorScheme, page }) => {

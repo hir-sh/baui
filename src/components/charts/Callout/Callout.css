@@ -8,7 +8,7 @@
 .baui-chart-guide {
 	position: absolute;
 	inset-block-end: 0;
-	border-inline-start: 1px dashed var(--baui-primary);
+	border-inline-start: 1px dashed var(--baui-chart-main, var(--baui-primary));
 }
 
 /* The bars under the pointer, drawn again over the others in a stronger color. */
@@ -227,11 +227,5 @@
 
 	.baui-chart-dot {
 		--baui-panel: Canvas;
-		--baui-chart-mark: CanvasText;
-		forced-color-adjust: none;
-
-		&.baui-chart-comparison {
-			--baui-chart-mark: LinkText;
-		}
 	}
 }
