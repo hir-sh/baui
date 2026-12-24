@@ -1,10 +1,27 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
-export const bounds = (locator: Locator) =>
-	locator.evaluate((element) => {
+// Overlays fade and slide in. Wait for the end of it before measuring sizes or colors. Endless motion such as a
+// spinner and fades that follow a scroll position never end, so those don't count. Needs scripts in the page.
+export const settle = (page: Page) =>
+	page.evaluate(async () => {
+		const moving = document
+			.getAnimations()
+			.filter(
+				({ effect, playState, timeline }) =>
+					playState === "running" &&
+					timeline === document.timeline &&
+					effect?.getComputedTiming().endTime !== Infinity,
+			);
+		await Promise.allSettled(moving.map(async ({ finished }) => finished));
+	});
+
+export const bounds = async (locator: Locator) => {
+	await settle(locator.page());
+	return locator.evaluate((element) => {
 		const { bottom, height, left, right, top, width } = element.getBoundingClientRect();
 		return { bottom, height, left, right, top, width };
 	});
+};
 
 // The edges of an element's text, without the padding of its box.
 export const textBounds = (locator: Locator) =>
@@ -13,6 +30,15 @@ export const textBounds = (locator: Locator) =>
 		range.selectNodeContents(element);
 		const { bottom, left, right, top } = range.getBoundingClientRect();
 		return { bottom, left, right, top };
+	});
+
+// The middle of a text's first line.
+export const firstLine = (locator: Locator) =>
+	locator.evaluate((element) => {
+		const range = document.createRange();
+		range.selectNodeContents(element);
+		const [line] = range.getClientRects();
+		return line ? line.top + line.height / 2 : 0;
 	});
 
 // Distances along the reading direction, so one check covers both.

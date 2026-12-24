@@ -120,7 +120,7 @@ test("popover opens above a button at the bottom of the screen in every mix of d
 				const opener = browser.getByRole("button", { name: day });
 				await opener.click();
 				const panel = browser.getByRole("region", { name: day });
-				expect(await checkAnchored(panel, opener, day === "Tue"), `${dir} in ${root}`).toBe("top");
+				expect(await checkAnchored(panel, opener), `${dir} in ${root}`).toBe("top");
 				await browser.keyboard.press("Escape");
 				await expect(panel).toBeHidden();
 			}

@@ -148,8 +148,8 @@ test("menu without room beside its trigger stays on screen", async ({ colorSchem
 		});
 		await button.press("Enter");
 		expect(await checkAnchored(menu, button)).toBe("bottom");
-		// Centered on the screen: 20rem of 360px.
-		expect((await menu.boundingBox())?.x).toBeCloseTo(20, 0);
+		// As close to the trigger's edge as the 8px gutter allows: 20rem of 360px.
+		await expect.poll(async () => (await menu.boundingBox())?.x).toBeCloseTo(32, 0);
 		await page.keyboard.press("Escape");
 		// Too tall for the room above and below.
 		await button.evaluate((node) => {

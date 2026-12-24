@@ -1,15 +1,16 @@
+/* Large text on a phone needs the width more than the room around it does, so the room has a limit. */
 .baui-menu-item {
 	display: flex;
-	gap: var(--baui-space-10);
+	gap: min(var(--baui-space-12), 3vw);
 	align-items: center;
 	inline-size: 100%;
 	min-block-size: var(--baui-target);
-	padding: var(--baui-button-gap) min(var(--baui-space-14), var(--baui-side-max));
+	padding: var(--baui-button-gap) min(var(--baui-space-16), 4.2vw);
 	font-weight: var(--baui-weight-500);
 	text-align: start;
 	background: transparent;
 	border: 0;
-	border-radius: var(--baui-radius);
+	border-radius: var(--baui-row-radius);
 	corner-shape: var(--baui-card-shape);
 
 	&:focus-visible {
@@ -24,7 +25,7 @@
 
 	@media (hover: hover) {
 		&:enabled:hover {
-			background: var(--baui-hover);
+			background: var(--baui-soft);
 		}
 	}
 
@@ -37,7 +38,8 @@
 	}
 
 	& > .baui-icon {
-		inline-size: var(--baui-space-18);
+		inline-size: min(var(--baui-row-icon), 7vw);
+		block-size: min(var(--baui-row-icon), 7vw);
 	}
 
 	& > .baui-menu-check {
@@ -49,7 +51,7 @@
 	}
 
 	&[aria-checked="true"] {
-		font-weight: var(--baui-weight-620);
+		font-weight: var(--baui-weight-600);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {

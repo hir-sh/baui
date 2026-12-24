@@ -1,71 +1,24 @@
 .baui-popover {
 	--baui-popover-size: 21rem;
+	--baui-overlay-size: min(var(--baui-popover-size), 100vw - var(--baui-space-32));
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-gap);
 	inline-size: var(--baui-popover-size);
-	padding: var(--baui-space-20);
+	max-inline-size: calc(100vw - var(--baui-space-32));
+	max-block-size: calc(100dvh - var(--baui-space-32));
+	padding: min(var(--baui-space-24), 7vw);
+	overflow: auto;
+	overscroll-behavior: contain;
 	font-size: var(--baui-menu-text);
 
-	--baui-shape-inner: var(--baui-curve-menu);
-	border-radius: var(--baui-surface-radius);
+	/* A few words need no more room than they take. */
+	&:not(:has(> :not(p))) {
+		inline-size: max-content;
+		max-inline-size: var(--baui-overlay-size);
+	}
 
 	& h2 {
-		font-size: var(--baui-menu-title);
-		letter-spacing: var(--baui-menu-tracking);
-	}
-}
-
-.baui-dialog[open] {
-	display: grid;
-}
-
-@position-try --baui-popover-tall {
-	inset: 0;
-	justify-self: center;
-	max-block-size: calc(100% - var(--baui-space-24));
-	margin-block: auto;
-	position-area: none;
-}
-
-/* Without anchor positioning the native popover stays centered in the viewport. */
-@supports (position-area: bottom span-all) and (justify-self: anchor-center) {
-	.baui-popover:popover-open {
-		inset: auto;
-		justify-self: anchor-center;
-		max-inline-size: calc(100% - 2 * var(--baui-space-16));
-		max-block-size: calc(100% - var(--baui-space-24));
-		margin: var(--baui-space-10) var(--baui-space-12);
-		position-area: bottom span-all;
-		position-try-order: most-height;
-		position-try-fallbacks: flip-block;
-	}
-
-	/* A preferred side comes first, however much room there is on the other. A panel that fits on neither
-	   takes the middle of the screen. */
-	.baui-popover:popover-open[data-side] {
-		max-block-size: none;
-		position-area: bottom span-all;
-		position-try-order: normal;
-		position-try-fallbacks: flip-block, --baui-popover-tall;
-	}
-
-	.baui-popover:popover-open[data-side="top"] {
-		position-area: top span-all;
-	}
-
-	/* Firefox mirrors the alignment when the panel's direction differs from the page's. There the insets
-	   mark out a column centered on the opener and kept on screen. The panel fills it, so nothing is
-	   left to align. */
-	:where(:root:dir(ltr)) .baui-popover:popover-open:dir(rtl),
-	:where(:root:dir(rtl)) .baui-popover:popover-open:dir(ltr) {
-		--baui-popover-fit: min(var(--baui-popover-size), 100% - 2 * var(--baui-space-16));
-		inset-block: 0;
-		inset-inline: clamp(
-			0px,
-			anchor(center) - var(--baui-popover-fit) / 2 - var(--baui-space-12),
-			100% - var(--baui-popover-fit) - 2 * var(--baui-space-12)
-		);
-		justify-self: center;
-		min-inline-size: var(--baui-popover-fit);
-		max-inline-size: var(--baui-popover-fit);
-		position-anchor: auto;
+		font-size: var(--baui-text-heading);
+		letter-spacing: var(--baui-tracking-heading);
 	}
 }

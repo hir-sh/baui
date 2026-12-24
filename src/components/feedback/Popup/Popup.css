@@ -1,4 +1,181 @@
+/* What opens beside a control: menus, popovers and lists of options. Dialog.css holds the rest of its surface. */
+.baui-overlay {
+	background: var(--baui-overlay);
+	border-radius: var(--baui-overlay-radius);
+}
+
+/* In the dark the soft fill of rows and quiet buttons would vanish on this lighter surface, so it rises with it. */
+.baui-overlay > :where(:not([data-theme])) {
+	--baui-soft: color-mix(in srgb, var(--baui-raised), var(--baui-hover));
+	--baui-tile-fill: var(--baui-soft);
+}
+
+/* A hero panel sets its own ink, so an overlay inside it takes its fill too. */
+.baui-panel[data-variant="hero"] {
+	--baui-overlay: var(--baui-panel);
+}
+
 /* Popover and Menu stack their content. Closed, the browser hides them. */
 :is(.baui-menu, .baui-popover):popover-open {
 	display: grid;
+}
+
+/* On a phone a panel can be too wide for its trigger's edge. It then moves past that edge as far as it has to. */
+@position-try --baui-overlay-wide {
+	inset-inline: var(--baui-overlay-shifted);
+}
+
+/* The two edges for Firefox, see below. */
+@position-try --baui-overlay-start {
+	inset-inline: var(--baui-overlay-beside) auto;
+}
+
+@position-try --baui-overlay-end {
+	inset-inline: auto var(--baui-overlay-beside);
+}
+
+/* One too tall for the room above and below sits at the bottom of the screen, where the whole menu fits. */
+@position-try --baui-menu-low {
+	inset: auto var(--baui-space-8) 0;
+}
+
+/* A popover with a preferred side takes the middle of the screen instead. */
+@position-try --baui-popover-tall {
+	inset: 0 var(--baui-space-8);
+	justify-self: auto;
+	max-block-size: calc(100% - var(--baui-space-24));
+	margin: auto;
+}
+
+/*
+ * A menu or popover lines up with its trigger's edge: the start edge in the first half of the panel or dialog around
+ * it, else the end edge, so it stays over that panel. Without one, the halves of the screen count. A trigger in the
+ * middle, give or take a pixel, has the panel centered below it. Without anchor positioning the native popover stays
+ * centered in the viewport.
+ */
+@supports (position-anchor: auto) and (inset-inline-start: anchor(inside)) {
+	.baui-panel {
+		anchor-name: --baui-room;
+		anchor-scope: --baui-room;
+	}
+
+	:is(.baui-menu, .baui-popover)[popover] {
+		/* The same terms serve both insets: far above zero on the side of the trigger, far below on the other one, which
+		   only keeps a gutter. */
+		--baui-overlay-off: (anchor(--baui-room center, 50%) - anchor(center));
+		--baui-overlay-lean: 9999 * (var(--baui-overlay-off) - clamp(-1px, var(--baui-overlay-off), 1px));
+		--baui-overlay-gutter: clamp(0px, -1 * (var(--baui-overlay-lean)), var(--baui-space-8));
+		--baui-overlay-shifted: calc(
+			clamp(0px, var(--baui-overlay-lean), 100% - var(--baui-overlay-size) - var(--baui-space-8)) +
+				var(--baui-overlay-gutter)
+		);
+		inset-block: anchor(end) auto;
+		inset-inline: calc(clamp(0px, var(--baui-overlay-lean), anchor(inside)) + var(--baui-overlay-gutter));
+
+		/* As close to the middle of the trigger as the insets allow, which is at its edge. */
+		justify-self: anchor-center;
+		margin: var(--baui-space-10) 0;
+		position-anchor: auto;
+
+		/* Chromium tries five fallbacks at most. */
+		--baui-overlay-last: flip-block --baui-overlay-wide;
+		position-try-fallbacks:
+			flip-block,
+			--baui-overlay-wide,
+			flip-block --baui-overlay-wide,
+			var(--baui-overlay-last);
+	}
+
+	.baui-popover[popover]:not([data-side]) {
+		max-block-size: calc(100% - var(--baui-space-24));
+		position-try-order: most-height;
+	}
+
+	.baui-popover[popover][data-side="top"] {
+		inset-block: auto anchor(start);
+	}
+
+	.baui-popover[popover][data-side] {
+		--baui-overlay-last: --baui-popover-tall;
+	}
+
+	.baui-menu[popover] {
+		--baui-overlay-last: --baui-menu-low;
+	}
+
+	/*
+	 * Firefox puts a box with an alignment off screen when its direction differs from the page's. There a
+	 * column around the trigger holds it, which fits only in the middle, and each edge fits only in its half. What does
+	 * not fit is pushed out by the width of the screen.
+	 */
+	@supports (-moz-appearance: none) {
+		:where(:root:dir(ltr)) :is(.baui-menu, .baui-popover)[popover]:dir(rtl),
+		:where(:root:dir(rtl)) :is(.baui-menu, .baui-popover)[popover]:dir(ltr) {
+			--baui-overlay-beside: calc(
+				clamp(var(--baui-space-8), anchor(inside), 100% - var(--baui-overlay-size) - var(--baui-space-8)) +
+					clamp(0px, -9999 * (var(--baui-overlay-off) + 1px), 100%)
+			);
+			inset-inline: calc(
+				max(0px, 2 * anchor(center) - 100%) + var(--baui-space-8) +
+					clamp(0px, 9999 * (var(--baui-overlay-off) - 1px), 100%)
+			);
+			justify-self: auto;
+			margin-inline: auto;
+			position-try-fallbacks:
+				--baui-overlay-start,
+				--baui-overlay-end,
+				flip-block,
+				flip-block --baui-overlay-start,
+				flip-block --baui-overlay-end,
+				var(--baui-overlay-last);
+		}
+	}
+}
+
+/*
+ * It fades in and moves away from its trigger, also when it opens above. A margin moves it, because browsers swap
+ * margins when they flip a panel. Browsers without the overlay property would drop a closing panel behind the page, so
+ * there it closes at once.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	:is(.baui-overlay, .baui-tooltip)[popover] {
+		--baui-overlay-from: var(--baui-space-6) var(--baui-space-10);
+
+		&:popover-open {
+			transition:
+				margin var(--baui-enter),
+				opacity var(--baui-enter);
+
+			@starting-style {
+				margin-block: var(--baui-overlay-from);
+				opacity: 0;
+			}
+		}
+
+		@supports (overlay: auto) {
+			&:not(:popover-open) {
+				margin-block: var(--baui-overlay-from);
+				interactivity: inert;
+				opacity: 0;
+				transition:
+					margin var(--baui-leave),
+					opacity var(--baui-leave),
+					display var(--baui-leave) allow-discrete,
+					overlay var(--baui-leave) allow-discrete;
+			}
+		}
+	}
+
+	.baui-overlay[popover][data-side="top"] {
+		--baui-overlay-from: var(--baui-space-10) var(--baui-space-6);
+	}
+
+	/* A tooltip's own padding is the gap to its trigger. */
+	.baui-tooltip[popover][data-side] {
+		--baui-overlay-from: 0 calc(-1 * var(--baui-space-4));
+	}
+
+	.baui-tooltip[popover][data-side="bottom"] {
+		--baui-overlay-from: calc(-1 * var(--baui-space-4)) 0;
+	}
 }

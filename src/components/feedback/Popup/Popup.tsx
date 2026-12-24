@@ -1,5 +1,6 @@
 import { type ComponentPropsWithRef, type MouseEvent, useEffect, useImperativeHandle, useRef, useState } from "react";
 
+import { classes } from "@/shared/classes";
 import { direct } from "@/shared/events";
 
 export interface PopupState {
@@ -51,6 +52,7 @@ const follows = ({ altKey, ctrlKey, metaKey, nativeEvent, shiftKey }: MouseEvent
 /** The native popover under Popover and Menu: its open state, the control it belongs to and closing after a followed link. */
 const Popup = ({
 	as: Panel,
+	className,
 	defaultOpen,
 	onClick,
 	onOpenChange,
@@ -88,7 +90,9 @@ const Popup = ({
 			})(event);
 		},
 	};
-	return <Panel popover={popover} {...props} ref={panelRef} {...events} />;
+	return (
+		<Panel popover={popover} {...props} ref={panelRef} className={classes("baui-overlay", className)} {...events} />
+	);
 };
 
 export default Popup;

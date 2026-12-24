@@ -93,6 +93,37 @@ export const checkReducedMotion = async (control: Locator) => {
 	expect(await control.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
 };
 
+/**
+ * An overlay fades or slides in, but takes and returns the focus at once: Escape and Tab work in the middle of it.
+ * Without motion it shows and closes in one step. The view holds the panel, the button that opens it and the next button.
+ */
+export const checkOverlayMotion = async (view: () => Promise<void>, panel: Locator, names: [string, string]) => {
+	const page = panel.page();
+	const trigger = page.getByRole("button", { name: names[0] });
+	const next = page.getByRole("button", { name: names[1] });
+	const shown = () => panel.evaluate((element) => element.matches(":popover-open, [open]"));
+	const moves = () => panel.evaluate((element) => element.getAnimations().length > 0);
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await view();
+	// Slow enough to press keys in the middle of it.
+	await page.addStyleTag({ content: ":root { --baui-enter: 30s linear; --baui-leave: 30s linear }" });
+	await trigger.press("Enter");
+	expect(await shown()).toBe(true);
+	expect(await moves()).toBe(true);
+	expect(await panel.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+	await page.keyboard.press("Escape");
+	expect(await shown()).toBe(false);
+	await expect(trigger).toBeFocused();
+	await page.keyboard.press("Tab");
+	await expect(next).toBeFocused();
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await view();
+	await trigger.press("Enter");
+	expect(await moves()).toBe(false);
+	await page.keyboard.press("Escape");
+	await expect(panel).toBeHidden();
+};
+
 // Hover fills show only where people can hover. Forced colors repaint every fill as the canvas.
 export const checkHoverFill = async (target: Locator) => {
 	const { forced, hovers } = await target.page().evaluate(() => ({

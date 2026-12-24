@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { AxeBuilder } from "@axe-core/playwright";
 import { type BrowserContext, expect, type Page, test as base } from "@playwright/test";
 
+import { settle } from "./bounds.ts";
 import { scriptless } from "./ui.ts";
 
 // Give axe and the page the same origin for stylesheet reads, without a server.
@@ -38,6 +39,7 @@ const checkOverflow = async (page: Page) => {
 };
 
 export const checkState = async (page: Page) => {
+	await settle(page);
 	const { violations } = await new AxeBuilder({ page }).analyze();
 	expect(violations).toEqual([]);
 	await checkOverflow(page);

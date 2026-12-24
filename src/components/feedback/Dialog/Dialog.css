@@ -1,5 +1,5 @@
 .baui-dialog,
-.baui-popover,
+.baui-overlay,
 .baui-toast:not(:empty, [hidden]) {
 	color: var(--baui-ink);
 	background: var(--baui-panel);
@@ -8,8 +8,8 @@
 	box-shadow: var(--baui-floating-shadow);
 }
 
-.baui-dialog,
-.baui-popover {
+.baui-dialog {
+	--baui-tile-fill: var(--baui-soft);
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--baui-gap);
 	inline-size: 30rem;
@@ -26,19 +26,15 @@
 }
 
 .baui-dialog {
-	/* A Toast in this dialog looks for a footer here, not in another open dialog. */
-	anchor-scope: --baui-footer;
+	/* A Toast in this dialog looks for a footer here, not in another open dialog. A menu keeps to its half. */
+	anchor-name: --baui-room;
+	anchor-scope: --baui-footer, --baui-room;
 	container-type: inline-size;
 
 	& > p,
 	&:where(:not([data-edge])) > :where(.baui-dialog-body) > p {
 		color: var(--baui-mute);
 		text-wrap: pretty;
-	}
-
-	/* A title and its explanation read as one group. Actions keep the full gap. */
-	& > :is(h1, h2, h3, h4) + p {
-		margin-block-start: calc(var(--baui-space-6) - var(--baui-gap));
 	}
 
 	@container (inline-size < 17rem) {
@@ -114,4 +110,10 @@
 
 	/* A Toast above the dialog keeps clear of these buttons. */
 	anchor-name: --baui-footer;
+}
+
+/* A title and its explanation read as one group. In a popover, several paragraphs are a list, not an explanation. */
+.baui-dialog > :is(h1, h2, h3, h4) + p,
+.baui-popover > :is(h1, h2, h3, h4) + p:not(:has(+ p)) {
+	margin-block-start: calc(var(--baui-space-6) - var(--baui-gap));
 }
