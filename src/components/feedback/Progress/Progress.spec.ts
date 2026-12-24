@@ -42,12 +42,12 @@ test("a labelled bar reads its value, and an unknown amount sweeps only when mot
 });
 
 test("the reading moves under the name before a word breaks at 200% text", async ({ colorScheme, page }) => {
-	const bar = h(Progress, { label: "Packing orders", max: 30, value: 18 });
+	const bar = h(Progress, { label: "Sending newsletters", max: 30, value: 18 });
 	await openUI(page, h(Panel, null, bar), colorScheme);
 	await enlarge(page, 320);
 	expect(await brokenWords(page.locator(".baui-gauge"))).toEqual([]);
 	const [name, reading] = await Promise.all([
-		bounds(page.getByText("Packing orders")),
+		bounds(page.getByText("Sending newsletters")),
 		bounds(page.getByText("60%")),
 	]);
 	expect(reading.top).toBeGreaterThanOrEqual(name.bottom);

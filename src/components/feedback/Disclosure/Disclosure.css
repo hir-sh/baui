@@ -13,7 +13,7 @@
 	corner-shape: var(--baui-card-shape);
 
 	/* At large text sizes on a phone the words need the room more than the chevron does. */
-	@container (width < 6rem) {
+	@container (width < 7rem) {
 		gap: var(--baui-space-4);
 	}
 

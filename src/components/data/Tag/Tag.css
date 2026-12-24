@@ -3,7 +3,7 @@
 	padding-inline-end: var(--baui-space-2);
 
 	/* In a very narrow column the control takes a line of its own before a word breaks. */
-	@container (width < 6rem) {
+	@container (width < 7rem) {
 		flex-wrap: wrap;
 	}
 }

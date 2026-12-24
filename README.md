@@ -193,7 +193,7 @@ Use Progress for a full-width bar and Spinner when the amount is unknown."), [Sk
 Set aria-busy on the region that is loading, since screen readers may not announce a new
 spinner. In a button, keep visible text such as "Saving" beside it.'), [Status](src/components/feedback/Status "Mount an empty output first, then update children for polite announcements. Use Alert for a heading, actions or a dismiss button."), [Toast](src/components/feedback/Toast "Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,
 replace children to announce the next message. While a modal dialog is open, the message moves into it and covers
-it, so its buttons keep working."), [Tooltip](src/components/feedback/Tooltip "Use a short label or named icon as children. Put optional help in tip.")
+it, so its buttons keep working. It is dark in both themes."), [Tooltip](src/components/feedback/Tooltip "Use a short label or named icon as children. Put optional help in tip.")
 - **Messaging:** [Chat](src/components/messaging/Chat "Compose a heading, ChatLog and ChatComposer inside a named conversation."), [ChatComposer](src/components/messaging/ChatComposer "Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children.
 It takes the width of its container, not of the draft."), [ChatHeader](src/components/messaging/ChatHeader "Top of a Chat: who the conversation is with, above a hairline. Pass a Badge with the channel or a few actions as children."), [ChatLog](src/components/messaging/ChatLog "Name the keyboard-scrollable log and append messages in chronological order.
 Headings between messages mark dates. Set aria-busy while earlier messages load.
