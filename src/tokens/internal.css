@@ -133,9 +133,8 @@
 		--baui-view-track: var(--baui-view-panel);
 	}
 
-	/* A surface with a theme of its own declares these colors itself. In a list of cards the current row keeps the gray of
-	   the page, so it shows there. */
-	&:where(:not([data-theme], .baui-list)) {
+	/* A surface with a theme of its own declares these colors itself. */
+	&:where(:not([data-theme])) {
 		--baui-mute: var(--baui-mute-plain);
 		--baui-soft: var(--baui-soft-panel);
 		--baui-hover: var(--baui-hover-panel);
