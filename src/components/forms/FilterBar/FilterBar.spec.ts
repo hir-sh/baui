@@ -159,3 +159,17 @@ test("in a narrow bar two selects fill a row together", async ({ colorScheme, pa
 	expect(source.width).toBeCloseTo(status.width, 0);
 	expect(source.right - status.left).toBeGreaterThan(260);
 });
+
+test("in a narrow bar a select beside a button keeps the width of its longest option", async ({
+	colorScheme,
+	page,
+}) => {
+	const options = [{ label: "Any", value: "any" }];
+	const select = h(Select, { "aria-label": "Status", options });
+	await page.setViewportSize({ width: 342, height: 600 });
+	await openUI(page, h(Panel, null, select), colorScheme);
+	const alone = await bounds(page.getByLabel("Status"));
+	const bar = h(FilterBar, { "aria-label": "Orders" }, select, h(Button, null, "Apply"));
+	await openUI(page, h(Panel, null, bar), colorScheme);
+	expect((await bounds(page.getByLabel("Status"))).width).toBeCloseTo(alone.width, 0);
+});
