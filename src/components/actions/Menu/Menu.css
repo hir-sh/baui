@@ -1,58 +1,17 @@
 .baui-menu {
+	gap: var(--baui-option-gap);
 	inline-size: max-content;
-	min-inline-size: min(12.75em, 100vw - var(--baui-space-32));
-	max-inline-size: min(20rem, 100vw - var(--baui-space-32));
-	max-block-size: min(22rem, 70dvh);
-	padding: var(--baui-space-6);
+	min-inline-size: min(14em, 100vw - var(--baui-space-32));
+	max-inline-size: var(--baui-overlay-size);
+	max-block-size: min(26rem, 70dvh);
+	padding: var(--baui-overlay-inset);
 	overflow: auto;
 	overscroll-behavior: contain;
 	font-size: var(--baui-menu-text);
-	color: var(--baui-ink);
-	background: var(--baui-panel);
-	border: 1px solid var(--baui-line);
-
-	/* The inset plus the item radius keeps the corners concentric. */
-	border-radius: calc(var(--baui-space-6) * var(--baui-corner-scale) + var(--baui-radius));
-	corner-shape: var(--baui-card-shape);
-	box-shadow: var(--baui-floating-shadow);
-
-	&:popover-open {
-		gap: var(--baui-option-gap);
-	}
 
 	& > hr {
-		margin: var(--baui-space-4) var(--baui-space-8);
+		margin: var(--baui-space-6) min(var(--baui-space-16), 4.2vw);
 		border: 0;
 		border-block-start: 1px solid var(--baui-line);
-	}
-}
-
-/* A menu too wide for either side of its trigger is centered below it. One too tall for the room above
-   and below sits at the bottom of the screen, where the whole menu fits. */
-@position-try --baui-menu-wide {
-	inset-inline: 0;
-	margin-inline: auto;
-}
-
-@position-try --baui-menu-low {
-	inset: auto 0 0;
-	margin-inline: auto;
-}
-
-/* Without anchor positioning the native popover stays centered in the viewport. Anchored insets work
-   in every mix of page and menu direction, while Firefox mirrors a position-area if the two differ.
-   Chromium tries five fallbacks at most. */
-@supports (position-anchor: auto) and (inset-inline-start: anchor(self-start)) {
-	.baui-menu:popover-open {
-		inset-block: anchor(end) auto;
-		inset-inline: anchor(self-start) auto;
-		margin: var(--baui-space-10) 0;
-		position-anchor: auto;
-		position-try-fallbacks:
-			flip-inline,
-			flip-block,
-			flip-block flip-inline,
-			--baui-menu-wide,
-			--baui-menu-low;
 	}
 }
