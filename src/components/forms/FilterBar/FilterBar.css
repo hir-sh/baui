@@ -10,6 +10,14 @@
 		max-inline-size: 100%;
 	}
 
+	/* In a narrow bar the selects fill a row together, so nothing beside them stays empty. */
+	@container (width < 44rem) {
+		& > .baui-select {
+			flex: 1 1 7.5rem;
+			min-inline-size: 0;
+		}
+	}
+
 	/* A search shares a wide row with the other controls. The last control ends the row, such as the one that applies or
 	   exports the filters. */
 	@container (width >= 44rem) {
