@@ -1,5 +1,4 @@
 .baui-disclosure > summary {
-	--baui-shape-inner: var(--baui-curve-field);
 	display: flex;
 	gap: var(--baui-item-gap);
 	align-items: center;
@@ -9,12 +8,13 @@
 	font-weight: var(--baui-weight-560);
 	list-style: none;
 	background: var(--baui-soft);
-	border-radius: var(--baui-surface-radius);
+	border-radius: var(--baui-row-radius);
 	corner-shape: var(--baui-card-shape);
 
-	/* At large text sizes on a phone the words need the room more than the chevron does. */
-	@container (width < 7rem) {
+	/* At large text sizes on a phone the words need the room more than the chevron and the edges do. */
+	@container (width < 6rem) {
 		gap: var(--baui-space-4);
+		padding-inline: var(--baui-space-5);
 	}
 
 	@media (hover: hover) {
@@ -39,4 +39,8 @@
 
 .baui-disclosure > div {
 	padding: var(--baui-space-16) min(var(--baui-space-16), var(--baui-side-max));
+
+	@container (width < 6rem) {
+		padding-inline: var(--baui-space-5);
+	}
 }
