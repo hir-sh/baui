@@ -1,13 +1,11 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 
 import Dialog from "@/components/feedback/Dialog";
 import { classes } from "@/shared/classes";
 
 type DrawerProps = ComponentProps<typeof Dialog> & {
-	/** The inline edges follow the writing direction. Bottom opens a sheet. */
+	/** The inline edges follow the writing direction. Bottom opens a sheet, as every edge does on a phone. */
 	edge?: "start" | "end" | "bottom";
-	/** Content pinned under the scrolling body, one full-width row per child, such as a sheet's two actions. */
-	footer?: ReactNode;
 };
 
 /**

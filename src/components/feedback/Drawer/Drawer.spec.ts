@@ -10,6 +10,9 @@ import Button from "@/components/actions/Button";
 
 import Drawer from "./Drawer";
 
+// A drawer fills a phone and floats beside the page on wider screens.
+const gap = (page: Page) => ((page.viewportSize()?.width ?? 0) > 480 ? 12 : 0);
+
 test("a modal drawer follows the reading direction and closes without scripts", async ({
 	colorScheme,
 	noScripts,
@@ -32,7 +35,7 @@ test("a modal drawer follows the reading direction and closes without scripts", 
 		await trigger.press("Enter");
 		const panel = browser.getByRole("dialog", { name: "Filters" });
 		await expect(panel).toBeVisible();
-		expect((await panel.boundingBox())?.x).toBe(0);
+		await expect.poll(async () => (await panel.boundingBox())?.x).toBe(gap(browser));
 		await panel.getByRole("button").press("Enter");
 		await expect(trigger).toBeFocused();
 	}
@@ -52,10 +55,8 @@ test("an RTL drawer opens at the right edge even on an LTR page", async ({ color
 		),
 		colorScheme,
 	);
-	const gap = await page
-		.getByRole("dialog")
-		.evaluate((panel) => document.documentElement.clientWidth - panel.getBoundingClientRect().right);
-	expect(gap).toBe(0);
+	const { right } = await bounds(page.getByRole("dialog"));
+	expect(await page.evaluate((x) => document.documentElement.clientWidth - x, right)).toBe(gap(page));
 });
 
 test("a long sheet stays inside the viewport and scrolls to the last action", async ({ colorScheme, page }) => {
@@ -105,8 +106,22 @@ test("a framed drawer keeps its title and footer in view while only the body scr
 	await expect(panel.getByRole("button", { name: "Close notifications" })).toBeInViewport({ ratio: 1 });
 	const settings = panel.getByRole("button", { name: "Notification settings" });
 	await expect(settings).toBeInViewport({ ratio: 1 });
-	expect((await bounds(settings)).width).toBe((await bounds(panel.locator(".baui-dialog-footer"))).width);
-	expect((await bounds(settings)).width).toBeGreaterThan(300);
+});
+
+test("the actions stay at the bottom of a short drawer, side by side with the main action last", async ({
+	colorScheme,
+	page,
+}) => {
+	const footer = [h(Button, { key: "reset" }, "Reset"), h(Button, { key: "done" }, "Done")];
+	await openUI(page, h(Drawer, { footer, heading: "Filters", open: true }, "Ready to ship"), colorScheme);
+	const panel = await bounds(page.getByRole("dialog"));
+	const reset = await bounds(page.getByRole("button", { name: "Reset" }));
+	const done = await bounds(page.getByRole("button", { name: "Done" }));
+	expect(reset.top).toBe(done.top);
+	expect(reset.right).toBeLessThan(done.left);
+	// Only the drawer's padding is left at the end of the row and below it.
+	expect(panel.bottom - done.bottom).toBeLessThanOrEqual(33);
+	expect(panel.right - done.right).toBeLessThanOrEqual(33);
 });
 
 test("the body fades above the footer and under the header only while more waits behind them", async ({
@@ -182,6 +197,7 @@ const mountOrder = async (page: Page, colorScheme?: string | null) =>
 				order && h(Drawer, { closeLabel: "Close order", closedby: "any", footer: h(Button, null, "Ship"), heading: "Order #1047", modal: true, onOpenChange: setOrder, open: true },
 					h(Button, { onClick: show("Order archived") }, "Archive"),
 					h(Button, { onClick: () => setRefund(true) }, "Refund"),
+					h("p", { style: { blockSize: "8rem" } }, "2 products"),
 					h(Dialog, { "aria-label": "Refund order", modal: true, onOpenChange: setRefund, open: refund },
 						h(Button, { onClick: show("Shipping refunded") }, "Refund shipping"),
 						h(Button, { onClick: () => setOrder(false) }, "Close all"))));

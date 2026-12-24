@@ -7,6 +7,7 @@ import { fn } from "storybook/test";
 import Button from "@/components/actions/Button";
 import Checkbox from "@/components/forms/Checkbox";
 import Heading from "@/components/foundations/Heading";
+import Text from "@/components/foundations/Text";
 import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
 import Stack from "@/components/layout/Stack";
@@ -58,24 +59,24 @@ const Filters = ({ id, initialFocus, returnFocus, ...props }: ComponentProps<typ
 				</Button>
 			</Cluster>
 			<Drawer
+				footer={
+					<>
+						<Button form={`${target}-form`} type="reset" variant="secondary">
+							{labels.reset}
+						</Button>
+						<Button form={`${target}-form`} type="submit">
+							{labels.done}
+						</Button>
+					</>
+				}
 				initialFocus={initialFocus && pendingRef}
 				returnFocus={returnFocus && panelRef}
 				{...props}
 				id={target}
 			>
-				<form method="dialog">
-					<Stack gap="md">
-						<div>
-							<Checkbox ref={pendingRef} label={labels.pending} name="pending" />
-							<Checkbox label={labels.ready} name="ready" />
-						</div>
-						<Cluster justify="end">
-							<Button type="reset" variant="secondary">
-								{labels.reset}
-							</Button>
-							<Button type="submit">{labels.done}</Button>
-						</Cluster>
-					</Stack>
+				<form id={`${target}-form`} method="dialog">
+					<Checkbox ref={pendingRef} label={labels.pending} name="pending" />
+					<Checkbox label={labels.ready} name="ready" />
 				</form>
 			</Drawer>
 		</Panel>
@@ -137,7 +138,9 @@ export const Notifications = {
 				{updates.map(({ group, items }, index) => (
 					<Stack key={group} gap="xs">
 						<Heading id={`updates-${String(index)}`} level={3}>
-							{group}
+							<Text size="md" tone="muted">
+								{group}
+							</Text>
 						</Heading>
 						<Inbox aria-labelledby={`updates-${String(index)}`}>
 							{items.map(({ meta, title, unread }) => (
@@ -157,10 +160,16 @@ export const Notifications = {
 	),
 };
 
-/** A phone sheet holds a title, a photo carousel, the details and two full-width actions in its footer. */
+/** A phone sheet holds a title with an explanation, a photo carousel, the details and two actions in its footer. */
 export const Review = {
 	...Playground,
-	args: { ...Playground.args, edge: "bottom", heading: "Feature these products this week?", closeLabel: "" },
+	args: {
+		...Playground.args,
+		edge: "bottom",
+		heading: "Feature these products this week?",
+		description: "Goes live on Monday at 09:00, with 3 photos.",
+		closeLabel: "",
+	},
 	render: ({ id, ...props }: ComponentProps<typeof Drawer>) => (
 		<>
 			<Button command="show-modal" commandfor={id ?? "review"} variant="secondary">
@@ -170,17 +179,16 @@ export const Review = {
 				{...props}
 				footer={
 					<>
-						<Button command="close" commandfor={id ?? "review"}>
-							Feature them
-						</Button>
 						<Button command="close" commandfor={id ?? "review"} variant="secondary">
 							Not now
+						</Button>
+						<Button command="close" commandfor={id ?? "review"}>
+							Feature them
 						</Button>
 					</>
 				}
 				id={id ?? "review"}
 			>
-				<p>Goes live on Monday at 09:00, with 3 photos.</p>
 				<section
 					aria-label="Product photos"
 					style={{ display: "flex", gap: "0.75rem", overflowX: "auto", scrollSnapType: "x mandatory" }}

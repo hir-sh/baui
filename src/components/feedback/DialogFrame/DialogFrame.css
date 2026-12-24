@@ -1,0 +1,143 @@
+/* With a header or footer, those stay in view and only the body scrolls. */
+.baui-dialog[data-framed] {
+	flex-direction: column;
+
+	&[open] {
+		display: flex;
+	}
+}
+
+/*
+ * The title's first line sets the height, so the title starts at the same place with and without buttons beside it. They
+ * center on that line and reach past it.
+ */
+.baui-dialog-header {
+	--baui-line-size: calc(var(--baui-text-heading) * var(--baui-tight));
+	--baui-line-over: calc((var(--baui-line-size) - var(--baui-target)) / 2);
+
+	/* The close button reaches outside until its cross ends where the content does, but keeps room for its focus ring. */
+	--baui-close-size: min(var(--baui-target), 15vw);
+	--baui-close-over: min(
+		var(--baui-close-size) / 2 - var(--baui-space-5),
+		var(--baui-dialog-pad) - var(--baui-space-6)
+	);
+	--baui-close-room: calc(var(--baui-close-size) - var(--baui-close-over) + var(--baui-space-8));
+	position: relative;
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: var(--baui-space-18) var(--baui-space-8);
+	min-block-size: var(--baui-line-size);
+
+	& > .baui-heading {
+		flex: 1 1 10rem;
+		min-inline-size: 0;
+	}
+
+	/* Never in the row, so it can't wrap to a line of its own. */
+	& > .baui-icon-button {
+		position: absolute;
+		inset-block-start: calc((var(--baui-line-size) - var(--baui-close-size)) / 2);
+		inset-inline-end: calc(-1 * var(--baui-close-over));
+		inline-size: var(--baui-close-size);
+		min-inline-size: 0;
+		block-size: var(--baui-close-size);
+		min-block-size: 0;
+	}
+
+	&:has(> .baui-icon-button) {
+		padding-inline-end: var(--baui-close-room);
+	}
+
+	/* Filled buttons keep the full gap to the body. */
+	&:has(> .baui-dialog-actions) {
+		margin-block-end: calc(-1 * var(--baui-line-over));
+	}
+}
+
+.baui-dialog-description {
+	flex: 1 0 100%;
+	order: 1;
+	margin-block-start: calc(var(--baui-space-6) - var(--baui-space-18));
+	color: var(--baui-mute);
+	text-wrap: pretty;
+
+	/* It passes below the close button. */
+	&:has(~ .baui-icon-button) {
+		margin-inline-end: calc(-1 * var(--baui-close-room));
+	}
+}
+
+.baui-dialog-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	margin-block: var(--baui-line-over);
+}
+
+/* The same for a title and close button that an app puts into the dialog itself. */
+.baui-dialog .baui-cluster:where(:has(> :is(h1, h2, h3, h4)):has(> .baui-icon-button:last-child)) {
+	flex-wrap: nowrap;
+}
+
+/* The body scrolls and fades like a ChatLog, which holds the shared rule. */
+.baui-dialog-body {
+	display: grid;
+	flex: 0 1 auto;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-gap);
+	align-content: start;
+	min-block-size: 0;
+
+	/* Room beside the content for focus rings and for hover fills that reach outside. */
+	padding-inline: var(--baui-space-14);
+	margin-inline: calc(-1 * var(--baui-space-14));
+
+	/* Zoomed in, a screen this short has no room for all three, so everything scrolls. */
+	@media (height < 20rem) {
+		.baui-dialog > & {
+			flex: none;
+			overflow: visible;
+			mask-image: none;
+		}
+	}
+
+	/* The same goes for large text on a phone. A side drawer has the height to keep its frame. */
+	@container (inline-size < 12rem) {
+		.baui-dialog:not([data-edge="end"], [data-edge="start"]) > & {
+			flex: none;
+			overflow: visible;
+			mask-image: none;
+		}
+	}
+}
+
+/* The main action comes last, at the end of the row, with room above it. */
+.baui-dialog-footer {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap-reverse;
+	gap: var(--baui-space-8) var(--baui-space-12);
+	justify-content: end;
+	padding-block-start: var(--baui-space-12);
+
+	/* A Toast above the dialog keeps clear of these buttons. */
+	anchor-name: --baui-footer;
+
+	& > :not(.baui-action) {
+		flex-grow: 1;
+	}
+}
+
+/* On a phone the actions share the row. Those that don't fit take rows of their own, with the main action on top. */
+@container (inline-size < 24rem) {
+	.baui-dialog > form:where([method="dialog"]) > .baui-cluster {
+		flex-wrap: wrap-reverse;
+	}
+
+	:is(.baui-dialog-footer, .baui-dialog > form:where([method="dialog"]) > .baui-cluster)
+		> .baui-action:where(:not(.baui-icon-button)) {
+		flex: 1 1 0;
+		min-inline-size: fit-content;
+	}
+}
