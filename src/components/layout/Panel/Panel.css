@@ -60,6 +60,7 @@
 		--baui-focus: var(--baui-accent-ink);
 		--baui-focus-fill: var(--baui-accent-focus);
 		--baui-panel: var(--baui-accent-pressed);
+		--baui-overlay: var(--baui-accent);
 		--baui-soft: var(--baui-accent-pressed);
 		--baui-soft-panel: var(--baui-accent-pressed);
 		--baui-raised: var(--baui-accent-pressed);
@@ -71,6 +72,7 @@
 		--baui-glass-hover: var(--baui-accent-hover);
 		--baui-glass-pressed: var(--baui-accent-hover);
 		--baui-view-track: var(--baui-accent-pressed);
+		--baui-view-panel: var(--baui-accent);
 		--baui-view-tile: var(--baui-accent-ink);
 		--baui-view-ink: var(--baui-accent-pressed);
 		--baui-switch-off: var(--baui-accent-pressed);
@@ -218,6 +220,7 @@
 			--baui-mute-plain: CanvasText;
 			--baui-focus: CanvasText;
 			--baui-panel: Canvas;
+			--baui-overlay: Canvas;
 			--baui-soft: Canvas;
 			--baui-soft-panel: Canvas;
 			--baui-raised: Canvas;

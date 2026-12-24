@@ -62,6 +62,9 @@
 	/* Switches between views: a soft track, which shows on a tile and on the page, and a tile for the chosen one. */
 	--baui-view-page: color-mix(in srgb, var(--baui-ink) 4%, var(--baui-canvas));
 	--baui-view-track: var(--baui-view-page);
+
+	/* In the dark a panel is as light as the track of the page, so there it is the color of the page. */
+	--baui-view-panel: light-dark(var(--baui-view-page), var(--baui-canvas));
 	--baui-view-tile: var(--baui-raised);
 	--baui-view-ink: var(--baui-ink);
 	--baui-view-shadow: var(--baui-shadow);
@@ -94,9 +97,7 @@
 		--baui-control-hover: initial;
 		--baui-control-pressed: initial;
 		--baui-badge-fill: initial;
-
-		/* In the dark a panel is as light as the track of the page, so there it is the color of the page. */
-		--baui-view-track: light-dark(var(--baui-view-page), var(--baui-canvas));
+		--baui-view-track: var(--baui-view-panel);
 	}
 
 	/* A surface with a theme of its own declares these colors itself. In a list of cards the current row keeps the gray of
