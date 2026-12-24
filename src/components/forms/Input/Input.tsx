@@ -12,15 +12,23 @@ type InputProps = ComponentPropsWithRef<"input"> & {
 // Conditional slots such as {busy && <Icon />} may pass false, null or "", which leave no slot.
 const present = (node: ReactNode) => node !== undefined && node !== null && typeof node !== "boolean" && node !== "";
 
-// The padding of the field makes room for text by its length. Narrow characters take about half a digit. Anything else
-// gets the room of an icon.
+// How wide characters are, in digits. The guesses are rather too wide, so no font lets the text touch the value.
+const widths: readonly (readonly [RegExp, number])[] = [
+	[/\p{M}/u, 0],
+	[/[\s!'(),./:;fijlrt|]/u, 0.5],
+	[/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Emoji_Presentation}\uff01-\uffe6]/u, 2],
+	[/[%@MWmw]/u, 1.7],
+	[/\p{Lu}/u, 1.3],
+];
+const widthOf = (character: string) => widths.find(([kind]) => kind.test(character))?.[1] ?? 1;
+
+// The padding of the field makes room for text by its characters. Anything else gets the room of an icon.
 const prefix = (start: ReactNode): ComponentPropsWithRef<"span"> & { "data-prefix"?: true } => {
 	if (typeof start !== "string" || start === "") {
 		return {};
 	}
-	const narrow = start.match(/[\s!'(),./:;fijlrt|]/gu)?.length ?? 0;
 	const style: CSSProperties & { "--baui-input-prefix": number } = {
-		"--baui-input-prefix": start.length - narrow / 2,
+		"--baui-input-prefix": Array.from(start, widthOf).reduce((sum, width) => sum + width, 0),
 	};
 	return { "data-prefix": true, style };
 };
