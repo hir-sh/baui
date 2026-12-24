@@ -32,7 +32,7 @@ test("automatic navigation docks on phones and moves into the header on larger s
 	const bar = page.getByRole("navigation");
 	const phone = (viewport?.width ?? 0) < 624;
 	await expect(bar).toHaveCSS("position", phone ? "fixed" : "static");
-	await expect(bar).toHaveCSS("height", phone ? "66px" : "56px");
+	await expect(bar).toHaveCSS("height", phone ? "66px" : "60px");
 	const selected = bar.getByRole("link", { name: "Orders" });
 	await checkTarget(selected);
 	const icon = await bounds(selected.locator("[aria-hidden]"));

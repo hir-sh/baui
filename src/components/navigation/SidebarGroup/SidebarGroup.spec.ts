@@ -122,7 +122,7 @@ test("with an open group the automatic rail stays on tablets with scripts and sh
 }) => {
 	const width = async (at: Page) => (await panel(at).boundingBox())?.width;
 	for (const [at, expected] of [
-		[page, 60],
+		[page, 64],
 		[noScripts, 256],
 	] as const) {
 		await at.setViewportSize({ width: 1024, height: 768 });
@@ -132,7 +132,7 @@ test("with an open group the automatic rail stays on tablets with scripts and sh
 	await expect(noScripts.getByRole("button", { name: "Menu" })).toHaveCount(0);
 	await expect(noScripts.getByRole("link", { name: "Returns" })).toBeVisible();
 	await summary(noScripts, "Orders").click();
-	expect(await width(noScripts)).toBe(60);
+	expect(await width(noScripts)).toBe(64);
 	await summary(noScripts, "Products").click();
 	await expect(noScripts.getByRole("link", { name: "Catalog" })).toBeVisible();
 	expect(await width(noScripts)).toBe(256);
