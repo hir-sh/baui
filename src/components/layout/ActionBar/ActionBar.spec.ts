@@ -2,7 +2,7 @@ import { bounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
-import { createElement as h } from "react";
+import { createElement as h, type ReactNode } from "react";
 
 import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
@@ -86,15 +86,36 @@ test("lets people press what shows through beside its buttons", async ({ page })
 	expect(covers).toBe(false);
 });
 
-test("the bar of an item behind its list leaves the dock on a phone", async ({ colorScheme, page }) => {
+const dockAndBar = async (page: Page, scheme: string | null, content: ReactNode) => {
 	await page.setViewportSize({ width: 390, height: 640 });
-	const dock = page.getByRole("navigation", { name: "Shop" });
-	for (const open of [false, true]) {
-		const bar = h(ActionBar, null, h(Button, null, "Mark as packed"));
-		const orders = h(SplitLayout, { list: h("a", { href: "#1042" }, "Order 1042"), open }, bar);
-		const links = h(NavbarLink, { href: "#orders" }, "Orders");
-		await openUI(page, h(Shell, null, orders, h(Navbar, { "aria-label": "Shop" }, links)), colorScheme);
-		await expect(dock).toBeVisible({ visible: !open });
-		await expect(page.getByRole("button", { name: "Mark as packed" })).toBeVisible({ visible: open });
+	const dock = h(Navbar, { "aria-label": "Shop" }, h(NavbarLink, { href: "#orders" }, "Orders"));
+	await openUI(page, h(Shell, null, h("header", null, dock), content), scheme);
+	return {
+		bar: page.getByRole("button", { name: "Mark as packed" }),
+		dock: page.getByRole("navigation", { name: "Shop" }),
+	};
+};
+const action = (props?: object) => h(ActionBar, props, h(Button, null, "Mark as packed"));
+
+test("takes the place of a dock in a header", async ({ colorScheme, page }) => {
+	const { bar, dock } = await dockAndBar(page, colorScheme, action());
+	await expect(bar).toBeInViewport({ ratio: 1 });
+	await expect(dock).toBeHidden();
+});
+
+test("leaves the dock on a phone while the bar itself is hidden", async ({ colorScheme, page }) => {
+	const list = h("a", { href: "#1042" }, "Order 1042");
+	for (const [name, content] of [
+		["the item is behind its list", h(SplitLayout, { list, open: false }, action())],
+		["the list is behind its item", h(SplitLayout, { list: action(), open: true }, "Two chairs")],
+		["the bar is hidden", action({ hidden: true })],
+		["the part around it is hidden", h("div", { hidden: true }, action())],
+	] as const) {
+		const { bar, dock } = await dockAndBar(page, colorScheme, content);
+		await expect(bar, name).toBeHidden();
+		await expect(dock, name).toBeVisible();
 	}
+	const { bar, dock } = await dockAndBar(page, colorScheme, h(SplitLayout, { list, open: true }, action()));
+	await expect(bar).toBeVisible();
+	await expect(dock).toBeHidden();
 });

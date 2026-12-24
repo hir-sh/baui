@@ -15,6 +15,11 @@
 		pointer-events: none;
 		background: linear-gradient(transparent, var(--baui-canvas) 45%);
 
+		/* Forced colors drop the gradient, and the page would show through between the buttons. */
+		@media (forced-colors: active) {
+			background: Canvas;
+		}
+
 		& > * {
 			pointer-events: auto;
 		}
@@ -26,12 +31,21 @@
 	}
 }
 
-/* The bar of an item that a SplitLayout hides behind its list leaves the dock in place. */
+/* A hidden bar leaves the dock in place, also one in the part of a SplitLayout that a phone does not show. */
 @media (width < 39rem) {
-	.baui-shell:has(.baui-action-bar:where(:not(.baui-split:not([data-open]) .baui-split-item *))) {
+	.baui-shell:has(
+		.baui-action-bar:where(
+			:not(
+				[hidden],
+				[hidden] *,
+				.baui-split:not([data-open]) .baui-split-item *,
+				.baui-split[data-open] .baui-split-list *
+			)
+		)
+	) {
 		--baui-shell-bottom: calc(6rem + env(safe-area-inset-bottom));
 
-		& > .baui-navbar:where([data-position="auto"], [data-position="auto-sidebar"], [data-position="bottom"]) {
+		& .baui-navbar:where([data-position="auto"], [data-position="auto-sidebar"], [data-position="bottom"]) {
 			display: none;
 		}
 	}
