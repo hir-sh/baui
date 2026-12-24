@@ -14,6 +14,8 @@ import Tooltip from "@/components/feedback/Tooltip";
 import Segmented from "@/components/forms/Segmented";
 import Theme from "@/components/foundations/Theme";
 import Panel from "@/components/layout/Panel";
+import ChatLog from "@/components/messaging/ChatLog";
+import ChatMessage from "@/components/messaging/ChatMessage";
 import Tabs from "@/components/navigation/Tabs";
 
 const options = ["Bristol", "Leeds", "York"].map((label) => ({ label, value: label }));
@@ -143,6 +145,23 @@ test("tables and products keep readable text on a hero panel, also under the poi
 		await page.getByText("$29").hover();
 		for (const text of await page.locator("th, td, .baui-product :is(span, small, strong)").all()) {
 			expect(await readable(text), `${await text.innerText()} in ${mode}`).toBeGreaterThanOrEqual(4.5);
+		}
+	}
+});
+
+test("a conversation on a hero panel keeps both sides and an error readable", async ({ page }) => {
+	await page.emulateMedia({ forcedColors: "none" });
+	const log = h(
+		ChatLog,
+		{ "aria-label": "Messages" },
+		h(ChatMessage, { sender: "Ada" }, "Is it ready?"),
+		h(ChatMessage, { error: "Not sent", outgoing: true, sender: "You" }, "Yes, today."),
+	);
+	for (const mode of themes) {
+		await openUI(page, h(Theme, { mode }, h(Panel, { variant: "hero" }, log)), mode);
+		for (const text of ["Is it ready?", "Yes, today.", "Not sent"]) {
+			const { fill, inks } = await look(page.getByText(text));
+			expect(contrast(inks[0] ?? "", fill), `${text} in ${mode}`).toBeGreaterThanOrEqual(4.5);
 		}
 	}
 });

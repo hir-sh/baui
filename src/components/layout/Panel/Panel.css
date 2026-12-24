@@ -66,6 +66,7 @@
 		--baui-raised: var(--baui-accent-pressed);
 		--baui-hover: var(--baui-accent-hover);
 		--baui-hover-panel: var(--baui-accent-hover);
+		--baui-chat-tint: var(--baui-accent-hover);
 		--baui-pressed: var(--baui-accent-hover);
 		--baui-pressed-panel: var(--baui-accent-hover);
 		--baui-glass: var(--baui-accent);
@@ -150,7 +151,7 @@
 		}
 
 		/* No red is readable there, so the text about an error takes the ink. */
-		& :where(small[role="alert"], .baui-field-required, .baui-upload-error) {
+		& :where(small[role="alert"], .baui-field-required, .baui-upload-error, .baui-chat-error) {
 			color: var(--baui-error-ink);
 		}
 
@@ -226,6 +227,7 @@
 			--baui-raised: Canvas;
 			--baui-hover: Canvas;
 			--baui-hover-panel: Canvas;
+			--baui-chat-tint: Canvas;
 			--baui-pressed: Canvas;
 			--baui-pressed-panel: Canvas;
 			--baui-glass: Canvas;
