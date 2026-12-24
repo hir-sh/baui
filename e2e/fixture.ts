@@ -40,6 +40,13 @@ const checkOverflow = async (page: Page) => {
 
 export const checkState = async (page: Page) => {
 	await settle(page);
+	// WebKit still shows a middle step of a fade for up to two frames after its end. Axe would read that color.
+	await page.evaluate(
+		() =>
+			new Promise((done) => {
+				requestAnimationFrame(() => requestAnimationFrame(done));
+			}),
+	);
 	const { violations } = await new AxeBuilder({ page }).analyze();
 	expect(violations).toEqual([]);
 	await checkOverflow(page);

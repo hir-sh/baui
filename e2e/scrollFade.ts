@@ -45,19 +45,22 @@ const faded = async (area: Locator) => {
 /** The block in the area fades at an edge while more waits behind it, and shows its first and last line in full. */
 export const checkScrollFade = async (area: Locator) => {
 	const forced = await area.page().evaluate(() => matchMedia("(forced-colors: active)").matches);
-	const at = async (share: number) => {
+	const at = async (share: number, name: string, edges: string[]) => {
 		await area.evaluate((element, position) => {
 			const range = element.scrollHeight - element.clientHeight;
 			// A log that follows its newest message counts back from the end.
 			const start = getComputedStyle(element).flexDirection === "column-reverse" ? -range : 0;
 			element.scrollTop = start + range * position;
 		}, share);
-		return (await faded(area)).map((rows) => (rows > 1 ? "soft" : "hard"));
+		// The fade follows the scroll position one frame later, or more on a busy machine.
+		await expect
+			.poll(async () => (await faded(area)).map((rows) => (rows > 1 ? "soft" : "hard")), name)
+			.toEqual(edges);
 	};
 	const soft = forced ? "hard" : "soft";
-	expect(await at(0), "Top and bottom edge at the first line").toEqual(["hard", soft]);
-	expect(await at(0.5), "Top and bottom edge between the ends").toEqual([soft, soft]);
-	expect(await at(1), "Top and bottom edge at the last line").toEqual([soft, "hard"]);
+	await at(0, "Top and bottom edge at the first line", ["hard", soft]);
+	await at(0.5, "Top and bottom edge between the ends", [soft, soft]);
+	await at(1, "Top and bottom edge at the last line", [soft, "hard"]);
 };
 
 /** Every part of the focus ring that the area shows is painted in full at the top and bottom of the control. */
