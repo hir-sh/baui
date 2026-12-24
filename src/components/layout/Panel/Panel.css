@@ -68,6 +68,9 @@
 		--baui-hover-panel: var(--baui-accent-hover);
 		--baui-pressed: var(--baui-accent-hover);
 		--baui-pressed-panel: var(--baui-accent-hover);
+		--baui-glass: var(--baui-accent);
+		--baui-glass-hover: var(--baui-accent-hover);
+		--baui-glass-pressed: var(--baui-accent-hover);
 		--baui-switch-off: var(--baui-accent-pressed);
 		--baui-on-fill: var(--baui-accent-ink);
 		--baui-on-ink: var(--baui-accent-pressed);
@@ -91,6 +94,17 @@
 		& .baui-chip {
 			--baui-chip-ring: var(--baui-error-ring);
 			--baui-chip-gap: var(--baui-error-gap);
+		}
+
+		/* The text of a message is the accent's ink, so its fill is a dark step of the accent. */
+		& .baui-notice:where(:not(:empty)) {
+			background: var(--baui-on-ink, var(--baui-tone-surface));
+		}
+
+		@media (forced-colors: none) {
+			& .baui-notice:where(:not(:empty))::before {
+				background-color: var(--baui-on-fill, var(--baui-tone-solid));
+			}
 		}
 
 		/* Choice controls are an outline in the accent's ink when off and a fill in it when on. Besides it, only the error
