@@ -221,11 +221,14 @@ test("an error on a tinted panel stays red, and a panel inside keeps its quiet t
 	expect([await color("Inside error"), await color("Inside note")]).toEqual([red, muted]);
 });
 
-test("a secondary button stands out from a selected row on the page and in a panel", async ({ page }) => {
+test("a secondary button stands out from a row and a selected row, on the page and in a panel", async ({ page }) => {
+	await page.setViewportSize({ width: 800, height: 1400 });
 	await page.emulateMedia({ forcedColors: "none" });
 	const actions = h(Button, { variant: "secondary" }, "Reply");
-	const row = h(ListItem, { actions, href: "#digest", selected: true, title: "Weekly digest" });
-	const lists = [{}, { variant: "divided" as const }].map((props, key) => h(List, { ...props, key }, row));
+	const rows = [false, true].map((selected) =>
+		h(ListItem, { actions, href: "#digest", key: String(selected), selected, title: "Weekly digest" }),
+	);
+	const lists = [{}, { variant: "divided" as const }].map((props, key) => h(List, { ...props, key }, rows));
 	for (const theme of ["light", "dark"] as const) {
 		await openUI(page, h(Theme, { mode: theme }, lists, h(Panel, null, lists)), theme);
 		for (const button of await page.getByRole("button", { name: "Reply" }).all()) {

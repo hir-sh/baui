@@ -50,7 +50,7 @@
 	}
 
 	/* In the narrowest column the words take the room of the marker too. */
-	@container (width < 6rem) {
+	@container (width < 7rem) {
 		padding-inline-start: 0;
 
 		&::before,
