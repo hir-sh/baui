@@ -159,6 +159,7 @@
 		--baui-control-hover: initial;
 		--baui-control-pressed: initial;
 		--baui-badge-fill: initial;
+		--baui-chat-edge: initial;
 		--baui-view-track: var(--baui-view-panel);
 	}
 

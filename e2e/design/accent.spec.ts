@@ -11,6 +11,7 @@ import Product from "@/components/data/Product";
 import ProductList from "@/components/data/ProductList";
 import Alert from "@/components/feedback/Alert";
 import Tooltip from "@/components/feedback/Tooltip";
+import Checkbox from "@/components/forms/Checkbox";
 import Segmented from "@/components/forms/Segmented";
 import Theme from "@/components/foundations/Theme";
 import Panel from "@/components/layout/Panel";
@@ -193,4 +194,16 @@ test("a reply field on a hero panel shows its edge, its error and where the text
 		expect(focused.fill, `Focus in ${mode}`).not.toBe(rest.fill);
 		expect(contrast(focused.ring, focused.ground), `Focus ring in ${mode}`).toBeGreaterThanOrEqual(3);
 	}
+});
+
+test("pointing at a checkbox darkens its edge, also in a theme on a hero panel", async ({ page }) => {
+	const hovers = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+	await page.emulateMedia({ contrast: "no-preference", forcedColors: "none" });
+	const theme = h(Theme, { mode: "light" }, h(Checkbox, { label: "Gift wrap" }));
+	await openUI(page, h(Panel, { variant: "hero" }, theme), "light");
+	const box = page.getByRole("checkbox", { name: "Gift wrap" });
+	const edge = () => box.evaluate((element) => getComputedStyle(element).borderTopColor);
+	const rest = await edge();
+	await box.hover();
+	expect((await edge()) !== rest).toBe(hovers);
 });
