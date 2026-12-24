@@ -9,6 +9,7 @@ import Alert from "@/components/feedback/Alert";
 import Segmented from "@/components/forms/Segmented";
 import Theme from "@/components/foundations/Theme";
 import Panel from "@/components/layout/Panel";
+import Tabs from "@/components/navigation/Tabs";
 
 const options = ["Bristol", "Leeds", "York"].map((label) => ({ label, value: label }));
 const themes = ["light", "dark"] as const;
@@ -80,6 +81,24 @@ test("a view switch keeps readable labels on a hero panel, and on a panel and a 
 			expect(rest.readable, `${name} in ${mode}`).toBeGreaterThanOrEqual(4.5);
 			expect(chosen.readable, `Chosen on ${name} in ${mode}`).toBeGreaterThanOrEqual(4.5);
 			expect(contrast(chosen.fill, rest.fill), `Tile on ${name} in ${mode}`).toBeGreaterThan(3);
+		}
+	}
+});
+
+test("tabs keep readable names on a hero panel and on a panel inside it", async ({ page }) => {
+	await page.emulateMedia({ forcedColors: "none" });
+	const tabs = (name: string) =>
+		h(Tabs, {
+			"aria-label": name,
+			key: name,
+			items: ["Overview", "Shipping"].map((label) => ({ id: `${name}-${label}`, label, panel: label })),
+		});
+	for (const mode of themes) {
+		const panel = h(Panel, { variant: "hero" }, tabs("Hero"), h(Panel, null, tabs("Panel")));
+		await openUI(page, h(Theme, { mode }, panel), mode);
+		for (const tab of await page.locator("[role=tab] > span").all()) {
+			const { fill, inks } = await look(tab);
+			expect(contrast(inks[0] ?? "", fill), `${await tab.innerText()} in ${mode}`).toBeGreaterThanOrEqual(4.5);
 		}
 	}
 });
