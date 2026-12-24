@@ -9,7 +9,6 @@
 }
 
 .baui-dialog {
-	--baui-tile-fill: var(--baui-soft);
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--baui-gap);
 	inline-size: 30rem;

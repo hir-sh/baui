@@ -1,19 +1,24 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 // Overlays fade and slide in. Wait for the end of it before measuring sizes or colors. Endless motion such as a
-// spinner and fades that follow a scroll position never end, so those don't count. Needs scripts in the page.
+// spinner and fades that follow a scroll position never end, so those don't count. It asks again and again instead of
+// waiting inside the page, because promises in a page without scripts never settle in Firefox.
 export const settle = (page: Page) =>
-	page.evaluate(async () => {
-		const moving = document
-			.getAnimations()
-			.filter(
-				({ effect, playState, timeline }) =>
-					playState === "running" &&
-					timeline === document.timeline &&
-					effect?.getComputedTiming().endTime !== Infinity,
-			);
-		await Promise.allSettled(moving.map(async ({ finished }) => finished));
-	});
+	expect
+		.poll(() =>
+			page.evaluate(
+				() =>
+					document
+						.getAnimations()
+						.filter(
+							({ effect, playState, timeline }) =>
+								playState === "running" &&
+								timeline === document.timeline &&
+								effect?.getComputedTiming().endTime !== Infinity,
+						).length,
+			),
+		)
+		.toBe(0);
 
 export const bounds = async (locator: Locator) => {
 	await settle(locator.page());

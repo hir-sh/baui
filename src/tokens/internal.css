@@ -43,6 +43,15 @@
 
 	/* A hero panel sets a dark step of its accent, for fills below the accent's ink. Elsewhere there is none. */
 	--baui-on-ink: initial;
+	/* The most a menu grows to. It decides how far one moves to stay on screen, and a popover sets its own. */
+	--baui-overlay-size: min(20rem, 100vw - var(--baui-space-32));
+
+	/* A menu's corner follows its rows from the inside out, and every overlay beside a control shares it. */
+	--baui-overlay-inset: min(var(--baui-space-10), 2.6vw);
+	--baui-overlay-radius: calc(var(--baui-row-radius) + var(--baui-overlay-inset) * var(--baui-corner-scale));
+
+	/* Dialogs and drawers: 24px on a phone, else 32px. Large text on a phone needs the width more than the frame does. */
+	--baui-dialog-pad: min(clamp(1.25rem, 6.2vw, 2rem), 7.5vw);
 
 	/* The check in a box or a picked chip. */
 	--baui-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg>");
@@ -119,6 +128,7 @@
 	.baui-dialog,
 	.baui-popover,
 	.baui-menu,
+	.baui-overlay,
 	.baui-suggest-popup,
 	.baui-command-palette,
 	.baui-toast,
