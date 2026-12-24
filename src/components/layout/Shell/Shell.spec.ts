@@ -3,6 +3,11 @@ import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Button from "@/components/actions/Button";
+import Dialog from "@/components/feedback/Dialog";
+import Navbar from "@/components/navigation/Navbar";
+import NavbarLink from "@/components/navigation/NavbarLink";
+
 import Shell from "./Shell";
 
 test("centers the capped page with equal gutters on wide screens", async ({ colorScheme, page }) => {
@@ -14,4 +19,14 @@ test("centers the capped page with equal gutters on wide screens", async ({ colo
 	expect(shell.left).toBeCloseTo(1800 - shell.right, 0);
 	expect(content.left).toBeGreaterThan(shell.left);
 	expect(content.left - shell.left).toBeCloseTo(shell.right - content.right, 0);
+});
+
+test("on a phone a plain dialog covers the bar at the bottom", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	const bar = h(Navbar, { "aria-label": "Shop" }, h(NavbarLink, { active: true, href: "#home" }, "Home"));
+	const dialog = h(Dialog, { footer: h(Button, null, "Save"), heading: "New event", open: true }, "Paint the shelf");
+	await openUI(page, h(Shell, null, dialog, bar), colorScheme);
+	const save = page.getByRole("button", { name: "Save" });
+	await save.click();
+	await expect(save).toBeFocused();
 });
