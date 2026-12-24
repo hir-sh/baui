@@ -49,11 +49,11 @@
 	}
 }
 
-/* The corner follows the box inside. */
+/* The corner follows the box inside, or the round track of a switch. */
 .baui-choice:where(:not(.baui-segmented *)),
 .baui-choice-field:where(:has(> small)) {
 	--baui-shape-inset: var(--baui-choice-inset);
-	--baui-shape-inner: var(--baui-space-5);
+	--baui-shape-inner: var(--baui-choice-curve, var(--baui-space-5));
 	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
 }
@@ -111,6 +111,7 @@
 
 	&:has([role="switch"]) {
 		--baui-choice-indent: var(--baui-choice-inset);
+		--baui-choice-curve: calc(var(--baui-choice-control) / 2);
 	}
 
 	/* Less side padding on narrow phones with large text. One step, so all rows in a column keep the same corner. */
