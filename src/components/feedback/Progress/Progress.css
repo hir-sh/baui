@@ -77,7 +77,8 @@
 			}
 
 			@media (prefers-reduced-motion: no-preference) {
-				background: linear-gradient(var(--baui-gauge-fill) 0 0) -50% 0 / 35% 100% no-repeat var(--baui-track);
+				background: linear-gradient(90deg, transparent, var(--baui-gauge-fill) 25% 75%, transparent) -50% 0 /
+					35% 100% no-repeat var(--baui-track);
 				animation: baui-sweep var(--baui-wait) ease-in-out infinite;
 			}
 		}

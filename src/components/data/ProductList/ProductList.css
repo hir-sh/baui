@@ -33,7 +33,7 @@
 		--baui-bleed: 0rem;
 		grid-template-rows: auto auto minmax(6rem, 1fr) auto;
 		grid-template-columns: none;
-		grid-auto-columns: min(100%, max(9.75rem, 50% - var(--baui-gap)));
+		grid-auto-columns: min(100%, max(8rem, 50% - var(--baui-gap) / 2));
 		grid-auto-flow: column;
 		row-gap: 0;
 		padding-inline: var(--baui-bleed);

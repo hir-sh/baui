@@ -1,3 +1,4 @@
+import { bounds } from "@e2e/bounds";
 import { checkTarget } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -75,4 +76,18 @@ test("shows two or four columns on larger screens without a comparison control",
 	expect(await rows()).toBe(2);
 	await page.setViewportSize({ width: 1280, height: 800 });
 	expect(await rows()).toBe(1);
+});
+
+test("tiles have one height in every row, also where only some show a change", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 700, height: 700 });
+	const trend = { direction: "up", label: "More than last week", value: "8.2%" } as const;
+	const tiles = ["Revenue", "Orders", "Customers", "Conversion"].map((label, index) =>
+		h(Metric, { key: label, label, value: "120", ...(index === 0 && { trend }) }),
+	);
+	await openUI(page, h(MetricGrid, { "aria-label": "Performance", compareLabel: "Compare all" }, tiles), colorScheme);
+	const measured = page.locator(".baui-metric > div");
+	await expect(measured).toHaveCount(4);
+	const boxes = await Promise.all((await measured.all()).map(async (tile) => bounds(tile)));
+	expect(new Set(boxes.map(({ top }) => Math.round(top))).size, "Two rows").toBe(2);
+	expect(new Set(boxes.map(({ height }) => Math.round(height))).size, "One height").toBe(1);
 });
