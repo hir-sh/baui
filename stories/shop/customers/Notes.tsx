@@ -1,6 +1,6 @@
 import * as Ui from "../../../src";
 import { useShop } from "../shop";
-import { useText } from "../text";
+import { now, useText } from "../text";
 import type { Person } from "./person";
 
 export const Notes = ({ person }: { person: Person }) => {
@@ -13,7 +13,7 @@ export const Notes = ({ person }: { person: Person }) => {
 				<Ui.Heading id="notes-title">{say("Notes for the team", "ملاحظات للفريق")}</Ui.Heading>
 				{own.map(({ id, text }) => (
 					<Ui.Text key={id}>
-						{text} <small>{time(580)}</small>
+						{text} <small>{time(now)}</small>
 					</Ui.Text>
 				))}
 				{person.id === 0 && (

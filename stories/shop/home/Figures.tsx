@@ -1,8 +1,9 @@
 import * as Ui from "../../../src";
 import { customerOf } from "../data/customers";
+import type { Order } from "../data/order";
 import { productOf } from "../data/products";
 import { reviews } from "../data/reviews";
-import { average, between, change } from "../data/stats";
+import { average, change, spans } from "../data/stats";
 import { icon, useTrend } from "../parts";
 import { useText } from "../text";
 
@@ -36,11 +37,9 @@ export const Praise = () => {
 export const Figure = ({ kind }: { kind: "orders" | "value" }) => {
 	const { count, money, say } = useText();
 	const trend = useTrend();
-	const measure = (from: number, to: number) => {
-		const list = between(from, to);
-		return kind === "orders" ? list.length : average(list);
-	};
-	const [current, before] = [measure(-27, 0), measure(-55, -28)];
+	const month = spans("month");
+	const measure = (list: readonly Order[]) => (kind === "orders" ? list.length : average(list));
+	const [current, before] = [measure(month.now), measure(month.before)];
 	return (
 		<Ui.Metric
 			label={

@@ -29,10 +29,46 @@ const amounts = (locale: string) => {
 	};
 };
 
-const texts = (arabic: boolean) => {
-	const locale = arabic ? "ar-EG" : "en-GB";
+/** Days, months and times. A day is counted from today. */
+const calendar = (locale: string) => {
 	const dates = (options: Intl.DateTimeFormatOptions) =>
 		new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options });
+	const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+	const day = dates({ day: "numeric", month: "short" });
+	const past = dates({ day: "numeric", month: "short", year: "numeric" });
+	const date = dates({ day: "numeric", month: "long", year: "numeric" });
+	const weekday = dates({ weekday: "long" });
+	const month = dates({ month: "short" });
+	const clock = dates({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+	/** Today and yesterday by name, the last days by weekday, everything before by date, with the year once it is over. */
+	const near = (value: number) => {
+		if (value > -2 && value < 2) {
+			return relative.format(value, "day");
+		}
+		const at = dateOf(value);
+		if (value > -7 && value < 7) {
+			return weekday.format(at);
+		}
+		return (at.getUTCFullYear() === dateOf(0).getUTCFullYear() ? day : past).format(at);
+	};
+	return {
+		day: (value: number) => day.format(dateOf(value)),
+		date: (value: number) => date.format(dateOf(value)),
+		days: (from: number, to: number) => day.formatRange(dateOf(from), dateOf(to)),
+		weekday: (value: number) => weekday.format(dateOf(value)),
+		month: (value: number) => month.format(dateOf(value)),
+		time: (minutes: number) => clock.format(dateOf(0, minutes)),
+		near,
+		/** The same with a capital letter, for a line of its own. */
+		when: (value: number) => {
+			const name = near(value);
+			return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+		},
+	};
+};
+
+const texts = (arabic: boolean) => {
+	const locale = arabic ? "ar-EG" : "en-GB";
 	const plain = new Intl.NumberFormat(locale);
 	const code = new Intl.NumberFormat(locale, { useGrouping: false });
 	const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
@@ -42,20 +78,14 @@ const texts = (arabic: boolean) => {
 		signDisplay: "exceptZero",
 	});
 	const rules = new Intl.PluralRules(locale);
-	const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 	const lists = new Intl.ListFormat(locale);
-	const day = dates({ day: "numeric", month: "short" });
-	const past = dates({ day: "numeric", month: "short", year: "numeric" });
-	const date = dates({ day: "numeric", month: "long", year: "numeric" });
-	const weekday = dates({ weekday: "long" });
-	const month = dates({ month: "short" });
-	const clock = dates({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 	return {
 		arabic,
 		locale,
 		say: (en: string, ar: string) => (arabic ? ar : en),
 		of: ([en, ar]: Pair) => (arabic ? ar : en),
 		...amounts(locale),
+		...calendar(locale),
 		count: (value: number) => plain.format(value),
 		code: (value: number) => code.format(value),
 		percent: (share: number) => percent.format(share),
@@ -67,24 +97,6 @@ const texts = (arabic: boolean) => {
 		plural: (value: number, en: Forms, ar: Forms) => {
 			const forms = arabic ? ar : en;
 			return (forms[rules.select(value)] ?? forms.other).replace("#", plain.format(value));
-		},
-		day: (value: number) => day.format(dateOf(value)),
-		date: (value: number) => date.format(dateOf(value)),
-		days: (from: number, to: number) => day.formatRange(dateOf(from), dateOf(to)),
-		weekday: (value: number) => weekday.format(dateOf(value)),
-		month: (value: number) => month.format(dateOf(value)),
-		time: (minutes: number) => clock.format(dateOf(0, minutes)),
-		/** Today and yesterday by name, the last days by weekday, everything before by date, with the year once it is over. */
-		when: (value: number) => {
-			if (value > -2 && value < 2) {
-				const name = relative.format(value, "day");
-				return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
-			}
-			const at = dateOf(value);
-			if (value > -7 && value < 7) {
-				return weekday.format(at);
-			}
-			return (at.getUTCFullYear() === dateOf(0).getUTCFullYear() ? day : past).format(at);
 		},
 	};
 };

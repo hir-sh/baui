@@ -14,12 +14,7 @@ export const Notifications = () => {
 	const [praise] = reviews;
 	const low = useLow();
 	return (
-		<Ui.Popover
-			aria-label={say("Notifications", "الإشعارات")}
-			className="shop-popover"
-			id="notifications"
-			side="top"
-		>
+		<Ui.Popover aria-label={say("Notifications", "الإشعارات")} id="notifications" side="top">
 			<Ui.Stack>
 				<Ui.Heading>{say("What is new", "الجديد")}</Ui.Heading>
 				<Ui.List variant="divided">

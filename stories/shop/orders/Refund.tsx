@@ -24,7 +24,7 @@ export const Refund = ({ onClose, open, order, returnFocus }: RefundProps) => {
 		onClose();
 	};
 	const save = (data: FormData) => {
-		const amount = Number(textOf(data, "amount"));
+		const amount = Math.round(Number(textOf(data, "amount")) * 100) / 100;
 		if (!(amount > 0 && amount <= paid)) {
 			const most = price(paid);
 			setError(say(`Enter an amount up to ${most}.`, `أدخل مبلغًا لا يزيد على ${most}.`));

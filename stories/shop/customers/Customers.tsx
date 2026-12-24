@@ -9,7 +9,7 @@ import { Profile } from "./Profile";
 export const Customers = () => {
 	const { say } = useText();
 	const { id } = useRoute();
-	const beside = useRoom(62);
+	const beside = useRoom("split");
 	const person =
 		customers.find((item) => String(item.id) === id) ?? customers.find((item) => item.id === customerOf(0).id);
 	return (

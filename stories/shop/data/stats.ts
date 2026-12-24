@@ -1,10 +1,10 @@
-import type { Pair } from "../text";
+import { dateOf, type Pair } from "../text";
 import { type Country, customerOf } from "./customers";
 import { type Channel, firstDay, type Order, sum } from "./order";
 import { orders } from "./orders";
 import { type Group, type Product, products } from "./products";
 
-export const between = (from: number, to: number) => orders.filter(({ day }) => day >= from && day <= to);
+const between = (from: number, to: number) => orders.filter(({ day }) => day >= from && day <= to);
 
 export const revenue = (list: readonly Order[]) => list.reduce((total, order) => total + order.total, 0);
 export const pieces = (list: readonly Order[]) =>
@@ -50,12 +50,14 @@ export const salesOver = (range: Range) => {
 	return series(1 - days, 0, step).map((part, index) => ({ ...part, comparison: before[index]?.value ?? null }));
 };
 
-const monthStart = (back: number) => (Date.UTC(2026, 11 - back, 1) - Date.UTC(2026, 11, 14)) / 86_400_000;
+const today = dateOf(0);
+const monthStart = (back: number) =>
+	(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - back, 1) - today.getTime()) / 86_400_000;
 
 /** The last months, the current one last. */
-export const months = (count: number, skip = 0) =>
+export const months = (count: number) =>
 	Array.from({ length: count }, (_, index) => {
-		const back = count - 1 - index + skip;
+		const back = count - 1 - index;
 		const from = Math.max(monthStart(back), firstDay);
 		return { from, orders: between(from, back ? monthStart(back - 1) - 1 : 0) };
 	});
@@ -117,7 +119,8 @@ export const weekly = (product: Product, weeks = 12) =>
 
 /** How many days the stock lasts when it sells as fast as in the last four weeks. */
 export const daysLeft = (product: Product, stock: number) => {
-	const perDay = sold(product, -27, 0) / 28;
+	const { days } = ranges.month;
+	const perDay = sold(product, 1 - days, 0) / days;
 	return perDay ? Math.floor(stock / perDay) : Number.POSITIVE_INFINITY;
 };
 
@@ -143,7 +146,7 @@ export const firstOrders = (list: readonly Order[]) =>
 
 /** Everybody who ordered, the most valuable customers first. */
 export const customers = [...byCustomer]
-	.map(([id, list]) => ({ ...customerOf(id), orders: list, value: revenue(list), last: list[0]?.day ?? 0 }))
+	.map(([id, list]) => ({ ...customerOf(id), orders: list, value: revenue(list) }))
 	.toSorted((a, b) => b.value - a.value);
 
 // Out of a hundred visitors about two order. The steps before follow from the orders of the time.

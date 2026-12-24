@@ -1,6 +1,6 @@
 import * as Ui from "../../../src";
 import { imageOf, picture } from "../data/products";
-import { bestSellers, between, daysLeft } from "../data/stats";
+import { bestSellers, daysLeft, spans } from "../data/stats";
 import { useShop } from "../shop";
 import { useText } from "../text";
 
@@ -58,7 +58,7 @@ export const LowStock = () => {
 
 export const Best = () => {
 	const { of, plural, say } = useText();
-	const [best] = bestSellers(between(-27, 0));
+	const [best] = bestSellers(spans("month").now);
 	if (!best) {
 		return undefined;
 	}
