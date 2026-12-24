@@ -179,6 +179,15 @@
 	}
 }
 
+/* With nothing at its end, the second line is as wide in every record, so bars in it compare. */
+@container (15.5rem <= width < 44rem) {
+	.baui-table[data-compact]:where(:not([data-compact="false"]))
+		:where(tr:not(:has(> :is([data-cell="status"], [data-cell="date"], [data-cell="actions"]))))
+		> [data-cell="secondary"] {
+		grid-column-end: -1;
+	}
+}
+
 /* Keep a date that sorts the table or has an action. In a record it ends the last line. */
 @container (width < 57rem) {
 	.baui-table[data-compact="controls"]:has(
