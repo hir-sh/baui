@@ -6,7 +6,8 @@ test("Color checks pass one hero and paired tints and name the rest", async ({ p
 		new URL("./tints.css", import.meta.url),
 		new URL("../../src/tokens/theme.css", import.meta.url),
 		new URL("../../src/tokens/tones.css", import.meta.url),
-		// Tones reuse the status fills and inks from records.css.
+		new URL("../../src/tokens/internal.css", import.meta.url),
+		// Tones reuse the status fills and inks from records.css and two solids from internal.css.
 		new URL("../../src/tokens/records.css", import.meta.url),
 		new URL("../../src/components/foundations/VisuallyHidden/VisuallyHidden.css", import.meta.url),
 	]);
