@@ -10,11 +10,6 @@
 	--baui-tile-fill: var(--baui-soft);
 }
 
-/* A hero panel sets its own ink, so an overlay inside it takes its fill too. */
-.baui-panel[data-variant="hero"] {
-	--baui-overlay: var(--baui-panel);
-}
-
 /* Popover and Menu stack their content. Closed, the browser hides them. */
 :is(.baui-menu, .baui-popover):popover-open {
 	display: grid;
