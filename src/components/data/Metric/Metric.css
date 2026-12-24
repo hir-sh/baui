@@ -67,7 +67,6 @@
 
 	&[data-tone="neutral"] > div {
 		background: var(--baui-panel);
-		box-shadow: var(--baui-shadow);
 	}
 
 	/* On a panel it is part of the panel: plain text, with the change beside the number where both fit. One with a
@@ -82,7 +81,6 @@
 		background: none;
 		border: 0;
 		border-radius: 0;
-		box-shadow: none;
 	}
 
 	& dt {

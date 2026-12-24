@@ -131,5 +131,10 @@ for (const dir of ["ltr", "rtl"]) {
 		const title = await measure(page.getByRole("heading", { name: "Top products" }));
 		const tile = await measure(list.getByRole("listitem").first());
 		expect(tile.start).toBeCloseTo(title.start, 0);
+		const second = await measure(list.getByRole("listitem").nth(1));
+		expect(second.end, "Two whole tiles").toBeLessThanOrEqual(frame.end - 8);
+		expect((await measure(list.getByRole("listitem").nth(2))).start, "The next one shows").toBeLessThan(
+			frame.end - 4,
+		);
 	});
 }
