@@ -1,12 +1,9 @@
-import { Calendar as AgentsCalendarScreen } from "@stories/agents/Calendar";
-import { Agent, Post } from "@stories/agents/Detail";
-import { Home } from "@stories/agents/Home";
-import { Inbox } from "@stories/agents/Inbox";
 import { AllComponents as Parts } from "@stories/all/AllComponents";
 import * as ar from "@stories/arabic";
 import { example, translated } from "@stories/example";
 import { Store } from "@stories/forma/Store";
 import { overview } from "@stories/layout";
+import { Shop } from "@stories/shop/Shop";
 
 import Heading from "@/components/foundations/Heading";
 import Dashboard from "@/components/layout/Dashboard";
@@ -29,23 +26,12 @@ export const Forma = {
 /** The same store in Arabic, right to left, with Arabic digits, dates and plural forms. */
 export const FormaArabic = { ...Forma, name: "Forma Arabic", globals: { direction: "rtl" } };
 
-/** An example content-agents dashboard: what needs you, what comes next and how the agents are doing. */
-export const AgentsHome = { render: () => <Home /> };
-
-/** The same home on a day an agent stopped, with a message above the dock. */
-export const AgentsStopped = { render: () => <Home stopped /> };
-
-/** Conversations beside the open one, with the agent's held draft. */
-export const AgentsInbox = { render: () => <Inbox /> };
-
-/** The month and a day of planned posts, runs and holidays, tinted by kind. */
-export const AgentsCalendar = { render: () => <AgentsCalendarScreen /> };
-
-/** One agent with its pause, focus, switch, numbers and runs. */
-export const AgentsAgent = { render: () => <Agent /> };
-
-/** One post with its slides, caption and the approve sheet. */
-export const AgentsPost = { render: () => <Post /> };
+/** The back office of a furniture shop. */
+export const FormaShop = {
+	render: (_args: object, { globals }: { globals: Record<string, unknown> }) => (
+		<Shop locale={globals["direction"] === "rtl" ? "ar" : "en"} />
+	),
+};
 
 /** The own example of every public component on one page. The direction toolbar switches to the Arabic ones. */
 export const AllComponents = {

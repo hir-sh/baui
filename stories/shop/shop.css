@@ -1,0 +1,101 @@
+@font-face {
+	font-family: "Forma Sans";
+	font-weight: 100 1000;
+	src: url("../assets/forma/dm-sans.woff2") format("woff2");
+	font-display: swap;
+}
+
+.shop {
+	--baui-body-font: "Forma Sans", system-ui, sans-serif;
+	--baui-display-font: var(--baui-body-font);
+	font-family: var(--baui-body-font);
+
+	/* Arabic falls back to a system font, which has no weight between regular and bold. */
+	&:lang(ar) {
+		--baui-weight-580: 700;
+	}
+}
+
+.shop-logo {
+	inline-size: 1.65rem;
+	fill: currentcolor;
+}
+
+.shop-wordmark {
+	font-size: 1.35rem;
+	font-weight: 640;
+	letter-spacing: -0.03em;
+}
+
+.shop-head {
+	min-block-size: var(--baui-target);
+}
+
+@media (width < 39rem) {
+	.shop-desk,
+	.shop-sidebar {
+		display: none;
+	}
+}
+
+@media (width >= 39rem) {
+	.shop-dock,
+	.shop-phone {
+		display: none;
+	}
+}
+
+/* A product on its tint, as on the tiles. Lists and tables give the picture its size and corner. */
+.shop-thumb {
+	background: var(--baui-tone-surface);
+}
+
+.shop-number {
+	inline-size: 6.5rem;
+}
+
+/* What a message shows keeps its distance from the words. */
+.shop-attached {
+	margin-block-start: var(--baui-space-8);
+}
+
+.shop-photo {
+	display: block;
+	inline-size: min(15rem, 100%);
+	aspect-ratio: 1;
+	object-fit: contain;
+	background: var(--baui-lavender);
+	border-radius: 1.25rem;
+}
+
+/* One day of the opening hours: its switch, then when the shop opens and closes. */
+.shop-hours {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+	gap: var(--baui-space-8) var(--baui-space-20);
+	align-items: center;
+	min-block-size: var(--baui-target);
+
+	@container (width < 28rem) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.shop-times {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--baui-space-8);
+}
+
+/* The hours of a day stand in a column of their own. */
+.shop-time {
+	inline-size: 3.25rem;
+	font-size: var(--baui-text-md);
+	font-variant-numeric: tabular-nums;
+	color: var(--baui-mute);
+}
+
+/* Arrows to what comes next follow the reading direction. */
+.shop :has(> [href$="#arrow"]):dir(rtl) {
+	scale: -1 1;
+}

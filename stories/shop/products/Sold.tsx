@@ -1,0 +1,43 @@
+import * as Ui from "../../../src";
+import type { Product } from "../data/products";
+import { change, series, sold } from "../data/stats";
+import { Card, useTrend } from "../parts";
+import { useText } from "../text";
+
+export const Sales = ({ product }: { product: Product }) => {
+	const { count, day, days, say } = useText();
+	const trend = useTrend();
+	const weeks = series(-83, 0, 7, (list) =>
+		list.reduce(
+			(total, { lines }) =>
+				total +
+				lines.filter((line) => line.product.id === product.id).reduce((sum, { pieces }) => sum + pieces, 0),
+			0,
+		),
+	);
+	const [total, before] = [sold(product, -83, 0), sold(product, -167, -84)];
+	return (
+		<Card id="sold" title={say("Sold in 12 weeks", "المبيع خلال ١٢ أسبوعًا")}>
+			<Ui.Metric
+				label={<Ui.VisuallyHidden>{say("Pieces", "القطع")}</Ui.VisuallyHidden>}
+				tone="neutral"
+				trend={trend(change(total, before))}
+				value={count(total)}
+			/>
+			<Ui.Chart
+				caption={say("Pieces sold each week", "القطع المباعة كل أسبوع")}
+				columnLabel={say("Week", "الأسبوع")}
+				data={weeks.map(({ from, to, value }) => ({ label: days(from, to), tickLabel: day(from), value }))}
+				detailsLabel={say("Show all numbers", "عرض كل الأرقام")}
+				formatValue={count}
+				summary={say(
+					`${count(total)} pieces now, ${count(before)} in the twelve weeks before.`,
+					`${count(total)} قطعة الآن مقابل ${count(before)} في الأسابيع الاثني عشر السابقة.`,
+				)}
+				valueLabel={say("Pieces", "القطع")}
+				variant="bar"
+				overview
+			/>
+		</Card>
+	);
+};
