@@ -4,6 +4,8 @@ import { openUI } from "@e2e/ui";
 import { createElement as h, type ReactNode } from "react";
 
 import Button from "@/components/actions/Button";
+import Badge from "@/components/data/Badge";
+import Icon from "@/components/foundations/Icon";
 
 import Tile from "./Tile";
 
@@ -91,6 +93,26 @@ test("shows a tick beside the title that differs from the empty circle without c
 	const [circle, title] = await Promise.all([bounds(tick("Open")), textBounds(page.getByText("Open"))]);
 	expect(circle.left).toBeGreaterThan(title.right);
 	expect((circle.top + circle.bottom) / 2).toBeCloseTo((title.top + title.bottom) / 2, -1);
+});
+
+test("keeps large words and their title clear of the tick, also beside a picture", async ({ colorScheme, page }) => {
+	const title = "Noise cancelling headphones, blue edition";
+	const badge = h(Badge, { icon: h(Icon, null, h("path", { d: "M5 12h14" })) }, "Paid");
+	const tile = h(Tile, {
+		image,
+		pressed: false,
+		title,
+		value: h("span", null, "$1,249.00 for a pair of them ", badge),
+	});
+	for (const dir of ["ltr", "rtl"]) {
+		await openUI(page, box("22rem", tile), colorScheme, dir);
+		const circle = inline(await bounds(page.locator(".baui-tile-tick")), dir);
+		for (const text of [title, /for a pair/u]) {
+			const words = inline(await textBounds(page.getByText(text)), dir);
+			expect(words.end, String(text)).toBeLessThanOrEqual(circle.start);
+		}
+	}
+	await expect(page.locator(".baui-badge svg"), "Only the tick waits for a press").toHaveCSS("opacity", "1");
 });
 
 test("fits a narrow phone with large text", async ({ colorScheme, page }) => {
