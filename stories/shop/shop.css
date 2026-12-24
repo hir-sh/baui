@@ -1,19 +1,6 @@
-@font-face {
-	font-family: "Forma Sans";
-	font-weight: 100 1000;
-	src: url("../assets/forma/dm-sans.woff2") format("woff2");
-	font-display: swap;
-}
-
-.shop {
-	--baui-body-font: "Forma Sans", system-ui, sans-serif;
-	--baui-display-font: var(--baui-body-font);
-	font-family: var(--baui-body-font);
-
-	/* Arabic falls back to a system font, which has no weight between regular and bold. */
-	&:lang(ar) {
-		--baui-weight-580: 700;
-	}
+/* Arabic falls back to a system font, which has no weight between regular and bold. */
+.shop:lang(ar) {
+	--baui-weight-580: 700;
 }
 
 .shop-logo {
