@@ -37,6 +37,7 @@
 	/* A soft gradient from a light to the full tint. */
 	&[data-tone]:where(:not([data-variant="pending"], [data-variant="hero"])) {
 		--baui-tint: var(--baui-tone-surface);
+		--baui-ground: var(--baui-tint);
 		background: linear-gradient(
 			150deg,
 			color-mix(in srgb, var(--baui-tint) 55%, var(--baui-panel)),
@@ -53,9 +54,11 @@
 		--baui-tint: var(--baui-lavender);
 	}
 
-	/* Text on a tint is ink, the quiet lines too. */
+	/* Text on a tint is ink, the quiet lines too. Errors stay red, and a panel or overlay inside keeps its own colors. */
 	&[data-tone]:not([data-variant="pending"], [data-variant="hero"])
-		:where(small, .baui-panel-subtitle, .baui-text[data-tone="muted"]) {
+		:where(small:not([role="alert"]), .baui-panel-subtitle, .baui-text[data-tone="muted"]):where(
+			:not(.baui-panel :is(.baui-panel, .baui-dialog, .baui-popover, .baui-menu) *)
+		) {
 		color: inherit;
 	}
 
@@ -80,6 +83,7 @@
 		--baui-error-ring: var(--baui-accent-red);
 		--baui-error-ink: var(--baui-accent-ink);
 		--baui-error-gap: var(--baui-accent);
+		--baui-ground: var(--baui-accent);
 		color: var(--baui-ink);
 		background: var(--baui-accent);
 

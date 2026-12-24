@@ -19,7 +19,7 @@
 	letter-spacing: var(--baui-tracking);
 	overflow-wrap: anywhere;
 	color-scheme: light;
-	background-color: var(--baui-panel);
+	background-color: var(--baui-ground);
 
 	& :where(h1, h2, h3, h4, h5, h6, p, figure, ul, ol, dl, dd, fieldset) {
 		margin: 0;

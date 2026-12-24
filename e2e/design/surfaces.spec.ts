@@ -8,13 +8,17 @@ import { createElement as h } from "react";
 import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
 import Badge from "@/components/data/Badge";
+import List from "@/components/data/List";
+import ListItem from "@/components/data/ListItem";
 import Toast from "@/components/feedback/Toast";
+import Field from "@/components/forms/Field";
+import Input from "@/components/forms/Input";
 import Text from "@/components/foundations/Text";
 import Theme from "@/components/foundations/Theme";
 import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
 
-test("quiet fills stand out from the page, a panel and a card in a tone", async ({ colorScheme, page }) => {
+test("quiet fills stand out from the page, a theme, a panel and a card in a tone", async ({ colorScheme, page }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
 	// Forced colors drop fills and draw a border instead.
 	await page.emulateMedia({ forcedColors: "none" });
@@ -33,6 +37,8 @@ test("quiet fills stand out from the page, a panel and a card in a tone", async 
 		h(Panel, null, controls),
 		h(Panel, { tone: "mint" }, controls),
 		h(Panel, null, h(Theme, { mode: "dark" }, controls)),
+		h(Theme, null, controls),
+		h(Theme, { mode: "dark" }, controls, h(Panel, null, controls)),
 	);
 	await openUI(page, surfaces, colorScheme);
 	for (const [index, surface] of (await page.locator(".controls").all()).entries()) {
@@ -108,5 +114,41 @@ test("a toast is dark on light and dark pages, and its action stands out", async
 		expect(distance(fill, await painted(page, left - 8, middle)), `${theme} page`).toBeGreaterThan(20);
 		const undo = await bounds(page.getByRole("button", { name: "Undo" }));
 		expect(distance(await painted(page, undo.left + 8, middle), fill), `${theme} action`).toBeGreaterThan(20);
+	}
+});
+
+test("an error on a tinted panel stays red, and a panel inside keeps its quiet text", async ({ colorScheme, page }) => {
+	await page.emulateMedia({ forcedColors: "none" });
+	const content = (name: string) => [
+		h(Field, { children: (props) => h(Input, props), error: `${name} error`, key: "field", label: name }),
+		h("small", { key: "note" }, `${name} note`),
+	];
+	const inside = h(Panel, null, content("Inside"));
+	await openUI(
+		page,
+		h("div", null, h(Panel, null, content("Plain")), h(Panel, { tone: "mint" }, content("Tinted"), inside)),
+		colorScheme,
+	);
+	const color = (text: string) => page.getByText(text).evaluate((element) => getComputedStyle(element).color);
+	const [red, muted] = [await color("Plain error"), await color("Plain note")];
+	expect(red).not.toBe(muted);
+	expect(await color("Tinted error")).toBe(red);
+	expect(await color("Tinted note")).not.toBe(muted);
+	expect([await color("Inside error"), await color("Inside note")]).toEqual([red, muted]);
+});
+
+test("a secondary button stands out from a selected row on the page and in a panel", async ({ page }) => {
+	await page.emulateMedia({ forcedColors: "none" });
+	const actions = h(Button, { variant: "secondary" }, "Reply");
+	const row = h(ListItem, { actions, href: "#digest", selected: true, title: "Weekly digest" });
+	const lists = [{}, { variant: "divided" as const }].map((props, key) => h(List, { ...props, key }, row));
+	for (const theme of ["light", "dark"] as const) {
+		await openUI(page, h(Theme, { mode: theme }, lists, h(Panel, null, lists)), theme);
+		for (const button of await page.getByRole("button", { name: "Reply" }).all()) {
+			const { height, left, top } = await bounds(button);
+			const inside = await painted(page, left + 8, top + height / 2);
+			const outside = await painted(page, left - 4, top + height / 2);
+			expect(distance(inside, outside), theme).toBeGreaterThan(8);
+		}
 	}
 });

@@ -74,6 +74,9 @@
 	--baui-solid-amber: light-dark(#b06f05, #f2b04a);
 	--baui-solid-red: light-dark(#cf3f30, #ff7b69);
 
+	/* What the page is painted with. Panels and overlays set the color that they are painted with. */
+	--baui-ground: var(--baui-canvas);
+
 	/* What is left of a bar or ring, a shade of the text around it, so it is visible on any surface. */
 	--baui-track: color-mix(in srgb, currentcolor 14%, transparent);
 
@@ -135,6 +138,7 @@
 ) {
 	&,
 	& :where(.baui, [data-theme]) {
+		--baui-ground: var(--baui-panel);
 		--baui-control: initial;
 		--baui-control-hover: initial;
 		--baui-control-pressed: initial;

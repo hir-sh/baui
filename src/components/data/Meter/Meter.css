@@ -69,7 +69,7 @@
 			inset-inline-start: -4px;
 			inline-size: 6px;
 			content: "";
-			border: 0 solid var(--baui-panel);
+			border: 0 solid var(--baui-ground);
 			border-inline-width: 2px;
 		}
 	}
