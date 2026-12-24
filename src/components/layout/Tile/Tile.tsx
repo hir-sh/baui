@@ -12,39 +12,31 @@ import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
 import type { ToneName } from "@/shared/tones";
 
-type TileProps = Omit<ComponentPropsWithRef<"section">, "title"> & {
-	/** Stands at the bottom: a Button, or a short line such as "76 sold". Keep it free of controls when the whole tile is a link or a button. */
-	children?: ReactNode;
-	/** Supporting line under the title. */
-	description?: ReactNode;
-	/** Makes the whole tile a link, named by all its text. */
-	href?: string;
-	/** Decorative picture URL. A cutout with a transparent background suits a tint. */
-	image?: string;
-	/** Beside the text in the lower end corner, or below the text for a large picture in a tall tile. */
-	imagePosition?: "beside" | "below";
-	/** Level of the title in the page outline. It looks the same on every level. */
-	headingLevel?: 2 | 3 | 4;
-	/** Makes the whole tile a button when there is no href. With href it runs too, so a client router can take over the link. */
-	onClick?: MouseEventHandler<HTMLElement> | undefined;
-	/** Makes the whole tile a toggle button with a round tick, such as for ticking off products to pack. Change it in onClick. */
-	pressed?: boolean;
-	/** Tints the tile. Leave it out for a white one. */
-	tone?: ToneName;
-	/** First line, such as a product or a task. */
-	title: ReactNode;
-	/** One large number or a few large words under the title, with a Badge if needed. */
-	value?: ReactNode;
-};
-
-// A space keeps the parts of a link's or button's name apart. The grid drops it.
-const part = (children: ReactNode, className: string) =>
-	filled(children) && (
-		<>
-			{" "}
-			<span className={className}>{children}</span>
-		</>
-	);
+type TileProps = Omit<ComponentPropsWithRef<"section">, "title"> &
+	Pick<ComponentPropsWithRef<"a">, "download" | "rel" | "target"> & {
+		/** Stands at the bottom: a Button, or a short line such as "76 sold". Keep it free of controls when the whole tile is a link or a button. */
+		children?: ReactNode;
+		/** Supporting line under the title. */
+		description?: ReactNode;
+		/** Makes the whole tile a link, named by all its text. */
+		href?: string;
+		/** Decorative picture URL. A cutout with a transparent background suits a tint. */
+		image?: string;
+		/** Beside the text in the lower end corner, or below the text for a large picture in a tall tile. */
+		imagePosition?: "beside" | "below";
+		/** Level of the title in the page outline. It looks the same on every level. A button holds no heading, so there it does nothing. */
+		headingLevel?: 2 | 3 | 4;
+		/** Makes the whole tile a button when there is no href. With href it runs too, so a client router can take over the link. */
+		onClick?: MouseEventHandler<HTMLElement> | undefined;
+		/** Makes the whole tile a toggle button with a round tick, such as for ticking off products to pack. Change it in onClick. A link cannot be pressed, so with href it does nothing. */
+		pressed?: boolean;
+		/** Tints the tile. Leave it out for a white one. */
+		tone?: ToneName;
+		/** First line, such as a product or a task. */
+		title: ReactNode;
+		/** One large number or a few large words under the title, with a Badge if needed. */
+		value?: ReactNode;
+	};
 
 // A function, so importing the module creates no element.
 const tick = (pressed: boolean | undefined) =>
@@ -84,6 +76,19 @@ const plainTitle = (title: ReactNode) => (
 	</span>
 );
 
+type Details = { [Key in "children" | "description" | "image" | "value"]: TileProps[Key] };
+
+// The spaces keep the parts of a link's or button's name apart. The grid drops them.
+const details = ({ children, description, image, value }: Details) => (
+	<>
+		{" "}
+		{filled(value) && <span className="baui-tile-value">{value}</span>}{" "}
+		{filled(description) && <span className="baui-tile-description">{description}</span>}{" "}
+		{filled(image) && picture(image)}
+		{filled(children) && <span className="baui-tile-end">{children}</span>}
+	</>
+);
+
 /** A card with one thing to see or do: a title, a line and a large picture. The whole tile can be a link or a toggle button. */
 const Tile = ({
 	children,
@@ -116,10 +121,7 @@ const Tile = ({
 		},
 		button ? plainTitle(title) : heading(title, headingLevel),
 		button && tick(pressed),
-		part(value, "baui-tile-value"),
-		part(description, "baui-tile-description"),
-		filled(image) && picture(image),
-		part(children, "baui-tile-end"),
+		details({ children, description, image, value }),
 	);
 };
 

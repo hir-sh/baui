@@ -141,6 +141,11 @@
 			padding-inline-end: calc((1 - var(--baui-tile-beside)) * var(--baui-space-44));
 		}
 
+		/* Large words and their title span the tile, also beside a picture. */
+		&:where(:has(> .baui-tile-value)) > :is(.baui-tile-title, .baui-tile-value) {
+			padding-inline-end: var(--baui-space-44);
+		}
+
 		& > .baui-tile-image {
 			margin-block-start: calc(var(--baui-space-4) + var(--baui-tile-beside) * var(--baui-space-44));
 		}
@@ -181,7 +186,7 @@
 		border-color: var(--baui-action);
 	}
 
-	&[aria-pressed="false"] .baui-icon {
+	&[aria-pressed="false"] > .baui-tile-tick > :where(.baui-icon) {
 		opacity: 0;
 	}
 
@@ -200,11 +205,11 @@
 		}
 
 		@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-			& img {
+			& > .baui-tile-image > img {
 				transition: scale var(--baui-enter);
 			}
 
-			&:hover img {
+			&:hover > :where(.baui-tile-image) > img {
 				scale: 1.035;
 			}
 		}
