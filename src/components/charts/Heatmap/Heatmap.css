@@ -85,6 +85,7 @@
 	print-color-adjust: exact;
 	background: color-mix(in oklab, var(--baui-primary) var(--baui-heatmap-share), var(--baui-soft)) content-box;
 	border-radius: calc(var(--baui-space-4) * var(--baui-corner-scale));
+	corner-shape: var(--baui-card-shape);
 
 	&[data-level="1"] {
 		--baui-heatmap-share: 24%;
@@ -136,6 +137,7 @@
 	block-size: calc(100% * var(--baui-heatmap-high));
 	border: 2px solid var(--baui-ink);
 	border-radius: calc(var(--baui-space-4) * var(--baui-corner-scale));
+	corner-shape: var(--baui-card-shape);
 }
 
 .baui-heatmap .baui-chart-tip {
