@@ -174,7 +174,7 @@
 }
 
 /* At large text sizes on a phone the value needs the room more than a decorative illustration does. */
-@container (width < 6rem) {
+@container (width < 7rem) {
 	.baui-metric dd {
 		--baui-art-lane: 0cqi;
 	}

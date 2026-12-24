@@ -33,14 +33,6 @@
 	--baui-avatar-size: var(--baui-space-40);
 }
 
-/* On the soft tile of a current row a button takes the color of the panel. */
-:where(.baui-panel, .baui-dialog, .baui-popover)
-	[data-selected]
-	> .baui-list-actions
-	> :where(:not([popover], dialog)) {
-	--baui-soft: var(--baui-panel);
-}
-
 .baui-list-group {
 	display: grid;
 	gap: var(--baui-space-10);

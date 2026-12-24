@@ -28,6 +28,9 @@
 
 	&[data-selected] {
 		--baui-list-fill: var(--baui-tile-fill);
+
+		/* Buttons and gray badges on the tile take the color below it. */
+		--baui-control: var(--baui-ground);
 		--baui-list-weight: var(--baui-weight-600);
 	}
 
