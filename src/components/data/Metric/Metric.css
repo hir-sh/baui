@@ -70,8 +70,9 @@
 		box-shadow: var(--baui-shadow);
 	}
 
-	/* On a panel it is part of the panel: plain text, with the change beside the number where both fit. */
-	:where(.baui-panel) &[data-tone="neutral"] > div {
+	/* On a panel it is part of the panel: plain text, with the change beside the number where both fit. One with a
+	   picture stays a tile, which has the height for it. */
+	:where(.baui-panel) &[data-tone="neutral"] > div:where(:not(:has(img))) {
 		display: flex;
 		flex-wrap: wrap;
 		column-gap: var(--baui-space-14);
