@@ -39,6 +39,25 @@ it("keeps its columns on narrow screens when none has a place in the record, and
 	expect(container.firstChild).not.toBeVisible();
 });
 
+it("gives the column that picks rows its place in the header and in every row", () => {
+	setup({
+		columns: [
+			{
+				id: "pick",
+				header: "Pick",
+				slot: "select",
+				cell: ({ name }) => <input aria-label={name} type="checkbox" />,
+			},
+			{ id: "name", header: "Name", slot: "primary", value: ({ name }) => name },
+		],
+	});
+	expect(header("Pick")).toHaveAttribute("data-cell", "select");
+	expect(header("Name")).not.toHaveAttribute("data-cell");
+	const boxes = screen.getAllByRole("checkbox");
+	expect(boxes).toHaveLength(rows.length);
+	expect(boxes.map((box) => box.closest("td")?.dataset["cell"])).toEqual(rows.map(() => "select"));
+});
+
 it("pages through the rows and starts again at the first page after a new order", async () => {
 	const onPageChange = vi.fn();
 	const { container, user } = setup({ defaultPage: 2, onPageChange, pageSize: 2 });

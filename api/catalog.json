@@ -2,6 +2,29 @@
 	"schemaVersion": 2,
 	"exports": [
 		{
+			"name": "ActionBar",
+			"runtime": true,
+			"description": "What people do on a page, such as \"Mark as packed\" beside a menu. The buttons stand in a line at the end of the\npage's title. On phones they hold on to the bottom of the screen, where the thumb is, and take the place of a\nNavbar's dock. Put it into the Shell, once per page, and give it one primary Button.",
+			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLDivElement"
+		},
+		{
 			"name": "Alert",
 			"runtime": true,
 			"description": "Keep error and warning for urgent problems and include a correction. Use info or success for a banner that can wait,\nsuch as a trial that ends soon.",
@@ -2900,8 +2923,8 @@
 						{
 							"name": "slot",
 							"optional": true,
-							"type": "\"id\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\"",
-							"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, and \"field\" shows the column name beside its content. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
+							"type": "\"id\" | \"select\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\"",
+							"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, \"field\" shows the column name beside its content, and \"select\" holds a Checkbox that marks its row. Put that column first. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
 						},
 						{
 							"name": "align",
@@ -3184,8 +3207,8 @@
 				{
 					"name": "slot",
 					"optional": true,
-					"type": "\"id\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\" | undefined",
-					"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, and \"field\" shows the column name beside its content. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
+					"type": "\"id\" | \"select\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\" | undefined",
+					"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, \"field\" shows the column name beside its content, and \"select\" holds a Checkbox that marks its row. Put that column first. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
 				},
 				{
 					"name": "align",
@@ -17263,6 +17286,68 @@
 				274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLProgressElement"
+		},
+		{
+			"name": "SplitLayout",
+			"runtime": true,
+			"description": "A list beside the item that is open, such as orders or customers. Pass the item as children. The list stays in\nview and scrolls on its own. Phones and tablets show one of the two at a time. Next to a Sidebar, collapse the\nsidebar to its icons, so the page keeps its room.",
+			"signature": "({ back, children, className, list, open, ...props }: SplitLayoutProps) => Element",
+			"properties": [
+				{
+					"name": "list",
+					"optional": false,
+					"type": "ReactNode",
+					"description": "The list, such as a Stack with a heading and a List of links. It stands on the page without a box and marks the open item as selected."
+				},
+				{
+					"name": "back",
+					"optional": true,
+					"type": "(ClassAttributes<HTMLAnchorElement> & AnchorHTMLAttributes<HTMLAnchorElement> & Action & { href: string; newTabLabel?: string; }) | undefined",
+					"description": "The way back to the list, as the props of a Link. It shows above the open item where the list makes room for it.",
+					"fields": [
+						{
+							"name": "href",
+							"optional": false,
+							"type": "string",
+							"description": "Where the link goes. A link always has a destination; use Button for actions."
+						},
+						{
+							"name": "variant",
+							"optional": true,
+							"type": "\"primary\" | \"secondary\" | \"quiet\" | \"danger\"",
+							"description": "Visual weight: primary for the main task, secondary for others, quiet for minor ones, danger for destructive ones."
+						},
+						{
+							"name": "newTabLabel",
+							"optional": true,
+							"type": "string",
+							"description": "Open the destination in a new tab. Announced after the text, e.g. \"(opens in a new tab)\". Adds an arrow. An explicit target wins."
+						}
+					]
+				},
+				{
+					"name": "open",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Set it while the address names an item. A phone or a tablet then shows the item in place of the list."
+				}
+			],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLDivElement"
 		},
 		{
 			"name": "Stack",

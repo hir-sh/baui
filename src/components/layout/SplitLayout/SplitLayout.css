@@ -1,0 +1,52 @@
+.baui-split {
+	min-inline-size: 0;
+	container: baui-split / inline-size;
+}
+
+.baui-split-parts {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+
+	/* The fills of the list reach 12px into the gap. */
+	@container baui-split (width >= 52rem) {
+		grid-template-columns: clamp(17rem, 30cqi, 21.25rem) minmax(0, 1fr);
+		column-gap: var(--baui-space-36);
+	}
+}
+
+.baui-split-list,
+.baui-split-item {
+	min-inline-size: 0;
+}
+
+/* The arrow of the way back lines up with the text below it, and the hover fill reaches outside. */
+.baui-split-back {
+	margin-block-end: var(--baui-space-8);
+	margin-inline-start: calc(-1 * var(--baui-link-pad));
+
+	@container baui-split (width >= 52rem) {
+		display: none;
+	}
+}
+
+@container baui-split (width < 52rem) {
+	.baui-split:where([data-open]) .baui-split-list,
+	.baui-split:where(:not([data-open])) .baui-split-item {
+		display: none;
+	}
+}
+
+@container baui-split (width >= 52rem) {
+	/* A long list scrolls beside the item. The fills of its rows reach out to both sides, also where it scrolls. */
+	.baui-split-list {
+		position: sticky;
+		inset-block-start: 0;
+		max-block-size: 100dvh;
+		padding-block-end: var(--baui-gap);
+		padding-inline: var(--baui-space-12);
+		margin-inline: calc(-1 * var(--baui-space-12));
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+}

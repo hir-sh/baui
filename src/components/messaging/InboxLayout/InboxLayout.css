@@ -42,6 +42,7 @@
 		& > :where(.baui-chat) {
 			--baui-tile-fill: var(--baui-panel);
 			--baui-chat-edge: transparent;
+			--baui-control: var(--baui-raised);
 			padding: 0;
 			background: none;
 			border: 0;

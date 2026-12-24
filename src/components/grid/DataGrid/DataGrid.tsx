@@ -38,10 +38,10 @@ const submit = (name: string, value: string, handled: boolean) => ({
 	},
 });
 
-// DataTable reads the place of a date and of actions in the header too. The other places are for records only.
+// DataTable reads the place of a date, of actions and of a checkbox in the header too. The other places are for records only.
 const headerMarks = <Row,>({ align, slot }: DataGridColumn<Row>) => ({
 	"data-align": slot === "amount" ? "end" : align,
-	"data-cell": slot === "actions" || slot === "date" ? slot : undefined,
+	"data-cell": slot === "actions" || slot === "date" || slot === "select" ? slot : undefined,
 });
 
 const sortCell = <Row,>(column: DataGridColumn<Row>, { changeSort, sort }: View<Row>, name: string | undefined) => {
