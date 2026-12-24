@@ -116,8 +116,11 @@
 	/* A toned badge has the color of its tone, unless it stands on that tone. */
 	--baui-badge-fill: initial;
 
-	/* The edge of a chat's reply field, unless it is that of any other field. InboxLayout drops it, because white stands
-	   out from the page by itself. */
+	/* Fields stand out from the page and a plain panel in the soft fill, unless a tinted panel makes them white. */
+	--baui-field-fill: initial;
+
+	/* The edge of a chat's reply field, unless it is that of any other field. InboxLayout and tinted panels drop it,
+	   because white stands out from the page and from a tint by itself. */
 	--baui-chat-edge: initial;
 
 	/* Switches between views: a soft track, which shows on a tile and on the page, and a tile for the chosen one. */
@@ -155,6 +158,7 @@
 	& :where(.baui, [data-theme]) {
 		--baui-ground: var(--baui-panel);
 		--baui-tile-fill: var(--baui-soft);
+		--baui-field-fill: initial;
 		--baui-control: initial;
 		--baui-control-hover: initial;
 		--baui-control-pressed: initial;
