@@ -3,13 +3,19 @@
 	max-inline-size: 100%;
 }
 
+/* It only explains something, so it reads as text with help and not as an action. The words line up with their neighbors,
+   and the room to tap reaches past them. */
 .baui-hint-trigger {
 	min-inline-size: var(--baui-target);
 	min-block-size: var(--baui-target);
-	padding: var(--baui-space-8) var(--baui-space-14);
+	padding: var(--baui-space-8);
+	margin-inline: calc(-1 * var(--baui-space-8));
 	font-size: var(--baui-text-md);
-	font-weight: var(--baui-weight-560);
-	background: var(--baui-soft);
+	text-decoration: underline dotted var(--baui-edge);
+	text-decoration-thickness: var(--baui-space-2);
+	text-underline-offset: var(--baui-space-5);
+	cursor: help;
+	background: transparent;
 	border: 0;
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);
@@ -20,20 +26,34 @@
 
 	@media (hover: hover) {
 		&:enabled:hover {
-			background: var(--baui-hover);
+			text-decoration-color: currentcolor;
 		}
 	}
 
-	&:enabled:active {
-		background: var(--baui-pressed);
+	&[data-variant="secondary"] {
+		padding-inline: var(--baui-space-14);
+		margin-inline: 0;
+		font-weight: var(--baui-weight-560);
+		text-decoration: none;
+		background: var(--baui-soft);
+
+		@media (hover: hover) {
+			&:where(:enabled):hover {
+				background: var(--baui-hover);
+			}
+		}
+
+		&:where(:enabled):active {
+			background: var(--baui-pressed);
+		}
 	}
 }
 
 .baui-tooltip {
 	max-inline-size: min(20rem, 100% - 2 * var(--baui-space-12));
 	padding: var(--baui-space-8) 0;
-	font-size: var(--baui-chart-peak-text);
-	font-weight: var(--baui-weight-600);
+	font-size: var(--baui-text-sm);
+	font-weight: var(--baui-weight-620);
 	line-height: var(--baui-chart-peak-leading);
 	color: var(--baui-inverse);
 	background: transparent;
@@ -43,11 +63,13 @@
 /* Match the chart callout. */
 .baui-tooltip > span {
 	display: block;
-	padding: var(--baui-chart-peak-padding);
+	padding: var(--baui-space-8) var(--baui-space-14);
 	background: var(--baui-action);
 	border: 1px solid transparent;
-	border-radius: var(--baui-chart-peak-radius);
-	corner-shape: var(--baui-card-shape);
+
+	/* One line is a pill. More lines keep its corner. */
+	border-radius: var(--baui-space-18);
+	corner-shape: var(--baui-pill-shape);
 	box-shadow: var(--baui-tooltip-shadow);
 }
 
@@ -75,7 +97,7 @@
 
 /* Without anchor positioning the native popover stays centered in the viewport. */
 @supports (position-area: top span-all) and (justify-self: anchor-center) {
-	.baui-tooltip:popover-open[data-side] {
+	.baui-tooltip[data-side] {
 		inset: auto;
 		justify-self: anchor-center;
 		inline-size: max-content;
@@ -87,17 +109,16 @@
 		position-try-fallbacks: flip-block;
 	}
 
-	.baui-tooltip:popover-open[data-side="bottom"] {
+	.baui-tooltip[data-side="bottom"] {
 		position-area: bottom span-all;
 	}
 
-	/* As in Popover.css, Firefox needs insets in mixed directions. The tip's length is unknown, so its
+	/* As in Popup.css, Firefox needs insets in mixed directions. The tip's length is unknown, so its
 	   transparent box spreads evenly to both sides of the trigger and centers the visible part. */
-	:where(:root:dir(ltr)) .baui-tooltip:popover-open:dir(rtl),
-	:where(:root:dir(rtl)) .baui-tooltip:popover-open:dir(ltr) {
+	:where(:root:dir(ltr)) .baui-tooltip[data-side]:dir(rtl),
+	:where(:root:dir(rtl)) .baui-tooltip[data-side]:dir(ltr) {
 		inset-block: auto anchor(start);
 		inset-inline: max(0px, 2 * anchor(center) - 100%);
-		display: grid;
 		justify-content: center;
 		justify-self: auto;
 		inline-size: auto;
@@ -111,6 +132,10 @@
 			flip-block --baui-tooltip-edge,
 			flip-block flip-inline --baui-tooltip-edge;
 		pointer-events: none;
+
+		&:where(:popover-open) {
+			display: grid;
+		}
 
 		&:where([data-side="bottom"]) {
 			inset-block: anchor(end) auto;
