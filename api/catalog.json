@@ -284,7 +284,7 @@
 					"name": "medium",
 					"optional": true,
 					"type": "\"full\" | \"half\" | undefined",
-					"description": "Width in a medium Bento, such as on a tablet. By default half for up to 6 columns and full above. A half without a neighbor fills its row."
+					"description": "Width in a medium Bento, such as on a tablet. By default half for up to 6 columns and full above. A half without a neighbor fills its row, and so does the third of three equally high ones."
 				},
 				{
 					"name": "mediumRows",
@@ -17891,13 +17891,13 @@
 					"name": "headingLevel",
 					"optional": true,
 					"type": "2 | 3 | 4 | undefined",
-					"description": "Level of the title in the page outline. It looks the same on every level."
+					"description": "Level of the title in the page outline. It looks the same on every level. A button holds no heading, so there it does nothing."
 				},
 				{
 					"name": "pressed",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": "Makes the whole tile a toggle button with a round tick, such as for ticking off products to pack. Change it in onClick."
+					"description": "Makes the whole tile a toggle button with a round tick, such as for ticking off products to pack. Change it in onClick. A link cannot be pressed, so with href it does nothing."
 				},
 				{
 					"name": "tone",
@@ -17931,7 +17931,7 @@
 				212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232,
 				233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253,
 				254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274,
-				275, 276, 277, 278, 279
+				275, 276, 277, 278, 279, 594, 591
 			],
 			"element": "HTMLElement"
 		},
