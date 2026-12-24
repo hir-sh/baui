@@ -61,6 +61,9 @@ test("a row starts where the text starts, and its fill and press area cover the 
 	await activate(page.getByRole("link", { name: "Terms" }), hasTouch);
 	await expect(page).toHaveURL(/#terms$/u);
 	await expect(box).toBeChecked();
+	// Nothing covers the box, so tests of an app can press it too.
+	await activate(box, hasTouch);
+	await expect(box).not.toBeChecked();
 });
 
 test("the hover fill frames each control and its label evenly in both directions", async ({ colorScheme, page }) => {

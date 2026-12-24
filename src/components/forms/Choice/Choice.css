@@ -49,13 +49,20 @@
 	}
 }
 
+/* The corner follows the box inside. */
+.baui-choice:where(:not(.baui-segmented *)),
+.baui-choice-field:where(:has(> small)) {
+	--baui-shape-inset: var(--baui-choice-inset);
+	--baui-shape-inner: var(--baui-space-5);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+}
+
 /* The row is the label, or the field around it when notes follow. Its fill hangs outside the column, so the control and
    the text line up with everything else in it. */
 .baui-choice:where(:not(.baui-segmented *, :has(+ small))),
 .baui-choice-field:where(:has(> small)) {
 	margin-inline: var(--baui-choice-hang) var(--baui-choice-hang-end, var(--baui-choice-hang));
-	border-radius: var(--baui-row-radius);
-	corner-shape: var(--baui-card-shape);
 
 	@media (hover: hover) {
 		&:has(:enabled):hover {
@@ -81,22 +88,23 @@
 	--baui-choice-hang: calc(-1 * var(--baui-choice-bleed, var(--baui-choice-inset)));
 	display: contents;
 
-	/* The label reaches over the notes, so a press anywhere on the fill counts. Links and buttons in a note stay above it. */
+	/* The label reaches over the notes, so a press anywhere on the fill counts. The control, links and buttons stay above
+	   it. */
 	&:has(> small) {
 		position: relative;
 		display: grid;
 		gap: var(--baui-space-4);
 		align-content: start;
 		min-inline-size: 0;
-		padding-block-end: var(--baui-space-8);
+		padding-block-end: var(--baui-space-12);
 
-		& > .baui-choice::after {
+		& > .baui-choice::before {
 			position: absolute;
 			inset: 0;
 			content: "";
 		}
 
-		& > small :is(:any-link, button) {
+		& :is(input, :any-link, button) {
 			position: relative;
 		}
 	}
