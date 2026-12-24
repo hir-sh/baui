@@ -39,12 +39,14 @@ test("large text keeps the close button beside the title and the action on top",
 });
 
 test("a framed form starts at its first field, unless that is out of view", async ({ colorScheme, page }) => {
-	await page.setViewportSize({ width: 768, height: 600 });
 	const starts = [
-		["Rename", "0", "textbox"],
-		["Terms", "150vh", "button"],
+		["Rename", "0", "textbox", 600],
+		["Terms", "150vh", "button", 600],
+		// This low a window has no room for a body of its own, so the whole dialog scrolls.
+		["Low window", "150vh", "button", 300],
 	] as const;
-	for (const [heading, height, role] of starts) {
+	for (const [heading, height, role, high] of starts) {
+		await page.setViewportSize({ width: 768, height: high });
 		await mountUI(
 			page,
 			`import { Button, Dialog, Input } from "./src";

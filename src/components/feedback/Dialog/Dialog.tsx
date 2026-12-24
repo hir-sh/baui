@@ -26,7 +26,7 @@ type DialogProps = Omit<ComponentPropsWithRef<"dialog">, "open"> &
 		onOpenChange?: ((open: boolean, reason?: CloseReason) => void) | undefined;
 		/** Open and defaultOpen use showModal, which keeps focus inside and the page inert. Otherwise they render the native open attribute. */
 		modal?: boolean | undefined;
-		/** Focus this element on opening. Otherwise a framed dialog starts at the first field of its form if that is in view, and any other at its first focusable element. */
+		/** Focus this element on opening. Otherwise a framed dialog starts at the first field of its form instead of its close button, if that field is in view, and any other at its first focusable element. */
 		initialFocus?: RefObject<HTMLElement | null> | undefined;
 		/** Focus this element after closing instead of the element focused before opening. */
 		returnFocus?: RefObject<HTMLElement | null> | undefined;
@@ -35,15 +35,20 @@ type DialogProps = Omit<ComponentPropsWithRef<"dialog">, "open"> &
 type StateProps = Pick<DialogProps, "initialFocus" | "onOpenChange" | "open"> &
 	Record<"defaultOpen" | "modal", boolean>;
 
-const fields = "form :is(input:not([type=hidden]), select, textarea):enabled";
+const fields =
+	"form :is(input:not([type=hidden], [type=submit], [type=button], [type=reset]), select, textarea):enabled";
 
 // The browser would start at the close button in the header. A field below the visible part would skip what stands
-// above it, such as terms to read.
+// above it, such as terms to read. On a small screen the body is longer than the dialog, which scrolls as a whole.
 const firstField = (dialog: HTMLDialogElement) => {
 	const body = dialog.querySelector(".baui-dialog-body");
 	const field = body?.querySelector<HTMLElement>(fields);
 	const end = (element: Element) => element.getBoundingClientRect().bottom;
-	return body && field && end(field) <= end(body) ? field : undefined;
+	// What an app has focused in the body stays.
+	if (!body || !field || body.contains(document.activeElement)) {
+		return undefined;
+	}
+	return end(field) <= Math.min(end(body), end(dialog)) ? field : undefined;
 };
 
 const focusStart = (dialog: HTMLDialogElement, initialFocus: DialogProps["initialFocus"]) => {
