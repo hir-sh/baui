@@ -1,6 +1,7 @@
 .baui-toast:not(:empty, [hidden]) {
 	/* A Shell raises this above its bottom navigation. */
 	--baui-toast-end: max(var(--baui-gap), env(safe-area-inset-bottom));
+	--baui-toast-start: var(--baui-space-24);
 	position: fixed;
 	inset-block-end: var(--baui-toast-end);
 	inset-inline: var(--baui-gap);
@@ -18,7 +19,7 @@
 
 	/* Buttons sit as close to the end as the block padding so the curves stay concentric. */
 	padding-block: var(--baui-space-6);
-	padding-inline: var(--baui-space-24) var(--baui-space-6);
+	padding-inline: var(--baui-toast-start) var(--baui-space-6);
 	margin-inline: auto;
 	overflow: auto;
 	font-size: var(--baui-text-lg);
@@ -70,7 +71,7 @@
 
 /* A tone adds the symbol it shares with Status and Alert. */
 .baui-toast[data-tone]:not(:empty, [hidden]) {
-	padding-inline-start: var(--baui-space-20);
+	--baui-toast-start: var(--baui-space-20);
 }
 
 /* An empty toast stays in the page as a live region, so its message can fade in from there. */
@@ -108,9 +109,9 @@
 	}
 }
 
-/* A message alone needs the full padding at its end. */
+/* A message alone ends with the padding it starts with. */
 .baui-toast > :only-child > span:only-child {
-	padding-inline-end: calc(var(--baui-space-20) - var(--baui-space-6));
+	padding-inline-end: calc(var(--baui-toast-start) - var(--baui-space-6));
 }
 
 /* Fills the screen above an open modal dialog and holds the toast there. Presses go through to the dialog. */
