@@ -138,6 +138,9 @@ it("says in the table that there are no rows, without totals or pages", () => {
 	expect(status(container)).toBe("1–2 of 5");
 	expect(container.querySelector("tfoot")).toBeInTheDocument();
 	expect(screen.getByRole("navigation")).toBeInTheDocument();
+	update({ labels: none, page: 2, pageSize: 2, rows: [], server: {} });
+	expect(screen.queryByText("No items yet"), "The first page may have rows").not.toBeInTheDocument();
+	expect(screen.getByRole("navigation")).toBeInTheDocument();
 });
 
 it("announces no rows when loading failed, neither none nor the ones it no longer shows", () => {
