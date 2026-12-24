@@ -174,9 +174,7 @@
 			}
 		}
 
-		/* The track is darker than the row it lies on. */
 		& .baui-progress {
-			--baui-soft: var(--baui-pressed);
 			margin-block: var(--baui-space-4);
 		}
 	}

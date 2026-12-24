@@ -179,7 +179,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | A hover fill keeps even room around its content, never touching it         | Rendered   | Hover: insets of the fill and its cell at 390 and 1440                |
 | Nothing is open or highlighted at rest unless a prop opens it              | Rendered   | Rest: story before any interaction                                    |
 | Inset the ring where an overflow container would clip it                   | Judgment   | Reviewer list                                                         |
-| Keep the active destination or checked segment filled                      | Judgment   | Reviewer list                                                         |
+| The current page and the checked segment are a light tile with dark text   | Judgment   | Reviewer list                                                         |
 | Expose state through native state or `aria-current`                        | Rendered   | axe ARIA rules in browser specs                                       |
 | Transitions are 140 or 160ms, only without reduced motion                  | Rendered   | `checkReducedMotion`. Write time: token timing                        |
 | Avoid scale, bounce and layout movement                                    | Judgment   | Reviewer list                                                         |
@@ -222,7 +222,7 @@ A `Select` in a `Field` is compared with Input. Elsewhere it is compared with th
 | No point keeps a label; the readout shows one at a time                            | Judgment | Reviewer list                      |
 | Chart has a text summary and an exact-data table                                   | Judgment | Reviewer list                      |
 | Tooltips work from focus and touch                                                 | Judgment | Reviewer list                      |
-| Tables use one quiet header strip and hairline rows                                | Judgment | Reviewer list                      |
+| Table rows are roomy and have no lines; `dense` ones keep lines                    | Judgment | Reviewer list                      |
 | Table columns drop and rows reflow at the stated widths                            | Judgment | Reviewer list                      |
 | Table headers stay available to assistive technology                               | Rendered | axe table rules in browser specs   |
 | Avatars are 32px circles; status is a dot plus a word                              | Judgment | Reviewer list                      |
