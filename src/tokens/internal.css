@@ -53,6 +53,9 @@
 	/* The current row and other small tiles: white on the page. The surfaces below make it soft. */
 	--baui-tile-fill: var(--baui-panel);
 
+	/* The surface of a table row. Cells that stay in view cover the others with it. */
+	--baui-table-row: var(--baui-panel);
+
 	/* The solid of two tones, also for the danger button and for a Meter, whose level only the browser knows. */
 	--baui-solid-amber: light-dark(#b06f05, #f2b04a);
 	--baui-solid-red: light-dark(#cf3f30, #ff7b69);
@@ -119,8 +122,7 @@
 	.baui-notice,
 	.baui-metric,
 	.baui-navbar:not([data-position$="sidebar"]:not([data-variant="floating"])),
-	[data-variant="floating"] > .baui-sidebar-panel,
-	.baui-list[data-variant="cards"]
+	[data-variant="floating"] > .baui-sidebar-panel
 ) {
 	&,
 	& :where(.baui, [data-theme]) {
