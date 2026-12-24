@@ -1,6 +1,7 @@
 import { bounds, firstLine } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkState, expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
@@ -35,4 +36,25 @@ test("large text keeps the close button beside the title and the action on top",
 	}
 	expect((await button("Ship")).bottom).toBeLessThanOrEqual((await button("Cancel")).top);
 	expect((await button("Ship")).width).toBe((await button("Cancel")).width);
+});
+
+test("a framed form starts at its first field, unless that is out of view", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 768, height: 600 });
+	const starts = [
+		["Rename", "0", "textbox"],
+		["Terms", "150vh", "button"],
+	] as const;
+	for (const [heading, height, role] of starts) {
+		await mountUI(
+			page,
+			`import { Button, Dialog, Input } from "./src";
+			render(h("div", null,
+				h(Button, { command: "show-modal", commandfor: "edit" }, "Open"),
+				h(Dialog, { closeLabel: "Close", heading: "${heading}", id: "edit" },
+					h("form", null, h("div", { style: { height: "${height}" } }), h(Input, { "aria-label": "Name" })))));`,
+			colorScheme,
+		);
+		await page.getByRole("button", { name: "Open" }).click();
+		await expect(page.getByRole("dialog", { name: heading }).getByRole(role)).toBeFocused();
+	}
 });

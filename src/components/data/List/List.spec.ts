@@ -166,3 +166,13 @@ for (const dir of ["ltr", "rtl"]) {
 		expect(control?.end).toBeCloseTo(item?.end ?? 0, 0);
 	});
 }
+
+test("a title alone stands at the middle of its icon, also in a narrow row", async ({ colorScheme, page }) => {
+	const icon = h("span", { "data-testid": "icon", style: { blockSize: "2.5rem", inlineSize: "2.5rem" } });
+	for (const width of ["18rem", "100%"]) {
+		const row = h(ListItem, { chevron: true, href: "#calendar", media: icon, title: "Calendar" });
+		await openUI(page, h(List, { "aria-label": "More", style: { width } }, row), colorScheme);
+		const [title, media] = [await bounds(page.getByText("Calendar")), await bounds(page.getByTestId("icon"))];
+		expect((title.top + title.bottom) / 2, width).toBeCloseTo((media.top + media.bottom) / 2, 0);
+	}
+});

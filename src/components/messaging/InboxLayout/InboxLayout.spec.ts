@@ -8,6 +8,7 @@ import { type ComponentProps, createElement as h } from "react";
 
 import Heading from "@/components/foundations/Heading";
 import Panel from "@/components/layout/Panel";
+import Shell from "@/components/layout/Shell";
 import Chat from "@/components/messaging/Chat";
 import ChatComposer from "@/components/messaging/ChatComposer";
 import ChatHeader from "@/components/messaging/ChatHeader";
@@ -16,6 +17,8 @@ import ChatMessage from "@/components/messaging/ChatMessage";
 import Inbox from "@/components/messaging/Inbox";
 import InboxStepLink from "@/components/messaging/InboxStepLink";
 import InboxThread from "@/components/messaging/InboxThread";
+import Navbar from "@/components/navigation/Navbar";
+import NavbarLink from "@/components/navigation/NavbarLink";
 
 import InboxLayout from "./InboxLayout";
 
@@ -197,5 +200,31 @@ test("the conversation stands on the page and its messages are the tiles", async
 	for (const { left, right } of [header, reply]) {
 		expect(left).toBeCloseTo(box.left, 0);
 		expect(right).toBeCloseTo(box.right, 0);
+	}
+});
+
+test("a Shell with an inbox is as high as the window, with a dock on a phone or without one", async ({
+	colorScheme,
+	page,
+}) => {
+	const dock = h(Navbar, { "aria-label": "Shop" }, h(NavbarLink, { href: "#inbox" }, "Inbox"));
+	const views = [
+		{ height: 700, width: 390, end: dock },
+		{ height: 844, width: 800, end: null },
+		{ height: 844, width: 1440, end: null },
+	];
+	for (const { end, ...size } of views) {
+		await page.setViewportSize(size);
+		await openUI(
+			page,
+			h(Shell, { "aria-label": "Desk", role: "group" }, support({ step: "chat" }), end),
+			colorScheme,
+		);
+		const [shell, chat] = [
+			await bounds(page.getByRole("group", { name: "Desk" })),
+			await bounds(part(page, "chat")),
+		];
+		expect(shell.height, String(size.width)).toBeCloseTo(size.height, 0);
+		expect(chat.height, String(size.width)).toBeGreaterThan(0.8 * size.height);
 	}
 });

@@ -93,3 +93,21 @@ test("an icon or a shortcut takes its own line before the label breaks at 200% t
 		expect(await brokenWords(page.locator(".baui-panel")), `Broken at ${String(width)}px`).toEqual([]);
 	}
 });
+
+test("a button with aria-disabled looks disabled and keeps the focus, a loading one stays in full color", async ({
+	colorScheme,
+	page,
+}) => {
+	const buttons = [
+		h(Button, { key: "off", disabled: true }, "Off"),
+		h(Button, { key: "wait", "aria-disabled": true }, "Wait"),
+		h(Button, { key: "save", loading: true }, "Save"),
+	];
+	await openUI(page, h("div", null, buttons), colorScheme);
+	const opacity = (name: string) =>
+		page.getByRole("button", { name }).evaluate((button) => Number(getComputedStyle(button).opacity));
+	expect(await opacity("Wait")).toBe(await opacity("Off"));
+	expect(await opacity("Wait")).toBeLessThan(await opacity("Save"));
+	await page.keyboard.press("Tab");
+	await expect(page.getByRole("button", { name: "Wait" })).toBeFocused();
+});

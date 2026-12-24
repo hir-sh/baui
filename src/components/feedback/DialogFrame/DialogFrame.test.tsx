@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
 
 import Dialog from "@/components/feedback/Dialog";
 
@@ -29,4 +29,23 @@ it("shows only the parts it gets and points the close button at the dialog", () 
 	expect(screen.getByRole("button", { name: "Close" })).toHaveAttribute("commandfor", "filters");
 	expect(screen.queryByRole("heading")).toBeNull();
 	expect(container.querySelector(".baui-dialog-footer")).toBeNull();
+});
+
+it("starts at the first field of its form, but never at one below the visible part", () => {
+	render(
+		<Dialog closeLabel="Close" heading="Rename" open>
+			<form>
+				<input name="id" type="hidden" />
+				<input aria-label="Name" />
+			</form>
+		</Dialog>,
+	);
+	const field = screen.getByRole("textbox", { name: "Name" });
+	const open = () => fireEvent(screen.getByRole("dialog"), Object.assign(new Event("toggle"), { newState: "open" }));
+	const place = vi.spyOn(field, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 600, 200, 48));
+	open();
+	expect(field).not.toHaveFocus();
+	place.mockReturnValue(new DOMRect(0, -48, 200, 48));
+	open();
+	expect(field).toHaveFocus();
 });

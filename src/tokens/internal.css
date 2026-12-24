@@ -66,7 +66,8 @@
 	/* A chat message, a draft and the typing note. */
 	--baui-chat-corner: calc(1.25rem * var(--baui-corner-scale));
 
-	/* What a dock covers at the end of the window. A Shell with a dock sets it. */
+	/* The room above the page, and what a dock covers at the end of the window. A Shell sets both. */
+	--baui-shell-top: var(--baui-gap);
 	--baui-shell-bottom: 0px;
 }
 

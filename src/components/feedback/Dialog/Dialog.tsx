@@ -26,7 +26,7 @@ type DialogProps = Omit<ComponentPropsWithRef<"dialog">, "open"> &
 		onOpenChange?: ((open: boolean, reason?: CloseReason) => void) | undefined;
 		/** Open and defaultOpen use showModal, which keeps focus inside and the page inert. Otherwise they render the native open attribute. */
 		modal?: boolean | undefined;
-		/** Focus this element on opening instead of the first focusable element. */
+		/** Focus this element on opening. Otherwise a framed dialog starts at the first field of its form if that is in view, and any other at its first focusable element. */
 		initialFocus?: RefObject<HTMLElement | null> | undefined;
 		/** Focus this element after closing instead of the element focused before opening. */
 		returnFocus?: RefObject<HTMLElement | null> | undefined;
@@ -34,6 +34,21 @@ type DialogProps = Omit<ComponentPropsWithRef<"dialog">, "open"> &
 
 type StateProps = Pick<DialogProps, "initialFocus" | "onOpenChange" | "open"> &
 	Record<"defaultOpen" | "modal", boolean>;
+
+const fields = "form :is(input:not([type=hidden]), select, textarea):enabled";
+
+// The browser would start at the close button in the header. A field below the visible part would skip what stands
+// above it, such as terms to read.
+const firstField = (dialog: HTMLDialogElement) => {
+	const body = dialog.querySelector(".baui-dialog-body");
+	const field = body?.querySelector<HTMLElement>(fields);
+	const end = (element: Element) => element.getBoundingClientRect().bottom;
+	return body && field && end(field) <= end(body) ? field : undefined;
+};
+
+const focusStart = (dialog: HTMLDialogElement, initialFocus: DialogProps["initialFocus"]) => {
+	(initialFocus?.current ?? firstField(dialog))?.focus();
+};
 
 // Only showModal() makes a modal dialog, so a modal dialog follows its state here. Counting
 // native changes reapplies an open prop the parent kept. A non-modal dialog renders the open
@@ -52,7 +67,7 @@ const useOpenState = (
 		}
 		if (shown) {
 			dialog.showModal();
-			initialFocus?.current?.focus();
+			focusStart(dialog, initialFocus);
 		} else {
 			dialog.close();
 		}
@@ -141,7 +156,7 @@ const Dialog = ({
 			onToggle={chain(
 				direct((event) => {
 					if (event.newState === "open") {
-						initialFocus?.current?.focus();
+						focusStart(event.currentTarget, initialFocus);
 						change(true);
 					}
 				}),

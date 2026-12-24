@@ -1,8 +1,9 @@
 .baui-shell {
 	max-inline-size: 96rem;
 
+	--baui-shell-top: var(--baui-space-14);
 	--baui-shell-bottom: 0px;
-	padding: var(--baui-space-14) var(--baui-inset) max(var(--baui-space-48), var(--baui-shell-bottom));
+	padding: var(--baui-shell-top) var(--baui-inset) max(var(--baui-space-48), var(--baui-shell-bottom));
 	margin-inline: auto;
 	container: baui-shell / inline-size;
 
@@ -70,6 +71,6 @@
 	}
 
 	@media (width >= 39rem) {
-		padding-block-start: clamp(var(--baui-space-16), 1.75vw, var(--baui-space-32));
+		--baui-shell-top: clamp(var(--baui-space-16), 1.75vw, var(--baui-space-32));
 	}
 }
