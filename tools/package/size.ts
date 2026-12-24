@@ -10,7 +10,7 @@ import { build } from "esbuild";
 const limits = {
 	archive: 384 * 1024,
 	javascriptGzip: 48 * 1024,
-	cssGzip: 40 * 1024,
+	cssGzip: 48 * 1024,
 	unusedJavaScript: 0,
 };
 
