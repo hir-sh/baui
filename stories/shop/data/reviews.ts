@@ -1,10 +1,11 @@
 import type { Pair } from "../text";
 
+/** What customers wrote. Home shows the first one. */
 export const reviews: readonly { product: string; customer: number; day: number; stars: number; text: Pair }[] = [
 	{
 		product: "table-lamp",
 		customer: 0,
-		day: -2,
+		day: -1,
 		stars: 5,
 		text: ["Warm light, and the pleats look like paper art.", "ضوء دافئ، والطيات تبدو كعمل فني من الورق."],
 	},
@@ -18,14 +19,14 @@ export const reviews: readonly { product: string; customer: number; day: number;
 	{
 		product: "dining-chair",
 		customer: 4,
-		day: -5,
+		day: -2,
 		stars: 5,
 		text: ["Light, sturdy and easy to clean.", "خفيف ومتين وسهل التنظيف."],
 	},
 	{
 		product: "planter",
 		customer: 5,
-		day: -7,
+		day: -1,
 		stars: 4,
 		text: ["Beautiful clay. The second one arrived without a crack.", "طين جميل. وصل الثاني دون أي شرخ."],
 	},

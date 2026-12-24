@@ -10,7 +10,7 @@ import { useShop } from "../shop";
 import { useText } from "../text";
 import { useColumns } from "./columns";
 import { exportOrders } from "./export";
-import { noFilters, OrderFilters } from "./OrderFilters";
+import { type Filters, noFilters, OrderFilters } from "./OrderFilters";
 import { Picked } from "./Picked";
 
 const matches = (order: Order, words: string) => {
@@ -19,18 +19,19 @@ const matches = (order: Order, words: string) => {
 	return words.split(/\s+/u).every((word) => text.includes(word));
 };
 
-const useFound = ({ channel, query, state }: typeof noFilters) => {
+const useFound = ({ channel, customer, query, state }: Filters) => {
 	const { stateOf } = useShop();
 	const words = query.trim().toLowerCase();
 	return useMemo(
 		() =>
 			orders.filter(
 				(order) =>
+					(customer === "" || order.customer === customer) &&
 					(words === "" || matches(order, words)) &&
 					(state === "" || stateOf(order) === state) &&
 					(channel === "" || order.channel === channel),
 			),
-		[words, state, channel, stateOf],
+		[words, state, channel, customer, stateOf],
 	);
 };
 
@@ -53,7 +54,7 @@ const usePicked = () => {
 export const AllOrders = ({ customer }: { customer: Customer | undefined }) => {
 	const text = useText();
 	const { of, say } = text;
-	const [filters, setFilters] = useState(() => ({ ...noFilters, query: customer ? of(customer.name) : "" }));
+	const [filters, setFilters] = useState<Filters>({ ...noFilters, customer: customer?.id ?? "" });
 	const { clear, pick, picked } = usePicked();
 	const columns = useColumns(picked, pick);
 	const rows = useFound(filters);

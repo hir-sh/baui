@@ -1,9 +1,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
 import * as Ui from "../../../src";
-import { conversations } from "../data/story";
 import type { Route } from "../route";
-import { useShop } from "../shop";
 import { useText } from "../text";
 import { Dock } from "./Dock";
 import { Navigation } from "./Navigation";
@@ -25,7 +23,6 @@ const useFocusKeeper = () => {
 /** The sidebar, the dock of phones, the search and the messages around every page. */
 export const Frame = ({ children, route }: { children: ReactNode; route: Route }) => {
 	const { arabic, locale, say } = useText();
-	const { waiting } = useShop();
 	const { mainRef, usedRef } = useFocusKeeper();
 	return (
 		<Ui.Shell
@@ -44,11 +41,6 @@ export const Frame = ({ children, route }: { children: ReactNode; route: Route }
 			<Dock page={route.page} />
 			<Search />
 			<Notifications />
-			<Ui.VisuallyHidden>
-				<Ui.Status>
-					{waiting > 0 && waiting < conversations.length ? say("New messages", "رسائل جديدة") : ""}
-				</Ui.Status>
-			</Ui.VisuallyHidden>
 		</Ui.Shell>
 	);
 };

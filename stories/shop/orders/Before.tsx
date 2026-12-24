@@ -30,7 +30,8 @@ export const Before = ({ customer, order }: { customer: Customer; order: Order }
 							one: "هذا هو الطلب الأول.",
 							two: `طلبان بقيمة ${money(revenue(all))} حتى الآن`,
 							few: `# طلبات بقيمة ${money(revenue(all))} حتى الآن`,
-							other: `# طلبًا بقيمة ${money(revenue(all))} حتى الآن`,
+							many: `# طلبًا بقيمة ${money(revenue(all))} حتى الآن`,
+							other: `# طلب بقيمة ${money(revenue(all))} حتى الآن`,
 						},
 					)}
 				</Ui.Text>

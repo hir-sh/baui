@@ -7,7 +7,7 @@ import { useShop } from "../shop";
 import { useText } from "../text";
 
 export const Person = ({ conversation, customer }: { conversation: Conversation; customer: Customer }) => {
-	const { code, count, money, of, say, when } = useText();
+	const { code, count, join, money, of, say, when } = useText();
 	const { stateOf } = useShop();
 	const list = ordersOf(customer.id);
 	return (
@@ -35,7 +35,7 @@ export const Person = ({ conversation, customer }: { conversation: Conversation;
 					{list.slice(0, 3).map((order) => (
 						<Ui.ListItem
 							key={order.id}
-							description={`${when(order.day)}, ${money(order.total)}`}
+							description={join(when(order.day), money(order.total))}
 							href={`#orders/${String(order.id)}`}
 							title={say(`Order ${code(order.id)}`, `الطلب ${code(order.id)}`)}
 							trailing={<StateBadge state={stateOf(order)} />}

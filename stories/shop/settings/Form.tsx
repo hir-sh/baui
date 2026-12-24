@@ -43,11 +43,14 @@ export const Form = ({
 					if (validate && !validate(new FormData(event.currentTarget))) {
 						return;
 					}
-					const values = valuesOf(event.currentTarget);
+					const form = event.currentTarget;
+					const saved = JSON.stringify(valuesOf(form));
 					setSaving(true);
 					void wait(700).then(() => {
+						// People may have typed on in the meantime.
+						const values = valuesOf(form);
 						setSaving(false);
-						keep(id, { changed: false, values });
+						keep(id, { changed: JSON.stringify(values) !== saved, values });
 						tell(say("Settings saved", "حُفظت الإعدادات"), { tone: "success" });
 					});
 				}}

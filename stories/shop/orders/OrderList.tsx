@@ -25,9 +25,9 @@ const Row = ({ note, order, selected }: { note?: string; order: Order; selected:
 export const OrderList = ({ current }: { current: number | undefined }) => {
 	const { say, when } = useText();
 	const { stateOf, toPack } = useShop();
-	const recent = orders.slice(0, 14).filter((order) => stateOf(order) !== "new");
+	const recent = orders.slice(0, 40);
 	const ready = recent.filter((order) => stateOf(order) === "packed");
-	const sent = recent.filter((order) => stateOf(order) === "sent" || stateOf(order) === "delivered");
+	const sent = recent.filter((order) => stateOf(order) === "sent");
 	return (
 		<Ui.Stack>
 			<Ui.Cluster className="shop-head" justify="between">
@@ -57,10 +57,8 @@ export const OrderList = ({ current }: { current: number | undefined }) => {
 					<Row
 						key={order.id}
 						note={say(
-							`Arrives ${when(order.day + 3)
-								.replace("Tom", "tom")
-								.replace("Tod", "tod")}`,
-							`يصل ${when(order.day + 3)}`,
+							`Arrives ${when(order.arrives).replace("Tom", "tom").replace("Tod", "tod")}`,
+							`يصل ${when(order.arrives)}`,
 						)}
 						order={order}
 						selected={order.id === current}

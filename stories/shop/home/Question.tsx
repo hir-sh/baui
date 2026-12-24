@@ -1,7 +1,6 @@
 import * as Ui from "../../../src";
 import { type Customer, customerOf } from "../data/customers";
 import { picture } from "../data/products";
-import { conversations } from "../data/story";
 import { Answers, Reply } from "../inbox/Reply";
 import { Portrait } from "../parts";
 import { tell, useShop } from "../shop";
@@ -44,15 +43,17 @@ const Done = () => {
 /** The oldest question without an answer. An answer brings the next one. */
 export const Question = () => {
 	const { of, say } = useText();
-	const { messages, unsend } = useShop();
-	const open = conversations.find(
+	const { messages, talks, unsend } = useShop();
+	const open = talks.findLast(
 		(conversation) => conversation.answers.length > 0 && messages(conversation).at(-1)?.from === "customer",
 	);
-	const asked = open?.messages.findLast(({ from }) => from === "customer");
-	if (!open || !asked) {
+	const last = open?.messages.at(-1);
+	if (!open || !last) {
 		return <Done />;
 	}
 	const customer = customerOf(open.customer);
+	// Some ask in two messages.
+	const asked = open.messages.filter(({ day, from }) => day === last.day && from === "customer");
 	const report = () => {
 		tell(say(`Answer sent to ${of(customer.given)}`, `أُرسل الرد إلى ${of(customer.given)}`), {
 			tone: "success",
@@ -67,9 +68,9 @@ export const Question = () => {
 	return (
 		<Ui.Panel aria-labelledby="question-title" tone="peach">
 			<Ui.Stack className="shop-question" gap="lg">
-				<Asker customer={customer} minutes={asked.minutes} />
+				<Asker customer={customer} minutes={last.minutes} />
 				<Ui.Heading level={3} size={2}>
-					{of(asked.text)}
+					{asked.map(({ text }) => of(text)).join(" ")}
 				</Ui.Heading>
 				<Answers conversation={open} short />
 				<Reply conversation={open} customer={customer} onSent={report} />

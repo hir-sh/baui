@@ -1,6 +1,6 @@
 import type { Pair } from "../text";
 import { type Country, customerOf } from "./customers";
-import { type Channel, firstDay, type Order } from "./order";
+import { type Channel, firstDay, type Order, sum } from "./order";
 import { orders } from "./orders";
 import { type Group, type Product, products } from "./products";
 
@@ -14,6 +14,25 @@ export const average = (list: readonly Order[]) => (list.length ? revenue(list) 
 /** How much more or less than before, as a share: 0.1 is 10% more. */
 export const change = (now: number, before: number) => (before ? now / before - 1 : 0);
 
+/**
+ * The spans of time that the pages look back on, and the days in one step of their charts. All of them hold whole steps,
+ * so no line ends in a drop. A year is 52 weeks and starts on the same weekday as the one before.
+ */
+export const ranges = {
+	week: { days: 7, step: 1 },
+	fortnight: { days: 14, step: 1 },
+	month: { days: 28, step: 1 },
+	quarter: { days: 91, step: 7 },
+	year: { days: 364, step: 28 },
+} as const;
+export type Range = keyof typeof ranges;
+
+/** The orders of a range, and those of as many days before it. */
+export const spans = (range: Range) => {
+	const { days } = ranges[range];
+	return { now: between(1 - days, 0), before: between(1 - 2 * days, -days) };
+};
+
 const byDay = Map.groupBy(orders, ({ day }) => day);
 
 /** One total for each step of days between the first and the last day. */
@@ -23,6 +42,13 @@ export const series = (from: number, to: number, step = 1, measure = revenue) =>
 		const days = Array.from({ length: step }, (_empty, offset) => byDay.get(start + offset) ?? []);
 		return { from: start, to: Math.min(start + step - 1, to), value: measure(days.flat()) };
 	});
+
+/** The sales of a range step by step, each beside the same step of the time before. */
+export const salesOver = (range: Range) => {
+	const { days, step } = ranges[range];
+	const before = series(1 - 2 * days, -days, step);
+	return series(1 - days, 0, step).map((part, index) => ({ ...part, comparison: before[index]?.value ?? null }));
+};
 
 const monthStart = (back: number) => (Date.UTC(2026, 11 - back, 1) - Date.UTC(2026, 11, 14)) / 86_400_000;
 
@@ -48,8 +74,16 @@ export const byChannel = (list: readonly Order[]): [Channel, number][] =>
 	tally(list.map((order) => [order.channel, order.total] as const));
 export const byCountry = (list: readonly Order[]): [Country, number][] =>
 	tally(list.map((order) => [customerOf(order.customer).country, order.total] as const));
+/** What customers paid, shared out by the price of each line, so the groups add up to the sales. */
 export const byGroup = (list: readonly Order[]): [Group, number][] =>
-	tally(lines(list).map(({ pieces: count, product }) => [product.group, count * product.price] as const));
+	tally(
+		list.flatMap((order) =>
+			order.lines.map(
+				({ pieces: count, product }) =>
+					[product.group, (order.total * count * product.price) / sum(order.lines)] as const,
+			),
+		),
+	);
 export const soldPieces = (list: readonly Order[]): [Product, number][] =>
 	tally(lines(list).map(({ pieces: count, product }) => [product, count] as const));
 

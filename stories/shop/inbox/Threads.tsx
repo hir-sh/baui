@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import * as Ui from "../../../src";
 import { customerOf } from "../data/customers";
-import { type Conversation, conversations } from "../data/story";
+import type { Conversation } from "../data/story";
 import { icon, Portrait } from "../parts";
 import { useShop } from "../shop";
 import { useText } from "../text";
@@ -32,18 +32,18 @@ const Thread = ({ conversation, current }: { conversation: Conversation; current
 
 export const Threads = ({ current }: { current: string | undefined }) => {
 	const { say } = useText();
-	const { archived } = useShop();
+	const { archived, talks } = useShop();
 	const [box, setBox] = useState("open");
 	const [query, setQuery] = useState("");
 	const words = query.trim().toLowerCase();
-	const list = conversations.filter(
+	const list = talks.filter(
 		({ customer, id, subject }) =>
 			archived.includes(id) === (box === "archive") &&
 			[...customerOf(customer).name, ...subject].some((text) => text.toLowerCase().includes(words)),
 	);
 	return (
 		<Ui.Stack>
-			<Ui.Cluster className="shop-head" justify="between">
+			<Ui.Cluster justify="between">
 				<Ui.Heading id="inbox-title" level={1}>
 					{say("Inbox", "الرسائل")}
 				</Ui.Heading>

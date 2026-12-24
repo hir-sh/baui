@@ -1,5 +1,5 @@
 import { dateOf } from "../text";
-import { type Channel, firstDay, type Line, type Order, order, type State, sum } from "./order";
+import { type Channel, firstDay, type Line, type Order, order, sum } from "./order";
 import { type Product, products } from "./products";
 
 type Random = () => number;
@@ -35,13 +35,6 @@ const pick = <T>(items: readonly (readonly [T, number])[], share: number): T => 
 		throw new Error("There is nothing to pick from");
 	}
 	return found[0];
-};
-
-const stateOf = (day: number, chance: number): State => {
-	if (day > -5) {
-		return "sent";
-	}
-	return chance < 0.045 && day < -9 ? "returned" : "delivered";
 };
 
 const growthOf = (day: number) => {
@@ -83,7 +76,7 @@ const orderOf = (day: number, minutes: number, customer: number, random: Random)
 		minutes,
 		lines,
 		channel: pick(channelWeights, random()),
-		state: stateOf(day, random()),
+		...(random() < 0.045 && day < -9 && { state: "returned" as const }),
 		discount: random() < 0.12 ? Math.round(sum(lines) * 0.1) : 0,
 	});
 };

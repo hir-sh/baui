@@ -3,15 +3,15 @@ import { useState } from "react";
 import * as Ui from "../../../src";
 import { countries } from "../data/customers";
 import type { Order } from "../data/order";
-import { between, byCountry, firstOrders } from "../data/stats";
+import { byCountry, firstOrders, type Range, spans } from "../data/stats";
 import { ChannelRing } from "../home/Sources";
 import { Card, PageHead } from "../parts";
 import { useText } from "../text";
+import { rangeNames } from "../words";
 import { Best } from "./Best";
 import { Figures } from "./Figures";
 import { Hours } from "./Hours";
 import { Goal, GroupsOverTime } from "./Months";
-import { type Range, ranges, useWords } from "./ranges";
 import { Returns } from "./Returns";
 import { Sales } from "./Sales";
 
@@ -56,15 +56,14 @@ const Countries = ({ list }: { list: readonly Order[] }) => {
 };
 
 const Head = ({ onChange, range }: { onChange: (range: Range) => void; range: Range }) => {
-	const { say } = useText();
-	const words = useWords();
+	const { of, say } = useText();
 	return (
 		<PageHead
 			actions={
 				<Ui.Segmented
 					aria-label={say("Time", "الفترة")}
 					options={(["month", "quarter", "year"] as const).map((id) => ({
-						label: words[id],
+						label: of(rangeNames[id]),
 						value: id,
 					}))}
 					value={range}
@@ -81,7 +80,7 @@ const Head = ({ onChange, range }: { onChange: (range: Range) => void; range: Ra
 
 export const Analytics = () => {
 	const [range, setRange] = useState<Range>("quarter");
-	const list = between(1 - ranges[range], 0);
+	const list = spans(range).now;
 	return (
 		<Ui.Stack>
 			<Head range={range} onChange={setRange} />

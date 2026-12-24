@@ -38,7 +38,7 @@ export const ProductPage = ({ product }: { product: Product }) => {
 			</div>
 			<Ui.Bento>
 				<Ui.BentoItem columns={7} rows={2}>
-					<Gallery product={product} />
+					<Gallery key={product.image} product={product} />
 				</Ui.BentoItem>
 				<Ui.BentoItem columns={5} rows={2}>
 					<Stock product={product} />

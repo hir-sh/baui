@@ -10,18 +10,19 @@ import { type Pair, useText } from "../text";
 interface Errors {
 	name?: string;
 	price?: string;
+	stock?: string;
 }
 
-const Numbers = ({ error, product }: { error: string | undefined; product: Product | undefined }) => {
+const Numbers = ({ errors, product }: { errors: Errors; product: Product | undefined }) => {
 	const { say } = useText();
 	return (
 		<Ui.Grid columns={2}>
-			<Ui.Field error={error} label={say("Price", "السعر")} required>
+			<Ui.Field error={errors.price} label={say("Price", "السعر")} required>
 				{(control) => (
 					<Ui.Input {...control} defaultValue={product?.price} inputMode="decimal" name="price" start="£" />
 				)}
 			</Ui.Field>
-			<Ui.Field label={say("In stock", "المخزون")}>
+			<Ui.Field error={errors.stock} label={say("In stock", "المخزون")}>
 				{(control) => (
 					<Ui.Input {...control} defaultValue={product?.stock ?? 0} min={0} name="stock" type="number" />
 				)}
@@ -42,10 +43,11 @@ const Fields = ({ errors, product }: { errors: Errors; product: Product | undefi
 					<Ui.Textarea {...control} defaultValue={product && of(product.line)} name="line" rows={2} />
 				)}
 			</Ui.Field>
-			<Numbers error={errors.price} product={product} />
+			<Numbers errors={errors} product={product} />
 			<Ui.Field label={say("Group", "المجموعة")}>
 				{(control) => (
-					<Ui.Select {...control} defaultValue={product?.group} name="group">
+					// React leaves the choice of a select alone when its default changes, so a saved group needs a new one.
+					<Ui.Select key={product?.group} {...control} defaultValue={product?.group} name="group">
 						{Object.entries(groups).map(([id, name]) => (
 							<option key={id} value={id}>
 								{of(name)}
@@ -110,10 +112,14 @@ export const ProductForm = ({ onClose, open, product }: { onClose: () => void; o
 		onClose();
 	};
 	const submit = (data: FormData) => {
+		const stock = Number(textOf(data, "stock"));
 		const found: Errors = {
 			...(textOf(data, "name") === "" && { name: say("Give the product a name.", "أدخل اسم المنتج.") }),
 			...(!(Number(textOf(data, "price")) > 0) && {
 				price: say("Enter a price above zero.", "أدخل سعرًا أكبر من صفر."),
+			}),
+			...(!(Number.isInteger(stock) && stock >= 0) && {
+				stock: say("Enter a whole number from zero.", "أدخل عددًا صحيحًا من صفر."),
 			}),
 		};
 		setErrors(found);

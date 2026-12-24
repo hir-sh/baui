@@ -3,9 +3,10 @@ import type { Product } from "../data/products";
 import { change, series, sold } from "../data/stats";
 import { Card, useTrend } from "../parts";
 import { useText } from "../text";
+import { allNumbers } from "../words";
 
 export const Sales = ({ product }: { product: Product }) => {
-	const { count, day, days, say } = useText();
+	const { count, day, days, of, say } = useText();
 	const trend = useTrend();
 	const weeks = series(-83, 0, 7, (list) =>
 		list.reduce(
@@ -28,7 +29,7 @@ export const Sales = ({ product }: { product: Product }) => {
 				caption={say("Pieces sold each week", "القطع المباعة كل أسبوع")}
 				columnLabel={say("Week", "الأسبوع")}
 				data={weeks.map(({ from, to, value }) => ({ label: days(from, to), tickLabel: day(from), value }))}
-				detailsLabel={say("Show all numbers", "عرض كل الأرقام")}
+				detailsLabel={of(allNumbers)}
 				formatValue={count}
 				summary={say(
 					`${count(total)} pieces now, ${count(before)} in the twelve weeks before.`,

@@ -1,15 +1,18 @@
 import * as Ui from "../../../src";
-import { between, busyHours } from "../data/stats";
+import { busyHours, type Range, spans } from "../data/stats";
 import { Card } from "../parts";
 import { dateOf, useText } from "../text";
-import { type Range, ranges, useWords } from "./ranges";
+import { allNumbers, orderForms } from "../words";
 
 export const Hours = ({ range }: { range: Range }) => {
-	const { plural, say, time, weekday } = useText();
-	const words = useWords();
-	const grid = busyHours(between(1 - ranges[range], 0));
+	const { arabic, locale, of, plural, say, time, weekday } = useText();
+	const grid = busyHours(spans(range).now);
 	const starts = Array.from({ length: 9 }, (_, index) => (index + 3) * 120);
-	const short = new Intl.DateTimeFormat(useText().locale, { weekday: "short", timeZone: "UTC" });
+	const totals = starts.map((_, slot) => grid.reduce((total, row) => total + (row[slot] ?? 0), 0));
+	const busiest = starts[totals.indexOf(Math.max(...totals))] ?? 0;
+	const span = [time(busiest), time(busiest + 120)] as const;
+	// The short names of Arabic are the full ones, which do not fit beside each other on a phone.
+	const short = new Intl.DateTimeFormat(locale, { weekday: arabic ? "narrow" : "short", timeZone: "UTC" });
 	return (
 		<Card id="hours" title={say("When people order", "متى يطلب الناس")}>
 			<Ui.Heatmap
@@ -21,17 +24,11 @@ export const Hours = ({ range }: { range: Range }) => {
 					tickLabel: short.format(dateOf(day)),
 					values,
 				}))}
-				detailsLabel={words.details}
-				formatValue={(value) =>
-					plural(
-						value,
-						{ one: "# order", other: "# orders" },
-						{ zero: "لا طلبات", one: "طلب واحد", two: "طلبان", few: "# طلبات", other: "# طلبًا" },
-					)
-				}
+				detailsLabel={of(allNumbers)}
+				formatValue={(value) => plural(value, ...orderForms)}
 				summary={say(
-					`Most orders come between ${time(20 * 60)} and ${time(22 * 60)}.`,
-					`تأتي معظم الطلبات بين ${time(20 * 60)} و${time(22 * 60)}.`,
+					`Most orders come between ${span[0]} and ${span[1]}.`,
+					`تأتي معظم الطلبات بين ${span[0]} و${span[1]}.`,
 				)}
 				valueLabel={say("Orders", "الطلبات")}
 			/>

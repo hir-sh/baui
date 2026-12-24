@@ -2,12 +2,12 @@ import * as Ui from "../../../src";
 import { customerOf } from "../data/customers";
 import { groups, type Product } from "../data/products";
 import { reviews } from "../data/reviews";
-import { between, returned, sold } from "../data/stats";
+import { ranges, returned, sold, spans } from "../data/stats";
 import { Card, Portrait } from "../parts";
 import { useText } from "../text";
 
 export const Reviews = ({ product }: { product: Product }) => {
-	const { count, of, say, when } = useText();
+	const { count, join, of, say, when } = useText();
 	const own = reviews.filter((review) => review.product === product.id);
 	return (
 		<Card id="reviews" title={say("What people say", "آراء العملاء")}>
@@ -18,7 +18,7 @@ export const Reviews = ({ product }: { product: Product }) => {
 							key={day}
 							description={of(text)}
 							media={<Portrait customer={customerOf(customer)} />}
-							meta={`${of(customerOf(customer).name)}, ${when(day)}`}
+							meta={join(of(customerOf(customer).name), when(day))}
 							title={say(`${count(stars)} of 5 stars`, `${count(stars)} من ٥ نجوم`)}
 						/>
 					))}
@@ -40,8 +40,10 @@ export const Reviews = ({ product }: { product: Product }) => {
 
 export const Facts = ({ product }: { product: Product }) => {
 	const { count, money, of, say } = useText();
-	const year = sold(product, -364, 0);
-	const back = returned(between(-364, 0)).filter(({ lines }) => lines.some((line) => line.product.id === product.id));
+	const year = sold(product, 1 - ranges.year.days, 0);
+	const back = returned(spans("year").now).filter(({ lines }) =>
+		lines.some((line) => line.product.id === product.id),
+	);
 	const facts = [
 		[say("Group", "المجموعة"), of(groups[product.group])],
 		[say("Shelf", "الرف"), product.shelf],

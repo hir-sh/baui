@@ -1,15 +1,19 @@
 import * as Ui from "../../../src";
 
-/** A number people change right in the table. It saves when they leave the field. */
+/** A number people change right in the table. It saves when they leave the field, and takes back what cannot be. */
 export const NumberCell = ({
 	label,
+	min,
 	name,
 	onSave,
+	step,
 	value,
 }: {
 	label: string;
+	min: number;
 	name: string;
 	onSave: (value: number) => void;
+	step: number;
 	value: number;
 }) => (
 	<Ui.Input
@@ -17,14 +21,18 @@ export const NumberCell = ({
 		aria-label={label}
 		className="shop-number"
 		defaultValue={value}
-		inputMode="numeric"
-		min={0}
+		inputMode="decimal"
+		min={min}
 		name={name}
+		step={step}
 		type="number"
+		required
 		onBlur={({ currentTarget }) => {
-			const next = currentTarget.valueAsNumber;
-			if (next >= 0 && next !== value) {
-				onSave(next);
+			const { validity, valueAsNumber } = currentTarget;
+			if (!validity.valid) {
+				currentTarget.value = String(value);
+			} else if (valueAsNumber !== value) {
+				onSave(valueAsNumber);
 			}
 		}}
 		onKeyDown={({ currentTarget, key }) => {

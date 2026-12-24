@@ -1,6 +1,6 @@
 import * as Ui from "../../../src";
-import { customerOf } from "../data/customers";
 import { orders } from "../data/orders";
+import { customers } from "../data/stats";
 import { useRoom, useRoute } from "../route";
 import { useShop } from "../shop";
 import { useText } from "../text";
@@ -20,7 +20,7 @@ const Packing = ({ id }: { id: string | undefined }) => {
 			list={<OrderList current={id !== undefined || beside ? order?.id : undefined} />}
 			open={id !== undefined}
 		>
-			{order && <Detail order={order} />}
+			{order && <Detail level={beside ? 2 : 1} order={order} />}
 		</Ui.SplitLayout>
 	);
 };
@@ -31,5 +31,5 @@ export const Orders = () => {
 	if (first !== "all") {
 		return <Packing id={id} />;
 	}
-	return <AllOrders key={id} customer={customer === undefined ? undefined : customerOf(Number(customer))} />;
+	return <AllOrders key={id} customer={customers.find((person) => String(person.id) === customer)} />;
 };

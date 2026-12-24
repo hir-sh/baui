@@ -9,8 +9,21 @@ import { useShop } from "../shop";
 import { useText } from "../text";
 import { places } from "./places";
 
-const useGroups = (searches: boolean) => {
-	const { code, money, of, say } = useText();
+// Names lead to the latest orders of a person, a number to any order.
+const useOrders = (query: string) => {
+	const { code } = useText();
+	if (query === "") {
+		return orders.slice(0, 3);
+	}
+	return /^\p{Nd}+$/u.test(query)
+		? orders.filter(({ id }) => String(id).includes(query) || code(id).includes(query)).slice(0, 50)
+		: orders.slice(0, 400);
+};
+
+const useGroups = (query: string) => {
+	const { code, join, money, of, say, tag } = useText();
+	const searches = query !== "";
+	const found = useOrders(query);
 	const { catalog } = useShop();
 	return [
 		{
@@ -35,12 +48,12 @@ const useGroups = (searches: boolean) => {
 		},
 		{
 			label: say("Orders", "الطلبات"),
-			items: orders.slice(0, searches ? 400 : 3).map(({ customer, id, total }) => ({
+			items: found.map(({ customer, id, total }) => ({
 				id: `order-${String(id)}`,
 				label: say(`Order ${code(id)}`, `الطلب ${code(id)}`),
 				href: `#orders/${String(id)}`,
 				icon: icon("bag"),
-				hint: `${of(customerOf(customer).name)}, ${money(total)}`,
+				hint: join(of(customerOf(customer).name), money(total)),
 				keywords: [...customerOf(customer).name, String(id)],
 			})),
 		},
@@ -51,7 +64,7 @@ const useGroups = (searches: boolean) => {
 				label: of(name),
 				href: `#products/${id}`,
 				icon: icon("package"),
-				hint: money(price),
+				hint: tag(price),
 				keywords: name,
 			})),
 		},
@@ -62,7 +75,7 @@ const useGroups = (searches: boolean) => {
 export const Search = () => {
 	const { say } = useText();
 	const [query, setQuery] = useState("");
-	const groups = useGroups(query.trim() !== "");
+	const groups = useGroups(query.trim());
 	return (
 		<Ui.CommandPalette
 			aria-label={say("Search the shop", "ابحث في المتجر")}

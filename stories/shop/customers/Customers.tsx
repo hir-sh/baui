@@ -18,7 +18,7 @@ export const Customers = () => {
 			list={<People current={id !== undefined || beside ? person?.id : undefined} />}
 			open={id !== undefined}
 		>
-			{person && <Profile person={person} />}
+			{person && <Profile level={beside ? 2 : 1} person={person} />}
 		</Ui.SplitLayout>
 	);
 };

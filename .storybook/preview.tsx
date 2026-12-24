@@ -28,10 +28,7 @@ export default {
 					minHeight: "100dvh",
 					background: tokens["--baui-canvas"],
 					padding:
-						name === "Shell" ||
-						name.startsWith("Forma") ||
-						name.startsWith("Agents") ||
-						title === "Navigation/Sidebar"
+						name === "Shell" || name.startsWith("Forma") || title === "Navigation/Sidebar"
 							? 0
 							: tokens["--baui-inset"],
 				}}

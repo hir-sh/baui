@@ -10,7 +10,7 @@ const line = (product: string, pieces = 1, variant?: number): Line => {
 	return { product: found, pieces, ...(name && { variant: name }) };
 };
 
-// The orders that the pages tell a story about. The latest comes first.
+// The orders that the pages tell a story about. The latest comes first. The team packed those without a state today.
 const recent: readonly Order[] = [
 	order({
 		id: 2048,
@@ -55,7 +55,6 @@ const recent: readonly Order[] = [
 		day: -1,
 		minutes: 18 * 60 + 5,
 		channel: "website",
-		state: "sent",
 		lines: [line("dining-chair", 2)],
 	}),
 	order({
@@ -64,7 +63,6 @@ const recent: readonly Order[] = [
 		day: -1,
 		minutes: 15 * 60 + 31,
 		channel: "search",
-		state: "sent",
 		lines: [line("planter")],
 	}),
 	order({
@@ -73,7 +71,6 @@ const recent: readonly Order[] = [
 		day: -1,
 		minutes: 11 * 60 + 14,
 		channel: "instagram",
-		state: "sent",
 		lines: [line("floor-lamp")],
 	}),
 	order({
@@ -82,7 +79,6 @@ const recent: readonly Order[] = [
 		day: -2,
 		minutes: 23 * 60 + 12,
 		channel: "newsletter",
-		state: "sent",
 		lines: [line("wall-clock"), line("mug", 2)],
 		discount: 10,
 	}),

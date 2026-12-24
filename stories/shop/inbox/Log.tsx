@@ -7,7 +7,7 @@ import { useShop } from "../shop";
 import { now, useText } from "../text";
 
 const Attached = ({ message }: { message: Message }) => {
-	const { money, of } = useText();
+	const { of, tag } = useText();
 	const { priceOf } = useShop();
 	const product = message.product === undefined ? undefined : productOf(message.product);
 	return (
@@ -15,7 +15,7 @@ const Attached = ({ message }: { message: Message }) => {
 			{message.picture !== undefined && <img alt="" className="shop-photo" src={picture(message.picture)} />}
 			{product && (
 				<Ui.Tile
-					description={money(priceOf(product))}
+					description={tag(priceOf(product))}
 					headingLevel={4}
 					href={`#products/${product.id}`}
 					image={picture(product.id)}

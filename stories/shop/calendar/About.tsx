@@ -5,18 +5,15 @@ import { tell, useShop } from "../shop";
 import { useText } from "../text";
 
 const Facts = ({ plan }: { plan: Plan }) => {
-	const { date, days, of, say, time } = useText();
+	const { date, days, join, of, say, time } = useText();
 	const { day, from, kind, place, to, until } = plan;
 	const start = until === undefined ? date(day) : days(day, until);
-	const hours = from !== undefined && `, ${time(from)} ${say("to", "إلى")} ${time(to ?? from + 30)}`;
+	const hours = from === undefined ? [] : [`${time(from)} ${say("to", "إلى")} ${time(to ?? from + 30)}`];
 	return (
 		<Ui.DescriptionList>
 			<div>
 				<dt>{say("When", "الموعد")}</dt>
-				<dd>
-					{start}
-					{hours}
-				</dd>
+				<dd>{join(start, ...hours)}</dd>
 			</div>
 			<div>
 				<dt>{say("Kind", "النوع")}</dt>
