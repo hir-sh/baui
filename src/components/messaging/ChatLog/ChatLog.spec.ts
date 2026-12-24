@@ -136,8 +136,7 @@ test("a button over the messages leads back to the newest one", async ({ colorSc
 		const log = page.getByRole("log");
 		const button = page.getByRole("button", { name: "Latest messages" });
 		await expect(button).toHaveCount(0);
-		const messages = log.locator(".baui-chat-history");
-		const { height } = await bounds(messages);
+		const height = await log.evaluate((element) => element.scrollHeight);
 		await log.evaluate((element, up) => {
 			element.scrollTop = up ? -200 : 200;
 		}, followLatest);
@@ -146,7 +145,7 @@ test("a button over the messages leads back to the newest one", async ({ colorSc
 		expect(box.top).toBeGreaterThan(area.top + area.height / 2);
 		expect(box.left + box.width / 2).toBeCloseTo(area.left + area.width / 2, 0);
 		// It floats, so the messages keep their place.
-		expect((await bounds(messages)).height).toBeCloseTo(height, 1);
+		expect(await log.evaluate((element) => element.scrollHeight)).toBe(height);
 		await checkTarget(button);
 		// In dark mode it has the fill of a message, so a line keeps the two apart.
 		await expect(button).toHaveCSS("border-top-width", "1px");
