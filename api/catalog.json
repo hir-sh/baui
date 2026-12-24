@@ -5449,7 +5449,7 @@
 					"name": "side",
 					"optional": true,
 					"type": "\"top\" | \"bottom\" | undefined",
-					"description": "Preferred side of the opener. The panel takes the other side when it only fits there. Leave it out for the roomier side."
+					"description": "Preferred side of the opener, bottom by default. The panel takes the other side when it only fits there."
 				}
 			],
 			"native": [

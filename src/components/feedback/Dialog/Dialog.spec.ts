@@ -218,6 +218,12 @@ test("a toast keeps clear of the footer of the dialog on top, not of one below i
 	await expect(page.getByRole("status")).toBeInViewport({ ratio: 1 });
 	const [toast, button] = [await bounds(page.getByRole("status")), await bounds(copy)];
 	expect(toast.bottom).toBeLessThanOrEqual(button.top);
+	await page.setViewportSize({ width: 390, height: 844 });
+	const [above, sheet] = [
+		await bounds(page.getByRole("status")),
+		await bounds(page.getByRole("dialog", { name: "Share" })),
+	];
+	expect(above.bottom, "On a phone it covers no part of the sheet").toBeLessThanOrEqual(sheet.top);
 });
 
 test("a dialog comes up from the bottom of a phone and centers on wider screens", async ({ colorScheme, page }) => {

@@ -174,7 +174,7 @@ test("a popover that closes leaves the sidebar's drawer and the section around i
 
 const sides = { any: {}, bottom: { side: "bottom" }, top: { side: "top" } } as const;
 
-test("a preferred side wins over the roomier one and gives way when the panel does not fit", async ({
+test("the preferred side, below by default, wins over the roomier one unless the panel only fits there", async ({
 	colorScheme,
 	page,
 }) => {
@@ -203,8 +203,12 @@ test("a preferred side wins over the roomier one and gives way when the panel do
 	await page.setViewportSize({ width: 390, height: 700 });
 	await place("top", "40%", 6);
 	expect(await open()).toBe("top");
-	await place("bottom", "60%", 6);
-	expect(await open()).toBe("bottom");
+	for (const side of ["bottom", "any"] as const) {
+		await place(side, "60%", 6);
+		expect(await open()).toBe("bottom");
+	}
+	await place("any", "90%", 6);
+	expect(await open()).toBe("top");
 	await place("top", "4%", 6);
 	expect(await open()).toBe("bottom");
 	// Taller than either side, the panel stays whole in the middle of the screen.
