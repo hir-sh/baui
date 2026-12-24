@@ -1,0 +1,85 @@
+import { contrast, distance, look } from "@e2e/color";
+import { expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
+import { openUI } from "@e2e/ui";
+import type { Locator, Page } from "@playwright/test";
+import { createElement as h } from "react";
+
+import Alert from "@/components/feedback/Alert";
+import Segmented from "@/components/forms/Segmented";
+import Theme from "@/components/foundations/Theme";
+import Panel from "@/components/layout/Panel";
+
+const options = ["Bristol", "Leeds", "York"].map((label) => ({ label, value: label }));
+const themes = ["light", "dark"] as const;
+
+// Browsers without base-select show a menu of their own, so there the field itself counts.
+const pickerLook = (select: Locator) =>
+	select.evaluate((element) => {
+		const part = CSS.supports("appearance", "base-select") ? "::picker(select)" : null;
+		const { backgroundColor, color } = getComputedStyle(element, part);
+		return { fill: backgroundColor, ink: color };
+	});
+
+// A list only opens with scripts, so the panel runs in the page.
+const mountLists = async (page: Page, mode: string) =>
+	mountUI(
+		page,
+		`import Combobox from "./src/components/forms/Combobox";
+		import Select from "./src/components/forms/Select";
+		import Theme from "./src/components/foundations/Theme";
+		import Panel from "./src/components/layout/Panel";
+		const options = ["Bristol", "Leeds", "York"].map((label) => ({ label, value: label }));
+		render(h(Theme, { mode: "${mode}" }, h(Panel, { variant: "hero" },
+			h(Select, { "aria-label": "City", options }),
+			h(Combobox, { "aria-label": "Shop", emptyLabel: "No shop", options }))));`,
+		mode,
+	);
+
+test("lists that open on a hero panel keep readable options, and the row under the pointer shows", async ({ page }) => {
+	const hovers = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+	await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
+	for (const mode of themes) {
+		await mountLists(page, mode);
+		const picker = await pickerLook(page.getByRole("combobox", { name: "City" }));
+		expect(contrast(picker.ink, picker.fill), `Select in ${mode}`).toBeGreaterThanOrEqual(4.5);
+		await page.getByRole("combobox", { name: "Shop" }).click();
+		const row = page.getByRole("listbox", { name: "Shop" }).getByRole("option", { name: "York" });
+		const rest = await look(row);
+		await row.hover();
+		const hovered = await look(row);
+		for (const { fill, inks } of [rest, hovered]) {
+			expect(contrast(inks[0] ?? "", fill), `Combobox in ${mode}`).toBeGreaterThanOrEqual(4.5);
+		}
+		expect(distance(hovered.fill, rest.fill), `Row under the pointer in ${mode}`).toBeGreaterThan(hovers ? 8 : -1);
+	}
+});
+
+// The fill of a segment, or of the track that shows through it, and how well its label reads on it.
+const segment = async (group: Locator, label: string) => {
+	const { fill, inks } = await look(group.locator(".baui-choice", { hasText: label }));
+	return { fill, readable: contrast(inks[0] ?? "", fill) };
+};
+
+test("a view switch keeps readable labels on a hero panel, and on a panel and a message inside it", async ({
+	page,
+}) => {
+	await page.emulateMedia({ forcedColors: "none" });
+	const views = (name: string) =>
+		h(Segmented, { "aria-label": name, defaultValue: "Leeds", key: name, name, options });
+	const surfaces = [
+		views("Hero"),
+		h(Panel, { key: "panel" }, views("Panel")),
+		h(Alert, { key: "message", tone: "info" }, views("Message")),
+	];
+	for (const mode of themes) {
+		await openUI(page, h(Theme, { mode }, h(Panel, { variant: "hero" }, surfaces)), mode);
+		for (const name of ["Hero", "Panel", "Message"]) {
+			const group = page.getByRole("group", { name });
+			const [rest, chosen] = [await segment(group, "Bristol"), await segment(group, "Leeds")];
+			expect(rest.readable, `${name} in ${mode}`).toBeGreaterThanOrEqual(4.5);
+			expect(chosen.readable, `Chosen on ${name} in ${mode}`).toBeGreaterThanOrEqual(4.5);
+			expect(contrast(chosen.fill, rest.fill), `Tile on ${name} in ${mode}`).toBeGreaterThan(3);
+		}
+	}
+});
