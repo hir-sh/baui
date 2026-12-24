@@ -4,7 +4,7 @@
 		{
 			"name": "ActionBar",
 			"runtime": true,
-			"description": "What people do on a page, such as \"Mark as packed\" beside a menu. The buttons stand in a line at the end of the\npage's title. On phones they hold on to the bottom of the screen, where the thumb is, and take the place of a\nNavbar's dock. Put it into the Shell, once per page, and give it one primary Button.",
+			"description": "What people do on a page, such as \"Mark as packed\" beside a menu. The buttons stand in a line at the end of the\npage's title. On phones they hold on to the bottom of the screen, where the thumb is, and take the place of a\nNavbar's dock. Put it into the Shell, once per page, and give it one primary Button. A bar on a page that does not\nshow needs the hidden attribute, on itself or on the page, or it still takes the dock's place.",
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [
@@ -2924,7 +2924,7 @@
 							"name": "slot",
 							"optional": true,
 							"type": "\"id\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\"",
-							"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, \"field\" shows the column name beside its content. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
+							"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, and \"field\" shows the column name beside its content. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
 						},
 						{
 							"name": "align",
@@ -3214,7 +3214,7 @@
 					"name": "slot",
 					"optional": true,
 					"type": "\"id\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\" | undefined",
-					"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, \"field\" shows the column name beside its content. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
+					"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, and \"field\" shows the column name beside its content. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
 				},
 				{
 					"name": "align",
