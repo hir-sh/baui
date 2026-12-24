@@ -5,6 +5,7 @@ import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
 import Dialog from "@/components/feedback/Dialog";
+import Toast from "@/components/feedback/Toast";
 import Navbar from "@/components/navigation/Navbar";
 import NavbarLink from "@/components/navigation/NavbarLink";
 
@@ -21,12 +22,20 @@ test("centers the capped page with equal gutters on wide screens", async ({ colo
 	expect(content.left - shell.left).toBeCloseTo(shell.right - content.right, 0);
 });
 
-test("on a phone a plain dialog covers the bar at the bottom", async ({ colorScheme, page }) => {
+test("on a phone a plain dialog covers the bar at the bottom, and a toast covers the dialog", async ({
+	colorScheme,
+	page,
+}) => {
 	await page.setViewportSize({ width: 390, height: 700 });
 	const bar = h(Navbar, { "aria-label": "Shop" }, h(NavbarLink, { active: true, href: "#home" }, "Home"));
 	const dialog = h(Dialog, { footer: h(Button, null, "Save"), heading: "New event", open: true }, "Paint the shelf");
 	await openUI(page, h(Shell, null, dialog, bar), colorScheme);
-	const save = page.getByRole("button", { name: "Save" });
-	await save.click();
-	await expect(save).toBeFocused();
+	const press = async (name: string) => {
+		await page.getByRole("button", { name }).click();
+		await expect(page.getByRole("button", { name })).toBeFocused();
+	};
+	await press("Save");
+	const toast = h(Toast, { actions: h(Button, null, "Undo") }, "Event removed");
+	await openUI(page, h(Shell, null, toast, dialog, bar), colorScheme);
+	await press("Undo");
 });
