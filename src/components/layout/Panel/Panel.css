@@ -31,25 +31,26 @@
 		flex-direction: column;
 	}
 
-	/* A soft gradient from a light to the full tint. Quiet text on it is almost ink. */
+	/* A soft gradient from a light to the full tint, with fields, messages and picked rows in white. Its quiet text is almost ink. */
 	&[data-tone]:where(:not([data-variant="pending"], [data-variant="hero"])) {
 		--baui-tint: var(--baui-tone-surface);
 		--baui-ground: var(--baui-tint);
 		--baui-mute: color-mix(in srgb, var(--baui-mute-plain) 45%, var(--baui-ink));
+		--baui-tile-fill: var(--baui-panel);
+		--baui-chat-edge: transparent;
 		background: linear-gradient(
 			150deg,
 			color-mix(in srgb, var(--baui-tint) 55%, var(--baui-panel)),
 			color-mix(in srgb, var(--baui-tint), var(--baui-tone-solid) 6%)
 		);
-	}
-
-	/* Fields and messages on a tint are white like the page's tiles, not gray on a color. */
-	&[data-tone]:where(:not([data-variant="hero"])) {
-		--baui-tile-fill: var(--baui-panel);
-		--baui-chat-edge: transparent;
 
 		& :where(.baui-input, .baui-textarea, .baui-select) {
-			--baui-soft: var(--baui-panel);
+			--baui-soft: var(--baui-tile-fill);
+
+			/* An invalid field always shows its ring, so its fill tells the focus apart. */
+			&:where([aria-invalid="true"], :user-invalid) {
+				--baui-focus-fill: var(--baui-soft-panel);
+			}
 		}
 	}
 
@@ -104,8 +105,9 @@
 			--baui-red: var(--baui-error-ring);
 		}
 
-		/* The edge of a field or a choice control takes the ink of the nearest hero panel or theme. */
-		& :is(.baui-input, .baui-textarea, .baui-select, .baui-choice, .baui-chat-composer-field) {
+		/* The edge of a field or a choice control takes the ink of the nearest hero panel or theme. Pointing at a choice
+		   sets its own edge. */
+		& :where(.baui-input, .baui-textarea, .baui-select, .baui-choice, .baui-chat-composer-field) {
 			--baui-edge: var(--baui-off-edge);
 		}
 
@@ -241,10 +243,6 @@
 			--baui-glass-pressed: Canvas;
 			--baui-error-ink: CanvasText;
 			background: Canvas;
-		}
-
-		&[data-variant="pending"] {
-			border: var(--baui-space-2) dashed CanvasText;
 		}
 	}
 }

@@ -1,12 +1,16 @@
 import { bounds, inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
+import { readable } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import { createElement } from "react";
 
+import Sparkline from "@/components/charts/Sparkline";
 import MetricGrid from "@/components/data/MetricGrid";
 import Icon from "@/components/foundations/Icon";
+import Grid from "@/components/layout/Grid";
 import Panel from "@/components/layout/Panel";
+import { tones } from "@/shared/tones";
 
 import Metric from "./Metric";
 
@@ -154,4 +158,42 @@ test("a plain number on a panel starts at the panel's text edge, with its change
 	expect(change.left).toBeGreaterThan(amount.right);
 	expect(change.top).toBeLessThan(amount.bottom);
 	expect(change.bottom).toBeGreaterThan(amount.top);
+});
+
+test("on a panel a small chart keeps the full width below the number", async ({ colorScheme, page }) => {
+	const chart = createElement(Sparkline, { label: "Up all week", values: [2, 3, 5, 8] });
+	const trend = { direction: "up", label: "4% more", value: "4%" } as const;
+	const metric = createElement(Metric, { chart, label: "Sales", tone: "neutral", trend, value: "$13,466" });
+	await openUI(page, createElement(Panel, { "aria-label": "Shop" }, metric), colorScheme);
+	const [line, change, whole] = await Promise.all([
+		bounds(page.getByRole("img", { name: "Up all week" })),
+		bounds(page.getByText("4%", { exact: true })),
+		bounds(page.locator(".baui-metric")),
+	]);
+	expect(line.top).toBeGreaterThanOrEqual(change.bottom);
+	expect(line.width).toBeGreaterThan(0.9 * whole.width);
+});
+
+test("the change keeps readable text on every tinted panel and on a hero panel", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 1600 });
+	await page.emulateMedia({ forcedColors: "none" });
+	const looks = [...tones.map((tone) => ({ name: tone, tone })), { name: "hero", variant: "hero" as const }];
+	const directions = ["up", "down"] as const;
+	const panels = looks.map(({ name, ...look }) =>
+		createElement(
+			Panel,
+			{ ...look, key: name },
+			directions.map((direction) => {
+				const trend = { direction, label: `${name} moves ${direction}`, value: `${name} ${direction}` };
+				return createElement(Metric, { key: direction, label: "Sales", tone: "neutral", trend, value: "7" });
+			}),
+		),
+	);
+	for (const scheme of ["light", "dark"]) {
+		await openUI(page, createElement(Grid, { columns: 4 }, panels), scheme);
+		for (const text of looks.flatMap(({ name }) => directions.map((direction) => `${name} ${direction}`))) {
+			const change = page.getByText(text, { exact: true });
+			expect(await readable(change), `${text} in ${scheme}`).toBeGreaterThanOrEqual(4.5);
+		}
+	}
 });
