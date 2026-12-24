@@ -1,4 +1,5 @@
 import * as Ui from "../../../src";
+import { orderHours } from "../../hours";
 import { channelPeriods } from "../chart";
 import { goal, products } from "../data";
 import { useCopy } from "../locale";
@@ -135,6 +136,27 @@ const Goal = () => {
 	);
 };
 
+const Hours = () => {
+	const t = useCopy();
+	const { amounts, hour, orders, summary, title } = t.analytics.hours;
+	return (
+		<Ui.Panel aria-labelledby="hours-title">
+			<Ui.PanelHeader>
+				<Ui.Heading id="hours-title">{title}</Ui.Heading>
+			</Ui.PanelHeader>
+			<Ui.Heatmap
+				{...orderHours(t.f.locale, t.f.locale.startsWith("ar") ? "narrow" : "short")}
+				caption={title}
+				columnLabel={hour}
+				detailsLabel={amounts}
+				formatValue={t.f.count}
+				summary={summary}
+				valueLabel={orders}
+			/>
+		</Ui.Panel>
+	);
+};
+
 const views = [1284, 796, 214] as const;
 
 const Film = () => {
@@ -170,6 +192,7 @@ export const Analytics = () => (
 	<section className="store-page" id="analytics" tabIndex={-1}>
 		<Revenue detail />
 		<Sales />
+		<Hours />
 		<Ui.Grid className="store-analytics" columns={2} minColumnWidth="lg">
 			<Channels />
 			<div className="store-stack">

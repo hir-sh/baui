@@ -136,6 +136,13 @@ export const pages = {
 		goalOf: (value: string, target: string) => `${value} من ${target}`,
 		goalLeft: (rest: string, days: number) => `بقي ${rest} خلال ${f.count(days)} يومًا`,
 		goalFacts: ["المتوسط اليومي حتى الآن", "المطلوب يوميًا"],
+		hours: {
+			title: "الطلبات حسب الساعة",
+			summary: "تصل معظم الطلبات يومي السبت والأحد نحو السابعة مساءً.",
+			hour: "الساعة",
+			orders: "الطلبات",
+			amounts: "الطلبات في كل ساعة",
+		},
 		film: "فيديو المنتجات",
 		filmLabel: `وصل حديثًا، ${f.count(6)} ثوانٍ، دون صوت`,
 		filmFacts: ["المشاهدات", "شاهدوه حتى النهاية", "فتحوا صفحة منتج"],

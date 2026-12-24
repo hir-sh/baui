@@ -10,6 +10,7 @@ export { default as WeekStrip } from "./components/calendar/WeekStrip";
 export { default as Breakdown } from "./components/charts/Breakdown";
 export { default as Chart } from "./components/charts/Chart";
 export { default as ChartLegend } from "./components/charts/ChartLegend";
+export { default as Heatmap } from "./components/charts/Heatmap";
 export { default as Sparkline } from "./components/charts/Sparkline";
 export { default as Badge } from "./components/data/Badge";
 export { default as Calendar } from "./components/data/Calendar";
