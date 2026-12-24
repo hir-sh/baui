@@ -166,6 +166,17 @@ it("groups messages of one person in a row and leaves the time and status to the
 	expect(screen.getAllByText("10:15")).toHaveLength(5);
 });
 
+it("groups messages that an app marks as neither a note nor a draft", () => {
+	const reply = { draft: false, system: false };
+	render(
+		chat([
+			["Hello", reply],
+			["Has it shipped?", reply],
+		]),
+	);
+	expect(marked("data-continued")).toEqual(["Has it shipped?"]);
+});
+
 it("starts over at another side, a note, a draft, a heading and messages without a name", () => {
 	render(
 		<ChatLog aria-label="Chat">
