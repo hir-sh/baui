@@ -118,8 +118,8 @@ export const periods = (
 );
 export const views = (
 	<>
-		<Ui.Radio label="قائمة" name="view" value="list" defaultChecked />
-		<Ui.Radio label="شبكة" name="view" value="grid" />
+		<Ui.Radio label="قائمة" name="filter-view" value="list" defaultChecked />
+		<Ui.Radio label="شبكة" name="filter-view" value="grid" />
 	</>
 );
 export const message = { sender: "ليلى حسن", meta: "١٠:١٥", children: "هل تم شحن طلبي ومتى يمكنني توقع وصوله؟" };

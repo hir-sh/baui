@@ -25,10 +25,15 @@
 		margin: 0;
 	}
 
-	& :where(ul, ol, fieldset) {
+	& :where(ul, ol, fieldset, legend) {
 		min-inline-size: 0;
 		padding: 0;
 		border: 0;
+	}
+
+	/* The name of a group of choices looks like the label of a field. */
+	& :where(legend) {
+		font-size: var(--baui-text-field);
 	}
 
 	& :where(h1, h2),
