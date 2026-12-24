@@ -58,7 +58,7 @@
 		--baui-mute: var(--baui-accent-ink);
 		--baui-mute-plain: var(--baui-accent-ink);
 		--baui-focus: var(--baui-accent-ink);
-		--baui-focus-fill: var(--baui-accent);
+		--baui-focus-fill: var(--baui-accent-focus);
 		--baui-panel: var(--baui-accent-pressed);
 		--baui-soft: var(--baui-accent-pressed);
 		--baui-soft-panel: var(--baui-accent-pressed);
@@ -66,6 +66,10 @@
 		--baui-hover: var(--baui-accent-hover);
 		--baui-hover-panel: var(--baui-accent-hover);
 		--baui-pressed: var(--baui-accent-hover);
+		--baui-pressed-panel: var(--baui-accent-hover);
+		--baui-glass: var(--baui-accent);
+		--baui-glass-hover: var(--baui-accent-hover);
+		--baui-glass-pressed: var(--baui-accent-hover);
 		--baui-view-track: var(--baui-accent-pressed);
 		--baui-view-tile: var(--baui-accent-ink);
 		--baui-view-ink: var(--baui-accent-pressed);
