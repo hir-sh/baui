@@ -12,6 +12,9 @@
 	--baui-row-radius: calc(1rem * var(--baui-corner-scale));
 	--baui-row-icon: 1.375rem;
 
+	/* The edge of a quiet control on a hero panel, in the accent's ink. Elsewhere --baui-edge serves. */
+	--baui-off-edge: initial;
+
 	/* The fill of a list row under the pointer, pressed or current. */
 	--baui-list-fill: transparent;
 
@@ -43,10 +46,11 @@
 
 	/* A hero panel sets a dark step of its accent, for fills below the accent's ink. Elsewhere there is none. */
 	--baui-on-ink: initial;
+
 	/* The most a menu grows to. It decides how far one moves to stay on screen, and a popover sets its own. */
 	--baui-overlay-size: min(20rem, 100vw - var(--baui-space-32));
 
-	/* A menu's corner follows its rows from the inside out, and every overlay beside a control shares it. */
+	/* A menu's corner follows its rows from the inside out, and popovers share it. */
 	--baui-overlay-inset: min(var(--baui-space-10), 2.6vw);
 	--baui-overlay-radius: calc(var(--baui-row-radius) + var(--baui-overlay-inset) * var(--baui-corner-scale));
 
@@ -62,7 +66,7 @@
 
 /* Every element that sets a color scheme declares these again, like the colors in theme.css. */
 :where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
-	/* The lists of Select, Combobox and Suggestions. In the dark they are one step lighter than the panel below. */
+	/* Menus, popovers, the command palette and the lists of fields. In the dark they are one step lighter than the panel below. */
 	--baui-overlay: color-mix(in srgb, var(--baui-panel) 40%, var(--baui-raised));
 
 	/* The current row and other small tiles: white on the page. The surfaces below make it soft. */
@@ -128,7 +132,6 @@
 	.baui-dialog,
 	.baui-popover,
 	.baui-menu,
-	.baui-overlay,
 	.baui-suggest-popup,
 	.baui-command-palette,
 	.baui-toast,

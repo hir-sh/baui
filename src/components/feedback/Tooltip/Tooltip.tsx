@@ -25,7 +25,7 @@ type TooltipProps = Omit<ComponentPropsWithRef<"button">, "popoverTarget" | "pop
 	onOpenChange?: ((open: boolean) => void) | undefined;
 	/** Preferred side. The tip flips when it would not fit. */
 	side?: "top" | "bottom" | undefined;
-	/** Quiet underlines the words with dots. Secondary looks like a secondary Button. */
+	/** Quiet underlines the words with dots. Secondary looks like a secondary Button and also suits an icon alone. */
 	variant?: "quiet" | "secondary" | undefined;
 };
 

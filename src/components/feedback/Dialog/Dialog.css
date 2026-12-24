@@ -16,9 +16,9 @@
 	max-block-size: calc(100dvh - 2 * var(--baui-space-16));
 	padding: var(--baui-dialog-pad);
 
-	/* A Toast in this dialog looks for a footer here, not in another open dialog. A menu keeps to its half. */
+	/* A Toast in this dialog looks for a footer or a sheet here, not in another open dialog. A menu keeps to its half. */
 	anchor-name: --baui-room;
-	anchor-scope: --baui-footer, --baui-room;
+	anchor-scope: --baui-footer, --baui-room, --baui-sheet;
 	container-type: inline-size;
 	overflow: auto;
 	overscroll-behavior: contain;
@@ -47,14 +47,12 @@
 			max-inline-size: 100%;
 			padding-block-end: max(var(--baui-dialog-pad), env(safe-area-inset-bottom));
 			margin: 0;
-			border-width: 0;
+
+			/* A Toast stands above the sheet and not on its buttons. */
+			anchor-name: --baui-room, --baui-sheet;
+			border-width: 1px 0 0;
 			border-end-start-radius: 0;
 			border-end-end-radius: 0;
-		}
-
-		/* A sheet without a footer counts as one, so a Toast stands above it and not on its buttons. */
-		&:where(:not(.baui-command-palette, [data-framed])) {
-			anchor-name: --baui-room, --baui-footer;
 		}
 	}
 }

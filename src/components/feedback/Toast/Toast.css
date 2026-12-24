@@ -131,10 +131,16 @@
 	border: 0;
 
 	/* It ends above a footer near the end of the screen, so the footer's buttons stay in reach. A footer
-	   further up, as in a dialog at the center, changes nothing. */
+	   further up, as in a dialog at the center, changes nothing. On a phone it ends above the whole sheet, as long as
+	   a message fits over that. */
 	@supports (inset-block-end: anchor(--baui-footer start, 0)) {
 		--baui-toast-footer: anchor(--baui-footer start, 0px);
-		inset-block-end: max(0px, min(var(--baui-toast-footer), (14rem - var(--baui-toast-footer)) * 999));
+		--baui-toast-sheet: anchor(--baui-sheet start, 0px);
+		inset-block-end: max(
+			0px,
+			min(var(--baui-toast-footer), (14rem - var(--baui-toast-footer)) * 999),
+			min(var(--baui-toast-sheet), (100dvh - 9rem - var(--baui-toast-sheet)) * 999)
+		);
 	}
 
 	& > .baui-toast {

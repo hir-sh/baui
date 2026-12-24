@@ -25,6 +25,7 @@
 		&:not([data-edge="bottom"]) {
 			inset: 0;
 			align-content: start;
+			max-inline-size: calc(100% - 2 * var(--baui-drawer-gap));
 			block-size: calc(100dvh - 2 * var(--baui-drawer-gap));
 			max-block-size: none;
 			margin-block: var(--baui-drawer-gap);
