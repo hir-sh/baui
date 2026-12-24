@@ -64,6 +64,32 @@ test("gives the last of an odd number of equal halves the whole row", async ({ c
 	}
 });
 
+test("gives the third of three equal halves the whole row, before and after a full item", async ({
+	colorScheme,
+	page,
+}) => {
+	const full = { columns: 12 } as const;
+	const third = { columns: 4, narrow: "half" } as const;
+	for (const width of ["48rem", "24rem"]) {
+		const tile = await open(page, width, [third, third, third, full, third, third, third, full], colorScheme);
+		const whole = await tile("H");
+		for (const name of ["C", "G"]) {
+			const { left, right } = await tile(name);
+			expect([left, right], `${name} at ${width}`).toEqual([whole.left, whole.right]);
+		}
+		expect((await tile("F")).top).toBe((await tile("E")).top);
+	}
+});
+
+test("keeps two low halves beside a tall one after a full item", async ({ colorScheme, page }) => {
+	const sizes: Size[] = [{ columns: 12 }, { columns: 4, rows: 2 }, { columns: 4 }, { columns: 4 }];
+	const tile = await open(page, "48rem", sizes, colorScheme);
+	const [tall, upper, lower] = await Promise.all([tile("B"), tile("C"), tile("D")]);
+	expect(lower.left).toBe(upper.left);
+	expect(lower.left).toBeGreaterThan(tall.right);
+	expect(lower.bottom).toBeCloseTo(tall.bottom, 0);
+});
+
 test("stacks everything in the written order on a phone and holds other content without a wrapper", async ({
 	colorScheme,
 	noScripts,
