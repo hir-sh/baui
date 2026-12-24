@@ -174,6 +174,20 @@ test("on a panel a small chart keeps the full width below the number", async ({ 
 	expect(line.width).toBeGreaterThan(0.9 * whole.width);
 });
 
+test("on a panel a number with a picture keeps the height that the picture needs", async ({ colorScheme, page }) => {
+	const trend = { direction: "up", label: "4% more", value: "4%" } as const;
+	const image = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/>";
+	const metric = createElement(Metric, { image, label: "Sales", tone: "neutral", trend, value: "$13,466" });
+	for (const inlineSize of ["24rem", "16rem"]) {
+		await openUI(page, createElement(Panel, { style: { inlineSize } }, metric), colorScheme);
+		const [picture, tile] = [
+			await bounds(page.locator(".baui-metric img")),
+			await bounds(page.locator(".baui-metric")),
+		];
+		expect(picture.top, `The picture at ${inlineSize}`).toBeGreaterThanOrEqual(tile.top);
+	}
+});
+
 test("the change keeps readable text on every tinted panel and on a hero panel", async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 1600 });
 	await page.emulateMedia({ forcedColors: "none" });
