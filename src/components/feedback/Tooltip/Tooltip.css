@@ -68,8 +68,8 @@
 	border: 1px solid transparent;
 
 	/* One line is a pill. More lines keep its corner. */
-	border-radius: var(--baui-space-18);
-	corner-shape: var(--baui-pill-shape);
+	border-radius: calc(var(--baui-space-18) * var(--baui-corner-scale));
+	corner-shape: var(--baui-card-shape);
 	box-shadow: var(--baui-tooltip-shadow);
 }
 
