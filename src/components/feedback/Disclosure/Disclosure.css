@@ -12,7 +12,7 @@
 	corner-shape: var(--baui-card-shape);
 
 	/* At large text sizes on a phone the words need the room more than the chevron and the edges do. */
-	@container (width < 6rem) {
+	@container (width < 7rem) {
 		gap: var(--baui-space-4);
 		padding-inline: var(--baui-space-5);
 	}
@@ -40,7 +40,7 @@
 .baui-disclosure > div {
 	padding: var(--baui-space-16) min(var(--baui-space-16), var(--baui-side-max));
 
-	@container (width < 6rem) {
+	@container (width < 7rem) {
 		padding-inline: var(--baui-space-5);
 	}
 }
