@@ -129,9 +129,10 @@ export const readSpare = (node: Element) => {
 	return line > 0 ? free / 2 : 0;
 };
 
-// The visible outlines of an element: its outline, a visible border and spread box-shadows.
+// The visible outlines of an element: its outline, a visible border and spread box-shadows. The frame around a reply
+// field and its buttons draws them for the field.
 export const readRings = (node: Element) => {
-	const style = getComputedStyle(node);
+	const style = getComputedStyle(node.closest("textarea")?.closest(".baui-chat-composer-field") ?? node);
 	const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
 	const length = (value: string) => Number.parseFloat(value) || 0;
 	// A color as rgba, or "" when it is transparent.
