@@ -19,10 +19,8 @@
 	max-inline-size: 100%;
 
 	/* As tall as the buttons beside it, whatever the field's type. More field padding makes every field taller. */
-	min-block-size: max(
-		var(--baui-target),
-		var(--baui-text-body) * var(--baui-leading) + 2 * var(--baui-field-pad) + 2px
-	);
+	--baui-field-line: calc(var(--baui-text-body) * var(--baui-leading) + 2px);
+	min-block-size: max(var(--baui-target), var(--baui-field-line) + 2 * var(--baui-field-pad));
 
 	/* Browsers center one line in that height, also in date fields, whose parts are taller than text. */
 	padding: 0 var(--baui-space-16);
@@ -116,10 +114,10 @@
 	}
 }
 
-/* These hold several lines. */
+/* These hold several lines. The first one stands as high as the line of a field beside it. */
 .baui-textarea,
 .baui-select {
-	padding-block: var(--baui-field-pad);
+	padding-block: max(var(--baui-field-pad), (var(--baui-target) - var(--baui-field-line)) / 2);
 }
 
 .baui-input:is([type="range"], [type="color"]) {
