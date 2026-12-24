@@ -134,7 +134,7 @@
 
 /* Outranks the reset of day content above, which would remove the underline. */
 .baui-calendar td [aria-current="date"] {
-	font-weight: var(--baui-weight-700);
+	font-weight: var(--baui-weight-620);
 	text-decoration: underline;
 	text-underline-offset: var(--baui-space-4);
 
