@@ -69,7 +69,9 @@
 	justify-content: var(--baui-table-field-align, start);
 	text-align: inherit;
 
+	/* A block, so it also shows in a plain button. */
 	&::after {
+		display: inline-block;
 		flex: none;
 		order: var(--baui-sort-order, 0);
 		inline-size: var(--baui-space-16);
@@ -81,7 +83,7 @@
 	}
 }
 
-.baui-table :where([aria-sort]) > button {
+.baui-table :where([aria-sort="ascending"], [aria-sort="descending"]) > button {
 	--baui-sort-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20V4M6 10l6-6 6 6'/></svg>");
 	font-weight: var(--baui-weight-600);
 	color: var(--baui-ink);
@@ -119,6 +121,11 @@
 	@media (hover: hover) {
 		&:hover:where(:not(:has(> [colspan]))) {
 			--baui-table-fill: color-mix(in srgb, var(--baui-tile-fill) 60%, var(--baui-table-row));
+
+			/* On this fill and on that of a selected row a button takes the color below the table. */
+			& > * > :not([popover], dialog) {
+				--baui-control: var(--baui-table-row);
+			}
 		}
 	}
 }
@@ -143,9 +150,9 @@
 		--baui-table-line: 0;
 	}
 
-	/* On this fill a button takes the color of the panel. */
 	& > * > :not([popover], dialog) {
-		--baui-soft: var(--baui-panel);
+		--baui-control: var(--baui-table-row);
+		--baui-soft: var(--baui-table-row);
 	}
 }
 
@@ -220,7 +227,7 @@
 		z-index: 2;
 	}
 
-	/* It covers the rows behind the rounded corners too, and rows fade out below it. WebKit measures a layer in the thead against the whole table, so the layer belongs to the header row. */
+	/* Rows fade out below it. WebKit measures a layer in the thead against the whole table, so the layer belongs to the header row. */
 	& > thead > :where(tr) {
 		position: relative;
 

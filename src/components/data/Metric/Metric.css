@@ -118,7 +118,7 @@
 		letter-spacing: var(--baui-metric-delta-tracking);
 	}
 
-	& > div:has(img) > [data-trend] {
+	& > :where(div:has(img)) > [data-trend] {
 		margin-inline-end: var(--baui-art-size);
 	}
 

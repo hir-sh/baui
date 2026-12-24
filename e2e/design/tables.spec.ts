@@ -128,35 +128,50 @@ test("a photo before a name keeps its size, and the name stays beside it", async
 	}
 });
 
-test("selected rows stand apart from the header and from a pointer, and keep their fill", async ({
-	colorScheme,
-	page,
-}) => {
-	await page.setViewportSize({ width: 1280, height: 800 });
-	await openUI(page, h(Panel, null, orders("70rem", [1, 2])), colorScheme);
-	const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
-	const fill = async (part: Locator, across = 0.7) => {
-		const { left, top, width } = await bounds(part);
-		return painted(page, left + width * across, top + 8);
-	};
-	const [plain, chosen, header] = [
-		await fill(rowOf(page, "Avery")),
-		await fill(rowOf(page, "Sam")),
-		await fill(page.getByRole("row").first()),
-	];
-	expect(chosen === plain, "Unlike a plain row").toBe(forced);
-	expect(chosen === header, "Unlike the header").toBe(forced);
-	await rowOf(page, "Sam").getByText("City tote").hover();
-	expect(await fill(rowOf(page, "Sam"))).toBe(chosen);
-	// Two selected rows share one shape, so nothing shows between them.
-	const { left, top } = await bounds(rowOf(page, "Kai"));
-	for (const y of [-2, -1, 0, 1]) {
-		expect(await painted(page, left + 300, Math.round(top) + y)).toBe(chosen);
-	}
-	expect((await painted(page, left + 1, Math.round(top))) === chosen, "Square where they meet").toBe(true);
-	const first = await bounds(rowOf(page, "Sam"));
-	expect((await painted(page, first.left + 1, Math.ceil(first.top) + 1)) === plain, "Round at the top").toBe(true);
-});
+const grounds = {
+	"a panel": (table: ReactNode) => h(Panel, null, table),
+	"the page": (table: ReactNode) => h("div", { style: { background: "var(--baui-canvas)" } }, table),
+};
+
+for (const [ground, on] of Object.entries(grounds)) {
+	test(`selected rows on ${ground} stand apart from the header and a pointer, and keep their fill`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await openUI(page, on(orders("70rem", [1, 2])), colorScheme);
+		const [forced, hovers] = await page.evaluate(() =>
+			["(forced-colors: active)", "(hover: hover)"].map((query) => matchMedia(query).matches),
+		);
+		const fill = async (part: Locator, across = 0.7) => {
+			const { left, top, width } = await bounds(part);
+			return painted(page, left + width * across, top + 8);
+		};
+		const [plain, chosen, header] = [
+			await fill(rowOf(page, "Avery")),
+			await fill(rowOf(page, "Sam")),
+			await fill(page.getByRole("row").first()),
+		];
+		expect(chosen === plain, "Unlike a plain row").toBe(forced);
+		expect(chosen === header, "Unlike the header").toBe(forced);
+		await rowOf(page, "Avery").getByText("City tote").hover();
+		const near = await fill(rowOf(page, "Avery"));
+		expect(near === plain, "Under the pointer").toBe(forced === true || hovers !== true);
+		expect(near === chosen, "Softer than a selected row").toBe(forced);
+		await rowOf(page, "Sam").getByText("City tote").hover();
+		expect(await fill(rowOf(page, "Sam"))).toBe(chosen);
+		// Two selected rows share one shape, so nothing shows between them.
+		const { left, top } = await bounds(rowOf(page, "Kai"));
+		for (const y of [-2, -1, 0, 1]) {
+			expect(await painted(page, left + 300, Math.round(top) + y)).toBe(chosen);
+		}
+		expect((await painted(page, left + 1, Math.round(top))) === chosen, "Square where they meet").toBe(true);
+		const first = await bounds(rowOf(page, "Sam"));
+		expect((await painted(page, first.left + 1, Math.ceil(first.top) + 1)) === plain, "Round at the top").toBe(
+			true,
+		);
+	});
+}
 
 test("a caption looks and starts like the title of a panel", async ({ colorScheme, page }) => {
 	const table = orders("100%", [], h("caption", null, "Recent orders"));

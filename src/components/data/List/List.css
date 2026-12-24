@@ -23,13 +23,13 @@
 	}
 }
 
-/* Icons share one size, and an avatar is as large as an IconTile. */
+/* Icons share one size, and an avatar without a size of its own is as large as an IconTile. */
 .baui-list-media > .baui-icon {
 	inline-size: var(--baui-row-icon);
 	block-size: var(--baui-row-icon);
 }
 
-.baui-list-media > .baui-avatar:not([data-size="lg"], [data-size="xl"]) {
+.baui-list-media > .baui-avatar:not([data-size]) {
 	--baui-avatar-size: var(--baui-space-40);
 }
 

@@ -5,6 +5,8 @@ import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
 
 import DataTable from "@/components/data/DataTable";
+import List from "@/components/data/List";
+import ListItem from "@/components/data/ListItem";
 
 import Avatar from "./Avatar";
 
@@ -17,6 +19,25 @@ test("a wide portrait is cropped to a circle without stretching", async ({ color
 	await expect(portrait).toHaveCSS("border-radius", "50%");
 	await expect(portrait).toHaveCSS("width", "32px");
 	await expect(portrait).toHaveCSS("height", "32px");
+});
+
+test("an avatar in a list or a table is 40px wide, unless it names a size", async ({ colorScheme, page }) => {
+	const sizes = [{}, { size: "sm" }, { size: "md" }, { size: "lg" }, { size: "xl" }] as const;
+	const avatars = sizes.map((size, key) => h(Avatar, { alt: "", key, name: "Sam Rivera", ...size }));
+	const list = h(
+		List,
+		null,
+		avatars.map((media, key) => h(ListItem, { key, media, title: "Order" })),
+	);
+	const rows = avatars.map((avatar, key) => h("tr", { key }, h("td", { "data-cell": "primary" }, avatar, "Order")));
+	const table = h(DataTable, { "aria-label": "Orders" }, h("tbody", null, rows));
+	await openUI(page, h("div", null, list, table), colorScheme);
+	for (const view of [page.getByRole("list"), page.getByRole("table")]) {
+		const widths = await view
+			.locator(".baui-avatar")
+			.evaluateAll((all) => all.map((one) => one.getBoundingClientRect().width));
+		expect(widths).toEqual([40, 24, 32, 40, 48]);
+	}
 });
 
 const src = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="teal"/></svg>')}`;

@@ -10,7 +10,7 @@ type TableProps = ComponentPropsWithRef<"table"> & {
 	dense?: boolean;
 	/** Keep the header in view while the rows scroll. Limit the height of the scroll area through scrollProps, or the header leaves with the page. */
 	stickyHeader?: boolean;
-	/** Keep the first column, the last or both in view while a wide table scrolls sideways. Kept columns should take less than half the width together. A first column marked with data-cell="select" keeps the next one too. A cell across several columns scrolls along, and so do all of them in an area narrower than 14em, such as a phone with large text. Compact records have no columns to keep. Behind a table that is not on a plain Panel, set --baui-table-row in its style to the color there. */
+	/** Keep the first column, the last or both in view while a wide table scrolls sideways. Kept columns should take less than half the width together. A first column marked with data-cell="select" keeps the next one too. A cell across several columns scrolls along, and so do all of them in an area narrower than 14em, such as a phone with large text. Compact records have no columns to keep. On a surface of your own, set --baui-table-row in its style to the color there. */
 	stickyColumn?: "both" | "first" | "last";
 	/** Props for the scroll area around the table, e.g. a ref to move focus to the results. */
 	scrollProps?: ComponentPropsWithRef<"div">;

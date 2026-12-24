@@ -10,11 +10,6 @@
 	padding-inline-start: var(--baui-space-32);
 	font-size: var(--baui-text-body);
 
-	/* At large text sizes on a phone the words need the room more than the marker does. */
-	@container (width < 7rem) {
-		padding-inline-start: var(--baui-space-18);
-	}
-
 	&:not(:last-child) {
 		padding-block-end: var(--baui-space-20);
 	}

@@ -13,10 +13,10 @@
 	border-radius: var(--baui-panel-radius);
 	corner-shape: var(--baui-card-shape);
 
-	--baui-product-tint: linear-gradient(
-		150deg,
-		color-mix(in srgb, var(--baui-tone) 57%, var(--baui-panel)),
-		var(--baui-tone)
+	/* The text on a hero panel is the accent's ink, so the tile is a dark step of the accent there. */
+	--baui-product-tint: var(
+		--baui-on-ink,
+		linear-gradient(150deg, color-mix(in srgb, var(--baui-tone) 57%, var(--baui-panel)), var(--baui-tone))
 	);
 
 	/* Two tiles beside each other on a phone have less room inside. */

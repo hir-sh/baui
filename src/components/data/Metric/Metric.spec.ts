@@ -79,6 +79,26 @@ for (const { art, tile } of [
 	});
 }
 
+test("the change stays on one line beside or without an illustration", async ({ colorScheme, page }) => {
+	const image = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='50' height='50'/>";
+	const trend = { direction: "up", label: "Up 12.5%", value: "+12.5%" } as const;
+	const tiles = [9, 12, 17, 24].map((width) =>
+		createElement(Metric, {
+			image,
+			key: width,
+			label: "Sales",
+			style: { inlineSize: `${String(width)}rem`, maxInlineSize: "100%" },
+			trend,
+			value: "298",
+		}),
+	);
+	await openUI(page, createElement("div", null, tiles), colorScheme);
+	for (const change of await page.getByText("+12.5%").all()) {
+		const { bottom, top } = await textBounds(change);
+		expect(bottom - top).toBeLessThan(30);
+	}
+});
+
 test("labels and changes stay whole at 200% text", async ({ colorScheme, page }) => {
 	const trend = { direction: "up", label: "Up 8.2%", value: "8.2%" } as const;
 	const metrics = ["Customers", "Conversion"].map((label) =>

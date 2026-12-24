@@ -17,6 +17,11 @@
 		--baui-avatar-size: var(--baui-space-24);
 	}
 
+	&[data-size="md"],
+	:where([data-cell="primary"]):has(> &[data-size="md"]) {
+		--baui-avatar-size: var(--baui-space-32);
+	}
+
 	&[data-size="lg"],
 	:where([data-cell="primary"]):has(> &[data-size="lg"]) {
 		--baui-avatar-size: var(--baui-space-40);
