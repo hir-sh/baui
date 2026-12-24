@@ -61,3 +61,23 @@
 		}
 	}
 }
+
+/* The visible title of a table looks like the title of a panel. */
+.baui-table caption:not(.baui-sr) {
+	padding-block-end: var(--baui-space-20);
+	padding-inline: var(--baui-table-edge);
+	font: var(--baui-weight-620) var(--baui-text-heading) / var(--baui-tight) var(--baui-display-font);
+	color: var(--baui-ink);
+	text-align: start;
+	letter-spacing: var(--baui-tracking-heading);
+	text-wrap: balance;
+
+	/* Its first line sits where the title of a neighboring panel does, and in a panel where any other text starts. */
+	@media (width >= 39rem) {
+		padding-block: calc((var(--baui-target) - 1lh) / 2) calc((var(--baui-target) - 1lh) / 2 + var(--baui-space-16));
+
+		:where(.baui-panel) & {
+			padding-block-start: 0;
+		}
+	}
+}
