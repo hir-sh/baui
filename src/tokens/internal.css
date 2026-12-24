@@ -10,17 +10,6 @@
 	/* The corner of a row in a menu or a list of options. */
 	--baui-row-radius: calc(1rem * var(--baui-corner-scale));
 
-	/* The fill of a list row under the pointer, pressed or current. */
-	--baui-list-fill: transparent;
-
-	/* How far the press area of a button in a cell hangs into the space around it. */
-	--baui-table-hang: min((var(--baui-target) - var(--baui-space-20)) / 2, 5cqi);
-
-	/* Compact tables set these for their records. They have no columns, so the first one is none there. */
-	--baui-table-columns: initial;
-	--baui-table-field: initial;
-	--baui-table-field-align: initial;
-
 	/* The check in a box or a picked chip. */
 	--baui-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg>");
 
@@ -32,9 +21,6 @@
 :where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
 	/* Menus, popovers and option lists. In the dark they are one step lighter than the panel below. */
 	--baui-overlay: color-mix(in srgb, var(--baui-panel) 40%, var(--baui-raised));
-
-	/* The surface of a table row. Cells that stay in view cover the others with it. */
-	--baui-table-row: var(--baui-panel);
 
 	/* The solid of two tones, also for the danger button and for a Meter, whose level only the browser knows. */
 	--baui-solid-amber: light-dark(#b06f05, #f2b04a);

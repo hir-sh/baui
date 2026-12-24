@@ -93,7 +93,7 @@
 .baui-option-group legend {
 	padding: var(--baui-space-16) var(--baui-space-16) var(--baui-space-2);
 	font-size: var(--baui-text-xs);
-	font-weight: var(--baui-weight-700);
+	font-weight: var(--baui-weight-620);
 	color: var(--baui-mute);
 }
 
