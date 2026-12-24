@@ -189,6 +189,11 @@
 	}
 }
 
+/* Beside a name alone they stand at its middle. */
+.baui-thread > :is(.baui-thread-unread, .baui-thread-count) {
+	align-self: center;
+}
+
 .baui-thread-unread {
 	flex: none;
 	inline-size: var(--baui-space-10);

@@ -8,7 +8,13 @@
 	list-style: none;
 
 	/* Row fills reach out to both sides, so pictures and text line up with the heading above. */
-	:where(.baui-panel, .baui-inbox-part, :is(.baui-panel, .baui-inbox-part) > .baui-stack) > & {
+	:where(
+			.baui-panel,
+			.baui-inbox-part,
+			.baui-dialog-body,
+			:is(.baui-panel, .baui-inbox-part, .baui-dialog-body) > .baui-stack
+		)
+		> & {
 		margin-inline: calc(-1 * var(--baui-space-12));
 	}
 }

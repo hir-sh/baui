@@ -233,3 +233,13 @@ test("the checkbox and the avatar move above the text at 200% text on a phone", 
 	expect(await brokenWords(link)).toEqual([]);
 	expect(status.right).toBeLessThanOrEqual((await bounds(page.getByRole("listitem"))).right);
 });
+
+test("the dot of an unread thread without a preview stands at the middle of its name", async ({
+	colorScheme,
+	page,
+}) => {
+	const thread = h(InboxThread, { href: "#a", sender: "Ada", unreadLabel: "Unread" });
+	await openUI(page, h(Inbox, { "aria-label": "Support" }, thread), colorScheme);
+	const [dot, name] = await Promise.all([bounds(page.locator(".baui-thread-unread")), bounds(page.getByText("Ada"))]);
+	expect(Math.abs(dot.top + dot.height / 2 - (name.top + name.height / 2))).toBeLessThanOrEqual(1);
+});

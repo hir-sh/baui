@@ -1,4 +1,4 @@
-import { bounds, firstLine } from "@e2e/bounds";
+import { bounds, firstLine, inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
@@ -7,6 +7,11 @@ import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
 import Dialog from "@/components/feedback/Dialog";
+import Drawer from "@/components/feedback/Drawer";
+import Carousel from "@/components/layout/Carousel";
+import Stack from "@/components/layout/Stack";
+import Inbox from "@/components/messaging/Inbox";
+import InboxThread from "@/components/messaging/InboxThread";
 
 const review = h(Dialog, {
 	closeLabel: "Close",
@@ -58,5 +63,46 @@ test("a framed form starts at its first field, unless that is out of view", asyn
 		);
 		await page.getByRole("button", { name: "Open" }).click();
 		await expect(page.getByRole("dialog", { name: heading }).getByRole(role)).toBeFocused();
+	}
+});
+
+test("on a phone a row of photos runs to the dialog's edges while its slides line up with the title", async ({
+	colorScheme,
+	page,
+}) => {
+	const slides = ["Oak table", "Desk lamp", "Vase"].map((name) => h("li", { key: name }, name));
+	const photos = h(Carousel, { "aria-label": "Photos" }, slides);
+	for (const dir of ["ltr", "rtl"]) {
+		await openUI(page, h(Drawer, { edge: "bottom", heading: "New photos", open: true }, photos), colorScheme, dir);
+		await page.setViewportSize({ width: 390, height: 640 });
+		const dialog = await bounds(page.getByRole("dialog"));
+		const title = await textBounds(page.getByRole("heading", { name: "New photos" }));
+		const row = await bounds(page.getByRole("list"));
+		const slide = await bounds(page.getByRole("listitem").first());
+		// A dialog can have a border of 1px.
+		expect(Math.abs(row.left - dialog.left)).toBeLessThanOrEqual(1);
+		expect(Math.abs(row.right - dialog.right)).toBeLessThanOrEqual(1);
+		expect(inline(slide, dir).start).toBeCloseTo(inline(title, dir).start, 0);
+		const body = page.locator(".baui-dialog-body");
+		expect(await body.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+	}
+});
+
+test("a long inbox lines up with the title of its dialog, and only the body scrolls", async ({ colorScheme, page }) => {
+	const threads = Array.from({ length: 24 }, (_, index) => {
+		const sender = `Customer ${String(index + 1)}`;
+		return h(InboxThread, { href: "/chat", key: sender, meta: "10:15", sender, unreadLabel: "Unread" });
+	});
+	const inbox = h(Inbox, { "aria-label": "Threads" }, threads);
+	for (const dir of ["ltr", "rtl"]) {
+		for (const content of [inbox, h(Stack, null, inbox)]) {
+			await openUI(page, h(Dialog, { heading: "Messages", open: true }, content), colorScheme, dir);
+			const title = await textBounds(page.getByRole("heading", { name: "Messages" }));
+			const sender = await textBounds(page.getByText("Customer 1", { exact: true }));
+			expect(inline(sender, dir).start).toBeCloseTo(inline(title, dir).start, 0);
+			// The hidden words of unread threads scroll with the list.
+			const dialog = page.getByRole("dialog");
+			expect(await dialog.evaluate((element) => element.scrollHeight - element.clientHeight)).toBe(0);
+		}
 	}
 });
