@@ -19,7 +19,7 @@
 
 /* Every element that sets a color scheme declares these again, like the colors in theme.css. */
 :where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
-	/* Menus, popovers and option lists. In the dark they are one step lighter than the panel below. */
+	/* The lists of Select, Combobox and Suggestions. In the dark they are one step lighter than the panel below. */
 	--baui-overlay: color-mix(in srgb, var(--baui-panel) 40%, var(--baui-raised));
 
 	/* The solid of two tones, also for the danger button and for a Meter, whose level only the browser knows. */

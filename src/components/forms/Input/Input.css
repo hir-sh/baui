@@ -141,8 +141,15 @@
 		center / var(--baui-chevron-size) no-repeat;
 }
 
-/* The browser's own button opens its calendar or clock. It shows one of the library's icons. */
-.baui-input::-webkit-calendar-picker-indicator {
+/* The browser's own button opens its calendar or clock. It shows one of the library's icons. A text field with a list has
+   the same button, which keeps the browser's arrow. */
+.baui-input:is(
+		[type="date"],
+		[type="datetime-local"],
+		[type="month"],
+		[type="time"],
+		[type="week"]
+	)::-webkit-calendar-picker-indicator {
 	box-sizing: border-box;
 	inline-size: var(--baui-space-20);
 	block-size: var(--baui-space-20);
