@@ -72,7 +72,9 @@
 /* Ends the messages without a height of its own, so the button floats over them, clear of the faded edge.
    Safari only keeps it in view inside the history, not beside it in the reversed log. */
 .baui-chat-latest {
-	--baui-soft: var(--baui-raised);
+	--baui-control: var(--baui-raised);
+	--baui-control-hover: initial;
+	--baui-control-pressed: initial;
 	position: sticky;
 	inset-block-end: 0;
 	display: flex;

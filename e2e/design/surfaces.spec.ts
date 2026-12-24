@@ -11,6 +11,7 @@ import Badge from "@/components/data/Badge";
 import DescriptionList from "@/components/data/DescriptionList";
 import List from "@/components/data/List";
 import ListItem from "@/components/data/ListItem";
+import Alert from "@/components/feedback/Alert";
 import Disclosure from "@/components/feedback/Disclosure";
 import Progress from "@/components/feedback/Progress";
 import Toast from "@/components/feedback/Toast";
@@ -160,6 +161,34 @@ test("a toast is dark on light and dark pages, and its action stands out", async
 		expect(distance(fill, await painted(page, left - 8, middle)), `${theme} page`).toBeGreaterThan(20);
 		const undo = await bounds(page.getByRole("button", { name: "Undo" }));
 		expect(distance(await painted(page, undo.left + 8, middle), fill), `${theme} action`).toBeGreaterThan(20);
+	}
+});
+
+test("a message on a hero panel keeps readable text, a clear symbol and a visible button", async ({ page }) => {
+	await page.setViewportSize({ width: 800, height: 1400 });
+	await page.emulateMedia({ forcedColors: "none" });
+	const kinds = ["error", "info", "success", "warning"] as const;
+	const actions = h(Button, { variant: "secondary" }, "Try again");
+	const notes = kinds.map((tone) => h(Alert, { actions, key: tone, tone }, `Payment ${tone}`));
+	for (const theme of ["light", "dark"] as const) {
+		await openUI(page, h(Theme, { mode: theme }, h(Panel, { variant: "hero" }, notes)), theme);
+		for (const note of await page.locator(".baui-notice").all()) {
+			const { ink, kind, symbol } = await note.evaluate((element) => ({
+				ink: getComputedStyle(element).color,
+				kind: `${element.getAttribute("data-tone") ?? ""}, ${element.closest("[data-theme]")?.getAttribute("data-theme") ?? ""}`,
+				symbol: getComputedStyle(element, "::before").backgroundColor,
+			}));
+			const { bottom, left, top } = await bounds(note);
+			const fill = await painted(page, left + 6, (top + bottom) / 2);
+			expect(contrast(ink, fill), `${kind} text`).toBeGreaterThan(4.5);
+			expect(contrast(symbol, fill), `${kind} symbol`).toBeGreaterThan(3);
+			const button = note.getByRole("button");
+			const label = await button.evaluate((element) => getComputedStyle(element).color);
+			const box = await bounds(button);
+			const surface = await painted(page, box.left + 6, (box.top + box.bottom) / 2);
+			expect(contrast(label, surface), `${kind} button text`).toBeGreaterThan(4.5);
+			expect(distance(surface, fill), `${kind} button`).toBeGreaterThan(8);
+		}
 	}
 });
 

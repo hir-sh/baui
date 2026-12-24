@@ -6,29 +6,12 @@
 	/* Overlays arrive gently. */
 	--baui-enter: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
-	/* The fill of a list row. ListItem sets it for hover, press and the current row. */
-	--baui-list-fill: transparent;
-
-	/* How far the press area of a button in a cell hangs into the space around it. */
-	--baui-table-hang: min((var(--baui-target) - var(--baui-space-20)) / 2, 5cqi);
-
-	/* Compact tables set these for their records. They have no columns, so the first one is none there. */
-	--baui-table-columns: initial;
-	--baui-table-field: initial;
-	--baui-table-field-align: initial;
-
 	/* How far a disabled control fades. */
 	--baui-disabled: 0.5;
-
-	/* What a dock covers at the end of the window. A Shell with a dock sets it. */
-	--baui-shell-bottom: 0px;
 }
 
 /* Every element that sets a color scheme declares these again, like the colors in theme.css. */
 :where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
-	/* The surface of a table row. Cells that stay in view cover the others with it. */
-	--baui-table-row: var(--baui-panel);
-
 	/* The solid of two tones, also for the danger button and for a Meter, whose level only the browser knows. */
 	--baui-solid-amber: light-dark(#b06f05, #f2b04a);
 	--baui-solid-red: light-dark(#cf3f30, #ff7b69);
@@ -79,7 +62,8 @@
 	.baui-notice,
 	.baui-metric,
 	.baui-navbar,
-	.baui-sidebar-panel
+	.baui-sidebar-panel,
+	.baui-list[data-variant="cards"]
 ) {
 	&,
 	& :where(.baui, [data-theme]) {
@@ -90,8 +74,9 @@
 		--baui-badge-fill: initial;
 	}
 
-	/* A surface with a theme of its own declares these colors itself. */
-	&:where(:not([data-theme])) {
+	/* A surface with a theme of its own declares these colors itself. In a list of cards the current row keeps the gray of
+	   the page, so it shows there. */
+	&:where(:not([data-theme], .baui-list)) {
 		--baui-mute: var(--baui-mute-plain);
 		--baui-soft: var(--baui-soft-panel);
 		--baui-hover: var(--baui-hover-panel);
