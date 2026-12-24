@@ -21,8 +21,6 @@
 	container-type: inline-size;
 	background: var(--baui-panel);
 
-	--baui-tile-fill: var(--baui-soft);
-
 	/* Inside out: the pad plus the corner of a notice or field it holds, capped at 2rem. */
 	--baui-shape-inset: var(--baui-pad);
 	--baui-shape-inner: var(--baui-curve-field);
@@ -34,10 +32,11 @@
 		flex-direction: column;
 	}
 
-	/* A soft gradient from a light to the full tint. */
+	/* A soft gradient from a light to the full tint. Quiet text on it is almost ink. */
 	&[data-tone]:where(:not([data-variant="pending"], [data-variant="hero"])) {
 		--baui-tint: var(--baui-tone-surface);
 		--baui-ground: var(--baui-tint);
+		--baui-mute: color-mix(in srgb, var(--baui-mute-plain) 45%, var(--baui-ink));
 		background: linear-gradient(
 			150deg,
 			color-mix(in srgb, var(--baui-tint) 55%, var(--baui-panel)),
@@ -54,25 +53,21 @@
 		--baui-tint: var(--baui-lavender);
 	}
 
-	/* Text on a tint is ink, the quiet lines too. Errors stay red, and a panel or overlay inside keeps its own colors. */
-	&[data-tone]:not([data-variant="pending"], [data-variant="hero"])
-		:where(small:not([role="alert"]), .baui-panel-subtitle, .baui-text[data-tone="muted"]):where(
-			:not(.baui-panel :is(.baui-panel, .baui-dialog, .baui-popover, .baui-menu) *)
-		) {
-		color: inherit;
-	}
-
 	/* Text and controls on the accent read its ink. Secondary and raised fills step darker. */
 	&[data-variant="hero"] {
 		--baui-ink: var(--baui-accent-ink);
 		--baui-mute: var(--baui-accent-ink);
+		--baui-mute-plain: var(--baui-accent-ink);
 		--baui-focus: var(--baui-accent-ink);
 		--baui-focus-fill: var(--baui-accent-focus);
 		--baui-panel: var(--baui-accent-pressed);
 		--baui-soft: var(--baui-accent-pressed);
+		--baui-soft-panel: var(--baui-accent-pressed);
 		--baui-raised: var(--baui-accent-pressed);
 		--baui-hover: var(--baui-accent-hover);
+		--baui-hover-panel: var(--baui-accent-hover);
 		--baui-pressed: var(--baui-accent-hover);
+		--baui-pressed-panel: var(--baui-accent-hover);
 		--baui-switch-off: var(--baui-accent-pressed);
 		--baui-on-fill: var(--baui-accent-ink);
 		--baui-on-ink: var(--baui-accent-pressed);
@@ -205,12 +200,16 @@
 		&[data-variant="hero"] {
 			--baui-ink: CanvasText;
 			--baui-mute: CanvasText;
+			--baui-mute-plain: CanvasText;
 			--baui-focus: CanvasText;
 			--baui-panel: Canvas;
 			--baui-soft: Canvas;
+			--baui-soft-panel: Canvas;
 			--baui-raised: Canvas;
 			--baui-hover: Canvas;
+			--baui-hover-panel: Canvas;
 			--baui-pressed: Canvas;
+			--baui-pressed-panel: Canvas;
 			--baui-error-ink: CanvasText;
 			background: Canvas;
 		}

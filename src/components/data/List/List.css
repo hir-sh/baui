@@ -6,6 +6,13 @@
 	margin: 0;
 	list-style: none;
 
+	/* Rows of cards are white, so quiet controls on them are gray. The current row keeps the gray of the page. */
+	&[data-variant="cards"] {
+		--baui-ground: var(--baui-panel);
+		--baui-control: initial;
+		--baui-badge-fill: initial;
+	}
+
 	&[data-variant="divided"] {
 		gap: 0;
 

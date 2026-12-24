@@ -3,22 +3,13 @@
  * leaves them out of the exported tokens, so they can change in any release.
  */
 :root {
-	/* Overlays arrive gently and leave quickly. */
+	/* Overlays arrive gently. */
 	--baui-enter: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-	--baui-leave: 120ms ease-in;
 
-	/* Rows in a sidebar, a list and an inbox share one height, corner, icon and picture. */
-	--baui-row: 3.75rem;
-	--baui-row-radius: calc(1rem * var(--baui-corner-scale));
-	--baui-row-icon: 1.375rem;
-
-	/* The fill of a list row. ListItem sets it for hover, press and the current row, and List widens it. */
+	/* The fill of a list row. ListItem sets it for hover, press and the current row. */
 	--baui-list-fill: transparent;
 
-	/* The space at both sides of a table cell and at the ends of a row. A press area hangs into it. */
-	--baui-table-side: var(--baui-space-8);
-	--baui-table-edge: var(--baui-space-16);
-	--baui-table-lead: var(--baui-table-side);
+	/* How far the press area of a button in a cell hangs into the space around it. */
 	--baui-table-hang: min((var(--baui-target) - var(--baui-space-20)) / 2, 5cqi);
 
 	/* Compact tables set these for their records. They have no columns, so the first one is none there. */
@@ -26,34 +17,8 @@
 	--baui-table-field: initial;
 	--baui-table-field-align: initial;
 
-	/* The line above a row of a dense table, the fill of a row, its corners and the picture in it. */
-	--baui-table-line: initial;
-	--baui-table-fill: initial;
-	--baui-table-start: var(--baui-row-radius);
-	--baui-table-end: var(--baui-row-radius);
-	--baui-record-picture: 3.75rem;
-
-	/* The size of an avatar without its own size in a table. */
-	--baui-table-avatar: initial;
-
-	/* The most a menu grows to. It decides how far one moves to stay on screen, and a popover sets its own. */
-	--baui-overlay-size: min(20rem, 100vw - var(--baui-space-32));
-
-	/* A menu's corner follows its rows from the inside out, and every overlay beside a control shares it. */
-	--baui-overlay-inset: min(var(--baui-space-10), 2.6vw);
-	--baui-overlay-radius: calc(var(--baui-row-radius) + var(--baui-overlay-inset) * var(--baui-corner-scale));
-
-	/* Dialogs and drawers: 24px on a phone, else 32px. Large text on a phone needs the width more than the frame does. */
-	--baui-dialog-pad: min(clamp(1.25rem, 6.2vw, 2rem), 7.5vw);
-
-	/* The check in a box or a picked chip. */
-	--baui-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg>");
-
-	/* Every disabled control fades by the same amount. */
+	/* How far a disabled control fades. */
 	--baui-disabled: 0.5;
-
-	/* A chat message, a draft and the typing note. */
-	--baui-chat-corner: calc(1.25rem * var(--baui-corner-scale));
 
 	/* What a dock covers at the end of the window. A Shell with a dock sets it. */
 	--baui-shell-bottom: 0px;
@@ -61,12 +26,6 @@
 
 /* Every element that sets a color scheme declares these again, like the colors in theme.css. */
 :where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
-	/* Menus, popovers and option lists. In the dark they are one step lighter than the panel below. */
-	--baui-overlay: color-mix(in srgb, var(--baui-panel) 40%, var(--baui-raised));
-
-	/* The current row and other small tiles: white on the page. Panels, dialogs and popovers make it soft. */
-	--baui-tile-fill: var(--baui-panel);
-
 	/* The surface of a table row. Cells that stay in view cover the others with it. */
 	--baui-table-row: var(--baui-panel);
 
@@ -77,12 +36,23 @@
 	/* What the page is painted with. Panels and overlays set the color that they are painted with. */
 	--baui-ground: var(--baui-canvas);
 
+	/* The grays of the page are lighter on a white panel, where less is enough to show them. */
+	--baui-soft-panel: light-dark(color-mix(in srgb, var(--baui-soft) 50%, var(--baui-panel)), var(--baui-soft));
+	--baui-hover-panel: light-dark(color-mix(in srgb, var(--baui-hover) 77%, var(--baui-panel)), var(--baui-hover));
+	--baui-pressed-panel: light-dark(
+		color-mix(in srgb, var(--baui-pressed) 91%, var(--baui-panel)),
+		var(--baui-pressed)
+	);
+
+	/* Quiet text. A tinted panel darkens --baui-mute, and a plain surface inside goes back to this. */
+	--baui-mute-plain: var(--baui-mute);
+
 	/* What is left of a bar or ring, a shade of the text around it, so it is visible on any surface. */
 	--baui-track: color-mix(in srgb, currentcolor 14%, transparent);
 
 	/*
-	 * Secondary buttons, icon buttons, gray badges and tags take their fill from what they stand on, as in
-	 * var(--baui-control, var(--baui-soft)). The page is as light as the soft gray, so there they are raised.
+	 * Fields, secondary buttons, icon buttons, gray badges and tags take their fill from what they stand on, as in
+	 * var(--baui-control, var(--baui-soft)). On the page they are raised.
 	 */
 	--baui-control: var(--baui-raised);
 	--baui-control-hover: initial;
@@ -95,29 +65,6 @@
 
 	/* A toned badge has the color of its tone, unless it stands on that tone. */
 	--baui-badge-fill: initial;
-
-	/* The edge of a chat's reply field. InboxLayout drops it, because white stands out from the page by itself. */
-	--baui-chat-edge: var(--baui-edge);
-
-	/* The time before, quiet beside the main series of a chart. */
-	--baui-chart-quiet: light-dark(#8d8da3, #85879b);
-
-	/* Series colors of charts that differ from the tone of the same name. Gray is for the rest, such as "Other". */
-	--baui-chart-sky: light-dark(#2f8fd8, #84d2ff);
-	--baui-chart-mint: light-dark(#1f9d74, #3acb96);
-	--baui-chart-red: light-dark(#b32f22, #e2503f);
-	--baui-chart-gray: light-dark(#72738a, #85879b);
-
-	/* Switches between views: a soft track, which shows on a tile and on the page, and a tile for the chosen one. */
-	--baui-view-track: color-mix(in srgb, var(--baui-ink) 4%, var(--baui-canvas));
-	--baui-view-tile: var(--baui-raised);
-	--baui-view-ink: var(--baui-ink);
-	--baui-view-shadow: var(--baui-shadow);
-
-	@media (prefers-contrast: more) {
-		--baui-view-tile: var(--baui-action);
-		--baui-view-ink: var(--baui-inverse);
-	}
 }
 
 /* What stands on these surfaces takes the soft fill instead of the page's raised one, also in a theme of its own. */
@@ -126,15 +73,13 @@
 	.baui-dialog,
 	.baui-popover,
 	.baui-menu,
-	.baui-overlay,
 	.baui-suggest-popup,
 	.baui-command-palette,
 	.baui-toast,
 	.baui-notice,
 	.baui-metric,
 	.baui-navbar,
-	.baui-sidebar-panel,
-	.baui-list[data-variant="cards"]
+	.baui-sidebar-panel
 ) {
 	&,
 	& :where(.baui, [data-theme]) {
@@ -143,6 +88,14 @@
 		--baui-control-hover: initial;
 		--baui-control-pressed: initial;
 		--baui-badge-fill: initial;
+	}
+
+	/* A surface with a theme of its own declares these colors itself. */
+	&:where(:not([data-theme])) {
+		--baui-mute: var(--baui-mute-plain);
+		--baui-soft: var(--baui-soft-panel);
+		--baui-hover: var(--baui-hover-panel);
+		--baui-pressed: var(--baui-pressed-panel);
 	}
 }
 
@@ -157,66 +110,4 @@
 	--baui-control-hover: var(--baui-glass-hover);
 	--baui-control-pressed: var(--baui-glass-pressed);
 	--baui-badge-fill: var(--baui-panel);
-}
-
-/*
- * The color of a series: a line, a bar, a dot or its sample. Neighbors in the order of seriesTones
- * (src/shared/series.ts) stay apart with each kind of color blindness, and every color meets 3:1 on the panel in both
- * themes. A single value and the first series take the primary color.
- */
-:where(.baui-chart-line, .baui-chart-fill, .baui-chart-dot) {
-	--baui-chart-series: var(--baui-primary);
-
-	&:where([data-tone]) {
-		--baui-chart-series: var(--baui-tone-solid);
-	}
-
-	&:where([data-tone="lavender"]) {
-		--baui-chart-series: var(--baui-primary);
-	}
-
-	&:where([data-tone="peach"]) {
-		--baui-chart-series: var(--baui-secondary);
-	}
-
-	&:where([data-tone="sky"]) {
-		--baui-chart-series: var(--baui-chart-sky);
-	}
-
-	&:where([data-tone="mint"]) {
-		--baui-chart-series: var(--baui-chart-mint);
-	}
-
-	&:where([data-tone="red"]) {
-		--baui-chart-series: var(--baui-chart-red);
-	}
-
-	&:where([data-tone="gray"]) {
-		--baui-chart-series: var(--baui-chart-gray);
-	}
-
-	&:where([data-tone="green"]) {
-		--baui-chart-series: var(--baui-tone-ink);
-	}
-}
-
-:where(.baui-chart-comparison, .baui-chart-fill[data-comparison="true"]) {
-	--baui-chart-series: var(--baui-chart-quiet);
-}
-
-/*
- * The readout is dark on a light panel and light on a dark one. There a sample steps toward the color of the text to
- * reach 3:1, and keeps its hue and strength.
- */
-:where(.baui-chart-line, .baui-chart-comparison, .baui-chart-fill) {
-	--baui-chart-series-inverse: oklch(
-		from color-mix(in oklab, var(--baui-chart-series) 60%, var(--baui-inverse)) l calc(1.6 * c) h
-	);
-}
-
-/* The bars under the pointer. They step toward the text color. A series in that color steps away from it. */
-:where(.baui-chart-fill) {
-	--baui-chart-series-strong: oklch(
-		from color-mix(in oklab, var(--baui-chart-series) 72%, var(--baui-ink)) clamp(0.4, l, 0.86) calc(1.35 * c) h
-	);
 }
