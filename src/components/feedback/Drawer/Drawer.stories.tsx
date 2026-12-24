@@ -8,6 +8,7 @@ import Button from "@/components/actions/Button";
 import Checkbox from "@/components/forms/Checkbox";
 import Heading from "@/components/foundations/Heading";
 import Text from "@/components/foundations/Text";
+import Carousel from "@/components/layout/Carousel";
 import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
 import Stack from "@/components/layout/Stack";
@@ -189,30 +190,27 @@ export const Review = {
 				}
 				id={id ?? "review"}
 			>
-				<section
-					aria-label="Product photos"
-					style={{ display: "flex", gap: "0.75rem", overflowX: "auto", scrollSnapType: "x mandatory" }}
-				>
+				<Carousel aria-label="Product photos" nextLabel="Next photo" previousLabel="Previous photo">
 					{[
 						["lounge-chair", "Lounge chair"],
 						["table-lamp", "Table lamp"],
 						["vase", "Vase"],
 					].map(([name = "", alt]) => (
-						<img
-							key={name}
-							alt={alt}
-							src={picture(name)}
-							style={{
-								flex: "0 0 70%",
-								aspectRatio: "4 / 3",
-								objectFit: "contain",
-								background: "var(--baui-soft)",
-								borderRadius: "var(--baui-photo-radius)",
-								scrollSnapAlign: "start",
-							}}
-						/>
+						<li key={name}>
+							<img
+								alt={alt}
+								src={picture(name)}
+								style={{
+									inlineSize: "100%",
+									aspectRatio: "4 / 3",
+									objectFit: "contain",
+									background: "var(--baui-soft)",
+									borderRadius: "var(--baui-photo-radius)",
+								}}
+							/>
+						</li>
 					))}
-				</section>
+				</Carousel>
 				<p>Three bestsellers from this month, each with a short note on why customers like it.</p>
 			</Drawer>
 		</>

@@ -82,6 +82,8 @@
 
 /* The body scrolls and fades like a ChatLog, which holds the shared rule. */
 .baui-dialog-body {
+	/* What it hides for the eye scrolls with the content. */
+	position: relative;
 	display: grid;
 	flex: 0 1 auto;
 	grid-template-columns: minmax(0, 1fr);
@@ -89,9 +91,11 @@
 	align-content: start;
 	min-block-size: 0;
 
-	/* Room beside the content for focus rings and for hover fills that reach outside. */
-	padding-inline: var(--baui-space-14);
-	margin-inline: calc(-1 * var(--baui-space-14));
+	/* It is as wide as the dialog, so focus rings and hover fills can reach outside the content, and a Carousel runs to
+	   the edge. Its own ring stays inside. */
+	padding-inline: var(--baui-dialog-pad);
+	margin-inline: calc(-1 * var(--baui-dialog-pad));
+	outline-offset: calc(-1 * var(--baui-space-6));
 
 	/* Zoomed in, a screen this short has no room for all three, so everything scrolls. */
 	@media (height < 20rem) {

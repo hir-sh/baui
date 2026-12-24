@@ -52,6 +52,10 @@
 		.baui-panel & {
 			--baui-bleed: var(--baui-pad);
 		}
+
+		.baui-dialog-body & {
+			--baui-bleed: var(--baui-dialog-pad);
+		}
 	}
 
 	/* On wider screens the last strip fades while more slides follow. The fade moves out of the row at its end. */
