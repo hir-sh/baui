@@ -169,6 +169,7 @@
 
 	.baui-metric [data-trend] {
 		min-block-size: 0;
+		margin-inline-end: var(--baui-art-lane, 0);
 		font-size: var(--baui-metric-compact-delta);
 	}
 }

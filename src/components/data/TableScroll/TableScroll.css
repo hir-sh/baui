@@ -104,6 +104,9 @@
 
 /* A totals row. Records drop the empty cells that only fill it. */
 .baui-table {
+	/* What the table stands on. A table on a surface of your own can set it in its style. */
+	--baui-table-row: var(--baui-ground);
+
 	& :where(tfoot > tr > *) {
 		font-weight: var(--baui-weight-620);
 	}

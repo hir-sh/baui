@@ -10,6 +10,7 @@
 		--baui-table-end: 0rem;
 		--baui-table-avatar: var(--baui-space-32);
 		--baui-record-picture: 2.25rem;
+		--baui-record-indent: calc(var(--baui-table-avatar) + var(--baui-record-avatar-gap));
 	}
 
 	& :where(tr > :last-child:not(:only-child), [data-cell="amount"], [data-align="end"]) {
@@ -105,7 +106,7 @@
 	& [data-cell="actions"] > :where(:nth-last-child(1 of .baui-action)[data-variant="quiet"]) {
 		outline-offset: calc(-1 * var(--baui-space-3));
 
-		/* A header has no padding to hang into. */
+		/* The header above records has no padding to hang into. */
 		&:where(:is(tbody, tfoot) *) {
 			margin-inline-end: calc(-1 * var(--baui-table-hang));
 		}

@@ -35,8 +35,14 @@
 	--baui-table-end: var(--baui-row-radius);
 	--baui-record-picture: 3.75rem;
 
+	/* The surface behind a table, for cells that stay in view and cover the others. Every table sets it. */
+	--baui-table-row: initial;
+
 	/* The size of an avatar without its own size in a table. */
 	--baui-table-avatar: initial;
+
+	/* A hero panel sets a dark step of its accent, for fills below the accent's ink. Elsewhere there is none. */
+	--baui-on-ink: initial;
 
 	/* The check in a box or a picked chip. */
 	--baui-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg>");
@@ -52,9 +58,6 @@
 
 	/* The current row and other small tiles: white on the page. The surfaces below make it soft. */
 	--baui-tile-fill: var(--baui-panel);
-
-	/* The surface of a table row. Cells that stay in view cover the others with it. */
-	--baui-table-row: var(--baui-panel);
 
 	/* The solid of two tones, also for the danger button and for a Meter, whose level only the browser knows. */
 	--baui-solid-amber: light-dark(#b06f05, #f2b04a);

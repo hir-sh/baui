@@ -225,7 +225,7 @@ A `Select` in a `Field` is compared with Input. Elsewhere it is compared with th
 | Table rows are roomy and have no lines; `dense` ones keep lines                    | Judgment | Reviewer list                      |
 | Table columns drop and rows reflow at the stated widths                            | Judgment | Reviewer list                      |
 | Table headers stay available to assistive technology                               | Rendered | axe table rules in browser specs   |
-| Avatars are 32px circles; status is a dot plus a word                              | Judgment | Reviewer list                      |
+| Avatars are 40px circles in lists and tables; status is a dot plus a word          | Judgment | Reviewer list                      |
 | Product rows show image, name, units and price                                     | Judgment | Reviewer list                      |
 | Metric art is one simple object at the lower right                                 | Judgment | Reviewer list                      |
 | Images use `contain` or `cover`, reserve space, use empty alt when text names them | Rendered | axe `image-alt`. Judgment: fit     |

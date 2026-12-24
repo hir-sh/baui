@@ -1,10 +1,14 @@
 import { contrast, distance, look } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
+import { readable } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
 
+import DataTable from "@/components/data/DataTable";
+import Product from "@/components/data/Product";
+import ProductList from "@/components/data/ProductList";
 import Alert from "@/components/feedback/Alert";
 import Segmented from "@/components/forms/Segmented";
 import Theme from "@/components/foundations/Theme";
@@ -99,6 +103,32 @@ test("tabs keep readable names on a hero panel and on a panel inside it", async 
 		for (const tab of await page.locator("[role=tab] > span").all()) {
 			const { fill, inks } = await look(tab);
 			expect(contrast(inks[0] ?? "", fill), `${await tab.innerText()} in ${mode}`).toBeGreaterThanOrEqual(4.5);
+		}
+	}
+});
+
+test("tables and products keep readable text on a hero panel, also under the pointer", async ({ page }) => {
+	await page.setViewportSize({ width: 800, height: 1000 });
+	await page.emulateMedia({ forcedColors: "none" });
+	const image = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>";
+	const cells = (tag: string, texts: string[]) =>
+		h("tr", { key: texts[0] }, ...texts.map((text) => h(tag, null, text)));
+	const table = h(
+		DataTable,
+		{ "aria-label": "Orders", stickyColumn: "first", stickyHeader: true },
+		h("thead", null, cells("th", ["Order", "Total"])),
+		h("tbody", null, cells("td", ["#1041", "$12"]), cells("td", ["#1042", "$29"])),
+	);
+	const products = h(
+		ProductList,
+		{ "aria-label": "Products", expanded: true },
+		["Vase", "Lamp"].map((name) => h(Product, { detail: `${name} sold`, image, key: name, name, price: "$48" })),
+	);
+	for (const mode of themes) {
+		await openUI(page, h(Theme, { mode }, h(Panel, { variant: "hero" }, table, products)), mode);
+		await page.getByText("$29").hover();
+		for (const text of await page.locator("th, td, .baui-product :is(span, small, strong)").all()) {
+			expect(await readable(text), `${await text.innerText()} in ${mode}`).toBeGreaterThanOrEqual(4.5);
 		}
 	}
 });

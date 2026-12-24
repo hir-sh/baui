@@ -40,6 +40,22 @@ test("a narrow sortable column submits its next order and existing filters witho
 	}
 });
 
+test("only a sorted column shows one arrow", async ({ colorScheme, page }) => {
+	const orders = ["none", "ascending", "descending"] as const;
+	const columns = orders.map((order) => h("th", { "aria-sort": order, key: order }, h("button", null, order)));
+	const plain = h(SortHeader, { key: "plain" }, "plain");
+	await openUI(page, h(DataTable, null, h("thead", null, h("tr", null, columns, plain))), colorScheme);
+	const [none, up, down, unsorted] = await page.getByRole("button").evaluateAll((buttons) =>
+		buttons.map((button) => {
+			const { inlineSize, maskImage, rotate } = getComputedStyle(button, "::after");
+			return { inlineSize, maskImage, rotate };
+		}),
+	);
+	expect(none).toEqual(unsorted);
+	expect(up?.maskImage).not.toBe(none?.maskImage);
+	expect(down).toEqual({ inlineSize: "16px", maskImage: up?.maskImage, rotate: "180deg" });
+});
+
 test("the hover fill stays inside its header cell", async ({ colorScheme, page }) => {
 	const price = h(SortHeader, { direction: "ascending" }, "Monthly price");
 	const table = h(

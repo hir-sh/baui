@@ -8,6 +8,7 @@ import { createElement as h } from "react";
 import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
 import Badge from "@/components/data/Badge";
+import DataTable from "@/components/data/DataTable";
 import DescriptionList from "@/components/data/DescriptionList";
 import List from "@/components/data/List";
 import ListItem from "@/components/data/ListItem";
@@ -221,14 +222,21 @@ test("an error on a tinted panel stays red, and a panel inside keeps its quiet t
 	expect([await color("Inside error"), await color("Inside note")]).toEqual([red, muted]);
 });
 
-test("a secondary button stands out from a row and a selected row, on the page and in a panel", async ({ page }) => {
+test("a secondary button stands out from plain and selected rows, on the page and in a panel", async ({ page }) => {
 	await page.setViewportSize({ width: 800, height: 1400 });
 	await page.emulateMedia({ forcedColors: "none" });
 	const actions = h(Button, { variant: "secondary" }, "Reply");
 	const rows = [false, true].map((selected) =>
 		h(ListItem, { actions, href: "#digest", key: String(selected), selected, title: "Weekly digest" }),
 	);
-	const lists = [{}, { variant: "divided" as const }].map((props, key) => h(List, { ...props, key }, rows));
+	const orders = [false, true].map((defaultChecked) => {
+		const pick = h("input", { "aria-label": "Select", defaultChecked, type: "checkbox" });
+		return h("tr", { key: String(defaultChecked) }, h("td", null, pick), h("td", null, actions));
+	});
+	const lists = [
+		...[{}, { variant: "divided" as const }].map((props, key) => h(List, { ...props, key }, rows)),
+		h(DataTable, { "aria-label": "Orders", key: "table" }, h("tbody", null, orders)),
+	];
 	for (const theme of ["light", "dark"] as const) {
 		await openUI(page, h(Theme, { mode: theme }, lists, h(Panel, null, lists)), theme);
 		for (const button of await page.getByRole("button", { name: "Reply" }).all()) {
