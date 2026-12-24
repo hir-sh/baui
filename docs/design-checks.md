@@ -216,7 +216,7 @@ A `Select` in a `Field` is compared with Input. Elsewhere it is compared with th
 
 | Rule                                                                               | Group    | Check                              |
 | ---------------------------------------------------------------------------------- | -------- | ---------------------------------- |
-| Chart strokes, dashes and fills follow the reference                               | Judgment | Reviewer list                      |
+| Chart strokes, dashes and fills follow the approved look                           | Judgment | Reviewer list                      |
 | Grid lines are faint and solid, quieter than the data                              | Judgment | Reviewer list                      |
 | Label few ticks; move the legend below 36rem                                       | Judgment | Reviewer list                      |
 | No point keeps a label; the readout shows one at a time                            | Judgment | Reviewer list                      |

@@ -89,9 +89,12 @@ test("grouped bars keep one width and one gap in a narrow chart", async ({ color
 });
 
 test("a bar cut off by the scale prints with its gap", async ({ colorScheme, page }) => {
-	const data = [400, 100].map((value, index) => ({ label: `Day ${String(index + 1)}`, value }));
-	await openUI(page, createElement(Chart, { ...unscaled, data, max: 100, variant: "bar" }), colorScheme);
-	await expect(page.locator(".baui-chart-cut")).toHaveCount(1);
+	const data = [400, 100, -102].map((value, index) => ({ label: `Day ${String(index + 1)}`, value }));
+	await openUI(page, createElement(Chart, { ...unscaled, data, max: 100, min: -100, variant: "bar" }), colorScheme);
+	await expect(page.locator(".baui-chart-cut")).toHaveCount(2);
+	for (const cut of await page.locator(".baui-chart-cut").all()) {
+		await expect(cut).toHaveCSS("border-radius", "0px");
+	}
 	// Browsers leave a background out in print without this setting.
 	for (const mark of await page.locator(".baui-chart-bars > div > span").all()) {
 		await expect(mark).toHaveCSS("print-color-adjust", "exact");

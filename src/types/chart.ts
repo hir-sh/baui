@@ -4,7 +4,7 @@ import type { ChartSeries, PlotSeries } from "@/shared/series";
 
 interface Slot {
 	label: string;
-	/** Print the label under the plot. Narrow charts leave minor ones out. If no row sets this, the chart picks evenly spaced rows, as many as fit. */
+	/** Print the label under the plot. Narrow charts leave minor ones out. If no row sets this, the chart picks up to six evenly spaced rows, or all seven of a week. */
 	tick?: "major" | "minor" | undefined;
 	/** Short text under the plot in place of the label, e.g. "4" for "Monday, December 4". */
 	tickLabel?: string | undefined;

@@ -77,7 +77,7 @@ export const MissingValues = {
 	),
 };
 
-/** Without tick on any row, the chart labels evenly spaced ones, as many as fit. */
+/** Without tick on any row, the chart labels up to six evenly spaced ones, or all seven of a week. */
 export const AutomaticDates = {
 	render: () => (
 		<Panel>

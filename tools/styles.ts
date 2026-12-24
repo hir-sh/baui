@@ -19,7 +19,7 @@ const styles = [...themes, ...files("components/**/*.css").sort((a, b) => order(
 export const libraryCSS = () => `@layer baui {\n${styles.map(read).join("\n")}\n}`;
 export const imports = styles.map((path) => `@import "./${path}" layer(baui);`).join("\n");
 
-const internal = "tokens/internal.css";
+const internal = ["tokens/internal.css", "tokens/series.css"];
 
 const declaredIn = (paths: string[]) => {
 	const names = new Set<string>();
@@ -35,7 +35,7 @@ const declaredIn = (paths: string[]) => {
 export const tokenNames = () => declaredIn(themes);
 
 /** The tokens that apps can use. Components share the internal ones, which may change in any release. */
-export const publicTokenNames = () => declaredIn(themes.filter((path) => path !== internal));
+export const publicTokenNames = () => declaredIn(themes.filter((path) => !internal.includes(path)));
 
 if (import.meta.main) {
 	const properties = publicTokenNames().map((name) => `\t"${name}": "var(${name})",`);
