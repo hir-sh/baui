@@ -157,7 +157,7 @@
 
 	& [aria-disabled="true"] {
 		cursor: not-allowed;
-		opacity: 0.5;
+		opacity: var(--baui-disabled);
 
 		@media (forced-colors: active) {
 			color: GrayText;
