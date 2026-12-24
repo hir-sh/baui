@@ -132,9 +132,12 @@ test("earlier results stay while new ones load, with the message in view", async
 	await expect(page.getByRole("option")).toHaveCount(12);
 	await expect(page.getByRole("status")).toHaveText("Loading customers");
 	const message = page.locator(".baui-suggest-popup > p");
-	// It reaches the lower edge, so no option shows below it.
-	const edges = [await bounds(message), await bounds(page.getByRole("listbox"))].map(({ bottom }) => bottom);
-	expect(Math.abs((edges[0] ?? 0) - (edges[1] ?? 0))).toBeLessThan(2);
+	// It reaches the lower edge, so no option shows below it. The list may still be on its way in.
+	const gap = async () => {
+		const [end, listEnd] = [await bounds(message), await bounds(page.getByRole("listbox"))];
+		return Math.abs(end.bottom - listEnd.bottom);
+	};
+	await expect.poll(gap).toBeLessThan(2);
 	// The active option never hides behind the message.
 	const active = page.locator("[data-active]");
 	for (let step = 0; step < 7; step += 1) {
