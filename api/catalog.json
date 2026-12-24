@@ -3487,7 +3487,7 @@
 					"name": "initialFocus",
 					"optional": true,
 					"type": "RefObject<HTMLElement | null> | undefined",
-					"description": "Focus this element on opening. Otherwise a framed dialog starts at the first field of its form if that is in view, and any other at its first focusable element."
+					"description": "Focus this element on opening. Otherwise a framed dialog starts at the first field of its form instead of its close button, if that field is in view, and any other at its first focusable element."
 				},
 				{
 					"name": "returnFocus",
@@ -3654,7 +3654,7 @@
 					"name": "initialFocus",
 					"optional": true,
 					"type": "RefObject<HTMLElement | null> | undefined",
-					"description": "Focus this element on opening. Otherwise a framed dialog starts at the first field of its form if that is in view, and any other at its first focusable element."
+					"description": "Focus this element on opening. Otherwise a framed dialog starts at the first field of its form instead of its close button, if that field is in view, and any other at its first focusable element."
 				},
 				{
 					"name": "returnFocus",
