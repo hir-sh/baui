@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { channels, dots, guide, labels, rows, series, zones } from "@tests/chartData";
+import type { ReactElement } from "react";
 import { expect, test } from "vitest";
 
 import Chart from "@/components/charts/Chart";
@@ -41,6 +42,7 @@ test("lists several series beside the guide, on the side with more room", () => 
 	]);
 	expect(guide(container)).toHaveStyle({ insetBlockStart: "0" });
 	expect(tip(container)).toBeNull();
+	expect(container.querySelector(".baui-chart-readout")).toHaveAttribute("data-bars", "false");
 });
 
 test("a missing value is named, without a dot", () => {
@@ -75,6 +77,21 @@ test("the label of a missing day stands where the line bridges it, or level with
 		return tip(container)?.style.insetBlockStart;
 	});
 	expect(heights).toEqual(["0%", "0%", "25%", "50%", "75%", "75%"]);
+});
+
+test("the label of a line below zero stands on its point, and the label of a missing bar on the zero line", () => {
+	const data = [100, null, -50].map((value, index) => ({ label: `Day ${String(index)}`, value }));
+	const heights = (chart: ReactElement) => {
+		const { container, unmount } = render(chart);
+		const found = zones(container).map((zone) => {
+			fireEvent.pointerEnter(zone);
+			return tip(container)?.style.insetBlockStart;
+		});
+		unmount();
+		return found;
+	};
+	expect(heights(<Chart {...labels} data={data} min={-200} />)).toEqual(["25%", "43.75%", "62.5%"]);
+	expect(heights(<Chart {...labels} data={data} min={-200} variant="bar" />)).toEqual(["25%", "50%", "50%"]);
 });
 
 test("a value beyond the scale is marked at the edge and read out in full", () => {
@@ -139,6 +156,21 @@ test("the label of a bar below zero stands on the zero line", () => {
 	]);
 	expect(place(container)).toEqual(["0.75", "50%"]);
 	expect(rows(container)).toEqual(["Day 1", "-50"]);
+});
+
+test("lists the parts of a stack beside its slot, each with a sample of its bar", () => {
+	const { container } = render(<Chart {...channels} variant="bar" stacked />);
+	const leads = zones(container).map((zone) => {
+		fireEvent.pointerEnter(zone);
+		const list = container.querySelector<HTMLElement>(".baui-chart-list");
+		return [list?.dataset["flipped"], Number(list?.style.getPropertyValue("--baui-chart-lead")).toFixed(3)];
+	});
+	expect(leads).toEqual([
+		["false", "0.333"],
+		["false", "0.667"],
+		["true", "0.333"],
+	]);
+	expect(container.querySelectorAll(".baui-chart-rows .baui-chart-fill")).toHaveLength(3);
 });
 
 test("a stack reads out its total first, without a sample", () => {

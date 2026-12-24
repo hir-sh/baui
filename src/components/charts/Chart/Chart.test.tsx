@@ -33,11 +33,12 @@ test.each([
 	);
 });
 
+// The scale with few digits comes first. A wrong step fails there, before thousands draw millions of labels.
 test.each([
+	["quarters", [99.9, 0.5], ["0", "25", "50", "75", "100"]],
 	["round thousands", [5240, 3100], ["0", "1500", "3000", "4500", "6000"]],
 	["whole steps for small counts", [1, 2, 0], ["0", "1", "2"]],
 	["fractions without rounding noise", [0.3, 0.1], ["0", "0.1", "0.2", "0.3"]],
-	["quarters", [99.9, 0.5], ["0", "25", "50", "75", "100"]],
 	["negative and positive values", [-25, 100], ["-50", "0", "50", "100"]],
 	["a negative-only period", [-25, 0], ["-30", "-20", "-10", "0"]],
 	["nothing but zeros", [0, 0], ["0", "1"]],

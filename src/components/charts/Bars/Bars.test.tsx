@@ -146,6 +146,16 @@ const cuts = (root: HTMLElement) =>
 		),
 	);
 
+test("only a bar below zero points down", () => {
+	const data = [50, 0, -50].map((value) => ({ label: String(value), value }));
+	const { container } = render(<Chart {...labels} data={data} min={-200} variant="bar" />);
+	const directions = Array.from(
+		container.querySelectorAll<HTMLElement>(".baui-chart-bars .baui-chart-fill"),
+		({ dataset }) => dataset["down"],
+	);
+	expect(directions).toEqual(["false", "false", "true"]);
+});
+
 test("a slanted gap marks each bar beyond the scale, at either end", () => {
 	const data = [
 		{ label: "Sat", value: 300, comparison: 200 },
