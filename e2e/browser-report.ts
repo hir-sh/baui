@@ -1,13 +1,15 @@
-import { globSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { relative, sep } from "node:path";
 import { parseArgs } from "node:util";
 
 import type { FullConfig, FullResult, Reporter, Suite, TestCase } from "@playwright/test/reporter";
 
+import { shard } from "../tools/ci/shard.ts";
 import { required } from "./required.ts";
 
 const profiles = ["narrow", "phone", "phone-dark", "tablet", "laptop", "desktop", "contrast"];
+
+const environment = "e2e/environment.spec.ts";
 
 const isFocused = (argv: string[]) => {
 	const selector =
@@ -38,15 +40,15 @@ const isFocused = (argv: string[]) => {
 const caseName = (test: TestCase) => test.titlePath().slice(2).join(" > ").split(sep).join("/");
 
 const missingCases = (config: FullConfig, tests: TestCase[]) => {
-	const specs = globSync(["e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"], {
-		cwd: config.rootDir,
-		withFileTypes: true,
-	})
-		.filter((entry) => entry.isFile())
-		.map((entry) => relative(config.rootDir, `${entry.parentPath}/${entry.name}`).split(sep).join("/"));
+	// Without a shard this is every spec file, and each file belongs to exactly one shard.
+	const part = (spec: string) => shard(["e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"], spec, config.rootDir);
+	const specs = part(process.env["BROWSER_SHARD"] ?? "1/1").map((path) => path.split(sep).join("/"));
 	const cases = new Set(tests.map(caseName));
-	for (const title of Object.values(required)) {
-		cases.add(`e2e/environment.spec.ts > ${title}`);
+	// Another shard has the required cases only if their file exists.
+	if (specs.includes(environment) || !part("1/1").includes(environment)) {
+		for (const title of Object.values(required)) {
+			cases.add(`${environment} > ${title}`);
+		}
 	}
 	return profiles.flatMap((profile) => {
 		const selected = tests.filter((test) => test.parent.project()?.name === profile);
