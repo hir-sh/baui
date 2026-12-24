@@ -83,11 +83,7 @@
 /* The number lines up with its column header. The quiet button's own padding hangs outside. */
 .store .store-open {
 	max-inline-size: none;
-	margin-inline: calc(-1 * var(--baui-space-8));
-
-	@media (width >= 39rem) {
-		margin-inline: calc(-1 * var(--baui-space-12));
-	}
+	margin-inline: calc(var(--baui-space-8) - var(--baui-action-pad));
 }
 
 /* In a compact record the press area of the order number covers the whole block below the checkbox. */

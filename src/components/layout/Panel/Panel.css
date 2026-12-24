@@ -96,12 +96,14 @@
 			--baui-chip-gap: var(--baui-error-gap);
 		}
 
-		/* The text of a message is the accent's ink, so its fill is a dark step of the accent. */
-		& .baui-notice:where(:not(:empty)) {
-			background: var(--baui-on-ink, var(--baui-tone-surface));
-		}
-
+		/* The text of a message is the accent's ink, so its fill is a dark step of the accent. A toned badge in it keeps
+		   its own pale fill under its dark text. */
 		@media (forced-colors: none) {
+			& .baui-notice:where(:not(:empty)) {
+				--baui-badge-fill: initial;
+				background: var(--baui-on-ink, var(--baui-tone-surface));
+			}
+
 			& .baui-notice:where(:not(:empty))::before {
 				background-color: var(--baui-on-fill, var(--baui-tone-solid));
 			}
@@ -224,6 +226,9 @@
 			--baui-hover-panel: Canvas;
 			--baui-pressed: Canvas;
 			--baui-pressed-panel: Canvas;
+			--baui-glass: Canvas;
+			--baui-glass-hover: Canvas;
+			--baui-glass-pressed: Canvas;
 			--baui-error-ink: CanvasText;
 			background: Canvas;
 		}
