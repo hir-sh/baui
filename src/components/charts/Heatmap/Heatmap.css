@@ -9,7 +9,6 @@
 	grid-template-areas: "rows plot" ". columns";
 	grid-template-columns: auto minmax(0, 1fr);
 	gap: var(--baui-space-8) var(--baui-space-12);
-	padding-block-start: var(--baui-chart-top);
 	font-size: var(--baui-chart-text);
 	color: var(--baui-mute);
 	white-space: nowrap;
@@ -40,13 +39,13 @@
 	}
 }
 
+/* The key stands above the cells, where the legend of any other chart is. The readout has its room there. */
 .baui-heatmap-scale {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-4) var(--baui-space-8);
 	align-items: center;
-	justify-content: end;
-	margin-block-start: var(--baui-space-16);
+	margin-block-end: var(--baui-space-20);
 	font-size: var(--baui-chart-text);
 	color: var(--baui-mute);
 }

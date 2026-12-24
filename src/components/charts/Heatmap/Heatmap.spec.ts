@@ -126,6 +126,7 @@ test("a finger has room for every cell, and nothing runs out of a phone at any t
 		const scale = await bounds(page.locator(".baui-heatmap-levels"));
 		expect(scale.left).toBeGreaterThanOrEqual(figure.left - 0.5);
 		expect(scale.right).toBeLessThanOrEqual(figure.right + 0.5);
+		expect(scale.bottom, "The key above the cells").toBeLessThan((await bounds(cell(page, 0, 0))).top);
 	}
 });
 
