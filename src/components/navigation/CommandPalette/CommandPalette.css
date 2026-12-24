@@ -129,6 +129,14 @@
 	margin-inline-start: auto;
 	font-size: var(--baui-text-sm);
 	color: var(--baui-mute);
+
+	/* A shortcut is plain text like the other hints, as in the menus of a system. */
+	& .baui-kbd:not(:has(.baui-kbd)) {
+		min-inline-size: 0;
+		padding: 0;
+		background: none;
+		border: 0;
+	}
 }
 
 .baui-command-empty {

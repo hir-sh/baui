@@ -56,7 +56,6 @@
 	box-shadow: var(--baui-floating-shadow);
 
 	&:where([data-variant="floating"] > *) {
-		--baui-tile-fill: var(--baui-soft);
 		background: var(--baui-panel);
 	}
 }
@@ -97,7 +96,6 @@
 		overflow: hidden auto;
 
 		&:where([data-variant="floating"], [data-variant="floating"] > *) {
-			--baui-tile-fill: var(--baui-soft);
 			--baui-side-start: var(--baui-space-8);
 			--baui-side-end: var(--baui-space-8);
 			--baui-shape-inset: var(--baui-space-8);

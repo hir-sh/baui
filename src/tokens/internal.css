@@ -7,8 +7,10 @@
 	--baui-enter: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	--baui-leave: 120ms ease-in;
 
-	/* The corner of a row in a menu or a list of options. */
+	/* Rows in a sidebar, a tree and a menu share their height, corner and icon. */
+	--baui-row: 3.75rem;
 	--baui-row-radius: calc(1rem * var(--baui-corner-scale));
+	--baui-row-icon: 1.375rem;
 
 	/* The check in a box or a picked chip. */
 	--baui-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg>");
@@ -21,6 +23,12 @@
 :where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
 	/* The lists of Select, Combobox and Suggestions. In the dark they are one step lighter than the panel below. */
 	--baui-overlay: color-mix(in srgb, var(--baui-panel) 40%, var(--baui-raised));
+
+	/* The current row and other small tiles: white on the page. The surfaces below make it soft. */
+	--baui-tile-fill: var(--baui-panel);
+
+	/* The surface of a table row. Cells that stay in view cover the others with it. */
+	--baui-table-row: var(--baui-panel);
 
 	/* The solid of two tones, also for the danger button and for a Meter, whose level only the browser knows. */
 	--baui-solid-amber: light-dark(#b06f05, #f2b04a);
@@ -75,7 +83,8 @@
 	}
 }
 
-/* What stands on these surfaces takes the soft fill instead of the page's raised one, also in a theme of its own. */
+/* What stands on these surfaces takes the soft fill instead of the page's raised one, also in a theme of its own. A docked
+   sidebar is none of them, because its rows stand on the page. */
 :where(
 	.baui-panel,
 	.baui-dialog,
@@ -86,13 +95,13 @@
 	.baui-toast,
 	.baui-notice,
 	.baui-metric,
-	.baui-navbar,
-	.baui-sidebar-panel,
-	.baui-list[data-variant="cards"]
+	.baui-navbar:not([data-position$="sidebar"]:not([data-variant="floating"])),
+	[data-variant="floating"] > .baui-sidebar-panel
 ) {
 	&,
 	& :where(.baui, [data-theme]) {
 		--baui-ground: var(--baui-panel);
+		--baui-tile-fill: var(--baui-soft);
 		--baui-control: initial;
 		--baui-control-hover: initial;
 		--baui-control-pressed: initial;
