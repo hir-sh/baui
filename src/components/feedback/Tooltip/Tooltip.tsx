@@ -25,6 +25,8 @@ type TooltipProps = Omit<ComponentPropsWithRef<"button">, "popoverTarget" | "pop
 	onOpenChange?: ((open: boolean) => void) | undefined;
 	/** Preferred side. The tip flips when it would not fit. */
 	side?: "top" | "bottom" | undefined;
+	/** Quiet underlines the words with dots. Secondary looks like a secondary Button. */
+	variant?: "quiet" | "secondary" | undefined;
 };
 
 // Activation, Escape and outside taps are native. Hover and focus need
@@ -98,6 +100,7 @@ const Tooltip = ({
 	ref,
 	side = "top",
 	tip,
+	variant = "quiet",
 	...props
 }: TooltipProps) => {
 	const id = useId();
@@ -111,6 +114,7 @@ const Tooltip = ({
 				ref={triggerRef}
 				aria-describedby={description === undefined ? id : `${description} ${id}`}
 				className={classes("baui-hint-trigger", className)}
+				data-variant={variant}
 				popoverTarget={id}
 				type="button"
 				{...props}

@@ -1,3 +1,4 @@
+import { bounds, textBounds } from "@e2e/bounds";
 import { checkAnchored, checkTarget, directions } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
@@ -33,6 +34,29 @@ test("static tooltip supports touch, keyboard activation and light dismissal", a
 	// The tip sits above its trigger and may cover the heading, so dismiss from the empty page corner.
 	await page.mouse.click(1, (page.viewportSize()?.height ?? 2) - 1);
 	await expect(tooltip).toBeHidden();
+});
+
+test("the words line up with the text around them while the room to tap reaches past them", async ({
+	colorScheme,
+	page,
+}) => {
+	const view = createElement(
+		"div",
+		{ style: { display: "grid", justifyItems: "start" } },
+		createElement("p", null, "Price"),
+		createElement(Tooltip, { tip: "Includes tax" }, "Total including shipping"),
+		createElement(Tooltip, { tip: "Includes tax", variant: "secondary" }, "Details"),
+	);
+	await openUI(page, view, colorScheme);
+	const [quiet, details] = [
+		page.getByRole("button", { name: "Total including shipping" }),
+		page.getByRole("button", { name: "Details" }),
+	];
+	const price = await textBounds(page.getByText("Price"));
+	expect((await textBounds(quiet)).left).toBeCloseTo(price.left, 0);
+	await checkTarget(quiet);
+	expect((await bounds(details)).left).toBeCloseTo(price.left, 0);
+	await checkTarget(details);
 });
 
 test("React shows a hoverable hint or a keyboard hint without transferring focus", async ({ colorScheme, page }) => {

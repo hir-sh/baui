@@ -13,7 +13,9 @@ it("links optional help to each invoker without losing an existing description",
 			<Tooltip ref={ref} aria-describedby="scope" className="metric" tip="Before tax.">
 				Revenue
 			</Tooltip>
-			<Tooltip tip="After tax.">Net</Tooltip>
+			<Tooltip tip="After tax." variant="secondary">
+				Net
+			</Tooltip>
 		</>,
 	);
 	const [hint] = screen.getAllByRole("tooltip", { hidden: true });
@@ -26,8 +28,11 @@ it("links optional help to each invoker without losing an existing description",
 	expect(ref.current).toHaveAttribute("popovertarget", hint.id);
 	expect(ref.current).toHaveAttribute("type", "button");
 	expect(ref.current).toHaveClass("baui-hint-trigger", "metric");
+	expect(ref.current).toHaveAttribute("data-variant", "quiet");
 	expect(ref.current).toHaveAccessibleDescription("Orders. Before tax.");
-	expect(screen.getByRole("button", { name: "Net" })).toHaveAccessibleDescription("After tax.");
+	const net = screen.getByRole("button", { name: "Net" });
+	expect(net).toHaveAccessibleDescription("After tax.");
+	expect(net).toHaveAttribute("data-variant", "secondary");
 });
 
 const setup = () => {
