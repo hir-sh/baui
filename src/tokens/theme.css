@@ -75,7 +75,7 @@
 /* Each element that sets color-scheme redeclares the colors: builds that lower light-dark() resolve it where a token is declared. */
 :where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
 	--baui-primary: light-dark(#8056e7, #b296ff);
-	--baui-secondary: light-dark(#be7713, #ffc561);
+	--baui-secondary: light-dark(#e0732c, #ff9550);
 	--baui-ink: light-dark(#19191f, #f6f6fa);
 	--baui-mute: light-dark(#61636e, #b8b9c6);
 	--baui-panel: light-dark(#ffffff, #21232c);
