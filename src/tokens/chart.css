@@ -1,7 +1,7 @@
 :root {
 	--baui-chart-axis: 2.35rem;
 	--baui-chart-end: 1rem;
-	--baui-chart-top: 1.9rem;
+	--baui-chart-top: 2.5rem;
 	--baui-chart-text: 0.75rem;
 	--baui-chart-tick-gap: 0.7rem;
 	--baui-chart-peak-text: 0.8125rem;
@@ -18,7 +18,7 @@
 
 @media (height < 48rem) {
 	:root {
-		--baui-chart-top: 1.65rem;
+		--baui-chart-top: 2rem;
 		--baui-chart-overview-top: 0.6rem;
 		--baui-chart-overview-height: clamp(6.25rem, 100svh - 35.5rem, 8rem);
 	}
