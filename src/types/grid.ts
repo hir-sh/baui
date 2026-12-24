@@ -10,12 +10,14 @@ export interface DataGridColumn<Row> {
 	value?: (row: Row) => number | string | null | undefined;
 	/** Content of the cell, such as a formatted price, a Badge or a Link. Defaults to the value. */
 	cell?: (row: Row) => ReactNode;
-	/** Place in the compact record on narrow screens. "date" hides there unless the column is sortable, "field" shows the column name beside its content, and "select" holds a Checkbox that marks its row. Put that column first. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls. */
-	slot?: "actions" | "amount" | "date" | "field" | "id" | "primary" | "secondary" | "select" | "status";
+	/** Place in the compact record on narrow screens. "date" hides there unless the column is sortable, "field" shows the column name beside its content. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls. */
+	slot?: "actions" | "amount" | "date" | "field" | "id" | "primary" | "secondary" | "status";
 	/** Set it for numbers, so the header, the cells and the total line up at the end. An "amount" and the last column do so without it. */
 	align?: "end";
 	/** Names each row for screen readers. Set it on the column that identifies the record. */
 	rowHeader?: boolean;
+	/** Set it on the column whose Checkbox picks its row, without a slot. Put that column first. In the compact record its checkbox stands before the text. */
+	rowSelect?: boolean;
 	/** Offer sorting in the header. Needs value or compare, unless a server sorts. */
 	sortable?: boolean;
 	/** Direction of the first press, such as descending for newest first. Defaults to ascending. */
