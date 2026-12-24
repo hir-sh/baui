@@ -13,6 +13,11 @@
 	margin: 0;
 	list-style: none;
 
+	/* In a panel the first level starts at the title's edge. The fill of a row hangs outside, as in any other list. */
+	:where(.baui-panel, .baui-panel > .baui-stack) > & {
+		margin-inline: calc(-1 * var(--baui-tree-start));
+	}
+
 	&:dir(rtl) {
 		--baui-tree-turn: 90deg;
 	}

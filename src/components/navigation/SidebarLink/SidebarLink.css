@@ -76,7 +76,6 @@
 			font-weight: var(--baui-weight-600);
 			color: var(--baui-ink);
 			background: var(--baui-tile-fill);
-			box-shadow: var(--baui-shadow);
 
 			/* Forced colors drop the tile, so a frame marks the current page. */
 			@media (forced-colors: active) {
@@ -125,7 +124,6 @@
 				) {
 				background: var(--baui-tile-fill);
 				border: var(--baui-space-3) double transparent;
-				box-shadow: var(--baui-shadow);
 			}
 		}
 	}

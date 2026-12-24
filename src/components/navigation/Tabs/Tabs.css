@@ -100,7 +100,6 @@
 		&[aria-selected="true"] > span {
 			color: var(--baui-view-ink);
 			background: var(--baui-view-tile);
-			box-shadow: var(--baui-view-shadow);
 		}
 
 		&:disabled {

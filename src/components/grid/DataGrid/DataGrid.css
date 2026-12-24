@@ -34,11 +34,6 @@
 				content: "";
 			}
 		}
-
-		/* As wide as its number, which needs no room for long names. */
-		& select {
-			min-inline-size: 0;
-		}
 	}
 }
 
