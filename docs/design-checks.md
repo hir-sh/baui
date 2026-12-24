@@ -119,7 +119,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | In dark mode, raise panels with lighter surfaces                                                 | Judgment   | Reviewer list                                                                               |
 | The main page action stays near black, apart from accent and data                                | Judgment   | Reviewer list                                                                               |
 | Overrides of accents and fonts need a dark pair and a surface check                              | Judgment   | Reviewer list                                                                               |
-| Backgrounds and metric tones follow the reference gradients                                      | Judgment   | Reviewer list                                                                               |
+| The page is flat; tinted tiles have a soft gradient                                              | Judgment   | Reviewer list                                                                               |
 | Status pairs its tone with a word and an icon                                                    | Judgment   | Reviewer list. Color: a tint needs a word or an icon                                        |
 | Normal text reaches 4.5:1, large text 3:1                                                        | Rendered   | axe `color-contrast`                                                                        |
 | Essential icons reach 3:1                                                                        | Rendered   | Icon stroke and notice-icon contrast                                                        |
@@ -164,7 +164,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | -------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------- |
 | Main action is a filled button; reset is soft; navigation is a link        | Judgment   | Reviewer list                                                         |
 | Pick segments, switch, select or popover by task                           | Judgment   | Reviewer list                                                         |
-| Actions are 44px (desktop) or 48px (phone) tall                            | Rendered   | `checkTarget`; axe `target-size`                                      |
+| Actions are 48px tall                                                      | Rendered   | `checkTarget`; axe `target-size`                                      |
 | A field beside an action in a row is as tall as the action                 | Rendered   | Family (see below); `Field.spec.ts`                                   |
 | Leave space between neighbors so rings stay distinct                       | Rendered   | axe `target-size`. Judgment: ring overlap                             |
 | Button padding is 20px on desktop, 16px on phones                          | Write time | architecture `theme-value`. Judgment: amount                          |
