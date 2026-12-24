@@ -177,7 +177,7 @@ test("a message on a hero panel keeps readable text, a clear symbol, badge and b
 		{ apart: -1, forcedColors: "active", theme: "light" },
 	] as const;
 	for (const { apart, forcedColors, theme } of looks) {
-		await page.emulateMedia({ forcedColors });
+		await page.emulateMedia({ colorScheme: theme, forcedColors });
 		await openUI(page, h(Theme, { mode: theme }, h(Panel, { variant: "hero" }, notes)), theme);
 		for (const note of await page.locator(".baui-notice").all()) {
 			const { ink, kind, symbol } = await note.evaluate((element) => ({
