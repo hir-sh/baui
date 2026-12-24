@@ -17,6 +17,7 @@
 .baui-heatmap-plot {
 	position: relative;
 	grid-area: plot;
+	isolation: isolate;
 }
 
 .baui-heatmap-rows {
@@ -82,7 +83,12 @@
 .baui-heatmap .baui-chart-scrub > span {
 	--baui-heatmap-share: 0%;
 	print-color-adjust: exact;
-	background: color-mix(in oklab, var(--baui-primary) var(--baui-heatmap-share), var(--baui-soft)) content-box;
+	background: color-mix(
+			in oklab,
+			var(--baui-chart-main, var(--baui-primary)) var(--baui-heatmap-share),
+			var(--baui-chart-ground, var(--baui-soft))
+		)
+		content-box;
 	border-radius: calc(var(--baui-space-4) * var(--baui-corner-scale));
 	corner-shape: var(--baui-card-shape);
 
@@ -142,6 +148,12 @@
 .baui-heatmap .baui-chart-tip {
 	--baui-chart-share: calc(var(--baui-heatmap-x) + var(--baui-heatmap-wide) / 2);
 	inset-block-start: calc(100% * var(--baui-heatmap-y));
+
+	/* The name of a cell is longer than a date, so with large text on a phone it takes two lines. */
+	& :where(.baui-chart-pair) > :first-child {
+		overflow-wrap: break-word;
+		white-space: normal;
+	}
 }
 
 @container (width < 28rem) {
@@ -183,7 +195,7 @@
 
 /* At large text sizes on a phone every second name has room above the columns, then only the first and the last. */
 @container (width < 14rem) {
-	.baui-heatmap-rows > :nth-child(even) {
+	.baui-heatmap-rows:has(> :nth-child(3)) > :nth-child(even) {
 		visibility: hidden;
 	}
 }
@@ -191,6 +203,10 @@
 @container (width < 10rem) {
 	.baui-heatmap-rows > :not(:first-child, :last-child) {
 		visibility: hidden;
+	}
+
+	.baui-heatmap-rows:has(> :nth-child(3)) > :last-child {
+		visibility: visible;
 	}
 }
 
@@ -204,9 +220,8 @@
 @media (forced-colors: active) {
 	.baui-heatmap :is([data-level], .baui-chart-scrub > span) {
 		--baui-line: GrayText;
-		--baui-panel: Canvas;
-		--baui-primary: CanvasText;
-		--baui-soft: Canvas;
+		--baui-chart-ground: Canvas;
+		--baui-chart-main: CanvasText;
 		forced-color-adjust: none;
 	}
 

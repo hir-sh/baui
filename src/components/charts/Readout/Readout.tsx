@@ -28,7 +28,7 @@ interface ReadoutProps extends Omit<ComponentPropsWithRef<"label">, "children"> 
 	/** Point the slider stands on until the user picks one. */
 	start: number | undefined;
 	/** How many points each arrow key moves, as the slider is drawn. */
-	stepsOf: (slider: Element) => Partial<Record<string, number>>;
+	stepsOf: (slider: HTMLInputElement) => Partial<Record<string, number>>;
 	/** The point in words for the slider. */
 	textOf: (index: number) => string | undefined;
 	onPointSelect?: ((index: number) => void) | undefined;
@@ -75,7 +75,7 @@ const slider = ({
 	stepsOf,
 	text,
 }: SliderOptions) => {
-	const press = (event: KeyboardEvent) => {
+	const press = (event: KeyboardEvent<HTMLInputElement>) => {
 		if (shortcut(event)) {
 			return;
 		}

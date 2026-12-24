@@ -72,15 +72,21 @@ const press = (keys: readonly string[]) => {
 	});
 };
 
-test("arrow keys follow the drawing and stay inside it", () => {
+test("arrow keys follow the drawing and stop at its edges", () => {
 	render(<Heatmap {...week} />);
-	expect(press(["ArrowUp", "ArrowUp", "ArrowRight", "ArrowDown", "ArrowRight", "ArrowLeft"])).toEqual([
+	expect(press(["ArrowUp", "ArrowUp", "ArrowRight", "ArrowRight", "ArrowDown", "ArrowRight", "ArrowDown"])).toEqual([
 		"Monday 10:00 3",
 		"Monday 10:00 3",
 		"Monday 11:00 6",
+		"Monday 11:00 6",
 		"Tuesday 11:00 –",
 		"Tuesday 11:00 –",
+		"Tuesday 11:00 –",
+	]);
+	expect(press(["ArrowLeft", "ArrowLeft", "ArrowLeft"])).toEqual([
 		"Tuesday 10:00 10",
+		"Tuesday 9:00 1",
+		"Tuesday 9:00 1",
 	]);
 });
 
@@ -92,11 +98,14 @@ test("arrow keys follow a turned plot, also from right to left", () => {
 			<Heatmap {...week} />
 		</div>,
 	);
-	expect(press(["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp"])).toEqual([
+	expect(press(["ArrowLeft", "ArrowDown", "ArrowDown", "ArrowRight", "ArrowUp", "ArrowUp", "ArrowUp"])).toEqual([
 		"Monday 10:00 3",
+		"Monday 11:00 6",
 		"Monday 11:00 6",
 		"Tuesday 11:00 –",
 		"Tuesday 10:00 10",
+		"Tuesday 9:00 1",
+		"Tuesday 9:00 1",
 	]);
 	rerender(
 		<div dir="rtl">
@@ -104,7 +113,20 @@ test("arrow keys follow a turned plot, also from right to left", () => {
 			<Heatmap {...week} />
 		</div>,
 	);
-	expect(press(["ArrowRight", "ArrowLeft"])).toEqual(["Monday 10:00 3", "Tuesday 10:00 10"]);
+	expect(press(["ArrowRight", "ArrowLeft"])).toEqual(["Monday 9:00 0", "Tuesday 9:00 1"]);
+});
+
+test("arrow keys stop at the end of a row that runs from the right", () => {
+	render(
+		<div dir="rtl">
+			<Heatmap {...week} />
+		</div>,
+	);
+	expect(press(["ArrowRight", "ArrowRight", "ArrowLeft"])).toEqual([
+		"Tuesday 9:00 1",
+		"Tuesday 9:00 1",
+		"Tuesday 10:00 10",
+	]);
 });
 
 test("names at most six columns, evenly spaced", () => {

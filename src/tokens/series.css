@@ -12,18 +12,22 @@
 	--baui-chart-red: light-dark(#b32f22, #e2503f);
 	--baui-chart-gray: light-dark(#72738a, #85879b);
 
-	/* On the accent no shade of it stands out. There the main series takes its ink, and what stays quiet a part of it. */
+	/* On the accent no shade of it stands out. There the main series takes its ink, and what stays quiet a part of it, down
+	   to the ground of a Heatmap. */
+	--baui-chart-ground: initial;
 	--baui-chart-main: initial;
 	--baui-chart-rest: initial;
 }
 
 /* A panel inside a hero panel has the colors of the page again. */
 :where(.baui-panel) {
+	--baui-chart-ground: initial;
 	--baui-chart-main: initial;
 	--baui-chart-rest: initial;
 }
 
 :where(.baui-panel[data-variant="hero"]) {
+	--baui-chart-ground: color-mix(in srgb, var(--baui-accent-ink) 12%, var(--baui-accent));
 	--baui-chart-main: var(--baui-accent-ink);
 	--baui-chart-rest: color-mix(in srgb, var(--baui-accent-ink) 70%, var(--baui-accent));
 }
