@@ -8,15 +8,20 @@ import { createElement as h } from "react";
 import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
 import Badge from "@/components/data/Badge";
+import DescriptionList from "@/components/data/DescriptionList";
 import List from "@/components/data/List";
 import ListItem from "@/components/data/ListItem";
+import Disclosure from "@/components/feedback/Disclosure";
+import Progress from "@/components/feedback/Progress";
 import Toast from "@/components/feedback/Toast";
 import Field from "@/components/forms/Field";
 import Input from "@/components/forms/Input";
+import Segmented from "@/components/forms/Segmented";
 import Text from "@/components/foundations/Text";
 import Theme from "@/components/foundations/Theme";
 import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
+import { tones } from "@/shared/tones";
 
 test("quiet fills stand out from the page, a theme, a panel and a card in a tone", async ({ colorScheme, page }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
@@ -55,6 +60,37 @@ test("quiet fills stand out from the page, a theme, a panel and a card in a tone
 	}
 });
 
+test("a field, a track and the current row show on the page as they do in a panel", async ({ page }) => {
+	await page.setViewportSize({ width: 800, height: 1400 });
+	await page.emulateMedia({ forcedColors: "none" });
+	const soft = [
+		h(Input, { "aria-label": "Name", key: "field" }),
+		h(Segmented, {
+			"aria-label": "Range",
+			key: "track",
+			name: "range",
+			options: ["Day", "Week"].map((label) => ({ label, value: label })),
+		}),
+		h(Disclosure, { key: "more", summary: "Details" }, "Fragile"),
+		h(List, { key: "list" }, h(ListItem, { href: "#digest", selected: true, title: "Weekly digest" })),
+	];
+	const names = [".baui-input", ".baui-segmented", ".baui-disclosure", ".baui-list-item"];
+	for (const theme of ["light", "dark"] as const) {
+		const style = { display: "grid", gap: "2rem", padding: "2rem" };
+		const view = h("div", { style }, soft, h(Panel, { style }, soft));
+		await openUI(page, h(Theme, { mode: theme }, view), theme);
+		for (const name of names) {
+			for (const [index, control] of (await page.locator(name).all()).entries()) {
+				const { height, left, right, top } = await bounds(control);
+				const inside = await painted(page, right - 24, top + height / 2);
+				const outside = await painted(page, left + 24, top - 4);
+				// The first of each lies on the page, the second in a panel.
+				expect(distance(inside, outside), `${name} ${String(index + 1)}, ${theme}`).toBeGreaterThan(8);
+			}
+		}
+	}
+});
+
 test("a quiet dismiss button ends on the content's edge and leaves the lines below their full width", async ({
 	colorScheme,
 	page,
@@ -77,25 +113,35 @@ test("a quiet dismiss button ends on the content's edge and leaves the lines bel
 	}
 });
 
-test("a tinted card runs from a light to the full tint, with every line in ink", async ({ colorScheme, page }) => {
-	await page.setViewportSize({ width: 800, height: 1400 });
+test("a tinted card runs from a light to the full tint, and quiet lines stay readable at both ends", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 800, height: 5000 });
 	await page.emulateMedia({ forcedColors: "none" });
-	const lines = h("p", null, h(Text, null, "Lune vase"), h(Text, { tone: "muted" }, "4 left"));
-	const cards = (["lavender", "mint", "peach", "blue", "sand"] as const).map((tone) =>
-		h(Panel, { "aria-label": tone, key: tone, style: { blockSize: "12rem" }, tone }, lines),
-	);
-	await openUI(page, h("div", null, h(Panel, { "aria-label": "plain" }, "Orders"), cards), colorScheme);
+	const lines = [
+		h(Text, { key: "text", tone: "muted" }, "4 left"),
+		h(List, { key: "list" }, h(ListItem, { description: "Two parcels", title: "Lune vase" })),
+		h(DescriptionList, { key: "facts" }, h("div", null, h("dt", null, "Ships from"), h("dd", null, "Lisbon"))),
+		h(Progress, { key: "bar", label: "Packed", max: 5, value: 2 }),
+	];
+	const cards = tones.map((tone) => h(Panel, { "aria-label": tone, key: tone, tone }, lines));
+	const plainCard = h(Panel, { "aria-label": "plain", style: { minBlockSize: "6rem" } }, "Orders");
+	await openUI(page, h("div", { style: { display: "grid", gap: "1rem" } }, plainCard, cards), colorScheme);
 	const plain = await bounds(page.getByRole("region", { name: "plain" }));
 	const white = await painted(page, plain.right - 30, plain.top + 30);
-	for (const card of await page.locator("[data-tone]:has(p)").all()) {
+	for (const card of await page.locator(".baui-panel[data-tone]").all()) {
 		const name = (await card.getAttribute("aria-label")) ?? "";
 		const { bottom, left, right, top } = await bounds(card);
 		const start = await painted(page, left + 16, top + 16);
 		const end = await painted(page, right - 16, bottom - 16);
 		expect(distance(start, white), `${name} at the start`).toBeGreaterThan(8);
 		expect(distance(end, white), `${name} at the end`).toBeGreaterThan(distance(start, white) * 1.4);
-		const ink = await card.evaluate((element) => getComputedStyle(element).color);
-		await expect(card.getByText("4 left")).toHaveCSS("color", ink);
+		for (const text of ["4 left", "Two parcels", "Ships from", /^40/u]) {
+			const ink = await card.getByText(text).evaluate((element) => getComputedStyle(element).color);
+			expect(contrast(ink, start), `${String(text)} at the start of ${name}`).toBeGreaterThan(4.5);
+			expect(contrast(ink, end), `${String(text)} at the end of ${name}`).toBeGreaterThan(4.5);
+		}
 	}
 });
 

@@ -78,14 +78,16 @@
 	--baui-ink: light-dark(#19191f, #f6f6fa);
 	--baui-mute: light-dark(#61636e, #b8b9c6);
 	--baui-panel: light-dark(#ffffff, #21232c);
-	--baui-soft: light-dark(#f5f6f8, #30323e);
+
+	/* Quiet fills on the page. A panel lightens them, see internal.css. */
+	--baui-soft: light-dark(#ebedf1, #30323e);
 
 	/* Buttons on the page background. In the dark the panel color is too close to the page. */
 	--baui-raised: light-dark(var(--baui-panel), var(--baui-soft));
 	--baui-action: light-dark(#1b1b21, #fafaff);
 	--baui-inverse: light-dark(#ffffff, #16171d);
-	--baui-hover: light-dark(#ebedf1, #3c3f4d);
-	--baui-pressed: light-dark(#dfe2e9, #494d5e);
+	--baui-hover: light-dark(#e5e7ed, #3c3f4d);
+	--baui-pressed: light-dark(#dcdfe7, #494d5e);
 	--baui-line: light-dark(#eaeaf0, #383a48);
 	--baui-edge: light-dark(#82848f, #9093a2);
 	--baui-focus: light-dark(#4936bb, #f9e191);

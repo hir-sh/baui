@@ -34,7 +34,7 @@
 	/* One field's rings share a width and place. Hover, focus and errors only switch them on and color them. */
 	outline: var(--baui-space-2) none var(--baui-focus);
 	outline-offset: 0;
-	background-color: var(--baui-soft);
+	background-color: var(--baui-control, var(--baui-soft));
 	border: 1px solid transparent;
 	border-radius: var(--baui-radius);
 	corner-shape: var(--baui-card-shape);
