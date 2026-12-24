@@ -102,8 +102,8 @@
 	--baui-accent-hover: light-dark(#5a36cf, #6a47e2);
 	--baui-accent-pressed: light-dark(#4c2bb8, #5c39d2);
 
-	/* The focus fill of a field on the accent, which rests on the pressed color. */
-	--baui-accent-focus: color-mix(in srgb, var(--baui-accent-pressed) 65%, #000000);
+	/* The focus fill of a field on the accent. It rests on the pressed color and takes the accent while people type. */
+	--baui-accent-focus: var(--baui-accent);
 	--baui-accent-ink: #ffffff;
 
 	/* The error ring of a field on the accent. */
