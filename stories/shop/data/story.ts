@@ -115,7 +115,13 @@ export const conversations: readonly Conversation[] = [
 	),
 	talk({ id: "omar", customer: 7, unread: 0, subject: ["Where is my clock?", "أين ساعتي؟"] }, [
 		["customer", -1, 17, 2, ["Good evening, has my wall clock left yet?", "مساء الخير، هل خرجت ساعة الحائط بعد؟"]],
-		["shop", -1, 17, 20, ["It left this morning and arrives on Thursday.", "خرجت هذا الصباح وتصل يوم الخميس."]],
+		[
+			"shop",
+			-1,
+			17,
+			20,
+			["Not yet. It leaves tomorrow and arrives on Wednesday.", "ليس بعد. تخرج غدًا وتصل يوم الأربعاء."],
+		],
 		["customer", -1, 17, 21, ["Perfect, thanks for the quick answer.", "ممتاز، شكرًا على الرد السريع."]],
 	]),
 	talk({ id: "amelia", customer: 4, unread: 0, subject: ["Two more Ada chairs", "كرسيان آخران من آدا"] }, [

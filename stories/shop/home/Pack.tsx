@@ -2,6 +2,7 @@ import * as Ui from "../../../src";
 import { picture } from "../data/products";
 import { useShop } from "../shop";
 import { useText } from "../text";
+import { packForms } from "../words";
 
 export const Pack = () => {
 	const { plural, say, time } = useText();
@@ -20,11 +21,7 @@ export const Pack = () => {
 	return (
 		<Ui.Tile
 			image={picture("lounge-chair")}
-			title={plural(
-				toPack.length,
-				{ one: "# order to pack", other: "# orders to pack" },
-				{ one: "طلب واحد للتغليف", two: "طلبان للتغليف", few: "# طلبات للتغليف", other: "# طلبًا للتغليف" },
-			)}
+			title={plural(toPack.length, ...packForms)}
 			tone="mint"
 			value={say(`Courier comes at ${time(16 * 60)}`, `يصل المندوب الساعة ${time(16 * 60)}`)}
 		>

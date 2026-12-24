@@ -4,7 +4,7 @@ import { useText } from "../text";
 import { StockBadge } from "./StockBadge";
 
 export const Tiles = ({ list }: { list: readonly Product[] }) => {
-	const { money, of } = useText();
+	const { of, tag } = useText();
 	return (
 		<Ui.Bento>
 			{list.map((product, index) => (
@@ -16,7 +16,7 @@ export const Tiles = ({ list }: { list: readonly Product[] }) => {
 					rows={index === 0 ? 2 : 1}
 				>
 					<Ui.Tile
-						description={money(product.price)}
+						description={tag(product.price)}
 						href={`#products/${product.id}`}
 						{...imageOf(product)}
 						imagePosition={index === 0 ? "below" : "beside"}

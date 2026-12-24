@@ -1,5 +1,6 @@
 import type { Pair } from "../text";
 import type { Product } from "./products";
+import { isWorkday } from "./shipping";
 
 export const kinds = {
 	delivery: ["Deliveries", "التوصيل"],
@@ -55,10 +56,7 @@ const pickup = (day: number): Plan => ({
 	to: at(16, 30),
 });
 
-const workdays = Array.from({ length: 34 }, (_, index) => index - 14).filter((day) => {
-	const weekday = ((day % 7) + 7) % 7;
-	return weekday < 5 && ![11, 14].includes(day);
-});
+const workdays = Array.from({ length: 34 }, (_, index) => index - 14).filter(isWorkday);
 
 export const plans: readonly Plan[] = [
 	...workdays.map(pickup),

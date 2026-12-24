@@ -3,13 +3,12 @@ import { groupNames, groups } from "../data/products";
 import { byGroup, months, revenue } from "../data/stats";
 import { Card } from "../parts";
 import { useText } from "../text";
-import { useWords } from "./ranges";
+import { allNumbers } from "../words";
 
 const goal = 18_000;
 
 export const Goal = () => {
-	const { count, money, month, say, thousands } = useText();
-	const words = useWords();
+	const { count, money, month, of, say, thousands } = useText();
 	const data = months(12).map(({ from, orders }) => ({ label: month(from), value: revenue(orders) }));
 	const reached = data.filter(({ value }) => value >= goal).length;
 	return (
@@ -18,7 +17,7 @@ export const Goal = () => {
 				caption={say("Sales by month in pounds", "المبيعات الشهرية بالجنيه")}
 				columnLabel={say("Month", "الشهر")}
 				data={data}
-				detailsLabel={words.details}
+				detailsLabel={of(allNumbers)}
 				formatTick={thousands}
 				formatValue={money}
 				limit={goal}
@@ -35,23 +34,25 @@ export const Goal = () => {
 };
 
 export const GroupsOverTime = () => {
-	const { money, month, of, say, thousands } = useText();
-	const words = useWords();
-	const data = months(6).map(({ from, orders }) => ({
+	const { list, money, month, of, say, thousands } = useText();
+	const recent = months(6);
+	const data = recent.map(({ from, orders }) => ({
 		label: month(from),
 		values: Object.fromEntries(byGroup(orders)),
 	}));
+	const best = byGroup(recent.flatMap(({ orders }) => orders)).slice(0, 2);
+	const names = list(best.map(([name], index) => (index ? of(groups[name]).toLowerCase() : of(groups[name]))));
 	return (
 		<Card id="groups" title={say("What sells", "ما الذي يُباع")}>
 			<Ui.Chart
 				caption={say("Sales by group in pounds", "المبيعات حسب المجموعة بالجنيه")}
 				columnLabel={say("Month", "الشهر")}
 				data={data}
-				detailsLabel={words.details}
+				detailsLabel={of(allNumbers)}
 				formatTick={thousands}
 				formatValue={money}
 				series={groupNames.map((name) => ({ key: name, label: of(groups[name]) }))}
-				summary={say("Seating and lamps bring in the most.", "المقاعد والمصابيح تحقق أعلى المبيعات.")}
+				summary={say(`${names} bring in the most.`, `${names} تحقق أعلى المبيعات.`)}
 				valueLabel={say("Total", "المجموع")}
 				variant="bar"
 				legend

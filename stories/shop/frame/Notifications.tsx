@@ -1,14 +1,17 @@
 import * as Ui from "../../../src";
 import { customerOf } from "../data/customers";
+import { productOf } from "../data/products";
+import { reviews } from "../data/reviews";
 import { useLow } from "../home/Products";
 import { icon, StateBadge } from "../parts";
 import { useShop } from "../shop";
 import { useText } from "../text";
 
 export const Notifications = () => {
-	const { code, of, say, when } = useText();
+	const { code, count, of, say, when } = useText();
 	const { stateOf, toPack } = useShop();
 	const [newest] = toPack;
+	const [praise] = reviews;
 	const low = useLow();
 	return (
 		<Ui.Popover
@@ -37,12 +40,17 @@ export const Notifications = () => {
 							title={of(low.product.name)}
 						/>
 					)}
-					<Ui.ListItem
-						description={when(-2)}
-						href="#products/table-lamp"
-						media={icon("star")}
-						title={say("5 stars for the Pleat table lamp", "٥ نجوم لمصباح بليت")}
-					/>
+					{praise && (
+						<Ui.ListItem
+							description={when(praise.day)}
+							href={`#products/${praise.product}`}
+							media={icon("star")}
+							title={say(
+								`${count(praise.stars)} stars for the ${of(productOf(praise.product).name)}`,
+								`${count(praise.stars)} نجوم لمنتج ${of(productOf(praise.product).name)}`,
+							)}
+						/>
+					)}
 				</Ui.List>
 			</Ui.Stack>
 		</Ui.Popover>

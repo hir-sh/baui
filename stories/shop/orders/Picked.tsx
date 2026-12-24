@@ -3,6 +3,27 @@ import type { Order, State } from "../data/order";
 import { tell, useShop } from "../shop";
 import { useText } from "../text";
 
+const packedForms = [
+	{ one: "# order packed", other: "# orders packed" },
+	{
+		one: "تم تغليف طلب",
+		two: "تم تغليف طلبين",
+		few: "تم تغليف # طلبات",
+		many: "تم تغليف # طلبًا",
+		other: "تم تغليف # طلب",
+	},
+] as const;
+const pickedForms = [
+	{ one: "# order picked", other: "# orders picked" },
+	{
+		one: "طلب محدد",
+		two: "طلبان محددان",
+		few: "# طلبات محددة",
+		many: "# طلبًا محددًا",
+		other: "# طلب محدد",
+	},
+] as const;
+
 /** What people do with several orders at once. */
 export const Picked = ({
 	onClear,
@@ -24,11 +45,7 @@ export const Picked = ({
 	const pack = () => {
 		mark("packed");
 		onClear();
-		const forms = [
-			{ one: "# order packed", other: "# orders packed" },
-			{ one: "تم تغليف طلب", two: "تم تغليف طلبين", few: "تم تغليف # طلبات", other: "تم تغليف # طلبًا" },
-		] as const;
-		tell(plural(ready.length, ...forms), {
+		tell(plural(ready.length, ...packedForms), {
 			tone: "success",
 			action: {
 				label: say("Undo", "تراجع"),
@@ -40,13 +57,7 @@ export const Picked = ({
 	};
 	return (
 		<Ui.Toolbar aria-label={say("Picked orders", "الطلبات المحددة")}>
-			<Ui.Text weight="strong">
-				{plural(
-					orders.length,
-					{ one: "# order picked", other: "# orders picked" },
-					{ one: "طلب محدد", two: "طلبان محددان", few: "# طلبات محددة", other: "# طلبًا محددًا" },
-				)}
-			</Ui.Text>
+			<Ui.Text weight="strong">{plural(orders.length, ...pickedForms)}</Ui.Text>
 			{ready.length > 0 && (
 				<Ui.Button variant="secondary" onClick={pack}>
 					{say(`Mark ${count(ready.length)} as packed`, `تحديد ${count(ready.length)} كمغلّف`)}

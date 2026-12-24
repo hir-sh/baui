@@ -19,7 +19,7 @@ export const labelsOf = ({ count, plural, say }: Texts): CalendarProps["labels"]
 		plural(
 			value,
 			{ one: "# event", other: "# events" },
-			{ one: "حدث واحد", two: "حدثان", few: "# أحداث", other: "# حدثًا" },
+			{ one: "حدث واحد", two: "حدثان", few: "# أحداث", many: "# حدثًا", other: "# حدث" },
 		),
 	views: {
 		name: say("View", "طريقة العرض"),

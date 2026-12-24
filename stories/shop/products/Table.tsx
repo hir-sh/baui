@@ -69,7 +69,9 @@ const changeColumns = ({ of, say }: Texts, { save }: ReturnType<typeof useShop>)
 		cell: (product) => (
 			<NumberCell
 				label={say(`Stock of ${of(product.name)}`, `مخزون ${of(product.name)}`)}
+				min={0}
 				name="stock"
+				step={1}
 				value={product.stock}
 				onSave={(next) => {
 					save({ ...product, stock: next });
@@ -87,7 +89,9 @@ const changeColumns = ({ of, say }: Texts, { save }: ReturnType<typeof useShop>)
 		cell: (product) => (
 			<NumberCell
 				label={say(`Price of ${of(product.name)}`, `سعر ${of(product.name)}`)}
+				min={0.01}
 				name="price"
+				step={0.01}
 				value={product.price}
 				onSave={(next) => {
 					save({ ...product, price: next });

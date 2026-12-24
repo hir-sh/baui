@@ -9,7 +9,7 @@ export const Bought = ({ person }: { person: Person }) => {
 	const { stateOf } = useShop();
 	return (
 		<Card action={<AllOrdersLink customer={person.id} />} id="bought" title={say("Orders", "الطلبات")}>
-			<Ui.DataTable compact>
+			<Ui.DataTable aria-labelledby="bought-title" compact>
 				<thead>
 					<tr>
 						<th scope="col">{say("Order", "الطلب")}</th>

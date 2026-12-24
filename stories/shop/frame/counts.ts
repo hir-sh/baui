@@ -1,6 +1,7 @@
 import type { Page } from "../route";
 import { useShop } from "../shop";
 import { useText } from "../text";
+import { packForms } from "../words";
 
 export const useCount = () => {
 	const { count, plural } = useText();
@@ -9,11 +10,7 @@ export const useCount = () => {
 		if (page === "orders" && toPack.length) {
 			return {
 				count: count(toPack.length),
-				countLabel: plural(
-					toPack.length,
-					{ one: "# to pack", other: "# to pack" },
-					{ one: "طلب واحد للتغليف", two: "طلبان للتغليف", few: "# طلبات للتغليف", other: "# طلبًا للتغليف" },
-				),
+				countLabel: plural(toPack.length, ...packForms),
 			};
 		}
 		if (page === "inbox" && waiting) {

@@ -1,7 +1,7 @@
 import * as Ui from "../../../src";
 import { team } from "../data/team";
 import { Card } from "../parts";
-import { tell, useShop } from "../shop";
+import { useShop } from "../shop";
 import { useText } from "../text";
 
 export const Team = () => {
@@ -9,14 +9,14 @@ export const Team = () => {
 	return (
 		<Card
 			action={
-				<Ui.Button
+				<Ui.CopyButton
+					copiedLabel={say("Link copied", "نُسخ الرابط")}
+					failedLabel={say("Not copied", "لم يُنسخ")}
+					value="https://forma.example/join/studio"
 					variant="quiet"
-					onClick={() => {
-						tell(say("Invitation link copied", "نُسخ رابط الدعوة"), { tone: "success" });
-					}}
 				>
-					{say("Invite", "دعوة")}
-				</Ui.Button>
+					{say("Invite by link", "دعوة برابط")}
+				</Ui.CopyButton>
 			}
 			id="team"
 			title={say("Team", "الفريق")}

@@ -75,7 +75,7 @@ const chatActions = (update: Update) => ({
 		update(({ drafts }) => ({ drafts: { ...drafts, [conversation]: text } }));
 	},
 	reply: (conversation: string, text: Pair) => {
-		update(({ drafts, read, replies }) => {
+		update(({ drafts, replies }) => {
 			const said = replies[conversation] ?? [];
 			const message = {
 				id: `${conversation}-r${String(said.length)}`,
@@ -86,7 +86,6 @@ const chatActions = (update: Update) => ({
 			} as const;
 			return {
 				drafts: { ...drafts, [conversation]: "" },
-				read: [...without(read, conversation), conversation],
 				replies: { ...replies, [conversation]: [...said, message] },
 			};
 		});
@@ -151,6 +150,14 @@ export const useShopState = () => {
 			...conversation.messages,
 			...(shop.replies[conversation.id] ?? []),
 		];
+		const last = (conversation: Conversation) => messages(conversation).at(-1);
+		const latest = (conversation: Conversation) => {
+			const { day = 0, minutes = 0 } = last(conversation) ?? {};
+			return day * 1440 + minutes;
+		};
+		// An answer counts as reading, and taking it back brings the question back.
+		const unread = (conversation: Conversation) =>
+			shop.read.includes(conversation.id) || last(conversation)?.from === "shop" ? 0 : conversation.unread;
 		return {
 			...shop,
 			...actions,
@@ -162,14 +169,17 @@ export const useShopState = () => {
 				...products.map((product) => shop.edited[product.id] ?? product),
 				...Object.values(shop.edited).filter(({ id }) => products.every((product) => product.id !== id)),
 			],
-			stockOf: (product: Product) => (shop.edited[product.id] ?? product).stock,
 			priceOf: (product: Product) => (shop.edited[product.id] ?? product).price,
 			/** What can still go back to the card. */
 			paidOf: ({ id, total }: Order) => Math.round((total - (shop.refunds[id] ?? 0)) * 100) / 100,
-			unread: ({ id, unread }: Conversation) => (shop.read.includes(id) ? 0 : unread),
+			unread,
 			/** Orders that wait to be packed, the oldest last. */
 			toPack: orders.slice(0, 20).filter((order) => stateOf(order) === "new"),
-			waiting: conversations.filter(({ id, unread }) => unread > 0 && !shop.read.includes(id)).length,
+			waiting: conversations.filter(
+				(conversation) => unread(conversation) > 0 && !shop.archived.includes(conversation.id),
+			).length,
+			/** The newest conversation first, as in any messenger. */
+			talks: conversations.toSorted((a, b) => latest(b) - latest(a)),
 		};
 	}, [shop, actions]);
 };

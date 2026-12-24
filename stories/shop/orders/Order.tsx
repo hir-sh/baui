@@ -40,8 +40,9 @@ const Address = ({ customer }: { customer: Customer }) => {
 	);
 };
 
-export const Detail = ({ order }: { order: Order }) => {
-	const { code, of, say } = useText();
+/** One order. Where it stands alone, its title is the title of the page. */
+export const Detail = ({ level, order }: { level: 1 | 2; order: Order }) => {
+	const { code, join, of, say } = useText();
 	const customer = customerOf(order.customer);
 	const { text } = useProgress(order);
 	const [refunding, setRefunding] = useState(false);
@@ -53,11 +54,11 @@ export const Detail = ({ order }: { order: Order }) => {
 		<Ui.Stack>
 			<Ui.Cluster className="shop-head" justify="between">
 				<div>
-					<Ui.Heading level={2} size={1}>
+					<Ui.Heading level={level} size={1}>
 						{of(customer.name)}
 					</Ui.Heading>
 					<Ui.Text tone="muted">
-						{say(`Order ${code(order.id)}, ${text}`, `الطلب ${code(order.id)}، ${text}`)}
+						{join(say(`Order ${code(order.id)}`, `الطلب ${code(order.id)}`), text)}
 					</Ui.Text>
 				</div>
 				<Actions moreRef={moreRef} order={order} onRefund={refund} />

@@ -37,13 +37,11 @@ const Fields = ({ date, errors }: { date: string; errors: Errors }) => {
 				)}
 			</Ui.Field>
 			<Ui.Field label={say("Day", "اليوم")}>
-				{(control) => <Ui.Input {...control} defaultValue={date.slice(0, 10)} name="date" type="date" />}
+				{(control) => <Ui.Input {...control} defaultValue={date} name="date" type="date" />}
 			</Ui.Field>
 			<Ui.Grid columns={2}>
 				<Ui.Field label={say("From", "من")}>
-					{(control) => (
-						<Ui.Input {...control} defaultValue={date.slice(11, 16) || "10:00"} name="from" type="time" />
-					)}
+					{(control) => <Ui.Input {...control} defaultValue="10:00" name="from" type="time" />}
 				</Ui.Field>
 				<Ui.Field error={errors.to} label={say("To", "إلى")}>
 					{(control) => <Ui.Input {...control} defaultValue="11:00" name="to" type="time" />}
@@ -55,7 +53,7 @@ const Fields = ({ date, errors }: { date: string; errors: Errors }) => {
 
 export const NewEvent = ({ date, onClose, open }: { date: string; onClose: () => void; open: boolean }) => {
 	const { say } = useText();
-	const { plan, plans } = useShop();
+	const { plan } = useShop();
 	const [errors, setErrors] = useState<Errors>({});
 	const close = () => {
 		setErrors({});
@@ -73,7 +71,7 @@ export const NewEvent = ({ date, onClose, open }: { date: string; onClose: () =>
 			return;
 		}
 		plan({
-			id: `own-${String(plans.length)}`,
+			id: `own-${String(Date.now())}`,
 			kind: names.find((name) => name === data.get("kind")) ?? "meeting",
 			title: [title, title],
 			day: dayOf(textOf(data, "date") || iso(0)),

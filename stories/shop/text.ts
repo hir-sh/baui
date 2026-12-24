@@ -12,16 +12,27 @@ export const now = 9 * 60 + 40;
 
 type Forms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
 
-const texts = (arabic: boolean) => {
-	const locale = arabic ? "ar-EG" : "en-GB";
-	const dates = (options: Intl.DateTimeFormatOptions) =>
-		new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options });
+/** Amounts in pounds. */
+const amounts = (locale: string) => {
 	// Arabic writes "UK£" beside other currencies. This shop has only one.
 	const symbol = (amount: string) => amount.replace("UK£", "£");
 	const pounds = { style: "currency", currency: "GBP", currencyDisplay: "narrowSymbol" } as const;
 	const whole = new Intl.NumberFormat(locale, { ...pounds, maximumFractionDigits: 0 });
 	const pence = new Intl.NumberFormat(locale, pounds);
 	const short = new Intl.NumberFormat(locale, { ...pounds, notation: "compact", maximumFractionDigits: 1 });
+	return {
+		money: (value: number) => symbol(whole.format(value)),
+		price: (value: number) => symbol(pence.format(value)),
+		/** What a product costs: £449, but £19.50. */
+		tag: (value: number) => symbol((Number.isInteger(value) ? whole : pence).format(value)),
+		thousands: (value: number) => symbol(short.format(value)),
+	};
+};
+
+const texts = (arabic: boolean) => {
+	const locale = arabic ? "ar-EG" : "en-GB";
+	const dates = (options: Intl.DateTimeFormatOptions) =>
+		new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options });
 	const plain = new Intl.NumberFormat(locale);
 	const code = new Intl.NumberFormat(locale, { useGrouping: false });
 	const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
@@ -34,6 +45,7 @@ const texts = (arabic: boolean) => {
 	const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 	const lists = new Intl.ListFormat(locale);
 	const day = dates({ day: "numeric", month: "short" });
+	const past = dates({ day: "numeric", month: "short", year: "numeric" });
 	const date = dates({ day: "numeric", month: "long", year: "numeric" });
 	const weekday = dates({ weekday: "long" });
 	const month = dates({ month: "short" });
@@ -43,13 +55,13 @@ const texts = (arabic: boolean) => {
 		locale,
 		say: (en: string, ar: string) => (arabic ? ar : en),
 		of: ([en, ar]: Pair) => (arabic ? ar : en),
-		money: (value: number) => symbol(whole.format(value)),
-		price: (value: number) => symbol(pence.format(value)),
-		thousands: (value: number) => symbol(short.format(value)),
+		...amounts(locale),
 		count: (value: number) => plain.format(value),
 		code: (value: number) => code.format(value),
 		percent: (share: number) => percent.format(share),
 		change: (share: number) => signed.format(share),
+		/** Puts a comma of the language between short facts, such as a day and a time. */
+		join: (...facts: readonly string[]) => facts.join(arabic ? "، " : ", "),
 		list: (items: readonly string[]) => lists.format(items),
 		/** Picks the plural form of the locale, such as Arabic's two, few and many. A # stands for the number. */
 		plural: (value: number, en: Forms, ar: Forms) => {
@@ -62,13 +74,17 @@ const texts = (arabic: boolean) => {
 		weekday: (value: number) => weekday.format(dateOf(value)),
 		month: (value: number) => month.format(dateOf(value)),
 		time: (minutes: number) => clock.format(dateOf(0, minutes)),
-		/** Today and yesterday by name, the last days by weekday, everything before by date. */
+		/** Today and yesterday by name, the last days by weekday, everything before by date, with the year once it is over. */
 		when: (value: number) => {
 			if (value > -2 && value < 2) {
 				const name = relative.format(value, "day");
 				return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 			}
-			return value > -7 && value < 7 ? weekday.format(dateOf(value)) : day.format(dateOf(value));
+			const at = dateOf(value);
+			if (value > -7 && value < 7) {
+				return weekday.format(at);
+			}
+			return (at.getUTCFullYear() === dateOf(0).getUTCFullYear() ? day : past).format(at);
 		},
 	};
 };

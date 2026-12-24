@@ -7,13 +7,13 @@ import { pieceForms } from "../words";
 import { pictureOf } from "./contents";
 
 const useDetail = () => {
-	const { of, plural, say } = useText();
+	const { join, of, plural, say } = useText();
 	return ({ pieces, product, variant }: Order["lines"][number]) =>
-		[
+		join(
 			...(variant ? [of(variant)] : []),
 			...(pieces > 1 || !variant ? [plural(pieces, ...pieceForms)] : []),
 			say(`shelf ${product.shelf}`, `الرف ${product.shelf}`),
-		].join(say(", ", "، "));
+		);
 };
 
 /** One tile for each product. Pressing it puts the product into the box. */

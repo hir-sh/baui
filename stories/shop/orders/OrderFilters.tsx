@@ -1,4 +1,5 @@
 import * as Ui from "../../../src";
+import { customerOf } from "../data/customers";
 import { channels, type State } from "../data/order";
 import { icon, useStateName } from "../parts";
 import { useText } from "../text";
@@ -8,17 +9,28 @@ export interface Filters {
 	query: string;
 	state: State | "";
 	channel: keyof typeof channels | "";
+	/** Number of the customer, when people came from their page. */
+	customer: number | "";
 }
 
-export const noFilters: Filters = { query: "", state: "", channel: "" };
+export const noFilters: Filters = { query: "", state: "", channel: "", customer: "" };
 
 const states: readonly State[] = ["new", "packed", "sent", "delivered", "returned"];
 const sources = ["website", "instagram", "search", "newsletter", "store"] as const;
 
-const useActive = ({ channel, state }: Filters) => {
+const useActive = ({ channel, customer, state }: Filters) => {
 	const { of, say } = useText();
 	const stateName = useStateName();
 	return [
+		...(customer === ""
+			? []
+			: [
+					{
+						id: "customer",
+						label: of(customerOf(customer).name),
+						removeLabel: say("Show the orders of everybody", "عرض طلبات الجميع"),
+					},
+				]),
 		...(state === ""
 			? []
 			: [

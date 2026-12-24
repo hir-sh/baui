@@ -1,12 +1,11 @@
 import * as Ui from "../../../src";
-import { bestSellers, between } from "../data/stats";
+import { bestSellers, type Range, spans } from "../data/stats";
 import { Card, Thumb } from "../parts";
 import { useText } from "../text";
-import { type Range, ranges } from "./ranges";
 
 export const Best = ({ range }: { range: Range }) => {
 	const { count, money, of, say } = useText();
-	const list = bestSellers(between(1 - ranges[range], 0)).slice(0, 8);
+	const list = bestSellers(spans(range).now).slice(0, 8);
 	return (
 		<Card
 			action={
@@ -17,7 +16,7 @@ export const Best = ({ range }: { range: Range }) => {
 			id="best"
 			title={say("Best sellers", "الأكثر مبيعًا")}
 		>
-			<Ui.DataTable compact>
+			<Ui.DataTable aria-labelledby="best-title" compact>
 				<thead>
 					<tr>
 						<th scope="col">{say("Product", "المنتج")}</th>

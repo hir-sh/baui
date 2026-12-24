@@ -1,5 +1,7 @@
 import type { Pair } from "../text";
+import { customerOf } from "./customers";
 import type { Product } from "./products";
+import { shippingOf, travel } from "./shipping";
 
 export const channels = {
 	website: ["Website", "الموقع"],
@@ -24,6 +26,9 @@ export interface Order {
 	/** Days from today, and minutes from midnight. */
 	day: number;
 	minutes: number;
+	/** The days it leaves with the courier and arrives. */
+	leaves: number;
+	arrives: number;
 	lines: readonly Line[];
 	channel: Channel;
 	state: State;
@@ -38,11 +43,30 @@ export const firstDay = -729;
 export const sum = (lines: readonly Line[]) =>
 	lines.reduce((total, { pieces, product }) => total + pieces * product.price, 0);
 
-export const order = (
-	fields: Omit<Order, "discount" | "shipping" | "total"> & Partial<Pick<Order, "discount">>,
-): Order => {
-	const goods = sum(fields.lines);
-	const discount = fields.discount ?? 0;
-	const shipping = goods >= 200 || fields.channel === "store" ? 0 : 6;
-	return { ...fields, discount, shipping, total: goods - discount + shipping };
+// The team packs a parcel on the morning it leaves.
+const progress = (leaves: number, arrives: number): State => {
+	if (leaves >= 0) {
+		return "packed";
+	}
+	return arrives >= 0 ? "sent" : "delivered";
+};
+
+type Fields = Omit<Order, "arrives" | "discount" | "leaves" | "shipping" | "state" | "total"> &
+	Partial<Pick<Order, "discount" | "state">>;
+
+/** An order with what follows from it: the way of the parcel and what it costs. */
+export const order = (fields: Fields): Order => {
+	const { channel, day, discount = 0, lines, minutes } = fields;
+	const { country } = customerOf(fields.customer);
+	const { arrives, leaves } = travel(country, day, minutes);
+	const shipping = channel === "store" ? 0 : shippingOf(country, lines);
+	return {
+		...fields,
+		arrives,
+		discount,
+		leaves,
+		shipping,
+		state: fields.state ?? progress(leaves, arrives),
+		total: sum(lines) - discount + shipping,
+	};
 };

@@ -5,6 +5,16 @@ import { Card } from "../parts";
 import { tell, useShop } from "../shop";
 import { useText } from "../text";
 
+// Rounds up to each color and not each color alone, so the pieces add up to the stock.
+const stockByColor = ({ stock, variants }: Product) => {
+	let share = 0;
+	return variants.map((variant) => {
+		const before = Math.round(stock * share);
+		share += variant.share;
+		return { left: Math.round(stock * share) - before, name: variant.name };
+	});
+};
+
 export const Stock = ({ product }: { product: Product }) => {
 	const { count, of, plural, say } = useText();
 	const { ordered, restock } = useShop();
@@ -12,7 +22,7 @@ export const Stock = ({ product }: { product: Product }) => {
 	const days = daysLeft(product, stock);
 	const coming = ordered.includes(product.id);
 	const parts = product.variants.length
-		? product.variants.map(({ name, share }) => ({ name: of(name), left: Math.round(stock * share) }))
+		? stockByColor(product).map(({ left, name }) => ({ left, name: of(name) }))
 		: [{ name: say("On the shelf", "على الرف"), left: stock }];
 	return (
 		<Card id="stock" title={say("Stock", "المخزون")}>
@@ -44,7 +54,8 @@ export const Stock = ({ product }: { product: Product }) => {
 								one: "يكفي ليوم واحد.",
 								two: "يكفي ليومين.",
 								few: "يكفي # أيام.",
-								other: "يكفي # يومًا.",
+								many: "يكفي # يومًا.",
+								other: "يكفي # يوم.",
 							},
 						)}
 				</Ui.Text>

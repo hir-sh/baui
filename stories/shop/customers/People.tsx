@@ -7,7 +7,7 @@ import { useText } from "../text";
 import { orderForms } from "../words";
 
 export const People = ({ current }: { current: number | undefined }) => {
-	const { count, money, of, plural, say } = useText();
+	const { count, join, money, of, plural, say } = useText();
 	const [query, setQuery] = useState("");
 	const [shown, setShown] = useState(20);
 	const words = query.trim().toLowerCase();
@@ -48,7 +48,7 @@ export const People = ({ current }: { current: number | undefined }) => {
 				{found.slice(0, shown).map((person) => (
 					<Ui.ListItem
 						key={person.id}
-						description={`${plural(person.orders.length, ...orderForms)}, ${money(person.value)}`}
+						description={join(plural(person.orders.length, ...orderForms), money(person.value))}
 						href={`#customers/${String(person.id)}`}
 						media={<Portrait customer={person} />}
 						selected={person.id === current}

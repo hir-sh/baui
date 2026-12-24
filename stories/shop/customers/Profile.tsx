@@ -10,7 +10,13 @@ import { Months } from "./Months";
 import { Notes } from "./Notes";
 import type { Person } from "./person";
 
-const Head = ({ person }: { person: Person }) => {
+interface ProfileProps {
+	/** Where a customer stands alone, the name is the title of the page. */
+	level: 1 | 2;
+	person: Person;
+}
+
+const Head = ({ level, person }: ProfileProps) => {
 	const { date, of, say } = useText();
 	const first = person.orders.at(-1)?.day ?? 0;
 	const talk = conversations.find(({ customer }) => customer === person.id);
@@ -19,7 +25,7 @@ const Head = ({ person }: { person: Person }) => {
 			<Ui.Cluster>
 				<Portrait customer={person} size="xl" />
 				<div>
-					<Ui.Heading level={2} size={1}>
+					<Ui.Heading level={level} size={1}>
 						{of(person.name)}
 					</Ui.Heading>
 					<Ui.Text tone="muted">{say(`Customer since ${date(first)}`, `عميل منذ ${date(first)}`)}</Ui.Text>
@@ -41,7 +47,7 @@ const Head = ({ person }: { person: Person }) => {
 };
 
 const Contact = ({ person }: { person: Person }) => {
-	const { count, of, say } = useText();
+	const { count, join, of, say } = useText();
 	return (
 		<Card id="contact" title={say("Contact", "التواصل")}>
 			<Ui.DescriptionList>
@@ -53,7 +59,7 @@ const Contact = ({ person }: { person: Person }) => {
 				</div>
 				<div>
 					<dt>{say("Address", "العنوان")}</dt>
-					<dd>{[person.street, person.city, countries[person.country]].map(of).join(say(", ", "، "))}</dd>
+					<dd>{join(...[person.street, person.city, countries[person.country]].map(of))}</dd>
 				</div>
 				<div>
 					<dt>{say("Customer number", "رقم العميل")}</dt>
@@ -64,12 +70,12 @@ const Contact = ({ person }: { person: Person }) => {
 	);
 };
 
-export const Profile = ({ person }: { person: Person }) => {
+export const Profile = ({ level, person }: ProfileProps) => {
 	const { money, of, plural, say } = useText();
 	const [favorite] = soldPieces(person.orders);
 	return (
 		<Ui.Stack>
-			<Head person={person} />
+			<Head level={level} person={person} />
 			<Ui.Bento>
 				<Ui.BentoItem columns={4} narrow="half">
 					<Ui.Metric label={say("Spent", "الإنفاق")} tone="lavender" value={money(person.value)} />
