@@ -1,0 +1,12 @@
+/* Twelve columns at every width. The width of the Bento decides how many of them an item takes. */
+.baui-bento {
+	container: baui-bento / inline-size;
+
+	&:where(:not([hidden])) {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+
+		/* The eleven column gaps have to fit a phone with large text, too. */
+		gap: var(--baui-gap) min(var(--baui-gap), 8%);
+	}
+}

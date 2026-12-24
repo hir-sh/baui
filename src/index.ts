@@ -61,6 +61,8 @@ export { default as Text } from "./components/foundations/Text";
 export { default as Theme } from "./components/foundations/Theme";
 export { default as VisuallyHidden } from "./components/foundations/VisuallyHidden";
 export { default as DataGrid } from "./components/grid/DataGrid";
+export { default as Bento } from "./components/layout/Bento";
+export { default as BentoItem } from "./components/layout/BentoItem";
 export { default as Carousel } from "./components/layout/Carousel";
 export { default as Cluster } from "./components/layout/Cluster";
 export { default as Dashboard } from "./components/layout/Dashboard";

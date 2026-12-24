@@ -34,28 +34,29 @@ const Featured = () => {
 };
 
 const shelf = [
-	{ item: products[1], tone: "peach" },
-	{ item: products[3], tone: "mint" },
-	{ item: products[5], tone: "lavender" },
+	{ item: products[1], tone: "peach", narrow: "full" },
+	{ item: products[3], tone: "mint", narrow: "half" },
+	{ item: products[5], tone: "lavender", narrow: "half" },
 ] as const;
 
 /** Three products as large tiles that link to them. */
 const Shelf = () => {
 	const t = useCopy();
 	return (
-		<Ui.Grid>
-			{shelf.map(({ item: { id, price }, tone }) => (
-				<Ui.Tile
-					key={id}
-					description={t.f.money(price)}
-					headingLevel={3}
-					href="#storefront"
-					image={image(id)}
-					title={t.products.names[id]}
-					tone={tone}
-				/>
+		<Ui.Bento>
+			{shelf.map(({ item: { id, price }, narrow, tone }) => (
+				<Ui.BentoItem key={id} columns={4} narrow={narrow}>
+					<Ui.Tile
+						description={t.f.money(price)}
+						headingLevel={3}
+						href="#storefront"
+						image={image(id)}
+						title={t.products.names[id]}
+						tone={tone}
+					/>
+				</Ui.BentoItem>
 			))}
-		</Ui.Grid>
+		</Ui.Bento>
 	);
 };
 
