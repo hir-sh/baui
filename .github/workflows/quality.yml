@@ -19,8 +19,8 @@ concurrency:
   queue: max
 
 jobs:
-  # Verification runs as parallel jobs: static checks with the package, the browser matrix, and
-  # mutation testing in eight shards. The verify job passes only when all of them pass.
+  # Verification runs as parallel jobs: static checks with the package, the browser matrix in
+  # two shards, and mutation testing in eight. The verify job passes only when all of them pass.
   static:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     concurrency:
@@ -67,15 +67,21 @@ jobs:
 
   browser:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    name: browser ${{ matrix.shard }}/2
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     concurrency:
-      group: browser-${{ github.event.pull_request.number || github.run_id }}
+      group: browser-${{ matrix.shard }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       HUSKY: "0"
-      # Fail unless every spec ran in all seven profiles.
+      # Each shard runs every second spec file and fails unless all of its files ran in all seven profiles.
       BROWSER_REQUIRE_FULL: "1"
+      BROWSER_SHARD: ${{ matrix.shard }}/2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,7 +94,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: quality-reports-browser
+          name: quality-reports-browser-${{ matrix.shard }}
           overwrite: true
           retention-days: 7
           path: |

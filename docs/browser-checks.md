@@ -1,6 +1,6 @@
 # Browser checks
 
-Run `pnpm run test:browser` for all seven profiles. For one case, use `pnpm run test:browser --project=desktop -g 'Switch appearance'`. Full verification sets `BROWSER_REQUIRE_FULL=1` and rejects filters. Keep the configured reporters. Use `--add-reporter` for extra output.
+Run `pnpm run test:browser` for all seven profiles. For one case, use `pnpm run test:browser --project=desktop -g 'Switch appearance'`. Full verification sets `BROWSER_REQUIRE_FULL=1` and rejects filters. CI also sets `BROWSER_SHARD`, such as `1/2`, so two jobs share the spec files and each runs its own in all profiles. Keep the configured reporters. Use `--add-reporter` for extra output.
 
 Read `reports/browser/summary.json` for scope, status and missing checks. `reports/browser/results.json` holds Playwright results. Open `playwright-report/index.html` for failure screenshots and traces. A focused pass is partial evidence. All selected tests must pass on every attempt. Full runs require every spec and every discovered case in each profile, plus the [required examples](../e2e/required.ts).
 

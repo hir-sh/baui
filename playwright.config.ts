@@ -1,9 +1,11 @@
 import { defineConfig } from "@playwright/test";
 
+import { shard } from "./tools/ci/shard.ts";
 import { workers } from "./tools/parallel.ts";
 
 export default defineConfig({
-	testMatch: ["e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"],
+	// CI sets BROWSER_SHARD to split the spec files over parallel jobs. Each job runs its files in all profiles.
+	testMatch: shard(["e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"], process.env["BROWSER_SHARD"]),
 	forbidOnly: true,
 	retries: 0,
 	workers: workers(3, 0.5),
