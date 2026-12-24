@@ -40,11 +40,11 @@
 		inline-size: auto;
 		min-block-size: calc(2 * var(--baui-target));
 		max-block-size: 12rem;
-		padding: calc((var(--baui-target) - 1lh) / 2) var(--baui-space-18);
+		padding: var(--baui-field-pad) var(--baui-space-16);
 		field-sizing: content;
 		outline-style: none;
 		background: none;
-		border: 0;
+		border: 1px solid transparent;
 
 		/* It starts with one line and grows with the text. */
 		@supports (field-sizing: content) {
@@ -53,9 +53,11 @@
 		}
 	}
 
+	/* Both show the ring. A white field turns soft under the pointer, so the white one is where the text goes. */
 	@media (hover: hover) {
 		&:has(> :enabled:where(:not([readonly])):hover) {
 			outline-style: solid;
+			background: var(--baui-soft);
 		}
 	}
 
@@ -83,6 +85,10 @@
 		outline-color: Highlight;
 		outline-offset: 0;
 		border-color: CanvasText;
+
+		& > .baui-textarea.baui-textarea {
+			border-color: Canvas;
+		}
 
 		&:has(> .baui-textarea:is([aria-invalid="true"], :user-invalid)) {
 			outline-style: dashed;
@@ -138,6 +144,12 @@
 
 	& > :nth-child(1 of [type="submit"], button:not([type])) {
 		margin-inline-start: auto;
+	}
+
+	/* As round as the ends of the field on every screen. */
+	& > .baui-icon-button {
+		inline-size: var(--baui-target);
+		block-size: var(--baui-target);
 	}
 
 	& > :where(button:not([class])) {
