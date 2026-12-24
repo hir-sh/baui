@@ -36,6 +36,7 @@ describe("Component examples", () => {
 	it("counts only exported constants of that exact name", () => {
 		const stories = [
 			"const Playground = 1;",
+			"declare const Playground: string;",
 			"export function Translated() {}",
 			"export const { Playground: Open } = stories;",
 			"export const Dense = 1, Translated = 2;",
