@@ -201,11 +201,19 @@
 	}
 }
 
-/* Forced colors drop the fill of a panel over or beside the page, so it keeps an outline, which takes no room. */
+/* Forced colors drop the fill of a panel over or beside the page, so it keeps an outline, which takes no room. On phones
+   an automatic sidebar is a dock, which Navbar.css outlines. */
 @media (forced-colors: active) {
 	:where([data-variant="floating"]) > .baui-sidebar-panel,
 	.baui-sidebar-panel:popover-open,
-	.baui-navbar[data-position$="sidebar"][data-variant="floating"] {
+	.baui-navbar[data-position="sidebar"][data-variant="floating"] {
+		outline: 1px solid CanvasText;
+		outline-offset: -1px;
+	}
+}
+
+@media (forced-colors: active) and (width >= 39rem) {
+	.baui-navbar[data-position="auto-sidebar"][data-variant="floating"] {
 		outline: 1px solid CanvasText;
 		outline-offset: -1px;
 	}
