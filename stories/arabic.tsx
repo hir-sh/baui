@@ -1,4 +1,5 @@
 import * as Ui from "../src";
+import { orderHours } from "./hours";
 import { bag, sales } from "./samples";
 
 export const metric = {
@@ -92,6 +93,16 @@ export const ranking = {
 	formatValue: breakdown.formatValue,
 	labels: ["سماعات الاستوديو", "حذاء المسارات", "حقيبة ظهر للمدينة", "مكبر صوت صغير", "نظارة شمسية مستديرة"],
 	lang: "ar-EG",
+};
+export const heatmap = {
+	...orderHours("ar-EG", "narrow"),
+	caption: "الطلبات حسب اليوم والساعة",
+	columnLabel: "الساعة",
+	detailsLabel: "عرض الأعداد",
+	formatValue: (value: number) => value.toLocaleString("ar-EG"),
+	missingLabel: "مغلق",
+	summary: "تصل معظم الطلبات يومي السبت والأحد نحو السابعة مساءً.",
+	valueLabel: "الطلبات",
 };
 export const sparkline = "ارتفعت الإيرادات من ٢٠٥٠ إلى ٤٩٣٦ دولارًا في ١٤ يومًا";
 export const channels = [

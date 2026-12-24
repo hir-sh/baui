@@ -5,7 +5,7 @@ import type { ChartProps, Plot } from "@/types/chart";
 
 type ValuesProps = Pick<ChartProps, "caption" | "columnLabel" | "detailsLabel"> &
 	Pick<Plot, "labels" | "rows"> & {
-		detailsHref: string | undefined;
+		detailsHref?: string | undefined;
 		format: FormatAmount;
 	};
 

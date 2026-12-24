@@ -1,0 +1,217 @@
+/* Rows run across. A narrow plot is turned: the rows become columns, which leaves each cell wide enough for a finger. */
+.baui-heatmap-graph {
+	--baui-heatmap-column-count: 1;
+	--baui-heatmap-row-count: 1;
+	--baui-heatmap-turned: 0;
+	--baui-heatmap-lines: repeat(var(--baui-heatmap-row-count), 1.875rem);
+	--baui-heatmap-slots: repeat(var(--baui-heatmap-column-count), minmax(0, 1fr));
+	display: grid;
+	grid-template-areas: "rows plot" ". columns";
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--baui-space-8) var(--baui-space-12);
+	padding-block-start: var(--baui-chart-top);
+	font-size: var(--baui-chart-text);
+	color: var(--baui-mute);
+	white-space: nowrap;
+}
+
+.baui-heatmap-plot {
+	position: relative;
+	grid-area: plot;
+}
+
+.baui-heatmap-rows {
+	display: grid;
+	grid-area: rows;
+	grid-template-rows: var(--baui-heatmap-lines);
+	align-items: center;
+}
+
+.baui-heatmap-columns {
+	display: grid;
+	grid-area: columns;
+	grid-template-columns: var(--baui-heatmap-slots);
+
+	& > span {
+		--baui-heatmap-column: 0;
+		grid-row: 1;
+		grid-column: calc(var(--baui-heatmap-column) + 1);
+		inline-size: max-content;
+	}
+}
+
+.baui-heatmap-scale {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-4) var(--baui-space-8);
+	align-items: center;
+	justify-content: end;
+	margin-block-start: var(--baui-space-16);
+	font-size: var(--baui-chart-text);
+	color: var(--baui-mute);
+}
+
+.baui-heatmap-levels {
+	display: flex;
+	gap: var(--baui-space-3);
+	align-items: center;
+
+	& > span {
+		inline-size: min(var(--baui-space-14), 6cqi);
+		block-size: var(--baui-space-14);
+		border-radius: var(--baui-space-3);
+	}
+
+	& > :first-child {
+		margin-inline-start: var(--baui-space-4);
+	}
+
+	& > :last-child {
+		margin-inline-end: var(--baui-space-4);
+	}
+}
+
+/* The cells meet, so the readout never blinks between them. Their fill stops short of their edges. */
+.baui-heatmap .baui-chart-scrub {
+	position: relative;
+	display: grid;
+	grid-template-rows: var(--baui-heatmap-lines);
+	grid-template-columns: var(--baui-heatmap-slots);
+}
+
+.baui-heatmap [data-level],
+.baui-heatmap .baui-chart-scrub > span {
+	--baui-heatmap-share: 0%;
+	print-color-adjust: exact;
+	background: color-mix(in oklab, var(--baui-primary) var(--baui-heatmap-share), var(--baui-soft)) content-box;
+	border-radius: calc(var(--baui-space-4) * var(--baui-corner-scale));
+
+	&[data-level="1"] {
+		--baui-heatmap-share: 24%;
+	}
+
+	&[data-level="2"] {
+		--baui-heatmap-share: 43%;
+	}
+
+	&[data-level="3"] {
+		--baui-heatmap-share: 62%;
+	}
+
+	&[data-level="4"] {
+		--baui-heatmap-share: 81%;
+	}
+
+	&[data-level="5"] {
+		--baui-heatmap-share: 100%;
+	}
+}
+
+.baui-heatmap .baui-chart-scrub > span {
+	padding: calc(var(--baui-space-3) / 2);
+
+	/* A missing amount leaves a hollow cell. */
+	&:not([data-level]) {
+		outline: 1px solid var(--baui-line);
+		outline-offset: -2.5px;
+		background: none;
+	}
+}
+
+/* The place of the readout, as shares of the plot. */
+.baui-heatmap .baui-chart-readout {
+	--baui-heatmap-column: 0;
+	--baui-heatmap-row: 0;
+	--baui-heatmap-wide: calc(1 / var(--baui-heatmap-column-count));
+	--baui-heatmap-high: calc(1 / var(--baui-heatmap-row-count));
+	--baui-heatmap-x: calc(var(--baui-heatmap-column) * var(--baui-heatmap-wide));
+	--baui-heatmap-y: calc(var(--baui-heatmap-row) * var(--baui-heatmap-high));
+}
+
+.baui-heatmap-mark {
+	position: absolute;
+	inset-block-start: calc(100% * var(--baui-heatmap-y));
+	inset-inline-start: calc(100% * var(--baui-heatmap-x));
+	inline-size: calc(100% * var(--baui-heatmap-wide));
+	block-size: calc(100% * var(--baui-heatmap-high));
+	border: 2px solid var(--baui-ink);
+	border-radius: calc(var(--baui-space-4) * var(--baui-corner-scale));
+}
+
+.baui-heatmap .baui-chart-tip {
+	--baui-chart-share: calc(var(--baui-heatmap-x) + var(--baui-heatmap-wide) / 2);
+	inset-block-start: calc(100% * var(--baui-heatmap-y));
+}
+
+@container (width < 28rem) {
+	.baui-heatmap-graph {
+		--baui-heatmap-turned: 1;
+		--baui-heatmap-lines: repeat(var(--baui-heatmap-column-count), 1.125rem);
+		--baui-heatmap-slots: repeat(var(--baui-heatmap-row-count), minmax(0, 1fr));
+		grid-template-areas: ". rows" "columns plot";
+	}
+
+	.baui-heatmap .baui-chart-scrub {
+		grid-auto-flow: column;
+	}
+
+	.baui-heatmap-rows {
+		grid-template-rows: auto;
+		grid-template-columns: var(--baui-heatmap-slots);
+		justify-items: center;
+	}
+
+	.baui-heatmap-columns {
+		grid-template-rows: var(--baui-heatmap-lines);
+		grid-template-columns: auto;
+		align-items: center;
+
+		& > span {
+			grid-row: calc(var(--baui-heatmap-column) + 1);
+			grid-column: 1;
+		}
+	}
+
+	.baui-heatmap .baui-chart-readout {
+		--baui-heatmap-wide: calc(1 / var(--baui-heatmap-row-count));
+		--baui-heatmap-high: calc(1 / var(--baui-heatmap-column-count));
+		--baui-heatmap-x: calc(var(--baui-heatmap-row) * var(--baui-heatmap-wide));
+		--baui-heatmap-y: calc(var(--baui-heatmap-column) * var(--baui-heatmap-high));
+	}
+}
+
+/* At large text sizes on a phone every second name has room above the columns, then only the first and the last. */
+@container (width < 14rem) {
+	.baui-heatmap-rows > :nth-child(even) {
+		visibility: hidden;
+	}
+}
+
+@container (width < 10rem) {
+	.baui-heatmap-rows > :not(:first-child, :last-child) {
+		visibility: hidden;
+	}
+}
+
+/* Without scripts there is nothing to read out. The cells stay. */
+@media (scripting: none) {
+	.baui-heatmap .baui-chart-scrub > input {
+		display: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.baui-heatmap :is([data-level], .baui-chart-scrub > span) {
+		--baui-line: GrayText;
+		--baui-panel: Canvas;
+		--baui-primary: CanvasText;
+		--baui-soft: Canvas;
+		forced-color-adjust: none;
+	}
+
+	.baui-heatmap-mark {
+		outline: 2px solid Canvas;
+		outline-offset: -4px;
+		border-color: Highlight;
+	}
+}

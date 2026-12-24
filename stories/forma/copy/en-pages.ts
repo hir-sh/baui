@@ -120,6 +120,13 @@ export const pages = {
 		goalOf: (value: string, target: string) => `${value} of ${target}`,
 		goalLeft: (rest: string, days: number) => `${rest} to go with ${f.count(days)} days left`,
 		goalFacts: ["Daily average so far", "Needed per day"],
+		hours: {
+			title: "Orders by hour",
+			summary: "Most orders come in on Saturday and Sunday around 7 PM.",
+			hour: "Hour",
+			orders: "Orders",
+			amounts: "Orders per hour",
+		},
 		film: "Product video",
 		filmLabel: "New arrivals, 6 seconds, no sound",
 		filmFacts: ["Views", "Watched to the end", "Opened a product"],
