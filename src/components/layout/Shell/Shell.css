@@ -68,6 +68,11 @@
 		&:has(> .baui-sidebar) > .baui-sidebar + header {
 			grid-area: 1 / 2;
 		}
+
+		/* Without that header the button stands alone, clear of the page below it. */
+		&:has(> .baui-sidebar) > .baui-sidebar:has(+ :not(header)) {
+			margin-block-end: var(--baui-gap);
+		}
 	}
 
 	@media (width >= 39rem) {

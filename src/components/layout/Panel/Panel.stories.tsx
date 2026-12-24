@@ -50,7 +50,7 @@ export const Attention = {
 			<Panel aria-label="Agent stopped" tone="red">
 				<p>The newsletter agent stopped after three failed sends.</p>
 			</Panel>
-			<Panel aria-label="Draft slot" tone="lavender" variant="pending">
+			<Panel aria-label="Draft slot" variant="pending">
 				<p>The agent drafts Friday's post tonight.</p>
 			</Panel>
 		</Dashboard>

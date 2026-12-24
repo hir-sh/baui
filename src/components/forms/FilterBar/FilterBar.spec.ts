@@ -83,6 +83,15 @@ test("linked chips wrap in a narrow bar and remove filters without scripts", asy
 	await expect(page).toHaveURL(/#all$/u);
 });
 
+test("the action that clears all chips follows the last one on its line", async ({ colorScheme, page }) => {
+	await openUI(page, h("div", { style: { inlineSize: "15rem" } }, linked), colorScheme);
+	const chips = page.getByRole("list", { name: "عوامل التصفية النشطة" }).getByRole("link");
+	const [first, last] = [await bounds(chips.first()), await bounds(chips.last())];
+	expect(last.top, "The chips take two lines").toBeGreaterThan(first.bottom);
+	const clear = await bounds(page.getByRole("link", { name: "مسح الكل" }));
+	expect((clear.top + clear.bottom) / 2).toBeCloseTo((last.top + last.bottom) / 2, 0);
+});
+
 test("fields, chips and segments in a row are as tall as the actions", async ({ colorScheme, page }) => {
 	const options = [{ label: "Berlin", value: "Berlin" }];
 	const row = (name: string) => [

@@ -8,6 +8,7 @@ import Dialog from "@/components/feedback/Dialog";
 import Toast from "@/components/feedback/Toast";
 import Navbar from "@/components/navigation/Navbar";
 import NavbarLink from "@/components/navigation/NavbarLink";
+import Sidebar from "@/components/navigation/Sidebar";
 
 import Shell from "./Shell";
 
@@ -38,4 +39,12 @@ test("on a phone a plain dialog covers the bar at the bottom, and a toast covers
 	const toast = h(Toast, { actions: h(Button, null, "Undo") }, "Event removed");
 	await openUI(page, h(Shell, null, toast, dialog, bar), colorScheme);
 	await press("Undo");
+});
+
+test("on a phone the menu button stands clear of a page without a header", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	const names = { "aria-label": "Shop", closeLabel: "Close menu", menuLabel: "Open menu" };
+	await openUI(page, h(Shell, null, h(Sidebar, names), h("p", null, "Orders today")), colorScheme);
+	const button = await bounds(page.getByRole("button", { name: "Open menu" }));
+	expect((await bounds(page.getByText("Orders today"))).top - button.bottom).toBeGreaterThanOrEqual(12);
 });
