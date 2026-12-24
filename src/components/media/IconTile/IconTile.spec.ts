@@ -3,9 +3,10 @@ import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import { tones } from "@/shared/tones";
+
 import IconTile from "./IconTile";
 
-const tones = ["blue", "sky", "mint", "green", "lime", "yellow", "amber", "peach", "pink", "red", "lavender"] as const;
 const pen = h(
 	"svg",
 	{ fill: "none", stroke: "currentColor", viewBox: "0 0 24 24" },

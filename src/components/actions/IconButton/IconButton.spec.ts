@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, inline } from "@e2e/bounds";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { contrast, distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
@@ -119,7 +119,10 @@ test("a count sits in the upper end corner clear of the icon and joins the name"
 		const border = await button.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopWidth));
 		expect(overlap(dir, icon, badge).block - border).toBeLessThanOrEqual(6.5);
 		expect(overlap(dir, icon, badge).inline - border).toBeLessThanOrEqual(12);
-		expect(badge.top).toBeGreaterThanOrEqual(box.top - 0.5);
+		// Its place is measured from the inside of that border.
+		expect(badge.top - box.top).toBeCloseTo(border, 0);
+		const end = inline(box, dir).end - inline(badge, dir).end;
+		expect(end, `From the end edge in ${dir}`).toBeCloseTo(border, 0);
 		expect(badge.height).toBe(20);
 		await expect(count).toHaveCSS("outline-style", countOutline(await forcedColors(page)));
 		await checkTarget(button);
