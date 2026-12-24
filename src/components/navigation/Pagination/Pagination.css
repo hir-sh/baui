@@ -114,6 +114,11 @@
 		gap: var(--baui-space-8);
 		align-items: center;
 		justify-content: center;
+
+		/* As wide as its number, which needs no room for long names. */
+		& select {
+			min-inline-size: 0;
+		}
 	}
 
 	/* Wide enough for the range, the default pages and the picker in one row. */

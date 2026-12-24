@@ -68,7 +68,6 @@
 	font-weight: var(--baui-weight-620);
 	color: var(--baui-ink);
 	background: var(--baui-tile-fill);
-	box-shadow: var(--baui-shadow);
 
 	@media (forced-colors: active) {
 		text-decoration: underline;

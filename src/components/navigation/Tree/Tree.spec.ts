@@ -1,4 +1,4 @@
-import { inline, textBounds } from "@e2e/bounds";
+import { bounds, inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget, chevron } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
@@ -6,7 +6,9 @@ import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Heading from "@/components/foundations/Heading";
 import Panel from "@/components/layout/Panel";
+import Stack from "@/components/layout/Stack";
 
 import Tree from "./Tree";
 
@@ -104,6 +106,23 @@ for (const dir of ["ltr", "rtl"]) {
 			// A row without an icon starts its label where the others do.
 			expect(await start("Wallets")).toBeCloseTo(await start("Bags"), 0);
 		}
+	});
+}
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`in a panel the first level starts at the title and its fill hangs outside, ${dir}`, async ({
+		colorScheme,
+		page,
+	}) => {
+		const tree = h(Tree, { "aria-label": "Categories", items });
+		const title = h(Heading, null, "Categories");
+		await openUI(page, h(Panel, null, h(Stack, null, title, tree)), colorScheme, dir);
+		const start = async (part: Locator) => inline(await bounds(part), dir).start;
+		const row = page.getByRole("treeitem", { name: "Bags" });
+		const heading = await start(page.getByRole("heading", { name: "Categories" }));
+		expect(await start(row.locator(".baui-tree-chevron"))).toBeCloseTo(heading, 0);
+		expect(await start(row)).toBeLessThan(heading);
+		expect(await start(row)).toBeGreaterThan(await start(page.locator(".baui-panel")));
 	});
 }
 

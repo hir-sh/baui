@@ -16,7 +16,7 @@ type StepProps = Item & {
 };
 
 // A check for a finished step and an exclamation mark for a problem.
-const marks = { complete: "m5 12 5 5 9-10", error: "M12 7v6m0 4h.01" } as const;
+const marks = { complete: "m5 12 5 5 9-10", error: "M12 5v8.5m0 5h.01" } as const;
 
 /** One stage of a Stepper. Set active on the current step, which can also have a problem. */
 const Step = ({ active = false, children, description, href, status: state, statusLabel, ...props }: StepProps) => {

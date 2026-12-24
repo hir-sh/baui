@@ -92,6 +92,10 @@
 	color: var(--baui-red);
 	background: var(--baui-panel);
 	border: var(--baui-space-2) solid currentcolor;
+
+	& :where(.baui-icon) {
+		stroke-width: 3;
+	}
 }
 
 /* Names and descriptions start one link padding in, so linked and plain names line up and links keep their room. */

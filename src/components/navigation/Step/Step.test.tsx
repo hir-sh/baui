@@ -51,6 +51,6 @@ test("finished and failed steps show a mark, read their status and can link back
 	const marks = screen
 		.getAllByRole("listitem")
 		.map((step) => step.querySelector(".baui-step-mark svg path")?.getAttribute("d"));
-	expect(marks).toEqual(["m5 12 5 5 9-10", "M12 7v6m0 4h.01", undefined]);
+	expect(marks).toEqual(["m5 12 5 5 9-10", "M12 5v8.5m0 5h.01", undefined]);
 	expect(address?.querySelector(".baui-step-mark")).toHaveAttribute("aria-hidden", "true");
 });
