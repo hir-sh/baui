@@ -12,10 +12,11 @@ const repeats = (message: Element, next: Element, part: keyof typeof parts) =>
 	words(message, part) !== "" && words(message, part) === words(next, part);
 
 const outgoing = '[data-outgoing="true"]';
+const reply = '.baui-chat-message:not([data-draft="true"], [data-system="true"])';
 
 /** Whether the next element is a message of the same person. Notes, drafts and headings start over. */
 const continues = (message: Element, next: Element) =>
-	[message, next].every((element) => element.matches(".baui-chat-message:not([data-draft], [data-system])")) &&
+	[message, next].every((element) => element.matches(reply)) &&
 	message.matches(outgoing) === next.matches(outgoing) &&
 	repeats(message, next, "name");
 
