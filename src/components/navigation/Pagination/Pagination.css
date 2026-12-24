@@ -19,7 +19,7 @@
 	/* An arrow at the first or last page keeps its place, so the pages never shift. It does not react to the pointer. */
 	& > [aria-disabled="true"] {
 		cursor: not-allowed;
-		opacity: 0.4;
+		opacity: var(--baui-disabled);
 
 		&:is(:hover, :active) {
 			background: none;
