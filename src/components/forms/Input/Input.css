@@ -64,13 +64,16 @@
 		}
 	}
 
-	/* Hover shows the same ring, so the fill tells focus apart, also under the pointer or an error ring. Browsers paint no
-	   fill behind a slider, so its track takes the ring's color. The select in the list lifts this rule above the clear
-	   fill of compact triggers. */
+	/* Hover shows the same ring, so the fill tells focus apart. Browsers paint none behind a slider, so its track takes
+	   the ring's color. The select in the list lifts this rule above the clear fill of compact triggers. */
 	&:is(:focus, select:focus) {
 		accent-color: var(--baui-focus);
 		outline-style: solid;
 		background-color: var(--baui-focus-fill);
+
+		&:is([aria-invalid="true"], :user-invalid) {
+			background-color: var(--baui-invalid-focus-fill, var(--baui-focus-fill));
+		}
 
 		/* Forced colors drop the fill. A field that takes typing shows a caret and gains its ring. The others, and fields
 		   with an error ring, mix some selection color into the canvas. Without their own system colors the browser would
@@ -78,6 +81,7 @@
 		@media (forced-colors: active) {
 			&:is(:read-only, [aria-invalid="true"], :user-invalid) {
 				--baui-focus-fill: color-mix(in srgb, Highlight 25%, Canvas);
+				--baui-invalid-focus-fill: initial;
 				--baui-mute: CanvasText;
 				color: CanvasText;
 				accent-color: CanvasText;

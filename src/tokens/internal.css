@@ -119,6 +119,10 @@
 	/* Fields stand out from the page and a plain panel in the soft fill, unless a tinted panel makes them white. */
 	--baui-field-fill: initial;
 
+	/* An invalid field always shows its ring, so only its fill tells the focus apart. Where fields rest in white, this one
+	   takes over from --baui-focus-fill, which is white too. */
+	--baui-invalid-focus-fill: initial;
+
 	/* The edge of a chat's reply field, unless it is that of any other field. InboxLayout and tinted panels drop it,
 	   because white stands out from the page and from a tint by itself. */
 	--baui-chat-edge: initial;
@@ -159,6 +163,7 @@
 		--baui-ground: var(--baui-panel);
 		--baui-tile-fill: var(--baui-soft);
 		--baui-field-fill: initial;
+		--baui-invalid-focus-fill: initial;
 		--baui-control: initial;
 		--baui-control-hover: initial;
 		--baui-control-pressed: initial;
