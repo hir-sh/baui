@@ -17,8 +17,14 @@ const read = async (page: Page) => {
 		.catch(() => undefined);
 	return page.evaluate((ready) => {
 		const ids = Array.from(document.querySelectorAll("#storybook-root [id]"), ({ id }) => id);
+		// Radios with one name are one group, so two examples that share it take each other's choice away.
+		const groups = Array.from(document.querySelectorAll(ready), (place) => {
+			const radios = place.querySelectorAll<HTMLInputElement>("input[type=radio]");
+			return [...new Set(Array.from(radios, ({ name }) => name))];
+		});
+		const repeats = (names: string[]) => names.filter((name, index) => names.indexOf(name) !== index);
 		return {
-			repeated: ids.filter((id, index) => ids.indexOf(id) !== index),
+			repeated: [...repeats(ids), ...repeats(groups.flat())],
 			shown: Array.from(document.querySelectorAll(ready), (place) => place.getAttribute("data-component")),
 		};
 	}, filled);
@@ -32,7 +38,7 @@ export const checkTogether = async (page: Page, url: string, names: readonly str
 		const missing = names.filter((name) => !shown.includes(name));
 		if (missing.length > 0 || repeated.length > 0) {
 			throw new Error(
-				`All components (${direction}): missing [${missing.join(", ")}], repeated ids [${repeated.join(", ")}]`,
+				`All components (${direction}): missing [${missing.join(", ")}], repeated ids or radio names [${repeated.join(", ")}]`,
 			);
 		}
 	}

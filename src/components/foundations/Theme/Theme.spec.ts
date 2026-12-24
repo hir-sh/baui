@@ -1,3 +1,4 @@
+import { textBounds } from "@e2e/bounds";
 import { enlarge, textPastBox } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -7,6 +8,10 @@ import { createElement as h } from "react";
 import Button from "@/components/actions/Button";
 import Chart from "@/components/charts/Chart";
 import Badge from "@/components/data/Badge";
+import Checkbox from "@/components/forms/Checkbox";
+import ChipGroup from "@/components/forms/ChipGroup";
+import Field from "@/components/forms/Field";
+import Input from "@/components/forms/Input";
 import Heading from "@/components/foundations/Heading";
 
 import Theme from "./Theme";
@@ -90,4 +95,29 @@ test("a word longer than its line breaks inside its own box at 200% text", async
 	const texts = page.getByText(word);
 	await expect(texts).toHaveCount(4);
 	expect(Math.max(...(await textPastBox(texts)))).toBeLessThanOrEqual(0);
+});
+
+test("the name of a group looks like the label of a field and starts where its choices start", async ({
+	colorScheme,
+	page,
+}) => {
+	const form = h(
+		"form",
+		null,
+		h(Field, { children: (control) => h(Input, control), label: "City" }),
+		h("fieldset", null, h("legend", null, "Columns"), h(Checkbox, { label: "Amount" })),
+		h(ChipGroup, { legend: "Reason" }),
+	);
+	await openUI(page, form, colorScheme);
+	const read = async (name: string) => {
+		const text = page.getByText(name, { exact: true });
+		const font = await text.evaluate((element) => {
+			const { fontSize, fontWeight } = getComputedStyle(element);
+			return `${fontSize} ${fontWeight}`;
+		});
+		return { font, left: Math.round((await textBounds(text)).left) };
+	};
+	const city = await read("City");
+	expect(await read("Columns")).toEqual(city);
+	expect(await read("Reason")).toEqual(city);
 });

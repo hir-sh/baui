@@ -9,7 +9,7 @@ export const periods = (
 );
 export const views = (
 	<>
-		<Ui.Radio label="List" name="view" value="list" defaultChecked />
-		<Ui.Radio label="Grid" name="view" value="grid" />
+		<Ui.Radio label="List" name="filter-view" value="list" defaultChecked />
+		<Ui.Radio label="Grid" name="filter-view" value="grid" />
 	</>
 );

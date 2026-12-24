@@ -36,8 +36,11 @@
 	.baui-metrics:where(:has(> :nth-child(2)):not(:has(+ label :checked))) {
 		--baui-bleed: 0px;
 		--baui-peek: var(--baui-space-18);
+
+		/* On a phone the page's inset, so the next tile rests at the edge. A column on a large screen has a wide inset. */
+		--baui-metric-gap: min(var(--baui-inset), var(--baui-space-24));
 		display: flex;
-		gap: var(--baui-inset);
+		gap: var(--baui-metric-gap);
 		padding-inline: var(--baui-bleed);
 		margin-inline: calc(-1 * var(--baui-bleed));
 		overflow-x: auto;
@@ -64,7 +67,7 @@
 		}
 
 		& > * {
-			flex: 0 0 calc(100% - var(--baui-peek) - var(--baui-inset) + var(--baui-bleed));
+			flex: 0 0 calc(100% - var(--baui-peek) - var(--baui-metric-gap) + var(--baui-bleed));
 			min-inline-size: 0;
 			scroll-snap-align: start;
 			scroll-snap-stop: always;

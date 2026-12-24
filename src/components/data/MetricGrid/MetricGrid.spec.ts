@@ -91,3 +91,22 @@ test("tiles have one height in every row, also where only some show a change", a
 	expect(new Set(boxes.map(({ top }) => Math.round(top))).size, "Two rows").toBe(2);
 	expect(new Set(boxes.map(({ height }) => Math.round(height))).size, "One height").toBe(1);
 });
+
+test("in a narrow column of a large screen the next tile follows at the distance of the other tiles", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const tiles = ["Revenue", "Orders"].map((label) => h(Metric, { key: label, label, value: "120" }));
+	const column = { style: { inlineSize: "26rem" } };
+	await openUI(
+		page,
+		h("div", column, h(MetricGrid, { "aria-label": "Today", compareLabel: "All" }, tiles)),
+		colorScheme,
+	);
+	const tile = page.locator(".baui-metric > div");
+	const [first, second] = [await bounds(tile.first()), await bounds(tile.last())];
+	expect(second.left - first.right).toBeCloseTo(24, 0);
+	const list = await bounds(page.locator(".baui-metrics"));
+	expect(list.right - second.left, "The next tile peeks in").toBeCloseTo(18, 0);
+});

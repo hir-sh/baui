@@ -37,4 +37,9 @@
 	&:has(.baui-navbar) {
 		min-block-size: 6rem;
 	}
+
+	/* A skip link waits above the window until it has focus, and here above its place. */
+	&:has(.baui-skip-link) {
+		overflow: clip;
+	}
 }
