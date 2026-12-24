@@ -25,8 +25,8 @@ const detail = { story: forma, width: 1100, height: 900 };
 const shots: Shot[] = [
 	{ name: "dashboard", story: forma, width: 1440, height: 900, scale: 1.5 },
 	{ name: "phone", story: forma, width: 390, height: 844 },
-	{ name: "inbox", ...detail, address: "inbox/maya", crop: "main" },
-	{ name: "calendar", ...detail, address: "calendar", crop: "main" },
+	{ name: "inbox", ...detail, address: "inbox/maya", crop: "main", scale: 1.5 },
+	{ name: "calendar", ...detail, address: "calendar", crop: "main", scale: 1.5 },
 	{ name: "table", ...detail, crop: ".baui-panel:has(#latest-title)" },
 	{ name: "chart", ...detail, address: "analytics", crop: ".baui-panel:has(#sales-title)" },
 ];

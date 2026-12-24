@@ -3,15 +3,14 @@ import { useRef, useState } from "react";
 import * as Ui from "../src";
 import { customerOf } from "./shop/data/customers";
 import { orders } from "./shop/data/orders";
-import { StateBadge } from "./shop/parts";
+import { StateBadge, useStateName } from "./shop/parts";
 import { english } from "./shop/text";
 
-const rows = orders.slice(0, 14).map(({ customer, id, state, total }) => ({
-	id,
-	customer: customerOf(customer).name[0],
-	state,
-	price: total,
-}));
+// Every third order reaches back far enough to have some of each status.
+const rows = orders
+	.filter((_, index) => index % 3 === 0)
+	.slice(0, 14)
+	.map(({ customer, id, state, total }) => ({ id, customer: customerOf(customer).name[0], state, price: total }));
 const pageSize = 4;
 interface Sort {
 	by: "id" | "price";
@@ -42,10 +41,10 @@ const head = (sort: Sort, update: (next: Sort) => void) => (
 	</thead>
 );
 
-const list = (query: string, sort: Sort) => {
+const list = (query: string, sort: Sort, nameOf: ReturnType<typeof useStateName>) => {
 	const term = query.trim().toLowerCase();
 	return rows
-		.filter(({ customer, id, state }) => `#${String(id)} ${customer} ${state}`.toLowerCase().includes(term))
+		.filter(({ customer, id, state }) => `#${String(id)} ${customer} ${nameOf(state)}`.toLowerCase().includes(term))
 		.sort((a, b) => (sort.direction === "ascending" ? a[sort.by] - b[sort.by] : b[sort.by] - a[sort.by]));
 };
 
@@ -92,7 +91,7 @@ export const OrderSearch = () => {
 	const [query, setQuery] = useState("");
 	const [sort, setSort] = useState<Sort>({ by: "id", direction: "descending" });
 	const [page, setPage] = useState(1);
-	const results = list(query, sort);
+	const results = list(query, sort, useStateName());
 	const update = (next: Sort) => {
 		setSort(next);
 		setPage(1);
