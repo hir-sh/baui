@@ -1,7 +1,7 @@
 import { activate } from "@e2e/activateChoice";
 import { bounds } from "@e2e/bounds";
 import { checkHoverFill } from "@e2e/checks";
-import { contrast, distance } from "@e2e/color";
+import { contrast, distance, look } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { inkColor } from "@e2e/ink";
 import { painted } from "@e2e/painted";
@@ -64,6 +64,8 @@ test("a row starts where the text starts, and its fill and press area cover the 
 	// Nothing covers the box, so tests of an app can press it too.
 	await activate(box, hasTouch);
 	await expect(box).not.toBeChecked();
+	// A touch shows for a moment longer. The scan after the test reads the row at rest.
+	await expect(page.locator(".baui-choice-field:active")).toHaveCount(0);
 });
 
 test("the hover fill frames each control and its label evenly in both directions", async ({ colorScheme, page }) => {
@@ -230,5 +232,18 @@ test.describe("on a hero panel without forced colors", () => {
 			expect(all[0], name).not.toBe(all.at(-1));
 		}
 		expect(new Set(await colors(".baui-badge")).size).toBe(1);
+	});
+
+	test("the label of an invalid choice keeps the ink, and only the edge of its box turns red", async ({ page }) => {
+		const choices = ["right", "wrong"].map((label) =>
+			h(Choice, { "aria-invalid": label === "wrong", key: label, label, type: "checkbox" }),
+		);
+		for (const variant of ["default", "hero"] as const) {
+			await openUI(page, h(Panel, { variant }, choices), "light");
+			const [valid, invalid] = [page.getByLabel("right"), page.getByLabel("wrong")];
+			const ink = async (box: Locator) => (await look(page.locator("label", { has: box }))).inks;
+			expect(await ink(invalid), variant).toEqual(await ink(valid));
+			expect(distance((await outline(invalid)).edge, (await outline(valid)).edge), variant).toBeGreaterThan(48);
+		}
 	});
 });

@@ -217,9 +217,9 @@ A `Select` in a `Field` is compared with Input. Elsewhere it is compared with th
 | Rule                                                                               | Group    | Check                              |
 | ---------------------------------------------------------------------------------- | -------- | ---------------------------------- |
 | Chart strokes, dashes and fills follow the reference                               | Judgment | Reviewer list                      |
-| Grid lines are faint and dashed with a solid baseline                              | Judgment | Reviewer list                      |
+| Grid lines are faint and solid, quieter than the data                              | Judgment | Reviewer list                      |
 | Label few ticks; move the legend below 36rem                                       | Judgment | Reviewer list                      |
-| One peak point gets a marker and label                                             | Judgment | Reviewer list                      |
+| No point keeps a label; the readout shows one at a time                            | Judgment | Reviewer list                      |
 | Chart has a text summary and an exact-data table                                   | Judgment | Reviewer list                      |
 | Tooltips work from focus and touch                                                 | Judgment | Reviewer list                      |
 | Tables use one quiet header strip and hairline rows                                | Judgment | Reviewer list                      |

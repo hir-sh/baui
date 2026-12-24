@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, textBounds } from "@e2e/bounds";
 import { checkFocus } from "@e2e/checks";
 import { contrast, distance, look, states } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
@@ -75,6 +75,17 @@ test("a search field keeps its slots clear of the text at the plain field height
 		expect(gaps.end).toBeGreaterThanOrEqual(4);
 		const plain = browserPage.getByRole("textbox", { name: "Order number" });
 		expect((await bounds(search)).height).toBeCloseTo((await bounds(plain)).height, 1);
+	}
+});
+
+test("text before the value ends before the value starts, in any script", async ({ colorScheme, page }) => {
+	const starts = ["$", "CHF", "GBP", "MWMW", "https://", "円", "人民币", "원화"];
+	const field = (start: string) => h(Input, { "aria-label": start, key: start, start });
+	await openUI(page, h("div", null, starts.map(field)), colorScheme);
+	for (const start of starts) {
+		const sign = await textBounds(page.locator(".baui-input-start").filter({ hasText: start }));
+		const { left } = await textArea(page.getByLabel(start, { exact: true }));
+		expect(left - sign.right, start).toBeGreaterThanOrEqual(2);
 	}
 });
 
@@ -174,7 +185,7 @@ test("a required reply sent empty gets the error ring in place of the focus ring
 // In forced colors a caret marks focus in a field that takes typing. The others show a fill, except a slider, which
 // takes a system color that computed styles do not report.
 const filled = (names: string[], forced: boolean) =>
-	names.filter((name) => !forced || /select|period|file|color|read-only/u.test(name));
+	names.filter((name) => (forced ? /select|period|file|color|read-only/u.test(name) : name !== "read-only"));
 
 const period = { "aria-label": "hero period", icon: glass, variant: "period" } as const;
 const special = [
@@ -195,15 +206,6 @@ const sets = [
 	{ half: "read-only and hero", names: ["read-only", "hero", "hero period"], nodes: special },
 ];
 
-// How far the fill moves on focus. The theme's fill steps from gray to the panel's color. A read-only field has that
-// color at rest too, so only the ring tells focus. A slider's track and forced colors change more.
-const step = (name: string, forced: boolean) => {
-	if (forced || name.startsWith("range")) {
-		return 30;
-	}
-	return name === "read-only" ? 0 : 15;
-};
-
 for (const { half, names, nodes } of sets) {
 	test(`focus fills ${half} fields in a color apart from rest and hover that keeps their text readable`, async ({
 		colorScheme,
@@ -218,8 +220,8 @@ for (const { half, names, nodes } of sets) {
 		}));
 		for (const name of filled(names, forced)) {
 			const { both, focused, hovered, rest } = await states(control(page, name), hovers);
-			expect(distance(focused.fill, rest.fill), `${name} at rest`).toBeGreaterThanOrEqual(step(name, forced));
-			expect(distance(focused.fill, hovered.fill), `${name} on hover`).toBeGreaterThanOrEqual(step(name, forced));
+			expect(distance(focused.fill, rest.fill), `${name} at rest`).toBeGreaterThanOrEqual(25);
+			expect(distance(focused.fill, hovered.fill), `${name} on hover`).toBeGreaterThanOrEqual(25);
 			expect(both, name).toEqual(focused);
 			const readable = Math.min(...focused.inks.map((ink) => contrast(ink, focused.fill)));
 			expect(readable, `${name} text`).toBeGreaterThanOrEqual(4.5);

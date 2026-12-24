@@ -2,8 +2,10 @@ import { activate } from "@e2e/activateChoice";
 import { bounds, inline } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { arrows, checkTarget } from "@e2e/checks";
+import { distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
+import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
@@ -223,5 +225,26 @@ test("on a phone the row runs to the panel's edges while its slides line up with
 		expect(Math.abs(row.left - panel.left)).toBeLessThanOrEqual(1);
 		expect(Math.abs(row.right - panel.right)).toBeLessThanOrEqual(1);
 		expect(inline(slide, dir).start).toBeCloseTo(inline(title, dir).start, 0);
+	}
+});
+
+// Browsers without scroll-driven animations cut the row off instead.
+test("from tablets up the row fades where more slides follow, and its last slide ends sharp", async ({ page }) => {
+	await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
+	const style = { background: "#000", blockSize: "6rem" };
+	const slides = names.map((name) => h("li", { key: name }, h("div", { "aria-hidden": true, style })));
+	const fades = await page.evaluate(() => CSS.supports("animation-timeline: scroll(self inline)"));
+	for (const dir of ["ltr", "rtl"]) {
+		await openUI(page, h(Carousel, { "aria-label": "Photos" }, slides), "light", dir);
+		await page.setViewportSize({ width: 800, height: 640 });
+		const { bottom, left, right, top } = await bounds(page.getByRole("list"));
+		const ends = { ltr: [left + 3, right - 3], rtl: [right - 3, left + 3] }[dir] ?? [];
+		const fill = async (x = 0) => distance(await painted(page, x, (top + bottom) / 2), "rgb(0 0 0)");
+		expect(await fill(ends[0]), `${dir}: the first slide starts sharp`).toBe(0);
+		expect((await fill(ends[1])) > 100, `${dir}: the row fades`).toBe(fades);
+		await page.getByRole("list").evaluate((row) => {
+			row.scrollTo({ behavior: "instant", left: row.scrollWidth * (row.matches(":dir(rtl)") ? -1 : 1) });
+		});
+		await expect.poll(async () => fill(ends[1]), `${dir}: the last slide ends sharp`).toBe(0);
 	}
 });
