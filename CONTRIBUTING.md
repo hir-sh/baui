@@ -60,7 +60,7 @@ Keep stories beside their components and pass props through to the component. [R
 | [Architecture](docs/source-checks.md) | Invalid imports, global styles, missing tokens, hard-coded UI text or non-native controls                           |
 | [Package](docs/package-checks.md)     | Broken installs, invalid types, export drift, unmarked breaking changes, side effects or size limits                |
 
-Use [focused checks](docs/sensors.md) during edits. The commit hook checks the working tree. Push from a clean checkout of the exact commit. The push hook runs `pnpm run check` and the browser specs of changed components in every profile, or skips both after a full local pass on the same inputs. CI runs the full verification in a clean checkout as parallel jobs: static checks with the package, the browser matrix and five mutation shards. The required `verify` job passes only when all of them pass. Each job keeps its reports for seven days.
+Use [focused checks](docs/sensors.md) during edits. The commit hook checks the working tree. Push from a clean checkout of the exact commit. The push hook runs `pnpm run check` and the browser specs of changed components in every profile, or skips both after a full local pass on the same inputs. CI runs the full verification in a clean checkout as parallel jobs: static checks with the package, the browser matrix and the mutation shards. The required `verify` job passes only when all of them pass. Each job keeps its reports for seven days.
 
 ### Reading a failure
 

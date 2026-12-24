@@ -7,7 +7,7 @@ type PopoverProps = ComponentPropsWithRef<"section"> &
 	PopupState & {
 		/** Match the id to the opener's popoverTarget. */
 		id: string;
-		/** Preferred side of the opener. The panel takes the other side when it only fits there. Leave it out for the roomier side. */
+		/** Preferred side of the opener, bottom by default. The panel takes the other side when it only fits there. */
 		side?: "top" | "bottom" | undefined;
 	};
 

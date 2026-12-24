@@ -146,14 +146,14 @@
 		}
 
 		:where(.baui-sidebar-link, .baui-sidebar-summary):is(:hover, :focus-visible) > .baui-sidebar-label {
-			--baui-shape-inner: var(--baui-curve-callout);
+			--baui-shape-inner: var(--baui-space-18);
 			position: fixed;
 			inset-block-start: anchor(center);
 			z-index: 10;
 			inline-size: max-content;
 			max-inline-size: 16rem;
 			block-size: auto;
-			padding: var(--baui-chart-peak-padding);
+			padding: var(--baui-space-8) var(--baui-space-14);
 			position-anchor: --baui-sidebar-tip;
 			font-size: var(--baui-chart-peak-text);
 			font-weight: var(--baui-weight-620);
