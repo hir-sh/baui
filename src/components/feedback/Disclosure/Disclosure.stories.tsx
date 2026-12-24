@@ -18,9 +18,14 @@ export const Playground = example(
 		onOpenChange: fn(),
 	},
 	(props) => (
-		<Panel aria-labelledby="delivery" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "32rem" }}>
+		<Panel
+			aria-labelledby="disclosure-delivery"
+			dir={props.dir}
+			lang={props.lang}
+			style={{ maxInlineSize: "32rem" }}
+		>
 			<Stack gap="md">
-				<Heading id="delivery">{props.lang === "ar" ? "التوصيل" : "Delivery"}</Heading>
+				<Heading id="disclosure-delivery">{props.lang === "ar" ? "التوصيل" : "Delivery"}</Heading>
 				<Disclosure {...props} />
 			</Stack>
 		</Panel>

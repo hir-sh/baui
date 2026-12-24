@@ -1,9 +1,9 @@
-import "./forma/layout.css";
+import "../forma/layout.css";
 
 import { useState } from "react";
 
-import * as Ui from "../src";
-import { image } from "./forma/data";
+import * as Ui from "../../src";
+import { image } from "../forma/data";
 
 const parcel = {
 	en: {

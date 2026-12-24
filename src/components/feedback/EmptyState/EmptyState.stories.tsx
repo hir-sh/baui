@@ -23,9 +23,9 @@ const Orders = (props: ComponentProps<typeof EmptyState>) => {
 		selectRef.current?.focus();
 	};
 	return (
-		<Panel aria-labelledby="orders" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "42rem" }}>
+		<Panel aria-labelledby="empty-orders" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "42rem" }}>
 			<PanelHeader>
-				<Heading id="orders">{ar ? "الطلبات" : "Orders"}</Heading>
+				<Heading id="empty-orders">{ar ? "الطلبات" : "Orders"}</Heading>
 				<Select
 					ref={selectRef}
 					aria-label={label("Order status", "حالة الطلب")}

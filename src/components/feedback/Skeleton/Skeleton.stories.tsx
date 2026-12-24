@@ -10,9 +10,9 @@ import Skeleton from "./Skeleton";
 export default { title: "Feedback/Skeleton", component: Skeleton };
 
 export const Playground = example("Skeleton", { shape: "text" }, (props) => (
-	<Panel aria-labelledby="orders" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "32rem" }}>
+	<Panel aria-labelledby="skeleton-orders" dir={props.dir} lang={props.lang} style={{ maxInlineSize: "32rem" }}>
 		<Stack gap="md">
-			<Heading id="orders">{props.lang === "ar" ? "الطلبات الأخيرة" : "Recent orders"}</Heading>
+			<Heading id="skeleton-orders">{props.lang === "ar" ? "الطلبات الأخيرة" : "Recent orders"}</Heading>
 			<Text size="md" tone="muted">
 				<output>{props.lang === "ar" ? "جارٍ تحميل تفاصيل الطلبات…" : "Loading orders…"}</output>
 			</Text>

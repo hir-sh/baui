@@ -1,0 +1,40 @@
+.all {
+	display: grid;
+	gap: var(--baui-space-48);
+
+	& > section {
+		min-inline-size: 0;
+
+		& > .baui-heading {
+			margin-block-end: var(--baui-space-24);
+			text-transform: capitalize;
+		}
+	}
+}
+
+/* Columns, so a low example leaves no gap beside a tall one. */
+.all-parts {
+	columns: 3 22rem;
+	column-gap: var(--baui-gap);
+
+	& > article {
+		display: grid;
+		gap: var(--baui-space-8);
+		padding-block-end: var(--baui-space-36);
+		break-inside: avoid;
+
+		&[data-wide="true"] {
+			column-span: all;
+		}
+	}
+}
+
+/* What sticks to the window, such as a bar or a message, stays in its own place here. */
+.all-example {
+	min-inline-size: 0;
+	contain: layout;
+
+	&:has(.baui-navbar) {
+		min-block-size: 6rem;
+	}
+}
