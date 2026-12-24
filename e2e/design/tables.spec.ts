@@ -184,7 +184,11 @@ test("a caption looks and starts like the title of a panel", async ({ colorSchem
 			return { color, fontFamily, fontSize, fontWeight, letterSpacing };
 		});
 	expect(await look(caption)).toEqual(await look(heading));
-	expect((await textBounds(caption)).left).toBeCloseTo((await textBounds(heading)).left, 0);
+	const place = async (part: Locator, panel: number) => {
+		const [box, text] = [await bounds(page.locator(".baui-panel").nth(panel)), await textBounds(part)];
+		return [text.left - box.left, text.top - box.top].map(Math.round);
+	};
+	expect(await place(caption, 1)).toEqual(await place(heading, 0));
 });
 
 const magenta = "rgb(255, 0, 255)";
