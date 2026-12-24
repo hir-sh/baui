@@ -2923,8 +2923,8 @@
 						{
 							"name": "slot",
 							"optional": true,
-							"type": "\"id\" | \"select\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\"",
-							"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, \"field\" shows the column name beside its content, and \"select\" holds a Checkbox that marks its row. Put that column first. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
+							"type": "\"id\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\"",
+							"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, \"field\" shows the column name beside its content. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
 						},
 						{
 							"name": "align",
@@ -2937,6 +2937,12 @@
 							"optional": true,
 							"type": "boolean",
 							"description": "Names each row for screen readers. Set it on the column that identifies the record."
+						},
+						{
+							"name": "rowSelect",
+							"optional": true,
+							"type": "boolean",
+							"description": "Set it on the column whose Checkbox picks its row, without a slot. Put that column first. In the compact record its checkbox stands before the text."
 						},
 						{
 							"name": "sortable",
@@ -3207,8 +3213,8 @@
 				{
 					"name": "slot",
 					"optional": true,
-					"type": "\"id\" | \"select\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\" | undefined",
-					"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, \"field\" shows the column name beside its content, and \"select\" holds a Checkbox that marks its row. Put that column first. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
+					"type": "\"id\" | \"status\" | \"field\" | \"date\" | \"primary\" | \"secondary\" | \"actions\" | \"amount\" | undefined",
+					"description": "Place in the compact record on narrow screens. \"date\" hides there unless the column is sortable, \"field\" shows the column name beside its content. Once one column has a slot, a column without one shows its content there without its name. Without any slot the table keeps its columns and scrolls."
 				},
 				{
 					"name": "align",
@@ -3221,6 +3227,12 @@
 					"optional": true,
 					"type": "boolean | undefined",
 					"description": "Names each row for screen readers. Set it on the column that identifies the record."
+				},
+				{
+					"name": "rowSelect",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Set it on the column whose Checkbox picks its row, without a slot. Put that column first. In the compact record its checkbox stands before the text."
 				},
 				{
 					"name": "sortable",
