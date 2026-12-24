@@ -9,9 +9,9 @@ export default { title: "Navigation/PaginationLink", component: PaginationLink }
 
 export const Playground = example("PaginationLink", { children: "2", active: true, href: "#page-2" }, (props) => (
 	<Pagination {...pages}>
-		{first}
+		{first(props.lang)}
 		<PaginationLink {...props} />
-		{last}
+		{last(props.lang)}
 	</Pagination>
 ));
 

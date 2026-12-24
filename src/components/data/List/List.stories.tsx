@@ -12,6 +12,7 @@ export default { title: "Data/List", component: List };
 
 const copy = {
 	en: {
+		name: "Noor Haddad",
 		reply: "A reply to a question about parking",
 		ok: "Needs your OK",
 		digest: "Weekly digest",
@@ -20,12 +21,13 @@ const copy = {
 		more: "Show 3 more",
 	},
 	ar: {
+		name: "نور حداد",
 		reply: "رد على سؤال عن مواقف السيارات",
 		ok: "بانتظار موافقتك",
 		digest: "ملخص الأسبوع",
-		day: "الأربعاء 08:00",
+		day: "الأربعاء ٠٨:٠٠",
 		newsletter: "النشرة الأسبوعية",
-		more: "عرض 3 أخرى",
+		more: "عرض ٣ أخرى",
 	},
 };
 
@@ -37,8 +39,8 @@ export const Playground = example("List", { heading: "Tomorrow", variant: "cards
 				attention="warning"
 				description={text.reply}
 				href="#reply"
-				media={<Avatar alt="" name="Noor Haddad" />}
-				title="Noor Haddad"
+				media={<Avatar alt="" name={text.name} />}
+				title={text.name}
 				trailing={<Badge tone="warning">{text.ok}</Badge>}
 				chevron
 			/>

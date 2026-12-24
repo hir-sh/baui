@@ -37,7 +37,11 @@ export const Playground = example(
 	},
 	(props) => (
 		<List>
-			<ListItem {...props} media={calendar} trailing={<Badge tone="warning">Waiting</Badge>} />
+			<ListItem
+				{...props}
+				media={calendar}
+				trailing={<Badge tone="warning">{props.lang === "ar" ? "قيد الانتظار" : "Waiting"}</Badge>}
+			/>
 		</List>
 	),
 	{ onClick: { control: "select", options: ["None", "Action"], mapping: { None: undefined, Action: fn() } } },
@@ -45,7 +49,7 @@ export const Playground = example(
 
 export const Translated = translated(Playground, {
 	description: "ساعات العمل الجديدة للربيع مع صورتين",
-	meta: "الثلاثاء 09:00",
+	meta: "الثلاثاء ٠٩:٠٠",
 	title: "منشور ساعات العمل",
 });
 

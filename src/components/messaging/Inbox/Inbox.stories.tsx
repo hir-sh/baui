@@ -23,6 +23,8 @@ const copy = {
 		example: "Search by name or order",
 		first: { ...thread, count: 2, countLabel: "2 unread" },
 		unread: "Unread",
+		second: { meta: "09:40", sender: "Noah Kim" },
+		third: { meta: "09:12", sender: "Sophia Patel" },
 		swap: "Can I swap the size before it ships?",
 		thanks: "Thanks for the update.",
 	},
@@ -32,6 +34,8 @@ const copy = {
 		example: "ابحث بالاسم أو الطلب",
 		first: { ...thread, ...ar.message, count: "٢", countLabel: "رسالتان غير مقروءتين" },
 		unread: "غير مقروءة",
+		second: { meta: "٠٩:٤٠", sender: "نوح كريم" },
+		third: { meta: "٠٩:١٢", sender: "صوفيا باتل" },
 		swap: "هل يمكنني تغيير المقاس قبل الشحن؟",
 		thanks: "شكرًا على التوضيح.",
 	},
@@ -50,22 +54,10 @@ export const Playground = example("Inbox", { ...inbox, empty: "No conversations 
 				</search>
 				<Inbox {...props}>
 					<InboxThread {...text.first} avatar={portrait("maya")} />
-					<InboxThread
-						avatar={portrait("noah")}
-						href="#noah"
-						meta="09:40"
-						sender="Noah Kim"
-						unreadLabel={text.unread}
-					>
+					<InboxThread {...text.second} avatar={portrait("noah")} href="#noah" unreadLabel={text.unread}>
 						{text.swap}
 					</InboxThread>
-					<InboxThread
-						aria-current="page"
-						avatar={portrait("sophia")}
-						href="#sophia"
-						meta="09:12"
-						sender="Sophia Patel"
-					>
+					<InboxThread {...text.third} aria-current="page" avatar={portrait("sophia")} href="#sophia">
 						{text.thanks}
 					</InboxThread>
 				</Inbox>
