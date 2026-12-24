@@ -70,6 +70,7 @@ export { default as Panel } from "./components/layout/Panel";
 export { default as PanelHeader } from "./components/layout/PanelHeader";
 export { default as Shell } from "./components/layout/Shell";
 export { default as Stack } from "./components/layout/Stack";
+export { default as Tile } from "./components/layout/Tile";
 export { default as Audio } from "./components/media/Audio";
 export { default as Avatar } from "./components/media/Avatar";
 export { default as IconTile } from "./components/media/IconTile";

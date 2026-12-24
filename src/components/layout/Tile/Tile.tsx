@@ -1,0 +1,126 @@
+import {
+	type ComponentPropsWithRef,
+	createElement,
+	type MouseEventHandler,
+	type ReactElement,
+	type ReactNode,
+} from "react";
+
+import Heading from "@/components/foundations/Heading";
+import Icon from "@/components/foundations/Icon";
+import { classes } from "@/shared/classes";
+import { filled } from "@/shared/content";
+import type { ToneName } from "@/shared/tones";
+
+type TileProps = Omit<ComponentPropsWithRef<"section">, "title"> & {
+	/** Stands at the bottom: a Button, or a short line such as "76 sold". Keep it free of controls when the whole tile is a link or a button. */
+	children?: ReactNode;
+	/** Supporting line under the title. */
+	description?: ReactNode;
+	/** Makes the whole tile a link, named by all its text. */
+	href?: string;
+	/** Decorative picture URL. A cutout with a transparent background suits a tint. */
+	image?: string;
+	/** Beside the text in the lower end corner, or below the text for a large picture in a tall tile. */
+	imagePosition?: "beside" | "below";
+	/** Level of the title in the page outline. It looks the same on every level. */
+	headingLevel?: 2 | 3 | 4;
+	/** Makes the whole tile a button when there is no href. With href it runs too, so a client router can take over the link. */
+	onClick?: MouseEventHandler<HTMLElement> | undefined;
+	/** Makes the whole tile a toggle button with a round tick, such as for ticking off products to pack. Change it in onClick. */
+	pressed?: boolean;
+	/** Tints the tile. Leave it out for a white one. */
+	tone?: ToneName;
+	/** First line, such as a product or a task. */
+	title: ReactNode;
+	/** One large number or a few large words under the title, with a Badge if needed. */
+	value?: ReactNode;
+};
+
+// A space keeps the parts of a link's or button's name apart. The grid drops it.
+const part = (children: ReactNode, className: string) =>
+	filled(children) && (
+		<>
+			{" "}
+			<span className={className}>{children}</span>
+		</>
+	);
+
+// A function, so importing the module creates no element.
+const tick = (pressed: boolean | undefined) =>
+	pressed !== undefined && (
+		<span aria-hidden="true" className="baui-tile-tick">
+			<Icon>
+				<path d="m5 12.5 4.5 4.5L19 7.5" />
+			</Icon>
+		</span>
+	);
+
+const picture = (image: string) => (
+	<span className="baui-tile-image">
+		<img alt="" src={image} />
+	</span>
+);
+
+type Action = { [Key in "href" | "onClick" | "pressed"]: TileProps[Key] };
+
+const element = ({ href, onClick, pressed }: Action) => {
+	if (href !== undefined) {
+		return "a";
+	}
+	return onClick === undefined && pressed === undefined ? "section" : "button";
+};
+
+const heading = (title: ReactNode, level: 2 | 3 | 4) => (
+	<Heading className="baui-tile-title" level={level} size={2}>
+		{title}
+	</Heading>
+);
+
+// HTML allows no heading in a button.
+const plainTitle = (title: ReactNode) => (
+	<span className="baui-heading baui-tile-title" data-size="2">
+		{title}
+	</span>
+);
+
+/** A card with one thing to see or do: a title, a line and a large picture. The whole tile can be a link or a toggle button. */
+const Tile = ({
+	children,
+	className,
+	description,
+	headingLevel = 2,
+	href,
+	image,
+	imagePosition = "beside",
+	onClick,
+	pressed,
+	title,
+	tone,
+	value,
+	...props
+}: TileProps): ReactElement => {
+	const tag = element({ href, onClick, pressed });
+	const button = tag === "button";
+	// JSX would need a branch for each element.
+	return createElement(
+		tag,
+		{
+			...(button && { "aria-pressed": pressed, type: "button" }),
+			...props,
+			className: classes("baui-panel baui-tile", className),
+			"data-image": filled(image) ? imagePosition : undefined,
+			"data-tone": tone,
+			href,
+			onClick,
+		},
+		button ? plainTitle(title) : heading(title, headingLevel),
+		button && tick(pressed),
+		part(value, "baui-tile-value"),
+		part(description, "baui-tile-description"),
+		filled(image) && picture(image),
+		part(children, "baui-tile-end"),
+	);
+};
+
+export default Tile;
