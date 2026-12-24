@@ -3314,9 +3314,39 @@
 		{
 			"name": "Dialog",
 			"runtime": true,
-			"description": "Give it a heading, a closeLabel and a footer that stay in view while the body scrolls. Or name it with\naria-labelledby and include a close action. Open it with a show-modal command Button, or with modal and open\nor defaultOpen.",
-			"signature": "({ actions, children, className, closeLabel, defaultOpen, footer, heading, id, initialFocus, modal, onCancel, onClose, onOpenChange, onToggle, open, ref, returnFocus, ...props }: DialogProps) => Element",
+			"description": "Give it a heading, a description, a closeLabel and a footer that stay in view while the body scrolls. Or name it\nwith aria-labelledby and include a close action. Open it with a show-modal command Button, or with modal and open\nor defaultOpen. On a phone it comes up from the bottom.",
+			"signature": "({ actions, children, className, closeLabel, defaultOpen, description, footer, heading, id, initialFocus, modal, onCancel, onClose, onOpenChange, onToggle, open, ref, returnFocus, ...props }: DialogProps) => Element",
 			"properties": [
+				{
+					"name": "heading",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Title in a header that stays in view while the body scrolls. It also names the dialog."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Short explanation below the heading, such as what happens next. It also describes the dialog."
+				},
+				{
+					"name": "actions",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Controls between the heading and the close button, such as \"Mark all read\"."
+				},
+				{
+					"name": "closeLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Accessible name of a close button at the end of the header. Omit it or leave it empty to add your own."
+				},
+				{
+					"name": "footer",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Buttons in a row that stays in view under the scrolling body, with the main action last. One that submits a form in the body needs that form's id as its form attribute."
+				},
 				{
 					"name": "open",
 					"optional": true,
@@ -3352,30 +3382,6 @@
 					"optional": true,
 					"type": "RefObject<HTMLElement | null> | undefined",
 					"description": "Focus this element after closing instead of the element focused before opening."
-				},
-				{
-					"name": "heading",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "Title in a header that stays in view while the body scrolls. It also names the dialog."
-				},
-				{
-					"name": "actions",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "Controls between the heading and the close button, such as \"Mark all read\"."
-				},
-				{
-					"name": "closeLabel",
-					"optional": true,
-					"type": "string | undefined",
-					"description": "Accessible name of a close button at the end of the header. Omit it or leave it empty to add your own."
-				},
-				{
-					"name": "footer",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "Buttons in a row that stays in view under the scrolling body. One that submits a form in the body needs that form's id as its form attribute."
 				}
 			],
 			"native": [
@@ -3479,6 +3485,36 @@
 			"signature": "({ className, edge, ...props }: DrawerProps) => Element",
 			"properties": [
 				{
+					"name": "heading",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Title in a header that stays in view while the body scrolls. It also names the dialog."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Short explanation below the heading, such as what happens next. It also describes the dialog."
+				},
+				{
+					"name": "actions",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Controls between the heading and the close button, such as \"Mark all read\"."
+				},
+				{
+					"name": "closeLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Accessible name of a close button at the end of the header. Omit it or leave it empty to add your own."
+				},
+				{
+					"name": "footer",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Buttons in a row that stays in view under the scrolling body, with the main action last. One that submits a form in the body needs that form's id as its form attribute."
+				},
+				{
 					"name": "open",
 					"optional": true,
 					"type": "boolean | undefined",
@@ -3515,34 +3551,10 @@
 					"description": "Focus this element after closing instead of the element focused before opening."
 				},
 				{
-					"name": "heading",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "Title in a header that stays in view while the body scrolls. It also names the dialog."
-				},
-				{
-					"name": "actions",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "Controls between the heading and the close button, such as \"Mark all read\"."
-				},
-				{
-					"name": "closeLabel",
-					"optional": true,
-					"type": "string | undefined",
-					"description": "Accessible name of a close button at the end of the header. Omit it or leave it empty to add your own."
-				},
-				{
-					"name": "footer",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "Buttons in a row that stays in view under the scrolling body. One that submits a form in the body needs that form's id as its form attribute.\nContent pinned under the scrolling body, one full-width row per child, such as a sheet's two actions."
-				},
-				{
 					"name": "edge",
 					"optional": true,
 					"type": "\"end\" | \"start\" | \"bottom\" | undefined",
-					"description": "The inline edges follow the writing direction. Bottom opens a sheet."
+					"description": "The inline edges follow the writing direction. Bottom opens a sheet, as every edge does on a phone."
 				}
 			],
 			"native": [
@@ -19371,7 +19383,7 @@
 			"name": "Tooltip",
 			"runtime": true,
 			"description": "Use a short label or named icon as children. Put optional help in tip.",
-			"signature": "({ \"aria-describedby\": description, className, defaultOpen, onOpenChange, open, ref, side, tip, ...props }: TooltipProps) => Element",
+			"signature": "({ \"aria-describedby\": description, className, defaultOpen, onOpenChange, open, ref, side, tip, variant, ...props }: TooltipProps) => Element",
 			"properties": [
 				{
 					"name": "tip",
@@ -19402,6 +19414,12 @@
 					"optional": true,
 					"type": "\"top\" | \"bottom\" | undefined",
 					"description": "Preferred side. The tip flips when it would not fit."
+				},
+				{
+					"name": "variant",
+					"optional": true,
+					"type": "\"secondary\" | \"quiet\" | undefined",
+					"description": "Quiet underlines the words with dots. Secondary looks like a secondary Button and also suits an icon alone."
 				}
 			],
 			"native": [
