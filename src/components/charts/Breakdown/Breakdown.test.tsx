@@ -85,3 +85,47 @@ test("keeps parts without an amount in the list, and an empty track without any"
 	rerender(<Breakdown items={[...none, { label: "Done", value: 4 }]} lang="en" />);
 	expect(parts(container)).toEqual([["mint", "0%", "100%"]]);
 });
+
+test("ranks parts against the largest one, with pictures and without shares", () => {
+	const { container, rerender } = render(
+		<Breakdown
+			aria-label="Best products"
+			formatValue={(value) => `$${String(value)}`}
+			items={[
+				{ label: "Chair", media: <img alt="" src="chair.webp" />, value: 200 },
+				{ label: "Lamp", value: 50 },
+				{ label: "Broken", value: NaN },
+				{ label: "Other", tone: "gray", value: 100 },
+			]}
+			total="$350"
+			variant="ranked"
+		/>,
+	);
+	expect(screen.getByRole("figure", { name: "Best products" })).toHaveAttribute("data-variant", "ranked");
+	expect(screen.getByText("$350")).toHaveClass("baui-breakdown-total");
+	expect(screen.getByRole("list").tagName).toBe("OL");
+	expect(screen.getAllByRole("listitem").map(({ textContent }) => textContent)).toEqual([
+		"Chair$200",
+		"Lamp$50",
+		"Broken$0",
+		"Other$100",
+	]);
+	const bars = () =>
+		Array.from(container.querySelectorAll<HTMLElement>(".baui-chart-fill"), ({ dataset, style }) => [
+			dataset["tone"],
+			style.getPropertyValue("--baui-part-share"),
+		]);
+	expect(bars()).toEqual([
+		[undefined, "100%"],
+		[undefined, "25%"],
+		[undefined, "0%"],
+		["gray", "50%"],
+	]);
+	const pictures = container.querySelectorAll(".baui-breakdown-media");
+	expect(pictures).toHaveLength(1);
+	expect(pictures[0]).toHaveAttribute("aria-hidden", "true");
+	expect(pictures[0]?.querySelector("img")).toHaveAttribute("src", "chair.webp");
+	rerender(<Breakdown items={[{ label: "Chair", value: 0 }]} variant="ranked" />);
+	expect(bars()).toEqual([[undefined, "0%"]]);
+	expect(container.querySelector(".baui-breakdown-total")).toBeNull();
+});

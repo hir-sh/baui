@@ -44,3 +44,56 @@ export const RingTranslated = {
 	...translated(Ring, { ...ar.breakdown }),
 	name: "Ring translated",
 };
+
+const products = [
+	{ image: "headphones", label: "Studio headphones", value: 12210 },
+	{ image: "sneakers", label: "Trail sneakers", value: 8940 },
+	{ image: "backpack", label: "City backpack", value: 7485 },
+	{ image: "speaker", label: "Pocket speaker", value: 3120 },
+	{ image: "sunglasses", label: "Round sunglasses", value: 940 },
+];
+const pictured = products.map(({ image, ...item }) => ({
+	...item,
+	media: <img alt="" src={`./forma/${image}.webp`} />,
+}));
+
+/** The best of many, sorted from high to low, with a picture where it helps to find an item. */
+export const Ranked = {
+	...Playground,
+	args: {
+		...Playground.args,
+		"aria-label": "Best products",
+		items: pictured,
+		total: undefined,
+		variant: "ranked" as const,
+	},
+};
+
+export const RankedTranslated = {
+	...translated(Ranked, {
+		...ar.ranking,
+		items: pictured.map((item, index) => ({ ...item, label: ar.ranking.labels[index] ?? item.label })),
+	}),
+	name: "Ranked translated",
+};
+
+/** Countries need no picture. One gray bar sums up the rest. */
+export const RankedCountries = {
+	...Playground,
+	args: {
+		...Playground.args,
+		"aria-label": "Orders by country",
+		formatValue: String,
+		items: [
+			{ label: "Germany", value: 412 },
+			{ label: "France", value: 268 },
+			{ label: "United Kingdom", value: 191 },
+			{ label: "Netherlands", value: 96 },
+			{ label: "Austria", value: 58 },
+			{ label: "Spain", value: 37 },
+			{ label: "Other", tone: "gray" as const, value: 124 },
+		],
+		total: undefined,
+		variant: "ranked" as const,
+	},
+};

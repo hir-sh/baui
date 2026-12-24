@@ -111,3 +111,47 @@ test("amounts stay whole and names wrap between words at large text sizes", asyn
 	const ring = await bounds(page.locator(".baui-breakdown-parts"));
 	expect(ring.right).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
 });
+
+for (const { dir, start } of [
+	{ dir: "ltr", start: "left" },
+	{ dir: "rtl", start: "right" },
+] as const) {
+	test(`ranked bars grow from the start and match their amounts in ${dir}`, async ({ colorScheme, page }) => {
+		const ranked = [...items, { label: "Fair", value: 0.01 }, { label: "Phone", value: 0 }];
+		await openUI(page, createElement(Breakdown, { items: ranked, variant: "ranked" }), colorScheme, dir);
+		const list = await bounds(page.getByRole("list"));
+		const fills = await page.locator(".baui-breakdown .baui-chart-fill").all();
+		const bars = await Promise.all(fills.map(async (bar) => bounds(bar)));
+		for (const [index, { value }] of items.entries()) {
+			expect(bars[index]?.[start]).toBeCloseTo(list[start], 0);
+			expect((50 * (bars[index]?.width ?? 0)) / list.width).toBeCloseTo(value, 0);
+		}
+		expect(bars[3]?.width, "The smallest amount still shows").toBeGreaterThan(0);
+		expect(bars[4]?.width, "Nothing shows for zero").toBe(0);
+	});
+}
+
+for (const size of [100, 200]) {
+	test(`a ranking with pictures stays inside its panel at ${String(size)}% text`, async ({ colorScheme, page }) => {
+		const media = createElement("img", { alt: "", src: "data:," });
+		const ranking = createElement(Breakdown, {
+			formatValue: (value: number) => `$${String(value)},210.00`,
+			items: items.map((item) => ({ ...item, label: `${item.label} headphones`, media })),
+			style: { inlineSize: "240px" },
+			variant: "ranked",
+		});
+		const text = createElement("style", null, `html { font-size: ${String(size)}% }`);
+		await openUI(page, createElement("div", null, text, ranking), colorScheme);
+		const list = await bounds(page.getByRole("list"));
+		for (const row of await page.getByRole("listitem").all()) {
+			const picture = await bounds(row.locator(".baui-breakdown-media"));
+			expect(picture.width).toBeCloseTo((60 * size) / 100, 0);
+			expect(picture.height).toBeCloseTo(picture.width, 0);
+			for (const cell of await row.locator(".baui-breakdown-line > *").all()) {
+				const box = await bounds(cell);
+				expect(box.left).toBeGreaterThanOrEqual(list.left - 0.5);
+				expect(box.right).toBeLessThanOrEqual(list.right + 0.5);
+			}
+		}
+	});
+}

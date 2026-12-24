@@ -87,6 +87,12 @@ export const breakdown = {
 	lang: "ar-EG",
 	total: "٥١٬١٩٦ دولار",
 };
+export const ranking = {
+	"aria-label": "المنتجات الأكثر مبيعًا",
+	formatValue: breakdown.formatValue,
+	labels: ["سماعات الاستوديو", "حذاء المسارات", "حقيبة ظهر للمدينة", "مكبر صوت صغير", "نظارة شمسية مستديرة"],
+	lang: "ar-EG",
+};
 export const sparkline = "ارتفعت الإيرادات من ٢٠٥٠ إلى ٤٩٣٦ دولارًا في ١٤ يومًا";
 export const channels = [
 	{ key: "online", label: "المتجر الإلكتروني" },
