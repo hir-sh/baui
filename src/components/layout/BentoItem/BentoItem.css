@@ -19,6 +19,15 @@
 		:where(.baui-bento:not(:has(> [data-narrow="full"]))) > &:last-child:nth-child(odd) {
 			grid-column: span 12;
 		}
+
+		/* The third of three halves is alone, too, also with full items before or after them. */
+		:where(
+				:is([data-narrow="full"] + [data-narrow="half"], [data-narrow="half"]:first-child)
+					+ [data-narrow="half"]
+			)
+			+ &[data-narrow="half"]:not(:has(+ [data-narrow="half"])) {
+			grid-column: span 12;
+		}
 	}
 
 	@container baui-bento (36rem <= width < 60rem) {
@@ -39,6 +48,15 @@
 				:not(:has(> [data-medium-rows="2"]))
 			)
 			> &:last-child:nth-child(odd) {
+			grid-column: span 12;
+		}
+
+		/* A tall half can stand beside two low ones, so this is for equally high ones only. */
+		&[data-medium-rows="1"]:where(
+				:is([data-medium="full"] + *, :first-child):is([data-medium="half"][data-medium-rows="1"])
+					+ [data-medium="half"][data-medium-rows="1"]
+					+ [data-medium="half"]:not(:has(+ [data-medium="half"]))
+			) {
 			grid-column: span 12;
 		}
 	}

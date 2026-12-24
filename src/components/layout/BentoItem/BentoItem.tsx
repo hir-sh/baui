@@ -7,7 +7,7 @@ type BentoItemProps = ComponentPropsWithRef<"div"> & {
 	columns?: 3 | 4 | 5 | 6 | 7 | 8 | 9 | 12;
 	/** Height in rows of 13rem. A row grows when its content needs more. */
 	rows?: 1 | 2;
-	/** Width in a medium Bento, such as on a tablet. By default half for up to 6 columns and full above. A half without a neighbor fills its row. */
+	/** Width in a medium Bento, such as on a tablet. By default half for up to 6 columns and full above. A half without a neighbor fills its row, and so does the third of three equally high ones. */
 	medium?: "half" | "full";
 	/** Height in a medium Bento when it differs from rows. */
 	mediumRows?: 1 | 2;
