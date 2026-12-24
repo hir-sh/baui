@@ -2,15 +2,18 @@ import { useId } from "react";
 
 import Axis from "@/components/charts/Axis";
 import Bars from "@/components/charts/Bars";
+import Callout from "@/components/charts/Callout";
 import ChartLegend from "@/components/charts/ChartLegend";
 import Lines from "@/components/charts/Lines";
 import Readout from "@/components/charts/Readout";
 import Values from "@/components/charts/Values";
 import { classes } from "@/shared/classes";
 import { percent, position } from "@/shared/plot";
+import { sampleAt } from "@/shared/sample";
 import type { ChartProps, Plot } from "@/types/chart";
 
 import { plan } from "./plan";
+import { reading } from "./reading";
 import { tickRows } from "./ticks";
 
 type Planned = ReturnType<typeof plan>;
@@ -97,14 +100,18 @@ const drawing = (
 		{shapes.map((shape) => (
 			<Readout
 				key={String(shape)}
-				bars={shape}
-				format={format}
+				{...reading(plot, shape, format)}
+				data-bars={shape}
 				label={label}
 				noteId={limit && noteId}
-				plot={plot}
 				start={start}
 				onPointSelect={onPointSelect}
-			/>
+			>
+				{(index) => {
+					const sample = sampleAt(plot, index, shape);
+					return sample && <Callout format={format} plot={plot} sample={sample} />;
+				}}
+			</Readout>
 		))}
 	</>
 );

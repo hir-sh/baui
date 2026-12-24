@@ -5,6 +5,8 @@ import { expect, test, vi } from "vitest";
 
 import Chart from "@/components/charts/Chart";
 
+import Readout from "./Readout";
+
 const readout = (container: HTMLElement) => container.querySelector<HTMLElement>(".baui-chart-readout");
 
 test("shows nothing at rest, then the point under the pointer until it leaves the plot", () => {
@@ -182,4 +184,57 @@ test("a click or Enter hands over the picked point, and moving does not", async 
 	expect(fireEvent.keyDown(slider, { key: "Enter" }), "Leaves Enter to the form").toBe(true);
 	expect(onPointSelect).toHaveBeenCalledTimes(2);
 	expect(onSubmit).not.toHaveBeenCalled();
+});
+
+const names = ["One", "Two", "Three"];
+
+const draw = (onPointSelect?: (index: number) => void) =>
+	render(
+		<Readout
+			areas={names.map((key) => ({ key, "data-level": key.length }))}
+			className="cells"
+			label="Orders"
+			start={1}
+			stepsOf={() => ({ ArrowDown: 2, ArrowUp: -1 })}
+			textOf={(index) => names[index]}
+			onPointSelect={onPointSelect}
+		>
+			{(index) => <output>{names[index]}</output>}
+		</Readout>,
+	);
+
+test("draws an area per point and the caller's readout for the one under the pointer", () => {
+	const { container } = draw();
+	const scrub = container.querySelector(".baui-chart-scrub");
+	expect(scrub).toHaveClass("cells");
+	expect(scrub).toHaveAttribute("data-selectable", "false");
+	const areas = Array.from(container.querySelectorAll<HTMLElement>(".baui-chart-scrub > span"));
+	expect(areas.map(({ dataset }) => dataset["level"])).toEqual(["3", "3", "5"]);
+	expect(screen.queryByRole("status")).toBeNull();
+	fireEvent.pointerEnter(areas[2] ?? document.body);
+	expect(screen.getByRole("status")).toHaveTextContent("Three");
+});
+
+test("moves by the caller's steps and stays put where a step leads out", () => {
+	draw();
+	const slider = screen.getByRole("slider", { name: "Orders" });
+	expect(slider).toHaveAttribute("aria-valuetext", "Two");
+	fireEvent.keyDown(slider, { key: "ArrowDown" });
+	expect(slider).toHaveValue("1");
+	fireEvent.keyDown(slider, { key: "ArrowUp" });
+	expect(slider).toHaveValue("0");
+	fireEvent.keyDown(slider, { key: "ArrowUp" });
+	expect(slider).toHaveValue("0");
+	fireEvent.keyDown(slider, { key: "ArrowDown" });
+	expect(slider).toHaveValue("2");
+});
+
+test("hands over the picked point with Enter or a click, but not with a shortcut", () => {
+	const onPointSelect = vi.fn();
+	draw(onPointSelect);
+	const slider = screen.getByRole("slider");
+	expect(fireEvent.keyDown(slider, { key: "Enter" }), "Does not submit a form").toBe(false);
+	fireEvent.keyDown(slider, { ctrlKey: true, key: "Enter" });
+	fireEvent.click(slider);
+	expect(onPointSelect.mock.calls).toEqual([[1], [1]]);
 });
