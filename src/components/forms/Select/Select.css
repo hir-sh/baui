@@ -67,8 +67,10 @@
 			min-block-size: var(--baui-target);
 			padding: var(--baui-button-gap) var(--baui-space-16);
 			font: inherit;
+			font-size: var(--baui-text-control);
 			font-weight: var(--baui-weight-500);
 			color: var(--baui-ink);
+			text-indent: 0;
 			white-space: normal;
 			cursor: pointer;
 			outline-offset: calc(-1 * var(--baui-space-3));
@@ -115,6 +117,25 @@
 
 			&:focus-visible {
 				outline: var(--baui-space-2) solid var(--baui-focus);
+			}
+		}
+
+		/* A group's name matches the other option lists and starts where the text of its options starts. The browser adds
+		   half an em. */
+		& optgroup {
+			padding-block-start: var(--baui-space-10);
+			font: inherit;
+			font-size: var(--baui-text-xs);
+			font-weight: var(--baui-weight-620);
+			color: var(--baui-mute);
+			text-indent: calc(var(--baui-space-16) - 0.5em);
+
+			&:not(:first-child) {
+				padding-block-start: var(--baui-space-16);
+			}
+
+			& > option:first-of-type {
+				margin-block-start: var(--baui-space-4);
 			}
 		}
 
@@ -170,7 +191,7 @@
 .baui-select:where(:has(> option[value=""][hidden]:checked)) {
 	color: var(--baui-mute);
 
-	& > :is(option, optgroup) {
+	& option {
 		color: var(--baui-ink);
 	}
 
