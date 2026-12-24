@@ -42,6 +42,7 @@
 			padding: var(--baui-space-7);
 			overflow: auto;
 			overscroll-behavior: contain;
+			color: var(--baui-mute);
 			background: var(--baui-panel);
 			border-radius: var(--baui-group-radius);
 			corner-shape: var(--baui-pill-shape);

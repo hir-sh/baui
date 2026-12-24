@@ -33,6 +33,28 @@ const place = async (link: Parameters<typeof bounds>[0], dir: string) => {
 	};
 };
 
+test("in every phone dock only the current link has the full text color", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ forcedColors: "none" });
+	const links = [
+		h(NavbarLink, { active: true, href: "#overview", icon: mail, key: "overview" }, "Overview"),
+		h(NavbarLink, { href: "#inbox", icon: mail, key: "inbox" }, "Inbox"),
+	];
+	for (const position of ["auto", "bottom", "auto-sidebar"] as const) {
+		await openUI(page, h(Navbar, { "aria-label": "Store", position }, links), colorScheme);
+		const colors = await page.getByRole("navigation").evaluate((nav) => {
+			const probe = nav.appendChild(document.createElement("i"));
+			const token = (name: string) => {
+				probe.style.color = `var(${name})`;
+				return getComputedStyle(probe).color;
+			};
+			const shown = Array.from(nav.querySelectorAll("a"), (link) => getComputedStyle(link).color);
+			return { shown, expected: [token("--baui-ink"), token("--baui-mute")] };
+		});
+		expect(colors.shown, position).toEqual(colors.expected);
+	}
+});
+
 // A bar at the top, with and without icons, and a dock whose links have no icon to carry the count.
 for (const [position, icon] of [
 	["top", mail],

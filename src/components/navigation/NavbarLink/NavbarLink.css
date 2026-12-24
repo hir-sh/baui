@@ -74,7 +74,6 @@
 	.baui-navbar-link {
 		min-block-size: var(--baui-dock-link);
 		padding-inline: var(--baui-space-2);
-		color: var(--baui-mute);
 
 		& > [aria-hidden] {
 			inline-size: var(--baui-row-icon);
@@ -113,14 +112,14 @@
 		}
 	}
 
-	/* The dock's corner follows its links: space-6 plus half their height. */
+	/* The dock's corner follows its links: space-7 plus half their height. */
 	.baui-navbar .baui-navbar-links {
 		--baui-shape-inner: calc(var(--baui-target) / 2);
 	}
 }
 
-/* When four targets no longer fit, keep two rows inside the reserved dock space. The query measures
-   the nav, whose padding moved to the link group: 13rem of links plus 0.75rem of padding. */
+/* When four targets no longer fit, keep two rows inside the reserved dock space. The query measures the nav. Four 3rem
+   targets need 13.25rem with their gaps and the 0.875rem of padding around them, so half a rem is left for a word. */
 @container baui-dock (width < 13.75rem) {
 	.baui-navbar .baui-navbar-links {
 		--baui-shape-inner: calc(max(44px, var(--baui-space-32)) / 2);
