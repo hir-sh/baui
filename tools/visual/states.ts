@@ -60,7 +60,8 @@ const tabTo = async (page: Page, target: Locator, limit: number) => {
 };
 
 const frame = (node: Element) => {
-	const owner = node.closest(".baui-segmented,.baui-toast") ?? node.closest("label") ?? node;
+	const owner =
+		node.closest(".baui-segmented,.baui-toast,.baui-chat-composer-field") ?? node.closest("label") ?? node;
 	const boxes = [owner.getBoundingClientRect()];
 	if (node instanceof HTMLButtonElement && node.popoverTargetElement?.matches(":popover-open") === true) {
 		boxes.push(node.popoverTargetElement.getBoundingClientRect());
@@ -74,7 +75,10 @@ const frame = (node: Element) => {
 
 const ring = (node: Element) => {
 	const style = getComputedStyle(node);
-	const owner = style.opacity === "0" || style.clipPath !== "none" ? (node.closest("label") ?? node) : node;
+	const hidden = style.opacity === "0" || style.clipPath !== "none";
+	// The frame around a reply field and its buttons draws the ring of the field.
+	const framed = node.closest(".baui-chat-composer-field:has(> textarea:focus)");
+	const owner = framed ?? (hidden ? node.closest("label") : null) ?? node;
 	const { outlineColor, outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(owner);
 	const context = document.createElement("canvas").getContext("2d");
 	if (!context) {
