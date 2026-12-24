@@ -38,6 +38,13 @@
 		min-block-size: 6rem;
 	}
 
+	/* On phones the bar holds on to the lower edge, here of its place, and needs the room below the title. */
+	&:has(.baui-action-bar) {
+		@media (width < 39rem) {
+			padding-block-end: 5rem;
+		}
+	}
+
 	/* A skip link waits above the window until it has focus, and here above its place. */
 	&:has(.baui-skip-link) {
 		overflow: clip;
