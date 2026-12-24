@@ -5,7 +5,7 @@
 .baui-dialog.baui-command-palette {
 	/* Sit high so the search field stays put while results grow below it. */
 	--baui-palette-top: min(12dvh, calc(var(--baui-space-48) * 2));
-	--baui-shape-inset: calc(var(--baui-pad) + 1px);
+	--baui-shape-inset: calc(var(--baui-dialog-pad) + 1px);
 	--baui-shape-inner: var(--baui-curve-field);
 	grid-template-rows: auto minmax(0, 1fr);
 	inline-size: 36rem;
