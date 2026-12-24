@@ -33,7 +33,7 @@
 	max-inline-size: min(20rem, 100% - 2 * var(--baui-space-12));
 	padding: var(--baui-space-8) 0;
 	font-size: var(--baui-chart-peak-text);
-	font-weight: var(--baui-weight-620);
+	font-weight: var(--baui-weight-600);
 	line-height: var(--baui-chart-peak-leading);
 	color: var(--baui-inverse);
 	background: transparent;

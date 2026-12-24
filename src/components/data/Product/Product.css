@@ -5,7 +5,7 @@
 	align-items: center;
 	min-inline-size: 0;
 	font-size: var(--baui-record-text);
-	font-weight: var(--baui-weight-560);
+	font-weight: var(--baui-weight-580);
 	letter-spacing: var(--baui-product-tracking);
 
 	--baui-tile: var(--baui-photo-lavender);

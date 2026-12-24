@@ -67,7 +67,7 @@
 	gap: var(--baui-space-8);
 	align-items: center;
 	font-size: var(--baui-text-sm);
-	font-weight: var(--baui-weight-620);
+	font-weight: var(--baui-weight-600);
 	font-variant-numeric: tabular-nums;
 
 	&::before {

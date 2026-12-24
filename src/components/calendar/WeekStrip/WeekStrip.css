@@ -68,7 +68,7 @@
 
 		& > :nth-child(2) {
 			font-size: var(--baui-text-md);
-			font-weight: var(--baui-weight-620);
+			font-weight: var(--baui-weight-640);
 		}
 
 		/* The dot row holds the day's minimum width, so a longer weekday can still widen the day. */
