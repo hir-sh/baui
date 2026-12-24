@@ -1,5 +1,5 @@
 import { choice, example, translated } from "@stories/example";
-import { image } from "@stories/forma/data";
+import { picture } from "@stories/shop/data/products";
 import { fn } from "storybook/test";
 
 import Button from "@/components/actions/Button";
@@ -15,9 +15,9 @@ const press = fn();
 export const Playground = example(
 	"Tile",
 	{
-		title: "Arc headphones",
+		title: "Lune vase",
 		description: "4 left, gone by Friday",
-		image: image("headphones"),
+		image: picture("vase"),
 		imagePosition: "beside",
 		tone: "blue",
 		headingLevel: 2,
@@ -31,7 +31,7 @@ export const Playground = example(
 );
 
 export const Translated = translated(Playground, {
-	title: "سماعات آرك اللاسلكية العازلة للضوضاء",
+	title: "مزهرية لون من الخزف الحجري غير اللامع",
 	description: "بقي ٤ وتنفد يوم الجمعة",
 });
 
@@ -40,9 +40,9 @@ export const Uses = {
 	render: () => (
 		<Grid minColumnWidth="lg">
 			<Tile
-				description="Retro sneakers"
+				description="Pleat table lamp"
 				href="#products"
-				image={image("sneakers")}
+				image={picture("table-lamp")}
 				title="Selling best"
 				tone="lavender"
 			>
@@ -50,20 +50,20 @@ export const Uses = {
 			</Tile>
 			<Tile
 				description="2 pieces, shelf C3"
-				image={image("backpack")}
-				title="Field backpack"
+				image={picture("cushion")}
+				title="Loft cushion"
 				tone="peach"
 				pressed
 			/>
-			<Tile description="Shelf D7" image={image("watch")} pressed={false} title="Pulse watch" tone="mint" />
-			<Tile description="4 left, gone by Friday" image={image("headphones")} title="Arc headphones" tone="blue">
+			<Tile description="Shelf D7" image={picture("mug")} pressed={false} title="Morning mug" tone="mint" />
+			<Tile description="4 left, gone by Friday" image={picture("vase")} title="Lune vase" tone="blue">
 				<Button>Order 40</Button>
 			</Tile>
 			<Tile
 				title="Paid by card"
 				value={
 					<>
-						$886 <Badge tone="success">Paid</Badge>
+						£689 <Badge tone="success">Paid</Badge>
 					</>
 				}
 			>
@@ -83,24 +83,24 @@ export const Below = {
 	render: () => (
 		<Grid minColumnWidth="sm">
 			<Tile
-				description="$449"
+				description="£449"
 				href="#products"
-				image={image("headphones")}
+				image={picture("lounge-chair")}
 				imagePosition="below"
-				title="Arc wireless headphones with noise cancelling"
+				title="Nook lounge chair with a bouclé cover"
 				tone="lavender"
 			>
 				14 in stock
 			</Tile>
 			<Tile
 				description="Shelf D7"
-				image={image("watch")}
+				image={picture("mug")}
 				imagePosition="below"
-				title="Pulse watch"
+				title="Morning mug"
 				tone="mint"
 				pressed
 			/>
-			<Tile description="$79" image={image("backpack")} imagePosition="below" title="Field backpack" />
+			<Tile description="£80" image={picture("cushion")} imagePosition="below" title="Loft cushion" />
 		</Grid>
 	),
 };

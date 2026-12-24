@@ -10,14 +10,14 @@
 
 <picture>
 	<source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.webp" />
-	<img alt="Forma store dashboard built with BAUI: revenue, orders, customers and conversion metrics, a revenue chart, top products and recent orders." src="docs/images/dashboard-light.webp" />
+	<img alt="Dashboard of a furniture shop built with BAUI: orders to pack, sales, a customer's question, stock and today's appointments on tiles, with the navigation at the side." src="docs/images/dashboard-light.webp" />
 </picture>
 
 ## Why BAUI
 
 <picture>
 	<source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.webp" />
-	<img align="right" width="230" alt="The same dashboard on a phone, with the menu behind a button in the header." src="docs/images/phone-light.webp" />
+	<img align="right" width="230" alt="The same dashboard on a phone, with the navigation in a bar at the bottom." src="docs/images/phone-light.webp" />
 </picture>
 
 - **One design language.** Every component follows [Forma](ref/design-rules.md): soft panels, pastel metrics, generous spacing and one consistent type scale, from phone to wide desktop.
@@ -121,28 +121,28 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 	<tr>
 		<td width="50%">
 			<picture>
-				<source media="(prefers-color-scheme: dark)" srcset="docs/images/forms-dark.webp" />
-				<img alt="Report form with text fields, a notes area, switches and actions." src="docs/images/forms-light.webp" />
+				<source media="(prefers-color-scheme: dark)" srcset="docs/images/inbox-dark.webp" />
+				<img alt="Inbox with a list of conversations beside the open one, which shows a photo, a product and suggested answers." src="docs/images/inbox-light.webp" />
 			</picture>
 		</td>
 		<td width="50%">
 			<picture>
-				<source media="(prefers-color-scheme: dark)" srcset="docs/images/table-dark.webp" />
-				<img alt="Recent orders table with customer avatars, products, status badges and amounts." src="docs/images/table-light.webp" />
+				<source media="(prefers-color-scheme: dark)" srcset="docs/images/calendar-dark.webp" />
+				<img alt="Calendar of a month with deliveries, meetings, sales and stock in a color each." src="docs/images/calendar-light.webp" />
 			</picture>
 		</td>
 	</tr>
 	<tr>
 		<td width="50%">
 			<picture>
-				<source media="(prefers-color-scheme: dark)" srcset="docs/images/chart-dark.webp" />
-				<img alt="Line chart comparing revenue with the previous week." src="docs/images/chart-light.webp" />
+				<source media="(prefers-color-scheme: dark)" srcset="docs/images/table-dark.webp" />
+				<img alt="Table of the latest orders with product pictures, order numbers, dates, status badges and totals." src="docs/images/table-light.webp" />
 			</picture>
 		</td>
 		<td width="50%">
 			<picture>
-				<source media="(prefers-color-scheme: dark)" srcset="docs/images/overlay-dark.webp" />
-				<img alt="Notifications popover open over the dashboard header and metrics." src="docs/images/overlay-light.webp" />
+				<source media="(prefers-color-scheme: dark)" srcset="docs/images/chart-dark.webp" />
+				<img alt="Line chart that compares the sales of twelve weeks with the time before." src="docs/images/chart-light.webp" />
 			</picture>
 		</td>
 	</tr>

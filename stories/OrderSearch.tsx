@@ -1,15 +1,16 @@
 import { useRef, useState } from "react";
 
 import * as Ui from "../src";
-import { en } from "./forma/copy/en";
-import { orders, states, total } from "./forma/data";
+import { customerOf } from "./shop/data/customers";
+import { orders } from "./shop/data/orders";
+import { StateBadge } from "./shop/parts";
+import { english } from "./shop/text";
 
-const rows = orders.map((order) => ({
-	id: order.id,
-	customer: en.customers[order.customer],
-	state: order.state,
-	status: en.orders.states[order.state],
-	price: total(order),
+const rows = orders.slice(0, 14).map(({ customer, id, state, total }) => ({
+	id,
+	customer: customerOf(customer).name[0],
+	state,
+	price: total,
 }));
 const pageSize = 4;
 interface Sort {
@@ -44,20 +45,20 @@ const head = (sort: Sort, update: (next: Sort) => void) => (
 const list = (query: string, sort: Sort) => {
 	const term = query.trim().toLowerCase();
 	return rows
-		.filter(({ customer, id, status }) => `#${String(id)} ${customer} ${status}`.toLowerCase().includes(term))
+		.filter(({ customer, id, state }) => `#${String(id)} ${customer} ${state}`.toLowerCase().includes(term))
 		.sort((a, b) => (sort.direction === "ascending" ? a[sort.by] - b[sort.by] : b[sort.by] - a[sort.by]));
 };
 
-const row = ({ customer, id, price, state, status }: (typeof rows)[number]) => (
+const row = ({ customer, id, price, state }: (typeof rows)[number]) => (
 	<tr key={id}>
 		<th data-cell="id" scope="row">
 			#{id}
 		</th>
 		<td data-cell="primary">{customer}</td>
 		<td data-cell="status">
-			<Ui.Badge tone={states[state]}>{status}</Ui.Badge>
+			<StateBadge state={state} />
 		</td>
-		<td data-cell="amount">{en.f.money(price)}</td>
+		<td data-cell="amount">{english.money(price)}</td>
 	</tr>
 );
 
@@ -109,7 +110,7 @@ export const OrderSearch = () => {
 	return (
 		<Ui.Panel aria-label="Order search">
 			<Ui.Stack>
-				<Ui.Field help="Search by customer, order number or status." label="Find orders">
+				<Ui.Field help="Search by customer, order number or status, such as delivered." label="Find orders">
 					{(control) => (
 						<Ui.Input
 							ref={inputRef}

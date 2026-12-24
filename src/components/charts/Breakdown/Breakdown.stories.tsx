@@ -1,5 +1,6 @@
 import * as ar from "@stories/arabic";
 import { choice, example, translated } from "@stories/example";
+import { picture } from "@stories/shop/data/products";
 
 import Panel from "@/components/layout/Panel";
 
@@ -46,15 +47,15 @@ export const RingTranslated = {
 };
 
 const products = [
-	{ image: "headphones", label: "Studio headphones", value: 12210 },
-	{ image: "sneakers", label: "Trail sneakers", value: 8940 },
-	{ image: "backpack", label: "City backpack", value: 7485 },
-	{ image: "speaker", label: "Pocket speaker", value: 3120 },
-	{ image: "sunglasses", label: "Round sunglasses", value: 940 },
+	{ image: "lounge-chair", label: "Nook lounge chair", value: 12210 },
+	{ image: "table-lamp", label: "Pleat table lamp", value: 8940 },
+	{ image: "cushion", label: "Loft cushion", value: 7485 },
+	{ image: "vase", label: "Lune vase", value: 3120 },
+	{ image: "mug", label: "Morning mug", value: 940 },
 ];
 const pictured = products.map(({ image, ...item }) => ({
 	...item,
-	media: <img alt="" src={`./forma/${image}.webp`} />,
+	media: <img alt="" src={picture(image)} />,
 }));
 
 /** The best of many, sorted from high to low, with a picture where it helps to find an item. */

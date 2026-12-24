@@ -1,4 +1,4 @@
-import "@stories/forma/layout.css";
+import "@stories/shop/shop.css";
 
 import { example } from "@stories/example";
 import type { ComponentProps } from "react";
@@ -21,7 +21,7 @@ export const Playground = example(
 	({ id = "recipient-notice", ...props }) => (
 		<Panel
 			aria-labelledby="report-title"
-			className="store"
+			className="shop"
 			dir={props.dir}
 			lang={props.lang}
 			style={{ maxInlineSize: "32rem" }}
@@ -89,7 +89,7 @@ export const Banner = {
 		tone: "info",
 	},
 	render: (props: ComponentProps<typeof Alert>) => (
-		<Panel aria-labelledby="plan-title" className="store" style={{ maxInlineSize: "32rem" }}>
+		<Panel aria-labelledby="plan-title" className="shop" style={{ maxInlineSize: "32rem" }}>
 			<Stack gap="md">
 				<Heading id="plan-title">Your plan</Heading>
 				<Alert {...props} />

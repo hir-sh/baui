@@ -91,7 +91,7 @@ export const breakdown = {
 export const ranking = {
 	"aria-label": "المنتجات الأكثر مبيعًا",
 	formatValue: breakdown.formatValue,
-	labels: ["سماعات الاستوديو", "حذاء المسارات", "حقيبة ظهر للمدينة", "مكبر صوت صغير", "نظارة شمسية مستديرة"],
+	labels: ["كرسي نوك للاسترخاء", "مصباح بليت للطاولة", "وسادة لوفت", "مزهرية لون", "كوب الصباح"],
 	lang: "ar-EG",
 };
 export const heatmap = {

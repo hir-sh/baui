@@ -1,7 +1,7 @@
 import { type ComponentProps, useMemo, useRef, useState } from "react";
 
 import * as Ui from "../src";
-import { formats } from "./forma/format";
+import { arabic as arabicText, english as englishText } from "./shop/text";
 
 type GridProps = ComponentProps<typeof Ui.DataGrid>;
 
@@ -23,7 +23,7 @@ const categories = ["bags", "sound", "fashion", "home"] as const;
 type Category = (typeof categories)[number];
 
 const english = {
-	locale: "en-US",
+	text: englishText,
 	names: ["City tote", "Travel bag", "Mini tote", "Headphones", "Earbuds", "Speaker", "Sneakers", "Glasses", "Watch"],
 	categories: { bags: "Bags", sound: "Sound", fashion: "Fashion", home: "Home" },
 	columns: {
@@ -43,7 +43,7 @@ const english = {
 type Copy = typeof english;
 
 const arabic: Copy = {
-	locale: "ar-EG",
+	text: arabicText,
 	names: [
 		"حقيبة يد",
 		"حقيبة سفر",
@@ -76,8 +76,7 @@ const copyOf = (lang: string | undefined) => (lang === "ar" ? arabic : english);
 export const columnNames = (lang?: "ar") =>
 	Object.entries(copyOf(lang).columns).map(([id, header]) => ({ id, header }));
 
-const columnsOf = ({ categories: names, columns, locale, names: products, total }: Copy) => {
-	const f = formats(locale);
+const columnsOf = ({ categories: names, columns, names: products, text: f, total }: Copy) => {
 	const list: Ui.DataGridColumn<Item>[] = [
 		{
 			id: "id",
@@ -99,7 +98,7 @@ const columnsOf = ({ categories: names, columns, locale, names: products, total 
 			id: "date",
 			header: columns.date,
 			slot: "date",
-			value: ([, , , , days]) => f.day(14 - days),
+			value: ([, , , , days]) => f.day(-days),
 		},
 		{
 			id: "stock",

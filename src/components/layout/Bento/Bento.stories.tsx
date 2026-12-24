@@ -1,6 +1,4 @@
 import * as ar from "@stories/arabic";
-import { Home } from "@stories/bento/bento";
-import { Parcel } from "@stories/bento/parcel";
 import { example, translated } from "@stories/example";
 import { report } from "@stories/layout";
 import { revenue } from "@stories/samples";
@@ -35,19 +33,3 @@ export const Playground = example("Bento", {}, (props) => {
 });
 
 export const Translated = translated(Playground);
-
-const locale = (globals: Record<string, unknown>) => (globals["direction"] === "rtl" ? "ar" : "en");
-
-/** The home page of a shop's back office. The direction toolbar switches it to Arabic. */
-export const FormaHome = {
-	render: (_args: object, { globals }: { globals: Record<string, unknown> }) => <Home lang={locale(globals)} />,
-};
-
-export const FormaHomeArabic = { ...FormaHome, name: "Forma Home Arabic", globals: { direction: "rtl" } };
-
-/** An order to pack. Two of its tiles stay side by side on a phone. */
-export const Order = {
-	render: (_args: object, { globals }: { globals: Record<string, unknown> }) => <Parcel lang={locale(globals)} />,
-};
-
-export const OrderArabic = { ...Order, name: "Order Arabic", globals: { direction: "rtl" } };
