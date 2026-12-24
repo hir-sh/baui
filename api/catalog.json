@@ -4284,6 +4284,104 @@
 			"element": "HTMLHeadingElement"
 		},
 		{
+			"name": "Heatmap",
+			"runtime": true,
+			"description": "Shows when most happens, such as orders by weekday and hour, in steps of one color.",
+			"signature": "({ caption, className, columnLabel, columns, data, detailsLabel, formatValue, missingLabel, summary, valueLabel, ...props }: HeatmapProps) => Element",
+			"properties": [
+				{
+					"name": "caption",
+					"optional": false,
+					"type": "string",
+					"description": "Caption of the values table for assistive technology."
+				},
+				{
+					"name": "formatValue",
+					"optional": true,
+					"type": "((value: number) => string) | undefined",
+					"description": "Format values for the point readout and the table, e.g. new Intl.NumberFormat(lang, { style: \"currency\", currency }).format."
+				},
+				{
+					"name": "columnLabel",
+					"optional": false,
+					"type": "string",
+					"description": "Header of the values table's label column, e.g. \"Date\"."
+				},
+				{
+					"name": "detailsLabel",
+					"optional": false,
+					"type": "string",
+					"description": "Text of the details link, or of the toggle that reveals the values table."
+				},
+				{
+					"name": "missingLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Text in place of a missing value in the readout and the table, e.g. \"No data\". Defaults to a dash, which screen readers may skip."
+				},
+				{
+					"name": "columns",
+					"optional": false,
+					"type": "readonly string[]",
+					"description": "Unique names of the columns in order, e.g. the hours of a day. Up to six of them show."
+				},
+				{
+					"name": "data",
+					"optional": false,
+					"type": "readonly HeatmapRow[]",
+					"description": "Rows in order, e.g. the days of a week. Phones turn the plot, so each row becomes a column.",
+					"fields": [
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": "Unique name of the row, e.g. \"Monday\". It names a column of the values table."
+						},
+						{
+							"name": "tickLabel",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "Short text beside the cells in place of the label. Two or three letters, e.g. \"Mon\", fit above the narrow columns on phones."
+						},
+						{
+							"name": "values",
+							"optional": false,
+							"type": "readonly (number | null | undefined)[]",
+							"description": "One amount per column, zero or more. Pass null for a missing one: its cell is hollow."
+						}
+					]
+				},
+				{
+					"name": "summary",
+					"optional": false,
+					"type": "string",
+					"description": "Describe when most and least happens. Also shown in place of the plot without data."
+				},
+				{
+					"name": "valueLabel",
+					"optional": false,
+					"type": "string",
+					"description": "What the amounts count, e.g. \"Orders\". Names the scale and the slider."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 0,
+				2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50,
+				51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126,
+				127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
+				148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
+				169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+				190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+				211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231,
+				232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252,
+				253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+				274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLElement"
+		},
+		{
 			"name": "Icon",
 			"runtime": true,
 			"description": "Decorative line art. Pass SVG children and put the accessible name on the enclosing control.",
@@ -17746,6 +17844,96 @@
 				274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLDivElement"
+		},
+		{
+			"name": "Tile",
+			"runtime": true,
+			"description": "A card with one thing to see or do: a title, a line and a large picture. The whole tile can be a link or a toggle button.",
+			"signature": "({ children, className, description, headingLevel, href, image, imagePosition, onClick, pressed, title, tone, value, ...props }: TileProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "children",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Stands at the bottom: a Button, or a short line such as \"76 sold\". Keep it free of controls when the whole tile is a link or a button."
+				},
+				{
+					"name": "onClick",
+					"optional": true,
+					"type": "MouseEventHandler<HTMLElement> | undefined",
+					"description": "Makes the whole tile a button when there is no href. With href it runs too, so a client router can take over the link."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Supporting line under the title."
+				},
+				{
+					"name": "href",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Makes the whole tile a link, named by all its text."
+				},
+				{
+					"name": "image",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Decorative picture URL. A cutout with a transparent background suits a tint."
+				},
+				{
+					"name": "imagePosition",
+					"optional": true,
+					"type": "\"below\" | \"beside\" | undefined",
+					"description": "Beside the text in the lower end corner, or below the text for a large picture in a tall tile."
+				},
+				{
+					"name": "headingLevel",
+					"optional": true,
+					"type": "2 | 3 | 4 | undefined",
+					"description": "Level of the title in the page outline. It looks the same on every level."
+				},
+				{
+					"name": "pressed",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Makes the whole tile a toggle button with a round tick, such as for ticking off products to pack. Change it in onClick."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "ToneName | undefined",
+					"description": "Tints the tile. Leave it out for a white one."
+				},
+				{
+					"name": "title",
+					"optional": false,
+					"type": "ReactNode",
+					"description": "First line, such as a product or a task."
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "One large number or a few large words under the title, with a Badge if needed."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 0, 2,
+				3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50, 51,
+				54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
+				81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126,
+				127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
+				148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
+				169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+				190, 191, 192, 193, 194, 195, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211,
+				212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232,
+				233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253,
+				254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274,
+				275, 276, 277, 278, 279
+			],
+			"element": "HTMLElement"
 		},
 		{
 			"name": "Timeline",
