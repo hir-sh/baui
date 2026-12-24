@@ -33,6 +33,32 @@ const Featured = () => {
 	);
 };
 
+const shelf = [
+	{ item: products[1], tone: "peach" },
+	{ item: products[3], tone: "mint" },
+	{ item: products[5], tone: "lavender" },
+] as const;
+
+/** Three products as large tiles that link to them. */
+const Shelf = () => {
+	const t = useCopy();
+	return (
+		<Ui.Grid>
+			{shelf.map(({ item: { id, price }, tone }) => (
+				<Ui.Tile
+					key={id}
+					description={t.f.money(price)}
+					headingLevel={3}
+					href="#storefront"
+					image={image(id)}
+					title={t.products.names[id]}
+					tone={tone}
+				/>
+			))}
+		</Ui.Grid>
+	);
+};
+
 /** The shop's home page as customers see it, with the menu and theme chosen beside it. */
 const Preview = ({ mode, shown }: { mode: Mode; shown: ReadonlySet<Entry> }) => {
 	const t = useCopy();
@@ -64,6 +90,7 @@ const Preview = ({ mode, shown }: { mode: Mode; shown: ReadonlySet<Entry> }) => 
 					<Ui.Text tone="muted">{t.shop.intro}</Ui.Text>
 				</Ui.Stack>
 				<Featured />
+				<Shelf />
 			</Ui.Theme>
 		</Ui.Panel>
 	);

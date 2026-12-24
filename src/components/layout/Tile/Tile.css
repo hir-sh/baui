@@ -1,0 +1,212 @@
+/* The surface, its tint and the fill of its buttons come from Panel, and so does the border in forced colors. */
+:where(.baui-tile) {
+	border: 0;
+}
+
+.baui-tile {
+	--baui-tile-top: 1;
+	position: relative;
+	inline-size: 100%;
+	margin: 0;
+	font: inherit;
+	color: var(--baui-ink);
+	text-align: start;
+	text-decoration: none;
+
+	&:where(:not([hidden])) {
+		display: grid;
+		grid-template: auto auto auto minmax(0, 1fr) auto / minmax(0, 1fr) 46%;
+	}
+
+	&[data-image] {
+		min-block-size: 11.5rem;
+	}
+
+	/*
+	 * A large picture stands between the text and the foot, or beside them in the lower end corner. One switch from 0 to 1
+	 * moves it. The switch sits on the parts, because they can query the width of the tile and the tile cannot.
+	 */
+	& > * {
+		--baui-tile-beside: 0;
+		grid-column: 1 / calc(3 * var(--baui-tile-beside) - 1);
+		min-inline-size: 0;
+	}
+
+	/* A narrow tile has no room beside the text. */
+	@container (width >= 9.5rem) {
+		&[data-image="beside"] > * {
+			--baui-tile-beside: 1;
+		}
+	}
+
+	/* One row of a Bento is too low for a picture below the text. */
+	@container baui-bento (36rem <= width < 60rem) {
+		:where(.baui-bento-item[data-medium-rows="1"]) > &[data-image] > * {
+			--baui-tile-beside: 1;
+		}
+	}
+
+	/* Large words need the full width. The picture starts below them and can be wider. */
+	&:where(:has(> .baui-tile-value)) {
+		--baui-tile-top: 3;
+		grid-template-columns: minmax(0, 1fr) 52%;
+
+		& > :is(.baui-tile-title, .baui-tile-value) {
+			grid-column: 1 / -1;
+		}
+	}
+
+	/* Two tiles beside each other on a phone have less room for the title. */
+	@container (width < 9.5rem) {
+		& > .baui-tile-title {
+			font-size: var(--baui-text-body);
+		}
+	}
+
+	& > .baui-tile-value {
+		grid-row: 2;
+		margin-block-start: var(--baui-space-10);
+		font: var(--baui-weight-600) min(var(--baui-metric-size), 16cqi) / var(--baui-metric-leading)
+			var(--baui-display-font);
+		letter-spacing: var(--baui-metric-tracking);
+		text-wrap: balance;
+
+		/* The tight spacing suits the large words only. */
+		& > .baui-badge {
+			margin-inline-start: var(--baui-space-4);
+			vertical-align: middle;
+			letter-spacing: var(--baui-tracking);
+		}
+	}
+
+	& > .baui-tile-description {
+		grid-row: 3;
+		margin-block-start: var(--baui-space-4);
+	}
+
+	& > :is(.baui-tile-description, .baui-tile-end) {
+		font-size: var(--baui-text-md);
+		color: var(--baui-mute);
+	}
+
+	/* Text on a tint is ink. */
+	&[data-tone] > :is(.baui-tile-description, .baui-tile-end) {
+		color: inherit;
+	}
+
+	& > .baui-tile-end {
+		grid-row: 5;
+		margin-block-start: var(--baui-space-16);
+	}
+
+	/* The picture is as large as the room that is left. Its least height keeps it visible in a tile that is not stretched. */
+	& > .baui-tile-image {
+		--baui-tile-out: calc(var(--baui-space-12) - var(--baui-pad));
+		--baui-tile-least: min(100cqi, 14rem);
+		position: relative;
+		grid-row: calc(4 - var(--baui-tile-beside) * (4 - var(--baui-tile-top))) / calc(5 - 6 * var(--baui-tile-beside));
+		grid-column: calc(1 + var(--baui-tile-beside)) / -1;
+		min-block-size: calc(var(--baui-tile-least) - var(--baui-tile-beside) * (var(--baui-tile-least) - 6rem));
+		margin-block: var(--baui-space-8) calc(var(--baui-tile-beside) * var(--baui-tile-out));
+		margin-inline-end: calc(var(--baui-tile-beside) * var(--baui-tile-out));
+
+		&:last-child {
+			margin-block-end: var(--baui-tile-out);
+		}
+
+		& > img {
+			position: absolute;
+			inset: 0;
+			inline-size: 100%;
+			block-size: 100%;
+			object-fit: contain;
+			object-position: calc(50% * (1 + var(--baui-tile-beside))) 100%;
+		}
+
+		&:dir(rtl) > img {
+			object-position: calc(50% * (1 - var(--baui-tile-beside))) 100%;
+		}
+	}
+
+	/* On a phone rows have no height of their own, so the picture of a tall tile brings one. */
+	@container baui-bento (width < 36rem) {
+		:where(.baui-bento-item[data-rows="2"]) > &[data-image="beside"] > .baui-tile-image {
+			min-block-size: 11rem;
+		}
+	}
+
+	/* The tick stands in the top end corner, level with the title. The text or the picture below keeps clear of it. */
+	&[aria-pressed] {
+		& > :is(.baui-tile-title, .baui-tile-value, .baui-tile-description) {
+			padding-inline-end: calc((1 - var(--baui-tile-beside)) * var(--baui-space-44));
+		}
+
+		& > .baui-tile-image {
+			margin-block-start: calc(var(--baui-space-4) + var(--baui-tile-beside) * var(--baui-space-44));
+		}
+	}
+
+	/* With large text a word needs the whole width, so the text starts below the tick. */
+	@container (width < 6rem) {
+		&[aria-pressed] > :is(.baui-tile-title, .baui-tile-value, .baui-tile-description) {
+			padding-inline-end: 0;
+		}
+
+		&[aria-pressed] > .baui-tile-title {
+			margin-block-start: var(--baui-space-40);
+		}
+	}
+
+	& > .baui-tile-tick {
+		position: absolute;
+		inset-block-start: calc(var(--baui-pad) - var(--baui-space-10));
+		inset-inline-end: calc(var(--baui-pad) - var(--baui-space-10));
+		display: grid;
+		grid-column: auto;
+		place-items: center;
+		inline-size: var(--baui-space-44);
+		block-size: var(--baui-space-44);
+		background: color-mix(in srgb, var(--baui-panel) 76%, transparent);
+		border: var(--baui-space-2) solid color-mix(in srgb, var(--baui-ink) 50%, transparent);
+		border-radius: var(--baui-pill);
+
+		& > .baui-icon {
+			stroke-width: 2.2;
+		}
+	}
+
+	&[aria-pressed="true"] > .baui-tile-tick {
+		color: var(--baui-inverse);
+		background: var(--baui-action);
+		border-color: var(--baui-action);
+	}
+
+	&[aria-pressed="false"] .baui-icon {
+		opacity: 0;
+	}
+
+	/* A link or a button gets a shade darker as a whole, also without a tint or a picture. */
+	&:is(a, button) {
+		cursor: pointer;
+
+		@media (hover: hover) {
+			&:hover {
+				box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--baui-ink) 3%, transparent);
+			}
+		}
+
+		&:active {
+			box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--baui-ink) 7%, transparent);
+		}
+
+		@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+			& img {
+				transition: scale var(--baui-enter);
+			}
+
+			&:hover img {
+				scale: 1.035;
+			}
+		}
+	}
+}
