@@ -25,6 +25,12 @@
 	box-shadow: none;
 }
 
+/* With a theme of its own it cannot stand on the canvas of the page, so it brings the one of its theme. */
+:where(.baui-sidebar[data-theme]) > .baui-sidebar-panel,
+.baui-navbar:where([data-position$="sidebar"][data-theme]) {
+	background: var(--baui-canvas);
+}
+
 .baui-navbar:where([data-position$="sidebar"]) {
 	container-name: baui-side baui-sidebar;
 	color: var(--baui-mute);
