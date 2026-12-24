@@ -7,11 +7,12 @@
 .baui-inbox-parts {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: calc(var(--baui-gap) + var(--baui-space-12));
 	align-items: start;
 
+	/* The list reaches 12px into the gap. */
 	@container baui-inbox (width >= 39rem) {
 		grid-template-columns: clamp(16rem, 36cqi, 20rem) minmax(0, 1fr);
+		column-gap: var(--baui-space-36);
 	}
 
 	@container baui-inbox (width >= 64rem) {

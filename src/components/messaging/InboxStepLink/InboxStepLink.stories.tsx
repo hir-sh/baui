@@ -1,6 +1,8 @@
 import { example, translated } from "@stories/example";
 
+import Heading from "@/components/foundations/Heading";
 import Panel from "@/components/layout/Panel";
+import Stack from "@/components/layout/Stack";
 
 import InboxStepLink from "./InboxStepLink";
 
@@ -11,7 +13,10 @@ export const Playground = example(
 	{ children: "Conversations", href: "#conversations", to: "list" },
 	(props) => (
 		<Panel style={{ maxWidth: "20rem" }}>
-			<InboxStepLink {...props} />
+			<Stack>
+				<InboxStepLink {...props} />
+				<Heading>{props.lang === "ar" ? "ليلى حسن" : "Avery Lee"}</Heading>
+			</Stack>
 		</Panel>
 	),
 );
