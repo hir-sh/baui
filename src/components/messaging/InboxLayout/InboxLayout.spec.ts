@@ -28,7 +28,11 @@ const support = (props: Partial<ComponentProps<typeof InboxLayout>> = {}, thread
 			Inbox,
 			{ "aria-label": "Threads" },
 			...Array.from({ length: threads }, (_, index) =>
-				h(InboxThread, { href: "#chat", sender: `Customer ${String(index + 1)}` }, "Hello"),
+				h(
+					InboxThread,
+					{ href: "#chat", sender: `Customer ${String(index + 1)}`, unreadLabel: index > 1 ? "Unread" : "" },
+					"Hello",
+				),
 			),
 		),
 	);
@@ -150,6 +154,8 @@ test("the parts stand in reading order, and a long list scrolls beside the conve
 		const scrolls = await part(page, "list").evaluate((element) => element.scrollHeight > element.clientHeight);
 		expect(scrolls).toBe(true);
 	}
+	// The hidden words of unread threads scroll with the list and add no room below the page.
+	expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
 });
 
 test("the open conversation fills the window, so its header and reply field show together", async ({

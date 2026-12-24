@@ -14,6 +14,7 @@ import Tooltip from "@/components/feedback/Tooltip";
 import Segmented from "@/components/forms/Segmented";
 import Theme from "@/components/foundations/Theme";
 import Panel from "@/components/layout/Panel";
+import ChatComposer from "@/components/messaging/ChatComposer";
 import ChatLog from "@/components/messaging/ChatLog";
 import ChatMessage from "@/components/messaging/ChatMessage";
 import Tabs from "@/components/navigation/Tabs";
@@ -163,5 +164,33 @@ test("a conversation on a hero panel keeps both sides and an error readable", as
 			const { fill, inks } = await look(page.getByText(text));
 			expect(contrast(inks[0] ?? "", fill), `${text} in ${mode}`).toBeGreaterThanOrEqual(4.5);
 		}
+	}
+});
+
+test("a reply field on a hero panel shows its edge, its error and where the text goes", async ({ page }) => {
+	await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
+	const fields = [
+		h(ChatComposer, { field: { name: "reply" }, key: "reply", label: "Reply" }),
+		h(ChatComposer, { field: { "aria-invalid": true, name: "note" }, key: "note", label: "Note" }),
+	];
+	const frame = (index: number) =>
+		page
+			.locator(".baui-chat-composer-field")
+			.nth(index)
+			.evaluate((element) => {
+				const { backgroundColor, borderTopColor, outlineColor, outlineStyle } = getComputedStyle(element);
+				const { backgroundColor: ground } = getComputedStyle(element.closest(".baui-panel") ?? element);
+				return { edge: borderTopColor, fill: backgroundColor, ground, outlineStyle, ring: outlineColor };
+			});
+	for (const mode of themes) {
+		await openUI(page, h(Theme, { mode }, h(Panel, { variant: "hero" }, fields)), mode);
+		const [rest, invalid] = [await frame(0), await frame(1)];
+		expect(contrast(rest.edge, rest.ground), `Edge in ${mode}`).toBeGreaterThanOrEqual(3);
+		expect(invalid.outlineStyle).toBe("solid");
+		expect(contrast(invalid.ring, invalid.ground), `Error in ${mode}`).toBeGreaterThanOrEqual(3);
+		await page.getByLabel("Reply").focus();
+		const focused = await frame(0);
+		expect(focused.fill, `Focus in ${mode}`).not.toBe(rest.fill);
+		expect(contrast(focused.ring, focused.ground), `Focus ring in ${mode}`).toBeGreaterThanOrEqual(3);
 	}
 });

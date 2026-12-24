@@ -178,6 +178,8 @@
 }
 
 .baui-chat-log {
+	/* What it hides for the eye scrolls with the messages and adds no room below the page. */
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	max-block-size: 55dvh;
