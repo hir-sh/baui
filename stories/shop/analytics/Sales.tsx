@@ -1,15 +1,14 @@
 import * as Ui from "../../../src";
-import { type Range, revenue, spans } from "../data/stats";
+import { revenue, type Span, spans } from "../data/stats";
 import { Card, icon } from "../parts";
 import { SalesChart } from "../SalesChart";
 import { tell } from "../shop";
 import { useText } from "../text";
-import { rangeNames } from "../words";
 
-export const Sales = ({ range }: { range: Range }) => {
-	const { money, of, say } = useText();
-	const total = money(revenue(spans(range).now));
-	const time = of(rangeNames[range]);
+export const Sales = ({ span }: { span: Span }) => {
+	const { days, money, say } = useText();
+	const total = money(revenue(spans(span).now));
+	const time = days(span.from, span.to);
 	return (
 		<Card
 			action={
@@ -28,12 +27,7 @@ export const Sales = ({ range }: { range: Range }) => {
 			id="sales"
 			title={say("Sales over time", "المبيعات عبر الوقت")}
 		>
-			<SalesChart
-				range={range}
-				summary={say(`${total} in ${time}.`, `${total} خلال ${time}.`)}
-				valueLabel={say("Now", "الآن")}
-				legend
-			/>
+			<SalesChart range={span} summary={`${time}: ${total}`} valueLabel={say("Now", "الآن")} legend />
 		</Card>
 	);
 };

@@ -1,0 +1,52 @@
+.baui-period {
+	display: inline-flex;
+	max-inline-size: 100%;
+
+	& .baui-popover {
+		--baui-popover-size: 24rem;
+	}
+
+	/* Large text needs the room of the icon. */
+	& > .baui-action > .baui-icon {
+		@container (width < 10rem) {
+			display: none;
+		}
+	}
+
+	/* The words of the presets line up with the fields below, and their fills reach into the room around them. */
+	& ul {
+		margin-block-start: calc(-1 * var(--baui-space-8));
+		margin-inline: max(-1 * var(--baui-space-16), -4.2vw);
+		list-style: none;
+	}
+
+	& [aria-current] {
+		font-weight: var(--baui-weight-600);
+	}
+}
+
+/* Side by side when both days fit, and the button below them. On a phone each label stands beside its field instead, so
+   the panel is short enough to open below its button. Large text wraps the field below the label again. */
+.baui-period-days {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+	gap: var(--baui-gap);
+
+	& > .baui-field {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+
+		& > label {
+			min-inline-size: 3rem;
+		}
+
+		& > .baui-input {
+			flex: 1 1 9rem;
+		}
+	}
+
+	& > .baui-action {
+		grid-column: 1 / -1;
+	}
+}

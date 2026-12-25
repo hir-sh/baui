@@ -110,3 +110,23 @@ it("stops when the new types don't load, instead of accepting them", () => {
 	}));
 	expect(() => compareTypes(program, api, api, join(dist, "missing.d.ts"))).toThrow("missing.js");
 });
+
+it("lists no methods of the language for a type that can be text, and nothing for a function that takes one", () => {
+	writeFileSync(
+		entry,
+		`
+			export interface Dates { start: string }
+			export type Preset = "today" | "yesterday";
+			export type Period = string | Dates;
+			export declare const read: (period: Period) => Dates;
+		`,
+	);
+	const { exports } = inspectApi(dist, entry, undefined, ["lib.es5.d.ts"]).catalog;
+	expect(exports.map(({ name, properties }) => [name, properties.map((prop) => prop.name)])).toEqual([
+		["Dates", ["start"]],
+		["Period", []],
+		["Preset", []],
+		["read", []],
+	]);
+	expect(exports.find(({ name }) => name === "Period")?.type).toBe("string | Dates");
+});

@@ -4,7 +4,13 @@ import { type Channel, firstDay, type Order, sum } from "./order";
 import { orders } from "./orders";
 import { type Group, type Product, products } from "./products";
 
-const between = (from: number, to: number) => orders.filter(({ day }) => day >= from && day <= to);
+/** Days counted from today, both included: the last week goes from -6 to 0. */
+export interface Span {
+	from: number;
+	to: number;
+}
+
+const between = ({ from, to }: Span) => orders.filter(({ day }) => day >= from && day <= to);
 
 export const revenue = (list: readonly Order[]) => list.reduce((total, order) => total + order.total, 0);
 export const pieces = (list: readonly Order[]) =>
@@ -14,40 +20,50 @@ export const average = (list: readonly Order[]) => (list.length ? revenue(list) 
 /** How much more or less than before, as a share: 0.1 is 10% more. */
 export const change = (now: number, before: number) => (before ? now / before - 1 : 0);
 
-/**
- * The spans of time that the pages look back on, and the days in one step of their charts. All of them hold whole steps,
- * so no line ends in a drop. A year is 52 weeks and starts on the same weekday as the one before.
- */
-export const ranges = {
-	week: { days: 7, step: 1 },
-	fortnight: { days: 14, step: 1 },
-	month: { days: 28, step: 1 },
-	quarter: { days: 91, step: 7 },
-	year: { days: 364, step: 28 },
-} as const;
+/** The days that Home and the product pages look back on. A year is 52 weeks, so it starts on the same weekday as the one before. */
+const ranges = { week: 7, fortnight: 14, month: 28, year: 364 } as const;
 export type Range = keyof typeof ranges;
 
-/** The orders of a range, and those of as many days before it. */
-export const spans = (range: Range) => {
-	const { days } = ranges[range];
-	return { now: between(1 - days, 0), before: between(1 - 2 * days, -days) };
+const spanOf = (time: Range | Span) => (typeof time === "string" ? { from: 1 - ranges[time], to: 0 } : time);
+
+/** As many days, right before these. */
+const beforeOf = ({ from, to }: Span) => ({ from: 2 * from - to - 1, to: from - 1 });
+
+/** The orders of a time, and those of as many days before it. */
+export const spans = (time: Range | Span) => {
+	const span = spanOf(time);
+	return { now: between(span), before: between(beforeOf(span)) };
 };
 
 const byDay = Map.groupBy(orders, ({ day }) => day);
 
-/** One total for each step of days between the first and the last day. */
-export const series = (from: number, to: number, step = 1, measure = revenue) =>
-	Array.from({ length: Math.ceil((to - from + 1) / step) }, (_, index) => {
-		const start = from + index * step;
-		const days = Array.from({ length: step }, (_empty, offset) => byDay.get(start + offset) ?? []);
-		return { from: start, to: Math.min(start + step - 1, to), value: measure(days.flat()) };
+/** One total for each part of a span. The parts are as equal as whole days allow, so no line ends in a drop. */
+export const series = ({ from, to }: Span, parts: number, measure = revenue) => {
+	const edge = (part: number) => from + Math.round((part * (to - from + 1)) / parts);
+	return Array.from({ length: parts }, (_, index) => {
+		const [start, next] = [edge(index), edge(index + 1)];
+		const days = Array.from({ length: next - start }, (_empty, offset) => byDay.get(start + offset) ?? []);
+		return { from: start, to: next - 1, value: measure(days.flat()) };
 	});
+};
 
-/** The sales of a range step by step, each beside the same step of the time before. */
-export const salesOver = (range: Range) => {
-	const { days, step } = ranges[range];
-	const before = series(1 - 2 * days, -days, step);
-	return series(1 - days, 0, step).map((part, index) => ({ ...part, comparison: before[index]?.value ?? null }));
+/** A chart shows up to 31 days one by one, then up to 31 weeks, and anything longer in steps of four weeks. */
+const partsOf = ({ from, to }: Span) => {
+	const days = to - from + 1;
+	return Math.round(days / ([1, 7].find((step) => days <= 31 * step) ?? 28));
+};
+
+/** A line for a small chart. Single days jump too much for it. */
+export const trendLine = (span: Span, measure: (list: readonly Order[]) => number) => {
+	const days = span.to - span.from + 1;
+	return series(span, Math.min(partsOf(span), Math.ceil(days / 2)), measure).map(({ value }) => value);
+};
+
+/** The sales of a time step by step, each beside the same step of the time before. */
+export const salesOver = (time: Range | Span) => {
+	const span = spanOf(time);
+	const before = series(beforeOf(span), partsOf(span));
+	return series(span, partsOf(span)).map((part, index) => ({ ...part, comparison: before[index]?.value ?? null }));
 };
 
 const today = dateOf(0);
@@ -59,7 +75,7 @@ export const months = (count: number) =>
 	Array.from({ length: count }, (_, index) => {
 		const back = count - 1 - index;
 		const from = Math.max(monthStart(back), firstDay);
-		return { from, orders: between(from, back ? monthStart(back - 1) - 1 : 0) };
+		return { from, orders: between({ from, to: back ? monthStart(back - 1) - 1 : 0 }) };
 	});
 
 const tally = <Key>(entries: Iterable<readonly [Key, number]>) => {
@@ -119,7 +135,7 @@ export const weekly = (product: Product, weeks = 12) =>
 
 /** How many days the stock lasts when it sells as fast as in the last four weeks. */
 export const daysLeft = (product: Product, stock: number) => {
-	const { days } = ranges.month;
+	const days = ranges.month;
 	const perDay = sold(product, 1 - days, 0) / days;
 	return perDay ? Math.floor(stock / perDay) : Number.POSITIVE_INFINITY;
 };

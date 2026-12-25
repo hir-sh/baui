@@ -8,7 +8,7 @@ import { allNumbers } from "../words";
 export const Sales = ({ product }: { product: Product }) => {
 	const { count, day, days, of, say } = useText();
 	const trend = useTrend();
-	const weeks = series(-83, 0, 7, (list) =>
+	const weeks = series({ from: -83, to: 0 }, 12, (list) =>
 		list.reduce(
 			(total, { lines }) =>
 				total +

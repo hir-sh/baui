@@ -1,3 +1,4 @@
+import type { PeriodPreset } from "../../src";
 import type { Range } from "./data/stats";
 import type { Pair } from "./text";
 
@@ -27,9 +28,17 @@ export const rangeNames: Readonly<Record<Range, Pair>> = {
 	week: ["1 week", "أسبوع"],
 	fortnight: ["2 weeks", "أسبوعان"],
 	month: ["4 weeks", "٤ أسابيع"],
-	quarter: ["3 months", "٣ أشهر"],
 	year: ["1 year", "سنة"],
 };
+
+/** Periods that Analytics offers, by the names that periodDates knows. */
+export const periodNames = {
+	"last-7-days": ["Last 7 days", "آخر ٧ أيام"],
+	"last-30-days": ["Last 30 days", "آخر ٣٠ يومًا"],
+	"last-90-days": ["Last 90 days", "آخر ٩٠ يومًا"],
+	"month-to-date": ["This month", "هذا الشهر"],
+	"year-to-date": ["This year", "هذه السنة"],
+} as const satisfies Partial<Record<PeriodPreset, Pair>>;
 
 /** Opens the table below a chart. */
 export const allNumbers: Pair = ["Show all numbers", "عرض كل الأرقام"];

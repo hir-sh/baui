@@ -1,17 +1,13 @@
 import * as Ui from "../../../src";
 import type { Order } from "../data/order";
-import { average, change, type Range, ranges, returned, revenue, series, spans } from "../data/stats";
+import { average, change, returned, revenue, type Span, spans, trendLine } from "../data/stats";
 import { useTrend } from "../parts";
 import { useText } from "../text";
 
-export const Figures = ({ range }: { range: Range }) => {
+export const Figures = ({ span }: { span: Span }) => {
 	const { count, money, percent, say } = useText();
 	const trend = useTrend();
-	const { before, now } = spans(range);
-	const { days, step } = ranges[range];
-	// Single days jump too much for a line this small.
-	const line = (measure: (list: readonly Order[]) => number) =>
-		series(1 - days, 0, Math.max(step, 2), measure).map(({ value }) => value);
+	const { before, now } = spans(span);
 	const share = (list: readonly Order[]) => (list.length ? returned(list).length / list.length : 0);
 	const figures = [
 		{ id: "sales", label: say("Sales", "المبيعات"), measure: revenue, format: money, tone: "lavender" },
@@ -28,7 +24,12 @@ export const Figures = ({ range }: { range: Range }) => {
 	return figures.map(({ format, id, label, measure, tone }) => (
 		<Ui.BentoItem key={id} columns={3} narrow="half">
 			<Ui.Metric
-				chart={<Ui.Sparkline label={say(`${label} over time`, `${label} عبر الوقت`)} values={line(measure)} />}
+				chart={
+					<Ui.Sparkline
+						label={say(`${label} over time`, `${label} عبر الوقت`)}
+						values={trendLine(span, measure)}
+					/>
+				}
 				label={label}
 				tone={tone}
 				trend={trend(change(measure(now), measure(before)), id !== "returns")}

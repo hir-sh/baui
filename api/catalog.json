@@ -6654,6 +6654,225 @@
 			"element": "HTMLElement"
 		},
 		{
+			"name": "Period",
+			"runtime": false,
+			"description": "The name of a preset, or two days of its own.",
+			"type": "string | PeriodDates",
+			"properties": [],
+			"native": []
+		},
+		{
+			"name": "periodDates",
+			"runtime": true,
+			"description": "First and last day of a period from PeriodPicker, both included. Own dates come back in order. Unknown names and\nmalformed dates give undefined, so text from the address of a page is safe to pass. The second argument takes now, the\ncurrent wall-clock time, and weekStartsOn, from 0 for Sunday to 6 for Saturday.",
+			"signature": "(period: Period, { now, weekStartsOn }?: PeriodOptions | undefined) => PeriodDates | undefined",
+			"properties": [],
+			"native": []
+		},
+		{
+			"name": "PeriodDates",
+			"runtime": false,
+			"description": "First and last day of a period, both included, such as 2026-12-01 and 2026-12-14. Presets of minutes and hours give wall-clock times.",
+			"type": "PeriodDates",
+			"properties": [
+				{
+					"name": "start",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "end",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "PeriodPicker",
+			"runtime": true,
+			"description": "One button that opens periods to choose from and two native date fields. It is a GET form, so it works without\nscripts: a preset sends `?period=last-30-days`, two days send `?period-start=2026-12-01&period-end=2026-12-14`.",
+			"usage": {
+				"use": "A report about any stretch of time, such as the last 30 days or from one day to another.",
+				"instead": [
+					{
+						"name": "Select",
+						"when": "with variant=\"period\" when people never need days of their own."
+					},
+					{
+						"name": "Segmented",
+						"when": "for two to four periods that stay in view."
+					}
+				],
+				"tips": [
+					"Turn the choice into days with `periodDates`, on the server too. It gives undefined for anything it cannot read."
+				]
+			},
+			"signature": "({ children, className, defaultValue, icon, labels, max, min, name, onSubmit, onValueChange, presets, value, ...props }: PeriodPickerProps) => Element",
+			"properties": [
+				{
+					"name": "name",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Name of the preset in the sent form. The two days add -start and -end to it."
+				},
+				{
+					"name": "lang",
+					"optional": false,
+					"type": "string",
+					"description": "BCP 47 language for the chosen days on the button."
+				},
+				{
+					"name": "children",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Hidden fields that a sent form keeps, such as the chosen shop."
+				},
+				{
+					"name": "presets",
+					"optional": false,
+					"type": "readonly PeriodChoice[]",
+					"description": "Periods to offer, the most used first.",
+					"fields": [
+						{
+							"name": "value",
+							"optional": false,
+							"type": "string",
+							"description": "A name that periodDates turns into dates, such as \"last-30-days\", or one of your own."
+						},
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": "Visible text, such as \"Last 30 days\"."
+						}
+					]
+				},
+				{
+					"name": "labels",
+					"optional": false,
+					"type": "PeriodLabels",
+					"description": "Translated visible text and accessible names.",
+					"fields": [
+						{
+							"name": "name",
+							"optional": false,
+							"type": "string",
+							"description": "Name of the picker, such as \"Period\". Screen readers hear it before the chosen period, and it shows while none is chosen."
+						},
+						{
+							"name": "start",
+							"optional": false,
+							"type": "string",
+							"description": "Label of the first day, such as \"From\"."
+						},
+						{
+							"name": "end",
+							"optional": false,
+							"type": "string",
+							"description": "Label of the last day, such as \"To\"."
+						},
+						{
+							"name": "apply",
+							"optional": false,
+							"type": "string",
+							"description": "Text of the button that takes the two days, such as \"Show\"."
+						}
+					]
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "Period | undefined",
+					"description": "Chosen period: the value of a preset, or { start, end } with two ISO dates.",
+					"fields": [
+						{
+							"name": "start",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "end",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						}
+					]
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "Period | undefined",
+					"description": "Initial period when value is not controlled, such as the one in the page's address.",
+					"fields": [
+						{
+							"name": "start",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "end",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						}
+					]
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((period: Period) => void) | undefined",
+					"description": "Called with a preset's value or with two dates in order, instead of sending the form. Without it the form sends the choice to its action."
+				},
+				{
+					"name": "min",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "First and last day that people can choose, as ISO dates."
+				},
+				{
+					"name": "max",
+					"optional": true,
+					"type": "string | undefined",
+					"description": ""
+				},
+				{
+					"name": "icon",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Decorative icon at the start of the button."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 317, 318, 321, 322, 33, 323, 6, 13, 52, 49, 9, 56, 31, 26,
+				10, 14, 53, 18, 22, 0, 319, 320, 2, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41,
+				42, 43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72,
+				73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98,
+				99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120,
+				121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141,
+				142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162,
+				163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183,
+				184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204,
+				205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225,
+				226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246,
+				247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267,
+				268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLFormElement"
+		},
+		{
+			"name": "PeriodPreset",
+			"runtime": false,
+			"description": "Names that periodDates knows. \"last-week\" is the whole week before this one, \"week-to-date\" this one up to today.",
+			"type": "`last-${number}-months` | `last-${number}-weeks` | `last-${number}-days` | `last-${number}-hours` | `last-${number}-minutes` | \"last-month\" | \"last-year\" | \"last-quarter\" | \"last-week\" | \"month-to-date\" | \"year-to-date\" | \"quarter-to-date\" | \"week-to-date\" | \"today\" | \"yesterday\"",
+			"properties": [],
+			"native": []
+		},
+		{
 			"name": "Popover",
 			"runtime": true,
 			"description": "Match id to the button's popoverTarget. Auto mode supports Escape and outside clicks, and closes after a followed\nlink.",

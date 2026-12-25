@@ -1,11 +1,11 @@
 import * as Ui from "../../../src";
-import { bestSellers, type Range, spans } from "../data/stats";
+import { bestSellers, type Span, spans } from "../data/stats";
 import { Card, Thumb } from "../parts";
 import { useText } from "../text";
 
-export const Best = ({ range }: { range: Range }) => {
+export const Best = ({ span }: { span: Span }) => {
 	const { count, money, of, say } = useText();
-	const list = bestSellers(spans(range).now).slice(0, 8);
+	const list = bestSellers(spans(span).now).slice(0, 8);
 	return (
 		<Card
 			action={

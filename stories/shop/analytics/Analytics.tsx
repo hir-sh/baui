@@ -3,13 +3,13 @@ import { useState } from "react";
 import * as Ui from "../../../src";
 import { countries } from "../data/customers";
 import type { Order } from "../data/order";
-import { byCountry, firstOrders, type Range, spans } from "../data/stats";
+import { byCountry, firstOrders, spans } from "../data/stats";
 import { ChannelRing } from "../home/Sources";
-import { Card, PageHead } from "../parts";
-import { useText } from "../text";
-import { rangeNames } from "../words";
+import { Card } from "../parts";
+import { dayOf, iso, useText } from "../text";
 import { Best } from "./Best";
 import { Figures } from "./Figures";
+import { Head } from "./Head";
 import { Hours } from "./Hours";
 import { Goal, GroupsOverTime } from "./Months";
 import { Returns } from "./Returns";
@@ -55,39 +55,18 @@ const Countries = ({ list }: { list: readonly Order[] }) => {
 	);
 };
 
-const Head = ({ onChange, range }: { onChange: (range: Range) => void; range: Range }) => {
-	const { of, say } = useText();
-	return (
-		<PageHead
-			actions={
-				<Ui.Segmented
-					aria-label={say("Time", "الفترة")}
-					options={(["month", "quarter", "year"] as const).map((id) => ({
-						label: of(rangeNames[id]),
-						value: id,
-					}))}
-					value={range}
-					onValueChange={(next) => {
-						onChange(next === "month" || next === "year" ? next : "quarter");
-					}}
-				/>
-			}
-		>
-			{say("Analytics", "التحليلات")}
-		</PageHead>
-	);
-};
-
 export const Analytics = () => {
-	const [range, setRange] = useState<Range>("quarter");
-	const list = spans(range).now;
+	const [period, setPeriod] = useState<Ui.Period>("last-90-days");
+	const dates = Ui.periodDates(period, { now: iso(0) }) ?? { start: iso(-89), end: iso(0) };
+	const span = { from: dayOf(dates.start), to: dayOf(dates.end) };
+	const list = spans(span).now;
 	return (
 		<Ui.Stack>
-			<Head range={range} onChange={setRange} />
+			<Head period={period} onChange={setPeriod} />
 			<Ui.Bento>
-				<Figures range={range} />
+				<Figures span={span} />
 				<Ui.BentoItem columns={8} rows={2}>
-					<Sales range={range} />
+					<Sales span={span} />
 				</Ui.BentoItem>
 				<Ui.BentoItem columns={4} medium="full" mediumRows={1} rows={2}>
 					<Sources list={list} />
@@ -99,7 +78,7 @@ export const Analytics = () => {
 					<GroupsOverTime />
 				</Ui.BentoItem>
 				<Ui.BentoItem columns={8} rows={2}>
-					<Best range={range} />
+					<Best span={span} />
 				</Ui.BentoItem>
 				<Ui.BentoItem columns={4}>
 					<Returns list={list} />
@@ -108,7 +87,7 @@ export const Analytics = () => {
 					<Countries list={list} />
 				</Ui.BentoItem>
 				<Ui.BentoItem columns={12}>
-					<Hours range={range} />
+					<Hours span={span} />
 				</Ui.BentoItem>
 			</Ui.Bento>
 		</Ui.Stack>
