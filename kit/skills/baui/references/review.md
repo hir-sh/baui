@@ -24,6 +24,7 @@ Go through this before you say it is done. Fix each point in the composition, no
 | A `Panel` in a `Panel`                          | One `Panel` with a `Stack`, or a `List` with `variant="divided"` |
 | `Alert` for a number or good news               | `Metric`, `Tile`, `Toast` or a `count`                           |
 | A `Panel`, table or icon button without a name  | `aria-labelledby` with the id of its `Heading`, or `aria-label`  |
+| An `aria-label` without the words on the button | Begin with them: "Mark paid, Mia" on "Mark paid"                 |
 | Several entries in one table cell               | A row for each, a `List`, or an `EventCalendar` for a plan       |
 | A `Button` without `onClick`, a `Link` to `#`   | Do what the label says, or leave it out                          |
 | More than one `Heading level={1}`               | One. Panels start at level 2.                                    |

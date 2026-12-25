@@ -56,6 +56,32 @@ export const samples: Record<string, { wrong: string[]; fine: string[] }> = {
 			),
 		],
 	},
+	"other-name": {
+		wrong: [
+			'<Link aria-label="Order 12" href="/12">Details</Link>',
+			[
+				"<Button aria-label={`Mark $",
+				'{name} as paid`} variant="quiet" onClick={a}><Icon><Check /></Icon>Mark paid</Button>',
+			].join(""),
+			"<MenuItem aria-label={'Remove Mia'} onClick={a}>Delete</MenuItem>",
+			'<MenuLink aria-label={"All"} href="/all">Orders</MenuLink>',
+			'<Button aria-label="Log in" variant="quiet" onClick={a}>Login</Button>',
+		],
+		fine: [
+			'<Link aria-label="Order 12, details" href="/12">Details</Link>',
+			[
+				"<Button aria-label={`Mark paid, $",
+				'{name}`} variant="quiet" onClick={a}>\n\tMark\n\tpaid\n</Button>',
+			].join(""),
+			'<Button aria-label="Close" variant="quiet" onClick={a}><Icon><X /></Icon></Button>',
+			'<Button aria-label="Pause the music" variant="quiet" onClick={a}>{here ? "Stop" : "Go"}</Button>',
+			'<Button aria-label={title} variant="quiet" onClick={a}>Open</Button>',
+			'<Button aria-label={title || "All"} variant="quiet" onClick={a}>Open</Button>',
+			'<Button aria-label={"All" + title} variant="quiet" onClick={a}>Open</Button>',
+			'<Button variant="quiet" onClick={a}>Open</Button>',
+			'<Panel aria-label="Today">Nothing planned</Panel>',
+		],
+	},
 	"empty-action": {
 		wrong: [
 			'<Button variant="quiet" onClick={() => {}} />',
