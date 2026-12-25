@@ -89,9 +89,15 @@ export const recipes = {
 	detail: "export const Detail = () => <article />;\n",
 	inbox: "export const Messages = () => <section />;\n",
 	conversation: "export const Conversation = () => <article />;\n",
+	schedule: "export const Schedule = () => <section />;\n",
+	appointment: "export const VisitDrawer = () => <form />;\n",
+	report: "export const Report = () => <section />;\n",
+	figures: "export const Products = () => <table />;\n",
 	settings: `export const Settings = () => <Panel><Chart data={[]} /></Panel>;\n`,
 	landing: "export const Landing = () => <main />;\n",
 	pricing: "export const Prices = () => <section />;\n",
+	booking: "export const BookVisit = () => <main />;\n",
+	questions: "export const Service = () => <form />;\n",
 };
 
 const example = "export const WidgetExample = () => <Widget />;\n";

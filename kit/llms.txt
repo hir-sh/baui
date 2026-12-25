@@ -1,6 +1,6 @@
 # @hir-sh/baui
 
-> React 19 and TypeScript components for dashboards, record lists, inboxes, settings and landing pages in the Forma design language: native HTML first, accessible, light and dark, left-to-right and right-to-left.
+> React 19 and TypeScript components for dashboards, record lists, inboxes, schedules, reports, booking forms, settings and landing pages in the Forma design language: native HTML first, accessible, light and dark, left-to-right and right-to-left.
 
 Paths are relative to the package root in `node_modules/@hir-sh/baui`. Run the commands in a project that has the package installed. Each one prints compact text sized for a model's context.
 
@@ -28,7 +28,13 @@ Complete pages. The app pages import the frame.
 - [Detail](skills/baui/references/detail.tsx): a list beside the item that is open, with its actions, facts and history
 - [Inbox](skills/baui/references/inbox.tsx): the conversations, the open one and who it is with
 - [Conversation](skills/baui/references/conversation.tsx): messages by day, short answers and the person beside them, part of the inbox
+- [Schedule](skills/baui/references/schedule.tsx): a week by the hour with a color for each person
+- [Appointment](skills/baui/references/appointment.tsx): one visit in a drawer, and what to do when somebody is busy, part of the schedule
+- [Report](skills/baui/references/report.tsx): one period for every number, chart and table, each beside the days before
+- [Figures](skills/baui/references/figures.tsx): the days behind the report and the table that saves them as a file
 - [Settings](skills/baui/references/settings.tsx): grouped fields, switches and a save confirmation
 - [Landing](skills/baui/references/landing.tsx): a page for people who do not know the product
 - [Pricing](skills/baui/references/pricing.tsx): a voice, prices and questions, part of the landing page
+- [Booking](skills/baui/references/booking.tsx): a form for the public in steps, with a page that confirms it
+- [Questions](skills/baui/references/questions.tsx): the three steps of the booking
 - [Frame](skills/baui/references/frame.tsx): the sidebar and the phone dock around every app page

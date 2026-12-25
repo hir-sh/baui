@@ -14,9 +14,15 @@ export const recipeNames = [
 	"detail",
 	"inbox",
 	"conversation",
+	"schedule",
+	"appointment",
+	"report",
+	"figures",
 	"settings",
 	"landing",
 	"pricing",
+	"booking",
+	"questions",
 ];
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
