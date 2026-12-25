@@ -25,6 +25,7 @@ import { useState } from "react";
 import { icon } from "./frame";
 
 interface Message {
+	id: number;
 	day: string;
 	from: "customer" | "team";
 	text: string;
@@ -52,9 +53,9 @@ const Log = ({ talk: { messages, name } }: { talk: Talk }) => (
 	<ChatLog aria-label={`Messages with ${name}`} latestLabel="Newest message" followLatest>
 		{[...Map.groupBy(messages, ({ day }) => day)].flatMap(([day, said]) => [
 			<h3 key={day}>{day}</h3>,
-			...said.map(({ about, from, text, time }) => (
+			...said.map(({ about, from, id, text, time }) => (
 				<ChatMessage
-					key={`${day} ${time} ${text}`}
+					key={id}
 					attachments={
 						about && (
 							<Tile

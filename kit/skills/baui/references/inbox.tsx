@@ -22,7 +22,7 @@ import { Frame, icon } from "./frame";
 
 const toasts = createToasts();
 
-// Newest first. Conversations go back and forth over days, so write samples like that, or the page looks empty.
+// Newest first. Three keep this file short. Write six or more, with four to six messages over two days in the first ones, or the page looks empty.
 const start: Talk[] = [
 	{
 		id: "aylin",
@@ -36,11 +36,24 @@ const start: Talk[] = [
 		answers: ["It leaves today.", "Would you rather have your money back?"],
 		done: false,
 		messages: [
-			{ day: "Yesterday", from: "customer", text: "Hello, one of the pots arrived broken.", time: "16:58" },
-			{ day: "Yesterday", from: "team", text: "I am sorry about that. Is the other one fine?", time: "17:10" },
-			{ day: "Yesterday", from: "customer", text: "Yes, it stands by the window already.", time: "17:12" },
-			{ day: "Today", from: "team", text: "Good. Shall I send you a new one?", time: "09:02" },
 			{
+				id: 1,
+				day: "Yesterday",
+				from: "customer",
+				text: "Hello, one of the pots arrived broken.",
+				time: "16:58",
+			},
+			{
+				id: 2,
+				day: "Yesterday",
+				from: "team",
+				text: "I am sorry about that. Is the other one fine?",
+				time: "17:10",
+			},
+			{ id: 3, day: "Yesterday", from: "customer", text: "Yes, it stands by the window already.", time: "17:12" },
+			{ id: 4, day: "Today", from: "team", text: "Good. Shall I send you a new one?", time: "09:02" },
+			{
+				id: 5,
 				day: "Today",
 				from: "customer",
 				text: "Yes, please! It is this one.",
@@ -58,8 +71,9 @@ const start: Talk[] = [
 		answers: ["Yes, down to −5 °C.", "Better bring it in."],
 		done: false,
 		messages: [
-			{ day: "Monday", from: "team", text: "Your olive tree is on its way.", time: "15:30" },
+			{ id: 1, day: "Monday", from: "team", text: "Your olive tree is on its way.", time: "15:30" },
 			{
+				id: 2,
 				day: "Today",
 				from: "customer",
 				text: "It is here, thank you! Can it stay outside in winter?",
@@ -77,8 +91,8 @@ const start: Talk[] = [
 		answers: [],
 		done: false,
 		messages: [
-			{ day: "Yesterday", from: "customer", text: "Can I print the gift card myself?", time: "11:15" },
-			{ day: "Yesterday", from: "team", text: "Yes, the file is in your email.", time: "11:32" },
+			{ id: 1, day: "Yesterday", from: "customer", text: "Can I print the gift card myself?", time: "11:15" },
+			{ id: 2, day: "Yesterday", from: "team", text: "Yes, the file is in your email.", time: "11:32" },
 		],
 	},
 ];
@@ -92,6 +106,8 @@ interface ThreadsProps {
 	onSearch: (query: string) => void;
 	onShow: (show: string) => void;
 }
+
+const nothing: Record<string, string> = { done: "Nothing done yet.", open: "All answered." };
 
 // The list is 20rem wide, so two short options fit beside the title. The dot of unreadLabel marks who waits. A badge for it would repeat on most rows and stand out on none.
 const Threads = ({ current, onOpen, onSearch, onShow, query, show, talks }: ThreadsProps) => (
@@ -118,7 +134,7 @@ const Threads = ({ current, onOpen, onSearch, onShow, query, show, talks }: Thre
 				onSearch(currentTarget.value);
 			}}
 		/>
-		<Inbox aria-label="Conversations" empty={query === "" ? "All answered." : `Nothing about “${query}”.`}>
+		<Inbox aria-label="Conversations" empty={query === "" ? nothing[show] : `Nothing about “${query}”.`}>
 			{talks.map((talk) => (
 				<InboxThread
 					key={talk.id}
@@ -155,7 +171,9 @@ export const Messages = () => {
 		setTalks((all) => all.map((item) => (item.id === id ? { ...item, ...part } : item)));
 	};
 	const send = ({ id, messages }: Talk, text: string) => {
-		change(id, { messages: [...messages, { day: "Today", from: "team", text, time: "10:30" }] });
+		change(id, {
+			messages: [...messages, { id: messages.length + 1, day: "Today", from: "team", text, time: "10:30" }],
+		});
 	};
 	const finish = ({ done, id }: Talk) => {
 		const onAction = () => {
