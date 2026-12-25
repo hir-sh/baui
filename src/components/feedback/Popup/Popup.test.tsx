@@ -57,6 +57,21 @@ it("closes after a press on an icon that a web component draws inside a link", (
 	expect(hidePopover).toHaveBeenCalledOnce();
 });
 
+it("works on a page with a form that is named like a method", () => {
+	const { hidePopover } = show();
+	// Browsers make every form with a name a property of the document, which the path of a press ends with.
+	Object.assign(document, { matches: document.createElement("form") });
+	const failed = vi.fn((event: Event) => {
+		event.preventDefault();
+	});
+	window.addEventListener("error", failed);
+	fireEvent.click(screen.getByText("Refresh"));
+	window.removeEventListener("error", failed);
+	expect(failed).not.toHaveBeenCalled();
+	expect(hidePopover).not.toHaveBeenCalled();
+	Reflect.deleteProperty(document, "matches");
+});
+
 it("stays open for buttons and for links that open somewhere else", () => {
 	const { hidePopover } = show();
 	for (const name of ["New tab", "Export", "Refresh"]) {

@@ -58,6 +58,12 @@ test("a title that an app puts beside its own close button starts as high as a f
 	};
 	const framed = await top(h(Dialog, { closeLabel: "Close", heading: "New photos", open: true }, "Text"));
 	expect(await top(h(Dialog, { open: true }, own, "Text"))).toBeCloseTo(framed, 0);
+	const line = await bounds(page.locator(".baui-cluster"));
+	await openUI(page, h(Dialog, { "aria-label": "Photos", open: true }, h("p", null, "Text"), own), colorScheme);
+	const button = await bounds(page.getByRole("button", { name: "Close" }));
+	const lower = await bounds(page.locator(".baui-cluster"));
+	expect(lower.height, "Below other content the button keeps its room").toBeCloseTo(button.height, 0);
+	expect(line.height).toBeLessThan(lower.height);
 });
 
 test("a framed form starts at its first field, unless that is out of view", async ({ colorScheme, page }) => {

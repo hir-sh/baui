@@ -79,8 +79,8 @@
 .baui-dialog .baui-cluster:where(:has(> :is(h1, h2, h3, h4)):has(> .baui-icon-button:last-child)) {
 	flex-wrap: nowrap;
 
-	/* The button is taller than the title and reaches above it, as the one of the frame does. */
-	& > .baui-icon-button {
+	/* At the top the button is taller than the title and reaches above it, as the one of the frame does. */
+	&:where(:first-child) > .baui-icon-button {
 		margin-block: calc((var(--baui-tight) * var(--baui-text-heading) - var(--baui-target)) / 2);
 	}
 }

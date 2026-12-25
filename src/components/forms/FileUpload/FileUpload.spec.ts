@@ -10,6 +10,7 @@ import { buildSync } from "esbuild";
 import { createElement as h } from "react";
 
 import Field from "@/components/forms/Field";
+import Input from "@/components/forms/Input";
 
 import FileUpload from "./FileUpload";
 
@@ -153,4 +154,15 @@ test("file names and sizes stay whole on a phone at 200% text", async ({ colorSc
 	expect(await brokenWords(rows)).toEqual([]);
 	const [row, text] = await Promise.all([bounds(rows), bounds(rows.locator("div").first())]);
 	expect(text.left - row.left, "The text has the same room on both sides").toBeCloseTo(row.right - text.right, 0);
+});
+
+test("a native file field is as high as its button needs", async ({ colorScheme, page }) => {
+	await openUI(page, h(Input, { "aria-label": "Receipt", type: "file" }), colorScheme);
+	const field = page.getByLabel("Receipt");
+	const height = async () => (await bounds(field)).height;
+	const usual = await height();
+	await field.evaluate((input) => {
+		input.style.lineHeight = "inherit";
+	});
+	expect(usual, "Its line is no taller than the text around it").toBeCloseTo(await height(), 0);
 });

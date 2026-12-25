@@ -31,7 +31,9 @@ const plain = ({ altKey, ctrlKey, metaKey, shiftKey }: Press) => ![altKey, ctrlK
 
 const followed = 'a[href]:not([download]):is(:not([target]), [target=""], [target="_self" i])';
 
-const isElement = (node: object): node is Pick<Element, "matches"> => "matches" in node;
+const isElement = (node: object): node is Pick<Element, "matches"> =>
+	// The path ends with the document and the window, where a form with such a name is a property too.
+	"matches" in node && typeof node.matches === "function";
 
 /**
  * Whether a click leaves the page through a link, also when a router changes the page in place. What stands over the
