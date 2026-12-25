@@ -13,6 +13,7 @@ export { default as Chart } from "./components/charts/Chart";
 export { default as ChartLegend } from "./components/charts/ChartLegend";
 export { default as Heatmap } from "./components/charts/Heatmap";
 export { default as Sparkline } from "./components/charts/Sparkline";
+export { default as StatusHistory } from "./components/charts/StatusHistory";
 export { default as Badge } from "./components/data/Badge";
 export { default as Calendar } from "./components/data/Calendar";
 export { default as DataTable } from "./components/data/DataTable";

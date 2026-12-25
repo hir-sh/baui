@@ -31,3 +31,17 @@ export const travel = (country: Country, day: number, minutes: number) => {
 	const leaves = nextWorkday(minutes < 14 * 60 ? day : day + 1);
 	return { leaves, arrives: later(leaves, shipping[country].days) };
 };
+
+// The days the courier was late, in minutes, and the one day nobody came.
+const delays = new Map<number, number | undefined>([
+	[-17, 25],
+	[-48, undefined],
+	[-49, 40],
+	[-96, 15],
+]);
+
+/** Every pickup since a day, with how many minutes late it was. */
+export const pickups = (from: number) =>
+	Array.from({ length: -from }, (_, index) => from + index)
+		.filter(isWorkday)
+		.map((day) => ({ day, minutes: delays.has(day) ? delays.get(day) : 0 }));
