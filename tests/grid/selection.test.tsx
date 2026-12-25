@@ -118,6 +118,17 @@ it("keeps the focus in the grid when the bar leaves and no row is left to pick",
 	expect(spoken(), "The checkbox is off without rows").toHaveFocus();
 });
 
+it("moves the focus once, only when the bar leaves with it, and without scrolling", async () => {
+	const { update, user } = setup({ ...picking, defaultSelected: ["1"] });
+	expect(document.body, "At the start").toHaveFocus();
+	const focus = vi.spyOn(box("Pick this page"), "focus");
+	await user.click(press("Clear"));
+	expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+	box("Pick 2").focus();
+	update({ ...picking, rows: [...rows] });
+	expect(box("Pick 2"), "After the next change").toHaveFocus();
+});
+
 it("keeps rows picked while others load", () => {
 	const { update } = setup({ ...picking, defaultSelected: ["2"] });
 	update({ ...picking, "aria-busy": true });
