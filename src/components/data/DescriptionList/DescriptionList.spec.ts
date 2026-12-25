@@ -69,24 +69,32 @@ test("amounts end in one line at the edge of the list", async ({ colorScheme, pa
 	expect(shipping.left).toBeGreaterThan(subtotal.left);
 });
 
-test("a link takes as much room as text and can be pressed above and below its line", async ({ colorScheme, page }) => {
+test("a link takes as much room as text, and links keep their own press area", async ({ colorScheme, page }) => {
+	const phone = (number: string) => h("dd", { key: number }, h(Link, { href: `#${number}` }, number));
 	const contact = h(
 		DescriptionList,
 		{ "aria-label": "Contact", style: { maxWidth: "18rem" } },
-		h("div", null, h("dt", null, "Bike"), h("dd", null, "City bike")),
-		h("div", null, h("dt", null, "Phone"), h("dd", null, h(Link, { href: "#call" }, "+1 503 555 0142"))),
-		h("div", null, h("dt", null, "Plan"), h("dd", null, "Yearly")),
+		pair("Bike", "City bike"),
+		h("div", null, h("dt", null, "Email"), h("dd", null, h(Link, { href: "#mail" }, "leila@example.com"))),
+		h("div", null, h("dt", null, "Phone"), phone("503-555-0142"), phone("503-555-0143")),
+		pair("Plan", "Yearly"),
 	);
 	await openUI(page, contact, colorScheme);
 	const details = page.getByRole("definition");
 	const [text, link] = [await bounds(details.nth(0)), await bounds(details.nth(1))];
 	expect(Math.abs(link.bottom - link.top - (text.bottom - text.top))).toBeLessThan(2);
-	const { bottom, left, top } = await textBounds(page.getByRole("link"));
-	await page.mouse.click(left + 8, top - 6);
-	await expect(page).toHaveURL(/#call$/u);
-	await page.evaluate(() => {
-		location.hash = "";
-	});
-	await page.mouse.click(left + 8, bottom + 6);
-	await expect(page).toHaveURL(/#call$/u);
+	for (const target of await page.getByRole("link").all()) {
+		const height = await target.evaluate((element) => {
+			const line = element.getBoundingClientRect();
+			const hits = (offset: number) =>
+				document.elementFromPoint(line.left + 8, line.top + line.height / 2 + offset) === element;
+			const reach = Array.from({ length: 61 }, (_, index) => index - 30).filter(hits);
+			return Math.max(...reach) - Math.min(...reach);
+		});
+		// The first and the last whole pixel of 44 are 43 apart, or 42 when the edges lie between two pixels.
+		expect(height).toBeGreaterThanOrEqual(42);
+	}
+	const { bottom, left } = await textBounds(page.getByRole("link").nth(1));
+	await page.mouse.click(left + 8, bottom - 2);
+	await expect(page).toHaveURL(/#503-555-0142$/u);
 });
