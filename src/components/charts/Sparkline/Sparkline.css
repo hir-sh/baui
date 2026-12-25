@@ -14,6 +14,10 @@
 
 	&[data-tone] {
 		stroke: var(--baui-tone-solid);
+
+		:where(.baui-panel[data-variant="hero"]) & {
+			stroke: color-mix(in oklab, var(--baui-tone-solid), var(--baui-accent-ink) var(--baui-chart-lift));
+		}
 	}
 
 	&:dir(rtl) {

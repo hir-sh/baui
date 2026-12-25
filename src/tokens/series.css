@@ -17,6 +17,9 @@
 	--baui-chart-ground: initial;
 	--baui-chart-main: initial;
 	--baui-chart-rest: initial;
+
+	/* How far every other series moves toward the ink of the accent, so it reaches 3:1 there and keeps its hue. */
+	--baui-chart-lift: 0%;
 }
 
 /* A panel inside a hero panel has the colors of the page again. */
@@ -24,12 +27,14 @@
 	--baui-chart-ground: initial;
 	--baui-chart-main: initial;
 	--baui-chart-rest: initial;
+	--baui-chart-lift: 0%;
 }
 
 :where(.baui-panel[data-variant="hero"]) {
 	--baui-chart-ground: color-mix(in srgb, var(--baui-accent-ink) 12%, var(--baui-accent));
 	--baui-chart-main: var(--baui-accent-ink);
 	--baui-chart-rest: color-mix(in srgb, var(--baui-accent-ink) 70%, var(--baui-accent));
+	--baui-chart-lift: 64%;
 }
 
 /*
@@ -41,7 +46,8 @@
 	--baui-chart-series: var(--baui-chart-main, var(--baui-primary));
 
 	&:where([data-tone]) {
-		--baui-chart-series: var(--baui-tone-solid);
+		--baui-chart-tone: var(--baui-tone-solid);
+		--baui-chart-series: var(--baui-chart-tone);
 	}
 
 	&:where([data-tone="lavender"]) {
@@ -49,19 +55,19 @@
 	}
 
 	&:where([data-tone="peach"]) {
-		--baui-chart-series: var(--baui-secondary);
+		--baui-chart-tone: var(--baui-secondary);
 	}
 
 	&:where([data-tone="sky"]) {
-		--baui-chart-series: var(--baui-chart-sky);
+		--baui-chart-tone: var(--baui-chart-sky);
 	}
 
 	&:where([data-tone="mint"]) {
-		--baui-chart-series: var(--baui-chart-mint);
+		--baui-chart-tone: var(--baui-chart-mint);
 	}
 
 	&:where([data-tone="red"]) {
-		--baui-chart-series: var(--baui-chart-red);
+		--baui-chart-tone: var(--baui-chart-red);
 	}
 
 	&:where([data-tone="gray"]) {
@@ -69,7 +75,11 @@
 	}
 
 	&:where([data-tone="green"]) {
-		--baui-chart-series: var(--baui-tone-ink);
+		--baui-chart-tone: var(--baui-tone-ink);
+	}
+
+	&:where(.baui-panel[data-variant="hero"] [data-tone]:not([data-tone="lavender"], [data-tone="gray"])) {
+		--baui-chart-series: color-mix(in oklab, var(--baui-chart-tone), var(--baui-accent-ink) var(--baui-chart-lift));
 	}
 }
 
