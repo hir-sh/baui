@@ -11,7 +11,8 @@ import {
 import { classes } from "@/shared/classes";
 import { rove, rowSteps } from "@/shared/rove";
 
-interface TabItem {
+/** One tab with its panel. */
+export interface TabItem {
 	/** Stable value reported by onValueChange. */
 	id: string;
 	/** Short visible name of the view, such as Shipping. */

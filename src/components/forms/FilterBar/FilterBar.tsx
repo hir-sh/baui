@@ -5,7 +5,8 @@ import Link from "@/components/actions/Link";
 import Tag from "@/components/data/Tag";
 import { classes } from "@/shared/classes";
 
-interface AppliedFilter {
+/** One active filter in a FilterBar, shown as a chip that people can remove. */
+export interface AppliedFilter {
 	/** Stable key passed to onRemove. */
 	id: string;
 	/** Visible chip text, such as "Status: Late". */

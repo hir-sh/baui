@@ -47,15 +47,18 @@ export const catalog = (entries: Entry[]) => {
 				description,
 			}),
 		);
+		const names = new Set(properties.filter((prop) => !prop.native).map((prop) => prop.name));
+		// Native props also differ in their type between variants. They say nothing about what goes together.
+		const said = ({ name, type }: Field) => names.has(name) || !/^(?:React|Keyboard)EventHandler</u.test(type);
 		const own = properties
-			.filter((prop) => !prop.native)
+			.filter((prop) => names.has(prop.name))
 			.map(({ description, fields, name, optional, type, variants }) => ({
 				name,
 				optional,
 				type,
 				description,
 				fields,
-				variants,
+				variants: variants?.map((variant) => variant.filter(said)),
 			}));
 		return { ...entry, properties: own, native, element };
 	});

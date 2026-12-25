@@ -1,31 +1,14 @@
 // @vitest-environment node
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { afterAll, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
-import { inspectApi } from "../../tools/package/api.ts";
 import { checkBreaking } from "../../tools/package/release.ts";
 import { enforceSize, measure } from "../../tools/package/size.ts";
-
-const cwd = mkdtempSync(join(tmpdir(), "package-test-"));
-afterAll(() => {
-	rmSync(cwd, { recursive: true, force: true });
-});
-
-const name = "sample";
-const root = join(cwd, "node_modules", name);
-const dist = join(root, "dist");
-const manifest = join(root, "package.json");
-const entry = join(dist, "index.d.ts");
-mkdirSync(dist, { recursive: true });
-writeFileSync(manifest, JSON.stringify({ type: "module", sideEffects: false, exports: "./dist/index.js" }));
-
-// These fixtures use only basic types, and the small library loads fast. The packed React consumer checks the full one.
-const inspectSample = (file: string, previous?: string) => inspectApi(dist, file, previous, ["lib.es5.d.ts"]);
+import { cwd, dist, entry, inspectSample, manifest, name } from "./sample.ts";
 
 it("follows re-exports and compares public types, including removed optional members", () => {
 	const consumer = join(cwd, "sample.mts");
@@ -63,89 +46,6 @@ it("follows re-exports and compares public types, including removed optional mem
 			properties: [expect.objectContaining({ name: "locale", optional: true, description: "Language tag." })],
 		}),
 	);
-});
-
-it("reads when to use a component from the tags of its comment", () => {
-	writeFileSync(entry, `export { default as Player } from './player.js';`);
-	writeFileSync(
-		join(dist, "player.d.ts"),
-		`
-			/**
-			 * Plays a file.
-			 *
-			 * @use A recording to
-			 * listen to.
-			 * @instead Video when there is a picture.
-			 * @tip Keep it short.
-			 */
-			declare const Player: () => void;
-			export default Player;
-		`,
-	);
-	expect(inspectSample(entry).catalog.exports).toEqual([
-		expect.objectContaining({
-			description: "Plays a file.",
-			usage: {
-				use: "A recording to listen to.",
-				instead: [{ name: "Video", when: "when there is a picture." }],
-				tips: ["Keep it short."],
-			},
-		}),
-	]);
-});
-
-it("names the component whose notes miss their first line", () => {
-	writeFileSync(entry, `export { default as Player } from './player.js';`);
-	writeFileSync(
-		join(dist, "player.d.ts"),
-		`/** @tip Keep it short. */ declare const Player: () => void; export default Player;`,
-	);
-	expect(() => inspectSample(entry)).toThrow("Add an @use tag to the comment of Player.");
-});
-
-it("shows nested fields and valid prop combinations through a named re-export", () => {
-	writeFileSync(entry, `export { default as Player } from './player.js';`);
-	writeFileSync(
-		join(dist, "player.d.ts"),
-		`
-			interface Sample { value: number; label?: string }
-			type Track = { src: string; language: string };
-			type Series =
-				| { data: readonly (Sample & { extra: number })[]; title: string }
-				| { data: readonly (Sample & { extra?: never })[]; title?: never };
-			type Mark = { at: number } | { at: number; tone: string } | { at: number; tone: "muted" };
-			declare const Player: (props: Series & { captions: Track; marks: readonly Mark[] }) => void;
-			export default Player;
-		`,
-	);
-	const { catalog } = inspectSample(entry);
-	expect(catalog.exports.map((item) => item.name)).toEqual(["Player"]);
-	const properties = catalog.exports.flatMap((item) => item.properties);
-	expect(properties.find((prop) => prop.name === "captions")?.fields).toMatchObject([
-		{ name: "src", type: "string", optional: false },
-		{ name: "language", type: "string", optional: false },
-	]);
-	// A field that only some types of a union have shows once.
-	const marks = properties.find((prop) => prop.name === "marks");
-	expect(marks?.fields?.map((field) => field.name)).toEqual(["at", "tone"]);
-	const data = properties.find((prop) => prop.name === "data");
-	expect(data?.fields).toMatchObject([
-		{ name: "value", type: "number", optional: false },
-		{ name: "label", optional: true },
-		{ name: "extra", optional: true },
-	]);
-	const variants = properties.find((prop) => prop.name === "title")?.variants;
-	expect(variants).toMatchObject([
-		[
-			{ name: "data", type: "readonly (Sample & { extra: number; })[]" },
-			{ name: "title", type: "string", optional: false },
-		],
-		[
-			{ name: "data", type: "readonly (Sample & { extra?: never; })[]" },
-			{ name: "title", type: "never", optional: true },
-		],
-	]);
-	expect(data?.variants).toEqual(variants);
 });
 
 it("allows partial searches but requires an exact component for a prop lookup", () => {

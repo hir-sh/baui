@@ -8,7 +8,8 @@ import { classes } from "@/shared/classes";
 import { rowSteps } from "@/shared/rove";
 import type { ChartProps } from "@/types/chart";
 
-interface HeatmapRow {
+/** One row of a Heatmap with an amount for each column. */
+export interface HeatmapRow {
 	/** Unique name of the row, e.g. "Monday". It names a column of the values table. */
 	label: string;
 	/** Short text beside the cells in place of the label. Two or three letters, e.g. "Mon", fit above the narrow columns on phones. */

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+/** One result of a CommandPalette: a page to open or an action to run. */
 export interface CommandItem {
 	/** Unique within its group. onSelect receives it. */
 	id: string;
@@ -15,6 +16,7 @@ export interface CommandItem {
 	keywords?: readonly string[];
 }
 
+/** Results of a CommandPalette under one heading. */
 export interface CommandGroup {
 	/** Visible heading for the results below it, such as "Pages". */
 	label: string;

@@ -7,7 +7,8 @@ import { type PlotSeries, plotted, type SeriesTone, sum } from "@/shared/charts/
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
 
-interface BreakdownItem {
+/** One part of the whole in a Breakdown. */
+export interface BreakdownItem {
 	/** Unique name of the part, e.g. "Online store". */
 	label: string;
 	/** Decorative picture or icon beside a ranked part, e.g. <img alt="" src={photo} />. */
