@@ -27,7 +27,7 @@
 	corner-shape: var(--baui-card-shape);
 
 	/* A large title needs room around it, too. */
-	&:where(:has(> .baui-stack > .baui-heading[data-size="display"])) {
+	&:where(:has(.baui-heading[data-size="display"])) {
 		padding-block: var(--baui-space-display);
 	}
 

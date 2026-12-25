@@ -21,8 +21,9 @@ const busy = { "aria-busy": true, "aria-disabled": true, onClick: ignore } as co
  * @instead IconButton for an action whose symbol everyone knows.
  * @instead Switch to turn a setting on or off.
  * @instead Segmented to change between views of the same content.
- * @tip Use one `primary` per page, dialog or tile, for the step most people take next. Use `secondary` for the
- * choice beside it, `quiet` for extras in panels and rows, and `danger` only for the step that deletes something.
+ * @tip Use one `primary` per page, dialog or tile, for the step most people take next. Without a `variant` a Button is
+ * `primary`, so write `secondary` for the choice beside it, `quiet` for extras in panels and rows, and `danger` only for
+ * the step that deletes something.
  * @tip Start the label with a verb and name the thing: "Send invoice", not "OK" or "Submit".
  * @tip Set `loading` while it works, so nobody presses twice.
  */

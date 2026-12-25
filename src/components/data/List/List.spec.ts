@@ -37,6 +37,17 @@ test("cards stand apart and divided rows touch", async ({ colorScheme, page }) =
 	expect(footer.top).toBeGreaterThan((await bounds(cards.nth(2))).bottom);
 });
 
+test("the title of divided rows starts at the edge with their text", async ({ colorScheme, page }) => {
+	const list = h(
+		List,
+		{ heading: "Bought before", headingLevel: 2, variant: "divided" },
+		h(ListItem, { title: "Olive tree" }),
+	);
+	await openUI(page, h(Panel, null, list), colorScheme);
+	const title = await textBounds(page.getByText("Bought before"));
+	expect(title.left).toBeCloseTo((await textBounds(page.getByText("Olive tree"))).left, 0);
+});
+
 const again = (title: string) => h(Button, { variant: "secondary" }, `Run ${title} again`);
 
 test("a divided row fills past its text when hovered, without making the page wider", async ({ colorScheme, page }) => {

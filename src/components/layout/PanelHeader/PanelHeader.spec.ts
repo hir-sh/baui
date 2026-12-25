@@ -6,6 +6,7 @@ import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
+import Badge from "@/components/data/Badge";
 import Field from "@/components/forms/Field";
 import Input from "@/components/forms/Input";
 import Heading from "@/components/foundations/Heading";
@@ -13,6 +14,7 @@ import Icon from "@/components/foundations/Icon";
 import Cluster from "@/components/layout/Cluster";
 import Grid from "@/components/layout/Grid";
 import Panel from "@/components/layout/Panel";
+import Avatar from "@/components/media/Avatar";
 
 import PanelHeader from "./PanelHeader";
 
@@ -52,6 +54,23 @@ const panels = {
 	),
 	"Wrapped subtitle": h(PanelHeader, { subtitle: long }, h(Heading, null, "Revenue")),
 };
+
+test("a subtitle stays beside its title and a control ends the row", async ({ colorScheme, page }) => {
+	const title = h(Heading, null, "Sales");
+	const action = h(Button, { variant: "secondary" }, "Export");
+	await openUI(
+		page,
+		h(Panel, { "aria-label": "Sales" }, h(PanelHeader, { subtitle: "Week" }, title, action)),
+		colorScheme,
+	);
+	const panel = page.getByRole("region", { name: "Sales" });
+	const subtitle = await textBounds(panel.getByText("Week"));
+	expect(subtitle.left).toBeGreaterThan((await textBounds(panel.getByRole("heading"))).right);
+	const button = await bounds(panel.getByRole("button"));
+	expect(button.left).toBeGreaterThan(subtitle.right);
+	const [header, end] = [await bounds(panel.locator("header")), button.right];
+	expect(header.right - end).toBeCloseTo(0, 0);
+});
 
 test("titles share one line with or without a subtitle, a link or an action", async ({ colorScheme, page }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
@@ -155,4 +174,19 @@ test("a quiet button's icon ends on the panel's edge, and a filled one keeps its
 		const add = await bounds(page.getByRole("button", { name: "Add" }));
 		expect((await bounds(page.getByText("3 orders"))).top - add.bottom).toBeGreaterThanOrEqual(8);
 	}
+});
+
+test("a subtitle follows a title with an avatar before it and a badge after it", async ({ colorScheme, page }) => {
+	const title = [
+		h(Avatar, { alt: "", key: "face", name: "Aylin Kaya" }),
+		h(Heading, { key: "name" }, "Aylin Kaya"),
+		h(Badge, { key: "state" }, "Open"),
+	];
+	await openUI(page, h(Panel, { "aria-label": "Order" }, h(PanelHeader, { subtitle: "Today" }, title)), colorScheme);
+	const name = await textBounds(page.getByRole("heading", { name: "Aylin Kaya" }));
+	const badge = await bounds(page.getByText("Open", { exact: true }));
+	const subtitle = await textBounds(page.getByText("Today"));
+	expect(badge.left).toBeGreaterThan(name.right);
+	expect(subtitle.left).toBeGreaterThan(badge.right);
+	expect(subtitle.left - name.right).toBeLessThan(120);
 });

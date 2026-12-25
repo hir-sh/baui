@@ -115,7 +115,7 @@ test("a card with a button at its end keeps its badge and its picture small, its
 	const logo = h("img", { alt: "Solo logo", src: `data:image/svg+xml,${encodeURIComponent(drawing)}` });
 	const cards = [
 		card("Solo", {}, logo, h(Badge, null, "New"), h("p", null, "Five invoices")),
-		card("Team", { align: "center" }, h("p", null, "Shared clients")),
+		card("Team", { align: "center" }, h(Badge, null, "Popular"), h("p", null, "Shared clients")),
 		card("Code", { rowAt: "sm" }, h(Input, { "aria-label": "Voucher" })),
 	];
 	await page.setViewportSize({ width: 1300, height: 700 });
@@ -130,6 +130,9 @@ test("a card with a button at its end keeps its badge and its picture small, its
 	const text = await textBounds(page.getByText("Shared clients"));
 	expect((button.left + button.right) / 2).toBeCloseTo(center, 0);
 	expect((text.left + text.right) / 2).toBeCloseTo(center, 0);
+	const badge = await bounds(page.getByText("Popular"));
+	expect((badge.left + badge.right) / 2).toBeCloseTo(center, 0);
+	expect(badge.width).toBeLessThan(120);
 	expect(button.width).toBeLessThan((solo?.width ?? 0) / 2);
 	const field = await bounds(page.getByRole("textbox", { name: "Voucher" }));
 	expect((await bounds(page.getByRole("button", { name: "Choose Code" }))).left).toBeGreaterThan(field.right);

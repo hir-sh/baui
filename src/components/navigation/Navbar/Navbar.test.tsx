@@ -48,3 +48,17 @@ test("empty brand and footer slots add no wrappers", () => {
 	expect(nav.firstElementChild).toHaveClass("baui-navbar-links");
 	expect(nav.firstElementChild).toContainElement(screen.getByRole("link", { name: "Home" }));
 });
+
+test("more ends the links with a button for a popover", () => {
+	const { rerender } = render(
+		<Navbar aria-label="Every day" more={{ label: "More", target: "pages-panel" }}>
+			<a href="/">Home</a>
+		</Navbar>,
+	);
+	const more = screen.getByRole("button", { name: "More" });
+	expect(more).toHaveAttribute("popovertarget", "pages-panel");
+	expect(more).toHaveAttribute("type", "button");
+	expect(screen.getByRole("link", { name: "Home" }).nextElementSibling).toContainElement(more);
+	rerender(<Navbar aria-label="Every day" />);
+	expect(more).not.toBeInTheDocument();
+});

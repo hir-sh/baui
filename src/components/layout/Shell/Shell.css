@@ -72,6 +72,17 @@
 	}
 
 	@media (width < 39rem) {
+		/* A bar with a button for the drawer needs no menu button, so the page starts at the top. ActionBar.css brings the
+		   menu button back where its bar takes the place of the dock. */
+		&:where(:has(> .baui-navbar:not([hidden]) button[popovertarget$="-panel"])) {
+			--baui-menu: 0;
+			--baui-menu-display: none;
+		}
+
+		& .baui-sidebar-open {
+			display: var(--baui-menu-display, inline-flex);
+		}
+
 		/* A sidebar Navbar stacks above the page. */
 		&:has(> .baui-navbar:is([data-position="sidebar"], [data-position="auto-sidebar"])) {
 			display: block;
@@ -83,12 +94,12 @@
 		}
 
 		&:has(> .baui-sidebar) > .baui-sidebar + header {
-			grid-area: 1 / 2;
+			grid-area: 1 / calc(1 + var(--baui-menu, 1)) / auto / -1;
 		}
 
-		/* Without that header the button stands alone, clear of the page below it. */
+		/* Without that header the menu button stands alone, clear of the page below it. */
 		&:has(> .baui-sidebar) > .baui-sidebar:has(+ :not(header)) {
-			margin-block-end: var(--baui-gap);
+			margin-block-end: calc(var(--baui-menu, 1) * var(--baui-gap));
 		}
 	}
 

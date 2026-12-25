@@ -44,6 +44,8 @@
 		)
 	) {
 		--baui-shell-bottom: calc(6rem + env(safe-area-inset-bottom));
+		--baui-menu: initial;
+		--baui-menu-display: initial;
 
 		& .baui-navbar:where([data-position="auto"], [data-position="auto-sidebar"], [data-position="bottom"]) {
 			display: none;

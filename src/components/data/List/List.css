@@ -71,6 +71,11 @@
 		font: var(--baui-weight-560) var(--baui-text-sm) / 1.3 var(--baui-body-font);
 		color: var(--baui-mute);
 	}
+
+	/* Rows without a card of their own start at the edge, and so does their title. */
+	&:where(:has(> .baui-list:not([data-variant="cards"]))) > :is(h2, h3, h4, h5, h6) {
+		padding-inline: 0;
+	}
 }
 
 .baui-list-footer {
