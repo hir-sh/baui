@@ -11,7 +11,11 @@ type TimelineItemProps = ComponentPropsWithRef<"li"> & {
 	tone?: "success" | "danger" | "warning" | "info";
 };
 
-/** One event. Lead with what happened, then add details such as who did it. */
+/**
+ * One event. Lead with what happened, then add details such as who did it.
+ *
+ * @use One event in a Timeline.
+ */
 const TimelineItem = ({ children, className, dateTime, time, tone, ...props }: TimelineItemProps): ReactElement => (
 	<li {...props} className={classes("baui-timeline-item", className)} data-tone={tone}>
 		<div>{children}</div>

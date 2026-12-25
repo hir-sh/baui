@@ -48,8 +48,11 @@ const heading = (sender: ReactNode) =>
 	);
 
 /**
- * One message in a ChatLog. Set aria-busy while its text streams in.
- * The log moves messages of one person in a row together. Screen readers still hear the name and time of each one.
+ * One message in a ChatLog. Set aria-busy while its text streams in. The log moves messages of one person in a row
+ * together. Screen readers still hear the name and time of each one.
+ *
+ * @use One message in a ChatLog, or with `draft` one that waits to be sent.
+ * @tip Set `outgoing` for the messages of the person who uses the app.
  */
 const ChatMessage = ({
 	actions,

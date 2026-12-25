@@ -136,6 +136,10 @@ const announcement = (
 /**
  * Text field with suggestions, such as a search or a city. It accepts other text too. Use Combobox when people must
  * pick a listed entry, and Select when the list is short.
+ *
+ * @use A text field that offers entries while people type, such as a search or a city.
+ * @instead Combobox when it has to be one of the list.
+ * @instead CommandPalette to search the whole app.
  */
 const Suggestions = ({
 	className,

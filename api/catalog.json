@@ -280,6 +280,26 @@
 			"name": "Badge",
 			"runtime": true,
 			"description": "Short written status, category or count. Tone and icon repeat what the text says.",
+			"usage": {
+				"use": "The state of one thing in a word, such as Paid, or a count beside a title.",
+				"instead": [
+					{
+						"name": "Tag",
+						"when": "for a value people can remove."
+					},
+					{
+						"name": "Chip",
+						"when": "for a filter people switch on and off."
+					},
+					{
+						"name": "Alert",
+						"when": "for a message in a full sentence."
+					}
+				],
+				"tips": [
+					"Keep one tone per meaning on all pages: success is done, warning waits for someone, danger is wrong. Give most rows no badge when only the exceptions matter."
+				]
+			},
 			"signature": "({ children, className, icon, tone, variant, ...props }: BadgeProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -503,7 +523,27 @@
 		{
 			"name": "Breakdown",
 			"runtime": true,
-			"description": "Shows how a total splits up, or ranks its parts. The list names every part with its amount, and its share of the total.",
+			"description": "Shows how a total splits up, or ranks its parts. The list names every part with its amount, and its share of the\ntotal.",
+			"usage": {
+				"use": "How a total splits up, such as sales by channel, or a ranking, such as the best products.",
+				"instead": [
+					{
+						"name": "Chart",
+						"when": "to see how something changes over time."
+					},
+					{
+						"name": "Meter",
+						"when": "for one amount measured against a limit."
+					},
+					{
+						"name": "ProductList",
+						"when": "for a ranking in which the pictures matter most."
+					}
+				],
+				"tips": [
+					"Use the ring for two to six parts, the bar where height is short, and `ranked` for five to ten things in order."
+				]
+			},
 			"signature": "({ className, formatShare, formatValue, items, total, variant, ...props }: BreakdownProps) => Element",
 			"properties": [
 				{
@@ -688,6 +728,24 @@
 			"name": "Calendar",
 			"runtime": true,
 			"description": "Month grid in any locale. Pick dates with onSelectDate, or render your own links or buttons with renderDay.",
+			"usage": {
+				"use": "A date or a range to pick from a month, such as a stay or a delivery day.",
+				"instead": [
+					{
+						"name": "Input",
+						"when": "with `type=\"date\"` for a date people know, such as a birthday."
+					},
+					{
+						"name": "EventCalendar",
+						"when": "to see and open appointments."
+					},
+					{
+						"name": "WeekStrip",
+						"when": "to move between the days of one week."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ caption, className, isDateDisabled, lang, max, min, month, nextLabel, onMonthChange, onSelectDate, previousLabel, renderDay, selected, today, weekStartsOn, ...props }: CalendarProps) => Element",
 			"properties": [
 				{
@@ -878,6 +936,31 @@
 			"name": "Chart",
 			"runtime": true,
 			"description": "Plot evenly spaced samples. Use unique row labels. Set aria-busy while data loads.",
+			"usage": {
+				"use": "How an amount changes over time, such as sales per day.",
+				"instead": [
+					{
+						"name": "Breakdown",
+						"when": "for the parts of a total or a ranking."
+					},
+					{
+						"name": "Heatmap",
+						"when": "for the busy hours of a week."
+					},
+					{
+						"name": "Sparkline",
+						"when": "for the direction only, inside a tile or a row."
+					},
+					{
+						"name": "Metric",
+						"when": "when one number says it all."
+					}
+				],
+				"tips": [
+					"Use a line for something that goes on, such as visitors, and bars for separate amounts, such as orders per month.",
+					"Give it a wide place, at least half of the page. Compare with the period before instead of adding more series."
+				]
+			},
 			"signature": "(options: ChartProps) => Element",
 			"properties": [
 				{
@@ -1588,6 +1671,11 @@
 			"name": "ChartLegend",
 			"runtime": true,
 			"description": "Names the series of a Chart in a panel header. Give it the names and tones the Chart gets.",
+			"usage": {
+				"use": "The names of the lines in a panel's header, where the chart has no room of its own for them.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ className, comparisonLabel, series, valueLabel, variant, ...props }: ChartLegendProps) => Element",
 			"properties": [
 				{
@@ -1782,6 +1870,20 @@
 			"name": "Chat",
 			"runtime": true,
 			"description": "Compose a heading, ChatLog and ChatComposer inside a named conversation.",
+			"usage": {
+				"use": "A conversation people take part in, with messages and a field to answer.",
+				"instead": [
+					{
+						"name": "Timeline",
+						"when": "for a history nobody answers."
+					},
+					{
+						"name": "InboxLayout",
+						"when": "when there are several conversations."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>) => Element",
 			"properties": [],
 			"native": [
@@ -1804,7 +1906,19 @@
 		{
 			"name": "ChatComposer",
 			"runtime": true,
-			"description": "Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children.\nThey share one frame with the field and end its last line. Where they don't fit beside the text, they take a row below.\nIt takes the width of its container, not of the draft.",
+			"description": "Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children. They share\none frame with the field and end its last line. Where they don't fit beside the text, they take a row below. It\ntakes the width of its container, not of the draft.",
+			"usage": {
+				"use": "The field to write and send an answer, at the end of a Chat.",
+				"instead": [
+					{
+						"name": "Textarea",
+						"when": "for a longer text in a form."
+					}
+				],
+				"tips": [
+					"Offer two or three short answers as Chips or quiet Buttons above it when most answers are alike."
+				]
+			},
 			"signature": "({ attachments, children, className, disabled, field, hideLabel, hint, label, onReset, onSubmit, remaining, sending, submitOnEnter, ...props }: ComposerProps) => Element",
 			"properties": [
 				{
@@ -1891,6 +2005,16 @@
 			"name": "ChatHeader",
 			"runtime": true,
 			"description": "Top of a Chat: who the conversation is with. Pass a Badge with the channel or a few actions as children.",
+			"usage": {
+				"use": "Who the conversation is with, at the top of a Chat.",
+				"instead": [
+					{
+						"name": "PanelHeader",
+						"when": "for the title of any other section."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ avatar, back, children, className, level, name, nameId, subtitle, ...props }: ChatHeaderProps) => Element",
 			"properties": [
 				{
@@ -1950,7 +2074,12 @@
 		{
 			"name": "ChatLog",
 			"runtime": true,
-			"description": "Name the keyboard-scrollable log and append messages in chronological order.\nHeadings between messages mark dates. Set aria-busy while earlier messages load.\nMessages of one person in a row stand close together and show the name, portrait and a repeated time or status once.\nIt takes the width of its container, not of its messages. Its edges fade into the space above and below,\nso keep the gap that Chat gives it and put extra padding on the container.",
+			"description": "Name the keyboard-scrollable log and append messages in chronological order. Headings between messages mark dates.\nSet aria-busy while earlier messages load. Messages of one person in a row stand close together and show the name,\nportrait and a repeated time or status once. It takes the width of its container, not of its messages. Its edges\nfade into the space above and below, so keep the gap that Chat gives it and put extra padding on the container.",
+			"usage": {
+				"use": "The messages of a Chat.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ children, className, earlier, followLatest, latestLabel, onScroll, tabIndex, typing, ...props }: LogProps) => Element",
 			"properties": [
 				{
@@ -1998,7 +2127,12 @@
 		{
 			"name": "ChatMessage",
 			"runtime": true,
-			"description": "One message in a ChatLog. Set aria-busy while its text streams in.\nThe log moves messages of one person in a row together. Screen readers still hear the name and time of each one.",
+			"description": "One message in a ChatLog. Set aria-busy while its text streams in. The log moves messages of one person in a row\ntogether. Screen readers still hear the name and time of each one.",
+			"usage": {
+				"use": "One message in a ChatLog, or with `draft` one that waits to be sent.",
+				"instead": [],
+				"tips": ["Set `outgoing` for the messages of the person who uses the app."]
+			},
 			"signature": "({ actions, \"aria-describedby\": describedBy, avatar, children, className, draft, error, meta, outgoing, sender, status, system, ...props }: MessageProps) => Element",
 			"properties": [
 				{
@@ -2077,6 +2211,24 @@
 			"name": "Checkbox",
 			"runtime": true,
 			"description": "Use checked or defaultChecked. Supply a value when several checkboxes share a form name.",
+			"usage": {
+				"use": "Any number of choices from a list, or one thing to agree to before sending a form.",
+				"instead": [
+					{
+						"name": "Switch",
+						"when": "for a setting that applies at once."
+					},
+					{
+						"name": "Radio",
+						"when": "when only one choice is possible."
+					},
+					{
+						"name": "Chip",
+						"when": "for filters above a list."
+					}
+				],
+				"tips": ["Write what is true when it is checked. Avoid \"Do not\"."]
+			},
 			"signature": "({ indeterminate, onChange, ref, ...props }: CheckboxProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -2132,6 +2284,24 @@
 			"name": "Chip",
 			"runtime": true,
 			"description": "A filter or answer that people toggle. A native checkbox or radio keeps keys and forms working.",
+			"usage": {
+				"use": "A quick filter or a short answer people tap, such as Seating or Tables above a list of products.",
+				"instead": [
+					{
+						"name": "Tag",
+						"when": "for a value that is chosen already and can be removed."
+					},
+					{
+						"name": "Tabs",
+						"when": "for parts of one record."
+					},
+					{
+						"name": "Checkbox",
+						"when": "in a form with explanations."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ children, count, icon, labelProps, tone, type, ...props }: ChipProps) => Element",
 			"properties": [
 				{
@@ -2193,6 +2363,20 @@
 			"name": "ChipGroup",
 			"runtime": true,
 			"description": "Wrapping Chip children with one name: checkboxes for several picks, radios for one. Put required on the chips.",
+			"usage": {
+				"use": "Several Chips that belong together, such as the filters of a list.",
+				"instead": [
+					{
+						"name": "Segmented",
+						"when": "for two to four views of which one is always on."
+					},
+					{
+						"name": "Select",
+						"when": "when there are more than about eight."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ children, className, legend, ...props }: ChipGroupProps) => Element",
 			"properties": [
 				{
@@ -2276,7 +2460,25 @@
 		{
 			"name": "Combobox",
 			"runtime": true,
-			"description": "Field that finds entries of a fixed list by name, such as a customer, a team member or labels. The form submits the\npicked values under name. Use Select for a short list, and Suggestions when people may also enter other text.",
+			"description": "Field that finds entries of a fixed list by name, such as a customer, a team member or labels. The form submits\nthe picked values under name. Use Select for a short list, and Suggestions when people may also enter other text.",
+			"usage": {
+				"use": "One or several entries from a long list, found by typing, such as a customer.",
+				"instead": [
+					{
+						"name": "Select",
+						"when": "for up to about ten choices."
+					},
+					{
+						"name": "Suggestions",
+						"when": "when any text is fine."
+					},
+					{
+						"name": "CommandPalette",
+						"when": "to search the whole app."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, defaultValue, emptyLabel, errorLabel, filter, listLabel, loading, loadingLabel, multiple, name, onBlur, onClick, onKeyDown, onQueryChange, onValueChange, options, pickedLabel, ref, removeLabel, resultsLabel, value, ...props }: ComboboxProps) => Element",
 			"properties": [
 				{
@@ -2996,6 +3198,22 @@
 			"name": "DataGrid",
 			"runtime": true,
 			"description": "Sort and page many similar records. Describe each column once. Pass filtered rows, for example from a FilterBar.",
+			"usage": {
+				"use": "Many records to sort, page and compare, such as all orders.",
+				"instead": [
+					{
+						"name": "DataTable",
+						"when": "for a few rows, or one you sort yourself."
+					},
+					{
+						"name": "List",
+						"when": "when each row is one thing to open, not columns to compare."
+					}
+				],
+				"tips": [
+					"Put a search field and at most three filters above it. Order the columns by what people look for first, and keep them under about seven."
+				]
+			},
 			"signature": "<Row>({ empty, error, labels, pageHref, pageSizes, rowId, sortName, ...props }: DataGridProps<Row>) => Element",
 			"properties": [
 				{
@@ -3554,7 +3772,25 @@
 		{
 			"name": "DataTable",
 			"runtime": true,
-			"description": "Supply a caption or accessible name. For compact records, mark cells with data-cell=\"id\", \"primary\", \"secondary\", \"date\", \"status\" or \"amount\". Mark the date header too. Compact previews hide static dates on narrow screens. With compact=\"controls\", a date with a sort button or an action stays visible. Mark the column of row checkboxes with data-cell=\"select\", with visually hidden labels, and the column of row buttons or menus with data-cell=\"actions\", in the header too. Any other column can be a data-cell=\"field\" with its name in data-label, which gives it a line of its own in the record. Set data-align=\"end\" on the header and the cells of a column of numbers. Put totals in a tfoot with the same markers. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status message. A checked checkbox in a row's first cell marks the row as selected.",
+			"description": "Supply a caption or accessible name. For compact records, mark cells with data-cell=\"id\", \"primary\", \"secondary\",\n\"date\", \"status\" or \"amount\". Mark the date header too. Compact previews hide static dates on narrow screens. With\ncompact=\"controls\", a date with a sort button or an action stays visible. Mark the column of row checkboxes with\ndata-cell=\"select\", with visually hidden labels, and the column of row buttons or menus with data-cell=\"actions\",\nin the header too. Any other column can be a data-cell=\"field\" with its name in data-label, which gives it a line\nof its own in the record. Set data-align=\"end\" on the header and the cells of a column of numbers. Put totals in a\ntfoot with the same markers. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status\nmessage. A checked checkbox in a row's first cell marks the row as selected.",
+			"usage": {
+				"use": "A few rows with columns to compare, such as the last orders or the lines of an invoice.",
+				"instead": [
+					{
+						"name": "DataGrid",
+						"when": "when people sort and page through many records."
+					},
+					{
+						"name": "List",
+						"when": "for people, files or tasks to open one by one."
+					},
+					{
+						"name": "DescriptionList",
+						"when": "for the facts about a single thing."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ compact, dense, scrollProps, stickyColumn, stickyHeader, ...props }: TableProps) => Element",
 			"properties": [
 				{
@@ -3608,7 +3844,21 @@
 		{
 			"name": "DescriptionList",
 			"runtime": true,
-			"description": "Show read-only facts about one record, such as an order summary. Wrap one dt and its dd\nelements in each div. Keep terms short and put values in the details.",
+			"description": "Show read-only facts about one record, such as an order summary. Wrap one dt and its dd elements in each div. Keep\nterms short and put values in the details.",
+			"usage": {
+				"use": "The facts about one thing, such as the price, the size and the stock of a product.",
+				"instead": [
+					{
+						"name": "DataTable",
+						"when": "for several things with the same facts."
+					},
+					{
+						"name": "Metric",
+						"when": "for a number that matters by itself."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ align, className, layout, ...props }: DescriptionListProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -4004,7 +4254,25 @@
 		{
 			"name": "EventCalendar",
 			"runtime": true,
-			"description": "Calendar of typed events with a category filter, a month grid with day lists, a day timeline and keyboard navigation.",
+			"description": "Calendar of typed events with a category filter, a month grid with day lists, a day timeline and keyboard\nnavigation.",
+			"usage": {
+				"use": "Appointments, deliveries and other dates to plan, seen by month or day.",
+				"instead": [
+					{
+						"name": "Calendar",
+						"when": "to pick a date."
+					},
+					{
+						"name": "WeekStrip",
+						"when": "to choose a day of this week."
+					},
+					{
+						"name": "Timeline",
+						"when": "for what happened in the past."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ actions, categories, className, headingLevel, labels, lang, ...props }: EventCalendarProps) => Element",
 			"properties": [
 				{
@@ -4293,6 +4561,18 @@
 			"name": "Field",
 			"runtime": true,
 			"description": "Spread the child function's attributes onto one control to link its label, help and error.",
+			"usage": {
+				"use": "Every input with a label, together with its help and its error.",
+				"instead": [
+					{
+						"name": "Checkbox",
+						"when": "by itself. It brings its own label, and so do Switch and Radio."
+					}
+				],
+				"tips": [
+					"Keep the label to a few words and put rules into `help` before people get them wrong. Mark what is optional, not everything that is required."
+				]
+			},
 			"signature": "({ children, className, controlId, error, help, label, required, ...props }: FieldProps) => Element",
 			"properties": [
 				{
@@ -4353,6 +4633,16 @@
 			"name": "FileUpload",
 			"runtime": true,
 			"description": "Pick or drop files. Name it with Field or aria-label, add children for drop zone text and set limits to check.\nEach pick replaces the list, as in the browser. Clear value in onChange or reset the form to empty it.",
+			"usage": {
+				"use": "Pictures or documents people add, by choosing or by dropping them.",
+				"instead": [
+					{
+						"name": "Input",
+						"when": "for a link to a file that is online already."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ children, countError, formatSize: format, listLabel, maxFiles, maxSize, ref, removeLabel, sizeError, status, typeError, ...props }: FileUploadProps) => Element",
 			"properties": [
 				{
@@ -4438,6 +4728,16 @@
 			"name": "FilterBar",
 			"runtime": true,
 			"description": "Group related controls in a form. Provide a legend or aria-label. Add filters to show removable chips.",
+			"usage": {
+				"use": "Search and filters above a list or a table.",
+				"instead": [
+					{
+						"name": "ChipGroup",
+						"when": "when one row of quick filters is enough."
+					}
+				],
+				"tips": ["Show how many results are left, and pass the active filters so people can remove each one."]
+			},
 			"signature": "({ children, className, clearHref, clearLabel, filters, filtersLabel, onClear, onRemove, ...props }: FilterBarProps) => Element",
 			"properties": [
 				{
@@ -4626,6 +4926,20 @@
 			"name": "Heatmap",
 			"runtime": true,
 			"description": "Shows when most happens, such as orders by weekday and hour, in steps of one color.",
+			"usage": {
+				"use": "When most happens, such as orders by weekday and hour.",
+				"instead": [
+					{
+						"name": "Chart",
+						"when": "for exact amounts over time."
+					},
+					{
+						"name": "Breakdown",
+						"when": "to compare a few parts."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ caption, className, columnLabel, columns, data, detailsLabel, formatValue, missingLabel, summary, valueLabel, ...props }: HeatmapProps) => Element",
 			"properties": [
 				{
@@ -4968,7 +5282,17 @@
 		{
 			"name": "Inbox",
 			"runtime": true,
-			"description": "List InboxThread links in reading order. Name the list with aria-labelledby and set aria-busy while threads load.\nUp and Down, Home and End move focus between the threads, and Tab still reaches each one.\nIt takes the width of its container, not of its threads.",
+			"description": "List InboxThread links in reading order. Name the list with aria-labelledby and set aria-busy while threads load.\nUp and Down, Home and End move focus between the threads, and Tab still reaches each one. It takes the width of\nits container, not of its threads.",
+			"usage": {
+				"use": "The conversations to choose from, newest first.",
+				"instead": [
+					{
+						"name": "List",
+						"when": "for things that are not conversations."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ children, className, empty, ...props }: InboxProps) => Element",
 			"properties": [
 				{
@@ -4998,7 +5322,21 @@
 		{
 			"name": "InboxLayout",
 			"runtime": true,
-			"description": "An Inbox, the open Chat as children and details about the person, side by side where they fit.\nA phone shows one of them at a time, a tablet the list with the conversation or the details. Give each part an id,\nlink the threads to the conversation and lead back with an InboxStepLink. This works without scripts and with\nthe browser's back button.",
+			"description": "An Inbox, the open Chat as children and details about the person, side by side where they fit. A phone shows one\nof them at a time, a tablet the list with the conversation or the details. Give each part an id, link the threads\nto the conversation and lead back with an InboxStepLink. This works without scripts and with the browser's back\nbutton.",
+			"usage": {
+				"use": "A page to work through messages: the list, the open conversation and who it is with.",
+				"instead": [
+					{
+						"name": "SplitLayout",
+						"when": "for orders, customers and other records."
+					},
+					{
+						"name": "Chat",
+						"when": "for a single conversation."
+					}
+				],
+				"tips": ["Collapse the Sidebar to its icons on this page."]
+			},
 			"signature": "({ children, className, details, height, list, step, style, ...props }: LayoutProps) => Element",
 			"properties": [
 				{
@@ -5046,7 +5384,12 @@
 		{
 			"name": "InboxStepLink",
 			"runtime": true,
-			"description": "Link between the parts of an InboxLayout. It shows only while the part it opens is out of view.\nWrite where it leads as children, or name an icon alone with aria-label.",
+			"description": "Link between the parts of an InboxLayout. It shows only while the part it opens is out of view. Write where it\nleads as children, or name an icon alone with aria-label.",
+			"usage": {
+				"use": "The way between the list, the conversation and the details on a phone.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ children, className, to, ...props }: StepLinkProps) => Element",
 			"properties": [
 				{
@@ -5083,6 +5426,16 @@
 			"name": "InboxThread",
 			"runtime": true,
 			"description": "One conversation in an Inbox. Use children for the preview and aria-current for the open one.",
+			"usage": {
+				"use": "One conversation in an Inbox.",
+				"instead": [
+					{
+						"name": "ListItem",
+						"when": "for any other kind of row."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ avatar, children, className, count, countLabel, href, meta, onKeyDown, selection, sender, status, unreadLabel, ...props }: ThreadProps) => Element",
 			"properties": [
 				{
@@ -5161,6 +5514,24 @@
 			"name": "Input",
 			"runtime": true,
 			"description": "Use any native type, including date, search, range and color. Props and ref reach the native input.",
+			"usage": {
+				"use": "A short piece of text or a number, inside a Field.",
+				"instead": [
+					{
+						"name": "Textarea",
+						"when": "for more than one line."
+					},
+					{
+						"name": "Select",
+						"when": "or Radio when the possible answers are known."
+					},
+					{
+						"name": "Suggestions",
+						"when": "to help with a search."
+					}
+				],
+				"tips": ["Set `type`, `inputMode` and `autoComplete`, so phones show the right keys and fill it in."]
+			},
 			"signature": "({ className, end, start, ...props }: InputProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -5280,6 +5651,24 @@
 			"name": "List",
 			"runtime": true,
 			"description": "Rows of ListItem. Add a heading for a named section and a footer for more.",
+			"usage": {
+				"use": "Similar things to open or go through, such as tasks, people or files.",
+				"instead": [
+					{
+						"name": "DataTable",
+						"when": "when people compare columns."
+					},
+					{
+						"name": "Inbox",
+						"when": "for conversations."
+					},
+					{
+						"name": "ProductList",
+						"when": "for ranked articles with pictures and prices."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, footer, heading, headingLevel, variant, ...props }: ListProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -5327,7 +5716,14 @@
 		{
 			"name": "ListItem",
 			"runtime": true,
-			"description": "One row of a List: media, a title with details, trailing content and actions. The whole row is a link, a button or static.",
+			"description": "One row of a List: media, a title with details, trailing content and actions. The whole row is a link, a button or\nstatic.",
+			"usage": {
+				"use": "One row of a List.",
+				"instead": [],
+				"tips": [
+					"Lead with a picture, an Avatar or an IconTile, then the name, then one line of detail. Keep the end for one amount or one state."
+				]
+			},
 			"signature": "({ actions, attention, chevron, children, className, description, disabled, href, media, meta, onClick, rowProps, selected, title, trailing, ...props }: ListItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -5554,7 +5950,21 @@
 		{
 			"name": "Meter",
 			"runtime": true,
-			"description": "Show a level such as storage usage. Set low, high and optimum, or a limit, to color poor levels. Use Progress for ongoing work.",
+			"description": "Show a level such as storage usage. Set low, high and optimum, or a limit, to color poor levels. Use Progress for\nongoing work.",
+			"usage": {
+				"use": "How full something is or how close to a limit, such as storage or a budget.",
+				"instead": [
+					{
+						"name": "Progress",
+						"when": "for work that is going on."
+					},
+					{
+						"name": "Breakdown",
+						"when": "for several parts of a total."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, formatOptions, id, label, limit, limitLabel, tone, valueLabel, ...props }: MeterProps) => Element",
 			"properties": [
 				{
@@ -5621,6 +6031,22 @@
 			"name": "Metric",
 			"runtime": true,
 			"description": "Pass formatted values, a decorative image URL and a trend label including direction and period.",
+			"usage": {
+				"use": "One number people check often, with how it changed.",
+				"instead": [
+					{
+						"name": "DescriptionList",
+						"when": "for facts that do not change."
+					},
+					{
+						"name": "Chart",
+						"when": "when the way there matters."
+					}
+				],
+				"tips": [
+					"Show two to four, never more. Add a Sparkline as `chart` or a picture, and say what the change compares with."
+				]
+			},
 			"signature": "({ chart, className, icon, image, label, tone, trend, value, ...props }: MetricProps) => Element",
 			"properties": [
 				{
@@ -5713,6 +6139,16 @@
 			"name": "MetricGrid",
 			"runtime": true,
 			"description": "Pass Metric children and a localized comparison label. Label the scrollable group with aria-label.",
+			"usage": {
+				"use": "Two to four Metrics in one row.",
+				"instead": [
+					{
+						"name": "Bento",
+						"when": "to mix numbers with other tiles."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, compareLabel, dir, hidden, id, lang, tabIndex, ...props }: MetricGridProps) => Element",
 			"properties": [
 				{
@@ -6251,6 +6687,11 @@
 			"name": "Product",
 			"runtime": true,
 			"description": "Supply a decorative image URL, product name, supporting detail and formatted price.",
+			"usage": {
+				"use": "One article in a ProductList.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ className, detail, image, name, price, tone, ...props }: ProductProps) => Element",
 			"properties": [
 				{
@@ -6305,6 +6746,20 @@
 			"name": "ProductList",
 			"runtime": true,
 			"description": "Pair the phone preview with a link to an expanded list for access without swiping. Use bleed inside a page gutter.",
+			"usage": {
+				"use": "A short ranking of articles with picture, detail and price.",
+				"instead": [
+					{
+						"name": "Bento",
+						"when": "of Tiles for a shop window."
+					},
+					{
+						"name": "DataGrid",
+						"when": "to manage a stock."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ bleed, className, expanded, ...props }: ListProps) => Element",
 			"properties": [
 				{
@@ -6469,6 +6924,24 @@
 			"name": "Radio",
 			"runtime": true,
 			"description": "Give related radios the same name and distinct values.",
+			"usage": {
+				"use": "One of a few choices that need an explanation, such as delivery options.",
+				"instead": [
+					{
+						"name": "Segmented",
+						"when": "for short choices without one."
+					},
+					{
+						"name": "Select",
+						"when": "for more than about six."
+					},
+					{
+						"name": "Checkbox",
+						"when": "when several can be true."
+					}
+				],
+				"tips": []
+			},
 			"signature": "(props: ChoiceProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -6517,7 +6990,17 @@
 		{
 			"name": "Rating",
 			"runtime": true,
-			"description": "Asks for a score on a short scale, such as feedback on an order or a reply. Each star is a native\nradio, so the form submits the number and arrow keys choose, with or without scripts.",
+			"description": "Asks for a score on a short scale, such as feedback on an order or a reply. Each star is a native radio, so the\nform submits the number and arrow keys choose, with or without scripts.",
+			"usage": {
+				"use": "A score people give, such as for an order or an answer.",
+				"instead": [
+					{
+						"name": "Text",
+						"when": "to show a score somebody else gave."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, defaultValue, labels, name, onValueChange, required, value, ...props }: RatingProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -6584,6 +7067,24 @@
 			"name": "Segmented",
 			"runtime": true,
 			"description": "Name the fieldset with aria-label or aria-labelledby. Pass options, or Radio children with a shared name.",
+			"usage": {
+				"use": "Two to four short options of which one is on, such as Day, Week and Month.",
+				"instead": [
+					{
+						"name": "Tabs",
+						"when": "for the parts of one record."
+					},
+					{
+						"name": "Select",
+						"when": "for more or longer options."
+					},
+					{
+						"name": "Switch",
+						"when": "for on and off."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ children, className, defaultValue, name, onValueChange, options, value, ...props }: SegmentedProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -6664,6 +7165,24 @@
 			"name": "Select",
 			"runtime": true,
 			"description": "Pass native options or data. Period and filter triggers reserve room for an icon and a stable label width.",
+			"usage": {
+				"use": "One of a known list of about five to fifteen values, such as a country or a period.",
+				"instead": [
+					{
+						"name": "Segmented",
+						"when": "for up to four short ones."
+					},
+					{
+						"name": "Radio",
+						"when": "when the choices need explaining."
+					},
+					{
+						"name": "Combobox",
+						"when": "when people have to search."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ children, className, icon, indicator, options, placeholder, variant, ...props }: SelectProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -17666,6 +18185,16 @@
 			"name": "SortHeader",
 			"runtime": true,
 			"description": "Place in a DataTable header row. Use a visible column name. Keep sorting in the data source.",
+			"usage": {
+				"use": "The head of a column people can sort, in a DataTable.",
+				"instead": [
+					{
+						"name": "DataGrid",
+						"when": "to have the sorting done for you."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ buttonProps, children, className, direction, firstDirection, onSort, scope, ...props }: SortProps) => Element",
 			"properties": [
 				{
@@ -17764,6 +18293,16 @@
 			"name": "Sparkline",
 			"runtime": true,
 			"description": "A trend the size of a word, for a table cell, a list or a Metric. Print the current value beside it.",
+			"usage": {
+				"use": "Which way a number goes, in a Metric, a row or a tile.",
+				"instead": [
+					{
+						"name": "Chart",
+						"when": "to read amounts or dates."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, label, tone, values, ...props }: SparklineProps) => Element",
 			"properties": [
 				{
@@ -18157,6 +18696,20 @@
 			"name": "Suggestions",
 			"runtime": true,
 			"description": "Text field with suggestions, such as a search or a city. It accepts other text too. Use Combobox when people must\npick a listed entry, and Select when the list is short.",
+			"usage": {
+				"use": "A text field that offers entries while people type, such as a search or a city.",
+				"instead": [
+					{
+						"name": "Combobox",
+						"when": "when it has to be one of the list."
+					},
+					{
+						"name": "CommandPalette",
+						"when": "to search the whole app."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, emptyLabel, filter, listLabel, listProps, loading, loadingLabel, onBlur, onChange, onClick, onKeyDown, onOptionSelect, options, ref, resultsLabel, type, ...props }: SuggestionsProps) => Element",
 			"properties": [
 				{
@@ -18280,6 +18833,20 @@
 			"name": "Switch",
 			"runtime": true,
 			"description": "Use a stable label for a setting that takes effect immediately.",
+			"usage": {
+				"use": "A setting that is on or off and applies at once.",
+				"instead": [
+					{
+						"name": "Checkbox",
+						"when": "in a form with a button to save."
+					},
+					{
+						"name": "Segmented",
+						"when": "for a choice between two named things."
+					}
+				],
+				"tips": []
+			},
 			"signature": "(props: ChoiceProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -18436,7 +19003,21 @@
 		{
 			"name": "Tag",
 			"runtime": true,
-			"description": "A value someone chose and can take back, such as an active filter or a selected recipient.\nPut several tags in a labelled list or group so people know what they belong to.",
+			"description": "A value someone chose and can take back, such as an active filter or a selected recipient. Put several tags in a\nlabelled list or group so people know what they belong to.",
+			"usage": {
+				"use": "A value people chose and can take back, such as a filter or a recipient.",
+				"instead": [
+					{
+						"name": "Badge",
+						"when": "for a state."
+					},
+					{
+						"name": "Chip",
+						"when": "to switch something on."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ children, className, onRemove, removeHref, removeLabel, ...props }: TagProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -18563,6 +19144,20 @@
 			"name": "Textarea",
 			"runtime": true,
 			"description": "Set rows for a fixed initial height or omit it to grow with the content.",
+			"usage": {
+				"use": "Text of more than one line, such as a note.",
+				"instead": [
+					{
+						"name": "Input",
+						"when": "for one line."
+					},
+					{
+						"name": "ChatComposer",
+						"when": "to answer in a conversation."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<TextareaHTMLAttributes<HTMLTextAreaElement>, HTMLTextAreaElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [
@@ -18734,7 +19329,25 @@
 		{
 			"name": "Timeline",
 			"runtime": true,
-			"description": "Events in time order, such as an order's history or an audit log. Add TimelineItem children.\nName it with aria-label or a heading. For newest first, add reversed so the order stays correct.",
+			"description": "Events in time order, such as an order's history or an audit log. Add TimelineItem children. Name it with\naria-label or a heading. For newest first, add reversed so the order stays correct.",
+			"usage": {
+				"use": "What happened, in order, such as the way of a parcel.",
+				"instead": [
+					{
+						"name": "Stepper",
+						"when": "for steps still to do."
+					},
+					{
+						"name": "List",
+						"when": "when the time does not matter."
+					},
+					{
+						"name": "EventCalendar",
+						"when": "to plan ahead."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<OlHTMLAttributes<HTMLOListElement>, HTMLOListElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [
@@ -18758,6 +19371,11 @@
 			"name": "TimelineItem",
 			"runtime": true,
 			"description": "One event. Lead with what happened, then add details such as who did it.",
+			"usage": {
+				"use": "One event in a Timeline.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ children, className, dateTime, time, tone, ...props }: TimelineItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -20905,6 +21523,20 @@
 			"name": "WeekStrip",
 			"runtime": true,
 			"description": "One week of selectable days with event dots. Name it with aria-label or aria-labelledby.",
+			"usage": {
+				"use": "The days of one week to choose from, above a day's appointments.",
+				"instead": [
+					{
+						"name": "EventCalendar",
+						"when": "for a month."
+					},
+					{
+						"name": "Calendar",
+						"when": "for any date."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, date, defaultDate, events, labels, lang, now, onDateChange, weekStartsOn, ...props }: WeekStripProps) => Element",
 			"properties": [
 				{

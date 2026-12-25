@@ -24,8 +24,12 @@ const cross = () => (
 );
 
 /**
- * A value someone chose and can take back, such as an active filter or a selected recipient.
- * Put several tags in a labelled list or group so people know what they belong to.
+ * A value someone chose and can take back, such as an active filter or a selected recipient. Put several tags in a
+ * labelled list or group so people know what they belong to.
+ *
+ * @use A value people chose and can take back, such as a filter or a recipient.
+ * @instead Badge for a state.
+ * @instead Chip to switch something on.
  */
 const Tag = ({ children, className, onRemove, removeHref, removeLabel, ...props }: TagProps): ReactElement => (
 	<Badge {...props} className={classes("baui-tag", className)}>

@@ -134,7 +134,17 @@ const ranking = ({ children, formatValue, items }: PartsProps) => {
 	);
 };
 
-/** Shows how a total splits up, or ranks its parts. The list names every part with its amount, and its share of the total. */
+/**
+ * Shows how a total splits up, or ranks its parts. The list names every part with its amount, and its share of the
+ * total.
+ *
+ * @use How a total splits up, such as sales by channel, or a ranking, such as the best products.
+ * @instead Chart to see how something changes over time.
+ * @instead Meter for one amount measured against a limit.
+ * @instead ProductList for a ranking in which the pictures matter most.
+ * @tip Use the ring for two to six parts, the bar where height is short, and `ranked` for five to ten things in
+ * order.
+ */
 const Breakdown = ({
 	className,
 	formatShare,

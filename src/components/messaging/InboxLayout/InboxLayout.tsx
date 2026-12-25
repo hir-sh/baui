@@ -22,10 +22,15 @@ const part = (name: LayoutProps["step"], open: LayoutProps["step"], content: Rea
 	);
 
 /**
- * An Inbox, the open Chat as children and details about the person, side by side where they fit.
- * A phone shows one of them at a time, a tablet the list with the conversation or the details. Give each part an id,
- * link the threads to the conversation and lead back with an InboxStepLink. This works without scripts and with
- * the browser's back button.
+ * An Inbox, the open Chat as children and details about the person, side by side where they fit. A phone shows one
+ * of them at a time, a tablet the list with the conversation or the details. Give each part an id, link the threads
+ * to the conversation and lead back with an InboxStepLink. This works without scripts and with the browser's back
+ * button.
+ *
+ * @use A page to work through messages: the list, the open conversation and who it is with.
+ * @instead SplitLayout for orders, customers and other records.
+ * @instead Chat for a single conversation.
+ * @tip Collapse the Sidebar to its icons on this page.
  */
 const InboxLayout = ({ children, className, details, height, list, step = "list", style, ...props }: LayoutProps) => {
 	const size: (CSSProperties & Record<"--baui-inbox-height", string>) | undefined =

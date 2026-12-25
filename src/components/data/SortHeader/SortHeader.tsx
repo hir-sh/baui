@@ -18,7 +18,12 @@ type SortProps = Omit<ComponentPropsWithRef<"th">, "aria-sort"> & {
 	buttonProps?: Omit<ComponentPropsWithRef<typeof Button>, "children">;
 };
 
-/** Place in a DataTable header row. Use a visible column name. Keep sorting in the data source. */
+/**
+ * Place in a DataTable header row. Use a visible column name. Keep sorting in the data source.
+ *
+ * @use The head of a column people can sort, in a DataTable.
+ * @instead DataGrid to have the sorting done for you.
+ */
 const SortHeader = ({
 	buttonProps,
 	children,

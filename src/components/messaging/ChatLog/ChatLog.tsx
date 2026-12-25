@@ -29,11 +29,12 @@ const jump = (log: HTMLElement, follow: boolean | undefined) => {
 };
 
 /**
- * Name the keyboard-scrollable log and append messages in chronological order.
- * Headings between messages mark dates. Set aria-busy while earlier messages load.
- * Messages of one person in a row stand close together and show the name, portrait and a repeated time or status once.
- * It takes the width of its container, not of its messages. Its edges fade into the space above and below,
- * so keep the gap that Chat gives it and put extra padding on the container.
+ * Name the keyboard-scrollable log and append messages in chronological order. Headings between messages mark dates.
+ * Set aria-busy while earlier messages load. Messages of one person in a row stand close together and show the name,
+ * portrait and a repeated time or status once. It takes the width of its container, not of its messages. Its edges
+ * fade into the space above and below, so keep the gap that Chat gives it and put extra padding on the container.
+ *
+ * @use The messages of a Chat.
  */
 const ChatLog = ({
 	children,

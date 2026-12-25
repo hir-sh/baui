@@ -10,8 +10,11 @@ type InboxProps = ComponentPropsWithRef<"ul"> & {
 
 /**
  * List InboxThread links in reading order. Name the list with aria-labelledby and set aria-busy while threads load.
- * Up and Down, Home and End move focus between the threads, and Tab still reaches each one.
- * It takes the width of its container, not of its threads.
+ * Up and Down, Home and End move focus between the threads, and Tab still reaches each one. It takes the width of
+ * its container, not of its threads.
+ *
+ * @use The conversations to choose from, newest first.
+ * @instead List for things that are not conversations.
  */
 const Inbox = ({ children, className, empty, ...props }: InboxProps) => (
 	<ul className={classes("baui-inbox", className)} {...props}>

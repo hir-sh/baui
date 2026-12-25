@@ -174,7 +174,15 @@ const dayView = ({ current, grid, item, labels, lang, placed, select, selected, 
 	</>
 );
 
-/** Calendar of typed events with a category filter, a month grid with day lists, a day timeline and keyboard navigation. */
+/**
+ * Calendar of typed events with a category filter, a month grid with day lists, a day timeline and keyboard
+ * navigation.
+ *
+ * @use Appointments, deliveries and other dates to plan, seen by month or day.
+ * @instead Calendar to pick a date.
+ * @instead WeekStrip to choose a day of this week.
+ * @instead Timeline for what happened in the past.
+ */
 const EventCalendar = ({
 	actions,
 	categories,

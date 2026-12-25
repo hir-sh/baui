@@ -16,7 +16,21 @@ type TableProps = ComponentPropsWithRef<"table"> & {
 	scrollProps?: ComponentPropsWithRef<"div">;
 };
 
-/** Supply a caption or accessible name. For compact records, mark cells with data-cell="id", "primary", "secondary", "date", "status" or "amount". Mark the date header too. Compact previews hide static dates on narrow screens. With compact="controls", a date with a sort button or an action stays visible. Mark the column of row checkboxes with data-cell="select", with visually hidden labels, and the column of row buttons or menus with data-cell="actions", in the header too. Any other column can be a data-cell="field" with its name in data-label, which gives it a line of its own in the record. Set data-align="end" on the header and the cells of a column of numbers. Put totals in a tfoot with the same markers. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status message. A checked checkbox in a row's first cell marks the row as selected. */
+/**
+ * Supply a caption or accessible name. For compact records, mark cells with data-cell="id", "primary", "secondary",
+ * "date", "status" or "amount". Mark the date header too. Compact previews hide static dates on narrow screens. With
+ * compact="controls", a date with a sort button or an action stays visible. Mark the column of row checkboxes with
+ * data-cell="select", with visually hidden labels, and the column of row buttons or menus with data-cell="actions",
+ * in the header too. Any other column can be a data-cell="field" with its name in data-label, which gives it a line
+ * of its own in the record. Set data-align="end" on the header and the cells of a column of numbers. Put totals in a
+ * tfoot with the same markers. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status
+ * message. A checked checkbox in a row's first cell marks the row as selected.
+ *
+ * @use A few rows with columns to compare, such as the last orders or the lines of an invoice.
+ * @instead DataGrid when people sort and page through many records.
+ * @instead List for people, files or tasks to open one by one.
+ * @instead DescriptionList for the facts about a single thing.
+ */
 const DataTable = ({ compact, dense, scrollProps, stickyColumn, stickyHeader = false, ...props }: TableProps) => (
 	<TableScroll
 		dir={props.dir}

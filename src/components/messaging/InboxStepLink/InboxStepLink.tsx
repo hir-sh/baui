@@ -11,8 +11,10 @@ type StepLinkProps = ComponentPropsWithRef<"a"> & {
 };
 
 /**
- * Link between the parts of an InboxLayout. It shows only while the part it opens is out of view.
- * Write where it leads as children, or name an icon alone with aria-label.
+ * Link between the parts of an InboxLayout. It shows only while the part it opens is out of view. Write where it
+ * leads as children, or name an icon alone with aria-label.
+ *
+ * @use The way between the list, the conversation and the details on a phone.
  */
 const InboxStepLink = ({ children, className, to, ...props }: StepLinkProps) => {
 	const shape = props["aria-label"] === undefined ? "" : " baui-icon-button";

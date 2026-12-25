@@ -30,7 +30,14 @@ const none: readonly Segment[] = [];
 const checkedState = (segment: string, value: string | undefined, defaultValue: string | undefined) =>
 	value === undefined ? { defaultChecked: defaultValue === segment } : { checked: value === segment };
 
-/** Name the fieldset with aria-label or aria-labelledby. Pass options, or Radio children with a shared name. */
+/**
+ * Name the fieldset with aria-label or aria-labelledby. Pass options, or Radio children with a shared name.
+ *
+ * @use Two to four short options of which one is on, such as Day, Week and Month.
+ * @instead Tabs for the parts of one record.
+ * @instead Select for more or longer options.
+ * @instead Switch for on and off.
+ */
 const Segmented = ({
 	children,
 	className,

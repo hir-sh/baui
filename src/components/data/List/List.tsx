@@ -16,7 +16,14 @@ type ListProps = ComponentPropsWithRef<"ul"> & {
 	variant?: "cards" | "divided";
 };
 
-/** Rows of ListItem. Add a heading for a named section and a footer for more. */
+/**
+ * Rows of ListItem. Add a heading for a named section and a footer for more.
+ *
+ * @use Similar things to open or go through, such as tasks, people or files.
+ * @instead DataTable when people compare columns.
+ * @instead Inbox for conversations.
+ * @instead ProductList for ranked articles with pictures and prices.
+ */
 const List = ({
 	className,
 	footer,

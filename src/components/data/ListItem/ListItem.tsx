@@ -94,7 +94,14 @@ const row = (props: RowProps, body: ReactNode) => {
 	);
 };
 
-/** One row of a List: media, a title with details, trailing content and actions. The whole row is a link, a button or static. */
+/**
+ * One row of a List: media, a title with details, trailing content and actions. The whole row is a link, a button or
+ * static.
+ *
+ * @use One row of a List.
+ * @tip Lead with a picture, an Avatar or an IconTile, then the name, then one line of detail. Keep the end for one
+ * amount or one state.
+ */
 const ListItem = ({
 	actions,
 	attention,

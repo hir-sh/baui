@@ -105,7 +105,13 @@ const labels = ({ columns, data }: Pick<HeatmapProps, "columns" | "data">) => {
 	);
 };
 
-/** Shows when most happens, such as orders by weekday and hour, in steps of one color. */
+/**
+ * Shows when most happens, such as orders by weekday and hour, in steps of one color.
+ *
+ * @use When most happens, such as orders by weekday and hour.
+ * @instead Chart for exact amounts over time.
+ * @instead Breakdown to compare a few parts.
+ */
 const Heatmap = ({
 	caption,
 	className,

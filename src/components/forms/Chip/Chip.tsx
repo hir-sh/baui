@@ -21,7 +21,14 @@ type ChipProps = Omit<ComponentPropsWithRef<"input">, "type" | "children"> & {
 	labelProps?: Omit<ComponentPropsWithRef<"label">, "htmlFor" | "children">;
 };
 
-/** A filter or answer that people toggle. A native checkbox or radio keeps keys and forms working. */
+/**
+ * A filter or answer that people toggle. A native checkbox or radio keeps keys and forms working.
+ *
+ * @use A quick filter or a short answer people tap, such as Seating or Tables above a list of products.
+ * @instead Tag for a value that is chosen already and can be removed.
+ * @instead Tabs for parts of one record.
+ * @instead Checkbox in a form with explanations.
+ */
 const Chip = ({ children, count, icon, labelProps, tone, type = "checkbox", ...props }: ChipProps) => (
 	<label
 		data-tone={tone}

@@ -166,7 +166,15 @@ const statusText = <Row,>(labels: PagerProps["labels"], view: View<Row>, failed:
 const pages = (pager: ReturnType<typeof usePager>, status: string | false | undefined) =>
 	pager && <Pagination {...pager} range={filled(status) ? <span aria-hidden="true">{status}</span> : undefined} />;
 
-/** Sort and page many similar records. Describe each column once. Pass filtered rows, for example from a FilterBar. */
+/**
+ * Sort and page many similar records. Describe each column once. Pass filtered rows, for example from a FilterBar.
+ *
+ * @use Many records to sort, page and compare, such as all orders.
+ * @instead DataTable for a few rows, or one you sort yourself.
+ * @instead List when each row is one thing to open, not columns to compare.
+ * @tip Put a search field and at most three filters above it. Order the columns by what people look for first, and
+ * keep them under about seven.
+ */
 const DataGrid = <Row,>({
 	empty,
 	error,
