@@ -93,6 +93,7 @@ interface ThreadsProps {
 	onShow: (show: string) => void;
 }
 
+// The list is 20rem wide, so two short options fit beside the title. The dot of unreadLabel marks who waits. A badge for it would repeat on most rows and stand out on none.
 const Threads = ({ current, onOpen, onSearch, onShow, query, show, talks }: ThreadsProps) => (
 	<Stack>
 		<Cluster justify="between">
