@@ -9,7 +9,13 @@ type ListProps = ComponentPropsWithRef<"ol"> & {
 	bleed?: boolean;
 };
 
-/** Pair the phone preview with a link to an expanded list for access without swiping. Use bleed inside a page gutter. */
+/**
+ * Pair the phone preview with a link to an expanded list for access without swiping. Use bleed inside a page gutter.
+ *
+ * @use A short ranking of articles with picture, detail and price.
+ * @instead Bento of Tiles for a shop window.
+ * @instead DataGrid to manage a stock.
+ */
 const ProductList = ({ bleed, className, expanded, ...props }: ListProps) => (
 	<ol
 		tabIndex={expanded === true ? undefined : 0}

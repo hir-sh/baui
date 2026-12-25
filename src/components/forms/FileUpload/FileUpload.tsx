@@ -169,6 +169,9 @@ const hintBox = (id: string, children: ReactNode) => (
 /**
  * Pick or drop files. Name it with Field or aria-label, add children for drop zone text and set limits to check.
  * Each pick replaces the list, as in the browser. Clear value in onChange or reset the form to empty it.
+ *
+ * @use Pictures or documents people add, by choosing or by dropping them.
+ * @instead Input for a link to a file that is online already.
  */
 const FileUpload = ({
 	children,

@@ -69,7 +69,14 @@ const placeholderOption = (placeholder: string | undefined) =>
 		</option>
 	);
 
-/** Pass native options or data. Period and filter triggers reserve room for an icon and a stable label width. */
+/**
+ * Pass native options or data. Period and filter triggers reserve room for an icon and a stable label width.
+ *
+ * @use One of a known list of about five to fifteen values, such as a country or a period.
+ * @instead Segmented for up to four short ones.
+ * @instead Radio when the choices need explaining.
+ * @instead Combobox when people have to search.
+ */
 const Select = ({
 	children,
 	className,

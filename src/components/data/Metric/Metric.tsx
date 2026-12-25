@@ -47,7 +47,14 @@ const fitted = (value: ReactNode): (CSSProperties & Record<"--baui-metric-length
 	return length > longest ? undefined : { "--baui-metric-length": length, overflowWrap: "normal" };
 };
 
-/** Pass formatted values, a decorative image URL and a trend label including direction and period. */
+/**
+ * Pass formatted values, a decorative image URL and a trend label including direction and period.
+ *
+ * @use One number people check often, with how it changed.
+ * @instead DescriptionList for facts that do not change.
+ * @instead Chart when the way there matters.
+ * @tip Show two to four, never more. Add a Sparkline as `chart` or a picture, and say what the change compares with.
+ */
 const Metric = ({ chart, className, icon, image, label, tone, trend, value, ...props }: MetricProps) => (
 	<dl {...props} className={classes("baui-metric", className)} data-tone={tone}>
 		<div>

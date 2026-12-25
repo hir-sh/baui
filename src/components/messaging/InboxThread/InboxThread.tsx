@@ -57,7 +57,12 @@ const unread = (count: ReactNode, countLabel: string | undefined, unreadLabel: s
 	);
 };
 
-/** One conversation in an Inbox. Use children for the preview and aria-current for the open one. */
+/**
+ * One conversation in an Inbox. Use children for the preview and aria-current for the open one.
+ *
+ * @use One conversation in an Inbox.
+ * @instead ListItem for any other kind of row.
+ */
 const InboxThread = ({
 	avatar,
 	children,

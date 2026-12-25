@@ -95,7 +95,13 @@ const useFollowKeys = (selected: string) => {
 	return dayRef;
 };
 
-/** One week of selectable days with event dots. Name it with aria-label or aria-labelledby. */
+/**
+ * One week of selectable days with event dots. Name it with aria-label or aria-labelledby.
+ *
+ * @use The days of one week to choose from, above a day's appointments.
+ * @instead EventCalendar for a month.
+ * @instead Calendar for any date.
+ */
 const WeekStrip = ({
 	className,
 	date,

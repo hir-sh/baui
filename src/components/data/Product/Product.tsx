@@ -15,7 +15,11 @@ type ProductProps = Omit<ComponentPropsWithRef<"li">, "children"> & {
 	tone?: "lavender" | "blue" | "mint" | "peach";
 };
 
-/** Supply a decorative image URL, product name, supporting detail and formatted price. */
+/**
+ * Supply a decorative image URL, product name, supporting detail and formatted price.
+ *
+ * @use One article in a ProductList.
+ */
 const Product = ({ className, detail, image, name, price, tone, ...props }: ProductProps) => (
 	<li {...props} className={classes("baui-product", className)} data-tone={tone}>
 		<img alt="" src={image} />

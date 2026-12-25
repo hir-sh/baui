@@ -11,7 +11,11 @@ type ChartLegendProps = Omit<ComponentPropsWithRef<"ul">, "children"> &
 		variant?: "line" | "bar" | undefined;
 	};
 
-/** Names the series of a Chart in a panel header. Give it the names and tones the Chart gets. */
+/**
+ * Names the series of a Chart in a panel header. Give it the names and tones the Chart gets.
+ *
+ * @use The names of the lines in a panel's header, where the chart has no room of its own for them.
+ */
 const ChartLegend = ({
 	className,
 	comparisonLabel,

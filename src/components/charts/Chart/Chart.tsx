@@ -116,7 +116,19 @@ const drawing = (
 	</>
 );
 
-/** Plot evenly spaced samples. Use unique row labels. Set aria-busy while data loads. */
+/**
+ * Plot evenly spaced samples. Use unique row labels. Set aria-busy while data loads.
+ *
+ * @use How an amount changes over time, such as sales per day.
+ * @instead Breakdown for the parts of a total or a ranking.
+ * @instead Heatmap for the busy hours of a week.
+ * @instead Sparkline for the direction only, inside a tile or a row.
+ * @instead Metric when one number says it all.
+ * @tip Use a line for something that goes on, such as visitors, and bars for separate amounts, such as orders per
+ * month.
+ * @tip Give it a wide place, at least half of the page. Compare with the period before instead of adding more
+ * series.
+ */
 const Chart = (options: ChartProps) => {
 	const noteId = useId();
 	const planned = plan(options);

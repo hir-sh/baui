@@ -4,7 +4,12 @@ import { classes } from "@/shared/classes";
 
 type MetricGridProps = ComponentPropsWithRef<"section"> & { compareLabel: string; "aria-label": string };
 
-/** Pass Metric children and a localized comparison label. Label the scrollable group with aria-label. */
+/**
+ * Pass Metric children and a localized comparison label. Label the scrollable group with aria-label.
+ *
+ * @use Two to four Metrics in one row.
+ * @instead Bento to mix numbers with other tiles.
+ */
 const MetricGrid = ({ className, compareLabel, dir, hidden, id, lang, tabIndex = 0, ...props }: MetricGridProps) => {
 	const generatedId = useId();
 	const listId = id ?? generatedId;

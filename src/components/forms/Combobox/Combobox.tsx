@@ -170,8 +170,13 @@ const single = (handle: ((value: string) => void) | undefined) => (values: reado
 };
 
 /**
- * Field that finds entries of a fixed list by name, such as a customer, a team member or labels. The form submits the
- * picked values under name. Use Select for a short list, and Suggestions when people may also enter other text.
+ * Field that finds entries of a fixed list by name, such as a customer, a team member or labels. The form submits
+ * the picked values under name. Use Select for a short list, and Suggestions when people may also enter other text.
+ *
+ * @use One or several entries from a long list, found by typing, such as a customer.
+ * @instead Select for up to about ten choices.
+ * @instead Suggestions when any text is fine.
+ * @instead CommandPalette to search the whole app.
  */
 const Combobox = ({
 	className,

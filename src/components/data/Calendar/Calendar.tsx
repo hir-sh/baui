@@ -198,7 +198,14 @@ const heading = (title: ReactNode, id: string, steps: ReactNode) =>
 		</div>
 	);
 
-/** Month grid in any locale. Pick dates with onSelectDate, or render your own links or buttons with renderDay. */
+/**
+ * Month grid in any locale. Pick dates with onSelectDate, or render your own links or buttons with renderDay.
+ *
+ * @use A date or a range to pick from a month, such as a stay or a delivery day.
+ * @instead Input with `type="date"` for a date people know, such as a birthday.
+ * @instead EventCalendar to see and open appointments.
+ * @instead WeekStrip to move between the days of one week.
+ */
 const Calendar = ({
 	caption,
 	className,

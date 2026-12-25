@@ -31,8 +31,11 @@ const picked = (count: number, value?: number | null, initial?: number) =>
 	value === undefined ? { defaultChecked: initial === count } : { checked: value === count };
 
 /**
- * Asks for a score on a short scale, such as feedback on an order or a reply. Each star is a native
- * radio, so the form submits the number and arrow keys choose, with or without scripts.
+ * Asks for a score on a short scale, such as feedback on an order or a reply. Each star is a native radio, so the
+ * form submits the number and arrow keys choose, with or without scripts.
+ *
+ * @use A score people give, such as for an order or an answer.
+ * @instead Text to show a score somebody else gave.
  */
 const Rating = ({
 	className,

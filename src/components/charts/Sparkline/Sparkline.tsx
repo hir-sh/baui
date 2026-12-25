@@ -29,7 +29,12 @@ const levelsOf = (values: SparklineProps["values"]) => {
 	});
 };
 
-/** A trend the size of a word, for a table cell, a list or a Metric. Print the current value beside it. */
+/**
+ * A trend the size of a word, for a table cell, a list or a Metric. Print the current value beside it.
+ *
+ * @use Which way a number goes, in a Metric, a row or a tile.
+ * @instead Chart to read amounts or dates.
+ */
 const Sparkline = ({ className, label, tone, values, ...props }: SparklineProps) => {
 	const width = 3 * Math.max(1, values.length - 1);
 	const frame = { count: values.length, depth, width };

@@ -7,7 +7,13 @@ type ChipGroupProps = ComponentPropsWithRef<"fieldset"> & {
 	legend?: ReactNode;
 };
 
-/** Wrapping Chip children with one name: checkboxes for several picks, radios for one. Put required on the chips. */
+/**
+ * Wrapping Chip children with one name: checkboxes for several picks, radios for one. Put required on the chips.
+ *
+ * @use Several Chips that belong together, such as the filters of a list.
+ * @instead Segmented for two to four views of which one is always on.
+ * @instead Select when there are more than about eight.
+ */
 const ChipGroup = ({ children, className, legend, ...props }: ChipGroupProps) => (
 	<fieldset {...props} className={classes("baui-chips", className)}>
 		{legend !== undefined && <legend>{legend}</legend>}

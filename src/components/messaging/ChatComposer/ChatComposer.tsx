@@ -51,9 +51,13 @@ const notes = ({ hintId, leftId }: ReturnType<typeof noteIds>, hint: ReactNode, 
 	);
 
 /**
- * Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children.
- * They share one frame with the field and end its last line. Where they don't fit beside the text, they take a row below.
- * It takes the width of its container, not of the draft.
+ * Reply box under a ChatLog. Pass a form action, a named field and submit or attach buttons as children. They share
+ * one frame with the field and end its last line. Where they don't fit beside the text, they take a row below. It
+ * takes the width of its container, not of the draft.
+ *
+ * @use The field to write and send an answer, at the end of a Chat.
+ * @instead Textarea for a longer text in a form.
+ * @tip Offer two or three short answers as Chips or quiet Buttons above it when most answers are alike.
  */
 const ChatComposer = ({
 	attachments,

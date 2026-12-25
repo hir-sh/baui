@@ -102,7 +102,13 @@ const clearAll = (children: ReactNode, href: string | undefined, onClear: (() =>
 
 const none: readonly AppliedFilter[] = [];
 
-/** Group related controls in a form. Provide a legend or aria-label. Add filters to show removable chips. */
+/**
+ * Group related controls in a form. Provide a legend or aria-label. Add filters to show removable chips.
+ *
+ * @use Search and filters above a list or a table.
+ * @instead ChipGroup when one row of quick filters is enough.
+ * @tip Show how many results are left, and pass the active filters so people can remove each one.
+ */
 const FilterBar = ({
 	children,
 	className,

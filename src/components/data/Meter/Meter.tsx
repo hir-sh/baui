@@ -65,7 +65,14 @@ const bar = ({ gauge, limit, note, range }: BarProps) => {
 	);
 };
 
-/** Show a level such as storage usage. Set low, high and optimum, or a limit, to color poor levels. Use Progress for ongoing work. */
+/**
+ * Show a level such as storage usage. Set low, high and optimum, or a limit, to color poor levels. Use Progress for
+ * ongoing work.
+ *
+ * @use How full something is or how close to a limit, such as storage or a budget.
+ * @instead Progress for work that is going on.
+ * @instead Breakdown for several parts of a total.
+ */
 const Meter = ({ className, formatOptions, id, label, limit, limitLabel, tone, valueLabel, ...props }: MeterProps) => {
 	const generatedId = useId();
 	const gauge = {

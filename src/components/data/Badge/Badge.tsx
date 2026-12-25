@@ -12,7 +12,16 @@ type BadgeProps = ComponentPropsWithRef<"span"> & {
 	variant?: "label" | "count";
 };
 
-/** Short written status, category or count. Tone and icon repeat what the text says. */
+/**
+ * Short written status, category or count. Tone and icon repeat what the text says.
+ *
+ * @use The state of one thing in a word, such as Paid, or a count beside a title.
+ * @instead Tag for a value people can remove.
+ * @instead Chip for a filter people switch on and off.
+ * @instead Alert for a message in a full sentence.
+ * @tip Keep one tone per meaning on all pages: success is done, warning waits for someone, danger is wrong. Give
+ * most rows no badge when only the exceptions matter.
+ */
 const Badge = ({ children, className, icon, tone, variant, ...props }: BadgeProps): ReactElement => (
 	<span {...props} className={classes("baui-badge", className)} data-tone={tone} data-variant={variant}>
 		{icon && (

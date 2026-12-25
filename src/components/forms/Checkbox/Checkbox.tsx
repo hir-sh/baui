@@ -8,7 +8,15 @@ type CheckboxProps = ChoiceProps & {
 	indeterminate?: boolean;
 };
 
-/** Use checked or defaultChecked. Supply a value when several checkboxes share a form name. */
+/**
+ * Use checked or defaultChecked. Supply a value when several checkboxes share a form name.
+ *
+ * @use Any number of choices from a list, or one thing to agree to before sending a form.
+ * @instead Switch for a setting that applies at once.
+ * @instead Radio when only one choice is possible.
+ * @instead Chip for filters above a list.
+ * @tip Write what is true when it is checked. Avoid "Do not".
+ */
 const Checkbox = ({ indeterminate = false, onChange, ref, ...props }: CheckboxProps): ReactElement => {
 	// The mixed state exists only as a DOM property. Keep a setter for the attached input.
 	const [mark, setMark] = useState<(mixed: boolean) => void>();
