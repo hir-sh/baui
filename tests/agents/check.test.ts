@@ -9,7 +9,7 @@ import { library, project } from "./app.ts";
 import { samples } from "./samples.ts";
 
 const uses =
-	'import { Alert, Bento, BentoItem, Button, DataGrid, DataTable, Dialog, Heading, IconButton, Link, MenuItem, Panel, PanelHeader, Skeleton, Theme, Tile as Card } from "@acme/baui.core";\n';
+	'import { Alert, Bento, BentoItem, Button, DataGrid, DataTable, Dialog, Heading, IconButton, Link, MenuItem, MenuLink, Panel, PanelHeader, Skeleton, Theme, Tile as Card } from "@acme/baui.core";\n';
 
 let count = 0;
 const namesIn = (jsx: string) => {

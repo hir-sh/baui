@@ -1,5 +1,14 @@
 import { has, inside, is, layers, own, repeated, text } from "./tree.js";
 
+const plainWords = (value) => value.replaceAll(/\s+/gu, " ").trim().toLowerCase();
+
+// Whether a name that is written out here leaves out the words between the tags. Code between them may say anything.
+const leavesOut = ({ props, words }) => {
+	const { code, text: name = "" } = props.get("aria-label") ?? {};
+	const written = code ? /^(["'`]).*\1$/su.test(name) : name !== "";
+	return written && !plainWords(name).includes(plainWords(words));
+};
+
 const matches = (source, expression) => [...source.matchAll(expression)].map(({ index }) => ({ start: index }));
 
 // What people style or draw themselves, and buttons that all look alike.
@@ -93,6 +102,11 @@ const actions = () => [
 						/^on[A-Z]/u.test(prop) && /^\(\w*\) => (?:\{\s*\}|undefined|null)$/u.test(code),
 				),
 			),
+	},
+	{
+		name: "other-name",
+		say: 'This aria-label leaves out the words people see, so nobody can press it by voice. Begin with them: "Mark paid, Mia".',
+		find: (file) => ["Button", "Link", "MenuItem", "MenuLink"].flatMap((name) => own(file, name)).filter(leavesOut),
 	},
 	{
 		name: "button-as-link",
