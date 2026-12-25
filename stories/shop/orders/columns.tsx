@@ -6,26 +6,13 @@ import { channels, type Order } from "../data/order";
 import { revenue } from "../data/stats";
 import { StateBadge, useStateName } from "../parts";
 import { useShop } from "../shop";
-import { type Texts, useText } from "../text";
+import { iso, type Texts, useText } from "../text";
 
 type Column = Ui.DataGridColumn<Order>;
 
-const pickColumn = ({ code, say }: Texts, picked: ReadonlySet<number>, onPick: (order: number) => void): Column => ({
-	id: "pick",
-	header: say("Pick", "تحديد"),
-	rowSelect: true,
-	cell: ({ id }) => (
-		<Ui.Checkbox
-			checked={picked.has(id)}
-			label={<Ui.VisuallyHidden>{say(`Order ${code(id)}`, `الطلب ${code(id)}`)}</Ui.VisuallyHidden>}
-			onChange={() => {
-				onPick(id);
-			}}
-		/>
-	),
-});
+const pieces = ({ lines }: Order) => lines.reduce((sum, line) => sum + line.pieces, 0);
 
-const orderColumns = ({ code, date, of, say }: Texts): Column[] => [
+const orderColumns = ({ code, count, of, say, when }: Texts): Column[] => [
 	{
 		id: "customer",
 		header: say("Customer", "العميل"),
@@ -41,6 +28,7 @@ const orderColumns = ({ code, date, of, say }: Texts): Column[] => [
 		header: say("Order", "الطلب"),
 		slot: "id",
 		sortable: true,
+		hideable: true,
 		value: ({ id }) => id,
 		cell: ({ id }) => code(id),
 	},
@@ -50,14 +38,36 @@ const orderColumns = ({ code, date, of, say }: Texts): Column[] => [
 		firstDirection: "descending",
 		slot: "date",
 		sortable: true,
+		hideable: true,
 		value: ({ day, minutes }) => day * 1440 + minutes,
-		cell: ({ day }) => date(day),
+		csv: ({ day }) => iso(day),
+		cell: ({ day }) => when(day),
 	},
 	{
 		id: "channel",
 		header: say("Came from", "المصدر"),
 		slot: "secondary",
+		hideable: true,
 		value: ({ channel }) => of(channels[channel]),
+	},
+	{
+		id: "city",
+		header: say("City", "المدينة"),
+		slot: "field",
+		sortable: true,
+		hideable: true,
+		value: ({ customer }) => of(customerOf(customer).city),
+	},
+	{
+		id: "pieces",
+		header: say("Pieces", "القطع"),
+		align: "end",
+		firstDirection: "descending",
+		slot: "field",
+		sortable: true,
+		hideable: true,
+		value: pieces,
+		cell: (order) => count(pieces(order)),
 	},
 ];
 
@@ -72,24 +82,24 @@ const totalColumn = ({ money, say }: Texts): Column => ({
 	cell: ({ total }) => money(total),
 });
 
-export const useColumns = (picked: ReadonlySet<number>, onPick: (order: number) => void) => {
+export const useColumns = () => {
 	const text = useText();
 	const { stateOf } = useShop();
 	const stateName = useStateName();
 	return useMemo<Column[]>(
 		() => [
-			pickColumn(text, picked, onPick),
 			...orderColumns(text),
 			{
 				id: "state",
 				header: text.say("Status", "الحالة"),
 				slot: "status",
 				sortable: true,
+				hideable: true,
 				value: (order) => stateName(stateOf(order)),
 				cell: (order) => <StateBadge state={stateOf(order)} />,
 			},
 			totalColumn(text),
 		],
-		[onPick, picked, stateName, stateOf, text],
+		[stateName, stateOf, text],
 	);
 };

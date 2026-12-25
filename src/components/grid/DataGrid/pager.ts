@@ -13,7 +13,7 @@ export interface PagerProps {
 	pageSizes?: readonly number[] | undefined;
 }
 
-type Paged = Omit<View<unknown>, "changeSort" | "range" | "shown" | "sort" | "table">;
+type Paged = Omit<View<unknown>, "changeSort" | "layout" | "range" | "shown" | "sort" | "table">;
 
 const sizing = ({ labels, pageSizes }: PagerProps, { changePageSize, pageSize }: Paged) =>
 	pageSize !== undefined &&
@@ -26,8 +26,8 @@ const sizing = ({ labels, pageSizes }: PagerProps, { changePageSize, pageSize }:
 		pageSizes,
 	};
 
-// Without a count, page 1 is the only page unless another one follows. An empty page needs a way to the others.
-const leads = ({ count, elsewhere, hasNext, page }: Paged) =>
+/** Whether there are rows on other pages. Without a count, page 1 is the only page unless another one follows. An empty page needs a way to the others. */
+export const leads = ({ count, elsewhere, hasNext, page }: Pick<Paged, "count" | "elsewhere" | "hasNext" | "page">) =>
 	elsewhere || (count === undefined ? page > 1 || hasNext : count > 1);
 
 const copy = ({ labels }: PagerProps) => ({

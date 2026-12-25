@@ -1,0 +1,41 @@
+/* A calm line at the end of a header. It shows while the pointer is over the header, and with focus. The area around it is wide enough to grab. */
+.baui-column-handle {
+	--baui-column-line: transparent;
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: calc(-1 * var(--baui-space-12));
+	z-index: 1;
+	display: var(--baui-table-columns, block);
+	inline-size: var(--baui-space-24);
+	margin: 0;
+	touch-action: none;
+	cursor: col-resize;
+	user-select: none;
+	outline-offset: calc(-1 * var(--baui-space-3));
+	background: linear-gradient(var(--baui-column-line) 0 0) center / var(--baui-space-2) var(--baui-space-20) no-repeat;
+	border: 0;
+	border-radius: var(--baui-space-8);
+
+	:where(tr:hover) > * > & {
+		--baui-column-line: var(--baui-line);
+	}
+
+	&:is(:hover, :active, :focus-visible) {
+		--baui-column-line: var(--baui-ink);
+	}
+
+	/* Forced colors would drop the gradient. */
+	@media (forced-colors: active) {
+		outline-color: Highlight;
+		forced-color-adjust: none;
+
+		:where(tr:hover) > * > &,
+		&:is(:hover, :active, :focus-visible) {
+			--baui-column-line: CanvasText;
+		}
+	}
+
+	@media (scripting: none) {
+		display: none;
+	}
+}

@@ -4,6 +4,7 @@ import {
 	Badge,
 	Button,
 	Cluster,
+	csvHref,
 	DataGrid,
 	type DataGridColumn,
 	EmptyState,
@@ -68,6 +69,7 @@ const columns: DataGridColumn<Customer>[] = [
 	{
 		id: "kind",
 		header: "Kind",
+		value: ({ kind }) => kinds[kind].label,
 		cell: ({ kind }) => <Badge tone={kinds[kind].tone}>{kinds[kind].label}</Badge>,
 		slot: "status",
 	},
@@ -98,14 +100,6 @@ const labels = {
 	next: "Next page",
 	range: (first: number, last: number, total: number | undefined) =>
 		`${String(first)} to ${String(last)} of ${String(total)} customers`,
-};
-
-// "Export" saves the rows that the filters leave. A server sends large tables.
-const table = (rows: readonly Customer[]) => {
-	const lines = rows.map(({ kind, last, name, orders, spent, town }) =>
-		[name, town, kind, orders, last, spent].join(","),
-	);
-	return `data:text/csv;charset=utf-8,${encodeURIComponent(["Name,Town,Kind,Orders,Last order,Spent", ...lines].join("\n"))}`;
 };
 
 interface FilterProps {
@@ -158,7 +152,8 @@ export const Records = () => {
 			<Stack>
 				<Cluster justify="between">
 					<Heading level={1}>Customers</Heading>
-					<Link download="customers.csv" href={table(rows)} variant="secondary">
+					{/* It saves the rows that the filters leave. For many thousand rows a server sends the file. */}
+					<Link download="customers.csv" href={csvHref({ columns, rows })} variant="secondary">
 						{icon(Download)} Export
 					</Link>
 				</Cluster>

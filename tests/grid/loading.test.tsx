@@ -79,3 +79,18 @@ it("leads on from an empty first page when a server has more, for example after 
 	update({ ...props, server: { hasNext: true, total: 0 } });
 	expect(pager()).not.toBeInTheDocument();
 });
+
+it("puts a placeholder where text will stand, and waits with the totals too", () => {
+	const columns = [
+		{ id: "pick", header: "Pick", rowSelect: true },
+		{ id: "name", header: "Name", footer: () => "None yet", value: ({ name }: { name: string }) => name },
+		{ id: "more", header: "More", slot: "actions" as const },
+	];
+	const { container, update } = setup({ "aria-busy": true, columns, pageSize: 1, rows: [] });
+	const places = Array.from(container.querySelectorAll("tbody td"), (cell) => cell.children.length);
+	expect(places, "Not below a checkbox or a button").toEqual([0, 1, 0]);
+	expect(container.querySelectorAll("tfoot .baui-grid-wait")).toHaveLength(1);
+	expect(screen.queryByText("None yet")).not.toBeInTheDocument();
+	update({ columns, labels: { ...labels, none: "No items yet" }, rows: [] });
+	expect(screen.getByRole("cell", { name: "No items yet" })).toHaveClass("baui-grid-none");
+});

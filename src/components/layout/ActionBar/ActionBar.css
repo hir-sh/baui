@@ -31,19 +31,21 @@
 	}
 }
 
-/* A hidden bar leaves the dock in place, also one in the part of a SplitLayout that a phone does not show. */
+/* A hidden bar leaves the dock in place, also one in a closed panel or in the part of a SplitLayout that a phone does not show. */
 @media (width < 39rem) {
 	.baui-shell:has(
 		.baui-action-bar:where(
 			:not(
 				[hidden],
 				[hidden] *,
+				dialog:not([open]) *,
+				[popover]:not(:popover-open) *,
 				.baui-split:not([data-open]) .baui-split-item *,
 				.baui-split[data-open] .baui-split-list *
 			)
 		)
 	) {
-		--baui-shell-bottom: calc(6rem + env(safe-area-inset-bottom));
+		--baui-shell-bottom: calc(var(--baui-bar-room) + env(safe-area-inset-bottom));
 		--baui-menu: initial;
 		--baui-menu-display: initial;
 

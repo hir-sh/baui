@@ -1,5 +1,6 @@
 import * as Ui from "../../../src";
 import type { Order, State } from "../data/order";
+import { icon } from "../parts";
 import { tell, useShop } from "../shop";
 import { useText } from "../text";
 
@@ -13,25 +14,16 @@ const packedForms = [
 		other: "تم تغليف # طلب",
 	},
 ] as const;
-const pickedForms = [
-	{ one: "# order picked", other: "# orders picked" },
-	{
-		one: "طلب محدد",
-		two: "طلبان محددان",
-		few: "# طلبات محددة",
-		many: "# طلبًا محددًا",
-		other: "# طلب محدد",
-	},
-] as const;
 
 /** What people do with several orders at once. */
-export const Picked = ({
-	onClear,
-	onExport,
+export const PickedActions = ({
+	file,
+	onDone,
 	orders,
 }: {
-	onClear: () => void;
-	onExport: () => void;
+	/** URL of the orders as a file. */
+	file: string;
+	onDone: () => void;
 	orders: readonly Order[];
 }) => {
 	const { count, plural, say } = useText();
@@ -44,7 +36,7 @@ export const Picked = ({
 	};
 	const pack = () => {
 		mark("packed");
-		onClear();
+		onDone();
 		tell(plural(ready.length, ...packedForms), {
 			tone: "success",
 			action: {
@@ -56,19 +48,15 @@ export const Picked = ({
 		});
 	};
 	return (
-		<Ui.Toolbar aria-label={say("Picked orders", "الطلبات المحددة")}>
-			<Ui.Text weight="strong">{plural(orders.length, ...pickedForms)}</Ui.Text>
+		<>
+			<Ui.Link download="orders.csv" href={file} variant="secondary">
+				{icon("download")} {say("Export", "تصدير")}
+			</Ui.Link>
 			{ready.length > 0 && (
-				<Ui.Button variant="secondary" onClick={pack}>
+				<Ui.Button onClick={pack}>
 					{say(`Mark ${count(ready.length)} as packed`, `تحديد ${count(ready.length)} كمغلّف`)}
 				</Ui.Button>
 			)}
-			<Ui.Button variant="secondary" onClick={onExport}>
-				{say("Export", "تصدير")}
-			</Ui.Button>
-			<Ui.Button variant="quiet" onClick={onClear}>
-				{say("Clear", "مسح")}
-			</Ui.Button>
-		</Ui.Toolbar>
+		</>
 	);
 };
