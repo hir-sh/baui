@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef } from "react";
 
 import { classes } from "@/shared/classes";
-import { across, curve, runs } from "@/shared/curve";
+import { curve, dots, runs } from "@/shared/curve";
 import { known } from "@/shared/scale";
 import type { ToneName } from "@/shared/tones";
 
@@ -40,11 +40,9 @@ const Sparkline = ({ className, label, tone, values, ...props }: SparklineProps)
 	const frame = { count: values.length, depth, width };
 	const levels = levelsOf(values);
 	const last = levels.findLastIndex(known);
-	const dots = levels.flatMap((level, index) => {
+	const marked = levels.flatMap((level, index) => {
 		const lone = levels[index - 1] === undefined && levels[index + 1] === undefined;
-		return known(level) && (lone || index === last)
-			? [`M${String(across(3 * index, frame))} ${String(depth - level)}h0`]
-			: [];
+		return known(level) && (lone || index === last) ? [{ index, level }] : [];
 	});
 	return (
 		<svg
@@ -61,7 +59,7 @@ const Sparkline = ({ className, label, tone, values, ...props }: SparklineProps)
 					.map((run) => curve(run, frame))
 					.join(" ")}
 			/>
-			<path d={dots.join(" ")} data-dots="true" />
+			<path d={dots(marked, frame)} data-dots="true" />
 		</svg>
 	);
 };

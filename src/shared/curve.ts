@@ -89,3 +89,12 @@ export const bridges = (stretches: readonly Run[], frame: Frame) => {
 	}
 	return lines.join(" ");
 };
+
+/** Readings that show as a dot, each a stroke without a length and with round ends. */
+export const dots = (readings: readonly { index: number; level: number }[], frame: Frame) =>
+	readings
+		.map(
+			({ index, level }) =>
+				`M${String(across(3 * index, frame))} ${String(frame.depth - (level * frame.depth) / 100)}h0`,
+		)
+		.join(" ");

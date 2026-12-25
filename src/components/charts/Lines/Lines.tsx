@@ -1,21 +1,16 @@
 import { Fragment, useId } from "react";
 
-import { across, bridges, curve, runs } from "@/shared/curve";
+import { across, bridges, curve, dots, runs } from "@/shared/curve";
 import { beyond, within } from "@/shared/plot";
 import { known } from "@/shared/scale";
 import { comparisonClass, type PlotSeries } from "@/shared/series";
 import type { Plot } from "@/types/chart";
 
-interface Mark {
-	index: number;
-	level: number;
-}
-
 // Readings without a line of their own: between two gaps, or beyond the scale, where the line is cut off.
 const marked = (levels: readonly (number | undefined)[]) =>
-	levels.flatMap((level, index): Mark[] => {
+	levels.flatMap((level, index) => {
 		const lone = levels[index - 1] === undefined && levels[index + 1] === undefined;
-		return level !== undefined && (lone || beyond(level)) ? [{ index, level }] : [];
+		return level !== undefined && (lone || beyond(level)) ? [{ index, level: within(level) }] : [];
 	});
 
 const defs = (id: string, width: number, depth: number) => (
@@ -49,12 +44,9 @@ const Lines = ({ baseline, height, labels, overview, series }: Plot) => {
 			))}
 		</Fragment>
 	);
-	const dots = (entry: PlotSeries) => {
-		const marks = marked(levels(entry)).map(
-			({ index, level }) =>
-				`M${String(across(3 * index, frame))} ${String(depth - (within(level) * depth) / 100)}h0`,
-		);
-		return marks.length > 0 && <path key={entry.key} {...look(entry)} d={marks.join(" ")} data-dots="true" />;
+	const dotted = (entry: PlotSeries) => {
+		const path = dots(marked(levels(entry)), frame);
+		return path !== "" && <path key={entry.key} {...look(entry)} d={path} data-dots="true" />;
 	};
 	const bridge = (entry: PlotSeries) => {
 		const path = bridges(runs(levels(entry)), frame);
@@ -81,7 +73,7 @@ const Lines = ({ baseline, height, labels, overview, series }: Plot) => {
 				{layers.map(bridge)}
 				{layers.map(line)}
 			</g>
-			{layers.map(dots)}
+			{layers.map(dotted)}
 		</svg>
 	);
 };
