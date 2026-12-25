@@ -29,7 +29,7 @@ interface Message {
 	from: "customer" | "team";
 	text: string;
 	time: string;
-	/** What the message is about, with the facts for the answer. Add an image if you have one. */
+	/** The product, repair or booking a question is about, with the facts for the answer and its picture. Keep this Tile in the open conversation: it saves people a search, and it is the only picture on the page. */
 	about?: { title: string; note: string; image?: string };
 }
 
@@ -158,7 +158,7 @@ export const Conversation = ({ onDone, onSend, talk }: ConversationProps) => {
 	);
 };
 
-/** Its label is not the name of the customer, because the conversation already has that one. */
+/** Short on purpose: who it is, and two or three things from before. What is open now goes into the conversation as a Tile. Its label is not the name of the customer, because the conversation already has that one. */
 export const Person = ({ talk }: { talk: Talk }) => (
 	<Panel aria-label="About the customer" id="person">
 		<Stack gap="lg">
