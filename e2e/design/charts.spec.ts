@@ -4,10 +4,14 @@ import { contrast, distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
 
+import Breakdown from "@/components/charts/Breakdown";
 import Chart from "@/components/charts/Chart";
+import Sparkline from "@/components/charts/Sparkline";
 import Panel from "@/components/layout/Panel";
+import { seriesTones } from "@/shared/series";
 
 import { series, unscaled } from "../../tests/chartData";
 
@@ -36,6 +40,31 @@ test("grid lines stay faint and the series clear on every panel", async ({ page 
 			const area = page.locator(".baui-chart-lines linearGradient stop").first();
 			const shade = await area.evaluate((stop) => getComputedStyle(stop).stopColor);
 			expect(colors, `The area on ${name} has the color of its line`).toContain(shade);
+		}
+	}
+});
+
+test("every series stands out from a hero panel and from its neighbors", async ({ page }) => {
+	await page.emulateMedia({ contrast: "no-preference", forcedColors: "none" });
+	const items = seriesTones.map((tone) => ({ label: tone, tone, value: 10 }));
+	const parts = h(Breakdown, { "aria-label": "Orders", items });
+	const lines = seriesTones.map((tone) => h(Sparkline, { key: tone, label: tone, tone, values: [1, 3, 2] }));
+	const middle = async (part: Locator) => {
+		const { bottom, left, right, top } = await bounds(part);
+		return painted(page, Math.floor((left + right) / 2), Math.floor((top + bottom) / 2));
+	};
+	for (const theme of ["light", "dark"]) {
+		await openUI(page, h(Panel, { variant: "hero" }, parts, ...lines), theme);
+		const { left, top, width } = await bounds(page.locator(".baui-panel"));
+		const ground = await painted(page, left + width / 2, top + 4);
+		for (const marks of [".baui-breakdown-parts > *", ".baui-sparkline > [data-dots]"]) {
+			await expect(page.locator(marks)).toHaveCount(seriesTones.length);
+			const colors = await Promise.all((await page.locator(marks).all()).map(middle));
+			for (const [index, color] of colors.entries()) {
+				const name = `${marks} ${seriesTones[index] ?? ""} in ${theme}`;
+				expect(contrast(color, ground), name).toBeGreaterThanOrEqual(3);
+				expect(distance(color, colors[index + 1] ?? ground), name).toBeGreaterThan(20);
+			}
 		}
 	}
 });
