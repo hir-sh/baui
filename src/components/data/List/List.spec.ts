@@ -183,10 +183,12 @@ test("checks start every line with a mark, beside the first line of a long one",
 	const points = ["Reminders", "A login for your accountant and for everybody who helps them"].map((title) =>
 		h(ListItem, { key: title, title }),
 	);
-	const list = h(List, { "aria-label": "What Team includes", variant: "checks" }, points);
+	const later = h(ListItem, { hidden: true, key: "later", title: "Payroll" });
+	const list = h(List, { "aria-label": "What Team includes", variant: "checks" }, points, later);
 	await openUI(page, h("div", { style: { maxWidth: "14rem" } }, list), colorScheme);
 	const lines = page.getByRole("list", { name: "What Team includes" }).getByRole("listitem");
 	await expect(lines).toHaveCount(2);
+	await expect(page.getByText("Payroll")).toBeHidden();
 	const [first, second] = await Promise.all([bounds(lines.nth(0)), bounds(lines.nth(1))]);
 	expect(second.top - first.bottom).toBeCloseTo(12, 0);
 	expect(second.height).toBeGreaterThan(1.8 * first.height);

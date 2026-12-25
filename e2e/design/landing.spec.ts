@@ -68,7 +68,7 @@ test("questions stand out from the page and from a panel in both themes", async 
 			const row = page.getByText(summary);
 			const { left, top } = await bounds(row);
 			const behind = await painted(page, left - 3, top + 12);
-			expect(distance((await look(row)).fill, behind), `${summary} in ${mode}`).toBeGreaterThan(0.015);
+			expect(distance((await look(row)).fill, behind), `${summary} in ${mode}`).toBeGreaterThan(8);
 		}
 	}
 });
