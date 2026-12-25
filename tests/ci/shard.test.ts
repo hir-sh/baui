@@ -8,8 +8,11 @@ import { afterAll, expect, it } from "vitest";
 import { shard } from "../../tools/ci/shard.ts";
 
 const cwd = mkdtempSync(join(tmpdir(), "ui-shard-"));
+const sizes = mkdtempSync(join(tmpdir(), "ui-shard-sizes-"));
 afterAll(() => {
-	rmSync(cwd, { recursive: true, force: true });
+	for (const folder of [cwd, sizes]) {
+		rmSync(folder, { recursive: true, force: true });
+	}
 });
 mkdirSync(join(cwd, "src/menu"), { recursive: true });
 mkdirSync(join(cwd, "z"));
@@ -35,6 +38,25 @@ it("covers every matching file exactly once across the shards", () => {
 	]);
 	expect(parts.flat().sort()).toEqual(all);
 	expect(shard(patterns, "1/10", cwd)).toEqual(["a.ts"]);
+});
+
+it("deals out the largest files first, so no shard gets all the long ones", () => {
+	for (const [file, lines] of Object.entries({
+		"a.ts": 30,
+		"b.ts": 1,
+		"c.ts": 40,
+		"d.ts": 1,
+		"e.ts": 20,
+		"f.ts": 1,
+	})) {
+		writeFileSync(join(sizes, file), "export {};\n".repeat(lines));
+	}
+	const parts = [1, 2, 3].map((index) => shard(["*.ts"], `${String(index)}/3`, sizes));
+	expect(parts).toEqual([
+		["c.ts", "b.ts"],
+		["a.ts", "d.ts"],
+		["e.ts", "f.ts"],
+	]);
 });
 
 it("rejects malformed and empty shards", () => {
