@@ -10,15 +10,31 @@ interface Slot {
 	tickLabel?: string | undefined;
 }
 
-interface Point extends Slot {
+/** One sample of a Chart with a single series. */
+export interface ChartPoint extends Slot {
+	/** Amount of this sample, or null when it is missing. */
 	value: number | null;
 	values?: never;
+}
+
+/** One sample of a Chart that also draws a comparison, such as last year. */
+export interface ChartComparedPoint extends ChartPoint {
+	/** Amount to compare with. Leave it out or pass null where it is missing. */
+	comparison?: number | null | undefined;
+}
+
+/** One sample of a Chart with several series. */
+export interface ChartSeriesPoint extends Slot {
+	/** An amount for the key of each series. */
+	values: Readonly<Record<string, number | null | undefined>>;
+	value?: never;
+	comparison?: never;
 }
 
 type Series =
 	| {
 			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out. */
-			data: readonly (Point & { comparison?: number | null | undefined })[];
+			data: readonly ChartComparedPoint[];
 			/** Name of the dotted comparison series, e.g. "Last year". Required when points have comparison values. */
 			comparisonLabel: string;
 			series?: never;
@@ -26,18 +42,14 @@ type Series =
 	  }
 	| {
 			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out. */
-			data: readonly (Point & { comparison?: never })[];
+			data: readonly (ChartPoint & { comparison?: never })[];
 			comparisonLabel?: never;
 			series?: never;
 			stacked?: never;
 	  }
 	| {
 			/** Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out. */
-			data: readonly (Slot & {
-				values: Readonly<Record<string, number | null | undefined>>;
-				value?: never;
-				comparison?: never;
-			})[];
+			data: readonly ChartSeriesPoint[];
 			/** Two or more series on one scale, in the order of the legend. Past about five, group the rest as "Other". */
 			series: readonly ChartSeries[];
 			/** Stack the bars of each point, first series at the bottom. The table then adds the total, named by valueLabel. Lines stay apart. */

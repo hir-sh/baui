@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 
 import type { OptionGroup } from "@/shared/options";
 
-export interface Entry {
+/** One option of a Combobox. */
+export interface ComboboxOption {
 	/** Submitted under name and passed to onValueChange, such as an id. Give each entry its own. */
 	value: string;
 	/** Visible text. Typed text finds it. */
@@ -15,4 +16,4 @@ export interface Entry {
 	disabled?: boolean;
 }
 
-export type Entries = readonly (Entry | OptionGroup<Entry>)[];
+export type Entries = readonly (ComboboxOption | OptionGroup<ComboboxOption>)[];

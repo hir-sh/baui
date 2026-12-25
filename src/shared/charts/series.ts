@@ -22,7 +22,7 @@ export const seriesTones: readonly Tone[] = [
 	"amber",
 ];
 
-/** One line or stack of bars in a Chart. */
+/** One series of a Chart: a line, or the bars of one color. */
 export interface ChartSeries {
 	/** Finds the amounts of this series in the values of each point. */
 	key: string;

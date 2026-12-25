@@ -4,7 +4,8 @@ import Picker from "@/components/forms/Picker";
 import { classes } from "@/shared/classes";
 import { isGroup, type OptionGroup } from "@/shared/options";
 
-interface Choice {
+/** One option of a Select. */
+export interface SelectOption {
 	value: string;
 	label: string;
 	disabled?: boolean;
@@ -14,7 +15,7 @@ type SelectProps = ComponentPropsWithRef<"select"> & {
 	/** Shown muted until a value is chosen, for single selections. Pair with required to make the choice mandatory. */
 	placeholder?: string;
 	/** Options as data, rendered before any children. An entry with options becomes a labelled group. */
-	options?: readonly (Choice | OptionGroup<Choice>)[];
+	options?: readonly (SelectOption | OptionGroup<SelectOption>)[];
 } & (
 		| { variant?: never; icon?: never; indicator?: never }
 		| {
@@ -31,13 +32,13 @@ type SelectProps = ComponentPropsWithRef<"select"> & {
 		  }
 	);
 
-const option = ({ disabled, label, value }: Choice) => (
+const option = ({ disabled, label, value }: SelectOption) => (
 	<option key={value} disabled={disabled} value={value}>
 		{label}
 	</option>
 );
 
-const entry = (item: Choice | OptionGroup<Choice>) =>
+const entry = (item: SelectOption | OptionGroup<SelectOption>) =>
 	isGroup(item) ? (
 		<optgroup key={item.label} disabled={item.disabled} label={item.label}>
 			{item.options.map(option)}
@@ -46,7 +47,7 @@ const entry = (item: Choice | OptionGroup<Choice>) =>
 		option(item)
 	);
 
-const none: readonly (Choice | OptionGroup<Choice>)[] = [];
+const none: readonly (SelectOption | OptionGroup<SelectOption>)[] = [];
 
 // The placeholder is the empty value, so it shows until the app or the user picks another. It wins
 // over an explicit defaultValue={undefined}, which would otherwise select the first enabled option.

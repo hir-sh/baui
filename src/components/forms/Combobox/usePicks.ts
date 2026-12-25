@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useControlled } from "@/hooks/useControlled";
 
-import type { Entry } from "./entry";
+import type { ComboboxOption } from "./entry";
 import { useNative } from "./native";
 
 const same = <T>(first: readonly T[], second: readonly T[]) =>
@@ -45,7 +45,7 @@ const listOf = (value: string | readonly string[]) => (typeof value === "string"
 /** The picked values and their entries, in the order people picked them. */
 export const usePicks = (
 	{ defaults, multiple, onChange, values: controlled }: Picks,
-	rows: readonly Entry[],
+	rows: readonly ComboboxOption[],
 	input: HTMLInputElement | undefined,
 ) => {
 	// A controlled field without defaults returns to its first value.
@@ -62,7 +62,7 @@ export const usePicks = (
 		}
 	}, [carrier, changes]);
 	// Search results from a server may no longer list a picked entry, so remember it.
-	const [seen, setSeen] = useState<readonly Entry[]>([]);
+	const [seen, setSeen] = useState<readonly ComboboxOption[]>([]);
 	const find = (value: string) => [...rows, ...seen].find((entry) => entry.value === value);
 	const known = values.flatMap((value) => find(value) ?? []);
 	if (!same(known, seen)) {
@@ -86,7 +86,7 @@ export const usePicks = (
 			}
 		},
 		changes,
-		has: ({ value }: Entry) => values.includes(value),
+		has: ({ value }: ComboboxOption) => values.includes(value),
 		// An entry nobody has seen shows its value.
 		picked: values.map((value) => find(value) ?? { value, label: value }),
 		remove: (value: string) => {

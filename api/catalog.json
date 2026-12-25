@@ -1220,20 +1220,26 @@
 				{
 					"name": "data",
 					"optional": false,
-					"type": "readonly (Point & { comparison?: number | null | undefined; })[] | readonly (Point & { comparison?: never; })[] | readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
+					"type": "readonly ChartComparedPoint[] | readonly (ChartPoint & { comparison?: never; })[] | readonly ChartSeriesPoint[]",
 					"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out.\nEvenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out.",
 					"fields": [
+						{
+							"name": "comparison",
+							"optional": true,
+							"type": "number | null | undefined",
+							"description": "Amount to compare with. Leave it out or pass null where it is missing."
+						},
 						{
 							"name": "value",
 							"optional": true,
 							"type": "number | null | undefined",
-							"description": ""
+							"description": "Amount of this sample, or null when it is missing."
 						},
 						{
 							"name": "values",
 							"optional": true,
 							"type": "Readonly<Record<string, number | null | undefined>> | undefined",
-							"description": ""
+							"description": "An amount for the key of each series."
 						},
 						{
 							"name": "label",
@@ -1252,12 +1258,6 @@
 							"optional": true,
 							"type": "string | undefined",
 							"description": "Short text under the plot in place of the label, e.g. \"4\" for \"Monday, December 4\"."
-						},
-						{
-							"name": "comparison",
-							"optional": true,
-							"type": "number | null | undefined",
-							"description": ""
 						}
 					],
 					"variants": [
@@ -1265,7 +1265,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
+								"type": "readonly ChartComparedPoint[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1297,7 +1297,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison?: never; })[]",
+								"type": "readonly (ChartPoint & { comparison?: never; })[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1329,7 +1329,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
+								"type": "readonly ChartSeriesPoint[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1369,7 +1369,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
+								"type": "readonly ChartComparedPoint[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1401,7 +1401,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison?: never; })[]",
+								"type": "readonly (ChartPoint & { comparison?: never; })[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1433,7 +1433,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
+								"type": "readonly ChartSeriesPoint[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1493,7 +1493,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
+								"type": "readonly ChartComparedPoint[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1525,7 +1525,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison?: never; })[]",
+								"type": "readonly (ChartPoint & { comparison?: never; })[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1557,7 +1557,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
+								"type": "readonly ChartSeriesPoint[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1597,7 +1597,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
+								"type": "readonly ChartComparedPoint[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1629,7 +1629,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison?: never; })[]",
+								"type": "readonly (ChartPoint & { comparison?: never; })[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1661,7 +1661,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
+								"type": "readonly ChartSeriesPoint[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1707,7 +1707,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison?: number | null | undefined; })[]",
+								"type": "readonly ChartComparedPoint[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1739,7 +1739,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Point & { comparison?: never; })[]",
+								"type": "readonly (ChartPoint & { comparison?: never; })[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Pass null for a missing value or comparison: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1771,7 +1771,7 @@
 							{
 								"name": "data",
 								"optional": false,
-								"type": "readonly (Slot & { values: Readonly<Record<string, number | null | undefined>>; value?: never; comparison?: never; })[]",
+								"type": "readonly ChartSeriesPoint[]",
 								"description": "Evenly spaced samples in order. Each label is unique and names its row in the values table. Values holds an amount per series key. Leave one out or pass null where it is missing: a thin dotted line bridges the gap and the bar is left out."
 							},
 							{
@@ -1920,6 +1920,51 @@
 				274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLElement"
+		},
+		{
+			"name": "ChartComparedPoint",
+			"runtime": false,
+			"description": "One sample of a Chart that also draws a comparison, such as last year.",
+			"type": "ChartComparedPoint",
+			"properties": [
+				{
+					"name": "comparison",
+					"optional": true,
+					"type": "number | null | undefined",
+					"description": "Amount to compare with. Leave it out or pass null where it is missing."
+				},
+				{
+					"name": "value",
+					"optional": false,
+					"type": "number | null",
+					"description": "Amount of this sample, or null when it is missing."
+				},
+				{
+					"name": "values",
+					"optional": true,
+					"type": "undefined",
+					"description": ""
+				},
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "tick",
+					"optional": true,
+					"type": "\"major\" | \"minor\" | undefined",
+					"description": "Print the label under the plot. Narrow charts leave minor ones out. If no row sets this, the chart picks up to six evenly spaced rows, or all seven of a week."
+				},
+				{
+					"name": "tickLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Short text under the plot in place of the label, e.g. \"4\" for \"Monday, December 4\"."
+				}
+			],
+			"native": []
 		},
 		{
 			"name": "ChartLegend",
@@ -2121,9 +2166,48 @@
 			"element": "HTMLUListElement"
 		},
 		{
+			"name": "ChartPoint",
+			"runtime": false,
+			"description": "One sample of a Chart with a single series.",
+			"type": "ChartPoint",
+			"properties": [
+				{
+					"name": "value",
+					"optional": false,
+					"type": "number | null",
+					"description": "Amount of this sample, or null when it is missing."
+				},
+				{
+					"name": "values",
+					"optional": true,
+					"type": "undefined",
+					"description": ""
+				},
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "tick",
+					"optional": true,
+					"type": "\"major\" | \"minor\" | undefined",
+					"description": "Print the label under the plot. Narrow charts leave minor ones out. If no row sets this, the chart picks up to six evenly spaced rows, or all seven of a week."
+				},
+				{
+					"name": "tickLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Short text under the plot in place of the label, e.g. \"4\" for \"Monday, December 4\"."
+				}
+			],
+			"native": []
+		},
+		{
 			"name": "ChartSeries",
 			"runtime": false,
-			"description": "One line or stack of bars in a Chart.",
+			"description": "One series of a Chart: a line, or the bars of one color.",
 			"type": "ChartSeries",
 			"properties": [
 				{
@@ -2143,6 +2227,51 @@
 					"optional": true,
 					"type": "SeriesTone | undefined",
 					"description": "Color. By default each series takes the next tone in an order that also works for color-blind readers. The first follows the theme's primary color. Use \"gray\" for the rest, such as \"Other\". Set it where series come and go, so each keeps its color, and use each tone once."
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "ChartSeriesPoint",
+			"runtime": false,
+			"description": "One sample of a Chart with several series.",
+			"type": "ChartSeriesPoint",
+			"properties": [
+				{
+					"name": "values",
+					"optional": false,
+					"type": "Readonly<Record<string, number | null | undefined>>",
+					"description": "An amount for the key of each series."
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "undefined",
+					"description": ""
+				},
+				{
+					"name": "comparison",
+					"optional": true,
+					"type": "undefined",
+					"description": ""
+				},
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "tick",
+					"optional": true,
+					"type": "\"major\" | \"minor\" | undefined",
+					"description": "Print the label under the plot. Narrow charts leave minor ones out. If no row sets this, the chart picks up to six evenly spaced rows, or all seven of a week."
+				},
+				{
+					"name": "tickLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Short text under the plot in place of the label, e.g. \"4\" for \"Monday, December 4\"."
 				}
 			],
 			"native": []
@@ -2893,7 +3022,7 @@
 				{
 					"name": "options",
 					"optional": false,
-					"type": "readonly (Entry | OptionGroup<Entry>)[]",
+					"type": "readonly (ComboboxOption | OptionGroup<ComboboxOption>)[]",
 					"description": "What people can pick. An entry with options becomes a group. Keep picked entries in the first list you pass, so the field knows their labels.",
 					"fields": [
 						{
@@ -2929,7 +3058,7 @@
 						{
 							"name": "options",
 							"optional": false,
-							"type": "readonly Entry[]",
+							"type": "readonly ComboboxOption[]",
 							"description": ""
 						}
 					]
@@ -3366,6 +3495,45 @@
 				270, 271, 272, 273, 274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLInputElement"
+		},
+		{
+			"name": "ComboboxOption",
+			"runtime": false,
+			"description": "One option of a Combobox.",
+			"type": "ComboboxOption",
+			"properties": [
+				{
+					"name": "value",
+					"optional": false,
+					"type": "string",
+					"description": "Submitted under name and passed to onValueChange, such as an id. Give each entry its own."
+				},
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": "Visible text. Typed text finds it."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Second line that tells similar entries apart, such as an email address. Typed text finds it too."
+				},
+				{
+					"name": "icon",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Decorative avatar, image or icon before the text."
+				},
+				{
+					"name": "disabled",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Show the entry but keep people from picking it."
+				}
+			],
+			"native": []
 		},
 		{
 			"name": "CommandGroup",
@@ -8147,6 +8315,33 @@
 			"element": "HTMLAnchorElement"
 		},
 		{
+			"name": "OptionGroup",
+			"runtime": false,
+			"description": "Options of a Select, a Combobox or Suggestions under one heading.",
+			"type": "OptionGroup<T>",
+			"properties": [
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": "Visible heading. Give each group its own."
+				},
+				{
+					"name": "options",
+					"optional": false,
+					"type": "readonly T[]",
+					"description": ""
+				},
+				{
+					"name": "disabled",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Show the options but keep people from choosing them."
+				}
+			],
+			"native": []
+		},
+		{
 			"name": "Pagination",
 			"runtime": true,
 			"description": "Name the result set. Pass page, count and labels to list the pages, hasNext in place of an unknown count, or add\nyour own PaginationLink children.",
@@ -9468,6 +9663,18 @@
 								"description": ""
 							},
 							{
+								"name": "onReset",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onResetCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
 								"name": "onSubmit",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
@@ -9477,6 +9684,342 @@
 								"name": "onSubmitCapture",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalid",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalidCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoad",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onError",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onErrorCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDown",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDownCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPress",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPressCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUp",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUpCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbort",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbortCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThrough",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThroughCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptied",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptiedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncrypted",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncryptedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEnded",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEndedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedData",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedDataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadata",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStart",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStartCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPause",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPauseCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlaying",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgress",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgressCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeked",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeking",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalled",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalledCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspend",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspendCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdate",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdateCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaiting",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaitingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -9693,6 +10236,18 @@
 								"name": "onMouseUpCapture",
 								"optional": true,
 								"type": "MouseEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelect",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelectCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -10166,6 +10721,18 @@
 								"description": ""
 							},
 							{
+								"name": "onReset",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onResetCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
 								"name": "onSubmit",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
@@ -10175,6 +10742,342 @@
 								"name": "onSubmitCapture",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalid",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalidCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoad",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onError",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onErrorCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDown",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDownCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPress",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPressCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUp",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUpCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbort",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbortCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThrough",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThroughCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptied",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptiedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncrypted",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncryptedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEnded",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEndedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedData",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedDataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadata",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStart",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStartCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPause",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPauseCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlaying",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgress",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgressCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeked",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeking",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalled",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalledCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspend",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspendCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdate",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdateCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaiting",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaitingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -10391,6 +11294,18 @@
 								"name": "onMouseUpCapture",
 								"optional": true,
 								"type": "MouseEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelect",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelectCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -10872,6 +11787,18 @@
 								"description": ""
 							},
 							{
+								"name": "onReset",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onResetCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
 								"name": "onSubmit",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
@@ -10881,6 +11808,342 @@
 								"name": "onSubmitCapture",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalid",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalidCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoad",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onError",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onErrorCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDown",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDownCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPress",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPressCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUp",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUpCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbort",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbortCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThrough",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThroughCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptied",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptiedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncrypted",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncryptedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEnded",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEndedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedData",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedDataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadata",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStart",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStartCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPause",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPauseCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlaying",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgress",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgressCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeked",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeking",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalled",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalledCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspend",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspendCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdate",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdateCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaiting",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaitingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -11097,6 +12360,18 @@
 								"name": "onMouseUpCapture",
 								"optional": true,
 								"type": "MouseEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelect",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelectCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -11570,6 +12845,18 @@
 								"description": ""
 							},
 							{
+								"name": "onReset",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onResetCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
 								"name": "onSubmit",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
@@ -11579,6 +12866,342 @@
 								"name": "onSubmitCapture",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalid",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalidCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoad",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onError",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onErrorCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDown",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDownCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPress",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPressCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUp",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUpCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbort",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbortCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThrough",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThroughCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptied",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptiedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncrypted",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncryptedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEnded",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEndedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedData",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedDataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadata",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStart",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStartCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPause",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPauseCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlaying",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgress",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgressCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeked",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeking",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalled",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalledCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspend",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspendCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdate",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdateCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaiting",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaitingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -11795,6 +13418,18 @@
 								"name": "onMouseUpCapture",
 								"optional": true,
 								"type": "MouseEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelect",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelectCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -12115,7 +13750,7 @@
 				{
 					"name": "options",
 					"optional": true,
-					"type": "readonly (Choice | OptionGroup<Choice>)[] | undefined",
+					"type": "readonly (SelectOption | OptionGroup<SelectOption>)[] | undefined",
 					"description": "Options as data, rendered before any children. An entry with options becomes a labelled group.",
 					"fields": [
 						{
@@ -12139,7 +13774,7 @@
 						{
 							"name": "options",
 							"optional": false,
-							"type": "readonly Choice[]",
+							"type": "readonly SelectOption[]",
 							"description": ""
 						}
 					]
@@ -12314,6 +13949,18 @@
 								"description": ""
 							},
 							{
+								"name": "onReset",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onResetCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
 								"name": "onSubmit",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
@@ -12323,6 +13970,342 @@
 								"name": "onSubmitCapture",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalid",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalidCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoad",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onError",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onErrorCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDown",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDownCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPress",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPressCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUp",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUpCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbort",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbortCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThrough",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThroughCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptied",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptiedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncrypted",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncryptedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEnded",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEndedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedData",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedDataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadata",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStart",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStartCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPause",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPauseCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlaying",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgress",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgressCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeked",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeking",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalled",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalledCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspend",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspendCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdate",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdateCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaiting",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaitingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -12539,6 +14522,18 @@
 								"name": "onMouseUpCapture",
 								"optional": true,
 								"type": "MouseEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelect",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelectCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -13012,6 +15007,18 @@
 								"description": ""
 							},
 							{
+								"name": "onReset",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onResetCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
 								"name": "onSubmit",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
@@ -13021,6 +15028,342 @@
 								"name": "onSubmitCapture",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalid",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalidCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoad",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onError",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onErrorCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDown",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDownCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPress",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPressCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUp",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUpCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbort",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbortCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThrough",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThroughCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptied",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptiedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncrypted",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncryptedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEnded",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEndedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedData",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedDataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadata",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStart",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStartCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPause",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPauseCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlaying",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgress",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgressCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeked",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeking",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalled",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalledCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspend",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspendCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdate",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdateCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaiting",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaitingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -13237,6 +15580,18 @@
 								"name": "onMouseUpCapture",
 								"optional": true,
 								"type": "MouseEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelect",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelectCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -13718,6 +16073,18 @@
 								"description": ""
 							},
 							{
+								"name": "onReset",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onResetCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
 								"name": "onSubmit",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
@@ -13727,6 +16094,342 @@
 								"name": "onSubmitCapture",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalid",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalidCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoad",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onError",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onErrorCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDown",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDownCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPress",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPressCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUp",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUpCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbort",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbortCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThrough",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThroughCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptied",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptiedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncrypted",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncryptedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEnded",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEndedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedData",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedDataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadata",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStart",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStartCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPause",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPauseCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlaying",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgress",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgressCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeked",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeking",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalled",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalledCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspend",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspendCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdate",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdateCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaiting",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaitingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -13943,6 +16646,18 @@
 								"name": "onMouseUpCapture",
 								"optional": true,
 								"type": "MouseEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelect",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelectCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -14416,6 +17131,18 @@
 								"description": ""
 							},
 							{
+								"name": "onReset",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onResetCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
 								"name": "onSubmit",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
@@ -14425,6 +17152,342 @@
 								"name": "onSubmitCapture",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalid",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalidCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoad",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onError",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onErrorCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDown",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDownCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPress",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPressCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUp",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUpCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbort",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbortCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThrough",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThroughCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptied",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptiedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncrypted",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncryptedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEnded",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEndedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedData",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedDataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadata",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStart",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStartCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPause",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPauseCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlaying",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgress",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgressCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeked",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeking",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalled",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalledCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspend",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspendCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdate",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdateCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaiting",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaitingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -14641,6 +17704,18 @@
 								"name": "onMouseUpCapture",
 								"optional": true,
 								"type": "MouseEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelect",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelectCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -15122,6 +18197,18 @@
 								"description": ""
 							},
 							{
+								"name": "onReset",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onResetCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
 								"name": "onSubmit",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
@@ -15131,6 +18218,342 @@
 								"name": "onSubmitCapture",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalid",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalidCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoad",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onError",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onErrorCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDown",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDownCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPress",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPressCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUp",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUpCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbort",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbortCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThrough",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThroughCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptied",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptiedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncrypted",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncryptedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEnded",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEndedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedData",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedDataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadata",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStart",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStartCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPause",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPauseCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlaying",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgress",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgressCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeked",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeking",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalled",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalledCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspend",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspendCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdate",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdateCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaiting",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaitingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -15347,6 +18770,18 @@
 								"name": "onMouseUpCapture",
 								"optional": true,
 								"type": "MouseEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelect",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelectCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -15820,6 +19255,18 @@
 								"description": ""
 							},
 							{
+								"name": "onReset",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onResetCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
 								"name": "onSubmit",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
@@ -15829,6 +19276,342 @@
 								"name": "onSubmitCapture",
 								"optional": true,
 								"type": "SubmitEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalid",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onInvalidCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoad",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onError",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onErrorCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDown",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyDownCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPress",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyPressCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUp",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onKeyUpCapture",
+								"optional": true,
+								"type": "KeyboardEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbort",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onAbortCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThrough",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onCanPlayThroughCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onDurationChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptied",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEmptiedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncrypted",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEncryptedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEnded",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onEndedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedData",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedDataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadata",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadedMetadataCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStart",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onLoadStartCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPause",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPauseCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlay",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlaying",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onPlayingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgress",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onProgressCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onRateChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeked",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekedCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeeking",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSeekingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalled",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onStalledCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspend",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSuspendCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdate",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onTimeUpdateCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChange",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onVolumeChangeCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaiting",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onWaitingCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -16045,6 +19828,18 @@
 								"name": "onMouseUpCapture",
 								"optional": true,
 								"type": "MouseEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelect",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
+								"description": ""
+							},
+							{
+								"name": "onSelectCapture",
+								"optional": true,
+								"type": "ReactEventHandler<HTMLSelectElement> | undefined",
 								"description": ""
 							},
 							{
@@ -16373,6 +20168,33 @@
 				267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLSelectElement"
+		},
+		{
+			"name": "SelectOption",
+			"runtime": false,
+			"description": "One option of a Select.",
+			"type": "SelectOption",
+			"properties": [
+				{
+					"name": "value",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "disabled",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": ""
+				}
+			],
+			"native": []
 		},
 		{
 			"name": "Shell",
@@ -17411,6 +21233,39 @@
 				270, 271, 272, 273, 274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLOListElement"
+		},
+		{
+			"name": "Suggestion",
+			"runtime": false,
+			"description": "One text that Suggestions offers.",
+			"type": "Suggestion",
+			"properties": [
+				{
+					"name": "value",
+					"optional": false,
+					"type": "string",
+					"description": "Text entered and submitted when the option is chosen. Give each option its own value."
+				},
+				{
+					"name": "label",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Visible text, when it differs from the value."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Second line that tells similar options apart, such as an email address. Typed text finds it too."
+				},
+				{
+					"name": "disabled",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Show the option but keep people from choosing it."
+				}
+			],
+			"native": []
 		},
 		{
 			"name": "Suggestions",

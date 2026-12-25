@@ -10,7 +10,7 @@ import { classes } from "@/shared/classes";
 import { comboProps, listName, optionIds } from "@/shared/combobox";
 import { check } from "@/shared/glyphs";
 
-import type { Entry } from "./entry";
+import type { ComboboxOption } from "./entry";
 import { fieldEvents } from "./events";
 import { nativeOptions } from "./native";
 import { type ComboboxProps, fieldProps, texts } from "./props";
@@ -62,7 +62,7 @@ const carrier = (props: Native, combo: Combo) => {
 };
 
 // An option element holds only text, so rows with an avatar and a second line take their roles from here.
-const optionProps = (entry: Entry, { active, has, pick }: Combo, id: string | undefined) => ({
+const optionProps = (entry: ComboboxOption, { active, has, pick }: Combo, id: string | undefined) => ({
 	"aria-disabled": entry.disabled,
 	"aria-selected": has(entry),
 	"data-active": entry === active ? "" : undefined,
@@ -75,7 +75,7 @@ const optionProps = (entry: Entry, { active, has, pick }: Combo, id: string | un
 	role: "option",
 });
 
-const row = (entry: Entry, combo: Combo, id: string | undefined) => (
+const row = (entry: ComboboxOption, combo: Combo, id: string | undefined) => (
 	<div key={entry.value} {...optionProps(entry, combo, id)}>
 		{entry.icon !== undefined && <span aria-hidden="true">{entry.icon}</span>}
 		<span>
@@ -93,7 +93,7 @@ type Label = ReturnType<typeof listName>;
 interface Popup {
 	combo: Combo;
 	id: string;
-	idOf: (entry: Entry | undefined) => string | undefined;
+	idOf: (entry: ComboboxOption | undefined) => string | undefined;
 	label: Label;
 	text: ReturnType<typeof texts>;
 }

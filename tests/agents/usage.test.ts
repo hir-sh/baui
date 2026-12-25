@@ -27,12 +27,21 @@ it("points only to other components that exist, one in each note", () => {
 	expect(wrong).toEqual([]);
 });
 
+// The names in the type of an array: "readonly CalendarEvent[]" or "readonly (SelectOption | OptionGroup<SelectOption>)[]".
+const listed = (type: string) =>
+	[...type.matchAll(/readonly (?:\(([^[\]]+)\)|([A-Z]\w*(?:<\w+>)?))\[\]/gu)].flatMap(
+		([, several, one]) => (several ?? one ?? "").match(/\b[A-Z]\w*/gu) ?? [],
+	);
+
 it("exports the type of every list that people pass in", () => {
+	expect(listed("readonly TabItem[]")).toEqual(["TabItem"]);
+	expect(listed("readonly (A | B<A>)[] | undefined")).toEqual(["A", "B", "A"]);
+	expect(listed("readonly (C & { d?: never; })[]")).toEqual(["C"]);
 	const all = new Set(catalog.exports.map((entry) => entry.name));
 	const missing = shown.flatMap((entry) =>
 		entry.properties.flatMap((prop) =>
-			[...prop.type.matchAll(/readonly ([A-Z]\w+)(?:<\w+>)?\[\]/gu)]
-				.map(([, name = ""]) => name)
+			listed(prop.type)
+				// Row is the type that the app gives to a DataGrid or a CSV file.
 				.filter((name) => name !== "Row" && !all.has(name))
 				.map((name) => `${name} of ${entry.name}.${prop.name}`),
 		),

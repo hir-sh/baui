@@ -3,7 +3,7 @@ import type { ComponentPropsWithRef } from "react";
 import { supported } from "@/shared/language";
 import type { OptionGroup } from "@/shared/options";
 
-import type { Entry } from "./entry";
+import type { ComboboxOption } from "./entry";
 import type { Combo } from "./useCombobox";
 
 type Native = Omit<
@@ -13,7 +13,7 @@ type Native = Omit<
 
 export type ComboboxProps = Native & {
 	/** What people can pick. An entry with options becomes a group. Keep picked entries in the first list you pass, so the field knows their labels. */
-	options: readonly (Entry | OptionGroup<Entry>)[];
+	options: readonly (ComboboxOption | OptionGroup<ComboboxOption>)[];
 	/** Text when no entry matches or options is empty, such as "No matching customers". Screen readers announce it. */
 	emptyLabel: string;
 	/** Set while you fetch entries for the typed text. The open list then shows loadingLabel. */
