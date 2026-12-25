@@ -22,6 +22,13 @@
 		--baui-tree-turn: 90deg;
 	}
 
+	/* At large text sizes on a phone the words need the room more than the indent does. */
+	@container (width < 9rem) {
+		--baui-tree-indent: var(--baui-space-8);
+		--baui-tree-start: var(--baui-space-4);
+		--baui-tree-icon: 0rem;
+	}
+
 	& [role="treeitem"] {
 		--baui-tree-level: 1;
 		display: flex;
@@ -68,11 +75,7 @@
 			min-inline-size: 0;
 		}
 
-		/* At large text sizes on a phone the words need the room more than the indent does. */
 		@container (width < 9rem) {
-			--baui-tree-indent: var(--baui-space-8);
-			--baui-tree-start: var(--baui-space-4);
-			--baui-tree-icon: 0rem;
 			gap: var(--baui-space-4);
 			padding-inline-end: var(--baui-space-4);
 		}

@@ -82,3 +82,14 @@ test("the days of a week stand apart on every phone, from the first to the last"
 	}
 	await expect(days).toHaveCount(7);
 });
+
+test("more than seven chosen dates keep the first and the last one on a phone", async ({ colorScheme, page }) => {
+	const data = year.map(({ label, value }) => ({ label: label.slice(0, 3), tick: "major" as const, value }));
+	await openUI(page, h(Panel, null, h(Chart, { ...unscaled, data })), colorScheme);
+	const dates = page.locator(".baui-chart-ticks span:visible");
+	for (const width of [280, 320, 390]) {
+		await page.setViewportSize({ width, height: 700 });
+		await expect(dates.first()).toHaveText("Jan");
+		await expect(dates.last()).toHaveText("Aug");
+	}
+});
