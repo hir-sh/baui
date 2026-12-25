@@ -130,3 +130,11 @@ it("lists no methods of the language for a type that can be text, and nothing fo
 	]);
 	expect(exports.find(({ name }) => name === "Period")?.type).toBe("string | Dates");
 });
+
+it("accepts a list of texts that stayed the same, and reports one that lost or gained a text", () => {
+	const texts = (...names: string[]) => names.map((name) => `export type ${name};`).join("\n");
+	const previous = texts('Same = "today" | "yesterday"', 'Lost = "day" | "week"', 'Gained = "day"');
+	writeFileSync(entry, texts('Same = "today" | "yesterday"', 'Lost = "day"', 'Gained = "day" | "week"'));
+	const report = JSON.stringify({ "index.d.ts": previous });
+	expect(inspectApi(dist, entry, report, ["lib.es2015.d.ts"]).changes.sort()).toEqual(["Gained", "Lost"]);
+});
