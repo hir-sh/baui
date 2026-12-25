@@ -2,6 +2,7 @@ import { type ComponentPropsWithRef, type ReactElement, type ReactNode, useId } 
 
 import Radio from "@/components/forms/Radio";
 import { classes } from "@/shared/classes";
+import { groupRole } from "@/shared/content";
 
 interface Segment {
 	value: string;
@@ -31,14 +32,17 @@ const checkedState = (segment: string, value: string | undefined, defaultValue: 
 	value === undefined ? { defaultChecked: defaultValue === segment } : { checked: value === segment };
 
 /**
- * Name the fieldset with aria-label or aria-labelledby. Pass options, or Radio children with a shared name.
+ * Name the fieldset with aria-label or aria-labelledby, or put it in a FieldGroup, whose visible label names it. Pass
+ * options, or Radio children with a shared name.
  *
  * @use Two to four short options of which one is on, such as Day, Week and Month.
  * @instead Tabs for the parts of one record.
  * @instead Select for more or longer options.
  * @instead Switch for on and off.
+ * @tip For a visible question, a note or an error, put it into a FieldGroup and leave out aria-label.
  */
 const Segmented = ({
+	"aria-invalid": invalid,
 	children,
 	className,
 	defaultValue,
@@ -53,6 +57,7 @@ const Segmented = ({
 	const initial = defaultValue === undefined ? undefined : String(defaultValue);
 	return (
 		<fieldset
+			role={groupRole(props["aria-label"], props["aria-labelledby"])}
 			{...props}
 			className={classes("baui-segmented", className)}
 			name={options.length === 0 ? name : undefined}
@@ -60,6 +65,7 @@ const Segmented = ({
 			{options.map(({ value: segment, ...option }) => (
 				<Radio
 					key={segment}
+					aria-invalid={invalid}
 					{...option}
 					{...checkedState(segment, value, initial)}
 					name={group}

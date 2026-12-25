@@ -1,0 +1,40 @@
+/* The controls of one question. A row of fields shares its width until they no longer fit. */
+.baui-field-set {
+	display: grid;
+	gap: var(--baui-space-4) var(--baui-space-20);
+	min-inline-size: 0;
+
+	&:where([data-layout="row"]) {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	/* Fields bring labels of their own, so they stand further from each other and from the label of the group. */
+	&:has(> .baui-field) {
+		gap: var(--baui-space-24);
+		margin-block-start: var(--baui-space-16);
+
+		& > .baui-field {
+			flex: 1 1 9rem;
+		}
+	}
+}
+
+/* The controls keep the weight they have outside a group. */
+.baui-field-group {
+	gap: 0;
+	font-weight: inherit;
+
+	& > legend {
+		font-weight: var(--baui-weight-500);
+	}
+
+	/* Some browsers make the legend a row of the grid and some do not, so the parts below it bring the gap along. */
+	& > :not(legend) {
+		margin-block-start: var(--baui-field-gap);
+	}
+
+	&:has(.baui-field) > legend {
+		font-weight: var(--baui-weight-620);
+	}
+}

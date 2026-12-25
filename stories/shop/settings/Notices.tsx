@@ -4,25 +4,32 @@ import { useShop } from "../shop";
 import { type Pair, useText } from "../text";
 import { useKept, valuesOf } from "./kept";
 
-const notices: readonly { id: string; label: Pair; text: Pair; on: boolean }[] = [
-	{ id: "order", label: ["New order", "طلب جديد"], text: ["On your phone, at once", "على هاتفك فورًا"], on: true },
+interface Notice {
+	id: string;
+	label: Pair;
+	text: Pair;
+	on: boolean;
+}
+
+const ways: readonly { label: Pair; notices: readonly Notice[] }[] = [
 	{
-		id: "stock",
-		label: ["Stock is running low", "المخزون ينفد"],
-		text: ["When fewer than 10 are left", "عندما يبقى أقل من ١٠"],
-		on: true,
+		label: ["On your phone", "على هاتفك"],
+		notices: [
+			{ id: "order", label: ["New order", "طلب جديد"], text: ["At once", "فورًا"], on: true },
+			{ id: "message", label: ["New message", "رسالة جديدة"], text: ["From 9 to 6", "من ٩ إلى ٦"], on: true },
+		],
 	},
 	{
-		id: "message",
-		label: ["New message", "رسالة جديدة"],
-		text: ["On your phone, from 9 to 6", "على هاتفك من ٩ إلى ٦"],
-		on: true,
-	},
-	{
-		id: "report",
-		label: ["Weekly report", "التقرير الأسبوعي"],
-		text: ["By email on Monday", "بالبريد كل اثنين"],
-		on: false,
+		label: ["By email", "بالبريد الإلكتروني"],
+		notices: [
+			{
+				id: "stock",
+				label: ["Stock is running low", "المخزون ينفد"],
+				text: ["When fewer than 10 are left", "عندما يبقى أقل من ١٠"],
+				on: true,
+			},
+			{ id: "report", label: ["Weekly report", "التقرير الأسبوعي"], text: ["On Monday", "كل اثنين"], on: false },
+		],
 	},
 ];
 
@@ -39,14 +46,18 @@ export const Notices = () => {
 				}}
 			>
 				<Ui.Stack>
-					{notices.map(({ id, label, on, text }) => (
-						<Ui.Switch
-							key={id}
-							defaultChecked={kept ? id in kept : on}
-							description={of(text)}
-							label={of(label)}
-							name={id}
-						/>
+					{ways.map(({ label: way, notices }) => (
+						<Ui.FieldGroup key={of(way)} label={of(way)}>
+							{notices.map(({ id, label, on, text }) => (
+								<Ui.Switch
+									key={id}
+									defaultChecked={kept ? id in kept : on}
+									description={of(text)}
+									label={of(label)}
+									name={id}
+								/>
+							))}
+						</Ui.FieldGroup>
 					))}
 				</Ui.Stack>
 			</form>

@@ -2236,7 +2236,10 @@
 						"when": "for filters above a list."
 					}
 				],
-				"tips": ["Write what is true when it is checked. Avoid \"Do not\"."]
+				"tips": [
+					"Put several that answer one question into a FieldGroup.",
+					"Write what is true when it is checked. Avoid \"Do not\"."
+				]
 			},
 			"signature": "({ indeterminate, onChange, ref, ...props }: CheckboxProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -2376,6 +2379,10 @@
 				"use": "Several Chips that belong together, such as the filters of a list.",
 				"instead": [
 					{
+						"name": "FieldGroup",
+						"when": "when the question needs a note or can have an error, with the ChipGroup in it and no legend here."
+					},
+					{
 						"name": "Segmented",
 						"when": "for two to four views of which one is always on."
 					},
@@ -2392,7 +2399,7 @@
 					"name": "legend",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Visible question or name above the chips, such as \"Why not? Optional\". Leave it out and pass aria-label."
+					"description": "Visible question or name above the chips, such as \"Why not? Optional\". Leave it out and pass aria-label, or neither in a FieldGroup."
 				}
 			],
 			"native": [
@@ -4580,6 +4587,10 @@
 				"use": "Every input with a label, together with its help and its error.",
 				"instead": [
 					{
+						"name": "FieldGroup",
+						"when": "for one question with several controls, such as a set of radios."
+					},
+					{
 						"name": "Checkbox",
 						"when": "by itself. It brings its own label, and so do Switch and Radio."
 					}
@@ -4643,6 +4654,148 @@
 				274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLDivElement"
+		},
+		{
+			"name": "FieldGroup",
+			"runtime": true,
+			"description": "One question with several controls, as a native fieldset. It looks like a Field.",
+			"usage": {
+				"use": "A question that takes several controls to answer: a set of Radio, Checkbox or Switch, a Rating, or an address in three fields.",
+				"instead": [
+					{
+						"name": "Field",
+						"when": "for a single control."
+					},
+					{
+						"name": "ChipGroup",
+						"when": "for a few short answers without a note or an error."
+					},
+					{
+						"name": "FilterBar",
+						"when": "for what filters a list."
+					}
+				],
+				"tips": [
+					"Leave aria-label off a Segmented, a Rating or a ChipGroup in it. The label of the group names them.",
+					"Give an error about one Field to that Field, so it stands right below it.",
+					"Ask in the label and answer in the choices: \"How should it arrive?\" with \"By van\" and \"By post\"."
+				]
+			},
+			"signature": "({ \"aria-describedby\": describes, children, className, error, help, label, layout, required, ...props }: FieldGroupProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "label",
+					"optional": false,
+					"type": "ReactNode",
+					"description": "Visible question or name of the group, such as \"Delivery\". It is the legend of the fieldset."
+				},
+				{
+					"name": "help",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Guidance between the label and the controls. Screen readers read it with the label."
+				},
+				{
+					"name": "required",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Mark the question as required. The label gets an asterisk that screen readers skip, so set required on the radios, too. For checkboxes the browser has no such rule: say in help how many to pick, and check it when the form is sent."
+				},
+				{
+					"name": "layout",
+					"optional": true,
+					"type": "\"column\" | \"row\" | undefined",
+					"description": "Place the choices below each other, the default, or side by side as long as they fit. Fields in a row share its width."
+				},
+				{
+					"name": "error",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Correction below the controls. Screen readers read it at once and again with the label.",
+					"variants": [
+						[
+							{
+								"name": "error",
+								"optional": true,
+								"type": "undefined",
+								"description": ""
+							},
+							{
+								"name": "children",
+								"optional": false,
+								"type": "ReactNode",
+								"description": "The controls. When the group can have an error, a function that spreads its attributes onto each of them."
+							}
+						],
+						[
+							{
+								"name": "error",
+								"optional": true,
+								"type": "ReactNode",
+								"description": "Correction below the controls. Screen readers read it at once and again with the label."
+							},
+							{
+								"name": "children",
+								"optional": false,
+								"type": "(control: { \"aria-invalid\": true | undefined; }) => ReactNode",
+								"description": "The controls. When the group can have an error, a function that spreads its attributes onto each of them."
+							}
+						]
+					]
+				},
+				{
+					"name": "children",
+					"optional": false,
+					"type": "ReactNode | ((control: { \"aria-invalid\": true | undefined; }) => ReactNode)",
+					"description": "The controls. When the group can have an error, a function that spreads its attributes onto each of them.",
+					"variants": [
+						[
+							{
+								"name": "error",
+								"optional": true,
+								"type": "undefined",
+								"description": ""
+							},
+							{
+								"name": "children",
+								"optional": false,
+								"type": "ReactNode",
+								"description": "The controls. When the group can have an error, a function that spreads its attributes onto each of them."
+							}
+						],
+						[
+							{
+								"name": "error",
+								"optional": true,
+								"type": "ReactNode",
+								"description": "Correction below the controls. Screen readers read it at once and again with the label."
+							},
+							{
+								"name": "children",
+								"optional": false,
+								"type": "(control: { \"aria-invalid\": true | undefined; }) => ReactNode",
+								"description": "The controls. When the group can have an error, a function that spreads its attributes onto each of them."
+							}
+						]
+					]
+				}
+			],
+			"native": [
+				307, 1, 16, 46, 40, 28, 24, 15, 301, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53,
+				18, 22, 300, 0, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44,
+				45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75,
+				76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100,
+				101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122,
+				123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
+				144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164,
+				165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185,
+				186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206,
+				207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227,
+				228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248,
+				249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269,
+				270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLFieldSetElement"
 		},
 		{
 			"name": "FileUpload",
@@ -7201,7 +7354,7 @@
 						"when": "when several can be true."
 					}
 				],
-				"tips": []
+				"tips": ["Put them into a FieldGroup. Its label asks the question."]
 			},
 			"signature": "(props: ChoiceProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -7260,9 +7413,11 @@
 						"when": "to show a score somebody else gave."
 					}
 				],
-				"tips": []
+				"tips": [
+					"For a visible question, a note or an error, put it into a FieldGroup and leave out aria-label."
+				]
 			},
-			"signature": "({ className, defaultValue, labels, name, onValueChange, required, value, ...props }: RatingProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ \"aria-invalid\": invalid, className, defaultValue, labels, name, onValueChange, required, value, ...props }: RatingProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "name",
@@ -7272,9 +7427,9 @@
 				},
 				{
 					"name": "aria-label",
-					"optional": false,
-					"type": "string",
-					"description": "Defines a string value that labels the current element.\nNames the question, such as \"Rate this order\"."
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Defines a string value that labels the current element.\nNames the question, such as \"Rate this order\". Leave it out in a FieldGroup, whose visible label asks it."
 				},
 				{
 					"name": "labels",
@@ -7327,7 +7482,7 @@
 		{
 			"name": "Segmented",
 			"runtime": true,
-			"description": "Name the fieldset with aria-label or aria-labelledby. Pass options, or Radio children with a shared name.",
+			"description": "Name the fieldset with aria-label or aria-labelledby, or put it in a FieldGroup, whose visible label names it. Pass\noptions, or Radio children with a shared name.",
 			"usage": {
 				"use": "Two to four short options of which one is on, such as Day, Week and Month.",
 				"instead": [
@@ -7344,9 +7499,11 @@
 						"when": "for on and off."
 					}
 				],
-				"tips": []
+				"tips": [
+					"For a visible question, a note or an error, put it into a FieldGroup and leave out aria-label."
+				]
 			},
-			"signature": "({ children, className, defaultValue, name, onValueChange, options, value, ...props }: SegmentedProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ \"aria-invalid\": invalid, children, className, defaultValue, name, onValueChange, options, value, ...props }: SegmentedProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "options",

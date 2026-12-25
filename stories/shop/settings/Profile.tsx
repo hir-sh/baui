@@ -6,6 +6,30 @@ import { useText } from "../text";
 import { Form } from "./Form";
 import { useKept } from "./kept";
 
+const Address = ({ kept }: { kept: ReturnType<typeof useKept> }) => {
+	const { say } = useText();
+	const lines = [
+		{ id: "street-address", label: say("Street", "الشارع"), text: say("3 Harbour Street", "٣ شارع الميناء") },
+		{ id: "postal-code", label: say("Postcode", "الرمز البريدي"), text: "BS1 4RB" },
+		{ id: "address-level2", label: say("City", "المدينة"), text: say("Bristol", "بريستول") },
+	];
+	return (
+		<Ui.FieldGroup
+			help={say("Customers see it on the website and on invoices.", "يراه العملاء في الموقع وعلى الفواتير.")}
+			label={say("Address", "العنوان")}
+			layout="row"
+		>
+			{lines.map(({ id, label, text }) => (
+				<Ui.Field key={id} label={label}>
+					{(control) => (
+						<Ui.Input {...control} autoComplete={id} defaultValue={kept?.[id] ?? text} name={id} />
+					)}
+				</Ui.Field>
+			))}
+		</Ui.FieldGroup>
+	);
+};
+
 export const Profile = () => {
 	const { say } = useText();
 	const kept = useKept("profile");
@@ -41,22 +65,7 @@ export const Profile = () => {
 					)}
 				</Ui.Field>
 			</Ui.Grid>
-			<Ui.Field
-				help={say("Customers see it on the website and on invoices.", "يراه العملاء في الموقع وعلى الفواتير.")}
-				label={say("Address", "العنوان")}
-			>
-				{(control) => (
-					<Ui.Textarea
-						{...control}
-						defaultValue={
-							kept?.["address"] ??
-							say("3 Harbour Street\nBristol BS1 4RB", "٣ شارع الميناء\nبريستول BS1 4RB")
-						}
-						name="address"
-						rows={2}
-					/>
-				)}
-			</Ui.Field>
+			<Address kept={kept} />
 		</Form>
 	);
 };

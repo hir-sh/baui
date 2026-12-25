@@ -1,6 +1,7 @@
 import { type ComponentPropsWithRef, type ReactNode, useId } from "react";
 
 import { classes } from "@/shared/classes";
+import { describedBy, filled, messages } from "@/shared/content";
 
 export type ChoiceProps = Omit<ComponentPropsWithRef<"input">, "type"> & {
 	/** Visible name beside the control. The whole row toggles it. */
@@ -22,13 +23,9 @@ const Choice = ({
 	...props
 }: ChoiceProps & { type: "checkbox" | "radio" | "switch" }) => {
 	const id = useId();
+	const notes = messages(id, description, error);
 	// A native checkbox exposes its checked state even when used as a switch.
 	const control = type === "switch" ? { type: "checkbox", role: "switch" } : { type };
-	const messages = [
-		{ id: `${id}-note`, content: description, role: undefined },
-		{ id: `${id}-error`, content: error, role: "alert" },
-	].filter(({ content }) => Boolean(content));
-	const described = [props["aria-describedby"], ...messages.map((message) => message.id)].filter(Boolean);
 	// Keep one structure so adding a message never remounts the input and loses its state.
 	return (
 		<div className="baui-choice-field" dir={props.dir} lang={props.lang}>
@@ -41,14 +38,14 @@ const Choice = ({
 				<input
 					{...props}
 					{...control}
-					aria-describedby={described.join(" ") || undefined}
-					aria-invalid={props["aria-invalid"] ?? (Boolean(error) || undefined)}
+					aria-describedby={describedBy(props["aria-describedby"], notes)}
+					aria-invalid={props["aria-invalid"] ?? (filled(error) || undefined)}
 				/>
 				<span>{label}</span>
 			</label>
-			{messages.map((message) => (
-				<small key={message.id} id={message.id} role={message.role}>
-					{message.content}
+			{notes.map((note) => (
+				<small key={note.id} id={note.id} role={note.role}>
+					{note.content}
 				</small>
 			))}
 		</div>

@@ -110,3 +110,14 @@ it("keeps unnamed segments in one group", async () => {
 	expect(day).not.toBeChecked();
 	expect(week).toBeChecked();
 });
+
+it("takes its name from a heading and marks an error on every segment", () => {
+	render(
+		<>
+			<h2 id="size">Size</h2>
+			<Segmented aria-labelledby="size" options={[{ value: "s", label: "Small" }]} aria-invalid />
+		</>,
+	);
+	expect(screen.getByRole("group", { name: "Size" })).toContainElement(screen.getByRole("radio", { name: "Small" }));
+	expect(screen.getByRole("radio", { name: "Small" })).toBeInvalid();
+});

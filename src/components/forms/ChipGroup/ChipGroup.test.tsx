@@ -22,9 +22,17 @@ it("names the group with its legend and disables every chip", () => {
 
 it("leaves the legend out when the group is named another way", () => {
 	render(
-		<ChipGroup aria-label="Show">
-			<Chip value="waiting">Waiting</Chip>
-		</ChipGroup>,
+		<>
+			<h2 id="status">Status</h2>
+			<ChipGroup aria-label="Show">
+				<Chip value="waiting">Waiting</Chip>
+			</ChipGroup>
+			<ChipGroup aria-labelledby="status">
+				<Chip value="open">Open</Chip>
+			</ChipGroup>
+		</>,
 	);
-	expect(screen.getByRole("group", { name: "Show" }).querySelector("legend")).toBeNull();
+	for (const name of ["Show", "Status"]) {
+		expect(screen.getByRole("group", { name }).querySelector("legend")).toBeNull();
+	}
 });

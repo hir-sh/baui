@@ -150,7 +150,8 @@
 }
 
 /* Between other controls in a row, the padding after a label sets it apart from the next one. */
-:is(.baui-cluster, .baui-filters, .baui-panel-header, .baui-toolbar) > .baui-choice-field:not(:last-child) {
+:is(.baui-cluster, .baui-field-set:where([data-layout="row"]), .baui-filters, .baui-panel-header, .baui-toolbar)
+	> .baui-choice-field:not(:last-child) {
 	--baui-choice-hang-end: 0rem;
 }
 

@@ -15,6 +15,7 @@ type CheckboxProps = ChoiceProps & {
  * @instead Switch for a setting that applies at once.
  * @instead Radio when only one choice is possible.
  * @instead Chip for filters above a list.
+ * @tip Put several that answer one question into a FieldGroup.
  * @tip Write what is true when it is checked. Avoid "Do not".
  */
 const Checkbox = ({ indeterminate = false, onChange, ref, ...props }: CheckboxProps): ReactElement => {

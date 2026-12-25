@@ -93,3 +93,13 @@ it("renders the chosen star in server markup", () => {
 	expect(markup.match(/<svg[^>]*><path d="m12 3\.5 /gu)).toHaveLength(3);
 	expect(markup).toMatch(/aria-label="3 stars"[^>]* checked=""/u);
 });
+
+it("takes its name from a heading and marks an error on the group", () => {
+	render(
+		<>
+			<h2 id="question">How was it?</h2>
+			<Rating aria-labelledby="question" labels={labels} name="rating" aria-invalid />
+		</>,
+	);
+	expect(screen.getByRole("group", { name: "How was it?" })).toHaveAttribute("data-invalid", "true");
+});

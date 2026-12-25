@@ -5,6 +5,7 @@ import {
 	Cluster,
 	createToasts,
 	Field,
+	FieldGroup,
 	FileUpload,
 	Grid,
 	Heading,
@@ -85,9 +86,9 @@ const Profile = () => (
 const Notices = () => (
 	<Panel aria-labelledby="notices-title">
 		<PanelHeader>
-			<Heading id="notices-title">Emails to you</Heading>
+			<Heading id="notices-title">Notifications</Heading>
 		</PanelHeader>
-		<Stack gap="sm">
+		<FieldGroup help="They go to maya@fernway.example." label="Emails to you">
 			{notices.map(({ label, name, on, text }) => (
 				<Switch
 					key={name}
@@ -100,7 +101,7 @@ const Notices = () => (
 					}}
 				/>
 			))}
-		</Stack>
+		</FieldGroup>
 	</Panel>
 );
 
