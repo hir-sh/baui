@@ -178,7 +178,7 @@
 	}
 }
 
-/* The links scroll between the head and the end, and fade out as Tabs.css describes. The padding keeps focus rings
+/* The links scroll between the head and the end, and fade out as Theme.css describes. The padding keeps focus rings
    inside. */
 @container baui-side (width >= 0) {
 	:where(.baui-sidebar-panel) > .baui-sidebar-list,
