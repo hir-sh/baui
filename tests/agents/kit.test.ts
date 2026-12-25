@@ -63,6 +63,12 @@ it("prints several components or recipes in one call and names what it does not 
 	expect(pages.status).toBe(0);
 });
 
+it("stays quiet when nobody reads the rest of an answer", () => {
+	const run = (pipe: string) => spawnSync("sh", ["-c", `${process.execPath} tools/catalog/cli.js ${pipe}`]);
+	expect(String(run("index | true").stderr)).toBe("");
+	expect(String(run("show Panel | head -n 1").stdout)).toBe("# Panel (layout)\n");
+});
+
 it("reads recipes in a fixed order", () => {
 	expect(recipeNames).toEqual([
 		"frame",
@@ -118,16 +124,9 @@ it("shows one component with props, native props and the shortest recipe example
 		].join("\n"),
 	);
 	expect(formatComponent(kit, "Gauge", found)).toBe(
-		[
-			"# Gauge (alpha)",
-			"Measure.",
-			"",
-			"Props:",
-			"- none beyond the native ones",
-			"",
-			"No recipe uses it yet.",
-			"",
-		].join("\n"),
+		["# Gauge (alpha)", "Measure.", "", "Props:", "- none beyond the native ones", "", "No example yet.", ""].join(
+			"\n",
+		),
 	);
 	expect(formatComponent(kit, "Nothing", found)).toBeUndefined();
 });

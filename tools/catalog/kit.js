@@ -2,6 +2,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 
+import { findExample } from "./examples.js";
+
 // The package root when installed, the repository root in a checkout.
 const home = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -29,16 +31,23 @@ const groupsIn = (directory) => {
 	return groups;
 };
 
+const sourcesIn = (directory) =>
+	readdirSync(directory)
+		.sort()
+		.map((file) => ({ name: file.replace(/\.tsx$/u, ""), source: readFileSync(join(directory, file), "utf8") }));
+
 export const loadKit = (root = home) => {
 	const manifest = readJson(join(root, "package.json"));
 	const catalog = readJson(join(root, manifest.exports["./catalog.json"]));
 	const skill = [join(root, "skills/baui"), join(root, "kit/skills/baui")].find((path) => existsSync(path));
+	const examples = [join(root, "examples"), join(root, "kit/examples")].find((path) => existsSync(path));
 	const components = [join(root, "dist/components"), join(root, "src/components")].find((path) => existsSync(path));
 	return {
 		name: manifest.name,
 		version: manifest.version,
 		catalog,
 		skill,
+		examples: examples === undefined ? [] : sourcesIn(examples),
 		groups: components === undefined ? new Map() : groupsIn(components),
 	};
 };
@@ -86,33 +95,6 @@ export const formatIndex = ({ catalog, groups, name, version }) => {
 	].join("\n");
 };
 
-const tagStart = (name) => new RegExp(`<${name}(?=[\\s/>]|$)`, "u");
-
-// An element ends at its closing tag or "/>" on a line of its own indentation, or on its first line when it closes there.
-const closes = (line, name, indent, first) =>
-	line === `${indent}</${name}>` ||
-	line === `${indent}/>` ||
-	(first && (line.includes(`</${name}>`) || new RegExp(`<${name}[\\s/][^<]*?/>`, "u").test(line)));
-
-// Cut the first element called `name` out of formatted JSX, using its indentation to find the end.
-const example = (source, name, limit = 24) => {
-	const lines = source.split("\n");
-	const start = lines.findIndex((line) => tagStart(name).test(line));
-	if (start < 0) {
-		return undefined;
-	}
-	const indent = /^\s*/u.exec(lines[start])[0];
-	let end = start;
-	while (end < lines.length - 1 && !closes(lines[end], name, indent, end === start)) {
-		end += 1;
-	}
-	const block = lines.slice(start, end + 1).map((line) => line.slice(indent.length));
-	if (block.length <= limit) {
-		return block.join("\n");
-	}
-	return [...block.slice(0, limit - 4), "\t…", ...block.slice(-3)].join("\n");
-};
-
 export const readRecipes = ({ skill }) =>
 	recipeNames.map((recipe) => ({
 		name: recipe,
@@ -138,7 +120,7 @@ const variantLines = (properties) => {
 
 const section = (heading, lines) => (lines.length === 0 ? [] : [heading, ...lines.map((line) => `- ${line}`), ""]);
 
-const usageLines = ({ instead, tips, use } = { instead: [], tips: [] }) => [
+const usageLines = ({ instead = [], tips = [], use } = {}) => [
 	...(use === undefined ? [] : [`Use it for: ${use}`, ""]),
 	...section(
 		"Use something else:",
@@ -147,19 +129,13 @@ const usageLines = ({ instead, tips, use } = { instead: [], tips: [] }) => [
 	...section("Do it well:", tips),
 ];
 
-const shortest = (recipes, name) =>
-	recipes
-		.map((recipe) => ({ recipe: recipe.name, code: example(recipe.source, name) }))
-		.filter(({ code }) => code !== undefined)
-		.sort((a, b) => a.code.length - b.code.length)[0];
-
 export const formatComponent = (kit, query, recipes) => {
 	const item = kit.catalog.exports.find((entry) => entry.name.toLowerCase() === query.toLowerCase());
 	if (item === undefined) {
 		return undefined;
 	}
 	const group = kit.groups.get(item.name);
-	const found = shortest(recipes, item.name);
+	const { code, from } = findExample(item.name, recipes, kit.examples);
 	return [
 		`# ${item.name}${group === undefined ? "" : ` (${group})`}`,
 		item.description,
@@ -174,8 +150,9 @@ export const formatComponent = (kit, query, recipes) => {
 				]
 			: []),
 		"",
-		found === undefined ? "No recipe uses it yet." : `Example from the ${found.recipe} recipe:`,
-		...(found === undefined ? [] : ["```tsx", found.code, "```"]),
+		...(code === undefined
+			? ["No example yet."]
+			: [from === undefined ? "Example:" : `Example from the ${from} recipe:`, "```tsx", code, "```"]),
 		"",
 	].join("\n");
 };

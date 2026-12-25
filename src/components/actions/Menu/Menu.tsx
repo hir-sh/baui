@@ -52,7 +52,7 @@ const focusFirst = (event: ToggleEvent<HTMLDivElement>) => {
  * @instead Sidebar to move between the pages of an app.
  * @instead Navbar to move between the pages of a website.
  * @tip Use MenuItem for what happens here, MenuLink for places to go and MenuGroup for a heading or one choice.
- * @tip Put the action that deletes something last, as `danger`.
+ * @tip Put the action that deletes something last, as `variant="danger"`.
  */
 const Menu = ({ className, onKeyDown, onToggle, ...props }: MenuProps) => (
 	<Popup
