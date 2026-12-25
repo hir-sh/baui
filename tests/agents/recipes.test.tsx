@@ -2,34 +2,45 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 
-import { Landing } from "../../kit/skills/baui/references/landing.tsx";
-import { Overview } from "../../kit/skills/baui/references/overview.tsx";
-import { Records } from "../../kit/skills/baui/references/records.tsx";
-import { Settings } from "../../kit/skills/baui/references/settings.tsx";
+import { Theme } from "../../src/index.ts";
+import * as starters from "../../stories/starters.tsx";
 import { loadKit, readRecipes } from "../../tools/catalog/kit.js";
 
+const real = loadKit();
+
+const names = new Set(real.catalog.exports.map((entry) => entry.name));
+const recipes = readRecipes(real).map(({ name, source }) => ({
+	name,
+	imported:
+		/import \{([^}]+)\} from "baui";/u
+			.exec(source)?.[1]
+			?.replaceAll(/\btype /gu, "")
+			.match(/\w+/gu) ?? [],
+}));
+
 // Recipes are typechecked with the repository. Here they must also render and import only real exports.
-it("keeps every recipe on exported components", () => {
-	const real = loadKit();
-	const names = new Set(real.catalog.exports.map((entry) => entry.name));
-	for (const recipe of readRecipes(real)) {
-		const imported = /import \{([^}]+)\} from "baui";/u.exec(recipe.source)?.[1]?.match(/\w+/gu) ?? [];
-		expect(imported.length).toBeGreaterThan(10);
-		expect(imported.filter((name) => !names.has(name))).toEqual([]);
-	}
-	const pages = [
-		<Overview key="overview" />,
-		<Records key="records" />,
-		<Settings key="settings" />,
-		<Landing key="landing" />,
-	];
-	for (const page of pages) {
-		expect(renderToStaticMarkup(page)).toMatch(/^<div lang="en" class="baui"[^>]*>.*<main/u);
-	}
+it.each(recipes)("keeps the $name recipe on exported components", ({ imported }) => {
+	expect(imported).not.toEqual([]);
+	expect(imported.filter((name) => !names.has(name))).toEqual([]);
+});
+
+it.each(recipes.filter(({ name }) => name !== "frame"))("builds the $name recipe from the library", ({ imported }) => {
+	expect(imported.length).toBeGreaterThan(10);
+});
+
+it.each(Object.entries(starters))("renders %s as one page with one main region and one title", (_name, Page) => {
+	const markup = renderToStaticMarkup(
+		<Theme lang="en">
+			<Page />
+		</Theme>,
+	);
+	expect(markup).toMatch(/^<div lang="en" class="baui">.*<main/u);
+	expect(markup.match(/<main/gu)).toHaveLength(1);
+	expect(markup.match(/<h1/gu)).toHaveLength(1);
 });
 
 // These words start CLI commands, so an export with one of these names would be unreachable by the legacy lookup.
 it("keeps export names apart from the CLI commands", () => {
 	const commands = new Set(["--mcp", "index", "show", "recipe", "init"]);
-	expect(loadKit().catalog.exports.filter((entry) => commands.has(entry.name))).toEqual([]);
+	expect(real.catalog.exports.filter((entry) => commands.has(entry.name))).toEqual([]);
 });

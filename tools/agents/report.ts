@@ -39,7 +39,7 @@ const columns: [string, (result: TaskResult) => string][] = [
 	["CSS lines", (result) => String(result.source.cssLines)],
 	["Inline styles", (result) => String(result.source.inlineStyles)],
 	["Colors", (result) => String(result.source.colorLiterals)],
-	["Rubric /30", (result) => (result.judge === undefined ? "–" : String(result.judge.total))],
+	["Rubric /35", (result) => (result.judge === undefined ? "–" : String(result.judge.total))],
 ];
 
 // One Markdown row per run so baseline and kit results can sit in a PR body.

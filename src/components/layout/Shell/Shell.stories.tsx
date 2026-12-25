@@ -3,7 +3,7 @@ import * as ar from "@stories/arabic";
 import { example, translated } from "@stories/example";
 import { overview } from "@stories/layout";
 import { Shop } from "@stories/shop/Shop";
-import { Landing as LandingPage } from "@stories/starters";
+import * as starters from "@stories/starters";
 
 import Heading from "@/components/foundations/Heading";
 import Dashboard from "@/components/layout/Dashboard";
@@ -26,13 +26,23 @@ export const Forma = {
 /** The same shop in Arabic, right to left, with Arabic digits, dates and plural forms. */
 export const FormaArabic = { ...Forma, name: "Forma Arabic", globals: { direction: "rtl" } };
 
+/** The pages an app starts from. `baui-catalog recipe` prints the code of each one. */
+export const Overview = { name: "Forma Overview", render: () => <starters.Overview /> };
+
+/** Many records to search, filter, sort and page. */
+export const Records = { name: "Forma Records", render: () => <starters.Records /> };
+
+/** A list beside the item that is open. */
+export const Detail = { name: "Forma Detail", render: () => <starters.Detail /> };
+
+/** Conversations with customers. */
+export const Inbox = { name: "Forma Inbox", render: () => <starters.Messages /> };
+
+/** What people change about their own account. */
+export const Settings = { name: "Forma Settings", render: () => <starters.Settings /> };
+
 /** A page for people who do not know the product yet: what it is, how it works, what it costs. */
-export const Landing = {
-	name: "Forma Landing",
-	render: (_args: object, { globals }: { globals: Record<string, unknown> }) => (
-		<LandingPage mode={globals["mode"] === "dark" ? "dark" : "light"} />
-	),
-};
+export const Landing = { name: "Forma Landing", render: () => <starters.Landing /> };
 
 /** The own example of every public component on one page. The direction toolbar switches to the Arabic ones. */
 export const AllComponents = {

@@ -1,16 +1,17 @@
-# Forma rubric
+# Rubric for a generated page
 
-Score a generated screen against the Forma references in `ref/`. Compare at the same width: desktop with `forma-desktop-preview.png`, phone with `forma-mobile-preview.png`, forms with `forma-form.png` and `forma-controls.png`. Judge what is visible. Ignore the sample data and the brand.
+Score a page that a coding agent built with this library. The first images show the look the library's owner approved. Compare at the same width, desktop with desktop and phone with phone. Judge what is visible. The subject and the brand are different on purpose. A picture shows the whole page, so a bar that stays at the bottom of the window lies across the content one screen from the top. That is how the picture was made, not a mistake.
 
-Give each criterion a whole score from 1 to 5. A 5 could sit next to the reference without looking out of place. A 3 is acceptable but generic. A 1 contradicts the reference.
+Give each criterion a whole score from 1 to 5. 5: a good designer would show it without changes. 3: correct, but it looks like a template. 1: it works against the reader.
 
-| Criterion  | 5 looks like                                                                                                                                           | 1 looks like                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Hierarchy  | One page title with its period or context beside it. The key numbers lead, then one main chart or form, then the records. One filled primary action.   | Everything has the same weight. Several filled buttons or headings compete. The answer is buried.          |
-| Spacing    | Panels share one gap. Content sits well inside each panel. Labels, values and rows align on shared edges. No stacked margins or stretched empty areas. | Uneven gaps, content touching panel edges, ad hoc margins, rows that drift.                                |
-| Density    | Compact but readable like the reference: a few metrics, a short list, a handful of table rows, fields with room between them.                          | Sparse page with huge gaps, or a crowded wall of controls and text.                                        |
-| Color      | Neutral surfaces. Color carries data, status and the pastel metric tiles only. One near-black primary action. Quiet shadows and no heavy borders.      | Arbitrary brand colors, saturated backgrounds, gradients on reading surfaces, colored text for decoration. |
-| Components | BAUI panels, metrics, charts, tables, badges, fields and buttons draw the screen. Corners, type and controls match the reference.                      | Mostly custom-styled divs, default browser controls or another visual language.                            |
-| Phone      | The phone capture fits the width, stacks in reading order and keeps text readable.                                                                     | Horizontal overflow, clipped content, or desktop layout squeezed down.                                     |
+| Criterion  | 5 looks like                                                                                                                                          | 1 looks like                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Hierarchy  | One thing clearly leads and it is what people came for. The next step is one dark button. The eye finds the second and third thing without searching. | Everything has the same size, or several titles and filled buttons compete.      |
+| Spacing    | Generous and even. Edges line up, groups are clear from the space alone, tiles are filled without being tight.                                        | Cramped, uneven, overlapping, or tiles with large empty areas.                   |
+| Variety    | Tiles and sections differ in size and kind because their content does. The page has a rhythm.                                                         | Equal boxes in rows, or one long column of the same white cards.                 |
+| Color      | A neutral page with soft tints in a few tiles and in the data. Dark text, dark main button.                                                           | No color at all, color on everything, colored text or borders for decoration.    |
+| Subject    | Names, words, numbers, pictures or pieces of the product make clear whose page this is. Icons come from one set.                                      | Filler text, placeholder boxes, crude icons, numbers that contradict each other. |
+| Usefulness | People can do what they came for from this page, and everything they need for it is there: navigation, states, actions, the way back.                 | A picture of a page: no navigation, nothing to do, missing parts of the task.    |
+| Phone      | Reads in a sensible order, nothing cut off, the first screen shows the subject and the first step.                                                    | Sideways scrolling, clipped or tiny text, or a squeezed desktop page.            |
 
-Report the total out of 30 and one sentence per criterion that names the visible evidence.
+Report one sentence per criterion that names what you see.

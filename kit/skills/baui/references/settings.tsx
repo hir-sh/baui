@@ -1,9 +1,9 @@
-// Settings: one page title, a few panels of related fields, one filled action per form.
+// Needs the frame recipe beside it. Settings: one panel per topic. What people type is saved with one button, a switch applies at once and says so.
 import {
+	Avatar,
 	Button,
 	Cluster,
 	createToasts,
-	Dashboard,
 	Field,
 	FileUpload,
 	Grid,
@@ -12,48 +12,23 @@ import {
 	Panel,
 	PanelHeader,
 	Select,
-	Shell,
 	Stack,
-	Status,
 	Switch,
 	Text,
 	Textarea,
-	Theme,
 	Toast,
 } from "baui";
-import { useState } from "react";
+
+import { Frame } from "./frame";
 
 // One store for the whole app. Keep it in its own module, so code outside React can show messages too.
 const toasts = createToasts();
 
 const notices = [
-	{ name: "orders", label: "Order updates", on: true },
-	{ name: "report", label: "Weekly report", on: true },
-	{ name: "news", label: "Product news", on: false },
+	{ name: "orders", label: "New orders", text: "As soon as somebody buys", on: true },
+	{ name: "report", label: "Weekly report", text: "Every Monday at 8:00", on: true },
+	{ name: "news", label: "Product news", text: "About once a month", on: false },
 ];
-
-const RegionFields = () => (
-	<Grid>
-		<Field label="Language">
-			{(props) => (
-				<Select {...props} defaultValue="en" name="language">
-					<option value="en">English</option>
-					<option value="de">Deutsch</option>
-					<option value="fr">Français</option>
-				</Select>
-			)}
-		</Field>
-		<Field label="Time zone">
-			{(props) => (
-				<Select {...props} defaultValue="Europe/Berlin" name="zone">
-					<option value="Europe/London">London (UTC+0)</option>
-					<option value="Europe/Berlin">Berlin (UTC+1)</option>
-					<option value="America/New_York">New York (UTC−5)</option>
-				</Select>
-			)}
-		</Field>
-	</Grid>
-);
 
 const Profile = () => (
 	<Panel aria-labelledby="profile-title">
@@ -67,23 +42,33 @@ const Profile = () => (
 			}}
 		>
 			<Stack gap="lg">
-				<Grid>
+				<Cluster>
+					<Avatar alt="" name="Maya Lindt" size="xl" tone="peach" />
+					<Field help="PNG or JPEG, up to 2 MB." label="Your photo">
+						{(props) => <FileUpload {...props} accept="image/png,image/jpeg" name="photo" />}
+					</Field>
+				</Cluster>
+				<Grid minColumnWidth="sm">
 					<Field label="Full name">
-						{(props) => <Input {...props} defaultValue="Maya Bennett" name="name" />}
+						{(props) => <Input {...props} autoComplete="name" defaultValue="Maya Lindt" name="name" />}
 					</Field>
 					<Field label="Email">
 						{(props) => (
-							<Input {...props} defaultValue="maya@northwind.example" name="email" type="email" />
+							<Input
+								{...props}
+								autoComplete="email"
+								defaultValue="maya@fernway.example"
+								name="email"
+								type="email"
+							/>
 						)}
 					</Field>
 				</Grid>
-				<Field help="Shown on invoices and order emails." label="Short bio">
-					{(props) => <Textarea {...props} defaultValue="Owner of Northwind Goods." name="bio" rows={3} />}
+				<Field help="Customers read it under your answers." label="About you">
+					{(props) => (
+						<Textarea {...props} defaultValue="Grows and sells plants since 2019." name="about" rows={3} />
+					)}
 				</Field>
-				<Field help="PNG or JPEG, up to 2 MB." label="Profile photo">
-					{(props) => <FileUpload {...props} accept="image/png,image/jpeg" name="photo" />}
-				</Field>
-				<RegionFields />
 				<Cluster justify="end">
 					<Button type="reset" variant="secondary">
 						Reset
@@ -97,45 +82,69 @@ const Profile = () => (
 	</Panel>
 );
 
-const Notifications = () => {
-	const [message, setMessage] = useState("");
-	return (
-		<Panel aria-labelledby="notices-title">
-			<PanelHeader>
-				<Heading id="notices-title">Notifications</Heading>
-			</PanelHeader>
-			<Stack>
-				<Text tone="muted">Changes apply immediately.</Text>
-				{notices.map(({ label, name, on }) => (
-					<Switch
-						key={name}
-						defaultChecked={on}
-						label={label}
-						name={name}
-						onChange={(event) => {
-							setMessage(`${label} turned ${event.currentTarget.checked ? "on" : "off"}.`);
-						}}
-					/>
-				))}
-				<Status tone="success">{message}</Status>
-			</Stack>
-		</Panel>
-	);
-};
+const Notices = () => (
+	<Panel aria-labelledby="notices-title">
+		<PanelHeader>
+			<Heading id="notices-title">Emails to you</Heading>
+		</PanelHeader>
+		<Stack gap="sm">
+			{notices.map(({ label, name, on, text }) => (
+				<Switch
+					key={name}
+					defaultChecked={on}
+					description={text}
+					label={label}
+					name={name}
+					onChange={({ currentTarget }) => {
+						toasts.show(`${label} turned ${currentTarget.checked ? "on" : "off"}.`);
+					}}
+				/>
+			))}
+		</Stack>
+	</Panel>
+);
+
+const Region = () => (
+	<Panel aria-labelledby="region-title">
+		<PanelHeader>
+			<Heading id="region-title">Language and time</Heading>
+		</PanelHeader>
+		<Stack gap="lg">
+			<Field label="Language">
+				{(props) => (
+					<Select {...props} defaultValue="en" name="language">
+						<option value="en">English</option>
+						<option value="de">Deutsch</option>
+						<option value="fr">Français</option>
+					</Select>
+				)}
+			</Field>
+			<Field label="Time zone">
+				{(props) => (
+					<Select {...props} defaultValue="Europe/Berlin" name="zone">
+						<option value="Europe/London">London (UTC+0)</option>
+						<option value="Europe/Berlin">Berlin (UTC+1)</option>
+						<option value="America/New_York">New York (UTC−5)</option>
+					</Select>
+				)}
+			</Field>
+		</Stack>
+	</Panel>
+);
 
 export const Settings = () => (
-	<Theme lang="en">
-		<Shell>
-			<main>
-				<Stack>
-					<Heading level={1}>Account settings</Heading>
-					<Dashboard>
-						<Profile />
-						<Notifications />
-					</Dashboard>
-				</Stack>
-				<Toast dismissLabel="Dismiss" toasts={toasts} />
-			</main>
-		</Shell>
-	</Theme>
+	<Frame page="settings">
+		<Stack>
+			<Stack gap="xs">
+				<Heading level={1}>Settings</Heading>
+				<Text tone="muted">For your own account</Text>
+			</Stack>
+			<Profile />
+			<Grid minColumnWidth="lg">
+				<Notices />
+				<Region />
+			</Grid>
+		</Stack>
+		<Toast dismissLabel="Dismiss" toasts={toasts} />
+	</Frame>
 );

@@ -1,99 +1,105 @@
-# Forma design rules for app builders
+# Design rules
 
-These rules decide what goes on a screen and where. The components already handle sizes, corners, type, color values, shadows and breakpoints, so none of that appears here.
+Read the part about the page you build, then the parts about what is on it. The components already decide sizes, corners, type, colors and breakpoints, so none of that is here.
 
-## Plan the page around one question
+## An overview
 
-Name the decision the screen supports and what should stand out first. A store overview answers **How is the store doing?**, then **What changed?**, then **Which orders need attention?** Lay out the page in that order:
+People open it several times a day and ask: **what do I have to do, and is everything all right?**
 
-1. **Context:** one `Heading level={1}` with a short title. Put the period or scope beside it in the same `Cluster`, with the page's one primary action.
-2. **Answer:** up to four `Metric`s in a `MetricGrid`. The value leads. Each has a short label and a trend with direction and period.
-3. **Explanation:** one main `Chart` in the wide column of a `Dashboard`, with a supporting list in the narrow column.
-4. **Evidence:** the records people scan and check, in a `fullWidth` `Panel` with a `DataTable`.
-5. **Work:** forms that use the data come after it.
+- Title: a greeting or the name of the place, and at most two controls beside it.
+- First the thing to do, even if the task only asks for numbers: something in the data always waits, such as orders to ship. Make it a `Tile` with a `tone`, a number in its title ("3 orders to pack") and the page's one `primary` step.
+- Beside it the most important development as a large tile: a `Panel` with `PanelHeader`, the total as a neutral `Metric`, and a `Chart`. Give it `columns={7}` or `{8}` and `rows={2}`.
+- **Four numbers are no row of four equal tiles.** The main one leads the chart as its total and has no tile of its own. Give the others a `Sparkline`, different places and mostly `tone="neutral"`.
+- Then smaller tiles that each answer one question: who waits for an answer, what sells best, where people come from. Mix the kinds: a list, a ranking, a ring, a `Metric` with a `Sparkline`.
+- Last the newest records in a tile over all 12 columns, with four to six rows and a quiet "View all".
+- After the thing to do, put a tall tile before the low ones beside it. Give two small tiles `narrow="half"`, so they share a row on phones.
+- Leave out what nobody acts on. Six to nine tiles are plenty.
 
-Other products swap the questions. An inbox leads with unread items, then the list, then the open conversation. A settings page leads with the title and groups fields by topic. Do not add metric tiles to a page that does not answer a numeric question.
+## A list and its items
 
-## Decide what stays visible
+- Many records that people compare: `DataGrid` over the full width, with a search and one to three filters above it in the same `Panel`. The title of the page names it, so the panel needs none.
+- Work that goes one by one: `SplitLayout`. The list shows a picture or `Avatar`, a name and one line. The open item has its title, its actions in an `ActionBar` with one `primary`, then what people need to do the work, then the facts and the history.
+- A page with a list of its own needs the room, so the `Sidebar` shrinks to its icons: `collapsed`.
+- When every row has the same step, such as "Check in", that button is `secondary`. The `primary` one is the step for all of them, such as "Add a booking".
+- The address names the open item. On a wide screen open the first one if the address names none. A phone shows the list first.
 
-| If an element helps someone...                   | Put it...                                           |
-| ------------------------------------------------ | --------------------------------------------------- |
-| Understand the whole screen                      | In the page title row, such as the reporting period |
-| Understand one result                            | Beside that result, such as a metric's trend        |
-| Scan many similar items                          | In one repeated, aligned row pattern                |
-| Make an occasional comparison or see every value | Behind a quiet link to a detail view                |
-| Change a personal preference                     | In settings                                         |
+## An inbox
 
-When the screen feels crowded, remove repeated labels and decoration first, move secondary tasks to a detail view, and show fewer sample rows. Only then tighten groups. When it feels empty, bring related items together before adding content.
+- Mark who waits for an answer with a dot (`unreadLabel`), a `count` or a `Badge`, and nothing else. If every row has a badge, none stands out.
+- The person beside the conversation is one `Panel`: `Avatar`, name, a few facts, what they bought or asked before.
+- Offer two or three short answers above the field when most answers are alike, as a `Cluster` of `secondary` `Button`s.
+- "Done" takes the conversation out of the list, opens the next one and can be undone.
 
-## Lay out with components
+## Settings
 
-- `Shell` centers the page and sets the gutters. `Stack` stacks sections with the section gap. `Dashboard` pairs a wide primary panel with a narrower supporting panel on wide screens and stacks them on phones. `Grid` fits equal columns, such as two short fields side by side. `Cluster` keeps actions in a wrapping row.
-- The parent owns the gap and the panel owns its padding. Never add margins between sections or wrap rows in extra divs for spacing.
-- Use a `Panel` when its contents answer one question together. Inside a panel, group with `Stack` gaps, alignment or a `Divider`. Never put a card inside a card.
-- Keep related labels on one left edge and comparable amounts on one right edge. `DataTable` and `Text tabular` do this for you.
-- Design narrow first. Every task must work at 320 px wide without page-level horizontal scrolling. Phones show one column. Metrics swipe, and `MetricGrid` adds a "Compare all" switch.
+- One `Panel` per topic, two to five fields in each. Short fields stand side by side in a `Grid`.
+- Fields that belong together are saved with one `primary` button at the end of their form. A `Switch` applies at once, so it needs no button, only a `Toast` that says so.
+- What cannot be taken back, such as deleting the account, stands last, in a panel of its own.
 
-## Hierarchy and text
+## A landing page
 
-- Lead with size, separate with weight and support with muted color. The metric value can be larger than the page title.
-- Use sentence case. Keep titles short. One `h1` per page and `h2` for panels. `Heading` picks the size.
-- Use `Text tone="muted"` for supporting text and `Text tabular` for numbers that line up. Align prices to the end of their column.
-- Give each group one clear next action: a filled `primary` button for the main task, a `secondary` button for reset or cancel, and a `quiet` link for navigation such as "View all".
+People have never heard of the product and give it a few seconds.
 
-## Color with restraint
+- **Open** with `Heading level={1} size="display"`: what they get, in at most seven words. Under it one sentence in `Text size="lg"`, then one `primary` link and at most one `quiet` one. Center them with `Stack align="center"`.
+- **Show the product right there.** A photo or film if there is one. Otherwise build a real piece of it: a `Bento` of components with believable content, such as this week's plan or an invoice. This is what people remember. It has to work on a phone, too: a week is one day of it there, never a table with eight columns.
+- **Explain** in three steps or features. Give each its own `tone` and one icon. If one matters more, make its tile larger.
+- **Prove** it with one voice, large: a quote in `Text size="xl"`, a name, a job and a town. One strong voice is better than six cards with stars. Make its tile as tall as the text, and put a number or a small chart beside it.
+- **Name the price** in a `Grid` of `Panel`s: name, who it is for, the price in `Text size="xl"`, what is included as a `List` with `variant="checks"`, and one button. Only the plan most people take has a `primary` one and a `Badge`.
+- **Answer doubts** with five questions at most, as `Disclosure`s beside their title.
+- **Ask once more** in a wide `Panel` with a `tone` that no step has: a `Heading size="display"`, one sentence and the `primary` link, in a `Stack align="center"`. Ask for no more than an email there, in one `Field`.
+- Part the sections with `Stack gap="section"`. Titles of sections are `Heading size="display"`, and they say something: "Three minutes, then it runs", not "How it works".
+- Vary the sections. Centered cards five times in a row put people to sleep.
 
-- Light is the default. Spend strong color in one area at a time. Pastel metrics lead. The panels below stay neutral so a chart line or a status stands out.
-- The primary action is near black in light mode and near white in dark mode. It is not the brand color.
-- Keep categorical color apart from status. Pair Delivered with `success`, Pending with `warning`, Shipped with `info`, and always print the word.
-- Pair every change color with an arrow and words such as "Down 2.1% from the previous period". `Metric` does this when you pass `trend.direction` and `trend.label`.
-- To brand the app, set `--baui-primary`, `--baui-secondary` and fonts through `Theme`'s `style`. Do not change the action or status colors.
+## Panels and tiles
 
-## Choose the control
+- A `Panel` holds what answers one question. A `Tile` says one thing. A `Metric` is one number.
+- The parent owns the gap: `Stack`, `Cluster`, `Grid`, `Bento`. Under the `PanelHeader`, more than one thing needs a `Stack`, with a small `gap` within a group and a larger one between groups. What filters the panel stands in its `PanelHeader`.
+- No panel in a panel. Rows in a panel are a `List` with `variant="divided"`. On the page itself a `List` stands without a panel around it.
+- A tile is as tall as the tallest one in its row. Fill the low ones with a `Sparkline`, a second fact or a step, or give them fewer columns.
+- White is the normal tile. Tones are lavender, mint, peach, blue, pink, yellow and sand. `success`, `warning`, `danger` and `info` are for states only.
 
-| Task                                   | Control                                                                                       |
-| -------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Main action                            | `Button variant="primary"` with a verb and an object, such as "Save changes"                  |
-| Reset or cancel                        | `Button variant="secondary"`, kept apart from the primary                                     |
-| Go to more data                        | `Link variant="quiet"`. Give repeated "View all" links a specific `aria-label`.               |
-| One of two or three views              | `Segmented` with `Radio`                                                                      |
-| An on/off setting that applies at once | `Switch` with a stable label                                                                  |
-| A period or filter                     | `Select` with `variant="period"` or `"filter"` and an icon                                    |
-| Context on demand                      | `Popover` from a button. Use `Dialog` only when the task must be finished or dismissed first. |
+## Numbers and charts
 
-Put a visible label above every field through `Field`. A placeholder is an example, never the label. Show errors next to the field with a correction, keep typed values after a failed action, and put the result of an action right below it.
+- A number needs its period and what it is compared with: "Up 17% from the two weeks before". `Metric` prints the arrow and speaks the `label` of its `trend`.
+- A `Chart` has one main line and at most one comparison. Use `series` for up to five things people compare, and `variant="bar" stacked` when their sum matters. `null` is a day without a value, `limit` is a goal. Leave out `max`, `yTicks` and `tick`, because the chart works them out. Shorten its numbers with `formatTick`.
+- `summary` says what the chart shows in one sentence, with the period, the total and the best day.
+- `Breakdown`: a bar by default, `ring` for two to six parts, `ranked` for five to ten things in order. Put small parts together as "Other" with `tone: "gray"`.
+- `Sparkline` shows a direction. Always print the current value beside it.
+- `Heatmap` finds busy hours. `Meter` shows how close something is to a limit.
 
-## Data, charts and tables
+## Tables
 
-- Give a `Chart` one main series and at most one dotted comparison. Pass `series` only when people compare a few named things, up to about five, and stack bars when the total matters too. Each series gets its own color, in an order that also works for color-blind readers. Set `tone` where a filter removes series, so the others keep theirs. Give a series that sums up the rest `tone: "gray"`. Leave out `tick` and the chart labels as many dates as fit. Set it only to choose them yourself. Leave out `max` and `yTicks` so the scale follows the data, and shorten its labels with `formatTick`. Pass `null` for a day without a reading, never 0. Mark a goal or a threshold with `limit` and name it in `limitLabel`. Write a `summary` with the period, total, comparison and peak.
-- Split one total with a `Breakdown`: a bar by default, a ring when the panel has room beside the list. Group small parts as "Other" with `tone: "gray"`, so at most six remain. When more items matter, or their order does, use `variant="ranked"`: five to ten rows from high to low, each measured against the first. It shows no shares, because the best few are not the whole.
-- Use a `Heatmap` to find the busy hours of a week, not to compare exact amounts. It has one color in five steps, so name the busiest time in `summary`. Pass `null` for hours without an amount, such as closing time.
-- A `Sparkline` fills its own height, so it shows a direction, not an amount. Print the current value beside it, and never compare two lines by height.
-- An overview table shows a few recent rows and a "View all" link. The full view adds `FilterBar`, sorting and paging. `DataGrid` sorts and pages for you.
-- When a whole `ListItem` opens something, put its menu or button in `actions`, not in `trailing`. Pass `target`, `download` or `command` with `commandfor` through `rowProps`.
-- Mark `DataTable compact` cells with `data-cell` (`id`, `primary`, `secondary`, `date`, `status`, `amount`) so rows turn into compact records on phones. A header with a `SortHeader` or a checkbox needs `compact="controls"`: its controls then stay above the records. Mark a column of row checkboxes with `select` and one of row buttons or menus with `actions`.
-- Give any other column `data-cell="field"` and its name in `data-label`: a record then shows both on a line of their own. Put sums in a `tfoot` with the same markers.
-- A long table that stays a table gets `stickyHeader` with a limited height in `scrollProps`, and `stickyColumn="first"` so each row keeps its name while it scrolls sideways.
-- Use `Badge` with a word for status. Keep decimal precision consistent within a column.
+- `DataGrid` sorts and pages. Give each column a `slot`, so rows turn into short records on phones: `primary` for the name, `secondary` for one detail, `status`, `amount`, `date`, and `field` for others, which show their name.
+- `DataTable compact` is for a few rows without sorting. Mark the cells with `data-cell` and the same words.
+- A plan for a week is no table: use `Calendar`, or `WeekStrip` with a `List` of one day.
+- Six columns at most, and four without `slot` or `data-cell`, because more break on phones. The first one names the row and is a link. Numbers and amounts stand at the end.
+- State is a `Badge` with a word. Rows need no buttons if the row opens the record. Otherwise put them in one `Menu`.
+
+## Forms
+
+- Every input is in a `Field` with a visible `label`. A placeholder is an example, never the label.
+- Errors stand at the field, say how to fix it and keep what people typed.
+- One column for most fields. Two short ones that belong together may share a row in a `Grid`.
+- The main button names the result: "Save changes", "Send invoice".
 
 ## States
 
-- **Empty:** keep the filters visible, explain why nothing shows and offer the next action in an `EmptyState`, such as "Clear filters".
-- **Loading:** reserve the space with `Skeleton` and announce loading once on the region. A `Chart` with `aria-busy` and empty `data` keeps its own height and shows its `summary`, such as "Loading revenue".
-- **Saved or changed:** confirm with a `Toast` message, with an Undo action where that is possible, or a `Status` close to the action.
-- **Errors:** use `Field`'s `error` for a field and `Alert` with its error or warning tone only for urgent problems that block the task.
-- **Notices:** use `Alert tone="info"` or `"success"` for a banner that can wait, such as a trial that ends soon, with a heading, one action and a dismiss button.
-- Try long names, large amounts, zero, negative changes and no results.
+- **Nothing there yet:** `EmptyState` with what will be here and the first step.
+- **Nothing found:** keep the filters in view, say so and offer to clear them.
+- **Loading:** `Skeleton` in the shape of the content. A `Chart` keeps its size with `aria-busy`.
+- **Done:** a `Toast`, with Undo when there is a way back.
+- **Failed:** an `Alert` in the place of the content, with a button to try again.
 
-## Dark mode, languages and direction
+## Dark mode and languages
 
-- Switch the whole page with `<Theme mode="dark">`. Never hard-code colors, so both themes keep their contrast.
-- Set `lang` and `dir` on `Theme`. Pass translated copy, including accessible names. Format dates and amounts with `Intl` in the user's locale.
-- If you must write CSS, use logical properties such as `margin-inline-start` and `inline-size`, so right-to-left layouts mirror.
+- `mode="dark"` on `Theme` turns everything. Colors written by hand break it.
+- Set `lang` and `dir` on `Theme` and pass every text in that language, also the names only screen readers hear. Format with `Intl`.
+- To fit a brand, set `--baui-primary`, `--baui-secondary` and the font in `Theme`'s `style`. The dark main button and the status colors stay.
 
 ## Accessibility
 
-- Give the page landmarks: `main`, a `Navbar` with `aria-label`, and a `SkipLink` first when there is a header.
-- Name every `Panel` with `aria-labelledby` and every `MetricGrid`, `DataTable`, `FilterBar` and icon-only button with `aria-label`.
-- Use links for navigation and buttons for actions. Keep keyboard focus visible and in reading order.
-- Give `Avatar` an empty `alt` when a name sits next to it, and decorative icons no name.
+- `SkipLink` first, then the navigation, then one `main` with one `Heading level={1}`. Levels follow each other, so a `List` with a `heading` right under the page title takes `headingLevel={2}`.
+- When a phone shows only one part of a page, that part still needs a level 1. The detail recipe moves it, the inbox recipe hides one above.
+- Name every `Panel` with `aria-labelledby`, and every table, chart, list of tiles and icon button with `aria-label` or a heading. No two of them share a name.
+- `Link` goes somewhere, `Button` does something.
+- An `Avatar` or picture beside a name has an empty `alt`.

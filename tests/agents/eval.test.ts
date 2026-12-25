@@ -210,7 +210,7 @@ it("renders one Markdown row per run", () => {
 		}),
 	]).split("\n");
 	expect(rows[0]).toBe(
-		"| Run | Turns | Input tokens | Uncached | Output | Cost | Build | Axe nodes | Overflow px | BAUI share | Components | CSS lines | Inline styles | Colors | Rubric /30 |",
+		"| Run | Turns | Input tokens | Uncached | Output | Cost | Build | Axe nodes | Overflow px | BAUI share | Components | CSS lines | Inline styles | Colors | Rubric /35 |",
 	);
 	expect(rows[1]).toMatch(/^\| --- \|( --- \|)+$/u);
 	expect(rows[2]).toBe("| kit / orders | 9 | 167k | 32k | 8k | $0.00 | pass | 7 | 3 | 0.00 | 0 | 0 | 0 | 0 | – |");

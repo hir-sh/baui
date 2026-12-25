@@ -23,8 +23,8 @@ import {
 	Sparkline,
 	Stack,
 	Text,
-	Theme,
 } from "baui";
+import { Check, Pencil, Send } from "lucide-react";
 
 import { Prices, Questions, Section, Voice } from "./pricing";
 
@@ -40,27 +40,21 @@ const steps = [
 		title: "Write it",
 		text: "Pick a client and type what you did. The rest is filled in from last time.",
 		tone: "lavender",
-		icon: "M4 20h4L19 9l-4-4L4 16v4ZM13.500 6.500l4 4",
+		drawing: Pencil,
 	},
 	{
 		title: "Send it",
 		text: "Your client gets a link that works on any phone and shows how to pay.",
 		tone: "mint",
-		icon: "m21 3-7 18-3-8-8-3 18-7ZM11 13l10-10",
+		drawing: Send,
 	},
 	{
 		title: "Forget it",
 		text: "Late invoices get a friendly reminder from you. You only hear about the money.",
 		tone: "peach",
-		icon: "M5 12.500 10 17l9-10",
+		drawing: Check,
 	},
 ] as const;
-
-const glyph = (path: string) => (
-	<Icon>
-		<path d={path} />
-	</Icon>
-);
 
 const Header = () => (
 	<header>
@@ -166,10 +160,14 @@ const Preview = () => (
 const Steps = () => (
 	<Section id="how" lead="From the last hour of work to money in your account." title="Three minutes, then it runs">
 		<Grid minColumnWidth="md">
-			{steps.map(({ icon, text, title, tone }) => (
+			{steps.map(({ drawing: Drawing, text, title, tone }) => (
 				<Panel key={title} tone={tone}>
 					<Stack>
-						<IconTile size="lg">{glyph(icon)}</IconTile>
+						<IconTile size="lg">
+							<Icon>
+								<Drawing />
+							</Icon>
+						</IconTile>
 						<Stack gap="xs">
 							<Heading level={3} size={2}>
 								{title}
@@ -184,7 +182,7 @@ const Steps = () => (
 );
 
 const Close = () => (
-	<Panel aria-labelledby="start-title" id="start" variant="hero">
+	<Panel aria-labelledby="start-title" id="start" tone="pink">
 		<Stack align="center" gap="lg">
 			<Heading id="start-title" size="display">
 				Send the first one today
@@ -209,25 +207,23 @@ const Footer = () => (
 	</footer>
 );
 
-export const Landing = ({ mode = "light" }: { mode?: "light" | "dark" }) => (
-	<Theme lang="en" mode={mode}>
-		<Shell>
-			<SkipLink href="#main">Skip to the page</SkipLink>
-			<Header />
-			<main id="main" tabIndex={-1}>
-				<Stack gap="section">
-					<Stack gap="xl">
-						<Hero />
-						<Preview />
-					</Stack>
-					<Steps />
-					<Voice />
-					<Prices />
-					<Questions />
-					<Close />
+export const Landing = () => (
+	<Shell>
+		<SkipLink href="#main">Skip to the page</SkipLink>
+		<Header />
+		<main id="main" tabIndex={-1}>
+			<Stack gap="section">
+				<Stack gap="xl">
+					<Hero />
+					<Preview />
 				</Stack>
-			</main>
-			<Footer />
-		</Shell>
-	</Theme>
+				<Steps />
+				<Voice />
+				<Prices />
+				<Questions />
+				<Close />
+			</Stack>
+		</main>
+		<Footer />
+	</Shell>
 );

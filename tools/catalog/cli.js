@@ -30,20 +30,26 @@ const commands = {
 		print(formatIndex(kit));
 	},
 	show: () => {
-		const detail = formatComponent(kit, argument ?? "", readRecipes(kit));
-		if (detail === undefined) {
-			fail(`No export named ${String(argument)}. List them with: npx --no-install baui-catalog index`);
-			return;
+		const recipes = readRecipes(kit);
+		for (const name of [argument ?? "", ...rest]) {
+			const detail = formatComponent(kit, name, recipes);
+			if (detail === undefined) {
+				fail(`No export named "${name}". List them with: npx --no-install baui-catalog index`);
+			} else {
+				print(detail);
+			}
 		}
-		print(detail);
 	},
 	recipe: () => {
-		const found = readRecipes(kit).find((recipe) => recipe.name === argument);
-		if (found === undefined) {
-			fail(`Choose a recipe: ${recipeNames.join(", ")}`);
-			return;
+		const recipes = readRecipes(kit);
+		for (const name of [argument, ...rest]) {
+			const found = recipes.find((recipe) => recipe.name === name);
+			if (found === undefined) {
+				fail(`Choose a recipe: ${recipeNames.join(", ")}`);
+			} else {
+				print(found.source);
+			}
 		}
-		print(found.source);
 	},
 	init: () => {
 		const written = init(kit, process.cwd(), { instructions: ![argument, ...rest].includes("--skills-only") });

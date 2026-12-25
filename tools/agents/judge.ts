@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join, resolve } from "node:path";
 
-const criteria = ["hierarchy", "spacing", "density", "color", "components", "phone"] as const;
+const criteria = ["hierarchy", "spacing", "variety", "color", "subject", "usefulness", "phone"] as const;
 
 const schema = {
 	type: "object",
@@ -32,14 +33,14 @@ const isScores = (value: unknown): value is Scores =>
 const total = (scores: Scores) => criteria.reduce((sum, name) => sum + scores[name].score, 0);
 
 // Ask a fixed model to score the captures with the written rubric. It can only read files.
-export const judge = (model: string, references: readonly string[], shots: readonly string[]) => {
+const score = (model: string, references: readonly string[], folder: string, copies: readonly string[]) => {
 	const rubric = readFileSync(resolve("tools/agents/rubric.md"), "utf8");
 	const prompt = [
 		rubric,
 		"Read these reference images first:",
-		...references.map((name) => `- ${resolve("ref", name)}`),
+		...references.map((name) => `- ${resolve("docs/images", name)}`),
 		"Then read the generated screen:",
-		...shots.map((path) => `- ${resolve(path)}`),
+		...copies.map((path) => `- ${path}`),
 		"Score the generated screen. Return only the structured result.",
 	].join("\n");
 	const run = spawnSync(
@@ -60,8 +61,9 @@ export const judge = (model: string, references: readonly string[], shots: reado
 			"--allowedTools",
 			"Read",
 			"--add-dir",
-			resolve("ref"),
-			...shots.map((path) => ["--add-dir", resolve(join(path, ".."))]).flat(),
+			resolve("docs/images"),
+			"--add-dir",
+			folder,
 			"--json-schema",
 			JSON.stringify(schema),
 		],
@@ -74,4 +76,19 @@ export const judge = (model: string, references: readonly string[], shots: reado
 		throw new Error(`Judge returned no scores: ${run.stdout.slice(0, 500)}`);
 	}
 	return { scores: structured, total: total(structured) };
+};
+
+// The folder of a capture names its run, such as "before". The judge gets copies that do not give it away.
+export const judge = (model: string, references: readonly string[], shots: readonly string[]) => {
+	const folder = mkdtempSync(join(tmpdir(), "screen-"));
+	try {
+		const copies = shots.map((shot) => {
+			const copy = join(folder, basename(shot));
+			copyFileSync(shot, copy);
+			return copy;
+		});
+		return score(model, references, folder, copies);
+	} finally {
+		rmSync(folder, { force: true, recursive: true });
+	}
 };

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
@@ -28,7 +29,7 @@ it("indexes runtime exports by category with one short line each, when to use it
 		[
 			"# BAUI components (@acme/baui 9.9.9)",
 			"",
-			'Import from "@acme/baui". Details and an example: `npx --no-install baui-catalog show Name`. Pages: `npx --no-install baui-catalog recipe overview|records|settings|landing|pricing`.',
+			'Import from "@acme/baui". Details and an example: `npx --no-install baui-catalog show Name`. Pages: `npx --no-install baui-catalog recipe frame|overview|records|detail|inbox|settings|landing|pricing`.',
 			"",
 			"## Layout",
 			"- Panel: Group one section. Keep the heading first.",
@@ -49,8 +50,21 @@ it("indexes runtime exports by category with one short line each, when to use it
 	);
 });
 
+it("prints several components or recipes in one call and names what it does not know", () => {
+	const run = (...names: string[]) =>
+		spawnSync(process.execPath, ["tools/catalog/cli.js", ...names], { encoding: "utf8" });
+	const shown = run("show", "Badge", "Nope", "stack");
+	expect(shown.stdout.match(/^# \w+/gmu)).toEqual(["# Badge", "# Stack"]);
+	expect(shown.stderr).toContain('No export named "Nope".');
+	expect(shown.status).toBe(1);
+	const pages = run("recipe", "landing", "pricing");
+	expect(pages.stdout).toContain("export const Landing");
+	expect(pages.stdout).toContain("export const Prices");
+	expect(pages.status).toBe(0);
+});
+
 it("reads recipes in a fixed order", () => {
-	expect(recipeNames).toEqual(["overview", "records", "settings", "landing", "pricing"]);
+	expect(recipeNames).toEqual(["frame", "overview", "records", "detail", "inbox", "settings", "landing", "pricing"]);
 	expect(readRecipes(kit)).toEqual(Object.entries(recipes).map(([name, source]) => ({ name, source })));
 });
 
