@@ -51,7 +51,7 @@ export const Several = {
 	),
 };
 
-/** On a tint and on the accent the marks keep their colors, which mean something. */
+/** On a tint the marks keep their colors, which mean something. On the accent they get lighter and keep their hue. */
 export const Surfaces = {
 	render: () => (
 		<div style={{ display: "grid", gap: "1rem" }}>

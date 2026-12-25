@@ -216,16 +216,14 @@ test("a tap or Enter hands over the picked point", async ({ colorScheme, hasTouc
 });
 
 for (const dir of ["ltr", "rtl"]) {
-	test(`a readout above the plot stays on the screen at the top of a phone (${dir})`, async ({
-		colorScheme,
-		page,
-	}) => {
+	test(`a readout above the plot stays on a phone screen (${dir})`, async ({ colorScheme, page }) => {
 		await page.setViewportSize({ width: 390, height: 700 });
 		await mountUI(
 			page,
 			`import Chart from "./src/components/charts/Chart";
 			import { channels } from "./tests/chartData";
-			render(h("div", { dir: "${dir}", style: { blockSize: "200vh" } }, h(Chart, channels)));`,
+			const series = channels.series.map((entry) => ({ ...entry, label: entry.label + " by the harbor" }));
+			render(h("div", { dir: "${dir}", style: { blockSize: "200vh" } }, h(Chart, { ...channels, series })));`,
 			colorScheme,
 		);
 		const tooltip = page.locator(".baui-chart-readout .baui-tooltip");
@@ -240,11 +238,12 @@ for (const dir of ["ltr", "rtl"]) {
 		await plot.evaluate((element) => {
 			scrollBy(0, element.getBoundingClientRect().top - 20);
 		});
-		for (const zone of [zones.first(), zones.last()]) {
+		for (const zone of [zones.first(), zones.nth(1), zones.last()]) {
 			await zone.hover();
-			const { left, right, top } = await bounds(tooltip);
+			const { height: over, left, right, top } = await bounds(tooltip);
 			expect(Math.min(left, top)).toBeGreaterThanOrEqual(0);
 			expect(right).toBeLessThanOrEqual(390);
+			expect(over, "No name wraps while the plot has room").toBeCloseTo(height, 0);
 		}
 	});
 }

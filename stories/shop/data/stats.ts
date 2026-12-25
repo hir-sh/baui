@@ -129,7 +129,7 @@ export const sold = (product: Product, from: number, to: number) =>
 /** Everyone who bought a product between two days, the newest first. */
 export const buyers = (product: Product, from: number, to: number) => [
 	...new Set(
-		between(from, to)
+		between({ from, to })
 			.filter((order) => order.lines.some((line) => line.product.id === product.id))
 			.map(({ customer }) => customer),
 	),
