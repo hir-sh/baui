@@ -49,6 +49,7 @@ it("exposes checked options with a decorative check", () => {
 	const item = screen.getByRole("menuitemcheckbox", { name: "Show archived" });
 	expect(item).toBeChecked();
 	expect(item.querySelector("svg.baui-icon.baui-menu-check")).toHaveAttribute("aria-hidden", "true");
+	expect(item.querySelector("path")).toHaveAttribute("d", "m5 12.5 4.5 4.5L19 7.5");
 	rerender(<MenuItem checked={false}>Show archived</MenuItem>);
 	expect(item).not.toBeChecked();
 	expect(item).toHaveAttribute("aria-checked", "false");
