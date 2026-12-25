@@ -214,3 +214,37 @@ test("a tap or Enter hands over the picked point", async ({ colorScheme, hasTouc
 	await expect(page.locator("output")).toHaveText("1 2");
 	await expect(page.locator(".baui-chart-scrub")).toHaveCSS("cursor", "pointer");
 });
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`a readout above the plot stays on the screen at the top of a phone (${dir})`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 700 });
+		await mountUI(
+			page,
+			`import Chart from "./src/components/charts/Chart";
+			import { channels } from "./tests/chartData";
+			render(h("div", { dir: "${dir}", style: { blockSize: "200vh" } }, h(Chart, channels)));`,
+			colorScheme,
+		);
+		const tooltip = page.locator(".baui-chart-readout .baui-tooltip");
+		const [plot, zones] = [page.locator(".baui-chart-scrub"), page.locator(".baui-chart-scrub > span")];
+		// With room above it the label is clear of the plot. Without, it moves down and into it.
+		await zones.last().hover();
+		const { height } = await bounds(tooltip);
+		await plot.evaluate((element, room) => {
+			element.closest("figure")?.style.setProperty("margin-block-start", `${String(room)}px`);
+		}, height);
+		expect((await bounds(plot)).top).toBeGreaterThanOrEqual((await bounds(tooltip)).bottom);
+		await plot.evaluate((element) => {
+			scrollBy(0, element.getBoundingClientRect().top - 20);
+		});
+		for (const zone of [zones.first(), zones.last()]) {
+			await zone.hover();
+			const { left, right, top } = await bounds(tooltip);
+			expect(Math.min(left, top)).toBeGreaterThanOrEqual(0);
+			expect(right).toBeLessThanOrEqual(390);
+		}
+	});
+}

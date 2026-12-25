@@ -167,26 +167,45 @@
 }
 
 /* A narrow plot has no room beside the guide. The list moves above it, clear of the finger, and travels
-   from edge to edge with the point. */
+   from edge to edge with the point. At the top of the screen it slides down into the plot, as far as it has to. */
 @container (width < 32rem) {
 	.baui-chart-list {
-		/* Clear of the top label, which is centered on the edge of the plot. */
-		inset-block: auto calc(100% + 0.6em);
+		--baui-chart-way: -1;
+		inset-block: -100dvh 0;
 		inset-inline: auto calc(-1 * var(--baui-chart-end));
+		flex-direction: column;
 		inline-size: 100cqi;
 
-		&::before {
-			flex: var(--baui-chart-lead) 1 0;
+		&:is([data-flipped="true"]:dir(ltr), [data-flipped="false"]:dir(rtl)) {
+			--baui-chart-way: 1;
 		}
 
+		&[data-flipped="true"] {
+			flex-direction: column;
+			align-items: end;
+		}
+
+		&::before {
+			flex: 1;
+		}
+
+		/* Clear of the top label, which is centered on the edge of the plot. */
 		&::after {
-			flex: calc(1 - var(--baui-chart-lead)) 1 0;
+			flex: none;
+			block-size: calc(100% - 100dvh + 0.6em);
 			content: "";
 		}
 
 		& > .baui-tooltip {
+			position: sticky;
+			inset-block-start: var(--baui-space-8);
 			max-inline-size: 100%;
-			margin-inline: 0;
+			margin-inline: calc(100% * var(--baui-chart-lead)) 0;
+			translate: calc(100% * var(--baui-chart-way) * var(--baui-chart-lead));
+		}
+
+		&[data-flipped="true"] > .baui-tooltip {
+			margin-inline: 0 calc(100% * var(--baui-chart-lead));
 		}
 
 		& .baui-chart-rows {
