@@ -2131,9 +2131,12 @@
 			"usage": {
 				"use": "One message in a ChatLog, or with `draft` one that waits to be sent.",
 				"instead": [],
-				"tips": ["Set `outgoing` for the messages of the person who uses the app."]
+				"tips": [
+					"Set `outgoing` for the messages of the person who uses the app.",
+					"Show what a question is about as a Tile in `attachments`, so nobody has to look it up."
+				]
 			},
-			"signature": "({ actions, \"aria-describedby\": describedBy, avatar, children, className, draft, error, meta, outgoing, sender, status, system, ...props }: MessageProps) => Element",
+			"signature": "({ actions, \"aria-describedby\": describedBy, attachments, avatar, children, className, draft, error, meta, outgoing, sender, status, system, ...props }: MessageProps) => Element",
 			"properties": [
 				{
 					"name": "sender",
@@ -2164,6 +2167,12 @@
 					"optional": true,
 					"type": "ReactNode",
 					"description": "Portrait beside the bubble. Use alt=\"\" when the sender is visible."
+				},
+				{
+					"name": "attachments",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "What comes with the message, under its text: a picture, a link to a file, or a Tile of the product or order it is about."
 				},
 				{
 					"name": "status",

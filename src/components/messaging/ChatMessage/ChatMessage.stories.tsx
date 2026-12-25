@@ -5,6 +5,7 @@ import { conversation, message } from "@stories/messaging";
 import Button from "@/components/actions/Button";
 import Icon from "@/components/foundations/Icon";
 import Panel from "@/components/layout/Panel";
+import Tile from "@/components/layout/Tile";
 import Avatar from "@/components/media/Avatar";
 import ChatLog from "@/components/messaging/ChatLog";
 
@@ -49,6 +50,18 @@ export const Failed = {
 export const Delivered = {
 	...Playground,
 	args: { ...Failed.args, error: undefined, actions: undefined, status: "Read" },
+};
+
+/** What the question is about, so nobody has to look it up. */
+export const Attached = {
+	...Playground,
+	args: {
+		...Playground.args,
+		attachments: (
+			<Tile description="€24, 12 in stock" headingLevel={4} href="#pot" title="Clay pot, large" tone="peach" />
+		),
+		children: "Yes, please! It is this one.",
+	},
 };
 
 export const Streaming = {
