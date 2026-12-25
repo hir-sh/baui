@@ -23,7 +23,7 @@ interface Paging extends Format {
 	previousLabel: string;
 	/** Accessible name of the next page control, such as "Next page". */
 	nextLabel: string;
-	/** Whole pages shown on each side of the current one, next to the first and last. Defaults to 1. A narrow Panel, Dialog or Shell folds them into a gap to keep one row, and so does any narrow space once the pager has a range or page size. With three or more, the row can still wrap in a space just wide enough not to fold. */
+	/** Whole pages shown on each side of the current one, next to the first and last. Defaults to 1. A narrow Panel, Dialog or Shell folds them into a gap to keep one row, and so does any narrow space once the pager has a range or page size. */
 	siblings?: number;
 	/** URL of a page, so the pages are links that work without scripts. */
 	href?: (page: number) => string;
@@ -163,8 +163,8 @@ const pages = (props: Paging) => {
 			...shown,
 			control(paging, { children: arrow("end"), label: nextLabel, page: after, rel: "next" }),
 		],
-		// The stylesheet folds eight or more items alike.
-		size: Math.min(items.length, 8),
+		// The stylesheet folds longer rows two sizes at a time, and twelve or more items alike.
+		size: items.length < 8 ? items.length : Math.min(items.length - (items.length % 2), 12),
 	};
 };
 
