@@ -2,6 +2,7 @@
 	padding: var(--baui-space-20) var(--baui-space-12);
 	text-overflow: ellipsis;
 	font-size: var(--baui-text-sm);
+	line-height: var(--baui-leading);
 	cursor: pointer;
 	border-style: dashed;
 
