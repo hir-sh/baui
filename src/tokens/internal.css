@@ -55,7 +55,7 @@
 	/* The surface behind a table, for cells that stay in view and cover the others. Every table sets it. */
 	--baui-table-row: initial;
 
-	/* The size of an avatar without its own size in a table. */
+	/* The size of an avatar without its own size, in a table or in an AvatarGroup. */
 	--baui-table-avatar: initial;
 
 	/* A hero panel sets a dark step of its accent, for fills below the accent's ink. Elsewhere there is none. */

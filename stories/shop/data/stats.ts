@@ -126,6 +126,15 @@ export const sold = (product: Product, from: number, to: number) =>
 		.filter(({ day }) => day >= from && day <= to)
 		.reduce((total, sale) => total + sale.pieces, 0);
 
+/** Everyone who bought a product between two days, the newest first. */
+export const buyers = (product: Product, from: number, to: number) => [
+	...new Set(
+		between(from, to)
+			.filter((order) => order.lines.some((line) => line.product.id === product.id))
+			.map(({ customer }) => customer),
+	),
+];
+
 /** Pieces sold in each of the last weeks. */
 export const weekly = (product: Product, weeks = 12) =>
 	Array.from({ length: weeks }, (_, index) => {

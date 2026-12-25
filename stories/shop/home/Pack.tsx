@@ -1,5 +1,7 @@
 import * as Ui from "../../../src";
+import { customerOf } from "../data/customers";
 import { picture } from "../data/products";
+import { Faces } from "../parts";
 import { useShop } from "../shop";
 import { useText } from "../text";
 import { packForms } from "../words";
@@ -25,9 +27,14 @@ export const Pack = () => {
 			tone="mint"
 			value={say(`Courier comes at ${time(16 * 60)}`, `يصل المندوب الساعة ${time(16 * 60)}`)}
 		>
-			<Ui.Link href={`#orders/${String(first.id)}`} variant="primary">
-				{say("Start packing", "ابدأ التغليف")}
-			</Ui.Link>
+			<Ui.Stack gap="lg">
+				<Faces people={toPack.map(({ customer }) => customerOf(customer))} />
+				<Ui.Cluster>
+					<Ui.Link href={`#orders/${String(first.id)}`} variant="primary">
+						{say("Start packing", "ابدأ التغليف")}
+					</Ui.Link>
+				</Ui.Cluster>
+			</Ui.Stack>
 		</Ui.Tile>
 	);
 };

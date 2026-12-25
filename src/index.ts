@@ -80,6 +80,7 @@ export { default as Stack } from "./components/layout/Stack";
 export { default as Tile } from "./components/layout/Tile";
 export { default as Audio } from "./components/media/Audio";
 export { default as Avatar } from "./components/media/Avatar";
+export { default as AvatarGroup } from "./components/media/AvatarGroup";
 export { default as IconTile } from "./components/media/IconTile";
 export { default as Video } from "./components/media/Video";
 export { default as Chat } from "./components/messaging/Chat";

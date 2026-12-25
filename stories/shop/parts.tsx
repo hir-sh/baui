@@ -27,6 +27,26 @@ export const Portrait = ({ customer, size = "lg" }: { customer: Customer; size?:
 	);
 };
 
+/** The first customers of a longer list by face, and how many more there are. */
+export const Faces = ({ people }: { people: readonly Customer[] }) => {
+	const { count, list, of, say } = useText();
+	// A fourth face takes no more room than "+1".
+	const shown = people.slice(0, people.length > 4 ? 3 : 4);
+	const more = people.length - shown.length;
+	const others = more > 0 ? [say(`${count(more)} more`, `${count(more)} غيرهم`)] : [];
+	return (
+		<Ui.AvatarGroup
+			aria-label={list([...shown.map(({ given }) => of(given)), ...others])}
+			count={more > 0 && count(more)}
+			size="lg"
+		>
+			{shown.map((customer) => (
+				<Portrait key={customer.id} customer={customer} />
+			))}
+		</Ui.AvatarGroup>
+	);
+};
+
 /** The person who runs the shop. */
 export const Owner = ({ size = "lg" }: { size?: "lg" | "xl" }) => (
 	<Ui.Avatar alt="" size={size} src="./forma/profile.webp" />
