@@ -75,7 +75,7 @@ export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 		max?: number | undefined;
 		/** Equally spaced labels from min to max, in place of round values. Needs max. Use short, localized labels. */
 		yTicks?: readonly string[] | undefined;
-		/** Level to compare with, such as a goal or a threshold, drawn as a line across the plot. The scale makes room for it. A stack meets it with its top, so parts below zero do not count. */
+		/** Level to compare with, such as a goal or a threshold, drawn as a line across the plot. The scale makes room for it. Beyond a fixed max or min only its note shows. A stack meets it with its top, so parts below zero do not count. */
 		limit?: number | undefined;
 		/** Note above the plot that names the limit, e.g. "Goal $4,000". Defaults to the formatted limit. */
 		limitLabel?: string | undefined;

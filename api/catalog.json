@@ -1637,7 +1637,7 @@
 					"name": "limit",
 					"optional": true,
 					"type": "number | undefined",
-					"description": "Level to compare with, such as a goal or a threshold, drawn as a line across the plot. The scale makes room for it. A stack meets it with its top, so parts below zero do not count."
+					"description": "Level to compare with, such as a goal or a threshold, drawn as a line across the plot. The scale makes room for it. Beyond a fixed max or min only its note shows. A stack meets it with its top, so parts below zero do not count."
 				},
 				{
 					"name": "limitLabel",

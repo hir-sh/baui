@@ -64,6 +64,11 @@ test("takes tones, a total, formats and the shape of a ring", () => {
 	]);
 });
 
+test("shows no empty box while the total is an empty text", () => {
+	const { container } = render(<Breakdown items={items} total="" variant="ring" />);
+	expect(container.querySelector(".baui-breakdown-total")).toBeNull();
+});
+
 test("writes shares in its own language", () => {
 	render(<Breakdown items={[{ label: "كل شيء", value: 3 }]} lang="ar-EG" />);
 	expect(texts()).toEqual([["", "كل شيء", "3", "١٠٠٪؜"]]);
