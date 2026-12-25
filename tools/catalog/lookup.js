@@ -11,7 +11,7 @@ export const lookup = (catalog, query, property) => {
 				.toLowerCase()
 				.includes(query?.toLowerCase() ?? ""),
 		);
-		return matches.map(({ description, name }) => ({ name, description }));
+		return matches.map(({ description, name, usage }) => ({ name, description, use: usage?.use }));
 	}
 	const native = item.native
 		.map((id) => catalog.definitions[id])
