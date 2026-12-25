@@ -1,15 +1,15 @@
 /* Plain header cells look the same, so a table can mix both. */
-.baui-table {
-	--baui-table-header: static;
+.baui-table :where(thead th) {
+	padding-block: var(--baui-table-header-pad);
+	font-size: var(--baui-table-label);
+	font-weight: var(--baui-table-header-weight);
 
-	& :where(thead th) {
-		padding-block: var(--baui-table-header-pad);
-		font-size: var(--baui-table-label);
-		font-weight: var(--baui-table-header-weight);
+	&:where(:has(> .baui-column-handle)) {
+		position: relative;
+	}
 
-		@media (forced-colors: active) {
-			border-block-end: 1px solid CanvasText;
-		}
+	@media (forced-colors: active) {
+		border-block-end: 1px solid CanvasText;
 	}
 }
 
@@ -77,106 +77,82 @@
 	rotate: 180deg;
 }
 
-/* Numbers end at the edge of their column. So does its name, with the arrow before it. */
-.baui-table :where(thead th:is(:last-child:not(:only-child), [data-cell="amount"], [data-align="end"])) {
-	--baui-sort-order: -1;
-}
-
-/* A table row cannot have corners, so its cells take the fill, and the row closes the seams between them. */
-.baui-table :where(tbody tr) {
-	background: linear-gradient(var(--baui-table-fill, transparent), var(--baui-table-fill, transparent)) center /
-		calc(100% - 2 * var(--baui-row-radius)) no-repeat;
-
-	& > * {
-		background: var(--baui-table-columns, var(--baui-table-fill, none));
-		corner-shape: var(--baui-card-shape);
-	}
-
-	& > :first-child {
-		border-start-start-radius: var(--baui-table-start);
-		border-end-start-radius: var(--baui-table-end);
-	}
-
-	& > :last-child {
-		border-start-end-radius: var(--baui-table-start);
-		border-end-end-radius: var(--baui-table-end);
-	}
-
-	@media (hover: hover) {
-		&:hover:where(:not(:has(> [colspan]))) {
-			--baui-table-fill: color-mix(in srgb, var(--baui-tile-fill) 60%, var(--baui-table-row));
-
-			/* On this fill and on that of a selected row a button takes the color below the table. */
-			& > * > :not([popover], dialog) {
-				--baui-control: var(--baui-table-row);
-			}
-		}
-	}
-}
-
-/* A checked first cell selects its row. Selected rows that follow each other share one shape. */
-.baui-table :where(tbody tr:has(> :first-child input[type="checkbox"]:not([role="switch"]):checked)) {
-	&,
-	&:hover {
-		--baui-table-fill: var(--baui-tile-fill);
-	}
-
-	&:where(:has(+ tr > :first-child input[type="checkbox"]:not([role="switch"]):checked)) {
-		--baui-table-end: 0rem;
-	}
-
-	& + & {
-		--baui-table-start: 0rem;
-	}
-
-	&,
-	& + tr {
-		--baui-table-line: 0;
-	}
-
-	& > * > :not([popover], dialog) {
-		--baui-control: var(--baui-table-row);
-		--baui-soft: var(--baui-table-row);
-	}
-}
-
 @container baui-table (width < 44rem) {
-	/* The header keeps its controls in a strip above the records. Plain names stay for screen readers. */
+	/* The header keeps its controls in one line above the records, which scrolls sideways when they need more room. Plain names stay for screen readers. */
 	.baui-table[data-compact="controls"]:has(
-			:where(thead) :where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls])
+			:where(thead)
+				:where(button, a, input, select, textarea, summary, [tabindex]:not(hr), [contenteditable], [controls])
 		) {
 		& thead {
+			--baui-fade-toward: to right;
 			position: var(--baui-table-header);
 			display: block;
 			inline-size: auto;
 			block-size: auto;
-			overflow: visible;
+			overflow: auto hidden;
+			overscroll-behavior-inline: contain;
+			scrollbar-width: none;
 			clip-path: none;
+
+			&:where(:dir(rtl)) {
+				--baui-fade-toward: to left;
+			}
+
+			/* It fades out where more follows, as in Theme.css. A button at its end stays in view and covers the others instead, and rows must not show through a header that stays in view. */
+			@media (forced-colors: none) {
+				&:where(:not(:has(> tr > [data-cell="actions"] button), [data-sticky-header] > * > *)) {
+					mask: linear-gradient(
+						var(--baui-fade-toward),
+						transparent,
+						#000000 var(--baui-fade-start) calc(100% - var(--baui-fade-end)),
+						transparent
+					);
+					animation-name: baui-fade;
+					animation-timing-function: linear;
+					animation-timeline: scroll(self inline);
+				}
+			}
 		}
 
 		& thead tr {
 			position: relative;
 			display: flex;
-			flex-wrap: wrap;
 			column-gap: var(--baui-space-16);
 			align-items: center;
+			inline-size: max-content;
+			min-inline-size: 100%;
 			padding-inline: var(--baui-table-edge);
 		}
 
 		& thead th {
+			--baui-sort-order: 0;
 			display: block;
+			flex: none;
 			inline-size: auto;
 			padding: 0;
+			white-space: nowrap;
 			border: 0;
 
-			--baui-sort-order: 0;
-
+			/* What gets focus scrolls clear of the button that stays at the end. */
 			& > button {
 				margin-block: 0;
+				scroll-margin-inline: var(--baui-space-8) calc(var(--baui-target) + var(--baui-table-edge));
 			}
 
 			&:not(
-				:has(:where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls]))
+				:has(
+					:where(
+						button,
+						a,
+						input,
+						select,
+						textarea,
+						summary,
+						[tabindex]:not(hr),
+						[contenteditable],
+						[controls]
+					)
+				)
 			) {
 				position: absolute;
 				inline-size: 1px;
@@ -193,41 +169,26 @@
 			font-weight: var(--baui-table-header-weight);
 		}
 
-		/* The end holds the whole press area, so a sort button wraps before it reaches the checkbox. */
+		/* The end holds the whole press area, so a sort button starts beside it. */
 		& thead [data-cell="select"] {
 			padding-inline-end: var(--baui-table-hang);
-			margin-inline-end: auto;
+
+			/* A button at the other end keeps the free space, so the sort buttons start above the names. */
+			&:not(:where(:has(~ [data-cell="actions"] button))) {
+				margin-inline-end: auto;
+			}
 		}
-	}
-}
 
-/* The hidden header of plain records stays hidden. */
-:where(.baui-table-scroll[data-sticky-header]) > .baui-table {
-	--baui-table-header: sticky;
+		& thead [data-cell="actions"]:where(:has(button)) {
+			position: sticky;
+			inset-inline-end: 0;
+			padding-inline-end: var(--baui-table-edge);
+			margin-inline: auto calc(-1 * var(--baui-table-edge));
+			background: var(--baui-table-row);
+			box-shadow: 0 0 var(--baui-space-8) var(--baui-space-8) var(--baui-table-row);
 
-	& > thead {
-		position: var(--baui-table-header);
-		inset-block-start: 0;
-		z-index: 2;
-	}
-
-	/* Rows fade out below it. WebKit measures a layer in the thead against the whole table, so the layer belongs to the header row. */
-	& > thead > :where(tr) {
-		position: relative;
-
-		&::after {
-			position: absolute;
-			inset-block: 0 calc(-1 * var(--baui-space-8));
-			inset-inline: 0;
-			z-index: -1;
-			pointer-events: none;
-			content: "";
-			background: linear-gradient(to top, transparent, var(--baui-table-row) var(--baui-space-8));
-
-			@media (forced-colors: active) {
-				inset-block-end: -1px;
-				background: Canvas;
-				border-block-end: 1px solid CanvasText;
+			& > :where(button) {
+				scroll-margin-inline: 0;
 			}
 		}
 	}

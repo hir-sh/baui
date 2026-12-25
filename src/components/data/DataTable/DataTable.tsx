@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef } from "react";
 
-import RecordTable from "@/components/data/RecordTable";
+import RowTable from "@/components/data/RowTable";
 import TableScroll from "@/components/data/TableScroll";
 
 type TableProps = ComponentPropsWithRef<"table"> & {
@@ -12,6 +12,8 @@ type TableProps = ComponentPropsWithRef<"table"> & {
 	stickyHeader?: boolean;
 	/** Keep the first column, the last or both in view while a wide table scrolls sideways. Kept columns should take less than half the width together. A first column marked with data-cell="select" keeps the next one too. A cell across several columns scrolls along, and so do all of them in an area narrower than 14em, such as a phone with large text. Compact records have no columns to keep. On a surface of your own, set --baui-table-row in its style to the color there. */
 	stickyColumn?: "both" | "first" | "last";
+	/** Let a press anywhere in a row follow the link, or press the button, in its th with scope="row". Controls in the other cells, checkboxes and row actions keep their own press, and with Ctrl or Command the link opens in a new tab. The link stays the way in for keyboards, screen readers and people without scripts. */
+	pressableRows?: boolean;
 	/** Props for the scroll area around the table, e.g. a ref to move focus to the results. */
 	scrollProps?: ComponentPropsWithRef<"div">;
 };
@@ -24,14 +26,15 @@ type TableProps = ComponentPropsWithRef<"table"> & {
  * in the header too. Any other column can be a data-cell="field" with its name in data-label, which gives it a line
  * of its own in the record. Set data-align="end" on the header and the cells of a column of numbers. Put totals in a
  * tfoot with the same markers. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status
- * message. A checked checkbox in a row's first cell marks the row as selected.
+ * message. A checked checkbox in a row's first cell marks the row as selected. More about a row can open below it, in a
+ * row of its own with one cell that has colSpan and data-cell="detail".
  *
  * @use A few rows with columns to compare, such as the last orders or the lines of an invoice.
  * @instead DataGrid when people sort and page through many records.
  * @instead List for people, files or tasks to open one by one.
  * @instead DescriptionList for the facts about a single thing.
  */
-const DataTable = ({ compact, dense, scrollProps, stickyColumn, stickyHeader = false, ...props }: TableProps) => (
+const DataTable = ({ scrollProps, stickyColumn, stickyHeader = false, ...props }: TableProps) => (
 	<TableScroll
 		dir={props.dir}
 		hidden={props.hidden}
@@ -39,7 +42,7 @@ const DataTable = ({ compact, dense, scrollProps, stickyColumn, stickyHeader = f
 		stickyColumn={stickyColumn}
 		stickyHeader={stickyHeader}
 	>
-		<RecordTable {...props} compact={compact} dense={dense} />
+		<RowTable {...props} />
 	</TableScroll>
 );
 

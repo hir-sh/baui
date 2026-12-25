@@ -2,6 +2,20 @@
  * Variables that several components share. They are no part of the public API: tools/styles.ts
  * leaves them out of the exported tokens, so they can change in any release.
  */
+
+/* How far a list that scrolls fades out at its start and its end. Theme.css moves both. */
+@property --baui-fade-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --baui-fade-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
 :root {
 	/* Text that leads grows with the place it stands in: a page more than a card. */
 	--baui-text-lead: clamp(1.0625rem, 0.95rem + 0.55cqi, 1.25rem);
@@ -47,6 +61,10 @@
 	--baui-table-columns: initial;
 	--baui-table-field: initial;
 	--baui-table-field-align: initial;
+	--baui-table-number: initial;
+
+	/* How a header stays in view while the rows scroll. */
+	--baui-table-header: static;
 
 	/* The line above a row of a dense table, the fill of a row, its corners and the picture in it. */
 	--baui-table-line: initial;

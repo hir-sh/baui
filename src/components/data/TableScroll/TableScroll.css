@@ -102,39 +102,6 @@
 	}
 }
 
-/* A totals row. Records drop the empty cells that only fill it. */
-.baui-table {
-	/* What the table stands on. A table on a surface of your own can set it in its style. */
-	--baui-table-row: var(--baui-ground);
-
-	& :where(tfoot > tr > *) {
-		font-weight: var(--baui-weight-620);
-	}
-
-	& :where(tfoot > tr:first-child > *) {
-		border-block-start: 1px solid var(--baui-line);
-	}
-
-	& :where(tfoot > tr > :empty:not([hidden])) {
-		display: var(--baui-table-columns, table-cell);
-	}
-}
-
-/* The only button of a cell adds no height to its row. A quiet one starts at the text edge of the column, and its fill hangs into the padding. */
-.baui-table :where(tbody, tfoot) :where(:not([data-cell="select"], [data-cell="actions"])) > .baui-action:only-child {
-	--baui-table-outset: min(var(--baui-table-side), var(--baui-space-12));
-
-	/* None is no margin, so in a record the button takes its full height. */
-	margin-block: var(--baui-table-columns, calc(-1 * var(--baui-table-pad)));
-
-	&:where([data-variant="quiet"]) {
-		justify-content: var(--baui-table-field-align, start);
-		max-inline-size: calc(100% + 2 * var(--baui-table-outset));
-		padding-inline: var(--baui-table-outset);
-		margin-inline: calc(-1 * var(--baui-table-outset));
-	}
-}
-
 @container baui-table (width < 44rem) {
 	/* Another column takes a line of its own in the record. A value too long for the space beside its name goes below it. Text with markup in it becomes several parts, a word space apart. */
 	.baui-table :where(tbody, tfoot) [data-cell="field"]:where(:not([hidden], tfoot > tr > :empty)) {
@@ -225,11 +192,57 @@
 	}
 }
 
-/* The controls above records wrap to as many as three lines. What gets focus in a record scrolls clear of all three. */
+/* Firefox leaves a control where it is while a part of it shows, also when the header above records covers the rest. */
 @container baui-table (width < 44rem) {
 	:where(.baui-table-scroll[data-sticky-header]) > .baui-table[data-compact="controls"] {
 		& :where(tbody, tfoot) :where(a, button, input, select, textarea, summary, [tabindex]) {
-			scroll-margin-block-start: calc(2.5 * var(--baui-target));
+			scroll-margin-block-start: var(--baui-target);
+		}
+	}
+}
+
+:where(.baui-table-scroll[data-sticky-header]) > .baui-table {
+	--baui-table-header: sticky;
+
+	/* The hidden header of plain records stays hidden. */
+	& > thead {
+		position: var(--baui-table-header);
+		inset-block-start: 0;
+		z-index: 2;
+	}
+
+	/* Rows fade out below it. WebKit measures a layer in the thead against the whole table, so the layer belongs to the header row. */
+	& > thead > :where(tr) {
+		position: relative;
+
+		&::after {
+			position: absolute;
+			inset-block: 0 calc(-1 * var(--baui-space-8));
+			inset-inline: 0;
+			z-index: -1;
+			pointer-events: none;
+			content: var(--baui-table-columns, "");
+			background: linear-gradient(to top, transparent, var(--baui-table-row) var(--baui-space-8));
+
+			@media (forced-colors: active) {
+				inset-block-end: -1px;
+				background: Canvas;
+				border-block-end: 1px solid CanvasText;
+			}
+		}
+	}
+
+	/* Above records the header scrolls sideways, and only its own background stays in place then. */
+	@container baui-table (width < 44rem) {
+		&[data-compact="controls"] > thead {
+			padding-block-end: var(--baui-space-8);
+			margin-block-end: calc(-1 * var(--baui-space-8));
+			background: linear-gradient(to top, transparent, var(--baui-table-row) var(--baui-space-8));
+
+			@media (forced-colors: active) {
+				background: Canvas;
+				border-block-end: 1px solid CanvasText;
+			}
 		}
 	}
 }

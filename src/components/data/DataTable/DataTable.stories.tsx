@@ -4,6 +4,7 @@ import { OrderSearch } from "@stories/OrderSearch";
 import { records } from "@stories/samples";
 
 import IconButton from "@/components/actions/IconButton";
+import Link from "@/components/actions/Link";
 import Menu from "@/components/actions/Menu";
 import MenuItem from "@/components/actions/MenuItem";
 import SortHeader from "@/components/data/SortHeader";
@@ -60,7 +61,9 @@ export const Selection = {
 									label={<VisuallyHidden>Select {name}</VisuallyHidden>}
 								/>
 							</td>
-							<td data-cell="primary">{name}</td>
+							<th data-cell="primary" scope="row">
+								<Link href="#order">{name}</Link>
+							</th>
 							<td data-cell="amount">${String(120 + index * 40)}</td>
 						</tr>
 					))}
@@ -69,6 +72,12 @@ export const Selection = {
 		</Panel>
 	)),
 	name: "Selection",
+};
+
+/** A press anywhere on a row follows its link. The checkbox keeps its own press. */
+export const PressableRows = {
+	...example("DataTable", { ...Selection.args, pressableRows: true }, Selection.render),
+	name: "Pressable rows",
 };
 
 const stock = [

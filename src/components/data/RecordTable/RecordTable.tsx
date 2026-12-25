@@ -3,8 +3,8 @@ import type { ComponentPropsWithRef } from "react";
 import { classes } from "@/shared/classes";
 
 type RecordTableProps = ComponentPropsWithRef<"table"> & {
-	compact: boolean | "controls" | undefined;
-	dense: boolean | undefined;
+	compact?: boolean | "controls" | undefined;
+	dense?: boolean | undefined;
 };
 
 /** The table inside DataTable. Its styles place a row's checkbox, picture and actions. */
