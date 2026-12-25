@@ -87,15 +87,16 @@ December 2026, model `claude-sonnet-5-6` for agent and judge. One agent built ea
 
 The three scores of a page lay at most three points apart. After these runs the kit changed once more: three comments in the recipes, and a `Metric` in a tall tile now has its number at the foot. A second run of `orders` with most of these changes scored 28, judged once.
 
-`inbox` needed three rounds, so its score is the average of the last two pages:
+`inbox` needed more rounds, so its score is the average of the last two pages:
 
 | Round                                                     | Pages | Score      |
 | --------------------------------------------------------- | ----- | ---------- |
 | Usage notes and the first recipe                          | 1     | 26.3       |
+| The first recipe with three comments, judged once         | 1     | 29         |
 | A recipe with search, subjects, days and short answers    | 2     | 26.7, 27.7 |
 | The same, with the reasons as comments inside that recipe | 2     | 30.0, 29.7 |
 
-All pages in both tables built, without sideways scrolling, findings by axe, color values or inline styles of their own.
+All pages built, without sideways scrolling, color values or inline styles of their own. Axe found something on one of them only: the inbox that was judged once had two regions with the same name, which one of the three comments is about.
 
 What the pages taught, and what changed because of it:
 
