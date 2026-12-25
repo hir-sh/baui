@@ -8,9 +8,14 @@ import { shippedCSS } from "./package/css.ts";
 
 const require = createRequire(import.meta.url);
 rmSync("dist", { recursive: true, force: true });
-execFileSync(process.execPath, [require.resolve("typescript/bin/tsc"), "-p", "tsconfig.build.json"], {
-	stdio: "inherit",
-});
+const compile = (...options: readonly string[]) => {
+	execFileSync(process.execPath, [require.resolve("typescript/bin/tsc"), "-p", "tsconfig.build.json", ...options], {
+		stdio: "inherit",
+	});
+};
+// Editors read the docs from the declarations. A second copy in the JavaScript would only make the package larger.
+compile("--emitDeclarationOnly");
+compile("--declaration", "false", "--removeComments");
 // Node ESM needs explicit files in both the runtime and the declaration graph.
 await replaceTscAliasPaths({
 	configFile: "tsconfig.build.json",
