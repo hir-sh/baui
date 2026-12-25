@@ -14,25 +14,45 @@ afterAll(() => {
 	rmSync(root, { recursive: true, force: true });
 });
 
-// A server in a process group of its own, as a shell leaves it behind.
+const start = (file: string) => {
+	const server = spawn(process.execPath, [file], { detached: true, stdio: ["pipe", "pipe", "ignore"] });
+	const { stdin, stdout } = server;
+	return {
+		ended: new Promise((done) =>
+			server.on("exit", (_, signal) => {
+				done(signal);
+			}),
+		),
+		stdin,
+		stdout,
+	};
+};
+
+// A server in a process group of its own, as a shell leaves it behind. It repeats what it is sent.
 const serve = async (app: string) => {
 	const folder = join(root, app, "node_modules");
 	mkdirSync(folder, { recursive: true });
 	const file = join(folder, "server.cjs");
-	writeFileSync(file, 'process.stdout.write("ready"); setInterval(() => {}, 1000);');
-	const server = spawn(process.execPath, [file], { detached: true, stdio: ["ignore", "pipe", "ignore"] });
-	const ended = new Promise((done) =>
-		server.on("exit", (_, signal) => {
-			done(signal);
-		}),
-	);
-	await new Promise((ready) => server.stdout.once("data", ready));
-	return { ended, server };
+	writeFileSync(file, 'process.stdout.write("ready"); process.stdin.pipe(process.stdout);');
+	const { stdin, stdout, ...server } = start(file);
+	const answer = () =>
+		new Promise((done) =>
+			stdout.once("data", (data: Buffer) => {
+				done(String(data));
+			}),
+		);
+	expect(await answer()).toBe("ready");
+	const ask = (text: string) => {
+		stdin.write(text);
+		return answer();
+	};
+	return { ask, ...server };
 };
 
+// The folder has a sign with a meaning in patterns, as in a label such as v2+kit.
 it("stops the servers an agent left in its app and no others", async () => {
-	const [left, other] = await Promise.all([serve("app"), serve("other")]);
-	stopLeftovers(join(root, "app"));
+	const [left, other] = await Promise.all([serve("v2+kit"), serve("other")]);
+	stopLeftovers(join(root, "v2+kit"));
 	expect(await left.ended).toBe("SIGTERM");
-	expect(other.server.exitCode ?? other.server.signalCode).toBeNull();
+	expect(await Promise.race([other.ask("still here"), other.ended])).toBe("still here");
 });
