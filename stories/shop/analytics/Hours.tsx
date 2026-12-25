@@ -1,16 +1,16 @@
 import * as Ui from "../../../src";
-import { busyHours, type Range, spans } from "../data/stats";
+import { busyHours, type Span, spans } from "../data/stats";
 import { Card } from "../parts";
 import { dateOf, useText } from "../text";
 import { allNumbers, orderForms } from "../words";
 
-export const Hours = ({ range }: { range: Range }) => {
+export const Hours = ({ span }: { span: Span }) => {
 	const { arabic, locale, of, plural, say, time, weekday } = useText();
-	const grid = busyHours(spans(range).now);
+	const grid = busyHours(spans(span).now);
 	const starts = Array.from({ length: 9 }, (_, index) => (index + 3) * 120);
 	const totals = starts.map((_, slot) => grid.reduce((total, row) => total + (row[slot] ?? 0), 0));
 	const busiest = starts[totals.indexOf(Math.max(...totals))] ?? 0;
-	const span = [time(busiest), time(busiest + 120)] as const;
+	const rush = [time(busiest), time(busiest + 120)] as const;
 	// The short names of Arabic are the full ones, which do not fit beside each other on a phone.
 	const short = new Intl.DateTimeFormat(locale, { weekday: arabic ? "narrow" : "short", timeZone: "UTC" });
 	return (
@@ -27,8 +27,8 @@ export const Hours = ({ range }: { range: Range }) => {
 				detailsLabel={of(allNumbers)}
 				formatValue={(value) => plural(value, ...orderForms)}
 				summary={say(
-					`Most orders come between ${span[0]} and ${span[1]}.`,
-					`تأتي معظم الطلبات بين ${span[0]} و${span[1]}.`,
+					`Most orders come between ${rush[0]} and ${rush[1]}.`,
+					`تأتي معظم الطلبات بين ${rush[0]} و${rush[1]}.`,
 				)}
 				valueLabel={say("Orders", "الطلبات")}
 			/>

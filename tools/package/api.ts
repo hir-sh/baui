@@ -34,13 +34,17 @@ const moduleApi = (program: ts.Program, file: string) => {
 
 type Api = ReturnType<typeof moduleApi>;
 
+// Text has only the methods of the language, also as one side of a union.
+const isText = (shape: ts.Type) =>
+	(shape.isUnion() ? shape.types : [shape]).some(({ flags }) => (flags & ts.TypeFlags.StringLike) !== 0);
+
 const publicShape = (item: Api[number], checker: ts.TypeChecker) => {
 	const first = item.value?.getCallSignatures()[0]?.parameters[0];
 	const shape = first ? checker.getTypeOfSymbol(first) : (item.type ?? item.value);
 	if (!shape || !(shape.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection | ts.TypeFlags.Union))) {
 		return undefined;
 	}
-	return shape;
+	return isText(shape) ? undefined : shape;
 };
 
 const members = (item: Api[number], checker: ts.TypeChecker) => publicShape(item, checker)?.getProperties() ?? [];

@@ -1,12 +1,12 @@
 import type { ComponentProps } from "react";
 
 import * as Ui from "../../src";
-import { type Range, salesOver } from "./data/stats";
+import { type Range, salesOver, type Span } from "./data/stats";
 import { useText } from "./text";
 import { allNumbers } from "./words";
 
 type SalesChartProps = Pick<ComponentProps<typeof Ui.Chart>, "legend" | "overview" | "summary" | "valueLabel"> & {
-	range: Range;
+	range: Range | Span;
 };
 
 /** The sales of a range beside those of the time before, on Home and in Analytics. */

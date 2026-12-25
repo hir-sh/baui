@@ -4,7 +4,7 @@ export const dayLength = 86_400_000;
 const format = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?)?$/u;
 
 /** Milliseconds of a wall-clock ISO date or date-time, or undefined for any other text. */
-const readTime = (value: string) => {
+export const readTime = (value: string) => {
 	const time = Date.parse(value.length > 10 ? `${value}Z` : value);
 	const exists = format.test(value) && Number.isFinite(time) && new Date(time).toISOString().startsWith(value);
 	return exists ? time : undefined;
