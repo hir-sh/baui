@@ -1,6 +1,16 @@
 // The frame around every page of an app: a sidebar with all pages and, on phones, a dock with the ones of every day.
 import { Avatar, Icon, Navbar, NavbarLink, Shell, Sidebar, SidebarLink, SkipLink } from "baui";
-import { ChartLine, House, Inbox, type LucideIcon, Package, ShoppingBag, Sprout, Users } from "lucide-react";
+import {
+	CalendarDays,
+	ChartLine,
+	House,
+	Inbox,
+	type LucideIcon,
+	Package,
+	ShoppingBag,
+	Sprout,
+	Users,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 /** Take every icon from one set. Drawing your own looks broken next to the rest. */
@@ -15,6 +25,7 @@ const pages = [
 	{ id: "home", label: "Home", drawing: House },
 	{ id: "orders", label: "Orders", drawing: ShoppingBag, count: 3, countLabel: "3 to pack" },
 	{ id: "inbox", label: "Inbox", drawing: Inbox, count: 2, countLabel: "2 unread" },
+	{ id: "visits", label: "Visits", drawing: CalendarDays },
 	{ id: "products", label: "Products", drawing: Package },
 	{ id: "customers", label: "Customers", drawing: Users },
 	{ id: "reports", label: "Reports", drawing: ChartLine },

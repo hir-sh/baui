@@ -29,7 +29,7 @@ it("indexes runtime exports by category with one short line each, when to use it
 		[
 			"# BAUI components (@acme/baui 9.9.9)",
 			"",
-			'Import from "@acme/baui". Details and an example: `npx --no-install baui-catalog show Name`. Pages: `npx --no-install baui-catalog recipe frame|overview|records|detail|inbox|conversation|settings|landing|pricing`.',
+			'Import from "@acme/baui". Details and an example: `npx --no-install baui-catalog show Name`. Pages: `npx --no-install baui-catalog recipe frame|overview|records|detail|inbox|conversation|schedule|appointment|report|figures|settings|landing|pricing|booking|questions`.',
 			"",
 			"## Layout",
 			"- Panel: Group one section. Keep the heading first.",
@@ -77,9 +77,15 @@ it("reads recipes in a fixed order", () => {
 		"detail",
 		"inbox",
 		"conversation",
+		"schedule",
+		"appointment",
+		"report",
+		"figures",
 		"settings",
 		"landing",
 		"pricing",
+		"booking",
+		"questions",
 	]);
 	expect(readRecipes(kit)).toEqual(Object.entries(recipes).map(([name, source]) => ({ name, source })));
 });

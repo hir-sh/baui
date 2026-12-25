@@ -1,6 +1,6 @@
 ---
 name: baui
-description: Design and build React screens with the BAUI component library (@hir-sh/baui), such as dashboards, admin panels, record tables, inboxes, settings and landing pages. Use whenever code imports @hir-sh/baui, or a page, screen or UI task runs in a project that has it installed.
+description: Design and build React screens with the BAUI component library (@hir-sh/baui), such as dashboards, admin panels, record tables, inboxes, schedules, reports, booking forms, settings and landing pages. Use whenever code imports @hir-sh/baui, or a page, screen or UI task runs in a project that has it installed.
 ---
 
 # Build screens with BAUI
@@ -36,11 +36,14 @@ Print the recipe that is closest with `npx --no-install baui-catalog recipe <nam
 | work through a list, one item at a time       | `detail`       | `SplitLayout`: the list, and the open item with its actions, facts and history    |
 | read and answer messages                      | `inbox`        | `InboxLayout`: the conversations, the open one, who it is with                    |
 | one open conversation                         | `conversation` | Messages by day, what they are about, short answers, the person beside them       |
+| plan who does what, and when                  | `schedule`     | An `EventCalendar` with a color for each person, and a `Drawer` for one visit     |
+| look back at a stretch of time                | `report`       | One `PeriodPicker` that changes every number, chart and table, and the file       |
 | change how something works                    | `settings`     | One panel per topic, fields with one save button, switches that apply at once     |
 | understand a product they have never heard of | `landing`      | A large title, the product itself, how it works, a voice, prices, questions       |
 | choose a plan                                 | `pricing`      | The voice, prices and questions of the landing page                               |
+| book, order or apply, without an account      | `booking`      | One question at a time, what they chose beside it, and a page that confirms it    |
 
-The app pages import `frame`, the sidebar and the phone dock around each of them, `inbox` also imports `conversation`, and `landing` imports `pricing`. Print and copy those too. Keep the frame even if the task names a single screen: the name of the place, the three to five other pages people of this team need, and the count of what waits there. Without it a screen looks unfinished. `landing` has a `Navbar` in its header instead of the sidebar. If a page mixes two kinds, start from the one people came for.
+The app pages import `frame`, the sidebar and the phone dock around each of them. Some keep a part in a file of its own: `inbox` in `conversation`, `schedule` in `appointment`, `report` in `figures`, `landing` in `pricing` and `booking` in `questions`. Print and copy those too. Keep the frame even if the task names a single screen: the name of the place, the three to five other pages people of this team need, and the count of what waits there. Without it a screen looks unfinished. `landing` and `booking` are for the public, so they have a header instead of the sidebar. If a page mixes two kinds, start from the one people came for.
 
 ## Know which component fits
 
@@ -49,11 +52,11 @@ Read [the index](references/components.md) once. It says in one line when to use
 The choices that decide most about how a page feels:
 
 - **Buttons.** Always write the `variant`, because a `Button` without one is `primary`. `primary` is dark and says "this is the next step". Use it once on a page, and once more in a dialog or a tile that has a step of its own. `secondary` is the choice beside it, and the same step in many rows. `quiet` has no fill, so it is only for extras in panel headers and rows. `danger` is for the button in a `Dialog` that really deletes, never for the one that opens it. Something that goes to another page is a `Link` with the same `variant`.
-- **Showing things.** One number with its change: `Metric`. A number that needs a picture or a step: `Tile`. Things to open: `List`. Things to compare: `DataGrid`, or `DataTable` for a few rows. Facts about one thing: `DescriptionList`. Over time: `Chart`. Parts of a whole or a ranking: `Breakdown`.
-- **Choosing.** Two to four views: `Segmented`. On or off, at once: `Switch`. Up to about fifteen known values: `Select`. More, or people type: `Combobox`. Quick filters: `ChipGroup`. A question with several controls, such as radios or an address: `FieldGroup` around them.
+- **Showing things.** One number with its change: `Metric`. A number that needs a picture or a step: `Tile`. Things to open: `List`. Things to compare: `DataGrid`, or `DataTable` for a few rows. Facts about one thing: `DescriptionList`. Over time: `Chart`. Parts of a whole or a ranking: `Breakdown`. A plan of days or a week: `EventCalendar`.
+- **Choosing.** Two to four views: `Segmented`. On or off, at once: `Switch`. Up to about fifteen known values: `Select`. More, or people type: `Combobox`. Quick filters: `ChipGroup`. A question with several controls, such as radios or an address: `FieldGroup` around them. One day: `Calendar` or `DatePicker`. A stretch of time for a whole page: `PeriodPicker`.
 - **Opening more.** Stay on the page whenever you can. `Disclosure` for details, `Popover` for a small extra, `Drawer` for a longer form, `Dialog` only for a question that must be answered.
 - **Saying what happened.** `Toast` after an action, with Undo. `Status` beside a form. `Alert` only for something that has to stay in view. `Badge` for the state of one row. A number of waiting things is a `count` in the sidebar or a tile, not an `Alert`.
-- **Finding the way.** An app: `Sidebar`. A website: `Navbar`. Parts of one record: `Tabs`.
+- **Finding the way.** An app: `Sidebar`. A website: `Navbar`. Parts of one record: `Tabs`. Steps of a form: `Stepper`.
 
 ## Make it look right
 

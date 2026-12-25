@@ -34,6 +34,26 @@ People open it several times a day and ask: **what do I have to do, and is every
 - "Done" takes the conversation out of the list, opens the next one and can be undone.
 - Sample data: six or more conversations, and four to six messages over two days in the first ones. Two short messages leave most of the page empty.
 
+## A plan or a schedule
+
+People ask: **who is where, when, and what is still free?**
+
+- `EventCalendar` with `defaultView="week"` and `hours` for the working day. It shows one day on phones. A table with a column for each day breaks there, and people cannot see how long something takes.
+- Each person, room or vehicle is one of the `categories`. The names above the plan show or hide them, so there is one plan and not one for each person.
+- A press on a free hour starts a new entry at that time, a press on an entry opens it: `onSlotSelect` and `onEventSelect`. Both open the same `Drawer`, so the plan stays in view.
+- Say when a time does not work at the field itself, and name what is in the way: "Maya is at Jonas Weber from 14:00 to 15:00". Moving and canceling can be undone in a `Toast`.
+- One line below the title says what comes next. For one day with few entries, `WeekStrip` with a `List` is enough.
+
+## A report
+
+People look back: **how did it go, and is it better or worse than before?**
+
+- One `PeriodPicker` beside the title rules the whole page. Every number, chart, table and file below it changes with it. A tile that keeps its own period makes people compare wrong numbers.
+- Each number stands beside the same number of days before. Offer whole weeks, so a Saturday is compared with a Saturday.
+- The main development is the large chart, with `comparison` for the days before. Then two or three numbers, and one tile for each question: where it comes from (`Breakdown`), when (`Heatmap`), how reliable (`StatusHistory`).
+- Last the table behind it, with a `Link` that saves it: `csvHref` takes the same columns and rows.
+- Calculate the numbers from one list of days. Then they agree with each other in every period.
+
 ## Settings
 
 - One `Panel` per topic, two to five fields in each. Short fields stand side by side in a `Grid`.
@@ -53,6 +73,17 @@ People have never heard of the product and give it a few seconds.
 - **Ask once more** in a wide `Panel` with a `tone` that no step has: a `Heading size="display"`, one sentence and the `primary` link, in a `Stack align="center"`. Ask for no more than an email there, in one `Field`.
 - Part the sections with `Stack gap="section"`. Titles of sections are `Heading size="display"`, and they say something: "Three minutes, then it runs", not "How it works".
 - Vary the sections. Centered cards five times in a row put people to sleep.
+
+## A form for the public
+
+People come once, on a phone, and want to be done: **what do you need from me, and what do I get?**
+
+- One question per step, three or four steps, and a `Stepper` that says how many are left. A step that is done is a link back. Up to six fields need no steps.
+- The answers stay when people go back, and the address names the step, so the back button of the browser works.
+- Put choices with their price and length into the open: `Radio` with a `description`, in a `FieldGroup`. No `Select` that hides them.
+- For an appointment, a `Calendar` and the free times of that day beside it, as a `ChipGroup` of radios. Closed days cannot be chosen.
+- What they chose so far stands beside the form with the price, and says what happens if they change their mind.
+- The button names the next step or the result: "Choose a time", "Book the visit". The last page says what was booked, where the confirmation went and offers the date as a file for their calendar.
 
 ## Panels and tiles
 
@@ -75,7 +106,7 @@ People have never heard of the product and give it a few seconds.
 
 - `DataGrid` sorts and pages. Give each column a `slot`, so rows turn into short records on phones: `primary` for the name, `secondary` for one detail, `status`, `amount`, `date`, and `field` for others, which show their name.
 - `DataTable compact` is for a few rows without sorting. Mark the cells with `data-cell` and the same words.
-- A plan for a week is no table: use `Calendar`, or `WeekStrip` with a `List` of one day.
+- A plan for a week is no table: use `EventCalendar`.
 - Six columns at most, and four without `slot` or `data-cell`, because more break on phones. The first one names the row and is a link. Numbers and amounts stand at the end.
 - State is a `Badge` with a word. Rows need no buttons if the row opens the record. Otherwise put them in one `Menu`.
 

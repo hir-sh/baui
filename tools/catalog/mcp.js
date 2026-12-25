@@ -31,7 +31,7 @@ const tools = [
 	{
 		name: "baui_recipe",
 		description:
-			"A complete BAUI page in TSX to start from: overview (what to do first, a chart, numbers, latest rows), records (search, filters, grid), detail (a list beside the open item), inbox (conversations, with one of them in conversation), settings (fields, switches) and landing (a page for people who do not know the product). The app pages import frame (the sidebar and the phone dock), inbox imports conversation, and landing imports pricing, so read those too.",
+			"A complete BAUI page in TSX to start from: overview (what to do first, a chart, numbers, latest rows), records (search, filters, grid), detail (a list beside the open item), inbox (conversations), schedule (a week by the hour for a team), report (one period for every number), settings (fields, switches), landing (a page for people who do not know the product) and booking (a form for the public in steps). The app pages import frame (the sidebar and the phone dock). Some keep a part in a file of its own, so read it too: inbox in conversation, schedule in appointment, report in figures, landing in pricing and booking in questions.",
 		inputSchema: {
 			type: "object",
 			properties: { name: { type: "string", enum: recipeNames } },

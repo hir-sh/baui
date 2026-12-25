@@ -16,11 +16,14 @@ const openStarter = (page: Page, name: string, colorScheme?: string | null) =>
 	);
 
 const titles = {
+	BookVisit: "Book a visit",
 	Detail: "Orders",
 	Landing: "Get paid without asking twice",
 	Messages: "Messages from customers",
 	Overview: "Good morning, Maya",
 	Records: "Customers",
+	Report: "Report",
+	Schedule: "Visits",
 	Settings: "Settings",
 };
 
@@ -111,4 +114,89 @@ test("the export holds the customers that the search leaves", async ({ colorSche
 	const table = page.getByRole("link", { name: "Export" });
 	await expect(table).toHaveAttribute("href", /Clara%20Moreau%2CLyon/u);
 	await expect(table).not.toHaveAttribute("href", /Jonas/u);
+});
+
+test("a visit moves only to a time when that person is free", async ({ colorScheme, page }) => {
+	await openStarter(page, "Schedule", colorScheme);
+	const visit = page.getByRole("button", { name: /Clara Moreau/u });
+	await visit.click();
+	const drawer = page.getByRole("dialog", { name: "Clara Moreau" });
+	const time = drawer.getByLabel("Time");
+	await time.fill("14:15");
+	await drawer.getByRole("button", { name: "Save changes" }).click();
+	await expect(time).toHaveAccessibleDescription("Maya is at Jonas Weber from 14:00 to 15:00.");
+	await time.fill("15:00");
+	await drawer.getByRole("button", { name: "Save changes" }).click();
+	await expect(drawer).toBeHidden();
+	await expect(page.getByText("Maya visits Clara Moreau on Monday 14 December at 15:00.")).toBeVisible();
+	await expect(visit).toContainText("15:00");
+	await page.getByRole("button", { name: "Undo" }).click();
+	await expect(visit).toContainText("09:00");
+});
+
+test("a new visit stands in the plan until it is canceled", async ({ colorScheme, page }) => {
+	await openStarter(page, "Schedule", colorScheme);
+	await page.getByRole("button", { name: "Add a visit", exact: true }).first().click();
+	const added = page.getByRole("dialog", { name: "New visit" });
+	await added.getByLabel("Customer").fill("Oda Lind");
+	await added.getByLabel("Who goes").selectOption("Elif");
+	await added.getByRole("button", { name: "Add visit" }).click();
+	const visit = page.getByRole("button", { name: /Oda Lind/u });
+	await visit.click();
+	await page.getByRole("dialog", { name: "Oda Lind" }).getByRole("button", { name: "Cancel the visit" }).click();
+	await expect(page.getByText("The visit to Oda Lind is canceled.")).toBeVisible();
+	await expect(visit).toHaveCount(0);
+});
+
+test("one period changes every number of the report and the file", async ({ colorScheme, page }) => {
+	await openStarter(page, "Report", colorScheme);
+	const file = page.getByRole("link", { name: "Save as a file" });
+	const read = async () => {
+		const [total = ""] = await page.locator(".baui-metric dd").allInnerTexts();
+		const sales = await page.getByRole("table", { name: "Products" }).locator("tbody tr").allInnerTexts();
+		const amounts = sales.map((row) => Number(/€([\d,]+)/u.exec(row)?.[1]?.replace(",", "")));
+		return { total, rows: amounts.reduce((sum, amount) => sum + amount, 0), href: await file.getAttribute("href") };
+	};
+	const before = await read();
+	expect(before.total).toContain(before.rows.toLocaleString("en-IE"));
+	// Keys, because WebKit scrolls the page before a click in the panel, and the panel moves along.
+	await page.getByRole("button", { name: /Last 4 weeks/u }).press("Enter");
+	await page.getByRole("button", { name: "This month" }).press("Enter");
+	await expect(page.getByText("1 December to 14 December")).toBeVisible();
+	const after = await read();
+	expect(after.rows).toBeLessThan(before.rows);
+	expect(after.total).toContain(after.rows.toLocaleString("en-IE"));
+	expect(after.href).not.toBe(before.href);
+});
+
+test("a visit is booked step by step, and the answers stay when people go back", async ({ colorScheme, page }) => {
+	await openStarter(page, "BookVisit", colorScheme);
+	await page.getByRole("radio", { name: /Repotting/u }).check();
+	await page.getByRole("button", { name: "Choose a time" }).click();
+	await expect(page.getByRole("region", { name: "When does it suit you?" })).toBeFocused();
+	await page.getByRole("radio", { name: "13:00" }).check();
+	await page.getByRole("link", { name: "Back" }).click();
+	await expect(page.getByRole("radio", { name: /Repotting/u })).toBeChecked();
+	await page.getByRole("button", { name: "Choose a time" }).click();
+	await expect(page.getByRole("radio", { name: "13:00" })).toBeChecked();
+	await page.getByRole("button", { name: "Continue" }).click();
+	await page.getByLabel("Name").fill("Clara Moreau");
+	await page.getByLabel("Email").fill("clara@mail.example");
+	await page.getByLabel("Address").fill("Karl-Heine-Straße 14");
+	await page.getByRole("button", { name: "Book the visit" }).click();
+	await expect(page.getByRole("heading", { name: "See you on Tuesday 15 December at 13:00" })).toBeVisible();
+	await expect(page.getByRole("link", { name: "Add to your calendar" })).toHaveAttribute(
+		"href",
+		/DTSTART%3A20261215T130000/u,
+	);
+});
+
+test("an address that skips a question leads back to it", async ({ colorScheme, page }) => {
+	await openStarter(page, "BookVisit", colorScheme);
+	await page.evaluate(() => {
+		location.hash = "done";
+	});
+	await expect(page.getByRole("heading", { name: "When does it suit you?" })).toBeVisible();
+	await page.getByRole("button", { name: "Continue" }).click();
+	await expect(page.getByRole("heading", { name: "When does it suit you?" })).toBeVisible();
 });
