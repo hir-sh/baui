@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, CSSProperties, ReactNode } from "react";
 
 import Swatch from "@/components/charts/Swatch";
 import { classes } from "@/shared/classes";
+import { filled } from "@/shared/content";
 import { percent } from "@/shared/plot";
 import { known } from "@/shared/scale";
 import { type PlotSeries, plotted, type SeriesTone, sum } from "@/shared/series";
@@ -158,7 +159,7 @@ const Breakdown = ({
 	return (
 		<figure {...props} className={classes("baui-breakdown", className)} data-variant={variant}>
 			{draw({
-				children: total !== undefined && <div className="baui-breakdown-total">{total}</div>,
+				children: filled(total) && <div className="baui-breakdown-total">{total}</div>,
 				formatShare,
 				formatValue,
 				items,
