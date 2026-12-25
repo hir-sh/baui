@@ -80,6 +80,37 @@ test("a press that closes a menu, and marking text, open nothing", async ({ colo
 	await expect(opened(page), "The next press opens a row again").toHaveText("Lamp.");
 });
 
+test("a press opens a row of a table in a popover, unless it closes a menu there", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1100, height: 800 });
+	await mountUI(
+		page,
+		`import { Button, DataTable, Menu, MenuItem, Popover } from "./src";
+		const log = (event) => {
+			event.preventDefault();
+			document.querySelector("output").append(event.currentTarget.textContent + ". ");
+		};
+		render(h("div", null, h("output", { "aria-label": "Opened" }), h(Button, { popoverTarget: "orders" }, "Show orders"),
+			h(Popover, { "aria-label": "Orders", id: "orders" },
+				h(DataTable, { "aria-label": "Orders", pressableRows: true }, h("tbody", null, h("tr", null,
+					h("th", { scope: "row" }, h("a", { href: "#lamp", onClick: log }, "Lamp")), h("td", null, "Ships tomorrow")))),
+				h(Button, { popoverTarget: "more" }, "More"),
+				h(Menu, { "aria-label": "More", id: "more" }, h(MenuItem, null, "Copy")))));`,
+		colorScheme,
+	);
+	await page.getByRole("button", { name: "Show orders" }).click();
+	await page.getByRole("button", { name: "More" }).click();
+	const item = page.getByRole("menuitem", { name: "Copy" });
+	await expect(item).toBeVisible();
+	const text = page.getByText("Ships tomorrow");
+	await text.click();
+	await expect(item).toBeHidden();
+	await expect(text, "This press only closes the menu").toBeVisible();
+	await expect(opened(page)).toBeEmpty();
+	await text.click();
+	await expect(opened(page)).toHaveText("Lamp.");
+	await expect(text, "A followed link closes its popover").toBeHidden();
+});
+
 test("the pointer says where a press opens a row", async ({ colorScheme, page }) => {
 	await page.setViewportSize({ width: 1100, height: 800 });
 	await mountUI(page, app, colorScheme);
@@ -95,11 +126,14 @@ test("a press with a held key opens a new tab, and this page stays", async ({ co
 	await mountUI(
 		page,
 		`import { DataTable } from "./src";
-		render(h(DataTable, { "aria-label": "Orders", pressableRows: true }, h("tbody", null, h("tr", null,
-			h("th", { scope: "row" }, h("a", { href: "/lamp" }, "Lamp")), h("td", null, "Ships tomorrow")))));`,
+		render(h("div", null, h("p", null, "Two orders today"), h(DataTable, { "aria-label": "Orders", pressableRows: true },
+			h("tbody", null, h("tr", null,
+				h("th", { scope: "row" }, h("a", { href: "/lamp" }, "Lamp")), h("td", null, "Ships tomorrow"))))));`,
 		colorScheme,
 	);
 	for (const key of ["ControlOrMeta", "Shift"] as const) {
+		// With Shift the browser marks everything from this press up to the next one.
+		await page.getByText("Two orders today").click();
 		const opening = page.context().waitForEvent("page");
 		await page.getByText("Ships tomorrow").click({ modifiers: [key] });
 		const tab = await opening;

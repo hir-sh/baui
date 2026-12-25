@@ -6,11 +6,14 @@ const controls =
 
 const isOpen = (panel: HTMLElement) => "hidePopover" in panel && panel.matches(":popover-open");
 
-/** Whether a menu or popover is open, which the press only closes. */
-export const closesPopover = ({ currentTarget }: PointerEvent) =>
-	Array.from(currentTarget.ownerDocument.querySelectorAll<HTMLElement>('[popover]:not([popover="manual"])')).some(
+/** The menus and popovers that are open when a press starts. */
+export const openPanels = ({ currentTarget }: PointerEvent) =>
+	Array.from(currentTarget.ownerDocument.querySelectorAll<HTMLElement>('[popover]:not([popover="manual"])')).filter(
 		isOpen,
 	);
+
+/** Whether the press closed one of them, which is all it does then. A popover around the table stays open. */
+export const hasClosed = (panels: HTMLElement[]) => panels.some((panel) => !isOpen(panel));
 
 // People mark text in a row to copy it.
 const marksText = (row: Element) => {
@@ -43,7 +46,8 @@ const passOn = (target: Element, { altKey, ctrlKey, metaKey, shiftKey }: MouseEv
 	);
 };
 
-const wantsTab = ({ ctrlKey, metaKey }: MouseEvent) => ctrlKey || metaKey;
+// With Shift the browser also marks the text from the last press up to this one, so that mark is no reason to stop.
+const wantsTab = ({ ctrlKey, metaKey, shiftKey }: MouseEvent) => ctrlKey || metaKey || shiftKey;
 
 // What names the row, unless the press only marks text.
 const targetOf = (event: MouseEvent) => {
@@ -54,7 +58,7 @@ const targetOf = (event: MouseEvent) => {
 /** Passes a press in a row on to the link or button in its row header. With a held key a link opens in a new tab. */
 export const pressRow = (event: MouseEvent) => {
 	const target = targetOf(event);
-	if (target instanceof HTMLAnchorElement && (wantsTab(event) || event.shiftKey)) {
+	if (target instanceof HTMLAnchorElement && wantsTab(event)) {
 		openTab(target);
 	} else if (target) {
 		passOn(target, event);

@@ -4,10 +4,6 @@
 	font-size: var(--baui-table-label);
 	font-weight: var(--baui-table-header-weight);
 
-	&:where(:has(> .baui-column-handle)) {
-		position: relative;
-	}
-
 	@media (forced-colors: active) {
 		border-block-end: 1px solid CanvasText;
 	}
@@ -80,8 +76,7 @@
 @container baui-table (width < 44rem) {
 	/* The header keeps its controls in one line above the records, which scrolls sideways when they need more room. Plain names stay for screen readers. */
 	.baui-table[data-compact="controls"]:has(
-			:where(thead)
-				:where(button, a, input, select, textarea, summary, [tabindex]:not(hr), [contenteditable], [controls])
+			:where(thead) :where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls])
 		) {
 		& thead {
 			--baui-fade-toward: to right;
@@ -140,19 +135,7 @@
 			}
 
 			&:not(
-				:has(
-					:where(
-						button,
-						a,
-						input,
-						select,
-						textarea,
-						summary,
-						[tabindex]:not(hr),
-						[contenteditable],
-						[controls]
-					)
-				)
+				:has(:where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls]))
 			) {
 				position: absolute;
 				inline-size: 1px;
