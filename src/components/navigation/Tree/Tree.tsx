@@ -138,10 +138,14 @@ const onRowKey =
 const chevron = () => <span aria-hidden="true" className="baui-chevron baui-tree-chevron" />;
 
 /**
- * Shows a hierarchy to pick from, such as product categories, folders or teams. Arrow keys move,
- * open and close items, and typing a letter jumps to the next item that starts with it. A press
- * on a branch opens or closes it and selects it. Use Navbar for page navigation. Opening, closing
- * and selecting need scripts; server markup shows the items open at first.
+ * Shows a hierarchy to pick from, such as product categories, folders or teams. Arrow keys move, open and close
+ * items, and typing a letter jumps to the next item that starts with it. A press on a branch opens or closes it and
+ * selects it. Use Navbar for page navigation. Opening, closing and selecting need scripts; server markup shows the
+ * items open at first.
+ *
+ * @use A hierarchy to choose from, such as folders or categories.
+ * @instead SidebarGroup for the pages of an app.
+ * @instead List for a single level.
  */
 const Tree = ({
 	className,

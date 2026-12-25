@@ -7,6 +7,7 @@ import ts from "typescript";
 import { catalog } from "./catalog.ts";
 import { baseline, checkBreaking } from "./release.ts";
 import { compareTypes } from "./types.ts";
+import { usage } from "./usage.ts";
 
 const apiPath = "api/public.json";
 const catalogPath = "api/catalog.json";
@@ -89,6 +90,7 @@ const catalogEntry = (item: Api[number], checker: ts.TypeChecker, directory: str
 		name,
 		runtime: value !== undefined,
 		description: describe(target),
+		usage: usage(target),
 		signature: value && checker.typeToString(value, undefined, flags),
 		type: type && checker.typeToString(type, undefined, flags),
 		properties: (shape?.getProperties() ?? []).map((prop) => {

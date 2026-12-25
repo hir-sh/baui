@@ -12,6 +12,8 @@ export interface CatalogEntry {
 	name: string;
 	runtime: boolean;
 	description: string;
+	/** When to use it, what to use instead and how to use it well. */
+	usage?: { use: string; instead: { name: string; when: string }[]; tips: string[] };
 	element?: string;
 	properties: CatalogProp[];
 	native: number[];

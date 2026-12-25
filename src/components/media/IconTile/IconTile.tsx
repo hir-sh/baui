@@ -12,7 +12,14 @@ type IconTileProps = ComponentPropsWithRef<"span"> & {
 	tone?: ToneName;
 };
 
-/** Tinted square around one line icon. Leads a list row or a card. */
+/**
+ * Tinted square around one line icon. Leads a list row or a card.
+ *
+ * @use A symbol that leads a feature, a category or a row without a picture.
+ * @instead Avatar for a person.
+ * @instead Icon inside buttons, links and badges.
+ * @tip Give each topic one tone and keep it on every page.
+ */
 const IconTile = ({ className, label, size, tone, ...props }: IconTileProps): ReactElement => (
 	<span
 		aria-hidden={label === undefined || undefined}

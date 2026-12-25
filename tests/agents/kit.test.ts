@@ -23,7 +23,7 @@ it("loads the skill and component groups from a checkout or an installed package
 	expect(loadKit().name).toBe("baui");
 });
 
-it("indexes runtime exports by category with one short line each", () => {
+it("indexes runtime exports by category with one short line each, when to use it first", () => {
 	expect(formatIndex(kit)).toBe(
 		[
 			"# BAUI components (@acme/baui 9.9.9)",
@@ -40,10 +40,10 @@ it("indexes runtime exports by category with one short line each", () => {
 			"- Gauge: Measure.",
 			"",
 			"## Other",
-			"- Thing: Ungrouped.",
+			"- Thing: Anything without a place.",
 			"",
 			"## Zeta",
-			"- Widget: Rare.",
+			"- Widget: One part of a Gauge.",
 			"",
 		].join("\n"),
 	);
@@ -93,12 +93,38 @@ it("shows one component with props, native props and the shortest recipe example
 			"```",
 		].join("\n"),
 	);
-	expect(formatComponent(kit, "Thing", found)).toBe(
-		["# Thing", "Ungrouped.", "", "Props:", "- none beyond the native ones", "", "No recipe uses it yet.", ""].join(
-			"\n",
-		),
+	expect(formatComponent(kit, "Gauge", found)).toBe(
+		[
+			"# Gauge (alpha)",
+			"Measure.",
+			"",
+			"Props:",
+			"- none beyond the native ones",
+			"",
+			"No recipe uses it yet.",
+			"",
+		].join("\n"),
 	);
 	expect(formatComponent(kit, "Nothing", found)).toBeUndefined();
+});
+
+it("says when to use a component, what to use instead and how to use it well", () => {
+	expect(formatComponent(kit, "Thing", [])).toContain(
+		[
+			"Ungrouped.",
+			"",
+			"Use it for: Anything without a place.",
+			"",
+			"Use something else:",
+			"- Panel for a section.",
+			"",
+			"Do it well:",
+			"- Name it.",
+			"",
+			"Props:",
+		].join("\n"),
+	);
+	expect(formatComponent(kit, "Widget", [])).toContain("Use it for: One part of a Gauge.\n\nProps:");
 });
 
 it("shortens a long example and keeps its closing lines", () => {

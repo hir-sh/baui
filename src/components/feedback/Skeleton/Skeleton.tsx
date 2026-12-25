@@ -7,7 +7,13 @@ type SkeletonProps = ComponentPropsWithRef<"span"> & {
 	shape?: "text" | "avatar" | "panel";
 };
 
-/** Decorative placeholder. Announce loading once on the containing region. */
+/**
+ * Decorative placeholder. Announce loading once on the containing region.
+ *
+ * @use The place of content that will be there in a moment.
+ * @instead Spinner when nobody knows what will appear.
+ * @instead EmptyState when there is nothing.
+ */
 const Skeleton = ({ className, shape, ...props }: SkeletonProps) => (
 	<span aria-hidden="true" className={classes("baui-skeleton", className)} data-shape={shape} {...props} />
 );

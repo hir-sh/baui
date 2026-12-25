@@ -89,7 +89,16 @@ const details = ({ children, description, image, value }: Details) => (
 	</>
 );
 
-/** A card with one thing to see or do: a title, a line and a large picture. The whole tile can be a link or a toggle button. */
+/**
+ * A card with one thing to see or do: a title, a line and a large picture. The whole tile can be a link or a toggle
+ * button.
+ *
+ * @use One thing to see or to do, with a large picture, such as a product, a next step or a feature.
+ * @instead Panel for lists, charts and forms.
+ * @instead Metric for a number.
+ * @instead ListItem when there are many.
+ * @tip Tint it to match its picture, and say one thing with one action.
+ */
 const Tile = ({
 	children,
 	className,

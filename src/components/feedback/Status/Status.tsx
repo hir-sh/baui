@@ -8,7 +8,14 @@ type StatusProps = ComponentPropsWithRef<"output"> & {
 	tone?: MessageTone | undefined;
 };
 
-/** Mount an empty output first, then update children for polite announcements. Use Alert for a heading, actions or a dismiss button. */
+/**
+ * Mount an empty output first, then update children for polite announcements. Use Alert for a heading, actions or a
+ * dismiss button.
+ *
+ * @use A short update in its place, such as "Saved" beside a form or the number of results.
+ * @instead Toast when the place may be out of view.
+ * @instead Alert for problems and longer messages.
+ */
 const Status = ({ className, tone = "info", ...props }: StatusProps) => (
 	<output className={classes("baui-notice", className)} data-tone={tone} {...props} />
 );

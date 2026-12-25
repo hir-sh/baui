@@ -12,6 +12,8 @@ type SidebarGroupProps = ComponentPropsWithRef<"details"> & {
 /**
  * A section of a Sidebar with SidebarLink children or further groups. Set open on the group that holds the current
  * page. Opening and closing work without scripts. In the icon rail a press shows the labels and opens the group.
+ *
+ * @use Pages that belong to one topic, in an app with more than about eight places.
  */
 const SidebarGroup = ({ children, className, icon, label, ...props }: SidebarGroupProps) => (
 	<li>

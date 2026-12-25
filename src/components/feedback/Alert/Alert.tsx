@@ -39,8 +39,14 @@ const message = ({ actions, children, heading }: Pick<AlertProps, "actions" | "c
 };
 
 /**
- * Keep error and warning for urgent problems and include a correction. Use info or success for a banner that can wait,
- * such as a trial that ends soon.
+ * Keep error and warning for urgent problems and include a correction. Use info or success for a banner that can
+ * wait, such as a trial that ends soon.
+ *
+ * @use A message that has to stay in view: a problem people must fix, or news such as a trial that ends soon.
+ * @instead Toast for the result of something people just did.
+ * @instead Status for a short update right where something changed.
+ * @instead Field with `error` when one field is wrong.
+ * @tip Say what happened, then what to do about it, and offer that step as an action.
  */
 const Alert = ({
 	actions,

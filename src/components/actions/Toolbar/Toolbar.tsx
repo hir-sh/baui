@@ -101,8 +101,12 @@ const useStops = (ref: Ref<HTMLDivElement> | undefined) =>
 	);
 
 /**
- * Groups related controls, such as formatting or bulk actions, into one tab stop. Arrow keys move
- * between the controls and Home and End reach the ends. Text fields inside keep their arrow keys.
+ * Groups related controls, such as formatting or bulk actions, into one tab stop. Arrow keys move between the
+ * controls and Home and End reach the ends. Text fields inside keep their arrow keys.
+ *
+ * @use Tools that work on one thing, such as formatting a text or acting on selected rows.
+ * @instead ActionBar for the main action of a page.
+ * @instead Cluster for two or three separate buttons.
  */
 const Toolbar = ({
 	className,

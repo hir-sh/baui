@@ -13,7 +13,14 @@ type LinkProps = ComponentPropsWithRef<"a"> &
 		newTabLabel?: string;
 	};
 
-/** Navigation or download. Pass a button variant for a prominent destination. */
+/**
+ * Navigation or download. Pass a button variant for a prominent destination.
+ *
+ * @use Going somewhere else, such as another page, a section or a file.
+ * @instead Button when something happens on this page.
+ * @tip Say where it leads: "All orders", not "Click here". Use `variant="primary"` for the one step a landing page
+ * is about, and `quiet` in panel headers.
+ */
 const Link = ({ children, className, newTabLabel = "", variant, ...props }: LinkProps): ReactElement => (
 	<a
 		{...(newTabLabel === "" ? {} : { target: "_blank" })}

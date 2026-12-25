@@ -44,9 +44,14 @@ const focusFirst = (event: ToggleEvent<HTMLDivElement>) => {
 };
 
 /**
- * Offer a short list of actions or options behind one button, such as row actions.
- * Give the trigger popoverTarget set to this id and aria-haspopup="menu", then render the menu
- * right after it.
+ * Offer a short list of actions or options behind one button, such as row actions. Give the trigger popoverTarget
+ * set to this id and aria-haspopup="menu", then render the menu right after it.
+ *
+ * @use Two or more actions needed now and then, behind one button.
+ * @instead Button when there is a single action, or for the main one.
+ * @instead Select to choose a value in a form.
+ * @instead Sidebar or Navbar to move between pages.
+ * @tip Put the action that deletes something last, as `danger`.
  */
 const Menu = ({ className, onKeyDown, onToggle, ...props }: MenuProps) => (
 	<Popup

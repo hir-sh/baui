@@ -90,7 +90,14 @@ const useHint = (
 	return { events, hintRef, onToggle };
 };
 
-/** Use a short label or named icon as children. Put optional help in tip. */
+/**
+ * Use a short label or named icon as children. Put optional help in tip.
+ *
+ * @use A few words about a control, such as what a symbol means.
+ * @instead Popover for more than a sentence, or anything to press.
+ * @instead Field with `help` for something everyone needs to know.
+ * @tip Never put anything important there. It does not show on touch until pressed.
+ */
 const Tooltip = ({
 	"aria-describedby": description,
 	className,

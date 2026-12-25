@@ -79,9 +79,15 @@ const Toggle = ({ label, list, onChange, rail }: ToggleProps) => {
 
 /**
  * Side navigation for an app with many sections. Put SidebarLink and SidebarGroup children in reading order and
- * label the landmark. Give top-level items an icon for the rail. On phones a menu button opens it as a drawer,
- * and in a Shell it shares the first row with a header right after it. Without scripts the labels show, except
- * with "auto" on tablets while every group is closed. Groups and the drawer still open.
+ * label the landmark. Give top-level items an icon for the rail. On phones a menu button opens it as a drawer, and
+ * in a Shell it shares the first row with a header right after it. Without scripts the labels show, except with
+ * "auto" on tablets while every group is closed. Groups and the drawer still open.
+ *
+ * @use The navigation of an app people work in, with five places or more.
+ * @instead Navbar for a website or a small app.
+ * @instead List for records. They belong on the page, beside the item that is open.
+ * @tip Leave it wide by default. Collapse it to its icons only on pages with a list of their own.
+ * @tip Order the places by how often people need them, and give a `count` only to the ones that wait for someone.
  */
 const Sidebar = ({
 	actions,

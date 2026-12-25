@@ -42,7 +42,15 @@ const given = (source: string | undefined) => (source === "" ? undefined : sourc
 // Attributes that also mean something on the initials: global ones, ARIA and data.
 const forwarded = /^(?:aria-|data-)|^(?:dir|hidden|id|lang|style|title)$/u;
 
-/** Portrait, or initials on a tinted circle. The ref, image attributes and events reach the image only while it shows. */
+/**
+ * Portrait, or initials on a tinted circle. The ref, image attributes and events reach the image only while it
+ * shows.
+ *
+ * @use A person or a team, in a list, a conversation or beside a name.
+ * @instead IconTile for a thing, a topic or a feature.
+ * @instead Product for a picture of an article in a ranked list.
+ * @tip Give it an empty `alt` when the name stands next to it.
+ */
 const Avatar = ({ alt, className, name = alt, onError, ref, size, src, tone, ...props }: AvatarProps): ReactElement => {
 	const [failed, setFailed] = useState<string>();
 	const shared = { className: classes("baui-avatar", className), "data-size": size };

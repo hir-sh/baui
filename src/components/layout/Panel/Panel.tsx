@@ -15,7 +15,15 @@ type PanelProps = ComponentPropsWithRef<"section"> & {
 	variant?: "default" | "hero" | "pending";
 };
 
-/** Label the section with aria-labelledby. Content first, then any dismiss control. */
+/**
+ * Label the section with aria-labelledby. Content first, then any dismiss control.
+ *
+ * @use A section of a page whose content belongs together, such as a chart with its title.
+ * @instead Tile for one thing with a picture.
+ * @instead Metric for one number.
+ * @instead Stack to group things inside a panel. Never put a panel into a panel.
+ * @tip Use `variant="hero"` once at most, for the part that should stand out from the whole page.
+ */
 const Panel = ({ children, className, dismiss, fullWidth, tone, variant, ...props }: PanelProps): ReactElement => (
 	<section
 		{...props}

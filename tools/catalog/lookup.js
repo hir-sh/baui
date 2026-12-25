@@ -7,7 +7,9 @@ export const lookup = (catalog, query, property) => {
 			return [];
 		}
 		const matches = entries.filter((entry) =>
-			`${entry.name} ${entry.description}`.toLowerCase().includes(query?.toLowerCase() ?? ""),
+			`${entry.name} ${entry.description} ${entry.usage?.use ?? ""}`
+				.toLowerCase()
+				.includes(query?.toLowerCase() ?? ""),
 		);
 		return matches.map(({ description, name }) => ({ name, description }));
 	}
@@ -24,6 +26,7 @@ export const lookup = (catalog, query, property) => {
 	return {
 		name: item.name,
 		description: item.description,
+		usage: item.usage,
 		element: item.element,
 		properties: item.properties,
 		nativeProps: native.length,

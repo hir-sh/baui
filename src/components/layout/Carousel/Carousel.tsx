@@ -60,9 +60,14 @@ const controls = ({ nextLabel, place, position, previousLabel }: Controls) =>
 	);
 
 /**
- * A row of slides that scrolls and snaps, with the next slide peeking in. Pass one li per slide.
- * People swipe, scroll, or focus the row and use the arrow keys. The buttons and the position need
- * scripts and hide while every slide fits.
+ * A row of slides that scrolls and snaps, with the next slide peeking in. Pass one li per slide. People swipe,
+ * scroll, or focus the row and use the arrow keys. The buttons and the position need scripts and hide while every
+ * slide fits.
+ *
+ * @use A few pictures or cards to browse, where seeing the first ones is enough.
+ * @instead Grid when people need to compare or must not miss any.
+ * @instead ProductList for ranked articles with prices.
+ * @tip Never hide something people need in it. Most only see the first slide.
  */
 const Carousel = ({
 	children,

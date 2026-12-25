@@ -13,7 +13,12 @@ type PanelHeaderProps = ComponentPropsWithRef<"header"> & {
 	subtitle?: ReactNode;
 };
 
-/** Place a Heading first, then any actions. The subtitle and the link follow the children. */
+/**
+ * Place a Heading first, then any actions. The subtitle and the link follow the children.
+ *
+ * @use The title of a Panel, with a link or a small control at its end.
+ * @instead ChatHeader in a Chat.
+ */
 const PanelHeader = ({ children, className, link, subtitle, ...props }: PanelHeaderProps): ReactElement => (
 	<header {...props} className={classes("baui-panel-header", className)}>
 		{children}

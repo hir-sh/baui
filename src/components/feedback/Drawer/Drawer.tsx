@@ -9,8 +9,13 @@ type DrawerProps = ComponentProps<typeof Dialog> & {
 };
 
 /**
- * Side panel or bottom sheet with the Dialog API. Give it a heading and closeLabel for a header that stays
- * in view while the body scrolls, or name it with aria-labelledby and include your own close action.
+ * Side panel or bottom sheet with the Dialog API. Give it a heading and closeLabel for a header that stays in view
+ * while the body scrolls, or name it with aria-labelledby and include your own close action.
+ *
+ * @use More about something on the page, or a longer form, without leaving the page, such as filters or a new
+ * product.
+ * @instead Dialog for a short question or a task of a few fields.
+ * @instead SplitLayout when people go through many items one after another.
  */
 const Drawer = ({ className, edge = "end", ...props }: DrawerProps) => (
 	<Dialog {...props} className={classes("baui-drawer", className)} data-edge={edge} />

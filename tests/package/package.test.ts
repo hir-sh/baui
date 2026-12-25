@@ -65,6 +65,35 @@ it("follows re-exports and compares public types, including removed optional mem
 	);
 });
 
+it("reads when to use a component from the tags of its comment", () => {
+	writeFileSync(entry, `export { default as Player } from './player.js';`);
+	writeFileSync(
+		join(dist, "player.d.ts"),
+		`
+			/**
+			 * Plays a file.
+			 *
+			 * @use A recording to
+			 * listen to.
+			 * @instead Video when there is a picture.
+			 * @tip Keep it short.
+			 */
+			declare const Player: () => void;
+			export default Player;
+		`,
+	);
+	expect(inspectSample(entry).catalog.exports).toEqual([
+		expect.objectContaining({
+			description: "Plays a file.",
+			usage: {
+				use: "A recording to listen to.",
+				instead: [{ name: "Video", when: "when there is a picture." }],
+				tips: ["Keep it short."],
+			},
+		}),
+	]);
+});
+
 it("shows nested fields and valid prop combinations through a named re-export", () => {
 	writeFileSync(entry, `export { default as Player } from './player.js';`);
 	writeFileSync(

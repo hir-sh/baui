@@ -190,7 +190,14 @@ const picker = (
 	</span>
 );
 
-/** Name the result set. Pass page, count and labels to list the pages, hasNext in place of an unknown count, or add your own PaginationLink children. */
+/**
+ * Name the result set. Pass page, count and labels to list the pages, hasNext in place of an unknown count, or add
+ * your own PaginationLink children.
+ *
+ * @use Moving through a long list page by page.
+ * @instead DataGrid for records in a table. It brings its own pages.
+ * @instead Carousel for a few pictures.
+ */
 const Pagination = ({
 	children,
 	className,

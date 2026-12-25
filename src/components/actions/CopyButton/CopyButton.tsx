@@ -40,8 +40,11 @@ const report = (value: string, setResult: (result: Result) => void) => {
 };
 
 /**
- * Copies a value, such as an API key or a link, with one press. Show the value beside it so people
- * can also select it by hand. Copying needs scripts, so the button stays hidden until they run.
+ * Copies a value, such as an API key or a link, with one press. Show the value beside it so people can also select
+ * it by hand. Copying needs scripts, so the button stays hidden until they run.
+ *
+ * @use A value people need elsewhere, such as a link, a tracking number or a code.
+ * @instead Button for everything else that happens on a press.
  */
 const CopyButton = ({
 	children,

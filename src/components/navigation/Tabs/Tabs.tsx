@@ -90,9 +90,14 @@ const useInView = (selected: string | undefined) => {
 };
 
 /**
- * Switch between related views of one record, such as items, shipping and history.
- * Use Segmented to choose a value and Navbar to move between pages. Switching needs scripts;
- * server markup shows the selected panel.
+ * Switch between related views of one record, such as items, shipping and history. Use Segmented to choose a value
+ * and Navbar to move between pages. Switching needs scripts; server markup shows the selected panel.
+ *
+ * @use Parts of one record of which people need one at a time, such as Items, Shipping and History.
+ * @instead Navbar or Sidebar for pages.
+ * @instead Segmented to change how the same content looks.
+ * @instead Disclosure when people may want several open.
+ * @tip Do not hide what most people need. If everything fits on the page, leave the tabs out.
  */
 const Tabs = ({
 	activation = "automatic",

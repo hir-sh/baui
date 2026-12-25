@@ -10,7 +10,11 @@ type ThemeProps = Omit<ComponentPropsWithRef<"div">, "style"> & {
 	style?: CSSProperties & Partial<Record<keyof typeof tokens, string>>;
 };
 
-/** Scope typography and the color scheme. Set lang and dir on this boundary or on html. */
+/**
+ * Scope typography and the color scheme. Set lang and dir on this boundary or on html.
+ *
+ * @use The look, the language and dark mode, once around the whole app.
+ */
 const Theme = ({ className, mode, ...props }: ThemeProps) => (
 	<div {...props} className={classes("baui", className)} data-theme={mode} />
 );

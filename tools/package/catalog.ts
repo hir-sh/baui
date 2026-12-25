@@ -1,3 +1,5 @@
+import type { usage } from "./usage.ts";
+
 interface Field {
 	name: string;
 	optional: boolean;
@@ -15,6 +17,7 @@ interface Entry {
 	name: string;
 	runtime: boolean;
 	description: string;
+	usage: ReturnType<typeof usage>;
 	signature: string | undefined;
 	type: string | undefined;
 	properties: Property[];

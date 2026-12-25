@@ -8,7 +8,14 @@ type StackProps = GroupProps & {
 	rowAt?: "sm" | "md" | "lg";
 };
 
-/** Space items vertically, or side by side with rowAt. Use gap="xs" to pair a label and a hint. */
+/**
+ * Space items vertically, or side by side with rowAt. Use gap="xs" to pair a label and a hint.
+ *
+ * @use Things below each other with even space, in a page, a panel or a form.
+ * @instead Cluster for things in a row.
+ * @instead Grid for columns.
+ * @tip Use a small `gap` inside a group and a larger one between groups. The space shows what belongs together.
+ */
 const Stack = ({ className, gap, rowAt, ...props }: StackProps): ReactElement => (
 	<div {...props} className={classes("baui-stack", className)} data-gap={gap} data-row={rowAt} />
 );

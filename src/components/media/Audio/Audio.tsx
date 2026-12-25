@@ -8,9 +8,12 @@ import type { MediaLabels, PlayerProps } from "@/types/media";
 export type Captions = Omit<ComponentPropsWithRef<"track">, "kind"> & { src: string; srcLang: string; label: string };
 
 /**
- * Audio player with a required captions track. Pass labels for Forma controls, which replace the
- * browser's once scripts run. Pass more languages as track children. Add a visible transcript
- * beside it, since browsers do not show captions for audio.
+ * Audio player with a required captions track. Pass labels for Forma controls, which replace the browser's once
+ * scripts run. Pass more languages as track children. Add a visible transcript beside it, since browsers do not show
+ * captions for audio.
+ *
+ * @use A recording to listen to, such as a voice message or a podcast episode.
+ * @instead Video when there is a picture to see.
  */
 const Audio = ({
 	captions,

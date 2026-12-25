@@ -6,9 +6,12 @@ import { classes } from "@/shared/classes";
 import type { PlayerProps, VideoLabels } from "@/types/media";
 
 /**
- * Video that plays inline, with a required captions track. Pass labels for Forma controls below
- * the picture, which replace the browser's once scripts run. Pass more languages, sources and
- * descriptions as children. The captions toggle shows the track marked default.
+ * Video that plays inline, with a required captions track. Pass labels for Forma controls below the picture, which
+ * replace the browser's once scripts run. Pass more languages, sources and descriptions as children. The captions
+ * toggle shows the track marked default.
+ *
+ * @use A film to watch on the page, such as a tour of the product.
+ * @instead Audio when there is nothing to see.
  */
 const Video = ({
 	captions,

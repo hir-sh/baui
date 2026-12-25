@@ -15,7 +15,15 @@ type NavbarProps = Navigation & {
 	variant?: "docked" | "floating";
 };
 
-/** Label this landmark. Docked positions need 5.25rem plus the bottom safe gap in page and scroll padding. */
+/**
+ * Label this landmark. Docked positions need 5.25rem plus the bottom safe gap in page and scroll padding.
+ *
+ * @use The navigation of a website, a landing page or an app with up to five places.
+ * @instead Sidebar for an app with more places or for work all day.
+ * @instead Tabs for parts of one record.
+ * @tip On a landing page, center three to five links and end with one action. On phones it becomes a bar at the
+ * bottom.
+ */
 const Navbar = ({ brand, children, className, footer, position = "auto", variant, ...props }: NavbarProps) => (
 	<nav {...props} className={classes("baui-navbar", className)} data-position={position} data-variant={variant}>
 		{filled(brand) && <div className="baui-navbar-brand">{brand}</div>}

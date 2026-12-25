@@ -10,7 +10,12 @@ type SidebarLinkProps = PageLink &
 		icon?: ReactElement | null;
 	};
 
-/** One destination in a Sidebar or SidebarGroup. Supply a short label as children and mark the current page active. */
+/**
+ * One destination in a Sidebar or SidebarGroup. Supply a short label as children and mark the current page active.
+ *
+ * @use One place in a Sidebar.
+ * @tip Use one or two words, with an `icon`.
+ */
 const SidebarLink = ({ active = false, children, className, count, countLabel, icon, ...props }: SidebarLinkProps) => (
 	<li>
 		<a aria-current={active ? "page" : undefined} {...props} className={classes("baui-sidebar-link", className)}>

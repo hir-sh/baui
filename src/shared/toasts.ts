@@ -42,6 +42,8 @@ const repeats = <Content>(last: ToastMessage<Content> | undefined, next: ToastMe
 /**
  * Create one store per app, next to its other shared modules, and pass it to a Toast. Any code can then show a
  * message, such as a request handler outside React. Use createToasts<ReactNode>() for messages with markup.
+ *
+ * @use The store behind the one Toast of an app, so any code can show a message.
  */
 export const createToasts = <Content = string>(): Toasts<Content> => {
 	const listeners = new Set<() => void>();

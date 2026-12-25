@@ -10,7 +10,11 @@ type MenuItemProps = ComponentPropsWithRef<"button"> & {
 	checked?: boolean;
 };
 
-/** Use a verb for actions. Put an optional decorative Icon before the label. */
+/**
+ * Use a verb for actions. Put an optional decorative Icon before the label.
+ *
+ * @use One action in a Menu, or with `checked` one option.
+ */
 const MenuItem = ({
 	checked,
 	children,
