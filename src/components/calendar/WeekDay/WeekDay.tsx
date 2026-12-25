@@ -71,7 +71,7 @@ const dateOf = ({ day, format, hour, labels, lang, level, onOpen, spots, whole }
 };
 
 // In the list the current time stands before the first event that starts later, or last.
-const timed = ({ format, hour, item, labels, now, spots }: WeekDayProps) => {
+const timed = ({ format, hour, hours, item, labels, now, spots }: WeekDayProps) => {
 	const rows = spots.map(({ entry, from, lane, lanes, span, to }) => {
 		const style: Style = {
 			"--baui-week-from": from,
@@ -84,8 +84,9 @@ const timed = ({ format, hour, item, labels, now, spots }: WeekDayProps) => {
 	if (hour !== undefined) {
 		const time = format.time.format(wallClock(now));
 		const style: Style = { "--baui-week-from": hour };
+		const outside = !hours.includes(Math.floor(hour)) || undefined;
 		const line = (
-			<li key="now" className="baui-day-now" style={style}>
+			<li key="now" className="baui-day-now" data-outside={outside} style={style}>
 				<time dateTime={now}>{labels.now?.(time) ?? time}</time>
 			</li>
 		);
