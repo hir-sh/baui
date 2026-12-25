@@ -18803,7 +18803,7 @@
 				],
 				"tips": []
 			},
-			"signature": "({ buttonProps, children, className, direction, end, firstDirection, onSort, scope, ...props }: SortProps) => Element",
+			"signature": "({ buttonProps, children, className, direction, firstDirection, onSort, scope, ...props }: SortProps) => Element",
 			"properties": [
 				{
 					"name": "direction",
@@ -18878,12 +18878,6 @@
 							"description": "React 19 passes the lowercase HTML attribute through without a click handler."
 						}
 					]
-				},
-				{
-					"name": "end",
-					"optional": true,
-					"type": "ReactNode",
-					"description": "Content after the button, such as a small button that explains the column. Name the header with aria-label then, or its name includes that content."
 				}
 			],
 			"native": [
