@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import type { ComponentPropsWithRef } from "react";
 
 import Button from "@/components/actions/Button";
 import { classes } from "@/shared/classes";
@@ -16,8 +16,6 @@ type SortProps = Omit<ComponentPropsWithRef<"th">, "aria-sort"> & {
 	firstDirection?: Direction | undefined;
 	/** Set type="submit", name and value for server sorting, or use onSort to reorder local rows. */
 	buttonProps?: Omit<ComponentPropsWithRef<typeof Button>, "children">;
-	/** Content after the button, such as a small button that explains the column. Name the header with aria-label then, or its name includes that content. */
-	end?: ReactNode;
 };
 
 /**
@@ -31,7 +29,6 @@ const SortHeader = ({
 	children,
 	className,
 	direction,
-	end,
 	firstDirection = "ascending",
 	onSort,
 	scope = "col",
@@ -44,7 +41,6 @@ const SortHeader = ({
 		>
 			{children}
 		</Button>
-		{end}
 	</th>
 );
 

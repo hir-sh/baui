@@ -69,18 +69,3 @@ it("offers the next direction and starts where the column asks", async () => {
 	expect(onSort).toHaveBeenLastCalledWith("descending");
 	expect(onSort).toHaveBeenCalledTimes(4);
 });
-
-it("puts more content after the button, outside of its press area", () => {
-	render(
-		<table>
-			<thead>
-				<tr>
-					<SortHeader end={<i>3 of 9</i>}>Date</SortHeader>
-				</tr>
-			</thead>
-		</table>,
-	);
-	const button = screen.getByRole("button", { name: "Date" });
-	expect(button.nextElementSibling).toHaveTextContent("3 of 9");
-	expect(button).not.toHaveTextContent("3 of 9");
-});
