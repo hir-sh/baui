@@ -68,10 +68,10 @@ const table = (props: Partial<ComponentProps<typeof DataTable>> = {}) => (
 	</DataTable>
 );
 
-const line = (cell: ReactNode) => (
+const line = (cell: ReactNode, scope = "row") => (
 	<tbody>
 		<tr>
-			<th scope="row">
+			<th scope={scope}>
 				<a href="/lamp" onClick={press}>
 					Lamp
 				</a>
@@ -102,7 +102,8 @@ it("passes a press in a row on to the link or button that names it", async () =>
 
 it("leaves presses on controls, their cells, details and nameless rows alone", async () => {
 	const { user } = setup();
-	for (const text of ["Box", "Copy", "No name", "More about Mug", "Sort"]) {
+	render(<DataTable pressableRows>{line("Two kinds", "rowgroup")}</DataTable>);
+	for (const text of ["Box", "Copy", "No name", "More about Mug", "Two kinds", "Sort"]) {
 		await user.click(screen.getByText(text));
 	}
 	expect(log).not.toHaveBeenCalled();

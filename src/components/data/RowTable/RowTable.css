@@ -30,14 +30,15 @@
 	}
 }
 
-/* A checked first cell selects its row. Selected rows that follow each other share one shape. */
-.baui-table :where(tbody tr:has(> :first-child:not([colspan]) input[type="checkbox"]:not([role="switch"]):checked)) {
+/* A checked first cell selects its row, but not the details below one. Selected rows that follow each other share one shape. */
+.baui-table
+	:where(tbody tr:has(> :first-child:not([data-cell="detail"]) input[type="checkbox"]:not([role="switch"]):checked)) {
 	&,
 	&:hover {
 		--baui-table-fill: var(--baui-tile-fill);
 	}
 
-	&:where(:has(+ tr > :first-child:not([colspan]) input[type="checkbox"]:not([role="switch"]):checked)) {
+	&:where(:has(+ tr > :first-child:not([data-cell="detail"]) input[type="checkbox"]:not([role="switch"]):checked)) {
 		--baui-table-end: 0rem;
 	}
 
@@ -69,7 +70,7 @@
 		border-block-start: 1px solid var(--baui-line);
 	}
 
-	& :where(tfoot > tr > :empty:not([hidden]), tbody [data-cell="actions"]:empty) {
+	& :where(tfoot > tr > :empty:not([hidden])) {
 		display: var(--baui-table-columns, table-cell);
 	}
 
@@ -123,7 +124,7 @@
 }
 
 /* A press anywhere in the row reaches the link or button that names it. */
-.baui-table[data-pressable] :where(tbody tr:has(> th :is(a[href], button:enabled))) {
+.baui-table[data-pressable] :where(tbody tr:has(> th[scope="row"] :is(a[href], button:enabled))) {
 	cursor: pointer;
 
 	& > :where([data-cell="select"], [data-cell="actions"]) {

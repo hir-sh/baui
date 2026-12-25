@@ -29,7 +29,9 @@ const RowTable = ({ onClick, onFocus, onPointerDownCapture, pressableRows = fals
 			onFocus={chain(reveal, onFocus)}
 			onPointerDownCapture={(event) => {
 				onPointerDownCapture?.(event);
-				panelsRef.current = openPanels(event);
+				if (pressableRows) {
+					panelsRef.current = openPanels(event);
+				}
 			}}
 		/>
 	);
