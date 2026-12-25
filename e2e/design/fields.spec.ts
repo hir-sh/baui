@@ -82,17 +82,22 @@ test("in right-to-left text a date and its calendar button change sides", async 
 	expect(widths.at(-1)).toBe(Math.max(...widths));
 });
 
-test("the dots below Arabic letters show whole in plain and compact selects", async ({ colorScheme, page }) => {
+test("the dots below Arabic letters show whole in text fields and in plain and compact selects", async ({
+	colorScheme,
+	page,
+}) => {
 	await page.emulateMedia({ forcedColors: "none" });
 	const text = "بيضي ييي جي بيضي";
 	const plain = { style: { borderColor: "transparent", inlineSize: "14rem" } };
 	const options = [{ label: text, value: text }];
 	const fields = [
+		h(Input, { ...plain, "aria-label": "Text", defaultValue: text, key: "text" }),
+		h(Input, { ...plain, "aria-label": "Search", key: "search", placeholder: text, type: "search" }),
 		h(Select, { ...plain, "aria-label": "Select", key: "select", options }),
 		h(Select, { ...plain, "aria-label": "Filter", icon: h(Icon), key: "filter", options, variant: "filter" }),
 	];
 	await openUI(page, h(Panel, { dir: "rtl", lang: "ar" }, fields), colorScheme);
-	for (const label of ["Select", "Filter"]) {
+	for (const label of ["Text", "Search", "Select", "Filter"]) {
 		const field = page.getByLabel(label);
 		const height = await inkHeight(field);
 		await field.evaluate((element) => {

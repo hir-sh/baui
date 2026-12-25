@@ -123,7 +123,10 @@ export const readMetrics = (node: Element, lines: { top: number; bottom: number 
 export const readSpare = (node: Element) => {
 	const style = getComputedStyle(node);
 	const length = (part: string) => Number.parseFloat(style.getPropertyValue(part)) || 0;
-	const line = node.matches("input") ? length("line-height") : 0;
+	// A taller line than the text around it has moves nothing, so it takes no room away.
+	const around = getComputedStyle(node.parentElement ?? node);
+	const usual = (Number.parseFloat(around.lineHeight) / Number.parseFloat(around.fontSize)) * length("font-size");
+	const line = node.matches("input") ? Math.min(length("line-height"), usual || Infinity) : 0;
 	const parts = ["padding-top", "padding-bottom", "border-top-width", "border-bottom-width"].map(length);
 	const free = node.getBoundingClientRect().height - parts.reduce((sum, part) => sum + part, line);
 	return line > 0 ? free / 2 : 0;

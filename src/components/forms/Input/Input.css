@@ -23,11 +23,11 @@
 	--baui-field-line: calc(var(--baui-text-body) * var(--baui-leading) + var(--baui-field-edges));
 	min-block-size: max(var(--baui-target), var(--baui-field-line) + 2 * var(--baui-field-pad));
 
-	/* Browsers center one line in that height, also in date fields, whose parts are taller than text. */
+	/* Browsers center one line in that height. It is taller than text, or Chromium cuts the dots below Arabic letters. */
 	padding: 0 var(--baui-space-16);
 	font-size: var(--baui-text-body);
 	font-weight: var(--baui-weight-450);
-	line-height: var(--baui-leading);
+	line-height: var(--baui-space-32);
 	letter-spacing: var(--baui-field-tracking);
 
 	/* The one ring lies over the edge. Hover, focus and errors only switch it on and color it. */
@@ -103,8 +103,7 @@
 		outline-color: var(--baui-red);
 	}
 
-	/* No system color stands for errors, so dashes in the text color mark one. On hover and focus the dashes take the color
-	   that a valid field's ring has then. The select in the list lifts the rule above the focus rule. */
+	/* No system color stands for errors, so dashes mark one. The select in the list lifts this rule above focus. */
 	@media (forced-colors: active) {
 		outline-color: Highlight;
 		outline-offset: 0;
@@ -125,6 +124,7 @@
 .baui-textarea,
 .baui-select {
 	padding-block: max(var(--baui-field-pad), (var(--baui-target) - 1lh - var(--baui-field-edges)) / 2);
+	line-height: var(--baui-leading);
 }
 
 .baui-input:is([type="range"], [type="color"]) {
