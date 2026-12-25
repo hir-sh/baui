@@ -2154,7 +2154,7 @@
 					"name": "followLatest",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": "Open at the newest message and follow new replies until the reader scrolls up."
+					"description": "Open at the newest message and follow new replies until the reader scrolls up. A draft taller than the log opens at its start."
 				},
 				{
 					"name": "earlier",

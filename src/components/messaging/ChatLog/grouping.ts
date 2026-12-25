@@ -1,3 +1,5 @@
+import { opening } from "./opening";
+
 const parts = {
 	name: ".baui-chat-bubble > header",
 	time: ".baui-chat-bubble > .baui-chat-body > .baui-chat-time",
@@ -40,10 +42,13 @@ const markGroups = (history: Element) => {
  * components. Without scripts every message keeps its name, time and status.
  */
 export const watchGroups = (history: HTMLDivElement) => {
-	markGroups(history);
-	const observer = new MutationObserver(() => {
+	const open = opening();
+	const update = () => {
 		markGroups(history);
-	});
+		open(history);
+	};
+	update();
+	const observer = new MutationObserver(update);
 	observer.observe(history, { characterData: true, childList: true, subtree: true });
 	return () => {
 		observer.disconnect();

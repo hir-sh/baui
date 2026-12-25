@@ -1,5 +1,7 @@
+import { bounds } from "@e2e/bounds";
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
@@ -64,4 +66,34 @@ test("received and sent messages stand out from the page and from the panel of a
 	await expect(page.getByRole("article")).toHaveCount(4);
 	await checkFills(page, "On the page", "body");
 	await checkFills(page, "In a chat", ".baui-chat");
+});
+
+test("a draft taller than the log opens at its start, and its note stays in view", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import Button from "./src/components/actions/Button";
+		import ChatLog from "./src/components/messaging/ChatLog";
+		import ChatMessage from "./src/components/messaging/ChatMessage";
+		const text = "First, " + "I changed the address on your order. ".repeat(20);
+		const draft = { actions: h(Button, null, "Approve"), draft: "Waiting for your OK", key: "draft", outgoing: true };
+		const log = { "aria-label": "Order", followLatest: true, latestLabel: "Latest", style: { maxHeight: "14rem" } };
+		const show = (more) => render(h(ChatLog, log, h(ChatMessage, { key: "question", sender: "Maya" }, "Can it come later?"), more));
+		show();
+		requestAnimationFrame(() => show(h(ChatMessage, draft, text)));`,
+		colorScheme,
+	);
+	const [log, note] = [page.getByRole("log"), page.getByText("Waiting for your OK")];
+	const approve = page.getByRole("button", { name: "Approve" });
+	await expect(note).toBeInViewport({ ratio: 1 });
+	const [area, frame] = [await bounds(log), await bounds(page.locator("[data-draft] > .baui-chat-content"))];
+	expect(frame.top).toBeGreaterThanOrEqual(area.top);
+	expect(frame.top).toBeLessThan(area.top + 40);
+	await expect(approve).not.toBeInViewport();
+	// The jump to the end stays there, also after the button for it is gone.
+	const latest = page.getByRole("button", { name: "Latest" });
+	await latest.click();
+	await expect(latest).toBeHidden();
+	await expect(approve).toBeInViewport({ ratio: 1 });
+	expect((await bounds(note)).top).toBeGreaterThanOrEqual(area.top);
+	expect((await bounds(note)).bottom).toBeLessThan(area.top + area.height / 2);
 });

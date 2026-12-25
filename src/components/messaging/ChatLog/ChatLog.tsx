@@ -8,7 +8,7 @@ import { chain } from "@/shared/events";
 import { watchGroups } from "./grouping";
 
 type LogProps = ComponentPropsWithRef<"div"> & {
-	/** Open at the newest message and follow new replies until the reader scrolls up. */
+	/** Open at the newest message and follow new replies until the reader scrolls up. A draft taller than the log opens at its start. */
 	followLatest?: boolean;
 	/** Content above the oldest message, such as a button that loads earlier messages. */
 	earlier?: ReactNode;

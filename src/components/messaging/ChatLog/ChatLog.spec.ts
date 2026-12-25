@@ -231,17 +231,3 @@ test("without scripts every message keeps its name, time and state", async ({ co
 		}
 	}
 });
-
-test("the note of a draft taller than the log stays in view above its text", async ({ colorScheme, page }) => {
-	const draft = h(
-		ChatMessage,
-		{ actions: h("button", { type: "button" }, "Approve"), draft: "Waiting for your OK", outgoing: true },
-		"I changed the address on your order. ".repeat(20),
-	);
-	const log = h(ChatLog, { "aria-label": "Order", followLatest: true, style: { maxHeight: "14rem" } }, draft);
-	await openUI(page, log, colorScheme);
-	await expect(page.getByRole("button", { name: "Approve" })).toBeInViewport({ ratio: 1 });
-	const [area, note] = await Promise.all([bounds(page.getByRole("log")), bounds(page.getByText("Waiting for"))]);
-	expect(note.top).toBeGreaterThanOrEqual(area.top);
-	expect(note.bottom).toBeLessThan(area.top + area.height / 2);
-});

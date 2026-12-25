@@ -195,7 +195,7 @@
 		flex-direction: column-reverse;
 	}
 
-	/* A draft taller than the log opens at its end. Its note stays in view above the text. */
+	/* The note of a draft taller than the log stays in view above the text. */
 	& .baui-chat-draft {
 		position: sticky;
 		inset-block-start: var(--baui-scroll-edge);
