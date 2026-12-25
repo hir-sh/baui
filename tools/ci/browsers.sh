@@ -12,12 +12,12 @@ trap 'rm -f "$config"' EXIT
 # Only the download has a limit. An install that stops halfway would leave dpkg locked.
 echo 'APT::Get::Download-Only "true";' > "$config"
 
-for _ in 1 2 3; do
+for try in 1 2 3; do
 	# As root, so the limit stops apt too.
 	if sudo env "PATH=$PATH" "APT_CONFIG=$config" timeout --kill-after=10s "$limit" "$playwright" install-deps "$@"; then
 		break
 	fi
-	echo "::warning::No system packages for the browsers within $limit. Trying the next mirror."
+	echo "::warning::Try $try of 3: the download of the system packages failed or took longer than $limit."
 	# Drop the first mirror unless it is the last.
 	sudo sed -i '1{$!d}' "$mirrors"
 done

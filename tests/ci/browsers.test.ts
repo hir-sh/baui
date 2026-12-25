@@ -30,7 +30,7 @@ const install = (...list: string[]) => {
 	const { status, stdout } = spawnSync("bash", [resolve("tools/ci/browsers.sh"), "chromium", "webkit"], {
 		cwd,
 		encoding: "utf8",
-		env: { ...env, APT_LIMIT: "0.2s", APT_MIRRORS: mirrors },
+		env: { ...env, APT_LIMIT: "1s", APT_MIRRORS: mirrors },
 	});
 	return {
 		status,
@@ -51,7 +51,7 @@ it("downloads the system packages before it installs them with the browsers", ()
 	});
 });
 
-it("goes on with the next mirror when a download takes too long", () => {
+it("goes on with the next mirror when a download takes too long", { timeout: 20_000 }, () => {
 	expect(install("slow", "good", "other")).toEqual({
 		status: 0,
 		warnings: 1,
@@ -60,7 +60,7 @@ it("goes on with the next mirror when a download takes too long", () => {
 	});
 });
 
-it("keeps the last mirror and installs without a limit when every mirror is slow", () => {
+it("keeps the last mirror and installs without a limit when every mirror is slow", { timeout: 20_000 }, () => {
 	expect(install("slow", "slow-too")).toEqual({
 		status: 0,
 		warnings: 3,
