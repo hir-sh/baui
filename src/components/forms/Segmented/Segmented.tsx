@@ -60,6 +60,7 @@ const Segmented = ({
 			role={groupRole(props["aria-label"], props["aria-labelledby"])}
 			{...props}
 			className={classes("baui-segmented", className)}
+			data-invalid={invalid}
 			name={options.length === 0 ? name : undefined}
 		>
 			{options.map(({ value: segment, ...option }) => (

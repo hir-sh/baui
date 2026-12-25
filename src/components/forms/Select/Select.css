@@ -25,13 +25,6 @@
 	}
 }
 
-/* These hold several lines. The first one stands as high as the line of a field beside it. */
-.baui-textarea,
-.baui-select {
-	--baui-field-edges: 2px;
-	padding-block: max(var(--baui-field-pad), (var(--baui-target) - 1lh - var(--baui-field-edges)) / 2);
-}
-
 /* Icon.css draws the arrow of browsers without base-select, and sets the padding that goes with it. */
 .baui-select:where(:not([multiple], [size]:not([size="1"]))) {
 	padding-block: var(--baui-space-6);

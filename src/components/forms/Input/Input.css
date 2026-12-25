@@ -18,8 +18,9 @@
 	min-inline-size: 0;
 	max-inline-size: 100%;
 
-	/* As tall as the buttons beside it, whatever the field's type. More field padding makes every field taller. */
-	--baui-field-line: calc(var(--baui-text-body) * var(--baui-leading) + 2px);
+	/* As tall as the buttons beside it. More field padding makes every field taller. Large text does not widen the edges. */
+	--baui-field-edges: 2px;
+	--baui-field-line: calc(var(--baui-text-body) * var(--baui-leading) + var(--baui-field-edges));
 	min-block-size: max(var(--baui-target), var(--baui-field-line) + 2 * var(--baui-field-pad));
 
 	/* Browsers center one line in that height, also in date fields, whose parts are taller than text. */
@@ -120,6 +121,12 @@
 	}
 }
 
+/* These hold several lines. The first one stands as high as the line of a field beside it. */
+.baui-textarea,
+.baui-select {
+	padding-block: max(var(--baui-field-pad), (var(--baui-target) - 1lh - var(--baui-field-edges)) / 2);
+}
+
 .baui-input:is([type="range"], [type="color"]) {
 	padding: var(--baui-space-4);
 }
@@ -144,13 +151,9 @@
 		color: var(--baui-mute);
 	}
 
-	/* Chromium lays a date out in the direction of its own language, not the page's, so left and right place the value and
-	   the button. WebKit would turn 10:30 into 30:10, so the text decides about its own order. */
+	/* Chromium lays a date out by its language, not the page. WebKit would turn 10:30 into 30:10, so the text decides. */
 	&:dir(rtl) {
-		position: relative;
-
 		&::-webkit-datetime-edit {
-			padding-left: var(--baui-space-20);
 			text-align: right;
 		}
 
@@ -159,8 +162,7 @@
 		}
 
 		&::-webkit-calendar-picker-indicator {
-			position: absolute;
-			left: var(--baui-space-16);
+			order: -1;
 		}
 	}
 }
@@ -169,12 +171,11 @@
 	mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.5'/><path d='M12 7v5l3.5 2'/></svg>");
 }
 
-/* The browser's button that clears a search field shows a cross like the shared chevron. It takes presses around it and
-   fits inside the lowest field. WebKit would draw it paler than the text. Firefox has none. There Escape clears. */
+/* Clears a search field. It takes presses around it and fits inside the lowest field. In Firefox, Escape clears it. */
 .baui-input::-webkit-search-cancel-button {
 	align-self: center;
 	inline-size: var(--baui-clear-size);
-	block-size: calc(var(--baui-target) - 2px);
+	block-size: calc(var(--baui-target) - var(--baui-field-edges));
 	margin-inline-end: var(--baui-clear-end);
 	appearance: none;
 	cursor: pointer;
@@ -227,7 +228,7 @@
 		padding-inline-start: calc(var(--baui-space-16) + var(--baui-space-20) + var(--baui-space-8));
 	}
 
-	/* A currency sign stands right before the value. Its width in digits is in the variable. */
+	/* A currency sign stands right before the value, as wide as the digits in the variable. */
 	&[data-prefix] > .baui-input {
 		padding-inline-start: calc(var(--baui-space-16) + var(--baui-input-prefix) * 1ch + var(--baui-space-4));
 	}

@@ -100,6 +100,7 @@ test("an error colors the stars and the segments of its group, and forced colors
 	const kinds: Record<string, (control?: Control) => ReactNode> = {
 		size: (control) =>
 			h(Segmented, { ...control, name: "size", options: ["S", "M"].map((label) => ({ label, value: label })) }),
+		way: (control) => h(Segmented, control, h(Radio, { label: "Van", name: "way", value: "van" })),
 		stars: (control) => h(Rating, { ...control, labels: ["1 star", "2 stars"], name: "stars" }),
 	};
 	const groups = Object.entries(kinds).flatMap(([label, children]) => [
@@ -121,14 +122,16 @@ test("an error colors the stars and the segments of its group, and forced colors
 		});
 	expect((await drawn("stars wrong")).color).toBe(red);
 	expect(distance((await drawn("stars")).color, red)).toBeGreaterThan(40);
-	expect(await drawn("size wrong")).toMatchObject({ outlineColor: red, outlineStyle: "solid" });
-	expect((await drawn("size")).outlineStyle).toBe("none");
+	for (const label of ["size", "way"]) {
+		expect(await drawn(`${label} wrong`), label).toMatchObject({ outlineColor: red, outlineStyle: "solid" });
+		expect((await drawn(label)).outlineStyle, label).toBe("none");
+	}
 	await openUI(page, h(Panel, { variant: "hero" }, groups), "light");
 	expect(contrast((await drawn("stars wrong")).color, (await look(part("stars wrong"))).fill)).toBeGreaterThanOrEqual(
 		3,
 	);
 	await page.emulateMedia({ forcedColors: "active" });
-	for (const label of ["stars", "size"]) {
+	for (const label of Object.keys(kinds)) {
 		expect((await drawn(label)).outlineStyle, label).toBe("none");
 		expect((await drawn(`${label} wrong`)).outlineStyle, label).toBe("dashed");
 	}
