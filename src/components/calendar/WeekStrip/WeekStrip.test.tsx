@@ -169,3 +169,26 @@ it("starts on the device date without a date or clock", () => {
 	expect(today).toHaveAttribute("aria-current", "date");
 	expect(screen.getAllByRole("radio")[0]).toHaveAttribute("value", "2027-02-28");
 });
+
+it("steps a week with buttons once both have a name, and tells the reached day", async () => {
+	const user = userEvent.setup();
+	const change = vi.fn();
+	const props = { "aria-label": "Week", lang: "en-GB", onDateChange: change };
+	const { rerender } = render(
+		<WeekStrip {...props} defaultDate="2026-12-10" labels={{ ...labels, nextWeek: "Next week" }} />,
+	);
+	expect(screen.queryByRole("button")).not.toBeInTheDocument();
+	expect(screen.queryByRole("status")).not.toBeInTheDocument();
+	const named = { ...labels, nextWeek: "Next week", previousWeek: "Previous week" };
+	rerender(<WeekStrip {...props} defaultDate="2026-12-10" labels={named} />);
+	expect(screen.getByRole("status")).toBeEmptyDOMElement();
+	const next = screen.getByRole("button", { name: "Next week" });
+	await user.click(next);
+	expect(change).toHaveBeenLastCalledWith("2026-12-17");
+	expect(day("Thursday, 17 December 2026")).toBeChecked();
+	expect(next).toHaveFocus();
+	expect(screen.getByRole("status")).toHaveTextContent(/^Thursday, 17 December 2026$/u);
+	await user.click(screen.getByRole("button", { name: "Previous week" }));
+	expect(change).toHaveBeenLastCalledWith("2026-12-10");
+	expect(day("Thursday, 10 December 2026")).toBeChecked();
+});

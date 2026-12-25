@@ -206,3 +206,15 @@ it("forgets a rejected move once another key is pressed or focus moves on", asyn
 	rerender(grid("2026-12-16", 1));
 	expect(document.body).toHaveFocus();
 });
+
+it("keeps focus in the grid when a slow app shows another month after more keys", async () => {
+	const user = userEvent.setup();
+	const { rerender } = render(grid("2026-12-10", 1));
+	day("Thursday, December 10, 2026").focus();
+	await user.keyboard("{PageDown}{ArrowRight}");
+	rerender(grid("2027-01-10", 1));
+	expect(day("Sunday, January 10, 2027")).toHaveFocus();
+	await user.click(document.body);
+	rerender(grid("2027-03-10", 1));
+	expect(document.body).toHaveFocus();
+});

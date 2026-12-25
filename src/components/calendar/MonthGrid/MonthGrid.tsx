@@ -111,18 +111,36 @@ const weekdays = (lang: string, weekStartsOn: number) => (
 	</thead>
 );
 
-/** Month of day cells with keyboard movement, event chips and a full list per day. */
-const MonthGrid = ({ date, labelledBy, weekStartsOn, ...props }: MonthGridProps) => {
-	const id = useId();
+/**
+ * Focus follows a keyboard move once the caller selects the requested day, unless focus has moved on. It also stays in
+ * the grid when a slow caller shows another month and the focused day is gone, whatever keys followed.
+ */
+const useGridFocus = (date: string) => {
 	const gridRef = useRef<HTMLTableElement>(null);
-	const weeks = monthWeeks(date, weekStartsOn);
+	const heldRef = useRef(false);
 	useEffect(() => {
-		// Focus follows a keyboard move once the caller selects the requested day, unless focus has moved on.
 		const grid = gridRef.current;
-		if (grid && followsMove(grid, date)) {
+		const lost = heldRef.current && grid?.ownerDocument.activeElement === grid?.ownerDocument.body;
+		if (grid && (followsMove(grid, date) || lost)) {
 			grid.querySelector<HTMLButtonElement>(`[data-day="${date}"]`)?.focus();
 		}
 	}, [date]);
+	return {
+		ref: gridRef,
+		onBlur: () => {
+			heldRef.current = false;
+		},
+		onFocus: () => {
+			heldRef.current = true;
+		},
+	};
+};
+
+/** Month of day cells with keyboard movement, event chips and a full list per day. */
+const MonthGrid = ({ date, labelledBy, weekStartsOn, ...props }: MonthGridProps) => {
+	const id = useId();
+	const focus = useGridFocus(date);
+	const weeks = monthWeeks(date, weekStartsOn);
 	const onKey = (day: string, event: KeyboardEvent<HTMLButtonElement>) => {
 		const rtl = event.currentTarget.matches(":dir(rtl)");
 		const next = shortcut(event)
@@ -137,7 +155,7 @@ const MonthGrid = ({ date, labelledBy, weekStartsOn, ...props }: MonthGridProps)
 	return (
 		<>
 			<div className="baui-month-scroll">
-				<table ref={gridRef} aria-labelledby={labelledBy} className="baui-month-grid">
+				<table {...focus} aria-labelledby={labelledBy} className="baui-month-grid">
 					{weekdays(props.lang, weekStartsOn)}
 					<tbody>
 						{weeks.map((week) => (

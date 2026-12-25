@@ -153,8 +153,13 @@
 	border: 1px solid transparent;
 }
 
-/* A two-day range has no band between its ends, so they join and round only their outer corners. */
-.baui-calendar [data-range="start"]:has(+ [data-range="end"]) > div > :where(a, button) {
+/* A two-day range has no band between its ends, so they join and round only their outer corners. Across the end of a week
+   both reach the edge with a flat side. */
+.baui-calendar [data-range="start"]:has(+ [data-range="end"]) > div > :where(a, button),
+.baui-calendar
+	:where(tr:has(+ tr > [data-range="end"]:first-child))
+	> [data-range="start"]:last-child
+	:where(a, button) {
 	inline-size: calc(100cqi - var(--baui-calendar-gap) / 2);
 	margin-inline-end: 0;
 	border-inline-end-width: 0;
@@ -162,7 +167,11 @@
 	border-end-end-radius: 0;
 }
 
-.baui-calendar [data-range="start"] + [data-range="end"] > div > :where(a, button) {
+.baui-calendar [data-range="start"] + [data-range="end"] > div > :where(a, button),
+.baui-calendar
+	:where(tr:has(> [data-range="start"]:last-child) + tr)
+	> [data-range="end"]:first-child
+	:where(a, button) {
 	inline-size: calc(100cqi - var(--baui-calendar-gap) / 2);
 	margin-inline-start: 0;
 	border-inline-start-width: 0;

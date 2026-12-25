@@ -1,24 +1,33 @@
-import { type ComponentPropsWithRef, type KeyboardEvent, type Ref, useEffect, useId, useRef, useState } from "react";
+import { type ComponentPropsWithRef, type KeyboardEvent, type Ref, useId, useState } from "react";
 
+import IconButton from "@/components/actions/IconButton";
+import VisuallyHidden from "@/components/foundations/VisuallyHidden";
 import { useControlled } from "@/hooks/useControlled";
-import { addDays, dateFormat, dayOf, deviceTime, moveStripDay, startOfWeek, wallClock } from "@/shared/calendar/dates";
+import { addDays, dateFormat, dayOf, deviceTime, startOfWeek, wallClock } from "@/shared/calendar/dates";
 import { eventsOn, joinLabel, placeEvents } from "@/shared/calendar/events";
 import { classes } from "@/shared/classes";
-import { followsMove, forgetMove, pendMove, shortcut } from "@/shared/rove";
+import { forgetMove } from "@/shared/rove";
 import type { CalendarEvent, EventCalendarLabels } from "@/types/calendar";
+
+import { useWeekKeys } from "./useWeekKeys";
 
 type WeekStripProps = Omit<ComponentPropsWithRef<"fieldset">, "children" | "defaultValue" | "onChange"> & {
 	/** BCP 47 language for weekday and date names. Set dir on a parent for right-to-left text. */
 	lang: string;
-	/** Translated event count for each day's accessible name. */
-	labels: Pick<EventCalendarLabels, "events">;
+	/** Translated event count for each day's accessible name, and the names of the week buttons. The buttons show once both have a name. */
+	labels: Pick<EventCalendarLabels, "events"> & {
+		/** Name of the button that selects the same day a week earlier, such as "Previous week". */
+		previousWeek?: string | undefined;
+		/** Name of the button that selects the same day a week later, such as "Next week". */
+		nextWeek?: string | undefined;
+	};
 	/** Events that mark their days with up to three dots. Malformed dates throw a RangeError. */
 	events?: readonly CalendarEvent[];
 	/** Selected ISO date, such as 2026-12-10. The strip shows its week. */
 	date?: string;
 	/** Initial date when date is not controlled. Defaults to today. */
 	defaultDate?: string;
-	/** Called with the ISO date chosen by a tap or a key. Page keys and arrows past the ends change the week. */
+	/** Called with the ISO date chosen by a tap, a key or a week button. Page keys and arrows past the ends change the week. */
 	onDateChange?: (date: string) => void;
 	/** Current wall-clock time, such as 2026-12-10T09:30. Pass it when rendering on a server. Defaults to the device clock. */
 	now?: string;
@@ -83,16 +92,37 @@ const weekDay = ({ count, day, format, group, index, label, onKey, onSelect, ref
 	);
 };
 
-/** Focus follows a keyboard move once the caller selects the requested day, unless focus has moved on. */
-const useFollowKeys = (selected: string) => {
-	const dayRef = useRef<HTMLInputElement>(null);
-	useEffect(() => {
-		const strip = dayRef.current?.closest("fieldset");
-		if (strip && followsMove(strip, selected)) {
-			dayRef.current?.focus();
-		}
-	}, [selected]);
-	return dayRef;
+interface StepProps {
+	labels: WeekStripProps["labels"];
+	/** The day that a button moved to, for screen readers. Keys move the focus, which tells the day by itself. */
+	reached: string | undefined;
+	onStep: (days: number) => void;
+}
+
+const weekButtons = ({ labels: { nextWeek, previousWeek }, onStep, reached }: StepProps) => {
+	if (previousWeek === undefined || nextWeek === undefined) {
+		return undefined;
+	}
+	const step = (label: string, days: number) => (
+		<IconButton
+			aria-label={label}
+			variant="quiet"
+			onClick={() => {
+				onStep(days);
+			}}
+		>
+			<span aria-hidden="true" className="baui-chevron" data-toward={days < 0 ? "start" : "end"} />
+		</IconButton>
+	);
+	return (
+		<div className="baui-week-steps">
+			{step(previousWeek, -7)}
+			{step(nextWeek, 7)}
+			<VisuallyHidden>
+				<output>{reached}</output>
+			</VisuallyHidden>
+		</div>
+	);
 };
 
 /**
@@ -119,18 +149,8 @@ const WeekStrip = ({
 	const today = dayOf(now ?? clock);
 	const [value, select] = useControlled(date, () => defaultDate ?? today, onDateChange);
 	const selected = dayOf(value);
-	const dayRef = useFollowKeys(selected);
-	const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
-		const rtl = event.currentTarget.matches(":dir(rtl)");
-		const next = shortcut(event)
-			? undefined
-			: moveStripDay(event.currentTarget.value, event.key, { rtl, weekStartsOn });
-		pendMove(event.currentTarget.closest("fieldset"), next);
-		if (next !== undefined) {
-			event.preventDefault();
-			select(next);
-		}
-	};
+	const [reached, setReached] = useState<string>();
+	const { dayRef, onKey } = useWeekKeys({ select, selected, weekStartsOn });
 	const placed = placeEvents(events);
 	const format = names(lang);
 	const first = startOfWeek(selected, weekStartsOn);
@@ -155,6 +175,15 @@ const WeekStrip = ({
 					});
 				})}
 			</div>
+			{weekButtons({
+				labels,
+				onStep: (days) => {
+					const next = addDays(selected, days);
+					setReached(format.full.format(wallClock(next)));
+					select(next);
+				},
+				reached,
+			})}
 		</fieldset>
 	);
 };
