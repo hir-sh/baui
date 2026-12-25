@@ -1,9 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 import { childEnv } from "./app.ts";
 import { agentArguments, type AgentConfig, summarizeTranscript } from "./transcript.ts";
+
+/** Stops what the agent left running in the app, such as a dev server that would keep its port and slow down later runs. */
+export const stopLeftovers = (cwd: string) => spawnSync("pkill", ["-f", `${resolve(cwd)}/node_modules/`]);
 
 // Run the agent headless in the app. Only the app's own project settings and skills apply.
 export const runAgent = (cwd: string, out: string, config: AgentConfig, prompt: string) => {
@@ -18,6 +21,7 @@ export const runAgent = (cwd: string, out: string, config: AgentConfig, prompt: 
 		timeout: 45 * 60 * 1000,
 		stdio: ["ignore", "pipe", "pipe"],
 	});
+	stopLeftovers(cwd);
 	writeFileSync(transcript, run.stdout);
 	if (run.stderr.trim() !== "") {
 		writeFileSync(join(out, "agent-stderr.txt"), run.stderr);
