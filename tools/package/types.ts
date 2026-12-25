@@ -15,10 +15,15 @@ interface Probe {
 	uses: { alias: string; text: string }[];
 }
 
-const compatible = (checker: ts.TypeChecker, old: ts.Type, next: ts.Type) =>
-	checker.isTypeAssignableTo(old, next) &&
-	checker.isTypeAssignableTo(next, old) &&
-	old.getProperties().every((property) => next.getProperty(property.name) !== undefined);
+// Compares lists of names, because TypeScript cannot look up `[Symbol.iterator]` by the name it lists. Text has that one.
+const compatible = (checker: ts.TypeChecker, old: ts.Type, next: ts.Type) => {
+	const names = new Set(next.getProperties().map(({ name }) => name));
+	return (
+		checker.isTypeAssignableTo(old, next) &&
+		checker.isTypeAssignableTo(next, old) &&
+		old.getProperties().every(({ name }) => names.has(name))
+	);
+};
 
 const declarationOf = ({ target }: Exported) =>
 	target.declarations?.find((node) => ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node));
