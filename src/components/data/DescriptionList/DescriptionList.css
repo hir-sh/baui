@@ -40,9 +40,14 @@
 
 		&::after {
 			position: absolute;
-			inset: calc(-1 * var(--baui-space-10)) 0;
+			inset: calc((1lh - var(--baui-space-44)) / 2) 0;
 			content: "";
 		}
+	}
+
+	/* Two links in a row, such as two phone numbers, stand as far apart as their press areas are high. */
+	& dd:where(:has(> .baui-link) + :has(> .baui-link)) {
+		margin-block-start: calc(var(--baui-space-44) - 1lh - var(--baui-space-2));
 	}
 
 	@container (inline-size >= 28rem) {
