@@ -77,6 +77,23 @@ test("a text link turns the field focus color on hover without a fill, unlike a 
 	await expect(text).toHaveCSS("color", ink);
 });
 
+test("a link on two lines follows the text around it", async ({ colorScheme, page }) => {
+	const text = "Order from Christopherson";
+	const linkIn = (align: "center" | "start") =>
+		h("div", { key: align, style: { inlineSize: "9rem", textAlign: align } }, h(Link, { href: `#${align}` }, text));
+	await openUI(page, h("div", null, linkIn("start"), linkIn("center")), colorScheme);
+	const gaps = await page.getByRole("link").evaluateAll((links) =>
+		links.map((link) => {
+			const range = document.createRange();
+			range.selectNodeContents(link);
+			const [first, second] = Array.from(range.getClientRects(), ({ left }) => left);
+			return Math.abs((first ?? 0) - (second ?? 0));
+		}),
+	);
+	expect(gaps[0], "Both lines start at the edge").toBeLessThanOrEqual(1);
+	expect(gaps[1], "The shorter line stands in the middle").toBeGreaterThan(8);
+});
+
 for (const dir of ["ltr", "rtl"]) {
 	test(`${dir} panel links keep the arrow beside their label at 200% text`, async ({ colorScheme, page }) => {
 		const arrowIcon = h("svg", { "aria-hidden": true, className: "baui-icon", viewBox: "0 0 24 24" });
