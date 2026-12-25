@@ -3,6 +3,7 @@
 	justify-content: start;
 	padding-inline: 0;
 	color: var(--baui-ink);
+	text-align: inherit;
 	text-decoration: underline;
 	text-underline-offset: var(--baui-space-3);
 	background: transparent;
