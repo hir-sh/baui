@@ -14,7 +14,9 @@ const order = (path: string) => {
 	}
 	return name === "NavbarLink.css" ? "1" : name;
 };
-const styles = [...themes, ...files("components/**/*.css").sort((a, b) => order(a).localeCompare(order(b), "en"))];
+const components = files("components/**/*.css").sort((a, b) => order(a).localeCompare(order(b), "en"));
+// Print takes back what the components set for the screen, so it comes last.
+const styles = [...themes, ...components, "shared/print.css"];
 
 export const libraryCSS = () => `@layer baui {\n${styles.map(read).join("\n")}\n}`;
 export const imports = styles.map((path) => `@import "./${path}" layer(baui);`).join("\n");

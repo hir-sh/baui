@@ -74,14 +74,14 @@
 		overflow-wrap: break-word;
 	}
 
-	@container (width < 44rem) {
+	@container baui-table (width < 44rem) {
 		.baui-table[data-compact="controls"] & {
 			overflow-wrap: anywhere;
 		}
 	}
 
 	@media (width < 39rem) {
-		@container (15.5rem <= width < 44rem) {
+		@container baui-table (15.5rem <= width < 44rem) {
 			.baui-table:is([data-compact="true"], [data-compact="controls"]) & {
 				padding: var(--baui-badge-compact-pad);
 				font-size: var(--baui-badge-compact-text);

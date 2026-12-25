@@ -112,6 +112,7 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 - **Your CSS wins.** All BAUI styles live in the `baui` cascade layer, so any unlayered rule in your app overrides them.
 - **Token references.** `tokens` maps each token name to its `var()` reference for inline styles, and it resolves in the current theme.
 - **Page color.** `Theme` paints the page in `--baui-canvas`, a light gray. Panels, secondary buttons and gray badges are white on it, and in a panel those buttons and badges are gray. If your page is white, set `--baui-raised` to `var(--baui-soft)` on `Theme`.
+- **Print.** Every page prints in light colors, also in the dark theme. Navigation, buttons and toasts stay out, a panel moves to the next page before it breaks, and a table shows all its columns and repeats its header. Dark colors that you set yourself print too, so put them into `@media not print`.
 - **Fonts.** Forma uses [DM Sans](https://fonts.google.com/specimen/DM+Sans). BAUI does not bundle it: load it yourself, for example with `@fontsource-variable/dm-sans` or `@fontsource/dm-sans`, or set `--baui-body-font`. Without it, text falls back to the system font.
 - **Locale.** Pass translated copy, including accessible names, and format dates and amounts with `Intl`. Every component has an Arabic right-to-left story in Storybook.
 

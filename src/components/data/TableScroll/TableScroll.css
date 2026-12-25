@@ -1,7 +1,7 @@
 .baui-table-scroll {
 	position: relative;
 	min-inline-size: 0;
-	container-type: inline-size;
+	container: baui-table / inline-size;
 	overflow-x: auto;
 	isolation: isolate;
 
@@ -135,7 +135,7 @@
 	}
 }
 
-@container (width < 44rem) {
+@container baui-table (width < 44rem) {
 	/* Another column takes a line of its own in the record. A value too long for the space beside its name goes below it. Text with markup in it becomes several parts, a word space apart. */
 	.baui-table :where(tbody, tfoot) [data-cell="field"]:where(:not([hidden], tfoot > tr > :empty)) {
 		display: var(--baui-table-field, table-cell);
@@ -167,7 +167,7 @@
 }
 
 /* A first column of checkboxes keeps the next column too. A cell across several columns scrolls along. With large text on a phone a kept column would cover the others, so all of them scroll. */
-@container (width >= 14em) {
+@container baui-table (width >= 14em) {
 	:where(.baui-table-scroll:is([data-sticky-column="first"], [data-sticky-column="both"]))
 		> .baui-table
 		> :where(*)
@@ -226,7 +226,7 @@
 }
 
 /* The controls above records wrap to as many as three lines. What gets focus in a record scrolls clear of all three. */
-@container (width < 44rem) {
+@container baui-table (width < 44rem) {
 	:where(.baui-table-scroll[data-sticky-header]) > .baui-table[data-compact="controls"] {
 		& :where(tbody, tfoot) :where(a, button, input, select, textarea, summary, [tabindex]) {
 			scroll-margin-block-start: calc(2.5 * var(--baui-target));
