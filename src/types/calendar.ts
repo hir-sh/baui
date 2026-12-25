@@ -30,8 +30,23 @@ export interface CalendarEvent {
 	category: string;
 }
 
-/** Period the calendar shows: a month grid, or one day as a timeline under a week strip. */
-export type CalendarView = "month" | "day";
+/** Period the calendar shows: a month grid, a week by the hour, or one day as a timeline under a week strip. */
+export type CalendarView = "month" | "week" | "day";
+
+interface CalendarViewLabels {
+	/** Name of the view switch, such as "View". */
+	name: string;
+	month: string;
+	/** Offers the week view. Set previousWeek and nextWeek with it. */
+	week?: string | undefined;
+	day: string;
+	/** Names of the step buttons in the week view, such as "Previous week". */
+	previousWeek?: string | undefined;
+	nextWeek?: string | undefined;
+	/** Names of the step buttons in the day view, such as "Previous day". */
+	previousDay: string;
+	nextDay: string;
+}
 
 export interface EventCalendarLabels {
 	/** Name of the button that shows the previous period, such as "Previous month". */
@@ -50,11 +65,11 @@ export interface EventCalendarLabels {
 	more: (count: number) => string;
 	/** Count added to each day's accessible name, such as "3 events". Format and pluralize the count. */
 	events: (count: number) => string;
-	/** Text of the day list button that calls onSlotSelect. Required to show that button. */
+	/** Text of the button that calls onSlotSelect. Required to show that button and to press free hours in the week view. */
 	newEvent?: string | undefined;
-	/** View switch name and options, such as "View", "Month" and "Day", and the day view's step buttons. Required to show the switch. */
-	views?: { name: string; month: string; day: string; previousDay: string; nextDay: string } | undefined;
-	/** Text of the current-time line in the day view, such as "Now, 20:50". Defaults to the time alone. */
+	/** View switch name and options, such as "View", "Month", "Week" and "Day", and the step buttons of the week and the day view. Required to show the switch. */
+	views?: CalendarViewLabels | undefined;
+	/** Text of the current-time line in the day and the week view, such as "Now, 20:50". Defaults to the time alone. */
 	now?: ((time: string) => string) | undefined;
 }
 
@@ -63,7 +78,7 @@ export interface CalendarSlot {
 	start: string;
 	/** Exclusive end in the same format. */
 	end: string;
-	/** True when the slot is a whole day. */
+	/** True when the slot is a whole day. In the week view a click on an hour gives that hour instead. */
 	allDay: boolean;
 }
 

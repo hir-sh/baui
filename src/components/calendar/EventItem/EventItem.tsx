@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import VisuallyHidden from "@/components/foundations/VisuallyHidden";
 import type { CalendarCategory, CalendarEvent, EventActions } from "@/types/calendar";
@@ -12,6 +12,8 @@ type EventItemProps = EventActions & {
 	time?: string | undefined;
 	/** Show a tinted card with the icon, title and category, as in the day timeline. */
 	card?: boolean | undefined;
+	/** Where the item stands among the hours of a week. */
+	style?: CSSProperties | undefined;
 	tabIndex?: number | undefined;
 };
 
@@ -70,7 +72,7 @@ const variantOf = ({ card, time }: EventItemProps) => {
 const EventItem = (props: EventItemProps) => {
 	const variant = variantOf(props);
 	return (
-		<li className="baui-event" data-tone={props.category?.tone} data-variant={variant}>
+		<li className="baui-event" data-tone={props.category?.tone} data-variant={variant} style={props.style}>
 			{wrap(props)(
 				<>
 					<span aria-hidden="true">

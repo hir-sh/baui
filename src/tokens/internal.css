@@ -71,6 +71,10 @@
 	/* Dialogs and drawers: 24px on a phone, else 32px. Large text on a phone needs the width more than the frame does. */
 	--baui-dialog-pad: min(clamp(1.25rem, 6.2vw, 2rem), 7.5vw);
 
+	/* The height of an hour in a week, and the first hour that shows. The calendar sets that one. */
+	--baui-week-hour: 3.5rem;
+	--baui-week-first: 8;
+
 	/* The check in a box or a picked chip. */
 	--baui-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg>");
 

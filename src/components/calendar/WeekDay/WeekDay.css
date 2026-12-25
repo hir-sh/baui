@@ -1,0 +1,249 @@
+/* A day in the list of a week. In a wide week it is a column by the hour, see below. */
+.baui-week-column {
+	display: grid;
+
+	& > ul {
+		display: grid;
+		gap: var(--baui-space-8);
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+
+	& > .baui-heading {
+		grid-row: 1;
+		margin: 0;
+		font-size: var(--baui-day-text);
+		font-weight: var(--baui-weight-560);
+		letter-spacing: 0;
+	}
+}
+
+.baui-week-date {
+	display: block;
+	padding: 0;
+	font: inherit;
+	font-variant-numeric: tabular-nums;
+	color: inherit;
+	overflow-wrap: normal;
+	background: transparent;
+	border: 0;
+	border-radius: var(--baui-day-radius);
+
+	& > [aria-hidden] {
+		display: flex;
+		gap: var(--baui-space-4);
+		align-items: center;
+		justify-content: center;
+		min-block-size: var(--baui-space-44);
+
+		& > :first-child {
+			color: var(--baui-mute);
+		}
+	}
+
+	&:is(button) {
+		cursor: pointer;
+
+		@media (hover: hover) {
+			&:where(:not([aria-current])):hover .baui-day-number {
+				background: var(--baui-pressed);
+			}
+		}
+	}
+}
+
+.baui-week-free {
+	display: grid;
+	padding: 0;
+	color: inherit;
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	border-radius: var(--baui-day-radius);
+}
+
+/* The width counts in letters, so large text keeps the list. */
+@container baui-calendar (inline-size < 38em) {
+	/* The date and the button for a new event share a row, with a word in between on a day without events. */
+	.baui-week-column {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		row-gap: var(--baui-space-4);
+		align-items: center;
+
+		& > ul {
+			grid-column: 1 / -1;
+
+			& + ul {
+				margin-block-start: var(--baui-space-4);
+			}
+		}
+
+		& > .baui-text {
+			margin-inline: var(--baui-space-12);
+			font-size: var(--baui-text-md);
+
+			@container baui-calendar (inline-size < 15em) {
+				grid-column: 1 / -1;
+				margin-inline: 0;
+			}
+		}
+	}
+
+	/* It hangs over the edge, so its symbol lines up with the events below. */
+	.baui-week-free {
+		grid-row: 1;
+		grid-column: 3;
+		place-items: center;
+		inline-size: var(--baui-space-44);
+		block-size: var(--baui-space-44);
+		margin-inline-end: calc(-1 * var(--baui-space-10));
+		border-radius: var(--baui-pill);
+
+		/* The boxes of the hours. */
+		& > :empty {
+			display: none;
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				background: var(--baui-hover);
+			}
+		}
+	}
+}
+
+/* The numbers of hours come from the components. */
+@container baui-calendar (inline-size >= 38em) {
+	.baui-week-column {
+		grid-template-rows: subgrid;
+		grid-template-columns: minmax(0, 1fr);
+		grid-row: 1 / -1;
+		background: var(--baui-soft);
+		border-radius: var(--baui-day-radius);
+		corner-shape: var(--baui-card-shape);
+
+		& > .baui-text {
+			display: none;
+		}
+
+		/* The events of a day lie over its free hours, which stay open to presses between them. */
+		& > ul {
+			z-index: 1;
+			display: block;
+			grid-area: 2 / 1;
+			padding: 0 var(--baui-space-2) var(--baui-space-6);
+			pointer-events: none;
+		}
+
+		& > [data-hours] {
+			position: relative;
+			grid-row: 3;
+			padding: 0;
+			margin-inline: var(--baui-space-2);
+		}
+	}
+
+	.baui-week-date {
+		inline-size: 100%;
+		outline-offset: calc(-1 * var(--baui-space-3));
+	}
+
+	/* A little of the day shows around each event. It has its title and, with enough room, the time. */
+	.baui-week-column .baui-event {
+		padding: var(--baui-space-1);
+		font-size: var(--baui-event-text);
+
+		& > * {
+			align-content: start;
+			block-size: 100%;
+			padding: var(--baui-space-5) var(--baui-space-6);
+			overflow: hidden;
+			line-height: var(--baui-tight);
+			pointer-events: auto;
+			border-radius: var(--baui-event-radius);
+		}
+
+		& .baui-event-text,
+		& .baui-event-text > * {
+			gap: 0;
+			font-size: inherit;
+		}
+
+		& .baui-event-mark,
+		& .baui-event-text > * > * + * {
+			display: none;
+		}
+
+		/* Whole lines only. */
+		& .baui-event-text {
+			max-block-size: max(1lh, round(down, 100%, 1lh));
+			overflow: hidden;
+			hyphens: auto;
+		}
+	}
+
+	/* An event of the whole day has only its title. */
+	.baui-week-column > ul:not([data-hours]) .baui-event-text > * + * {
+		display: none;
+	}
+
+	.baui-week-column > [data-hours] > li {
+		--baui-week-from: 0;
+		--baui-week-length: 1;
+		--baui-week-lane: 0;
+		--baui-week-span: 1;
+		position: absolute;
+		inset-block-start: calc((var(--baui-week-from) - var(--baui-week-first)) * var(--baui-week-hour));
+		inset-inline-start: calc(var(--baui-week-lane) * 100%);
+		inline-size: calc(var(--baui-week-span) * 100%);
+	}
+
+	.baui-week-column > [data-hours] > .baui-event {
+		block-size: calc(var(--baui-week-length) * var(--baui-week-hour));
+		container-type: size;
+	}
+
+	/* The current time is only a dot and a line here. Screen readers still read its text. */
+	.baui-week-column .baui-day-now {
+		translate: 0 -50%;
+
+		& > time {
+			gap: 0;
+			font-size: 0;
+		}
+	}
+
+	/* Positioned, so its focus ring lies over the lines of the hours. */
+	.baui-week-free {
+		position: relative;
+		grid-area: 2 / 1 / -1;
+		grid-auto-rows: var(--baui-week-hour);
+		align-content: end;
+		outline-offset: calc(-1 * var(--baui-space-3));
+
+		& > .baui-icon {
+			display: none;
+		}
+
+		@media (hover: hover) {
+			& > :empty:hover {
+				background: var(--baui-hover);
+				border-radius: var(--baui-event-radius);
+			}
+		}
+	}
+}
+
+/* A short event has one line. */
+@container (block-size < 3em) {
+	.baui-week-column .baui-event-text > * + * {
+		display: none;
+	}
+
+	.baui-week-column .baui-event-text > :first-child {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}

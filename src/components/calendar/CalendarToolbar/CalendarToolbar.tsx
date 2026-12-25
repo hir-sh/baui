@@ -25,14 +25,25 @@ const viewSwitch = ({ labels: { views }, onViewChange, view }: SwitchProps) =>
 			aria-label={views.name}
 			options={[
 				{ value: "day", label: views.day },
+				...(views.week === undefined ? [] : [{ value: "week", label: views.week }]),
 				{ value: "month", label: views.month },
 			]}
 			value={view}
 			onValueChange={(next) => {
-				onViewChange(next === "day" ? "day" : "month");
+				onViewChange(next === "day" || next === "week" ? next : "month");
 			}}
 		/>
 	);
+
+// Names of the step buttons. The month's are the general ones.
+const stepsOf = ({ next, previous, views }: CalendarToolbarProps["labels"], view: CalendarView) => {
+	const names = {
+		day: [views?.previousDay, views?.nextDay],
+		week: [views?.previousWeek, views?.nextWeek],
+		month: [],
+	}[view];
+	return [names[0] ?? previous, names[1] ?? next] as const;
+};
 
 /** Period title with previous, today and next buttons, a view switch and caller actions. */
 const CalendarToolbar = ({
@@ -45,7 +56,7 @@ const CalendarToolbar = ({
 	titleId,
 	view,
 }: CalendarToolbarProps) => {
-	const day = view === "day" ? labels.views : undefined;
+	const [previous, next] = stepsOf(labels, view);
 	return (
 		<header className="baui-calendar-toolbar">
 			<Heading aria-live="polite" id={titleId} level={level}>
@@ -62,7 +73,7 @@ const CalendarToolbar = ({
 				</Button>
 				<div>
 					<IconButton
-						aria-label={day?.previousDay ?? labels.previous}
+						aria-label={previous}
 						variant="quiet"
 						onClick={() => {
 							onMove(-1);
@@ -71,7 +82,7 @@ const CalendarToolbar = ({
 						<span aria-hidden="true" className="baui-chevron" data-toward="start" />
 					</IconButton>
 					<IconButton
-						aria-label={day?.nextDay ?? labels.next}
+						aria-label={next}
 						variant="quiet"
 						onClick={() => {
 							onMove(1);

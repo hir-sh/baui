@@ -4263,9 +4263,9 @@
 		{
 			"name": "EventCalendar",
 			"runtime": true,
-			"description": "Calendar of typed events with a category filter, a month grid with day lists, a day timeline and keyboard\nnavigation.",
+			"description": "Calendar of typed events with a category filter, a month grid with day lists, a week by the hour, a day timeline and\nkeyboard navigation.",
 			"usage": {
-				"use": "Appointments, deliveries and other dates to plan, seen by month or day.",
+				"use": "Appointments, deliveries and other dates to plan, seen by month, week or day.",
 				"instead": [
 					{
 						"name": "Calendar",
@@ -4442,19 +4442,19 @@
 							"name": "newEvent",
 							"optional": true,
 							"type": "string | undefined",
-							"description": "Text of the day list button that calls onSlotSelect. Required to show that button."
+							"description": "Text of the button that calls onSlotSelect. Required to show that button and to press free hours in the week view."
 						},
 						{
 							"name": "views",
 							"optional": true,
-							"type": "{ name: string; month: string; day: string; previousDay: string; nextDay: string; } | undefined",
-							"description": "View switch name and options, such as \"View\", \"Month\" and \"Day\", and the day view's step buttons. Required to show the switch."
+							"type": "CalendarViewLabels | undefined",
+							"description": "View switch name and options, such as \"View\", \"Month\", \"Week\" and \"Day\", and the step buttons of the week and the day view. Required to show the switch."
 						},
 						{
 							"name": "now",
 							"optional": true,
 							"type": "((time: string) => string) | undefined",
-							"description": "Text of the current-time line in the day view, such as \"Now, 20:50\". Defaults to the time alone."
+							"description": "Text of the current-time line in the day and the week view, such as \"Now, 20:50\". Defaults to the time alone."
 						}
 					]
 				},
@@ -4480,13 +4480,13 @@
 					"name": "view",
 					"optional": true,
 					"type": "CalendarView | undefined",
-					"description": "Period to show. The day view lists one day as a timeline under a week strip. Name its step buttons with labels.views."
+					"description": "Period to show. The week view has a column by the hour for each day, or a list of days when there is little room. The day view lists one day as a timeline under a week strip. Name their step buttons with labels.views."
 				},
 				{
 					"name": "defaultView",
 					"optional": true,
 					"type": "CalendarView | undefined",
-					"description": "Initial view when view is not controlled. Defaults to month. A day view needs labels.views to name its step buttons."
+					"description": "Initial view when view is not controlled. Defaults to month. A week or day view needs labels.views to name its step buttons."
 				},
 				{
 					"name": "onViewChange",
@@ -4543,10 +4543,16 @@
 					"description": "Rows of events in a month view day, counting the overflow control. At least 2."
 				},
 				{
+					"name": "hours",
+					"optional": true,
+					"type": "readonly [first: number, last: number] | undefined",
+					"description": "First and last hour that the week view always shows, from 0 to 24. Defaults to 8 and 18. Events and the current time add earlier and later ones."
+				},
+				{
 					"name": "onSlotSelect",
 					"optional": true,
 					"type": "((slot: CalendarSlot) => void) | undefined",
-					"description": "Called from a day's list to create an event on that day. Needs labels.newEvent."
+					"description": "Called to create an event: from a day's list for that day, in the week view also for a free hour. Needs labels.newEvent."
 				}
 			],
 			"native": [

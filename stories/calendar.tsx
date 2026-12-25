@@ -96,7 +96,16 @@ export const calendarLabels = {
 	newEvent: "Plan a post",
 	more: (count: number) => `+${String(count)} more`,
 	events: (count: number) => (count === 1 ? "1 event" : `${String(count)} events`),
-	views: { name: "View", day: "Day", month: "Month", previousDay: "Previous day", nextDay: "Next day" },
+	views: {
+		name: "View",
+		day: "Day",
+		week: "Week",
+		month: "Month",
+		previousDay: "Previous day",
+		nextDay: "Next day",
+		previousWeek: "Previous week",
+		nextWeek: "Next week",
+	},
 	now: (time: string) => `Now, ${time}`,
 };
 
@@ -135,7 +144,16 @@ export const arabicLabels = {
 	newEvent: "خطط لمنشور",
 	more: (count: number) => `+${arabicCount(count)} أخرى`,
 	events: (count: number) => `${arabicCount(count)} أحداث`,
-	views: { name: "طريقة العرض", day: "يوم", month: "شهر", previousDay: "اليوم السابق", nextDay: "اليوم التالي" },
+	views: {
+		name: "طريقة العرض",
+		day: "يوم",
+		week: "أسبوع",
+		month: "شهر",
+		previousDay: "اليوم السابق",
+		nextDay: "اليوم التالي",
+		previousWeek: "الأسبوع السابق",
+		nextWeek: "الأسبوع التالي",
+	},
 	now: (time: string) => `الآن، ${time}`,
 };
 

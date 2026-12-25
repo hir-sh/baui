@@ -1,7 +1,7 @@
 import { type ComponentPropsWithRef, type ReactNode, useId } from "react";
 
 import IconButton from "@/components/actions/IconButton";
-import { addMonths, dateFormat, monthWeeks, weekdayNames } from "@/shared/calendarDates";
+import { addMonths, dateFormat, monthWeeks, weekdayNames } from "@/shared/calendar/dates";
 import { classes } from "@/shared/classes";
 
 import { type DateRange, nextRange, placeOf, rangeOf, type Selection } from "./range";

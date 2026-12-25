@@ -3,7 +3,7 @@ import { userEvent } from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 
 import EventCalendar from "@/components/calendar/EventCalendar";
-import { eventsOn, placeEvents } from "@/shared/calendarEvents";
+import { eventsOn, placeEvents } from "@/shared/calendar/events";
 import type { CalendarEvent } from "@/types/calendar";
 
 import DayTimeline from "./DayTimeline";
