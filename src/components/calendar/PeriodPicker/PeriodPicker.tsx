@@ -12,7 +12,8 @@ import { type Period, type PeriodDates, periodDates } from "@/shared/calendar/pe
 import { classes } from "@/shared/classes";
 import { check } from "@/shared/glyphs";
 
-interface PeriodChoice {
+/** One preset in the list of a PeriodPicker. */
+export interface PeriodChoice {
 	/** A name that periodDates turns into dates, such as "last-30-days", or one of your own. */
 	value: string;
 	/** Visible text, such as "Last 30 days". */

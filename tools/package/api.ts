@@ -58,7 +58,11 @@ const parts = (type: ts.Type) => {
 const catalogEntry = (item: Api[number], checker: ts.TypeChecker, directory: string) => {
 	const { name, target, type, value } = item;
 	const flags: ts.TypeFormatFlags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias;
-	const describe = (symbol: ts.Symbol) => ts.displayPartsToString(symbol.getDocumentationComment(checker));
+	// A prop that redeclares a native one also has the comment from React's types, which says less than its own.
+	const describe = (symbol: ts.Symbol) =>
+		ts
+			.displayPartsToString(symbol.getDocumentationComment(checker))
+			.replace(/^Defines a string value that labels the current element\.\n(?=\S)/u, "");
 	const field = (prop: ts.Symbol, location?: ts.Node) => ({
 		name: prop.name,
 		optional: (prop.flags & ts.SymbolFlags.Optional) !== 0,

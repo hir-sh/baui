@@ -5,7 +5,8 @@ import { useControlled } from "@/hooks/useControlled";
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
 
-interface MenuOption {
+/** One value to choose in a MenuGroup. */
+export interface MenuOption {
 	value: string;
 	label: ReactNode;
 	disabled?: boolean;

@@ -2,9 +2,13 @@ import { type ColumnChoice, type Placed, shownColumns } from "./columns";
 
 type Value = number | string | null | undefined;
 
-interface CsvColumn<Row> extends Placed {
+/** A column of a CSV file. The columns of a DataGrid fit as they are. */
+export interface CsvColumn<Row> extends Placed {
+	/** Text of the first line. */
 	header: string;
+	/** What the cell holds. */
 	value?: ((row: Row) => Value) | undefined;
+	/** What the file holds when that differs from value. Pass false to leave the column out. */
 	csv?: ((row: Row) => Value) | false | undefined;
 }
 

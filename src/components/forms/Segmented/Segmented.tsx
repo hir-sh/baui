@@ -4,7 +4,8 @@ import Radio from "@/components/forms/Radio";
 import { classes } from "@/shared/classes";
 import { groupRole } from "@/shared/content";
 
-interface Segment {
+/** One choice in a Segmented control. */
+export interface Segment {
 	value: string;
 	label: ReactNode;
 	disabled?: boolean;

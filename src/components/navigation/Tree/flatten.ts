@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+/** One item of a Tree with the items inside it. */
 export interface TreeItem {
 	/** Unique, stable value reported by onValueChange and onExpandedChange. */
 	id: string;

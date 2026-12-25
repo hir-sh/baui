@@ -3,18 +3,23 @@ export { default as CopyButton } from "./components/actions/CopyButton";
 export { default as IconButton } from "./components/actions/IconButton";
 export { default as Link } from "./components/actions/Link";
 export { default as Menu } from "./components/actions/Menu";
+export type { MenuOption } from "./components/actions/MenuGroup";
 export { default as MenuGroup } from "./components/actions/MenuGroup";
 export { default as MenuItem } from "./components/actions/MenuItem";
 export { default as MenuLink } from "./components/actions/MenuLink";
 export { default as Toolbar } from "./components/actions/Toolbar";
 export { default as EventCalendar } from "./components/calendar/EventCalendar";
+export type { PeriodChoice } from "./components/calendar/PeriodPicker";
 export { default as PeriodPicker } from "./components/calendar/PeriodPicker";
 export { default as WeekStrip } from "./components/calendar/WeekStrip";
+export type { BreakdownItem } from "./components/charts/Breakdown";
 export { default as Breakdown } from "./components/charts/Breakdown";
 export { default as Chart } from "./components/charts/Chart";
 export { default as ChartLegend } from "./components/charts/ChartLegend";
+export type { HeatmapRow } from "./components/charts/Heatmap";
 export { default as Heatmap } from "./components/charts/Heatmap";
 export { default as Sparkline } from "./components/charts/Sparkline";
+export type { StatusMark } from "./components/charts/StatusHistory";
 export { default as StatusHistory } from "./components/charts/StatusHistory";
 export { default as Badge } from "./components/data/Badge";
 export { default as Calendar } from "./components/data/Calendar";
@@ -51,10 +56,12 @@ export { default as Combobox } from "./components/forms/Combobox";
 export { default as Field } from "./components/forms/Field";
 export { default as FieldGroup } from "./components/forms/FieldGroup";
 export { default as FileUpload } from "./components/forms/FileUpload";
+export type { AppliedFilter } from "./components/forms/FilterBar";
 export { default as FilterBar } from "./components/forms/FilterBar";
 export { default as Input } from "./components/forms/Input";
 export { default as Radio } from "./components/forms/Radio";
 export { default as Rating } from "./components/forms/Rating";
+export type { Segment } from "./components/forms/Segmented";
 export { default as Segmented } from "./components/forms/Segmented";
 export { default as Select } from "./components/forms/Select";
 export { default as Suggestions } from "./components/forms/Suggestions";
@@ -99,6 +106,7 @@ export { default as InboxStepLink } from "./components/messaging/InboxStepLink";
 export { default as InboxThread } from "./components/messaging/InboxThread";
 export { default as Breadcrumb } from "./components/navigation/Breadcrumb";
 export { default as BreadcrumbItem } from "./components/navigation/BreadcrumbItem";
+export type { CommandGroup, CommandItem } from "./components/navigation/CommandPalette";
 export { default as CommandPalette } from "./components/navigation/CommandPalette";
 export { default as Navbar } from "./components/navigation/Navbar";
 export { default as NavbarLink } from "./components/navigation/NavbarLink";
@@ -110,15 +118,26 @@ export { default as SidebarLink } from "./components/navigation/SidebarLink";
 export { default as SkipLink } from "./components/navigation/SkipLink";
 export { default as Step } from "./components/navigation/Step";
 export { default as Stepper } from "./components/navigation/Stepper";
+export type { TabItem } from "./components/navigation/Tabs";
 export { default as Tabs } from "./components/navigation/Tabs";
+export type { TreeItem } from "./components/navigation/Tree";
 export { default as Tree } from "./components/navigation/Tree";
 export type { Period, PeriodDates, PeriodPreset } from "./shared/calendar/periods";
 export { periodDates } from "./shared/calendar/periods";
-export type { CsvOptions } from "./shared/grid/csv";
+export type { ChartSeries } from "./shared/charts/series";
+export type { CsvColumn, CsvOptions } from "./shared/grid/csv";
 export { createCsv, csvHref } from "./shared/grid/csv";
 export type { ToastMessage, ToastOptions, Toasts } from "./shared/toasts";
 export { createToasts } from "./shared/toasts";
+export type { MessageTone, ToneName } from "./shared/tones";
 export { tokens } from "./tokens";
+export type {
+	CalendarCategory,
+	CalendarEvent,
+	CalendarSlot,
+	CalendarView,
+	EventCalendarLabels,
+} from "./types/calendar";
 export type {
 	DataGridColumn,
 	DataGridColumnLabels,

@@ -26,3 +26,16 @@ it("points only to other components that exist, one in each note", () => {
 	);
 	expect(wrong).toEqual([]);
 });
+
+it("exports the type of every list that people pass in", () => {
+	const all = new Set(catalog.exports.map((entry) => entry.name));
+	const missing = shown.flatMap((entry) =>
+		entry.properties.flatMap((prop) =>
+			[...prop.type.matchAll(/readonly ([A-Z]\w+)(?:<\w+>)?\[\]/gu)]
+				.map(([, name = ""]) => name)
+				.filter((name) => name !== "Row" && !all.has(name))
+				.map((name) => `${name} of ${entry.name}.${prop.name}`),
+		),
+	);
+	expect(missing, "Export the type from src/index.ts, so apps can keep their data in a file of its own.").toEqual([]);
+});

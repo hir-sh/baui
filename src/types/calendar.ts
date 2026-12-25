@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 type CalendarTone =
 	"blue" | "sky" | "mint" | "green" | "lime" | "yellow" | "amber" | "peach" | "pink" | "red" | "lavender";
 
+/** A kind of event with its color, such as deliveries, or the appointments of one person. */
 export interface CalendarCategory {
 	/** Stable key that events reference in their category field. */
 	id: string;
@@ -15,6 +16,7 @@ export interface CalendarCategory {
 	icon?: ReactNode;
 }
 
+/** One entry of an EventCalendar or a WeekStrip. */
 export interface CalendarEvent {
 	/** Unique key for the event. */
 	id: string;
@@ -48,6 +50,7 @@ interface CalendarViewLabels {
 	nextDay: string;
 }
 
+/** The words of an EventCalendar. All of them are yours to translate. */
 export interface EventCalendarLabels {
 	/** Name of the button that shows the previous period, such as "Previous month". */
 	previous: string;
@@ -73,6 +76,7 @@ export interface EventCalendarLabels {
 	now?: ((time: string) => string) | undefined;
 }
 
+/** The free time that somebody chose for a new event. */
 export interface CalendarSlot {
 	/** First day or wall-clock time of the selected slot. */
 	start: string;
