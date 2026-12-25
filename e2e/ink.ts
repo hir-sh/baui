@@ -69,6 +69,19 @@ export const inkHeight = async (control: Locator) => {
 	return Math.max(...rows) - Math.min(...rows) + 1;
 };
 
+// The widths of what a control shows between its rounded ends, from left to right, in CSS pixels. Three blank columns
+// part a word from the next one.
+export const inkWidths = async (control: Locator) => {
+	const shot = await shoot(control);
+	const columns = Array.from({ length: shot.width - 32 }, (_, index) => index + 16);
+	const marks = columns.map((x) => (inkRows(shot, x, x + 1).some((y) => y > 8 && y < shot.height - 8) ? "x" : " "));
+	return marks
+		.join("")
+		.trim()
+		.split(/ {3,}/u)
+		.map(({ length }) => length);
+};
+
 // Whether the middle third of a control shows ink between two distances from its end edge, in CSS pixels.
 export const inkNearEnd = async (control: Locator, from: number, to: number) => {
 	const shot = await shoot(control);

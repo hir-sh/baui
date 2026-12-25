@@ -5,8 +5,10 @@ import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
 
+import Popover from "@/components/feedback/Popover";
 import Icon from "@/components/foundations/Icon";
 import Kbd from "@/components/foundations/Kbd";
+import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
 
 import Button from "./Button";
@@ -92,6 +94,25 @@ test("an icon or a shortcut takes its own line before the label breaks at 200% t
 		await enlarge(page, width);
 		expect(await brokenWords(page.locator(".baui-panel")), `Broken at ${String(width)}px`).toEqual([]);
 	}
+});
+
+test("a popover on a small phone gives its buttons room for whole words at 200% text", async ({
+	colorScheme,
+	page,
+}) => {
+	const answers = h(
+		Cluster,
+		null,
+		h(Button, { variant: "secondary" }, "Cancel subscription"),
+		h(Button, null, "Notifications"),
+	);
+	const popover = h(Popover, { "aria-label": "Emails", id: "emails" }, h("p", null, "What changes?"), answers);
+	await openUI(page, h("div", null, h(Button, { popoverTarget: "emails" }, "Edit"), popover), colorScheme);
+	await enlarge(page, 320);
+	await page.getByRole("button", { name: "Edit" }).press("Enter");
+	const panel = page.getByRole("region", { name: "Emails" });
+	await expect(panel).toBeVisible();
+	expect(await brokenWords(panel)).toEqual([]);
 });
 
 test("a button with aria-disabled looks disabled and keeps the focus, a loading one stays in full color", async ({

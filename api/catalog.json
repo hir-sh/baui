@@ -11703,20 +11703,20 @@
 				{
 					"name": "options",
 					"optional": true,
-					"type": "readonly (Choice | Group)[] | undefined",
+					"type": "readonly (Choice | OptionGroup<Choice>)[] | undefined",
 					"description": "Options as data, rendered before any children. An entry with options becomes a labelled group.",
 					"fields": [
 						{
 							"name": "label",
 							"optional": false,
 							"type": "string",
-							"description": ""
+							"description": "Visible heading. Give each group its own."
 						},
 						{
 							"name": "disabled",
 							"optional": true,
 							"type": "boolean | undefined",
-							"description": ""
+							"description": "Show the options but keep people from choosing them."
 						},
 						{
 							"name": "value",

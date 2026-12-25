@@ -1,5 +1,5 @@
 .baui-input {
-	/* The width of a search field's clear button, and the margin that lines its cross up with the padding. */
+	/* The width of a search field's clear button. The margin lines its cross up with the padding. */
 	--baui-clear-size: clamp(var(--baui-space-24), 25%, var(--baui-target));
 	--baui-clear-end: calc((var(--baui-chevron-size) - var(--baui-clear-size)) / 2);
 	max-inline-size: 100%;
@@ -37,6 +37,10 @@
 	border-radius: var(--baui-radius);
 	corner-shape: var(--baui-card-shape);
 
+	@media (prefers-reduced-motion: no-preference) {
+		transition: background-color var(--baui-fast);
+	}
+
 	&::placeholder {
 		color: var(--baui-mute);
 		opacity: 1;
@@ -64,8 +68,8 @@
 		}
 	}
 
-	/* Hover shows the same ring, so the fill tells focus apart. Browsers paint none behind a slider, so its track takes
-	   the ring's color. The select in the list lifts this rule above the clear fill of compact triggers. */
+	/* Hover shows the same ring, so the fill tells focus apart. A slider shows no fill, so its track takes the color of the
+	   ring. The select in the list lifts this rule above the clear fill of compact triggers. */
 	&:is(:focus, select:focus) {
 		accent-color: var(--baui-focus);
 		outline-style: solid;
@@ -75,9 +79,8 @@
 			background-color: var(--baui-invalid-focus-fill, var(--baui-focus-fill));
 		}
 
-		/* Forced colors drop the fill. A field that takes typing shows a caret and gains its ring. The others, and fields
-		   with an error ring, mix some selection color into the canvas. Without their own system colors the browser would
-		   paint a plate behind the text. */
+		/* Forced colors drop the fill. Fields that show no caret, or an error ring, mix some selection color into the canvas.
+		   Without their own system colors the browser would paint a plate behind the text. */
 		@media (forced-colors: active) {
 			&:is(:read-only, [aria-invalid="true"], :user-invalid) {
 				--baui-focus-fill: color-mix(in srgb, Highlight 25%, Canvas);
@@ -99,9 +102,8 @@
 		outline-color: var(--baui-red);
 	}
 
-	/* No system color stands for errors, and Mark is yellow, also on white. So dashes in the text color mark an error, and
-	   on hover and focus the dashes take the color that a valid field's ring has then. The select in the list lifts the
-	   rule above the focus rule. */
+	/* No system color stands for errors, so dashes in the text color mark one. On hover and focus the dashes take the color
+	   that a valid field's ring has then. The select in the list lifts the rule above the focus rule. */
 	@media (forced-colors: active) {
 		outline-color: Highlight;
 		outline-offset: 0;
@@ -118,19 +120,57 @@
 	}
 }
 
-/* These hold several lines. The first one stands as high as the line of a field beside it. */
-.baui-textarea,
-.baui-select {
-	padding-block: max(var(--baui-field-pad), (var(--baui-target) - var(--baui-field-line)) / 2);
-}
-
 .baui-input:is([type="range"], [type="color"]) {
 	padding: var(--baui-space-4);
 }
 
-/* The browser's own button clears a search field. It shows a cross drawn like the shared chevron, in line with the
-   field's padding, and takes presses around it, less far in a narrow field. It fits inside the border of the lowest
-   field. WebKit would draw it paler than the text. Firefox has no button. There Escape clears the field. */
+.baui-input:is([type="date"], [type="datetime-local"], [type="month"], [type="time"], [type="week"]) {
+	/* The browser's own button opens its calendar or clock. A text field with a list keeps the browser's arrow. */
+	&::-webkit-calendar-picker-indicator {
+		inline-size: var(--baui-space-20);
+		block-size: var(--baui-space-20);
+		padding: 0;
+		margin: 0;
+		cursor: pointer;
+		forced-color-adjust: var(--baui-chevron-adjust);
+		background: var(--baui-ink);
+		opacity: 1;
+		mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'/></svg>")
+			center / contain no-repeat;
+	}
+
+	/* An empty date reads muted. CSS sees only the value it starts with, so it keeps the ink from the first change on. */
+	&:where(:not([value]:not([value=""]), :focus, :user-valid, :user-invalid)) {
+		color: var(--baui-mute);
+	}
+
+	/* Chromium lays a date out in the direction of its own language, not the page's, so left and right place the value and
+	   the button. WebKit would turn 10:30 into 30:10, so the text decides about its own order. */
+	&:dir(rtl) {
+		position: relative;
+
+		&::-webkit-datetime-edit {
+			padding-left: var(--baui-space-20);
+			text-align: right;
+		}
+
+		&::-webkit-datetime-edit-fields-wrapper {
+			unicode-bidi: plaintext;
+		}
+
+		&::-webkit-calendar-picker-indicator {
+			position: absolute;
+			left: var(--baui-space-16);
+		}
+	}
+}
+
+.baui-input[type="time"]::-webkit-calendar-picker-indicator {
+	mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.5'/><path d='M12 7v5l3.5 2'/></svg>");
+}
+
+/* The browser's button that clears a search field shows a cross like the shared chevron. It takes presses around it and
+   fits inside the lowest field. WebKit would draw it paler than the text. Firefox has none. There Escape clears. */
 .baui-input::-webkit-search-cancel-button {
 	align-self: center;
 	inline-size: var(--baui-clear-size);
@@ -145,41 +185,7 @@
 		center / var(--baui-chevron-size) no-repeat;
 }
 
-/* The browser's own button opens its calendar or clock. It shows one of the library's icons. A text field with a list has
-   the same button, which keeps the browser's arrow. */
-.baui-input:is(
-		[type="date"],
-		[type="datetime-local"],
-		[type="month"],
-		[type="time"],
-		[type="week"]
-	)::-webkit-calendar-picker-indicator {
-	box-sizing: border-box;
-	inline-size: var(--baui-space-20);
-	block-size: var(--baui-space-20);
-	padding: 0;
-	margin: 0;
-	cursor: pointer;
-	forced-color-adjust: var(--baui-chevron-adjust);
-	background: var(--baui-ink);
-	opacity: 1;
-	mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'/></svg>")
-		center / contain no-repeat;
-}
-
-.baui-input[type="time"]::-webkit-calendar-picker-indicator {
-	mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.5'/><path d='M12 7v5l3.5 2'/></svg>");
-}
-
-/* An empty date reads muted, like a placeholder. CSS sees only the value a date starts with or React sets, so a date
-   keeps the ink from the first change on. */
-.baui-input:is([type="date"], [type="datetime-local"], [type="month"], [type="time"], [type="week"]):where(
-		:not([value]:not([value=""]), :focus, :user-valid, :user-invalid)
-	) {
-	color: var(--baui-mute);
-}
-
-/* The button does nothing in these fields, but WebKit draws it, and an empty one would lose room for its placeholder. */
+/* WebKit draws the button where it does nothing, too, and an empty field would lose room for its placeholder. */
 .baui-input:is(:disabled, [readonly], :placeholder-shown)::-webkit-search-cancel-button {
 	display: none;
 }
@@ -221,8 +227,7 @@
 		padding-inline-start: calc(var(--baui-space-16) + var(--baui-space-20) + var(--baui-space-8));
 	}
 
-	/* Text such as a currency sign stands right before the value, so both read as one. Its width in digits is in the
-	   variable. */
+	/* A currency sign stands right before the value. Its width in digits is in the variable. */
 	&[data-prefix] > .baui-input {
 		padding-inline-start: calc(var(--baui-space-16) + var(--baui-input-prefix) * 1ch + var(--baui-space-4));
 	}
@@ -235,12 +240,6 @@
 
 	&:has(> :disabled) > :is(.baui-input-start, .baui-input-end) {
 		opacity: var(--baui-disabled);
-	}
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	:is(.baui-select, .baui-textarea, .baui-input) {
-		transition: background-color var(--baui-fast);
 	}
 }
 

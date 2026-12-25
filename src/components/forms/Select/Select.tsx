@@ -2,15 +2,11 @@ import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 
 import Picker from "@/components/forms/Picker";
 import { classes } from "@/shared/classes";
+import { isGroup, type OptionGroup } from "@/shared/options";
 
 interface Choice {
 	value: string;
 	label: string;
-	disabled?: boolean;
-}
-interface Group {
-	label: string;
-	options: readonly Choice[];
 	disabled?: boolean;
 }
 
@@ -18,7 +14,7 @@ type SelectProps = ComponentPropsWithRef<"select"> & {
 	/** Shown muted until a value is chosen, for single selections. Pair with required to make the choice mandatory. */
 	placeholder?: string;
 	/** Options as data, rendered before any children. An entry with options becomes a labelled group. */
-	options?: readonly (Choice | Group)[];
+	options?: readonly (Choice | OptionGroup<Choice>)[];
 } & (
 		| { variant?: never; icon?: never; indicator?: never }
 		| {
@@ -41,8 +37,8 @@ const option = ({ disabled, label, value }: Choice) => (
 	</option>
 );
 
-const entry = (item: Choice | Group) =>
-	"options" in item ? (
+const entry = (item: Choice | OptionGroup<Choice>) =>
+	isGroup(item) ? (
 		<optgroup key={item.label} disabled={item.disabled} label={item.label}>
 			{item.options.map(option)}
 		</optgroup>
@@ -50,7 +46,7 @@ const entry = (item: Choice | Group) =>
 		option(item)
 	);
 
-const none: readonly (Choice | Group)[] = [];
+const none: readonly (Choice | OptionGroup<Choice>)[] = [];
 
 // The placeholder is the empty value, so it shows until the app or the user picks another. It wins
 // over an explicit defaultValue={undefined}, which would otherwise select the first enabled option.

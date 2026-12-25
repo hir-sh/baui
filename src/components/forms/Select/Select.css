@@ -25,13 +25,24 @@
 	}
 }
 
-/* Icon.css draws the arrow of browsers without base-select, and sets the padding and line height that go with it. */
+/* These hold several lines. The first one stands as high as the line of a field beside it. */
+.baui-textarea,
+.baui-select {
+	--baui-field-edges: 2px;
+	padding-block: max(var(--baui-field-pad), (var(--baui-target) - 1lh - var(--baui-field-edges)) / 2);
+}
+
+/* Icon.css draws the arrow of browsers without base-select, and sets the padding that goes with it. */
 .baui-select:where(:not([multiple], [size]:not([size="1"]))) {
 	padding-block: var(--baui-space-6);
 	font-variant-numeric: tabular-nums;
+	line-height: var(--baui-space-32);
 
 	@supports (appearance: base-select) and selector(::picker(select)) {
 		align-items: center;
+
+		/* Here a long label wraps, so its lines stay as close as the dots of Arabic letters allow. */
+		line-height: var(--baui-space-28);
 
 		&,
 		&::picker(select) {
@@ -47,6 +58,7 @@
 			overscroll-behavior: contain;
 			font: inherit;
 			font-size: var(--baui-text-control);
+			line-height: var(--baui-leading);
 			color: var(--baui-ink);
 			letter-spacing: normal;
 			background: var(--baui-overlay);

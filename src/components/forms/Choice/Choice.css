@@ -16,11 +16,17 @@
 		cursor: not-allowed;
 	}
 
-	/* System colors replace the red of the control. */
+	/* System colors replace the red of the control, so dashes mark an error, as around a field. The focus ring takes their
+	   place, and the line under the label stays. */
 	@media (forced-colors: active) {
 		&:where(:has([aria-invalid="true"], :user-invalid)) {
 			text-decoration: underline dotted;
 			text-underline-offset: var(--baui-space-4);
+		}
+
+		& > :is([aria-invalid="true"], :user-invalid):where(:not(:focus-visible)) {
+			outline: var(--baui-space-2) dashed CanvasText;
+			outline-offset: var(--baui-space-3);
 		}
 	}
 

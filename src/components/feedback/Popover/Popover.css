@@ -11,6 +11,11 @@
 	overscroll-behavior: contain;
 	font-size: var(--baui-menu-text);
 
+	/* Buttons and fields in it get slimmer with it, so their words stay whole on a small phone. */
+	&:has(> :not(p)) {
+		container-type: inline-size;
+	}
+
 	/* A few words need no more room than they take. */
 	&:not(:has(> :not(p))) {
 		inline-size: max-content;
