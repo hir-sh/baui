@@ -1,7 +1,8 @@
 import * as Ui from "../../../src";
+import { customerOf } from "../data/customers";
 import type { Product } from "../data/products";
-import { change, series, sold } from "../data/stats";
-import { Card, useTrend } from "../parts";
+import { buyers, change, series, sold } from "../data/stats";
+import { Card, Faces, useTrend } from "../parts";
 import { useText } from "../text";
 import { allNumbers } from "../words";
 
@@ -18,7 +19,11 @@ export const Sales = ({ product }: { product: Product }) => {
 	);
 	const [total, before] = [sold(product, -83, 0), sold(product, -167, -84)];
 	return (
-		<Card id="sold" title={say("Sold in 12 weeks", "المبيع خلال ١٢ أسبوعًا")}>
+		<Card
+			action={<Faces people={buyers(product, -83, 0).map(customerOf)} />}
+			id="sold"
+			title={say("Sold in 12 weeks", "المبيع خلال ١٢ أسبوعًا")}
+		>
 			<Ui.Metric
 				label={<Ui.VisuallyHidden>{say("Pieces", "القطع")}</Ui.VisuallyHidden>}
 				tone="neutral"

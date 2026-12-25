@@ -1,0 +1,59 @@
+.baui-avatar-group {
+	--baui-avatar-size: var(--baui-table-avatar, var(--baui-space-32));
+	display: inline-flex;
+	flex: none;
+	vertical-align: middle;
+
+	&[data-size="sm"] {
+		--baui-table-avatar: var(--baui-space-24);
+	}
+
+	&[data-size="md"] {
+		--baui-table-avatar: var(--baui-space-32);
+	}
+
+	&[data-size="lg"] {
+		--baui-table-avatar: var(--baui-space-40);
+	}
+
+	&[data-size="xl"] {
+		--baui-table-avatar: var(--baui-space-48);
+	}
+
+	/* Each circle ends a little before the next one, so what lies below shows between them, also a gradient. */
+	& > .baui-avatar {
+		--baui-avatar-next: 130%;
+		--baui-avatar-cut: calc(
+			var(--baui-avatar-size) / 2 + max(var(--baui-space-2), var(--baui-avatar-size) * 0.055)
+		);
+
+		&:dir(rtl) {
+			--baui-avatar-next: -30%;
+		}
+
+		&:has(+ :not([hidden])) {
+			margin-inline-end: calc(var(--baui-avatar-size) * -0.2);
+			mask: radial-gradient(
+				circle at var(--baui-avatar-next) 50%,
+				transparent var(--baui-avatar-cut),
+				#000000 calc(var(--baui-avatar-cut) + 0.5px)
+			);
+
+			/* Initials stand in the middle of what is left. */
+			&:where([data-tone]) {
+				padding-inline-end: calc(var(--baui-avatar-size) * 0.14);
+			}
+		}
+	}
+
+	/* The number of the others. A long one makes its circle a pill. */
+	& > .baui-avatar-more {
+		--baui-tone-ink: var(--baui-ink);
+		--baui-tone-surface: var(--baui-control, var(--baui-soft));
+		inline-size: auto;
+		min-inline-size: var(--baui-avatar-size);
+		padding-inline: calc(var(--baui-avatar-size) * 0.2);
+		font-variant-numeric: tabular-nums;
+		border-radius: var(--baui-pill);
+	}
+}
