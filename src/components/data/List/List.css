@@ -29,7 +29,7 @@
 
 	& > .baui-list-item {
 		--baui-list-side: 0rem;
-		--baui-list-weight: inherit;
+		--baui-list-weight: var(--baui-weight-500);
 		display: flex;
 		gap: var(--baui-space-12);
 
@@ -37,6 +37,7 @@
 			flex: none;
 			inline-size: var(--baui-space-20);
 			block-size: 1lh;
+			forced-color-adjust: var(--baui-chevron-adjust);
 			content: "";
 			background: currentcolor;
 			mask: var(--baui-check) center / var(--baui-space-16) no-repeat;

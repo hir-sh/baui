@@ -43,8 +43,8 @@
 			margin-block-start: auto;
 		}
 
-		/* A column has no justify-self, so what a Stack puts at the start or in the center needs it said again. */
-		& > :where(.baui-badge) {
+		/* A column stretches what a grid leaves at its own width: a badge and anything with a size of its own. */
+		&:where(:not([data-align="center"])) > :where(.baui-badge, img, svg, picture, video, canvas, iframe) {
 			align-self: start;
 		}
 
