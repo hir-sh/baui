@@ -183,12 +183,15 @@ it("steps a week with buttons once both have a name, and tells the reached day",
 	rerender(<WeekStrip {...props} defaultDate="2026-12-10" labels={named} />);
 	expect(screen.getByRole("status")).toBeEmptyDOMElement();
 	const next = screen.getByRole("button", { name: "Next week" });
+	const previous = screen.getByRole("button", { name: "Previous week" });
+	expect(next.querySelector("[data-toward]")).toHaveAttribute("data-toward", "end");
+	expect(previous.querySelector("[data-toward]")).toHaveAttribute("data-toward", "start");
 	await user.click(next);
 	expect(change).toHaveBeenLastCalledWith("2026-12-17");
 	expect(day("Thursday, 17 December 2026")).toBeChecked();
 	expect(next).toHaveFocus();
 	expect(screen.getByRole("status")).toHaveTextContent(/^Thursday, 17 December 2026$/u);
-	await user.click(screen.getByRole("button", { name: "Previous week" }));
+	await user.click(previous);
 	expect(change).toHaveBeenLastCalledWith("2026-12-10");
 	expect(day("Thursday, 10 December 2026")).toBeChecked();
 });

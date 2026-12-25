@@ -208,6 +208,13 @@ it("hides and shows categories from the legend, controlled or not", async () => 
 	expect(screen.getByRole("checkbox", { name: "Reel" })).toBeChecked();
 });
 
+it("starts with every category", async () => {
+	const change = vi.fn();
+	setup({ onHiddenCategoriesChange: change });
+	await userEvent.click(screen.getByRole("checkbox", { name: "Reel" }));
+	expect(change).toHaveBeenCalledWith(["reel"]);
+});
+
 it("creates an all-day slot from a day list", async () => {
 	const user = userEvent.setup();
 	const slot = vi.fn();
@@ -228,10 +235,8 @@ it("starts on the device's wall-clock date and localizes the grid", () => {
 	offset.mockRestore();
 	expect(screen.getByRole("heading", { name: "März 2027" })).toBeInTheDocument();
 	expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Sonntag");
-	expect(screen.getByRole("button", { name: "Donnerstag, 4. März 2027, 0 events" })).toHaveAttribute(
-		"aria-current",
-		"date",
-	);
+	const today = screen.getByRole("button", { name: "Donnerstag, 4. März 2027, 0 events" });
+	expect(today).toHaveAttribute("aria-current", "date");
 	expect(screen.getAllByRole("cell")).toHaveLength(35);
 });
 

@@ -30,7 +30,6 @@ export const lanesOf = <E extends Timed>(entries: readonly Placed<E>[], day: str
 	});
 	return spots.map(({ ends: group, ...spot }) => {
 		const after = spots
-			.filter(({ ends: other }) => other === group)
 			.filter(({ from, lane, to }) => lane > spot.lane && from < spot.to && to > spot.from)
 			.map(({ lane }) => lane);
 		return { ...spot, lanes: group.length, span: Math.min(group.length, ...after) - spot.lane };

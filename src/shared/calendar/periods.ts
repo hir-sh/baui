@@ -33,7 +33,7 @@ const minutesBack = (now: string, count: number) => ({
 const daysBack = (now: string, count: number) => ({ start: addDays(now, 1 - count), end: dayOf(now) });
 
 // The current day, hour or minute counts, so the last 7 days hold today and the six days before.
-const counted = new Map([
+const counted = new Map<string | undefined, (now: string, count: number) => PeriodDates>([
 	["minutes", minutesBack],
 	["hours", (now, count) => minutesBack(now, 60 * count)],
 	["days", daysBack],
@@ -41,7 +41,7 @@ const counted = new Map([
 	["months", (now, count) => ({ start: addDays(addMonths(now, -count), 1), end: dayOf(now) })],
 ]);
 
-const firstDays = new Map([
+const firstDays = new Map<string | undefined, (day: string, weekStartsOn: number) => string>([
 	["week", startOfWeek],
 	["month", (day) => `${day.slice(0, 7)}-01`],
 	["quarter", (day) => `${addMonths(day, -((Number(day.slice(5, 7)) - 1) % 3)).slice(0, 7)}-01`],
@@ -49,12 +49,12 @@ const firstDays = new Map([
 ]);
 
 const countedDates = (period: string, now: string) => {
-	const [, count = "", unit = ""] = /^last-([1-9]\d{0,3})-([a-z]+)$/u.exec(period) ?? [];
+	const [, count, unit] = /^last-([1-9]\d{0,3})-([a-z]+)$/u.exec(period) ?? [];
 	return counted.get(unit)?.(now, Number(count));
 };
 
 const wholeDates = (period: string, now: string, weekStartsOn: number) => {
-	const [, last, current = ""] = /^(?:last-([a-z]+)|([a-z]+)-to-date)$/u.exec(period) ?? [];
+	const [, last, current] = /^(?:last-([a-z]+)|([a-z]+)-to-date)$/u.exec(period) ?? [];
 	const firstDay = firstDays.get(last ?? current);
 	if (firstDay === undefined) {
 		return undefined;
