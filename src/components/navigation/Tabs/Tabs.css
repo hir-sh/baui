@@ -2,6 +2,9 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--baui-gap);
+
+	/* Beside something taller the parts keep their height and leave the rest of the place empty. */
+	align-content: start;
 	min-inline-size: 0;
 
 	/* The tabs keep one row. Without room they give up padding first, then the row scrolls and fades out toward the hidden

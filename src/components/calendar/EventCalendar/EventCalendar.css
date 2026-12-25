@@ -4,6 +4,9 @@
 	--baui-shape-inner: var(--baui-space-12);
 	display: grid;
 	gap: var(--baui-space-16);
+
+	/* Beside something taller the parts keep their height and leave the rest of the place empty. */
+	align-content: start;
 	container-name: baui-calendar;
 	border-radius: var(--baui-surface-radius);
 }
