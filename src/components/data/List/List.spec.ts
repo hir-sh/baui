@@ -1,6 +1,8 @@
 import { bounds, inline, textBounds } from "@e2e/bounds";
 import { checkFocus } from "@e2e/checks";
+import { contrast } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
+import { inkColor } from "@e2e/ink";
 import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -198,4 +200,7 @@ test("checks start every line with a mark, beside the first line of a long one",
 	);
 	expect(marks.every(({ mark }) => mark)).toBe(true);
 	expect(marks[1]?.high).toBeCloseTo(first.height, 0);
+	await expect(lines.nth(0).getByText("Reminders")).toHaveCSS("font-weight", "500");
+	const ink = await inkColor(page, { size: 16, x: first.left + 10, y: first.top + first.height / 2 });
+	expect(contrast(ink, await painted(page, first.left + 1, first.top + 1))).toBeGreaterThan(3);
 });

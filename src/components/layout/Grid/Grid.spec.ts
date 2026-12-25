@@ -103,11 +103,18 @@ test("the last button of every card in a row stands at the same height", async (
 	expect(solo.top - text.bottom).toBeGreaterThan(40);
 });
 
-test("a card with a button at its end keeps its badge small, its center and its row", async ({ colorScheme, page }) => {
+const drawing =
+	'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><circle cx="24" cy="24" r="24" /></svg>';
+
+test("a card with a button at its end keeps its badge and its picture small, its center and its row", async ({
+	colorScheme,
+	page,
+}) => {
 	const card = (name: string, props: object, ...children: ReactNode[]) =>
 		h(Panel, { "aria-label": name, key: name }, h(Stack, props, ...children, h(Button, null, `Choose ${name}`)));
+	const logo = h("img", { alt: "Solo logo", src: `data:image/svg+xml,${encodeURIComponent(drawing)}` });
 	const cards = [
-		card("Solo", {}, h(Badge, null, "New"), h("p", null, "Five invoices")),
+		card("Solo", {}, logo, h(Badge, null, "New"), h("p", null, "Five invoices")),
 		card("Team", { align: "center" }, h("p", null, "Shared clients")),
 		card("Code", { rowAt: "sm" }, h(Input, { "aria-label": "Voucher" })),
 	];
@@ -115,6 +122,9 @@ test("a card with a button at its end keeps its badge small, its center and its 
 	await openUI(page, h("div", { style: { width: "78rem" } }, h(Grid, { columns: 2 }, cards)), colorScheme);
 	const [solo, team] = await Promise.all(["Solo", "Team"].map((name) => bounds(page.getByRole("region", { name }))));
 	expect((await bounds(page.getByText("New"))).width).toBeLessThan(80);
+	const picture = page.getByRole("img", { name: "Solo logo" });
+	await expect(picture).toHaveJSProperty("complete", true);
+	expect((await bounds(picture)).width).toBe(48);
 	const center = ((team?.left ?? 0) + (team?.right ?? 0)) / 2;
 	const button = await bounds(page.getByRole("button", { name: "Choose Team" }));
 	const text = await textBounds(page.getByText("Shared clients"));
