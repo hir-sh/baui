@@ -22,7 +22,8 @@ export const runAgent = (cwd: string, out: string, config: AgentConfig, prompt: 
 	const transcript = join(out, "transcript.jsonl");
 	const run = spawnSync("claude", agentArguments(config, prompt, mcp), {
 		cwd,
-		env: childEnv(),
+		// A dev server that the agent left running would hold up the end of the run for ten minutes.
+		env: { ...childEnv(), CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "60000" },
 		encoding: "utf8",
 		maxBuffer: 256 * 1024 * 1024,
 		timeout: 45 * 60 * 1000,

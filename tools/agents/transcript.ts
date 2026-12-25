@@ -41,19 +41,24 @@ const target = (block: unknown) => {
 	return typeof value === "string" ? value : JSON.stringify(value);
 };
 
-const tokens = (usage: unknown) => {
-	const fresh = count(usage, "input_tokens") + count(usage, "cache_creation_input_tokens");
+const tokens = (usages: unknown[]) => {
+	const sum = (key: string) => usages.reduce((total: number, usage) => total + count(usage, key), 0);
+	const fresh = sum("input_tokens") + sum("cache_creation_input_tokens");
 	return {
-		inputTokens: fresh + count(usage, "cache_read_input_tokens"),
+		inputTokens: fresh + sum("cache_read_input_tokens"),
 		uncachedInputTokens: fresh,
-		outputTokens: count(usage, "output_tokens"),
+		outputTokens: sum("output_tokens"),
 	};
 };
 
 // Summarize a stream-json transcript: cost, turns and what the agent looked at.
 export const summarizeTranscript = (text: string) => {
 	const events = text.split("\n").map(parse);
-	const result = events.findLast((event) => field(event, "type") === "result");
+	// An agent that hears from a command in the background answers again. Each answer counts its own turns, time and
+	// tokens, and all of the cost so far.
+	const results = events.filter((event) => field(event, "type") === "result");
+	const result = results.at(-1);
+	const sum = (key: string) => results.reduce((total: number, one) => total + count(one, key), 0);
 	const calls = toolCalls(events).map((call) => ({ name: label(call, "name", "unknown"), target: target(call) }));
 	const tools: Record<string, number> = {};
 	for (const { name } of calls) {
@@ -62,10 +67,10 @@ export const summarizeTranscript = (text: string) => {
 	return {
 		finished: result !== undefined && field(result, "is_error") !== true,
 		stop: label(result, "subtype", "missing"),
-		turns: count(result, "num_turns"),
+		turns: sum("num_turns"),
 		costUsd: count(result, "total_cost_usd"),
-		durationMs: count(result, "duration_ms"),
-		...tokens(field(result, "usage")),
+		durationMs: sum("duration_ms"),
+		...tokens(results.map((one) => field(one, "usage"))),
 		toolCalls: calls.length,
 		tools,
 		trace: calls.map((call) => `${call.name} ${call.target.slice(0, 160)}`),

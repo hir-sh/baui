@@ -48,6 +48,26 @@
 			"id": "courses",
 			"reference": ["dashboard-light.webp", "phone-light.webp"],
 			"prompt": "Build the courses screen in the admin of a climbing gym in this Vite + React + TypeScript app, using the installed @hir-sh/baui component library. The front desk wants to see which courses run on a day of this week, who teaches them and how full they are, move between the days, open a course to see who booked it, and check people in when they arrive. Checking somebody in by mistake must be easy to take back. Use realistic sample data. Put the screen in src/App.tsx and add files if you like. Work without asking questions. Finish when `npm run build` passes."
+		},
+		{
+			"id": "schedule",
+			"reference": ["dashboard-light.webp", "phone-light.webp"],
+			"prompt": "Build the appointments page in the admin of a hair salon with four stylists in this Vite + React + TypeScript app, using the installed @hir-sh/baui component library. The team wants to see the week with all appointments, move between weeks, open an appointment to see the client and the treatment, move it to another time and add a new one. Use realistic sample data. Put the page in src/App.tsx and add files if you like. Work without asking questions. Finish when `npm run build` passes."
+		},
+		{
+			"id": "booking",
+			"reference": ["dashboard-light.webp", "phone-light.webp"],
+			"prompt": "Build the public page where customers of a small bicycle workshop book a repair in this Vite + React + TypeScript app, using the installed @hir-sh/baui component library. It asks step by step what is wrong with the bike, for a day and a time, and for the contact details, and ends with a summary and a confirmation. Mistakes in the form have to be easy to fix. Use realistic sample data. Put the page in src/App.tsx and add files if you like. Work without asking questions. Finish when `npm run build` passes."
+		},
+		{
+			"id": "report",
+			"reference": ["dashboard-light.webp", "phone-light.webp"],
+			"prompt": "Build the reports page in the admin of a small online store in this Vite + React + TypeScript app, using the installed @hir-sh/baui component library. The owner compares this quarter with the last one: sales by channel, sales over time, when customers order, which products sell and which come back, how reliably parcels arrive. They choose the period, and take the list of products with them as a file. Use realistic sample data. Put the page in src/App.tsx and add files if you like. Work without asking questions. Finish when `npm run build` passes."
+		},
+		{
+			"id": "short",
+			"reference": ["dashboard-light.webp", "phone-light.webp"],
+			"prompt": "Make me a beautiful admin panel for my guitar school with the installed @hir-sh/baui library. Dashboard, students and lessons. Finish when `npm run build` passes, and don't ask me questions."
 		}
 	]
 }

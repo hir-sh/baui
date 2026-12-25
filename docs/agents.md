@@ -43,16 +43,16 @@ Other findings that shaped the design:
 | generated                   | `references/components.md` | `baui-catalog index` writes it while packing, and `init` writes it again in the project.                                     |
 | `tools/catalog/**/*.js`     | `tools/catalog/`           | Plain JavaScript, because Node does not strip types inside `node_modules`. The `.d.ts` files only serve the tests.           |
 
-Agents follow the recipes closely, so a page is rarely better than the recipe it started from. That is why the recipes are checked like source: they typecheck, pass lint, import only exported components, and `e2e/design/kit/starters.spec.ts` opens each one in every browser profile and runs axe. It also does the main task of `detail`, `inbox` and `records`: pack an order, send an answer, use a short answer, search. Storybook shows them under Layout/Shell. Change a recipe when a component's API changes, then rerun the eval.
+Agents follow the recipes closely, so a page is rarely better than the recipe it started from. That is why the recipes are checked like source: they typecheck, pass lint, import only exported components, and `e2e/design/kit/starters.spec.ts` opens each one in every browser profile and runs axe. It also does the main task of the pages where people work: pack an order, send an answer, search, move a visit, change the period, book. Storybook shows them under Layout/Shell. Change a recipe when a component's API changes, then rerun the eval.
 
-| Command                                         | Prints                                                                                                                                          |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npx --no-install baui-catalog init`            | Installs the skill and the managed block. `--skills-only` skips the block.                                                                      |
-| `npx --no-install baui-catalog index`           | Every component by category, with one line on when to use it, about 2,300 tokens.                                                               |
-| `npx --no-install baui-catalog show Panel`      | When to use it, what instead, what to avoid, props, valid combinations and an example. `show` and `recipe` take several names.                  |
-| `npx --no-install baui-catalog recipe overview` | A complete page. Also `records`, `detail`, `inbox`, `settings` and `landing`, and the parts they import: `frame`, `conversation` and `pricing`. |
-| `npx --no-install baui-catalog check`           | What on the finished pages does not fit the guide, with file and line. It exits with 1 until nothing is left to fix. Takes files and folders.   |
-| `npx --no-install baui-catalog --mcp`           | The MCP server. Older JSON lookups such as `baui-catalog Button onClick` still work.                                                            |
+| Command                                         | Prints                                                                                                                                                                                                                  |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx --no-install baui-catalog init`            | Installs the skill and the managed block. `--skills-only` skips the block.                                                                                                                                              |
+| `npx --no-install baui-catalog index`           | Every component by category, with one line on when to use it, about 2,300 tokens.                                                                                                                                       |
+| `npx --no-install baui-catalog show Panel`      | When to use it, what instead, what to avoid, props, valid combinations and an example. `show` and `recipe` take several names.                                                                                          |
+| `npx --no-install baui-catalog recipe overview` | A complete page. Also `records`, `detail`, `inbox`, `schedule`, `report`, `settings`, `landing` and `booking`, and the parts they import: `frame`, `conversation`, `appointment`, `figures`, `pricing` and `questions`. |
+| `npx --no-install baui-catalog check`           | What on the finished pages does not fit the guide, with file and line. It exits with 1 until nothing is left to fix. Takes files and folders.                                                                           |
+| `npx --no-install baui-catalog --mcp`           | The MCP server. Older JSON lookups such as `baui-catalog Button onClick` still work.                                                                                                                                    |
 
 The words `init`, `index`, `show`, `recipe` and `check` now start commands, so the older keyword search no longer runs for them. A test keeps exports from taking those names.
 
@@ -125,3 +125,27 @@ The judge still marks down initials where a real product would have photos, and 
 | `landing` | ![Landing page, before](agents/before-landing.webp) | ![Landing page, with the kit](agents/kit-landing.webp) |
 | `inbox`   | ![Inbox, before](agents/before-inbox.webp)          | ![Inbox, with the kit](agents/kit-inbox.webp)          |
 | `courses` | ![Courses, before](agents/before-courses.webp)      | ![Courses, with the kit](agents/kit-courses.webp)      |
+
+### After the notes on what to avoid, the check and three more pages
+
+The same setup, with three pages that no recipe covered before and one request of a single sentence. "Before" is version 4.4.0, "after" is the package with the notes on what to avoid, `baui-catalog check` and the recipes for a schedule, a report and a booking.
+
+| Task       | Asks for                                       | Before | After | Cost before | Cost after |
+| ---------- | ---------------------------------------------- | ------ | ----- | ----------- | ---------- |
+| `schedule` | The week of a hair salon with four stylists    | 17.3   | 23.3  | $0.98       | $0.75      |
+| `report`   | A quarter of a store beside the one before     | 26.3   | 25.3  | $0.91       | $0.59      |
+| `booking`  | A repair booked step by step                   | 25.0   | 24.0  | $0.51       | $0.68      |
+| `short`    | "A beautiful admin panel for my guitar school" | 27.0   | 26.7  | $0.84       | $0.70      |
+| `courses`  | The same as above                              | 25.7   | 26.0  | $0.46       | $0.56      |
+
+Only the schedule changed by more than noise. Without a recipe the agent had built a table with a column for each stylist, which broke into single letters on a phone. The other pages were already in the range of the recipes, and the new ones did not lift them further. All agents ran the check before they finished and started from the new recipes.
+
+What these pages taught:
+
+- **The calendar grew at night.** It added every hour up to the current time, so a page opened after midnight began with nine empty hours. The hours stay as they are now, and the picture was taken again after that fix.
+- **Names of buttons left out their words.** "Mark Mia as paid" on a button that says "Mark paid" cannot be pressed by voice. Two agents wrote it that way, so the check has a rule for it.
+- **What the judge still marks down:** the steps of a form take much room on a phone, a short panel beside a tall one has an empty foot, and there are few pictures.
+
+| Task       | Before                                             | After                                          |
+| ---------- | -------------------------------------------------- | ---------------------------------------------- |
+| `schedule` | ![Salon week, before](agents/before-schedule.webp) | ![Salon week, after](agents/kit-schedule.webp) |

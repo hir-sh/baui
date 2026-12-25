@@ -128,6 +128,16 @@ it("summarizes cost, tokens, turns and tool calls from a stream-json transcript"
 });
 
 it("marks a transcript without a result or with an error as unfinished", () => {
+	const again = `{"type":"result","subtype":"success","num_turns":2,"total_cost_usd":0.5,"duration_ms":100,"usage":{"input_tokens":4,"cache_creation_input_tokens":3,"cache_read_input_tokens":2,"output_tokens":1}}`;
+	expect(summarizeTranscript(`${again}\n${again}`)).toMatchObject({
+		finished: true,
+		turns: 4,
+		costUsd: 0.5,
+		durationMs: 200,
+		inputTokens: 18,
+		uncachedInputTokens: 14,
+		outputTokens: 2,
+	});
 	expect(summarizeTranscript("")).toMatchObject({ finished: false, stop: "missing", turns: 0, inputTokens: 0 });
 	const failed = '{"type":"result","subtype":"error_max_budget_usd","is_error":true,"usage":"none"}';
 	expect(summarizeTranscript(failed)).toMatchObject({
