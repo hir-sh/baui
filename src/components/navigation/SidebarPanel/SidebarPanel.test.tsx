@@ -40,6 +40,33 @@ it("adds no wrapper for an empty slot and takes a look of its own", () => {
 	expect(nav).toHaveAttribute("data-variant", "floating");
 });
 
+it("closes the drawer for a link that leaves the page, also through the icon of a web component", async () => {
+	const user = userEvent.setup();
+	const hidePopover = vi.fn();
+	render(
+		<Sidebar aria-label="Store" closeLabel="Close menu" menuLabel="Menu">
+			<SidebarLink href="#home" icon={<span data-testid="icon" />}>
+				Home
+			</SidebarLink>
+			<SidebarLink href="#help" target="_blank">
+				Help
+			</SidebarLink>
+		</Sidebar>,
+	);
+	const panel = screen.getByText("Home").closest("[popover]") ?? document.body;
+	const matches = panel.matches.bind(panel);
+	Object.assign(panel, { hidePopover, matches: (query: string) => query === ":popover-open" || matches(query) });
+	const glyph = document.createElement("i");
+	screen.getByTestId("icon").attachShadow({ mode: "open" }).append(glyph);
+	await user.click(screen.getByText("Help"));
+	await user.keyboard("{Control>}");
+	await user.click(screen.getByText("Home"));
+	await user.keyboard("{/Control}");
+	expect(hidePopover).not.toHaveBeenCalled();
+	await user.click(glyph);
+	expect(hidePopover).toHaveBeenCalledOnce();
+});
+
 it("leaves the labels to a page that sets them without a handler, and a group shows them over the page", async () => {
 	const user = userEvent.setup();
 	for (const collapsed of [true, false, "auto"] as const) {

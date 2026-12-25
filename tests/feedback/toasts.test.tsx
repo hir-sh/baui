@@ -41,6 +41,18 @@ it("takes the time on screen from the message, then from the Toast", () => {
 	expect(live()).toHaveTextContent("Stock saved");
 });
 
+it("keeps a message that is to stay for months, although browsers run so long a timer at once", () => {
+	const { show } = open();
+	show("Offline", { duration: 2_147_483_647 });
+	show("Read only", { duration: 2_147_483_648 });
+	wait(2_147_483_646);
+	expect(live()).toHaveTextContent("Offline");
+	wait(1);
+	expect(live()).toHaveTextContent("Read only");
+	wait(2_147_483_647);
+	expect(live()).toHaveTextContent("Read only");
+});
+
 it("announces a repeated message again at once and for its full time", () => {
 	const { show } = open({ duration: 1000 });
 	show("Stock saved", { tone: "success" });

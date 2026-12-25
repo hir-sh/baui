@@ -53,6 +53,7 @@ interface Popup {
 	listProps: SuggestionsProps["listProps"];
 	message: string | undefined;
 	options: Suggested;
+	query: string;
 }
 
 // Browsers show only plain text in an option, so the stylesheet draws the second line and the name includes it.
@@ -80,7 +81,7 @@ const row = (option: Suggestion, { active, choose, idOf }: Popup) => {
 
 // Before scripts load the browser offers the datalist itself. HTML allows it no name, so the group around it takes one.
 const popup = (props: Popup) => {
-	const { active, expanded, id, idOf, label, listProps, message, options } = props;
+	const { active, expanded, id, idOf, label, listProps, message, options, query } = props;
 	const { "aria-label": name, "aria-labelledby": labelledBy, ...list } = { ...label, ...listProps };
 	return (
 		<OptionPopup
@@ -88,6 +89,7 @@ const popup = (props: Popup) => {
 			entries={options}
 			message={message}
 			open={expanded}
+			query={query}
 			row={(option) => row(option, props)}
 		>
 			{(rows) => (

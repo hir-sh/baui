@@ -4,6 +4,7 @@ import IconButton from "@/components/actions/IconButton";
 import Heading from "@/components/foundations/Heading";
 import Icon from "@/components/foundations/Icon";
 import { filled } from "@/shared/content";
+import { cross } from "@/shared/glyphs";
 
 export interface DialogFrameProps {
 	/** Title in a header that stays in view while the body scrolls. It also names the dialog. */
@@ -45,7 +46,7 @@ const DialogFrame = ({
 				{filled(closeLabel) && (
 					<IconButton aria-label={closeLabel} command="close" commandfor={target} variant="quiet">
 						<Icon>
-							<path d="m6 6 12 12M18 6 6 18" />
+							<path d={cross} />
 						</Icon>
 					</IconButton>
 				)}

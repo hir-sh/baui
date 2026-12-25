@@ -111,7 +111,7 @@
 
 /* A message alone ends with the padding it starts with. */
 .baui-toast > :only-child > span:only-child {
-	padding-inline-end: calc(var(--baui-toast-start) - var(--baui-space-6));
+	padding-inline-end: calc(var(--baui-toast-start) - var(--baui-space-6) - var(--baui-toast-pad));
 }
 
 /* Fills the screen above an open modal dialog and holds the toast there. Presses go through to the dialog. */

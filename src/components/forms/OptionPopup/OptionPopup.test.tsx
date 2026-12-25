@@ -23,6 +23,7 @@ const popup = (open: boolean, message?: string) => (
 		entries={[{ value: "Bonn" }, { label: "Hesse", options: [{ value: "Kassel" }] }]}
 		message={message}
 		open={open}
+		query=""
 		row={({ value }) => <b key={value}>{value}</b>}
 	>
 		{(rows) => rows}
@@ -70,12 +71,13 @@ it("keeps focus in the field on a press, stays out of the tab order and shows a 
 it("scrolls to the active option, and to the edge of the list for its first and last one", () => {
 	vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(500);
 	const names = ["Bonn", "Kassel", "Ulm", "Wien"];
-	const options = (active: string) => (
+	const options = (active: string, query = "") => (
 		<OptionPopup
 			active={active}
 			entries={names.map((value) => ({ value }))}
 			list={{ role: "listbox" }}
 			message={undefined}
+			query={query}
 			row={({ value }) => {
 				const off = { "aria-disabled": value === "Wien", role: "option" };
 				return (
@@ -106,6 +108,16 @@ it("scrolls to the active option, and to the edge of the list for its first and 
 		["Bonn", row("Bonn"), 0],
 		["Elsewhere", row("Bonn"), 0],
 	]);
+	// Someone scrolls the list. The same option in new results stays put until another text finds it.
+	const list = screen.getByRole("listbox");
+	rerender(options("Kassel"));
+	list.scrollTop = 300;
+	rerender(options("Kassel"));
+	expect(list.scrollTop).toBe(300);
+	scrolled.mockClear();
+	rerender(options("Kassel", "k"));
+	expect(list.scrollTop).toBe(0);
+	expect(scrolled.mock.contexts).toEqual([row("Kassel")]);
 });
 
 it("puts the options of a group under its heading", () => {

@@ -14,3 +14,30 @@ export const direct =
 			handle(event);
 		}
 	};
+
+interface Press {
+	altKey: boolean;
+	ctrlKey: boolean;
+	metaKey: boolean;
+	shiftKey: boolean;
+}
+
+interface Click extends Press {
+	nativeEvent: { composedPath: () => readonly object[] };
+}
+
+// Without a key held down. With one, browsers open a link in another tab or window, or save it.
+const plain = ({ altKey, ctrlKey, metaKey, shiftKey }: Press) => ![altKey, ctrlKey, metaKey, shiftKey].includes(true);
+
+const followed = 'a[href]:not([download]):is(:not([target]), [target=""], [target="_self" i])';
+
+const isElement = (node: object): node is Pick<Element, "matches"> => "matches" in node;
+
+/**
+ * Whether a click leaves the page through a link, also when a router changes the page in place. What stands over the
+ * page then closes. A link that opens another tab or saves a file keeps the reader here. React only reports clicks of
+ * the main button.
+ */
+export const follows = (event: Click) =>
+	// The path also holds what a web component draws inside the link, or a link that it draws itself.
+	plain(event) && event.nativeEvent.composedPath().some((node) => isElement(node) && node.matches(followed));

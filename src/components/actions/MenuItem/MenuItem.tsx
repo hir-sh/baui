@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, ReactElement } from "react";
 
 import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
+import { check } from "@/shared/glyphs";
 
 type MenuItemProps = ComponentPropsWithRef<"button"> & {
 	/** Danger marks a destructive action. Confirm it separately when it cannot be undone. */
@@ -44,7 +45,7 @@ const MenuItem = ({
 			{children}
 			{checkable && (
 				<Icon className="baui-menu-check">
-					<path d="m5 12.5 4.5 4.5L19 7.5" />
+					<path d={check} />
 				</Icon>
 			)}
 		</button>

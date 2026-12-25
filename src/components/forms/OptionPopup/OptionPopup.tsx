@@ -1,4 +1,4 @@
-import { Fragment, type HTMLAttributes, type ReactNode, useEffect } from "react";
+import { Fragment, type HTMLAttributes, type ReactNode, useCallback, useEffect, useRef } from "react";
 
 import { isGroup, type OptionGroup } from "@/shared/options";
 
@@ -15,6 +15,8 @@ interface OptionPopupProps<T> {
 	/** Text below the options, such as "Loading cities…". The field announces it, so screen readers skip this copy. */
 	message: string | undefined;
 	open: boolean;
+	/** The text that found the options. The best matches for another text stand at the top. */
+	query: string;
 }
 
 // The field owns the keyboard, so pressing an option, the edge or the scroll bar leaves focus there.
@@ -64,16 +66,28 @@ const OptionPopup = <T extends { value: string }>({
 	list,
 	message,
 	open,
+	query,
 	row,
 }: OptionPopupProps<T>) => {
-	// Scroll only when the active option changes, so new options or a loading state leave the list where it is.
+	const listRef = useRef<HTMLDivElement>(null);
+	const attach = useCallback((element: HTMLDivElement) => {
+		listRef.current = element;
+		return lift(element);
+	}, []);
+	useEffect(() => {
+		if (listRef.current) {
+			listRef.current.scrollTop = 0;
+		}
+	}, [query]);
+	// The id counts places, so the best match keeps it while people type. New options for the same text or a loading
+	// state leave the list where it is.
 	useEffect(() => {
 		if (active !== undefined) {
 			reveal(active);
 		}
-	}, [active]);
+	}, [active, query]);
 	return (
-		<div {...list} ref={open ? lift : undefined} className="baui-suggest-popup" hidden={!open} tabIndex={-1}>
+		<div {...list} ref={open ? attach : undefined} className="baui-suggest-popup" hidden={!open} tabIndex={-1}>
 			{children(
 				entries.map((entry) =>
 					isGroup(entry) ? (

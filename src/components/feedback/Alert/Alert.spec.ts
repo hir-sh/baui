@@ -69,11 +69,14 @@ test("error and warning symbols stay distinct without text", async ({ colorSchem
 test("a message that can be dismissed keeps whole words at 200% text", async ({ colorScheme, page }) => {
 	const message = "The import stopped. Your report is saved.";
 	const alert = createElement(Alert, { dismissLabel: "Dismiss", onDismiss: () => undefined }, message);
-	await openUI(page, createElement(Panel, null, alert), colorScheme);
-	await enlarge(page);
-	const notice = page.getByRole("alert");
-	await expect(notice.getByRole("button", { name: "Dismiss" })).toBeVisible();
-	expect(await brokenWords(notice)).toEqual([]);
+	// A page without a Panel or Shell gives the alert no container to measure.
+	for (const parent of [Panel, "div"]) {
+		await openUI(page, createElement(parent, null, alert), colorScheme);
+		await enlarge(page);
+		const notice = page.getByRole("alert");
+		await expect(notice.getByRole("button", { name: "Dismiss" })).toBeVisible();
+		expect(await brokenWords(notice)).toEqual([]);
+	}
 });
 
 test("on the page an alert has a panel's corner and side padding, inside a panel a smaller one", async ({

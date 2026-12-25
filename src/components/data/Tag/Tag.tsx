@@ -3,6 +3,7 @@ import type { ComponentProps, MouseEvent, ReactElement } from "react";
 import Badge from "@/components/data/Badge";
 import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
+import { cross } from "@/shared/glyphs";
 
 type TagProps = ComponentProps<typeof Badge> & {
 	/** Names the remove control, such as "Remove Paid". The control shows only when this is set. */
@@ -17,9 +18,9 @@ type TagProps = ComponentProps<typeof Badge> & {
 };
 
 // A function, not a module-level element, so importing the package runs no code.
-const cross = () => (
+const mark = () => (
 	<Icon>
-		<path d="m6 6 12 12M18 6 6 18" />
+		<path d={cross} />
 	</Icon>
 );
 
@@ -37,11 +38,11 @@ const Tag = ({ children, className, onRemove, removeHref, removeLabel, ...props 
 		{removeLabel !== undefined &&
 			(removeHref === undefined ? (
 				<button aria-label={removeLabel} className="baui-tag-remove" type="button" onClick={onRemove}>
-					{cross()}
+					{mark()}
 				</button>
 			) : (
 				<a aria-label={removeLabel} className="baui-tag-remove" href={removeHref} onClick={onRemove}>
-					{cross()}
+					{mark()}
 				</a>
 			))}
 	</Badge>

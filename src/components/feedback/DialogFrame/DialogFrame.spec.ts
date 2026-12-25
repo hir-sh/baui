@@ -3,12 +3,14 @@ import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
-import { createElement as h } from "react";
+import { createElement as h, type ReactElement } from "react";
 
 import Button from "@/components/actions/Button";
+import IconButton from "@/components/actions/IconButton";
 import Dialog from "@/components/feedback/Dialog";
 import Drawer from "@/components/feedback/Drawer";
 import Carousel from "@/components/layout/Carousel";
+import Cluster from "@/components/layout/Cluster";
 import Stack from "@/components/layout/Stack";
 import Inbox from "@/components/messaging/Inbox";
 import InboxThread from "@/components/messaging/InboxThread";
@@ -41,6 +43,21 @@ test("large text keeps the close button beside the title and the action on top",
 	}
 	expect((await button("Ship")).bottom).toBeLessThanOrEqual((await button("Cancel")).top);
 	expect((await button("Ship")).width).toBe((await button("Cancel")).width);
+});
+
+test("a title that an app puts beside its own close button starts as high as a framed one", async ({
+	colorScheme,
+	page,
+}) => {
+	const close = h(IconButton, { "aria-label": "Close" }, "×");
+	const own = h(Cluster, { justify: "between" }, h("h2", null, "New photos"), close);
+	const top = async (dialog: ReactElement) => {
+		await openUI(page, dialog, colorScheme);
+		const panel = await bounds(page.getByRole("dialog"));
+		return (await textBounds(page.getByRole("heading", { name: "New photos" }))).top - panel.top;
+	};
+	const framed = await top(h(Dialog, { closeLabel: "Close", heading: "New photos", open: true }, "Text"));
+	expect(await top(h(Dialog, { open: true }, own, "Text"))).toBeCloseTo(framed, 0);
 });
 
 test("a framed form starts at its first field, unless that is out of view", async ({ colorScheme, page }) => {

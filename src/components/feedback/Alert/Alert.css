@@ -7,9 +7,16 @@
 	--baui-notice-side: var(--baui-space-20);
 	--baui-notice-block: var(--baui-space-16);
 	--baui-shape-inner: 1rem;
+
+	/* The symbol stands in a column of its own. In a notice narrower than 13rem, which large text makes of most phones,
+	   it gets a row instead and the text the full width. Without a container the screen counts. */
+	--baui-notice-column: clamp(0px, (100cqi - 13rem) * 999, var(--baui-space-20) + var(--baui-space-12));
+	--baui-notice-under: var(--baui-space-6);
+	--baui-notice-row: clamp(0px, (13rem - 100cqi) * 999, var(--baui-space-20) + var(--baui-notice-under));
 	position: relative;
 	padding: var(--baui-notice-block) var(--baui-notice-side);
-	padding-inline-start: calc(var(--baui-notice-side) + var(--baui-space-20) + var(--baui-space-12));
+	padding-block-start: calc(var(--baui-notice-block) + var(--baui-notice-row));
+	padding-inline-start: calc(var(--baui-notice-side) + var(--baui-notice-column));
 	color: var(--baui-ink);
 	text-wrap: pretty;
 	overflow-wrap: anywhere;
@@ -19,7 +26,9 @@
 
 	&::before {
 		position: absolute;
-		inset-block-start: calc(var(--baui-notice-block) + (1lh - var(--baui-space-20)) / 2);
+		inset-block-start: calc(
+			var(--baui-notice-block) + min((1lh - var(--baui-space-20)) / 2, var(--baui-notice-column))
+		);
 		inset-inline-start: var(--baui-notice-side);
 	}
 
@@ -40,13 +49,6 @@
 		--baui-notice-side: var(--baui-space-8);
 		--baui-notice-block: var(--baui-space-12);
 		--baui-shape-inset: 0rem;
-		padding-inline-start: var(--baui-notice-side);
-
-		&::before {
-			position: static;
-			display: block;
-			margin-block-end: var(--baui-space-6);
-		}
 	}
 }
 
@@ -61,10 +63,6 @@
 	flex-wrap: wrap;
 	gap: var(--baui-space-12) var(--baui-space-24);
 	align-items: center;
-
-	@container (inline-size < 13rem) {
-		display: block;
-	}
 }
 
 .baui-notice-text {
@@ -81,34 +79,22 @@
 	& > .baui-link {
 		margin-block: calc(-1 * var(--baui-space-12));
 	}
-
-	@container (inline-size < 13rem) {
-		margin-block-start: var(--baui-space-12);
-	}
 }
 
 /* The dismiss button's cross stands on the first line at the end, as the symbol does at the start. Button.css hangs
    the rest of the button outside. The text keeps clear of it. */
 .baui-notice:not(:empty):has(> .baui-notice-dismiss) {
-	padding-inline-end: calc(var(--baui-notice-side) + var(--baui-target));
-
-	/* In a narrow notice the button shares the first row with the symbol, and the text gets the full width. */
-	@container (inline-size < 13rem) {
-		padding-inline-end: var(--baui-notice-side);
-
-		&::before {
-			margin-block-end: var(--baui-space-16);
-		}
-	}
+	/* In a narrow notice the button shares the first row with the symbol. */
+	--baui-notice-under: var(--baui-space-16);
+	--baui-notice-close: clamp(0px, (100cqi - 13rem) * 999, var(--baui-target));
+	padding-inline-end: calc(var(--baui-notice-side) + var(--baui-notice-close));
 }
 
 .baui-notice > .baui-notice-dismiss {
 	position: absolute;
-	inset-block-start: calc(var(--baui-notice-block) + (1lh - var(--baui-space-20)) / 2);
+	inset-block-start: calc(
+		var(--baui-notice-block) + min((1lh - var(--baui-space-20)) / 2, var(--baui-notice-column))
+	);
 	inset-inline-end: var(--baui-notice-side);
 	font: inherit;
-
-	@container (inline-size < 13rem) {
-		inset-block-start: var(--baui-notice-block);
-	}
 }

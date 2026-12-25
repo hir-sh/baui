@@ -1,7 +1,7 @@
-import { type ComponentPropsWithRef, type MouseEvent, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { type ComponentPropsWithRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 
 import { classes } from "@/shared/classes";
-import { direct } from "@/shared/events";
+import { direct, follows } from "@/shared/events";
 
 export interface PopupState {
 	/** Show or hide the panel from state. Escape and outside clicks still close it, so update open from onOpenChange. */
@@ -37,16 +37,6 @@ const opener = (panel: HTMLElement) => {
 const toggleOptions = (panel: HTMLElement, open: boolean) => {
 	const source = open ? opener(panel) : undefined;
 	return source ? { force: true, source } : open;
-};
-
-// A followed link leaves the panel behind, also when a router changes the page in place. A link that opens
-// another tab or saves a file keeps the reader here. React only reports clicks of the main button.
-const followed = 'a[href]:not([download]):is(:not([target]), [target=""], [target="_self" i])';
-
-const follows = ({ altKey, ctrlKey, metaKey, nativeEvent, shiftKey }: MouseEvent) => {
-	// The path also holds what a web component draws inside the link, or a link that it draws itself.
-	const link = nativeEvent.composedPath().some((node) => node instanceof Element && node.matches(followed));
-	return link && ![altKey, ctrlKey, metaKey, shiftKey].includes(true);
 };
 
 /** The native popover under Popover and Menu: its open state, the control it belongs to and closing after a followed link. */

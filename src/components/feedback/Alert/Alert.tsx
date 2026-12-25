@@ -4,6 +4,7 @@ import IconButton from "@/components/actions/IconButton";
 import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
+import { cross } from "@/shared/glyphs";
 import type { MessageTone } from "@/shared/tones";
 
 const urgent: ReadonlySet<MessageTone> = new Set(["error", "warning"]);
@@ -70,7 +71,7 @@ const Alert = ({
 		{filled(dismissLabel) && onDismiss !== undefined && [heading, children, actions].some(filled) && (
 			<IconButton aria-label={dismissLabel} className="baui-notice-dismiss" variant="quiet" onClick={onDismiss}>
 				<Icon>
-					<path d="m6 6 12 12M18 6 6 18" />
+					<path d={cross} />
 				</Icon>
 			</IconButton>
 		)}
