@@ -26,7 +26,7 @@
 - **React 19 and TypeScript.** Components pass native props and refs through to the element and ship strict types. The package is ESM, renders on the server and has no runtime dependencies besides React.
 - **Themes through tokens.** Colors, type, spacing and shapes are CSS custom properties in a `baui` cascade layer. Override a token or write plain CSS. Your styles win without specificity battles.
 - **Dark mode, RTL and any locale.** Switch the palette with one prop. Layouts use logical properties, and every visible text and accessible name comes from your app.
-- **Ready for AI agents.** A catalog generated from the type declarations describes every export. Agents read it through a CLI or a built-in MCP tool instead of guessing props.
+- **Ready for AI agents.** [One command](#for-ai-agents) gives coding agents a guide to good pages, complete pages to start from, and for every component when to use it.
 
 <br clear="right" />
 
@@ -50,6 +50,8 @@ BAUI is published as `@hir-sh/baui` on the GitHub Packages npm registry. GitHub 
     ```
 
 In CI, store the token as a secret and expose it as `GITHUB_PACKAGES_TOKEN` before installing.
+
+If an AI agent builds your screens, also run `npx --no-install baui-catalog init` once. [For AI agents](#for-ai-agents) says what it does.
 
 ## Quick start
 
@@ -170,13 +172,24 @@ export const App = ({ children, dark, locale }: { children: ReactNode; dark: boo
 
 ## For AI agents
 
-BAUI ships a catalog generated from its type declarations, with every export, its usage note and its props. Coding agents query it through the `baui-catalog` CLI or its read-only MCP tool instead of guessing props:
+Run this once in your project after installing BAUI, and commit what it writes:
 
 ```sh
-npx --no-install baui-catalog Chart
+npx --no-install baui-catalog init
 ```
 
-[Agents](docs/agents.md) explains the catalog, the MCP setup and the agent kit.
+It copies the BAUI skill to `.claude/skills` and `.agents/skills`, where coding agents look for skills, and adds a short block to your `AGENTS.md`. From then on an agent finds the guide without being told: which page to start from, which component fits, and how to check the result. Run it again after an update of BAUI.
+
+The skill leads agents to these commands. They print short text instead of long declarations:
+
+| Command                                         | Prints                                                  |
+| ----------------------------------------------- | ------------------------------------------------------- |
+| `npx --no-install baui-catalog index`           | Every component, with one line that says when to use it |
+| `npx --no-install baui-catalog show Dialog`     | When to use it, what else fits and its props            |
+| `npx --no-install baui-catalog recipe overview` | A complete page to start from                           |
+| `npx --no-install baui-catalog --mcp`           | The same as an MCP server                               |
+
+[Agents](docs/agents.md) explains the skill, the catalog, the MCP setup and how pages made by agents are tested.
 
 ## Storybook
 

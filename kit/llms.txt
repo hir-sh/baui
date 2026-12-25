@@ -1,6 +1,6 @@
 # @hir-sh/baui
 
-> React 19 and TypeScript components for admin dashboards in the Forma design language: native HTML first, accessible, light and dark, left-to-right and right-to-left.
+> React 19 and TypeScript components for dashboards, record lists, inboxes, settings and landing pages in the Forma design language: native HTML first, accessible, light and dark, left-to-right and right-to-left.
 
 Paths are relative to the package root in `node_modules/@hir-sh/baui`. Run the commands in a project that has the package installed. Each one prints compact text sized for a model's context.
 
@@ -21,6 +21,14 @@ Paths are relative to the package root in `node_modules/@hir-sh/baui`. Run the c
 
 ## Recipes
 
-- [Overview](skills/baui/references/overview.tsx): metrics, chart, top items and recent orders
-- [Records](skills/baui/references/records.tsx): filters, a compact table, an empty state and paging
+Complete pages. The app pages import the frame.
+
+- [Overview](skills/baui/references/overview.tsx): what to do first, one large chart, a few numbers and the latest rows
+- [Records](skills/baui/references/records.tsx): search and filters above a grid, an empty state and paging
+- [Detail](skills/baui/references/detail.tsx): a list beside the item that is open, with its actions, facts and history
+- [Inbox](skills/baui/references/inbox.tsx): the conversations, the open one and who it is with
+- [Conversation](skills/baui/references/conversation.tsx): messages by day, short answers and the person beside them, part of the inbox
 - [Settings](skills/baui/references/settings.tsx): grouped fields, switches and a save confirmation
+- [Landing](skills/baui/references/landing.tsx): a page for people who do not know the product
+- [Pricing](skills/baui/references/pricing.tsx): a voice, prices and questions, part of the landing page
+- [Frame](skills/baui/references/frame.tsx): the sidebar and the phone dock around every app page
