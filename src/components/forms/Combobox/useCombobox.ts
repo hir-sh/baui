@@ -4,7 +4,7 @@ import { useInput } from "@/hooks/useInput";
 import { stepFrom, useOpenList } from "@/hooks/useOpenList";
 import { enabled, finder, flat, narrow, titled } from "@/shared/options";
 
-import type { Entries, Entry } from "./entry";
+import type { ComboboxOption, Entries } from "./entry";
 import { type Picks, usePicks } from "./usePicks";
 
 interface Search {
@@ -53,7 +53,7 @@ const useNews = (changes: number) => {
 export const useCombobox = (props: Picks & Search & { ref: Ref<HTMLInputElement> | undefined }) => {
 	const { multiple, options, ref } = props;
 	const field = useInput(ref);
-	const { activeIn, close, open, show } = useOpenList<Entry>();
+	const { activeIn, close, open, show } = useOpenList<ComboboxOption>();
 	const picks = usePicks(props, flat(options), field.input);
 	const found = useSearch(props, field.lang);
 	const { choices, first, query, search, text } = found;
@@ -74,7 +74,7 @@ export const useCombobox = (props: Picks & Search & { ref: Ref<HTMLInputElement>
 		multiple,
 		open,
 		// A field for several picks stays open and clears the text for the next one.
-		pick: (entry: Entry) => {
+		pick: (entry: ComboboxOption) => {
 			(multiple && picks.has(entry) ? picks.remove : picks.add)(entry.value);
 			if (multiple) {
 				search("");

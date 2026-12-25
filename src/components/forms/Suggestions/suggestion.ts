@@ -1,5 +1,6 @@
 import type { OptionGroup } from "@/shared/options";
 
+/** One text that Suggestions offers. */
 export interface Suggestion {
 	/** Text entered and submitted when the option is chosen. Give each option its own value. */
 	value: string;

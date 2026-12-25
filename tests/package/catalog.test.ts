@@ -89,18 +89,17 @@ it("shows nested fields and valid prop combinations through a named re-export", 
 	expect(data?.variants).toEqual(variants);
 });
 
-it("leaves media and keyboard events out of the combinations, and keeps the comment of the component", () => {
+it("keeps only its own comment for a prop that redeclares one from React, and React's where it has none", () => {
 	const react = join(dist, "node_modules", "@types", "react");
+	const sentence = "Defines a string value that labels the current element.";
 	mkdirSync(react, { recursive: true });
 	writeFileSync(
 		join(react, "index.d.ts"),
-		`export type ReactEventHandler<T> = (event: T) => void;
-		export interface Native {
-			/** Defines a string value that labels the current element. */
+		`export interface Native {
+			/** ${sentence} */
 			label?: string;
-			onLoad?: ReactEventHandler<string>;
-			size?: number;
-			title?: string;
+			/** ${sentence} */
+			name?: string;
 		}`,
 	);
 	writeFileSync(entry, `export { default as Picker } from './picker.js';`);
@@ -111,19 +110,15 @@ it("leaves media and keyboard events out of the combinations, and keeps the comm
 			interface Own {
 				/** Names the choice. */
 				label?: string;
+				name: string;
 			}
-			type Props =
-				| (Omit<Native, "size"> & Own & { multiple: true; icon?: never })
-				| (Omit<Native, "title"> & Own & { multiple?: false; icon: string });
-			declare const Picker: (props: Props) => void;
+			declare const Picker: (props: Native & Own) => void;
 			export default Picker;
 		`,
 	);
 	const properties = inspectSample(entry).catalog.exports.flatMap((item) => item.properties);
-	expect(properties.find((prop) => prop.name === "label")?.description).toBe("Names the choice.");
-	const variants = properties.find((prop) => prop.name === "multiple")?.variants;
-	expect(variants).toHaveLength(2);
-	const names = variants?.flat().map((prop) => prop.name);
-	expect(names).toEqual(expect.arrayContaining(["icon", "label", "multiple"]));
-	expect(names).not.toContain("onLoad");
+	expect(properties.map((prop) => [prop.name, prop.description.trim()]).toSorted()).toEqual([
+		["label", "Names the choice."],
+		["name", sentence],
+	]);
 });

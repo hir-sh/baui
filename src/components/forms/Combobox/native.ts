@@ -2,19 +2,19 @@ import { useEffect, useState } from "react";
 
 import { flat, isGroup, narrow } from "@/shared/options";
 
-import type { Entries, Entry } from "./entry";
+import type { ComboboxOption, Entries } from "./entry";
 
 interface Shown {
 	multiple: boolean;
 	options: Entries;
-	picked: readonly Entry[];
+	picked: readonly ComboboxOption[];
 	placeholder: string | undefined;
 }
 
 /** The entries for a native select, which shows one line each. It keeps picks that people can no longer choose. */
 export const nativeOptions = ({ multiple, options, picked, placeholder = "" }: Shown) => {
 	const listed = new Set(flat(options).map(({ value }) => value));
-	const line = ({ description, disabled = false, label, value }: Entry) => ({
+	const line = ({ description, disabled = false, label, value }: ComboboxOption) => ({
 		value,
 		label: description === undefined ? label : `${label}, ${description}`,
 		// Browsers submit no disabled option.

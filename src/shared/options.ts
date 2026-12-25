@@ -5,6 +5,7 @@ interface Option {
 	disabled?: boolean;
 }
 
+/** Options of a Select, a Combobox or Suggestions under one heading. */
 export interface OptionGroup<T> {
 	/** Visible heading. Give each group its own. */
 	label: string;

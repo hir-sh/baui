@@ -52,6 +52,7 @@ export { default as Tooltip } from "./components/feedback/Tooltip";
 export { default as Checkbox } from "./components/forms/Checkbox";
 export { default as Chip } from "./components/forms/Chip";
 export { default as ChipGroup } from "./components/forms/ChipGroup";
+export type { ComboboxOption } from "./components/forms/Combobox";
 export { default as Combobox } from "./components/forms/Combobox";
 export { default as Field } from "./components/forms/Field";
 export { default as FieldGroup } from "./components/forms/FieldGroup";
@@ -63,7 +64,9 @@ export { default as Radio } from "./components/forms/Radio";
 export { default as Rating } from "./components/forms/Rating";
 export type { Segment } from "./components/forms/Segmented";
 export { default as Segmented } from "./components/forms/Segmented";
+export type { SelectOption } from "./components/forms/Select";
 export { default as Select } from "./components/forms/Select";
+export type { Suggestion } from "./components/forms/Suggestions";
 export { default as Suggestions } from "./components/forms/Suggestions";
 export { default as Switch } from "./components/forms/Switch";
 export { default as Textarea } from "./components/forms/Textarea";
@@ -127,6 +130,7 @@ export { periodDates } from "./shared/calendar/periods";
 export type { ChartSeries } from "./shared/charts/series";
 export type { CsvColumn, CsvOptions } from "./shared/grid/csv";
 export { createCsv, csvHref } from "./shared/grid/csv";
+export type { OptionGroup } from "./shared/options";
 export type { ToastMessage, ToastOptions, Toasts } from "./shared/toasts";
 export { createToasts } from "./shared/toasts";
 export type { MessageTone, ToneName } from "./shared/tones";
@@ -138,6 +142,7 @@ export type {
 	CalendarView,
 	EventCalendarLabels,
 } from "./types/calendar";
+export type { ChartComparedPoint, ChartPoint, ChartSeriesPoint } from "./types/chart";
 export type {
 	DataGridColumn,
 	DataGridColumnLabels,
