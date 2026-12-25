@@ -13,6 +13,11 @@
 	--baui-notice-column: clamp(0px, (100cqi - 13rem) * 999, var(--baui-space-20) + var(--baui-space-12));
 	--baui-notice-under: var(--baui-space-6);
 	--baui-notice-row: clamp(0px, (13rem - 100cqi) * 999, var(--baui-space-20) + var(--baui-notice-under));
+
+	/* The symbol and the cross stand in the middle of the first line. */
+	--baui-notice-mark: calc(
+		var(--baui-notice-block) + min((1lh - var(--baui-space-20)) / 2, var(--baui-notice-column))
+	);
 	position: relative;
 	padding: var(--baui-notice-block) var(--baui-notice-side);
 	padding-block-start: calc(var(--baui-notice-block) + var(--baui-notice-row));
@@ -26,9 +31,7 @@
 
 	&::before {
 		position: absolute;
-		inset-block-start: calc(
-			var(--baui-notice-block) + min((1lh - var(--baui-space-20)) / 2, var(--baui-notice-column))
-		);
+		inset-block-start: var(--baui-notice-mark);
 		inset-inline-start: var(--baui-notice-side);
 	}
 
@@ -92,9 +95,7 @@
 
 .baui-notice > .baui-notice-dismiss {
 	position: absolute;
-	inset-block-start: calc(
-		var(--baui-notice-block) + min((1lh - var(--baui-space-20)) / 2, var(--baui-notice-column))
-	);
+	inset-block-start: var(--baui-notice-mark);
 	inset-inline-end: var(--baui-notice-side);
 	font: inherit;
 }

@@ -44,3 +44,16 @@ export const checkTints = ({ accents, rem, solid, tinted }: Tints) => {
 	];
 	return [...new Set(issues)];
 };
+
+const linear = (value: number) => (value <= 10 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4);
+
+const luminance = (color: readonly number[]) => {
+	const [red = 0, green = 0, blue = 0] = color.map(linear);
+	return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+};
+
+/** The contrast of two colors as WCAG measures it, from 1 to 21. Each is red, green and blue from 0 to 255. */
+export const contrastOf = (one: readonly number[], other: readonly number[]) => {
+	const [high = 0, low = 0] = [luminance(one), luminance(other)].sort((a, b) => b - a);
+	return (high + 0.05) / (low + 0.05);
+};

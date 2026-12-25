@@ -6,6 +6,7 @@ import { expect, it } from "vitest";
 import { tones as toneNames } from "../src/shared/tones.ts";
 import { tokens } from "../src/tokens/index.ts";
 import { publicTokenNames, tokenNames } from "../tools/styles.ts";
+import { contrastOf } from "../tools/visual/tints.ts";
 
 it("exposes a live reference for every CSS token, including responsive overrides", () => {
 	expect(tokens).toEqual(Object.fromEntries(publicTokenNames().map((name) => [name, `var(${name})`])));
@@ -20,18 +21,8 @@ it("keeps the internal variables known to the checks but out of the public token
 
 type Pair = readonly [light: string, dark: string];
 
-const channel = (hex: string) => {
-	const value = Number.parseInt(hex, 16) / 255;
-	return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-};
-const luminance = (color: string) => {
-	const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((start) => channel(color.slice(start, start + 2)));
-	return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-};
-const contrast = (one: string, other: string) => {
-	const [high = 0, low = 0] = [luminance(one), luminance(other)].sort((a, b) => b - a);
-	return (high + 0.05) / (low + 0.05);
-};
+const channels = (color: string) => [1, 3, 5].map((start) => Number.parseInt(color.slice(start, start + 2), 16));
+const contrast = (one: string, other: string) => contrastOf(channels(one), channels(other));
 const pair = (value: string): Pair => {
 	const [, light = value, dark = value] = /^light-dark\((#[\da-f]{6}), (#[\da-f]{6})\)$/u.exec(value) ?? [];
 	return [light, dark];

@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import type { ReactNode } from "react";
 
+import { contrastOf } from "../tools/visual/tints.ts";
 import { openUI } from "./ui";
 
 // Red, green and blue from 0 to 255. Mixed colors compute to color(srgb ...) with channels from 0 to 1.
@@ -13,17 +14,7 @@ export const distance = (one: string, other: string) => {
 	return Math.hypot(...channels(one).map((value, index) => value - (from[index] ?? 0)));
 };
 
-const luminance = (color: string) => {
-	const [red = 0, green = 0, blue = 0] = channels(color).map((value) =>
-		value <= 10 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4,
-	);
-	return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-};
-
-export const contrast = (one: string, other: string) => {
-	const [high = 0, low = 0] = [luminance(one), luminance(other)].sort((a, b) => b - a);
-	return (high + 0.05) / (low + 0.05);
-};
+export const contrast = (one: string, other: string) => contrastOf(channels(one), channels(other));
 
 interface Look {
 	border: string;

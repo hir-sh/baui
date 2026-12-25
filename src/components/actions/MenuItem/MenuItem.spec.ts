@@ -2,11 +2,20 @@ import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
-import { createElement as h } from "react";
+import { createElement as h, type ReactElement } from "react";
 
 import Menu from "@/components/actions/Menu";
 
 import MenuItem from "./MenuItem";
+
+// A button and the menu that it opens.
+const inMenu = (name: string, ...items: readonly ReactElement[]) =>
+	h(
+		"div",
+		null,
+		h("button", { "aria-haspopup": "menu", popoverTarget: "menu", type: "button" }, name),
+		h(Menu, { "aria-label": name, id: "menu" }, ...items),
+	);
 
 test("menu items keep long labels and checks inside the menu", async ({ colorScheme, page }) => {
 	const label = "إظهار الطلبات المؤرشفة والطلبات الملغاة في القائمة";
@@ -39,13 +48,7 @@ test("menu items keep long labels and checks inside the menu", async ({ colorSch
 });
 
 test("a menu keeps whole words at 200% text", async ({ colorScheme, page }) => {
-	const view = h(
-		"div",
-		null,
-		h("button", { "aria-haspopup": "menu", popoverTarget: "more", type: "button" }, "More"),
-		h(Menu, { id: "more", "aria-label": "More" }, h(MenuItem, { checked: true }, "Duplicate")),
-	);
-	await openUI(page, view, colorScheme);
+	await openUI(page, inMenu("More", h(MenuItem, { checked: true }, "Duplicate")), colorScheme);
 	await enlarge(page, 320);
 	await page.getByRole("button", { name: "More" }).click();
 	const menu = page.getByRole("menu");
