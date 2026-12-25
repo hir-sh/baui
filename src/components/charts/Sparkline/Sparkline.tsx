@@ -1,8 +1,8 @@
 import type { ComponentPropsWithRef } from "react";
 
+import { curve, dots, runs } from "@/shared/charts/curve";
+import { known } from "@/shared/charts/scale";
 import { classes } from "@/shared/classes";
-import { curve, dots, runs } from "@/shared/curve";
-import { known } from "@/shared/scale";
 import type { ToneName } from "@/shared/tones";
 
 type SparklineProps = Omit<ComponentPropsWithRef<"svg">, "aria-label" | "children" | "role" | "values"> & {

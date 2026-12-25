@@ -1,5 +1,5 @@
 import type { Tick } from "@/components/charts/Axis";
-import { roundScale } from "@/shared/scale";
+import { roundScale } from "@/shared/charts/scale";
 import type { ChartProps } from "@/types/chart";
 
 // Bars show amounts by length, so half the length must be half the amount. A line shows change by its

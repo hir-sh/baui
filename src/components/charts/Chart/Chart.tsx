@@ -7,9 +7,9 @@ import ChartLegend from "@/components/charts/ChartLegend";
 import Lines from "@/components/charts/Lines";
 import Readout from "@/components/charts/Readout";
 import Values from "@/components/charts/Values";
+import { percent, position } from "@/shared/charts/plot";
+import { sampleAt } from "@/shared/charts/sample";
 import { classes } from "@/shared/classes";
-import { percent, position } from "@/shared/plot";
-import { sampleAt } from "@/shared/sample";
 import type { ChartProps, Plot } from "@/types/chart";
 
 import { plan } from "./plan";

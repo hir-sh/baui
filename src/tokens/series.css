@@ -39,8 +39,8 @@
 
 /*
  * The color of a series: a line, a bar, a dot or its sample. Neighbors in the order of seriesTones
- * (src/shared/series.ts) stay apart with each kind of color blindness, and every color meets 3:1 on the panel in both
- * themes. A single value and the first series take the primary color.
+ * (src/shared/charts/series.ts) stay apart with each kind of color blindness, and every color meets 3:1 on the panel in
+ * both themes. A single value and the first series take the primary color.
  */
 :where(.baui-chart-line, .baui-chart-fill, .baui-chart-dot) {
 	--baui-chart-series: var(--baui-chart-main, var(--baui-primary));

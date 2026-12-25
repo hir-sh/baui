@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef } from "react";
 
-import type { ChartSeries, PlotSeries } from "@/shared/series";
+import type { ChartSeries, PlotSeries } from "@/shared/charts/series";
 
 interface Slot {
 	label: string;

@@ -1,6 +1,6 @@
-import { position } from "@/shared/plot";
-import { known } from "@/shared/scale";
-import { type FormatAmount, isComparison, type PlotSeries } from "@/shared/series";
+import { position } from "@/shared/charts/plot";
+import { known } from "@/shared/charts/scale";
+import { type FormatAmount, isComparison, type PlotSeries } from "@/shared/charts/series";
 
 interface Samples {
 	labels: readonly string[];

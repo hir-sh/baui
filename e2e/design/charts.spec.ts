@@ -11,7 +11,7 @@ import Breakdown from "@/components/charts/Breakdown";
 import Chart from "@/components/charts/Chart";
 import Sparkline from "@/components/charts/Sparkline";
 import Panel from "@/components/layout/Panel";
-import { seriesTones } from "@/shared/series";
+import { seriesTones } from "@/shared/charts/series";
 
 import { series, unscaled } from "../../tests/chartData";
 

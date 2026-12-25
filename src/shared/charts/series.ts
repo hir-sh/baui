@@ -1,4 +1,4 @@
-import { known, tidy } from "@/shared/scale";
+import { known, tidy } from "@/shared/charts/scale";
 import type { Tone } from "@/shared/tones";
 
 /** A tone of a chart: a named tone, or the quiet gray for a series that sums up the rest, such as "Other". */

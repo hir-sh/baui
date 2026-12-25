@@ -1,4 +1,4 @@
-import { percent } from "@/shared/plot";
+import { percent } from "@/shared/charts/plot";
 
 export interface Tick {
 	label: string;

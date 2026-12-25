@@ -1,8 +1,8 @@
 import { type CSSProperties, Fragment } from "react";
 
-import { beyond, percent } from "@/shared/plot";
-import { known } from "@/shared/scale";
-import { isComparison, type NamedSeries, parts, sum } from "@/shared/series";
+import { beyond, percent } from "@/shared/charts/plot";
+import { known } from "@/shared/charts/scale";
+import { isComparison, type NamedSeries, parts, sum } from "@/shared/charts/series";
 import type { Plot } from "@/types/chart";
 
 const look = (entry: NamedSeries) => ({

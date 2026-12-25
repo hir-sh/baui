@@ -1,8 +1,8 @@
 import type { ComponentPropsWithRef } from "react";
 
 import Swatch from "@/components/charts/Swatch";
+import { named } from "@/shared/charts/series";
 import { classes } from "@/shared/classes";
-import { named } from "@/shared/series";
 import type { ChartNames } from "@/types/chart";
 
 type ChartLegendProps = Omit<ComponentPropsWithRef<"ul">, "children"> &
