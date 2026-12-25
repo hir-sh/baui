@@ -4,28 +4,28 @@ import { expect, it } from "vitest";
 
 import { Theme } from "../../src/index.ts";
 import * as starters from "../../stories/starters.tsx";
-import { loadKit, readRecipes } from "../../tools/catalog/kit.js";
+import { loadKit, readRecipes, recipeNames } from "../../tools/catalog/kit.js";
 
-const real = loadKit();
-
-const names = new Set(real.catalog.exports.map((entry) => entry.name));
-const recipes = readRecipes(real).map(({ name, source }) => ({
-	name,
-	imported:
-		/import \{([^}]+)\} from "baui";/u
-			.exec(source)?.[1]
-			?.replaceAll(/\btype /gu, "")
-			.match(/\w+/gu) ?? [],
-}));
+// The kit loads inside each test, so a broken loader fails a test and not only the file.
+const readImports = (recipe: string) => {
+	const kit = loadKit();
+	const source = readRecipes(kit).find(({ name }) => name === recipe)?.source ?? "";
+	const list = /import \{([^}]+)\} from "baui";/u.exec(source)?.[1] ?? "";
+	return {
+		exported: new Set(kit.catalog.exports.map((entry) => entry.name)),
+		imported: list.replaceAll(/\btype /gu, "").match(/\w+/gu) ?? [],
+	};
+};
 
 // Recipes are typechecked with the repository. Here they must also render and import only real exports.
-it.each(recipes)("keeps the $name recipe on exported components", ({ imported }) => {
+it.each(recipeNames)("keeps the %s recipe on exported components", (recipe) => {
+	const { exported, imported } = readImports(recipe);
 	expect(imported).not.toEqual([]);
-	expect(imported.filter((name) => !names.has(name))).toEqual([]);
+	expect(imported.filter((name) => !exported.has(name))).toEqual([]);
 });
 
-it.each(recipes.filter(({ name }) => name !== "frame"))("builds the $name recipe from the library", ({ imported }) => {
-	expect(imported.length).toBeGreaterThan(10);
+it.each(recipeNames.filter((name) => name !== "frame"))("builds the %s recipe from the library", (recipe) => {
+	expect(readImports(recipe).imported.length).toBeGreaterThan(10);
 });
 
 it.each(Object.entries(starters))("renders %s as one page with one main region and one title", (_name, Page) => {
@@ -42,5 +42,5 @@ it.each(Object.entries(starters))("renders %s as one page with one main region a
 // These words start CLI commands, so an export with one of these names would be unreachable by the legacy lookup.
 it("keeps export names apart from the CLI commands", () => {
 	const commands = new Set(["--mcp", "index", "show", "recipe", "init"]);
-	expect(real.catalog.exports.filter((entry) => commands.has(entry.name))).toEqual([]);
+	expect(loadKit().catalog.exports.filter((entry) => commands.has(entry.name))).toEqual([]);
 });
