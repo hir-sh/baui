@@ -37,8 +37,8 @@ export const flat = <T extends Option>(entries: readonly (T | OptionGroup<T>)[])
 export const enabled = <T extends Option>(entries: readonly (T | OptionGroup<T>)[]) =>
 	flat(entries).filter(({ disabled }) => disabled !== true);
 
-// Ignore case and accents, so "zurich" finds "Zürich".
-const fold = (text: string, locale: string | undefined) =>
+/** Ignore case and accents, so "zurich" finds "Zürich". Without a locale, the language of the device changes nothing. */
+export const fold = (text: string, locale = "en") =>
 	text
 		.normalize("NFD")
 		.replace(/\p{Diacritic}/gu, "")

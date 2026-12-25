@@ -13,3 +13,9 @@ export const NewTab = {
 	name: "New tab",
 	args: { children: "Shipping help", href: "https://example.org/help", newTabLabel: "(opens in a new tab)" },
 };
+
+export const WithTip = {
+	...Playground,
+	name: "With a tip",
+	args: { children: "All orders", href: "#orders", tip: "Of the last two years", variant: "secondary" },
+};

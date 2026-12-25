@@ -1,7 +1,9 @@
-import type { MouseEvent, ReactElement } from "react";
+import { type MouseEvent, type ReactElement, useId } from "react";
 
+import Tip from "@/components/feedback/Tip";
 import VisuallyHidden from "@/components/foundations/VisuallyHidden";
 import { classes } from "@/shared/classes";
+import { describe, filled } from "@/shared/content";
 import type { ButtonProps } from "@/types/actions";
 
 // Cancelling the click also cancels form submission, invoker commands and popover toggles,
@@ -26,6 +28,7 @@ const busy = { "aria-busy": true, "aria-disabled": true, onClick: ignore } as co
  * the step that deletes something.
  * @tip Start the label with a verb and name the thing: "Send invoice", not "OK" or "Submit".
  * @tip Set `loading` while it works, so nobody presses twice.
+ * @tip Say why it waits in `tip`, with `aria-disabled` instead of `disabled`, so people can still reach it.
  */
 const Button = ({
 	children,
@@ -35,34 +38,34 @@ const Button = ({
 	loading,
 	loadingLabel,
 	startIcon,
+	tip,
 	type = "button",
 	variant,
 	...props
 }: ButtonProps): ReactElement => {
-	const button = (
-		<button
-			{...props}
-			{...(loading === true ? busy : {})}
-			className={classes("baui-action", className)}
-			data-full-width={fullWidth}
-			data-variant={variant}
-			type={type}
-		>
-			{startIcon}
-			{children}
-			{endIcon}
-		</button>
-	);
-	if (loadingLabel === undefined) {
-		return button;
-	}
-	// The region exists before the state changes, so screen readers announce the label.
+	const tipId = useId();
 	return (
 		<>
-			{button}
-			<VisuallyHidden>
-				<output>{loading === true ? loadingLabel : null}</output>
-			</VisuallyHidden>
+			{filled(tip) && <Tip id={tipId}>{tip}</Tip>}
+			<button
+				{...props}
+				{...(loading === true ? busy : {})}
+				aria-describedby={describe(props, tip, tipId)}
+				className={classes("baui-action", className)}
+				data-full-width={fullWidth}
+				data-variant={variant}
+				type={type}
+			>
+				{startIcon}
+				{children}
+				{endIcon}
+			</button>
+			{/* The region exists before the state changes, so screen readers announce the label. */}
+			{loadingLabel !== undefined && (
+				<VisuallyHidden>
+					<output>{loading === true ? loadingLabel : null}</output>
+				</VisuallyHidden>
+			)}
 		</>
 	);
 };

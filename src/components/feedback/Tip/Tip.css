@@ -1,0 +1,120 @@
+.baui-tooltip {
+	max-inline-size: min(20rem, 100% - 2 * var(--baui-space-12));
+	padding: var(--baui-space-8) 0;
+	font-size: var(--baui-text-sm);
+	font-weight: var(--baui-weight-620);
+	line-height: var(--baui-chart-peak-leading);
+	color: var(--baui-inverse);
+	background: transparent;
+	border: 0;
+}
+
+/* Tips and the callouts of charts share this box. */
+.baui-tooltip > span {
+	display: block;
+	padding: var(--baui-space-8) var(--baui-space-14);
+	background: var(--baui-action);
+	border: 1px solid transparent;
+
+	/* One line is a pill. More lines keep its corner. */
+	border-radius: calc(var(--baui-space-18) * var(--baui-corner-scale));
+	corner-shape: var(--baui-card-shape);
+	box-shadow: var(--baui-tooltip-shadow);
+}
+
+/* Keeps the tip open for pointers moving onto it. The box around it can let them through, so the
+   visible part bridges the gap itself, past its 1px border. */
+.baui-tooltip:popover-open > span {
+	position: relative;
+	pointer-events: auto;
+
+	&::before {
+		position: absolute;
+		inset: calc(-1px - var(--baui-space-8)) 0;
+		z-index: -1;
+		content: "";
+	}
+}
+
+/* A tip too wide to center on its trigger lines up with the near edge of the screen. The inset leaves
+   no room on the far side, so only the near edge fits. */
+@position-try --baui-tooltip-edge {
+	inset-inline: clamp(0px, 1000 * (anchor(center) - 50%), 100%) auto;
+	inline-size: max-content;
+	min-inline-size: 0;
+}
+
+/* Without anchor positioning the native popover stays centered in the viewport. */
+@supports (position-area: top span-all) and (justify-self: anchor-center) {
+	.baui-tooltip[data-side] {
+		inset: auto;
+		justify-self: anchor-center;
+		inline-size: max-content;
+		max-inline-size: calc(100% - 2 * var(--baui-space-12));
+		max-block-size: none;
+		margin: 0 var(--baui-space-12);
+		position-area: top span-all;
+		position-try-order: normal;
+		position-try-fallbacks: flip-block;
+	}
+
+	.baui-tooltip[data-side="bottom"] {
+		position-area: bottom span-all;
+	}
+
+	/* As in Popup.css, Firefox needs insets in mixed directions. The tip's length is unknown, so its
+	   transparent box spreads evenly to both sides of the trigger and centers the visible part. */
+	:where(:root:dir(ltr)) .baui-tooltip[data-side]:dir(rtl),
+	:where(:root:dir(rtl)) .baui-tooltip[data-side]:dir(ltr) {
+		inset-block: auto anchor(start);
+		inset-inline: max(0px, 2 * anchor(center) - 100%);
+		justify-content: center;
+		justify-self: auto;
+		inline-size: auto;
+		min-inline-size: max-content;
+		position-area: none;
+		position-anchor: auto;
+		position-try-fallbacks:
+			flip-block,
+			--baui-tooltip-edge,
+			flip-inline --baui-tooltip-edge,
+			flip-block --baui-tooltip-edge,
+			flip-block flip-inline --baui-tooltip-edge;
+		pointer-events: none;
+
+		&:where(:popover-open) {
+			display: grid;
+		}
+
+		&:where([data-side="bottom"]) {
+			inset-block: anchor(end) auto;
+		}
+	}
+
+	/* In the rail of a Sidebar the tip of a button stands beside it, like the labels of the links. */
+	@container baui-sidebar-panel (width < 8rem) {
+		.baui-sidebar-panel .baui-tooltip[data-side] {
+			inset: anchor(center) auto auto;
+			justify-self: auto;
+			inline-size: max-content;
+			padding: 0 var(--baui-space-12);
+			margin: 0;
+			position-area: none;
+			position-anchor: auto;
+			position-try-fallbacks: none;
+			translate: 0 -50%;
+
+			&:where(:dir(ltr)) {
+				left: anchor(right);
+			}
+
+			&:where(:dir(rtl)) {
+				right: anchor(left);
+			}
+		}
+
+		.baui-sidebar-panel .baui-tooltip > span::before {
+			inset-inline: calc(-1px - var(--baui-space-12));
+		}
+	}
+}

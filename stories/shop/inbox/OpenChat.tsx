@@ -30,6 +30,7 @@ export const OpenChat = ({ conversation, customer }: { conversation: Conversatio
 			},
 		});
 	};
+	const moveLabel = isArchived ? say("Move to the inbox", "نقل إلى الوارد") : say("Archive", "أرشفة");
 	return (
 		<Ui.Chat aria-labelledby="chat-name">
 			<Ui.ChatHeader
@@ -44,11 +45,7 @@ export const OpenChat = ({ conversation, customer }: { conversation: Conversatio
 				<Ui.InboxStepLink aria-label={say("Customer", "العميل")} href={`#inbox/${id}/customer`} to="details">
 					{icon("users")}
 				</Ui.InboxStepLink>
-				<Ui.IconButton
-					aria-label={isArchived ? say("Move to the inbox", "نقل إلى الوارد") : say("Archive", "أرشفة")}
-					variant="quiet"
-					onClick={move}
-				>
+				<Ui.IconButton aria-label={moveLabel} tip={moveLabel} variant="quiet" onClick={move}>
 					{icon(isArchived ? "reset" : "archive")}
 				</Ui.IconButton>
 			</Ui.ChatHeader>

@@ -15,6 +15,7 @@ export const Playground = example(
 		disabled: false,
 		loading: false,
 		count: 0,
+		tip: "Add product",
 		onClick: fn(),
 	},
 	(props) => (
@@ -26,13 +27,16 @@ export const Playground = example(
 	),
 );
 
-export const Translated = translated(Playground, { "aria-label": "إضافة منتج جديد إلى المتجر" });
+export const Translated = translated(Playground, {
+	"aria-label": "إضافة منتج جديد إلى المتجر",
+	tip: "إضافة منتج جديد إلى المتجر",
+});
 
 export const Busy = { ...Playground, name: "Busy", args: { ...Playground.args, loading: true } };
 
 export const WithCount = {
 	name: "With count",
-	args: { ...Playground.args, "aria-label": "Notifications", count: 4 },
+	args: { ...Playground.args, "aria-label": "Notifications", count: 4, tip: "Notifications" },
 	render: (props: Parameters<typeof IconButton>[0]) => (
 		<IconButton {...props}>
 			<Icon>

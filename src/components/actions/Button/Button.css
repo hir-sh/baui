@@ -111,7 +111,8 @@ form .baui-action:where(:not(.baui-icon-button)) {
 	margin-inline-end: calc(-1 * var(--baui-action-pad));
 }
 
-:where(.baui-panel-header:not(.baui-dialog-body > *)) > .baui-action[data-variant="quiet"]:where(:nth-child(-n + 2)) {
+:where(.baui-panel-header:not(.baui-dialog-body > *))
+	> .baui-action[data-variant="quiet"]:where(:nth-child(-n + 2 of :not(.baui-tooltip))) {
 	margin-inline-start: calc(-1 * var(--baui-action-pad));
 }
 

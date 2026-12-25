@@ -1,0 +1,4 @@
+/* OptionPopup.css holds the look that this heading shares with those of an option list. Here it lines up with the items. */
+fieldset.baui-menu-group > legend {
+	padding-inline: min(var(--baui-space-16), 4.2vw);
+}

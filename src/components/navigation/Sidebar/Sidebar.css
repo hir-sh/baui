@@ -159,13 +159,13 @@
 	}
 }
 
-/* Only the logo stays of the brand. The rest stays readable to screen readers. */
+/* Only the logo stays of the brand, also behind the tip of a link. The rest stays readable to screen readers. */
 @container baui-sidebar (width < 8rem) {
 	:is(.baui-navbar-brand, .baui-sidebar-brand) {
 		justify-content: center;
 		padding: 0;
 
-		& > :not(:first-child) {
+		& > :not(:first-child, :where(.baui-tooltip:first-child + *)) {
 			position: absolute;
 			inline-size: 1px;
 			block-size: 1px;

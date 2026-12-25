@@ -13,8 +13,9 @@ import DialogFrame, { type DialogFrameProps } from "@/components/feedback/Dialog
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
 import { chain, direct } from "@/shared/events";
+import type { CloseReason } from "@/types/overlay";
 
-import { type CloseReason, useClosing } from "./closing";
+import { useClosing } from "./closing";
 
 type DialogProps = Omit<ComponentPropsWithRef<"dialog">, "open"> &
 	DialogFrameProps & {

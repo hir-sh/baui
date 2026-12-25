@@ -43,6 +43,7 @@ export const Navigation = ({ id, page }: Route) => {
 					command="show-modal"
 					commandfor="search"
 					startIcon={icon("search")}
+					tip={say("Search the shop, Ctrl K", "ابحث في المتجر، Ctrl K")}
 					variant="quiet"
 				>
 					{say("Search", "بحث")}

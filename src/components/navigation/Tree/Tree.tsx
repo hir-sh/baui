@@ -11,7 +11,7 @@ import {
 import { classes } from "@/shared/classes";
 
 import { branch, flatten, type Row, type TreeItem } from "./flatten";
-import { seek, travel } from "./keys";
+import { jump, travel } from "./keys";
 
 interface Choice {
 	/** Selected item id for a controlled tree, or null for none. Open its parents so it shows. */
@@ -117,7 +117,7 @@ const onRowKey =
 		const rtl = event.currentTarget.matches(":dir(rtl)");
 		const move = travel(event.key, { id: row.item.id, open, rows, rtl });
 		if (move === undefined) {
-			seek(event);
+			jump(event);
 			return;
 		}
 		event.preventDefault();

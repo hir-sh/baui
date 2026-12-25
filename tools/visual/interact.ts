@@ -70,10 +70,13 @@ const inspectFields = async (root: Locator) => {
 	return issues;
 };
 
+// Stories that open with their first button. The parts of a menu stand inside one.
+const pressed = new Set("CommandPalette Dialog Drawer Menu MenuGroup MenuItem MenuLink Popover Toast".split(" "));
+
 // Shows what a story keeps behind a button, a hover or focus.
 const showStory = async (page: Page, probe: Locator, name: string) => {
 	const drawer = ["SidebarGroup", "SidebarLink"].includes(name);
-	if (["CommandPalette", "Dialog", "Drawer", "Menu", "MenuItem", "Popover", "Toast"].includes(name)) {
+	if (pressed.has(name)) {
 		await page.locator("#storybook-root button").first().click();
 	} else if (name === "Tooltip") {
 		await probe.hover();

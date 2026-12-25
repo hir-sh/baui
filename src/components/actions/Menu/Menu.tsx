@@ -3,7 +3,7 @@ import type { ComponentPropsWithRef, KeyboardEvent, ToggleEvent } from "react";
 import Popup, { type PopupState } from "@/components/feedback/Popup";
 import { classes } from "@/shared/classes";
 import { direct } from "@/shared/events";
-import { rove } from "@/shared/rove";
+import { rove, seek } from "@/shared/rove";
 
 type MenuProps = ComponentPropsWithRef<"div"> &
 	PopupState & {
@@ -17,7 +17,7 @@ const items = "[role^=menuitem]:not(:disabled, [aria-disabled=true])";
 const steps = { ArrowDown: 1, ArrowUp: -1 };
 
 // The popover opens, closes on Escape or an outside click and returns focus without scripts.
-// Menu roles also expect arrow keys, focus on the first item and closing on Tab.
+// Menu roles also expect arrow keys, a jump to the typed letter, focus on the first item and closing on Tab.
 const move = (event: KeyboardEvent<HTMLDivElement>) => {
 	const menu = event.currentTarget;
 	if (event.key === "Tab") {
@@ -25,12 +25,11 @@ const move = (event: KeyboardEvent<HTMLDivElement>) => {
 		return;
 	}
 	const options = [...menu.querySelectorAll<HTMLElement>(items)];
-	const next = rove(
-		event,
-		steps,
-		options.length,
-		options.findIndex((item) => item === event.target),
-	);
+	const from = options.findIndex((item) => item === event.target);
+	// A field that an app puts into the menu keeps its letters.
+	const typed = from !== -1 || event.target === menu;
+	const labels = typed ? options.map((item) => item.textContent) : [];
+	const next = rove(event, steps, options.length, from) ?? seek(event, labels, from);
 	if (next !== undefined) {
 		event.preventDefault();
 		options[next]?.focus();
@@ -52,6 +51,7 @@ const focusFirst = (event: ToggleEvent<HTMLDivElement>) => {
  * @instead Select to choose a value in a form.
  * @instead Sidebar to move between the pages of an app.
  * @instead Navbar to move between the pages of a website.
+ * @tip Use MenuItem for what happens here, MenuLink for places to go and MenuGroup for a heading or one choice.
  * @tip Put the action that deletes something last, as `danger`.
  */
 const Menu = ({ className, onKeyDown, onToggle, ...props }: MenuProps) => (

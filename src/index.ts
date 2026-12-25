@@ -3,7 +3,9 @@ export { default as CopyButton } from "./components/actions/CopyButton";
 export { default as IconButton } from "./components/actions/IconButton";
 export { default as Link } from "./components/actions/Link";
 export { default as Menu } from "./components/actions/Menu";
+export { default as MenuGroup } from "./components/actions/MenuGroup";
 export { default as MenuItem } from "./components/actions/MenuItem";
+export { default as MenuLink } from "./components/actions/MenuLink";
 export { default as Toolbar } from "./components/actions/Toolbar";
 export { default as EventCalendar } from "./components/calendar/EventCalendar";
 export { default as PeriodPicker } from "./components/calendar/PeriodPicker";
@@ -124,3 +126,4 @@ export type {
 	DataGridSelectionLabels,
 	DataGridSort,
 } from "./types/grid";
+export type { CloseReason } from "./types/overlay";

@@ -61,6 +61,13 @@ const orders = h(
 			h("td", { "data-cell": "amount" }, "$689"),
 			h("td", { "data-cell": "actions" }, h(Button, null, "Refund"), h(Button, null, "Remove")),
 		),
+		h(
+			"tr",
+			null,
+			h("td", { "data-cell": "select" }),
+			h("td", { "data-cell": "id" }, h(Button, { tip: "Paid by card", variant: "quiet" }, "2049")),
+			h("td", { colSpan: 4 }, "Omar Reyes"),
+		),
 	),
 	h("tfoot", null, h("tr", null, h("th", { colSpan: 6 }, "One order"))),
 );
@@ -120,11 +127,17 @@ test("a table prints all its columns and its header, and leaves its controls out
 		),
 		colorScheme,
 	);
+	const tip = page.getByRole("tooltip", { includeHidden: true, name: "Paid by card" });
+	await tip.evaluate((node: HTMLElement) => {
+		node.showPopover();
+	});
+	await expect(tip).toBeVisible();
 	await print(page);
+	await expect(tip, "Paper shows no words that were only open on the screen").toBeHidden();
 	for (const name of ["Order", "Customer", "Placed", "Total"]) {
 		await expect(page.getByRole("columnheader", { exact: true, name })).toBeVisible();
 	}
-	for (const name of ["2048", "Avery Lee", "14 December", "$689"]) {
+	for (const name of ["2048", "2049", "Avery Lee", "14 December", "$689"]) {
 		await expect(page.getByRole("cell", { exact: true, name })).toBeVisible();
 	}
 	for (const name of ["Choose", "Pick", "More", "Refund"]) {

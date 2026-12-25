@@ -124,18 +124,19 @@ for (const defaultCollapsed of [false, true]) {
 	});
 }
 
-test("in the rail labels stand beside their icon, over the page and its sticky parts", async ({
+test("in the rail labels and tips stand beside their icon, over the page and its sticky parts", async ({
 	colorScheme,
 	page,
 }) => {
 	for (const dir of ["ltr", "rtl"]) {
 		await mountUI(
 			page,
-			`import { Shell, Sidebar, SidebarLink } from "./src";
+			`import { IconButton, Shell, Sidebar, SidebarLink } from "./src";
 			const icon = h("svg", { viewBox: "0 0 24 24" });
+			const bell = h("li", null, h(IconButton, { "aria-label": "News", tip: "News" }, icon));
 			const block = { blockSize: 600, insetBlockStart: 0, position: "sticky" };
 			render(h("div", { dir: "${dir}" }, h(Shell, null,
-				h(Sidebar, { "aria-label": "Shop", closeLabel: "Close", collapsed: true, menuLabel: "Menu" },
+				h(Sidebar, { "aria-label": "Shop", closeLabel: "Close", collapsed: true, menuLabel: "Menu", pinned: bell },
 					h(SidebarLink, { href: "#orders", icon }, "Orders")),
 				h("section", { style: block }, h("p", { style: { blockSize: 600 } }, "Page")))));`,
 			colorScheme,
@@ -152,5 +153,14 @@ test("in the rail labels stand beside their icon, over the page and its sticky p
 			return [left + 6, right - 6].some((x) => document.elementFromPoint(x, top + height / 2) !== element);
 		});
 		expect(covered).toBe(false);
+		const news = page.getByRole("button", { name: "News" });
+		const words = page.getByRole("tooltip").locator("> span");
+		await news.hover();
+		const [button, tip] = [await bounds(news), await bounds(words)];
+		expect(inline(tip, dir).start).toBeCloseTo(inline(button, dir).end + 12, 0);
+		expect(tip.top + tip.height / 2).toBeCloseTo(button.top + button.height / 2, 0);
+		// The mouse reaches the tip across the gap.
+		await page.mouse.move((tip.left + tip.right) / 2, tip.top + tip.height / 2, { steps: 20 });
+		await expect(words).toBeVisible();
 	}
 });

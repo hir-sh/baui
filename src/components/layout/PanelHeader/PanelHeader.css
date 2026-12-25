@@ -55,7 +55,7 @@
 	}
 
 	@media (width < 39rem) {
-		& > :where(h2:first-child) + a:last-child:not([hidden]) {
+		& > :where(h2:first-child, h2:first-child + .baui-tooltip) + a:last-child:not([hidden]) {
 			display: inline-flex;
 			align-items: center;
 			min-block-size: var(--baui-target);

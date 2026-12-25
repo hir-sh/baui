@@ -25,6 +25,7 @@ const countedName = (props: ButtonProps, id: string, count: string) => {
  * @instead Button when the symbol needs explaining or the action is the main one.
  * @instead Menu to put several actions behind one symbol.
  * @tip Name what it acts on: "Delete order 2048", not "Delete".
+ * @tip Repeat the name as its `tip` where the symbol could mean several things.
  */
 const IconButton = ({
 	children,

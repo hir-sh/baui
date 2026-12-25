@@ -8,6 +8,7 @@ import { useShop } from "../shop";
 import { useText } from "../text";
 import { ProductForm } from "./ProductForm";
 import { ProductPage } from "./ProductPage";
+import { inOrder, type Order, Sort } from "./Sort";
 import { Table } from "./Table";
 import { Tiles } from "./Tiles";
 
@@ -47,6 +48,7 @@ export const Products = () => {
 	const { id } = useRoute();
 	const [view, setView] = useState("tiles");
 	const [group, setGroup] = useState<Group>();
+	const [order, setOrder] = useState<Order>("sold");
 	const { catalog } = useShop();
 	const product = catalog.find((item) => item.id === id);
 	if (product) {
@@ -66,17 +68,20 @@ export const Products = () => {
 			</PageHead>
 			<Ui.Cluster justify="between">
 				<Groups group={group} onChange={setGroup} />
-				<Ui.Segmented
-					aria-label={say("View", "طريقة العرض")}
-					options={[
-						{ label: say("Pictures", "صور"), value: "tiles" },
-						{ label: say("List", "قائمة"), value: "table" },
-					]}
-					value={view}
-					onValueChange={setView}
-				/>
+				<Ui.Cluster>
+					{view === "tiles" && <Sort value={order} onChange={setOrder} />}
+					<Ui.Segmented
+						aria-label={say("View", "طريقة العرض")}
+						options={[
+							{ label: say("Pictures", "صور"), value: "tiles" },
+							{ label: say("List", "قائمة"), value: "table" },
+						]}
+						value={view}
+						onValueChange={setView}
+					/>
+				</Ui.Cluster>
 			</Ui.Cluster>
-			{view === "tiles" ? <Tiles list={list} /> : <Table list={list} />}
+			{view === "tiles" ? <Tiles list={inOrder(list, order)} /> : <Table list={list} />}
 			<ProductForm
 				open={id === "new"}
 				onClose={() => {

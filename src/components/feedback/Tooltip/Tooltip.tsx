@@ -91,9 +91,10 @@ const useHint = (
 };
 
 /**
- * Use a short label or named icon as children. Put optional help in tip.
+ * Words with help of their own. Use a short label or named icon as children, and put the optional help in tip.
  *
- * @use A few words about a control, such as what a symbol means.
+ * @use A term or a number that a few words explain, such as what a total includes.
+ * @instead Button with `tip` for words about a control, and the same on an IconButton or a Link.
  * @instead Popover for more than a sentence, or anything to press.
  * @instead Field with `help` for something everyone needs to know.
  * @tip Never put anything important there. It does not show on touch until pressed.

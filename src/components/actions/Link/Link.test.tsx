@@ -26,6 +26,7 @@ it("keeps both text navigation and a prominent download as native links", () => 
 	expect(download).toHaveAttribute("data-variant", "secondary");
 	expect(download).toHaveAttribute("href", "/order.csv");
 	expect(download).toHaveAttribute("download", "order.csv");
+	expect(screen.queryByRole("tooltip", { hidden: true })).toBeNull();
 });
 
 it("announces and marks a link that opens a new tab", () => {

@@ -7,6 +7,7 @@ import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import MenuItem from "@/components/actions/MenuItem";
+import MenuLink from "@/components/actions/MenuLink";
 
 import Menu from "./Menu";
 
@@ -187,5 +188,16 @@ test("menu opens and dismisses natively without scripts", async ({ colorScheme, 
 		await expect(menu).toBeVisible();
 		await current.getByRole("heading").click();
 		await expect(menu).toBeHidden();
+	}
+});
+
+test("a link in a menu works before and without scripts", async ({ colorScheme, noScripts, page }) => {
+	const button = h("button", { popoverTarget: "account", type: "button" }, "Account");
+	const menu = h(Menu, { "aria-label": "Account", id: "account" }, h(MenuLink, { href: "#settings" }, "Settings"));
+	for (const browser of [noScripts, page]) {
+		await openUI(browser, h("div", null, button, menu), colorScheme);
+		await browser.getByRole("button", { name: "Account" }).click();
+		await browser.getByRole("menuitem", { name: "Settings" }).click();
+		await expect(browser).toHaveURL(/#settings$/u);
 	}
 });

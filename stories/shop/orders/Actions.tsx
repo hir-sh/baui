@@ -36,17 +36,16 @@ interface ActionsProps {
 const More = ({ moreRef, onRefund, order }: ActionsProps) => {
 	const { say } = useText();
 	const { paidOf } = useShop();
+	const label = say("More for this order", "المزيد لهذا الطلب");
 	return (
 		<>
-			<Ui.IconButton
-				ref={moreRef}
-				aria-label={say("More for this order", "المزيد لهذا الطلب")}
-				popoverTarget="order-menu"
-			>
+			<Ui.IconButton ref={moreRef} aria-label={label} popoverTarget="order-menu" tip={label}>
 				{icon("more")}
 			</Ui.IconButton>
-			<Ui.Menu aria-label={say("More for this order", "المزيد لهذا الطلب")} id="order-menu">
+			<Ui.Menu aria-label={label} id="order-menu">
 				<Ui.MenuItem
+					aria-keyshortcuts="Control+P"
+					shortcut="Ctrl P"
 					onClick={() => {
 						print();
 					}}
@@ -63,15 +62,22 @@ const More = ({ moreRef, onRefund, order }: ActionsProps) => {
 	);
 };
 
-const usePack = (order: Order) => {
-	const { code, of, say } = useText();
-	const { setState, toPack } = useShop();
+/** Why an order cannot leave yet. */
+const useGap = (order: Order) => {
+	const { of, say } = useText();
 	const { missing } = useProgress(order);
+	const name = missing && of(missing.name);
+	return name === undefined ? undefined : say(`${name} is not in the box yet`, `${name} ليس في الصندوق بعد`);
+};
+
+const usePack = (order: Order) => {
+	const { code, say } = useText();
+	const { setState, toPack } = useShop();
+	const gap = useGap(order);
 	const next = toPack.find(({ id }) => id !== order.id);
 	return () => {
-		if (missing) {
-			const name = of(missing.name);
-			tell(say(`${name} is not in the box yet`, `${name} ليس في الصندوق بعد`));
+		if (gap !== undefined) {
+			tell(gap);
 			return;
 		}
 		setState(order.id, "packed");
@@ -95,13 +101,14 @@ export const Actions = (props: ActionsProps) => {
 	const { order } = props;
 	const { say } = useText();
 	const { setState } = useShop();
-	const { missing, state } = useProgress(order);
+	const { state } = useProgress(order);
+	const gap = useGap(order);
 	const pack = usePack(order);
 	return (
 		<Ui.ActionBar>
 			<More {...props} />
 			{state === "new" && (
-				<Ui.Button aria-disabled={missing !== undefined} onClick={pack}>
+				<Ui.Button aria-disabled={gap !== undefined} tip={gap} onClick={pack}>
 					{say("Mark as packed", "تحديد كمغلّف")}
 				</Ui.Button>
 			)}

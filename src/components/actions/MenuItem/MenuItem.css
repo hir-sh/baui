@@ -7,6 +7,7 @@
 	min-block-size: var(--baui-target);
 	padding: var(--baui-button-gap) min(var(--baui-space-16), 4.2vw);
 	font-weight: var(--baui-weight-500);
+	color: inherit;
 	text-align: start;
 	background: transparent;
 	border: 0;
@@ -24,12 +25,12 @@
 	}
 
 	@media (hover: hover) {
-		&:enabled:hover {
+		&:is(:enabled, :any-link):hover {
 			background: var(--baui-soft);
 		}
 	}
 
-	&:enabled:active {
+	&:is(:enabled, :any-link):active {
 		background: var(--baui-pressed);
 	}
 
