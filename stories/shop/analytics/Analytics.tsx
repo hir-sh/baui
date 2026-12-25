@@ -12,6 +12,7 @@ import { Figures } from "./Figures";
 import { Head } from "./Head";
 import { Hours } from "./Hours";
 import { Goal, GroupsOverTime } from "./Months";
+import { Pickups } from "./Pickups";
 import { Returns } from "./Returns";
 import { Sales } from "./Sales";
 
@@ -88,6 +89,9 @@ export const Analytics = () => {
 				</Ui.BentoItem>
 				<Ui.BentoItem columns={12}>
 					<Hours span={span} />
+				</Ui.BentoItem>
+				<Ui.BentoItem columns={12}>
+					<Pickups />
 				</Ui.BentoItem>
 			</Ui.Bento>
 		</Ui.Stack>

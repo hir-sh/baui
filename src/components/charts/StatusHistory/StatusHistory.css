@@ -1,0 +1,134 @@
+.baui-history {
+	gap: var(--baui-space-12);
+	font-size: var(--baui-text-md);
+
+	& > figcaption {
+		gap: var(--baui-space-2) var(--baui-space-16);
+		justify-content: space-between;
+
+		& > :first-child {
+			font-weight: var(--baui-weight-560);
+		}
+
+		& > :last-child {
+			color: var(--baui-mute);
+		}
+	}
+}
+
+/* The slots meet, so the readout never blinks between two marks. */
+.baui-history-plot {
+	position: relative;
+	block-size: var(--baui-space-40);
+	isolation: isolate;
+
+	&[data-width="narrow"] {
+		display: none;
+	}
+
+	& > .baui-chart-scrub {
+		grid-auto-columns: minmax(0, 1fr);
+		grid-auto-flow: column;
+	}
+}
+
+/* A mark that is fine is shorter, so the others stand out without their color too. No result leaves a dot. The marks are
+   too small for the textures of a bar. */
+.baui-history .baui-chart-scrub > span {
+	--baui-history-inset: 22%;
+
+	/* The colors of a series are made for large areas. A thin mark takes the stronger ones, which show on a tint too. */
+	--baui-chart-tone: var(--baui-tone-solid);
+	background-image: none;
+	clip-path: inset(var(--baui-history-inset) min(19%, var(--baui-space-3)) round var(--baui-space-6));
+
+	&:is([data-tone="red"], [data-tone="amber"]) {
+		--baui-history-inset: 0%;
+	}
+
+	&[data-tone="gray"] {
+		--baui-history-inset: 42%;
+	}
+}
+
+/* The place of the readout, as a share of the plot. */
+.baui-history .baui-chart-readout {
+	--baui-history-count: 1;
+	--baui-history-share: 0;
+}
+
+.baui-history .baui-chart-tip {
+	--baui-chart-share: var(--baui-history-share);
+}
+
+.baui-history-mark {
+	position: absolute;
+	inset-block: calc(-1 * var(--baui-space-3));
+	inset-inline-start: calc(100% * var(--baui-history-share) - 50% / var(--baui-history-count) - var(--baui-space-2));
+	inline-size: calc(100% / var(--baui-history-count) + 2 * var(--baui-space-2));
+	border: 2px solid var(--baui-ink);
+	border-radius: var(--baui-space-6);
+
+	@media (forced-colors: active) {
+		border-color: Highlight;
+	}
+}
+
+/* With large text on a phone the last name takes a line of its own before a word breaks. */
+.baui-history-ends {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--baui-space-16);
+	justify-content: space-between;
+	font-size: var(--baui-chart-text);
+	color: var(--baui-mute);
+
+	& > :last-child {
+		margin-inline-start: auto;
+	}
+}
+
+.baui-history.baui-chart > details {
+	margin-block-start: calc(-1 * var(--baui-space-6));
+}
+
+.baui-history-list {
+	display: grid;
+	gap: var(--baui-space-10);
+	max-inline-size: 40rem;
+	padding: 0;
+	margin: var(--baui-space-8) 0 0;
+	list-style: none;
+
+	& > li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--baui-space-16);
+		justify-content: space-between;
+	}
+
+	& > li > :first-child {
+		color: var(--baui-mute);
+	}
+}
+
+@container (width < 32rem) {
+	.baui-history-plot[data-width="wide"] {
+		display: none;
+	}
+
+	.baui-history-plot[data-width="narrow"] {
+		display: block;
+	}
+}
+
+/* Without scripts there is nothing to read out. The marks stay. */
+@media (scripting: none) {
+	.baui-history .baui-chart-scrub {
+		display: grid;
+
+		& > input {
+			display: none;
+		}
+	}
+}
