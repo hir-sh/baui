@@ -37,6 +37,12 @@
 	scrollbar-width: thin;
 	animation: baui-carousel-appear;
 
+	/* On paper the slides stand in rows. */
+	@media print {
+		grid-template-columns: repeat(var(--baui-carousel-shown), minmax(0, 1fr));
+		grid-auto-flow: row;
+	}
+
 	/* On phones the row runs to the edge of the screen or of its panel, and the slides still rest on the content's
 	   edge. */
 	@media (width < 39rem) {

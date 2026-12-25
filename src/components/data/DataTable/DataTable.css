@@ -10,7 +10,7 @@
 	border-spacing: 0;
 	border-collapse: separate;
 
-	@container (width >= 57rem) {
+	@container baui-table (width >= 57rem) {
 		--baui-table-side: var(--baui-space-16);
 	}
 
@@ -40,7 +40,7 @@
 }
 
 /* Never collapse a header or date containing an action, unless the table keeps the controls above its records. */
-@container (width < 57rem) {
+@container baui-table (width < 57rem) {
 	.baui-table[data-compact]:not(
 			:where(
 				[data-compact="false"],
@@ -55,7 +55,7 @@
 			display: none;
 		}
 
-		@container (width < 44rem) {
+		@container baui-table (width < 44rem) {
 			--baui-row-pad: var(--baui-record-pad);
 			--baui-table-field: flex;
 			--baui-table-field-align: end;
@@ -152,7 +152,7 @@
 		}
 
 		/* In a narrow column a cell takes its own line before a word or an amount in it breaks. */
-		@container (width < 15.5rem) {
+		@container baui-table (width < 15.5rem) {
 			& :where(:is(tbody, tfoot) tr:not([hidden])) {
 				display: flex;
 				flex-wrap: wrap;
@@ -215,7 +215,7 @@
 		}
 
 		/* The name goes below its picture. */
-		@container (width < 10rem) {
+		@container baui-table (width < 10rem) {
 			& [data-cell="primary"] {
 				flex-direction: column;
 				align-items: start;
@@ -223,7 +223,7 @@
 		}
 
 		@media (width < 39rem) {
-			@container (15.5rem <= width < 44rem) {
+			@container baui-table (15.5rem <= width < 44rem) {
 				--baui-row-pad: var(--baui-record-phone-pad);
 
 				& :where(:is(tbody, tfoot) tr) {

@@ -140,7 +140,7 @@
 	}
 }
 
-@container (width < 44rem) {
+@container baui-table (width < 44rem) {
 	/* The header keeps its controls in a strip above the records. Plain names stay for screen readers. */
 	.baui-table[data-compact="controls"]:has(
 			:where(thead) :where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls])

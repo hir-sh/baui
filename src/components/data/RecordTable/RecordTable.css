@@ -113,13 +113,13 @@
 	}
 }
 
-@container (width < 44rem) {
+@container baui-table (width < 44rem) {
 	/* Records with controls. The checkbox and the actions get a column of their own beside the lines. */
 	.baui-table[data-compact="controls"] {
 		--baui-row-pad: var(--baui-record-pad);
 
 		@media (width < 39rem) {
-			@container (width >= 15.5rem) {
+			@container baui-table (width >= 15.5rem) {
 				--baui-row-pad: var(--baui-record-phone-pad);
 			}
 		}
@@ -141,7 +141,7 @@
 		}
 
 		/* Totals leave the same room at the sides, as wide as a checkbox and one button. */
-		@container (width >= 15.5rem) {
+		@container baui-table (width >= 15.5rem) {
 			& tfoot :is([data-cell="select"], [data-cell="actions"]) {
 				display: block;
 			}
@@ -149,7 +149,7 @@
 	}
 
 	/* A narrow record starts with the checkbox, the name and the actions. The name takes its own line before it breaks. */
-	@container (width < 15.5rem) {
+	@container baui-table (width < 15.5rem) {
 		.baui-table[data-compact="controls"] {
 			& :where(tbody tr:has(> [data-cell="select"], > [data-cell="actions"]))::after {
 				flex-basis: 100%;
@@ -180,7 +180,7 @@
 }
 
 /* With nothing at its end, the second line is as wide in every record, so bars in it compare. */
-@container (15.5rem <= width < 44rem) {
+@container baui-table (15.5rem <= width < 44rem) {
 	.baui-table[data-compact]:where(:not([data-compact="false"]))
 		:where(tr:not(:has(> :is([data-cell="status"], [data-cell="date"], [data-cell="actions"]))))
 		> [data-cell="secondary"] {
@@ -189,7 +189,7 @@
 }
 
 /* Keep a date that sorts the table or has an action. In a record it ends the last line. */
-@container (width < 57rem) {
+@container baui-table (width < 57rem) {
 	.baui-table[data-compact="controls"]:has(
 			:where([data-cell="date"]):where([tabindex], [contenteditable]),
 			:where([data-cell="date"])
@@ -199,7 +199,7 @@
 			display: table-cell;
 		}
 
-		@container (width < 44rem) {
+		@container baui-table (width < 44rem) {
 			& :where(:is(tbody, tfoot) tr) {
 				grid-template-areas: "primary amount" "secondary status" "id date";
 				grid-template-columns: minmax(0, 1fr) fit-content(45%);
@@ -216,7 +216,7 @@
 					display: none;
 				}
 
-				@container (width < 15.5rem) {
+				@container baui-table (width < 15.5rem) {
 					text-align: start;
 				}
 			}
@@ -232,7 +232,7 @@
 			}
 		}
 
-		@container (15.5rem <= width < 44rem) {
+		@container baui-table (15.5rem <= width < 44rem) {
 			& :where(tr:has([data-cell="primary"] :is(img, .baui-avatar):not([hidden]))) [data-cell="secondary"] {
 				padding-inline-start: var(--baui-record-indent);
 			}

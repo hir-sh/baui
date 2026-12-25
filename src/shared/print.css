@@ -1,0 +1,115 @@
+/*
+ * A page on paper. This file comes last, so it takes back what the others set for the screen. Colors always print,
+ * because badges, charts and pictures say something with them.
+ */
+@media print {
+	/* Paper is light, also while the app is dark, and it is white, so the page has no ground of its own. */
+	.baui,
+	[data-theme]:is(.baui, [class^="baui-"], [class*=" baui-"]) {
+		--baui-canvas: var(--baui-panel);
+		min-block-size: 0;
+		color-scheme: light;
+		print-color-adjust: exact;
+	}
+
+	/* What people press or type into, and the ways to other pages. A button that names a column or fills a cell stays. */
+	:is(
+		.baui-action-bar,
+		.baui-carousel-controls,
+		.baui-chart-details,
+		.baui-chart-readout,
+		.baui-chat-composer,
+		.baui-chat-latest,
+		.baui-compare,
+		.baui-filters,
+		.baui-list-chevron,
+		.baui-navbar,
+		.baui-pagination,
+		.baui-sidebar,
+		.baui-skip-link,
+		.baui-split-back,
+		.baui-toast,
+		.baui-toolbar,
+		.baui-action:not(th > *, td > :only-child),
+		.baui-chart > details:not([open]),
+		.baui-segmented .baui-choice:not(:has(:checked)),
+		.baui-table :is([data-cell="select"], [data-cell="actions"]),
+		.baui-tabs > div > [aria-selected="false"],
+		:is(.baui-field, .baui-input-group):has([type="search"])
+	) {
+		display: none;
+	}
+
+	.baui-segmented,
+	.baui-tabs > [role="tablist"] {
+		padding: 0;
+		background: none;
+	}
+
+	.baui-shell {
+		max-inline-size: none;
+		padding: 0;
+	}
+
+	.baui-shell:has(> .baui-navbar[data-position], > .baui-sidebar) {
+		display: block;
+	}
+
+	/* Nothing scrolls on paper. */
+	.baui-chat-log,
+	.baui-dialog-body,
+	.baui-scroll-fade,
+	.baui-table-scroll {
+		position: static;
+		max-block-size: none;
+		overflow: visible;
+		mask-image: none;
+	}
+
+	.baui-inbox-part[data-part] {
+		block-size: auto;
+		overflow: visible;
+	}
+
+	/* A table prints as one, with all its columns, however narrow the paper is. Totals stand at the end only. */
+	.baui-table-scroll {
+		container: none;
+	}
+
+	.baui-table tfoot {
+		display: table-row-group;
+	}
+
+	/* A part moves to the next page before it breaks, and a title stays with what it names. */
+	.baui-bento-item,
+	.baui-chart > :not(details),
+	.baui-chat-message,
+	.baui-list-item,
+	.baui-panel,
+	.baui-table tr,
+	.baui-timeline-item {
+		break-inside: avoid;
+	}
+
+	.baui :is(h1, h2, h3, h4, header, thead),
+	.baui-panel-header {
+		break-after: avoid;
+	}
+
+	/* A table that is longer than a page breaks between its rows. What it stands in becomes a column, because a grid does
+	   not grow with what moves inside it, so the next part would cover it. */
+	:is(.baui-bento-item, .baui-chart, .baui-dashboard, .baui-grid, .baui-stack):has(
+		.baui-table:not(details:not([open]) *),
+		.baui-chat-log,
+		.baui-list
+	) {
+		display: flex;
+		flex-flow: column;
+		grid-row: auto;
+		min-block-size: 0;
+	}
+
+	.baui-bento-item:has(.baui-table:not(details:not([open]) *)) {
+		grid-column: 1 / -1;
+	}
+}
