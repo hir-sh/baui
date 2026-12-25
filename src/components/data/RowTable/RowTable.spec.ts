@@ -155,8 +155,44 @@ const record = (name: string, price: ReactNode) =>
 		h("td", { "data-cell": "actions" }, h(IconButton, { "aria-label": `More on ${name}` }, "+")),
 	);
 
+const fill = (page: Page, text: string) =>
+	page.getByRole("cell", { name: text }).evaluate((cell) => getComputedStyle(cell).backgroundColor);
+
+test("a checked first cell selects its row, also across the columns, but not from the details", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 1100, height: 800 });
+	const box = (label: string, props: object) =>
+		h("tr", { key: label }, h("td", props, h(Checkbox, { defaultChecked: true, label })));
+	const plain = h("tr", { key: "plain" }, h("td", null, "Plain"), h("td", null, "Ships tomorrow"));
+	const rows = [plain, box("All lamps", { colSpan: 2 }), box("Gift wrap", { colSpan: 2, "data-cell": "detail" })];
+	await openUI(page, h(DataTable, { "aria-label": "Orders" }, h("tbody", null, rows)), colorScheme);
+	expect(await fill(page, "All lamps")).not.toBe(await fill(page, "Plain"));
+	expect(await fill(page, "Gift wrap")).toBe(await fill(page, "Plain"));
+});
+
 const records = (...rows: ReactNode[]) =>
 	h(DataTable, { "aria-label": "Orders", compact: "controls" }, h("tbody", null, rows));
+
+test("amounts of records line up when only some rows have actions", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 390, height: 800 });
+	const row = (name: string, action?: ReactNode) =>
+		h(
+			"tr",
+			{ key: name },
+			h("th", { "data-cell": "primary", scope: "row" }, name),
+			h("td", { "data-cell": "amount" }, "£103"),
+			h("td", { "data-cell": "actions" }, action),
+		);
+	await openUI(
+		page,
+		records(row("Lamp", h(IconButton, { "aria-label": "More", variant: "quiet" }, "+")), row("Mug")),
+		colorScheme,
+	);
+	const [first, second] = await Promise.all((await page.getByText("£103").all()).map(bounds));
+	expect(second?.right).toBeCloseTo(first?.right ?? 0, 0);
+});
 
 test("records in Arabic end their lines with the numbers", async ({ colorScheme, page }) => {
 	await page.setViewportSize({ width: 390, height: 800 });

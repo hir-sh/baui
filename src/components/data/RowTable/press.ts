@@ -52,7 +52,9 @@ const wantsTab = ({ ctrlKey, metaKey, shiftKey }: MouseEvent) => ctrlKey || meta
 // What names the row, unless the press only marks text.
 const targetOf = (event: MouseEvent) => {
 	const row = rowOf(event);
-	return row && (wantsTab(event) || !marksText(row)) ? row.querySelector(":scope > th :is(a[href], button)") : null;
+	return row && (wantsTab(event) || !marksText(row))
+		? row.querySelector(':scope > th[scope="row"] :is(a[href], button)')
+		: null;
 };
 
 /** Passes a press in a row on to the link or button in its row header. With a held key a link opens in a new tab. */

@@ -27,7 +27,7 @@ type TableProps = ComponentPropsWithRef<"table"> & {
  * of its own in the record. Set data-align="end" on the header and the cells of a column of numbers. Put totals in a
  * tfoot with the same markers. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status
  * message. A checked checkbox in a row's first cell marks the row as selected. More about a row can open below it, in a
- * row of its own with one cell that has colSpan and data-cell="detail".
+ * row of its own with one cell that has colSpan and data-cell="detail". A checkbox in there selects nothing.
  *
  * @use A few rows with columns to compare, such as the last orders or the lines of an invoice.
  * @instead DataGrid when people sort and page through many records.
