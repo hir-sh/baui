@@ -98,3 +98,55 @@
 		display: none;
 	}
 }
+
+/*
+ * What scrolls: a sidebar's links, a bar, a row of tabs or long lines of code. Each fades out evenly at an edge with more
+ * behind it, and shows in full at its ends or when everything fits. Browsers without scroll timelines cut it off plainly.
+ */
+@property --baui-fade-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --baui-fade-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@keyframes baui-fade {
+	0% {
+		--baui-fade-end: 1.75rem;
+	}
+
+	15%,
+	85% {
+		--baui-fade-start: 1.75rem;
+		--baui-fade-end: 1.75rem;
+	}
+
+	100% {
+		--baui-fade-start: 1.75rem;
+	}
+}
+
+@media (forced-colors: none) {
+	:where(.baui-scroll-fade) {
+		--baui-fade-toward: to bottom;
+		mask-image: linear-gradient(
+			var(--baui-fade-toward),
+			transparent,
+			#000000 var(--baui-fade-start) calc(100% - var(--baui-fade-end)),
+			transparent
+		);
+
+		/* The rail's tooltips stand beside the list. */
+		mask-clip: no-clip;
+
+		/* Written out, because Lightning CSS puts the timeline into the shorthand, where browsers reject it. */
+		animation-name: baui-fade;
+		animation-timing-function: linear;
+		animation-timeline: scroll(self);
+	}
+}
