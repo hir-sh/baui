@@ -59,6 +59,7 @@
 	.baui-chat-log,
 	.baui-dialog-body,
 	.baui-scroll-fade,
+	.baui-split-list,
 	.baui-table-scroll {
 		position: static;
 		max-block-size: none;

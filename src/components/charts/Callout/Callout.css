@@ -170,14 +170,14 @@
    from edge to edge with the point. At the top of the screen it slides down into the plot, as far as it has to. */
 @container (width < 32rem) {
 	.baui-chart-list {
-		--baui-chart-way: -1;
+		--baui-chart-way: 1;
 		inset-block: -100dvh 0;
 		inset-inline: auto calc(-1 * var(--baui-chart-end));
 		flex-direction: column;
 		inline-size: 100cqi;
 
 		&:is([data-flipped="true"]:dir(ltr), [data-flipped="false"]:dir(rtl)) {
-			--baui-chart-way: 1;
+			--baui-chart-way: -1;
 		}
 
 		&[data-flipped="true"] {
@@ -200,12 +200,8 @@
 			position: sticky;
 			inset-block-start: var(--baui-space-8);
 			max-inline-size: 100%;
-			margin-inline: calc(100% * var(--baui-chart-lead)) 0;
-			translate: calc(100% * var(--baui-chart-way) * var(--baui-chart-lead));
-		}
-
-		&[data-flipped="true"] > .baui-tooltip {
-			margin-inline: 0 calc(100% * var(--baui-chart-lead));
+			margin-inline: 0;
+			translate: calc((100cqi - 100%) * var(--baui-chart-way) * var(--baui-chart-lead));
 		}
 
 		& .baui-chart-rows {

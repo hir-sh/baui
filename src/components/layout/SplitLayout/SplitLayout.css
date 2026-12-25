@@ -51,7 +51,7 @@
 	}
 
 	/* A bar that sticks to the top of the Shell covers as much as Shell.css allows for. */
-	.baui-shell:has(.baui-navbar:where([data-position="sticky"]:not([hidden]))) .baui-split-list {
+	:where(.baui-shell:has(.baui-navbar[data-position="sticky"]:not([hidden]))) .baui-split-list {
 		inset-block-start: calc(6rem + env(safe-area-inset-top));
 		max-block-size: calc(100dvh - 6rem - env(safe-area-inset-top));
 	}

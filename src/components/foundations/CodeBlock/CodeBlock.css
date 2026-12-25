@@ -76,8 +76,6 @@
 
 	/* Paper does not scroll. */
 	@media print {
-		mask-image: none;
-
 		& > pre {
 			overflow-wrap: anywhere;
 			white-space: pre-wrap;

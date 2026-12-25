@@ -10,6 +10,7 @@ import Bento from "@/components/layout/Bento";
 import BentoItem from "@/components/layout/BentoItem";
 import Panel from "@/components/layout/Panel";
 import Shell from "@/components/layout/Shell";
+import SplitLayout from "@/components/layout/SplitLayout";
 import Chat from "@/components/messaging/Chat";
 import ChatLog from "@/components/messaging/ChatLog";
 import ChatMessage from "@/components/messaging/ChatMessage";
@@ -136,6 +137,30 @@ test("a table prints all its columns and its header, and leaves its controls out
 	const item = page.locator(".baui-bento-item").first();
 	await expect(item).toHaveCSS("grid-row-start", "auto");
 	expect((await bounds(item)).width).toBeCloseTo((await bounds(page.locator(".baui-bento"))).width, 0);
+});
+
+test("a long list beside an item prints as a whole, also on wide paper", async ({ colorScheme, page }) => {
+	const list = h(
+		"ul",
+		null,
+		Array.from({ length: 80 }, (_, index) => h("li", { key: index }, `Order ${String(index + 1)}`)),
+	);
+	await openUI(
+		page,
+		h(
+			Shell,
+			null,
+			h(Navbar, { "aria-label": "Shop", position: "sticky" }),
+			h(SplitLayout, { list, open: true }, "It is packed"),
+		),
+		colorScheme,
+	);
+	await print(page);
+	await page.setViewportSize({ width: 1047, height: 718 });
+	const area = page.locator(".baui-split-list");
+	await expect(area).toHaveCSS("overflow-y", "visible");
+	expect((await bounds(page.getByText("Order 80"))).bottom).toBeLessThanOrEqual((await bounds(area)).bottom);
+	await expect(page.getByText("It is packed")).toBeVisible();
 });
 
 test("a conversation prints from its first to its last message", async ({ colorScheme, page }) => {
