@@ -1,6 +1,8 @@
 import { type ComponentPropsWithRef, type ReactNode, useId } from "react";
 
+import FieldFrame from "@/components/forms/FieldFrame";
 import { classes } from "@/shared/classes";
+import { describedBy, filled, messages } from "@/shared/content";
 
 type FieldProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
 	/** Visible label, linked to the control. */
@@ -29,6 +31,7 @@ const flag = (value: boolean | undefined) => (value === true ? true : undefined)
  * Spread the child function's attributes onto one control to link its label, help and error.
  *
  * @use Every input with a label, together with its help and its error.
+ * @instead FieldGroup for one question with several controls, such as a set of radios.
  * @instead Checkbox by itself. It brings its own label, and so do Switch and Radio.
  * @tip Keep the label to a few words and put rules into `help` before people get them wrong. Mark what is optional,
  * not everything that is required.
@@ -36,33 +39,17 @@ const flag = (value: boolean | undefined) => (value === true ? true : undefined)
 const Field = ({ children, className, controlId, error, help, label, required, ...props }: FieldProps) => {
 	const generatedId = useId();
 	const id = controlId ?? generatedId;
-	const hasHelp = Boolean(help);
-	const hasError = Boolean(error);
-	const helpId = hasHelp ? `${id}-help` : undefined;
-	const errorId = hasError ? `${id}-error` : undefined;
-	const description = [helpId, errorId].filter(Boolean).join(" ");
+	const notes = messages(id, help, error);
 	return (
 		<div {...props} className={classes("baui-field", className)}>
-			<label htmlFor={id}>
-				{label}
-				{required === true ? (
-					<span aria-hidden="true" className="baui-field-required">
-						*
-					</span>
-				) : null}
-			</label>
-			{children({
-				id,
-				"aria-describedby": description || undefined,
-				"aria-invalid": flag(hasError),
-				required: flag(required),
-			})}
-			{hasHelp && <small id={helpId}>{help}</small>}
-			{hasError && (
-				<small id={errorId} role="alert">
-					{error}
-				</small>
-			)}
+			<FieldFrame label={label} labelFor={id} notes={notes} required={required}>
+				{children({
+					id,
+					"aria-describedby": describedBy(undefined, notes),
+					"aria-invalid": flag(filled(error)),
+					required: flag(required),
+				})}
+			</FieldFrame>
 		</div>
 	);
 };

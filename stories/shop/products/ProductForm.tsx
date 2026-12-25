@@ -33,6 +33,7 @@ const Numbers = ({ errors, product }: { errors: Errors; product: Product | undef
 
 const Fields = ({ errors, product }: { errors: Errors; product: Product | undefined }) => {
 	const { of, say } = useText();
+	const live = product?.draft === false;
 	return (
 		<>
 			<Ui.Field error={errors.name} label={say("Name", "الاسم")} required>
@@ -63,12 +64,22 @@ const Fields = ({ errors, product }: { errors: Errors; product: Product | undefi
 					</Ui.FileUpload>
 				)}
 			</Ui.Field>
-			<Ui.Switch
-				defaultChecked={product !== undefined && !product.draft}
-				description={say("Customers find it on the website.", "يجده العملاء في الموقع.")}
-				label={say("Visible in the shop", "ظاهر في المتجر")}
-				name="visible"
-			/>
+			<Ui.FieldGroup label={say("Who can see it?", "من يراه؟")}>
+				<Ui.Radio
+					defaultChecked={live}
+					description={say("They find it on the website.", "يجدونه في الموقع.")}
+					label={say("All customers", "كل العملاء")}
+					name="visible"
+					value="yes"
+				/>
+				<Ui.Radio
+					defaultChecked={!live}
+					description={say("It waits as a draft.", "يبقى مسودة.")}
+					label={say("Only your team", "فريقك فقط")}
+					name="visible"
+					value="no"
+				/>
+			</Ui.FieldGroup>
 		</>
 	);
 };
@@ -94,7 +105,7 @@ const useSave = (product: Product | undefined) => {
 			group: groupNames.find((name) => name === data.get("group")) ?? "decoration",
 			price: Number(textOf(data, "price")),
 			stock: Number(textOf(data, "stock")),
-			draft: data.get("visible") === null,
+			draft: data.get("visible") !== "yes",
 			...(file instanceof File && file.size > 0 && { image: URL.createObjectURL(file) }),
 		};
 		save(saved);

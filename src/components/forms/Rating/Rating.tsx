@@ -2,10 +2,11 @@ import type { ComponentPropsWithRef, ReactElement } from "react";
 
 import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
+import { groupRole } from "@/shared/content";
 
 type RatingProps = Omit<ComponentPropsWithRef<"fieldset">, "children" | "defaultValue" | "onChange"> & {
-	/** Names the question, such as "Rate this order". */
-	"aria-label": string;
+	/** Names the question, such as "Rate this order". Leave it out in a FieldGroup, whose visible label asks it. */
+	"aria-label"?: string;
 	/** Form field name. The form submits the chosen star's number, from 1. */
 	name: string;
 	/** One distinct name per star, lowest first, such as "1 star" to "5 stars". Their count sets the scale. */
@@ -36,8 +37,10 @@ const picked = (count: number, value?: number | null, initial?: number) =>
  *
  * @use A score people give, such as for an order or an answer.
  * @instead Text to show a score somebody else gave.
+ * @tip For a visible question, a note or an error, put it into a FieldGroup and leave out aria-label.
  */
 const Rating = ({
+	"aria-invalid": invalid,
 	className,
 	defaultValue,
 	labels,
@@ -47,7 +50,12 @@ const Rating = ({
 	value,
 	...props
 }: RatingProps): ReactElement => (
-	<fieldset {...props} className={classes("baui-rating", className)}>
+	<fieldset
+		role={groupRole(props["aria-label"], props["aria-labelledby"])}
+		{...props}
+		className={classes("baui-rating", className)}
+		data-invalid={invalid}
+	>
 		{labels.map((label, index) => (
 			<label key={label}>
 				<input

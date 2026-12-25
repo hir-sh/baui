@@ -9,6 +9,7 @@ import Choice, { type ChoiceProps } from "@/components/forms/Choice";
  * @instead Segmented for short choices without one.
  * @instead Select for more than about six.
  * @instead Checkbox when several can be true.
+ * @tip Put them into a FieldGroup. Its label asks the question.
  */
 const Radio = (props: ChoiceProps): ReactElement => <Choice {...props} type="radio" />;
 

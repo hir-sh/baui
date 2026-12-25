@@ -13,6 +13,11 @@
 	border-radius: var(--baui-group-radius);
 	corner-shape: var(--baui-pill-shape);
 
+	&:has([aria-invalid="true"], :user-invalid) {
+		outline: var(--baui-space-2) solid var(--baui-red);
+		outline-offset: calc(-1 * var(--baui-space-2));
+	}
+
 	& .baui-choice {
 		position: relative;
 		flex: auto;
@@ -73,6 +78,11 @@
 }
 
 @media (forced-colors: active) {
+	/* System colors replace the red, so dashes mark an error, as around a field. */
+	:is(.baui-rating, .baui-segmented):is([data-invalid="true"], :has([aria-invalid="true"], :user-invalid)) {
+		outline: var(--baui-space-2) dashed CanvasText;
+	}
+
 	.baui-segmented .baui-choice:has(:checked)::before {
 		position: absolute;
 		inset: var(--baui-space-3);

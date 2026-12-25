@@ -2,6 +2,7 @@ import { example, translated } from "@stories/example";
 import { choice } from "@stories/forms";
 import { type ComponentProps, useState } from "react";
 
+import FieldGroup from "@/components/forms/FieldGroup";
 import Stack from "@/components/layout/Stack";
 
 import Checkbox from "./Checkbox";
@@ -19,8 +20,7 @@ const Columns = ({ lang }: { lang: string | undefined }) => {
 	const [checked, setChecked] = useState([true, true, false]);
 	const count = checked.filter(Boolean).length;
 	return (
-		<fieldset>
-			<legend>{copy.legend}</legend>
+		<FieldGroup label={copy.legend}>
 			<Checkbox
 				checked={count === checked.length}
 				indeterminate={count > 0 && count < checked.length}
@@ -43,7 +43,7 @@ const Columns = ({ lang }: { lang: string | undefined }) => {
 					/>
 				))}
 			</Stack>
-		</fieldset>
+		</FieldGroup>
 	);
 };
 

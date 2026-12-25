@@ -101,7 +101,7 @@
 		background: var(--baui-accent);
 
 		/* An invalid field's outline takes the red that shows on the nearest hero panel or theme. */
-		& :is(input, textarea, select, .baui-upload, .baui-chat-composer-field) {
+		& :is(input, textarea, select, .baui-upload, .baui-chat-composer-field, .baui-rating, .baui-segmented) {
 			--baui-red: var(--baui-error-ring);
 		}
 

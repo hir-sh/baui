@@ -1,4 +1,5 @@
 import { activate } from "@e2e/activateChoice";
+import { bounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -36,9 +37,13 @@ test("wraps one-answer chips under the legend in a narrow right-to-left form", a
 	await price.press("ArrowDown");
 	await expect(page.getByRole("radio", { name: "التوصيل بطيء جدًا" })).toBeChecked();
 	await expect(price).not.toBeChecked();
-	const legend = await page.locator("legend").boundingBox();
-	const first = await page.locator(".baui-chip").first().boundingBox();
-	expect(first?.y).toBeGreaterThanOrEqual((legend?.y ?? 0) + (legend?.height ?? 0));
+	const lastLine = await page
+		.locator("legend")
+		.evaluate(
+			(legend) => legend.getBoundingClientRect().bottom - parseFloat(getComputedStyle(legend).paddingBlockEnd),
+		);
+	const first = await bounds(page.locator(".baui-chip").first());
+	expect(first.top - lastLine).toBeCloseTo(12, 0);
 	const overflow = await page.locator("form").evaluate((node) => node.scrollWidth - node.clientWidth);
 	expect(overflow).toBe(0);
 });

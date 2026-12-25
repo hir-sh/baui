@@ -11,6 +11,10 @@
 	color: var(--baui-mute);
 	border: 0;
 
+	&:is([data-invalid="true"], :has(:user-invalid)) {
+		color: var(--baui-red);
+	}
+
 	& label {
 		position: relative;
 		display: grid;
@@ -46,7 +50,7 @@
 	/* While the pointer is over a star, the stars show the rating a press would give. */
 	@media (hover: hover) {
 		&:where(:hover:not(:disabled)) label {
-			color: var(--baui-mute);
+			color: inherit;
 
 			& .baui-icon {
 				fill: none;

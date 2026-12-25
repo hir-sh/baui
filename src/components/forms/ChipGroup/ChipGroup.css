@@ -1,4 +1,4 @@
-/* Chips wrap under the legend. A floated legend joins the flex layout and takes its own row. */
+/* Chips wrap under the legend. It stands above the layout of the fieldset, so it brings the gap below it along. */
 .baui-chips {
 	display: flex;
 	flex-wrap: wrap;
@@ -9,10 +9,7 @@
 	border: 0;
 
 	& > legend {
-		float: inline-start;
-		flex: 1 1 100%;
-		padding: 0;
-		margin-block-end: var(--baui-space-4);
+		padding: 0 0 var(--baui-space-12);
 		font-size: var(--baui-text-field);
 	}
 }
