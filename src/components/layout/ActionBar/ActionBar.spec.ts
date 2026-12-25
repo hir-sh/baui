@@ -6,6 +6,8 @@ import { createElement as h, type ReactNode } from "react";
 
 import Button from "@/components/actions/Button";
 import IconButton from "@/components/actions/IconButton";
+import Dialog from "@/components/feedback/Dialog";
+import Popover from "@/components/feedback/Popover";
 import Heading from "@/components/foundations/Heading";
 import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
@@ -110,6 +112,8 @@ test("leaves the dock on a phone while the bar itself is hidden", async ({ color
 		["the list is behind its item", h(SplitLayout, { list: action(), open: true }, "Two chairs")],
 		["the bar is hidden", action({ hidden: true })],
 		["the part around it is hidden", h("div", { hidden: true }, action())],
+		["the dialog around it is closed", h(Dialog, { "aria-label": "Order" }, action())],
+		["the popover around it is closed", h(Popover, { "aria-label": "Order", id: "order" }, action())],
 	] as const) {
 		const { bar, dock } = await dockAndBar(page, colorScheme, content);
 		await expect(bar, name).toBeHidden();

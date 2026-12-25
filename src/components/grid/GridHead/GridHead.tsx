@@ -63,6 +63,7 @@ const sortButton = <Row,>(
 	);
 };
 
+// The parts of a SortHeader, which holds nothing but its button. Here the line that sets the width follows it.
 const namedCell = <Row,>(
 	column: DataGridColumn<Row>,
 	props: Sorting<Row>,
