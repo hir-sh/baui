@@ -103,18 +103,6 @@
  * What scrolls: a sidebar's links, a bar, a row of tabs or long lines of code. Each fades out evenly at an edge with more
  * behind it, and shows in full at its ends or when everything fits. Browsers without scroll timelines cut it off plainly.
  */
-@property --baui-fade-start {
-	syntax: "<length>";
-	inherits: false;
-	initial-value: 0;
-}
-
-@property --baui-fade-end {
-	syntax: "<length>";
-	inherits: false;
-	initial-value: 0;
-}
-
 @keyframes baui-fade {
 	0% {
 		--baui-fade-end: 1.75rem;

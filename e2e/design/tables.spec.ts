@@ -60,7 +60,11 @@ const orders = (width: string, selected: number[] = [], more: ReactNode = null, 
 const rowOf = (page: Page, name: string) => page.getByRole("row", { name: new RegExp(name, "u") });
 const height = async (locator: Locator) => (await bounds(locator)).height;
 
-for (const dir of ["ltr", "rtl"]) {
+// Digits run from left to right in both directions, so amounts line up at the right.
+for (const [dir, right] of [
+	["ltr", "end"],
+	["rtl", "start"],
+] as const) {
 	test(`column names meet the text and the numbers below them in ${dir}`, async ({ colorScheme, page }) => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		for (const width of ["70rem", "45rem"]) {
@@ -76,7 +80,7 @@ for (const dir of ["ltr", "rtl"]) {
 			]);
 			expect(Math.abs(order.start - number.start), `Order at ${width}`).toBeLessThanOrEqual(1);
 			expect(Math.abs(product.start - item.start), `Product at ${width}`).toBeLessThanOrEqual(1);
-			expect(Math.abs(amount.end - price.end), `Amount at ${width}`).toBeLessThanOrEqual(1);
+			expect(Math.abs(amount[right] - price[right]), `Amount at ${width}`).toBeLessThanOrEqual(1);
 		}
 	});
 }

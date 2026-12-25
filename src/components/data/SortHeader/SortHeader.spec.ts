@@ -2,12 +2,13 @@ import { bounds } from "@e2e/bounds";
 import { enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkHoverFill } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
 
 import IconButton from "@/components/actions/IconButton";
 import DataTable from "@/components/data/DataTable";
-import Checkbox from "@/components/forms/Checkbox";
 
 import SortHeader from "./SortHeader";
 
@@ -81,58 +82,63 @@ test("the hover fill stays inside its header cell", async ({ colorScheme, page }
 	await checkHoverFill(control);
 });
 
-test("sort buttons above records wrap before they cover another control", async ({ colorScheme, page }) => {
-	const widths = Array.from({ length: 16 }, (_, index) => `${String(12 + index)}rem`);
-	const strip = (width: string) =>
-		h(
-			DataTable,
-			{ "aria-label": width, compact: "controls", key: width, scrollProps: { style: { maxInlineSize: width } } },
-			h(
-				"thead",
-				null,
-				h(
-					"tr",
-					null,
-					h(
-						"th",
-						{ "data-cell": "select" },
-						h(Checkbox, { label: "", "aria-label": `Select all in ${width}` }),
-					),
-					["Date", "Status", "Amount"].map((name) => h(SortHeader, { key: name }, name)),
-					h(
-						"th",
-						{ "data-cell": "actions" },
-						h(IconButton, { "aria-label": `Columns in ${width}`, variant: "quiet" }, "⋯"),
-					),
-				),
-			),
+// What is wrong with the control that has focus in the header above its records.
+const faults = (control: Locator) =>
+	control.evaluate((element) => {
+		const area = element.closest(".baui-table-scroll") ?? element;
+		const box = (one: Element) => one.getBoundingClientRect();
+		const own = box(element);
+		const others = Array.from(area.querySelectorAll("thead :is(input, button)")).filter((one) => one !== element);
+		const middle = (one: DOMRect) => (one.top + one.bottom) / 2;
+		const found = {
+			covered: others.map(box).some(({ left, right }) => right - own.left > 1 && own.right - left > 1),
+			cut: own.left < box(area).left - 1 || own.right > box(area).right + 1,
+			spills: area.scrollWidth > area.clientWidth,
+			wraps: others.map(box).some((other) => Math.abs(middle(own) - middle(other)) > 1),
+		};
+		return Object.entries(found).flatMap(([fault, holds]) => (holds ? [fault] : []));
+	});
+
+const strips = `
+	import { Checkbox, DataTable, IconButton, SortHeader } from "./src";
+	const strip = (width) =>
+		h(DataTable, { "aria-label": width, compact: "controls", key: width, scrollProps: { style: { maxInlineSize: width } } },
+			h("thead", null, h("tr", null,
+				h("th", { "data-cell": "select" }, h(Checkbox, { "aria-label": "Select all", label: "" })),
+				["Date", "Status", "Amount"].map((name) => h(SortHeader, { key: name }, name)),
+				h("th", { "data-cell": "actions" }, h(IconButton, { "aria-label": "Columns", variant: "quiet" }, "⋯")),
+			)),
 			h("tbody", null, h("tr", null, h("td", { "data-cell": "primary" }, "Avery Lee"))),
-		);
-	await openUI(page, h("div", null, widths.map(strip)), colorScheme);
-	const covered = () =>
-		page.locator("thead").evaluateAll((heads) =>
-			heads.flatMap((head) => {
-				const boxes = Array.from(head.querySelectorAll("label, button"), (one) => one.getBoundingClientRect());
-				const meets = (a: DOMRect, b: DOMRect) =>
-					a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-				return boxes.flatMap((a, index) => boxes.slice(index + 1).filter((b) => meets(a, b)));
-			}),
-		);
-	const spills = () =>
-		page
-			.locator(".baui-table-scroll")
-			.evaluateAll((areas) =>
-				areas.map((area) => area.scrollWidth - area.clientWidth).filter((spill) => spill > 0),
-			);
-	expect(await covered()).toEqual([]);
-	expect(await spills()).toEqual([]);
-	const columns = page.getByRole("button", { name: "Columns in 20rem" });
-	await columns.focus();
-	await checkFocus(columns);
-	await enlarge(page, 390);
-	expect(await covered()).toEqual([]);
-	expect(await spills()).toEqual([]);
-});
+		);`;
+
+const names = ["Date", "Status", "Amount", "Columns", "Amount", "Status", "Date"];
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`controls above records keep one line and show in full with focus in ${dir}`, async ({
+		colorScheme,
+		page,
+	}) => {
+		const widths = ["12rem", "15rem", "18rem", "27rem"];
+		const code = `${strips} render(h("div", { dir: "${dir}" }, ${JSON.stringify(widths)}.map(strip)));`;
+		await mountUI(page, code, colorScheme);
+		const walk = async (width: string) => {
+			const table = page.getByRole("table", { name: width });
+			await table.getByRole("checkbox").focus();
+			for (const [index, name] of names.entries()) {
+				await page.keyboard.press(index < 4 ? "Tab" : "Shift+Tab");
+				const control = table.getByRole("button", { name });
+				await checkFocus(control);
+				expect(await faults(control), `${name} at ${width}`).toEqual([]);
+			}
+		};
+		for (const resize of [() => page.setViewportSize({ width: 480, height: 900 }), () => enlarge(page, 390)]) {
+			await resize();
+			for (const width of widths) {
+				await walk(width);
+			}
+		}
+	});
+}
 
 test("totals of records sorted by date keep the places above and drop empty cells", async ({ colorScheme, page }) => {
 	const cells = ["id", "primary", "secondary", "amount", "date", "field"];
@@ -178,8 +184,8 @@ test("totals of records sorted by date keep the places above and drop empty cell
 	await expect(empty.locator("[data-cell=field]")).toBeHidden();
 });
 
-test("focus in a record stays clear of sort buttons that wrap above it", async ({ colorScheme, page }) => {
-	const names = Array.from({ length: 9 }, (_, index) => `Person ${String(index)}`);
+test("focus in a record stays clear of the sort buttons above it", async ({ colorScheme, page }) => {
+	const people = Array.from({ length: 9 }, (_, index) => `Person ${String(index)}`);
 	const more = (name: string) =>
 		h("td", { "data-cell": "actions" }, h(IconButton, { "aria-label": name, variant: "quiet" }, "⋯"));
 	const table = h(
@@ -202,15 +208,15 @@ test("focus in a record stays clear of sort buttons that wrap above it", async (
 		h(
 			"tbody",
 			null,
-			names.map((name) => h("tr", { key: name }, h("th", { "data-cell": "primary" }, name), more(name))),
+			people.map((name) => h("tr", { key: name }, h("th", { "data-cell": "primary" }, name), more(name))),
 		),
 	);
 	await openUI(page, table, colorScheme);
 	const strip = page.locator("thead");
 	for (const resize of [() => page.setViewportSize({ width: 390, height: 844 }), () => enlarge(page, 390)]) {
 		await resize();
-		await page.getByRole("button", { name: names.at(-1) ?? "" }).focus();
-		for (const name of names.slice(0, -1).reverse()) {
+		await page.getByRole("button", { name: people.at(-1) ?? "" }).focus();
+		for (const name of people.slice(0, -1).reverse()) {
 			await page.keyboard.press("Shift+Tab");
 			const control = page.getByRole("button", { name });
 			await expect(control).toBeFocused();

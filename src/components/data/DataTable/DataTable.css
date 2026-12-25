@@ -59,6 +59,7 @@
 			--baui-row-pad: var(--baui-record-pad);
 			--baui-table-field: flex;
 			--baui-table-field-align: end;
+			--baui-table-number: end;
 			--baui-table-columns: none;
 			--baui-table-height: var(--baui-row);
 			--baui-table-side: 0rem;

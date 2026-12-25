@@ -1,0 +1,132 @@
+/* A table row cannot have corners, so its cells take the fill, and the row closes the seams between them. */
+.baui-table :where(tbody tr) {
+	background: linear-gradient(var(--baui-table-fill, transparent), var(--baui-table-fill, transparent)) center /
+		calc(100% - 2 * var(--baui-row-radius)) no-repeat;
+
+	& > * {
+		background: var(--baui-table-columns, var(--baui-table-fill, none));
+		corner-shape: var(--baui-card-shape);
+	}
+
+	& > :first-child {
+		border-start-start-radius: var(--baui-table-start);
+		border-end-start-radius: var(--baui-table-end);
+	}
+
+	& > :last-child {
+		border-start-end-radius: var(--baui-table-start);
+		border-end-end-radius: var(--baui-table-end);
+	}
+
+	@media (hover: hover) {
+		&:hover:where(:not(:has(> [colspan]))) {
+			--baui-table-fill: color-mix(in srgb, var(--baui-tile-fill) 60%, var(--baui-table-row));
+
+			/* On this fill and on that of a selected row a button takes the color below the table. */
+			& > * > :not([popover], dialog) {
+				--baui-control: var(--baui-table-row);
+			}
+		}
+	}
+}
+
+/* A checked first cell selects its row. Selected rows that follow each other share one shape. */
+.baui-table :where(tbody tr:has(> :first-child:not([colspan]) input[type="checkbox"]:not([role="switch"]):checked)) {
+	&,
+	&:hover {
+		--baui-table-fill: var(--baui-tile-fill);
+	}
+
+	&:where(:has(+ tr > :first-child:not([colspan]) input[type="checkbox"]:not([role="switch"]):checked)) {
+		--baui-table-end: 0rem;
+	}
+
+	& + & {
+		--baui-table-start: 0rem;
+	}
+
+	&,
+	& + tr {
+		--baui-table-line: 0;
+	}
+
+	& > * > :not([popover], dialog) {
+		--baui-control: var(--baui-table-row);
+		--baui-soft: var(--baui-table-row);
+	}
+}
+
+/* A totals row and columns of numbers. Records drop the empty cells that only fill a row. */
+.baui-table {
+	/* What the table stands on. A table on a surface of your own can set it in its style. */
+	--baui-table-row: var(--baui-ground);
+
+	& :where(tfoot > tr > *) {
+		font-weight: var(--baui-weight-620);
+	}
+
+	& :where(tfoot > tr:first-child > *) {
+		border-block-start: 1px solid var(--baui-line);
+	}
+
+	& :where(tfoot > tr > :empty:not([hidden]), tbody [data-cell="actions"]:empty) {
+		display: var(--baui-table-columns, table-cell);
+	}
+
+	/* Digits run from left to right in Arabic too, so numbers line up at the right, and so does the name above them. */
+	&:where(:dir(rtl)) :where([data-cell="amount"], [data-align="end"]),
+	&:where(:dir(rtl):has(tbody [data-cell="amount"]:last-child)) :where(thead th:last-child) {
+		--baui-table-field-align: var(--baui-table-number, start);
+		--baui-sort-order: 0;
+		text-align: var(--baui-table-number, start);
+	}
+}
+
+/* With large text on a phone only short amounts fit beside a status. All take a line of their own then, so the records look alike. */
+@container baui-table (width < 11rem) {
+	.baui-table :where(tbody, tfoot) [data-cell="amount"] {
+		flex-basis: 100%;
+	}
+}
+
+/* The only button of a cell adds no height to its row. A quiet one starts at the text edge of the column, and its fill hangs into the padding. */
+.baui-table :where(tbody, tfoot) :where(:not([data-cell="select"], [data-cell="actions"])) > .baui-action:only-child {
+	--baui-table-outset: min(var(--baui-table-side), var(--baui-space-12));
+
+	/* None is no margin, so in a record the button takes its full height. */
+	margin-block: var(--baui-table-columns, calc(-1 * var(--baui-table-pad)));
+
+	&:where([data-variant="quiet"]) {
+		justify-content: var(--baui-table-field-align, start);
+		max-inline-size: calc(100% + 2 * var(--baui-table-outset));
+		padding-inline: var(--baui-table-outset);
+		margin-inline: calc(-1 * var(--baui-table-outset));
+	}
+}
+
+/* More about the row above, in a soft tile of its own. No line comes between them. */
+.baui-table :where(tr:has(> [data-cell="detail"])) {
+	--baui-table-line: 0;
+}
+
+.baui-table :where([data-cell="detail"]) {
+	padding: var(--baui-space-4) var(--baui-table-edge) var(--baui-space-16);
+	text-align: start;
+
+	& > * {
+		--baui-control: var(--baui-table-row);
+		padding: var(--baui-space-12);
+		background: var(--baui-tile-fill);
+		border-radius: var(--baui-row-radius);
+		corner-shape: var(--baui-card-shape);
+	}
+}
+
+/* A press anywhere in the row reaches the link or button that names it. */
+.baui-table[data-pressable] :where(tbody tr:has(> th :is(a[href], button:enabled))) {
+	cursor: pointer;
+
+	& > :where([data-cell="select"], [data-cell="actions"]) {
+		cursor: auto;
+	}
+}

@@ -15,6 +15,7 @@
 
 	& :where(tr > :last-child:not(:only-child), [data-cell="amount"], [data-align="end"]) {
 		--baui-table-field-align: end;
+		--baui-sort-order: -1;
 		text-align: end;
 	}
 
@@ -168,6 +169,11 @@
 				flex: 1 1 min-content;
 				order: -6;
 				overflow-wrap: break-word;
+
+				/* A Link breaks anywhere, so it would never ask for that line. */
+				& > :where(.baui-action, .baui-link) {
+					overflow-wrap: inherit;
+				}
 			}
 
 			& tbody [data-cell="actions"] {

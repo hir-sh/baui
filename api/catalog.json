@@ -3503,6 +3503,12 @@
 					"description": "Keep the header in view while the rows scroll. Limit the height of the scroll area through scrollProps, or the header leaves with the page."
 				},
 				{
+					"name": "pressableRows",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Let a press anywhere in a row follow the link, or press the button, in its th with scope=\"row\". Controls in the other cells, checkboxes and row actions keep their own press, and with Ctrl or Command the link opens in a new tab. The link stays the way in for keyboards, screen readers and people without scripts."
+				},
+				{
 					"name": "columns",
 					"optional": false,
 					"type": "readonly DataGridColumn<Row>[]",
@@ -3960,7 +3966,7 @@
 		{
 			"name": "DataTable",
 			"runtime": true,
-			"description": "Supply a caption or accessible name. For compact records, mark cells with data-cell=\"id\", \"primary\", \"secondary\",\n\"date\", \"status\" or \"amount\". Mark the date header too. Compact previews hide static dates on narrow screens. With\ncompact=\"controls\", a date with a sort button or an action stays visible. Mark the column of row checkboxes with\ndata-cell=\"select\", with visually hidden labels, and the column of row buttons or menus with data-cell=\"actions\",\nin the header too. Any other column can be a data-cell=\"field\" with its name in data-label, which gives it a line\nof its own in the record. Set data-align=\"end\" on the header and the cells of a column of numbers. Put totals in a\ntfoot with the same markers. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status\nmessage. A checked checkbox in a row's first cell marks the row as selected.",
+			"description": "Supply a caption or accessible name. For compact records, mark cells with data-cell=\"id\", \"primary\", \"secondary\",\n\"date\", \"status\" or \"amount\". Mark the date header too. Compact previews hide static dates on narrow screens. With\ncompact=\"controls\", a date with a sort button or an action stays visible. Mark the column of row checkboxes with\ndata-cell=\"select\", with visually hidden labels, and the column of row buttons or menus with data-cell=\"actions\",\nin the header too. Any other column can be a data-cell=\"field\" with its name in data-label, which gives it a line\nof its own in the record. Set data-align=\"end\" on the header and the cells of a column of numbers. Put totals in a\ntfoot with the same markers. Use SortHeader for sortable columns. Set aria-busy while rows update, with a status\nmessage. A checked checkbox in a row's first cell marks the row as selected. More about a row can open below it, in a\nrow of its own with one cell that has colSpan and data-cell=\"detail\".",
 			"usage": {
 				"use": "A few rows with columns to compare, such as the last orders or the lines of an invoice.",
 				"instead": [
@@ -3979,7 +3985,7 @@
 				],
 				"tips": []
 			},
-			"signature": "({ compact, dense, scrollProps, stickyColumn, stickyHeader, ...props }: TableProps) => Element",
+			"signature": "({ scrollProps, stickyColumn, stickyHeader, ...props }: TableProps) => Element",
 			"properties": [
 				{
 					"name": "compact",
@@ -4004,6 +4010,12 @@
 					"optional": true,
 					"type": "\"both\" | \"first\" | \"last\" | undefined",
 					"description": "Keep the first column, the last or both in view while a wide table scrolls sideways. Kept columns should take less than half the width together. A first column marked with data-cell=\"select\" keeps the next one too. A cell across several columns scrolls along, and so do all of them in an area narrower than 14em, such as a phone with large text. Compact records have no columns to keep. On a surface of your own, set --baui-table-row in its style to the color there."
+				},
+				{
+					"name": "pressableRows",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Let a press anywhere in a row follow the link, or press the button, in its th with scope=\"row\". Controls in the other cells, checkboxes and row actions keep their own press, and with Ctrl or Command the link opens in a new tab. The link stays the way in for keyboards, screen readers and people without scripts."
 				},
 				{
 					"name": "scrollProps",
@@ -18791,7 +18803,7 @@
 				],
 				"tips": []
 			},
-			"signature": "({ buttonProps, children, className, direction, firstDirection, onSort, scope, ...props }: SortProps) => Element",
+			"signature": "({ buttonProps, children, className, direction, end, firstDirection, onSort, scope, ...props }: SortProps) => Element",
 			"properties": [
 				{
 					"name": "direction",
@@ -18866,6 +18878,12 @@
 							"description": "React 19 passes the lowercase HTML attribute through without a click handler."
 						}
 					]
+				},
+				{
+					"name": "end",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Content after the button, such as a small button that explains the column. Name the header with aria-label then, or its name includes that content."
 				}
 			],
 			"native": [
