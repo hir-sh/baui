@@ -211,11 +211,11 @@ it("allows JavaScript below its ceiling but rejects a bloated bundle", async () 
 		writeFileSync(js, `export const data = "${randomBytes(kibibytes * 1024).toString("base64")}";`);
 		return measure(cwd, name, manifest);
 	};
-	const growing = await bundled(40);
+	const growing = await bundled(56);
 	expect(() => {
 		enforceSize(growing);
 	}).not.toThrow();
-	const bloated = await bundled(56);
+	const bloated = await bundled(72);
 	expect(() => {
 		enforceSize(bloated);
 	}).toThrow("javascriptGzip");
@@ -224,24 +224,24 @@ it("allows JavaScript below its ceiling but rejects a bloated bundle", async () 
 it("allows an archive and CSS below their ceilings but rejects larger ones", async () => {
 	const archive = join(cwd, "large.tgz");
 	writeFileSync(join(dist, "index.js"), "export {};");
-	writeFileSync(archive, Buffer.alloc(384 * 1024));
+	writeFileSync(archive, Buffer.alloc(512 * 1024));
 	const result = await measure(cwd, name, archive);
-	expect(result.bytes.archive).toBe(384 * 1024);
+	expect(result.bytes.archive).toBe(512 * 1024);
 	expect(() => {
 		enforceSize(result);
 	}).not.toThrow();
-	writeFileSync(archive, Buffer.alloc(384 * 1024 + 1));
+	writeFileSync(archive, Buffer.alloc(512 * 1024 + 1));
 	const oversized = await measure(cwd, name, archive);
 	expect(() => {
 		enforceSize(oversized);
 	}).toThrow("archive");
 	writeFileSync(archive, Buffer.alloc(1024));
-	writeFileSync(join(dist, "bloat.css"), randomBytes(36 * 1024).toString("base64"));
+	writeFileSync(join(dist, "bloat.css"), randomBytes(48 * 1024).toString("base64"));
 	const growing = await measure(cwd, name, archive);
 	expect(() => {
 		enforceSize(growing);
 	}).not.toThrow();
-	writeFileSync(join(dist, "bloat.css"), randomBytes(48 * 1024).toString("base64"));
+	writeFileSync(join(dist, "bloat.css"), randomBytes(64 * 1024).toString("base64"));
 	const bloated = await measure(cwd, name, archive);
 	expect(() => {
 		enforceSize(bloated);
