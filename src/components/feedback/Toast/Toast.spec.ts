@@ -131,16 +131,20 @@ const mountQueue = (page: Page, colorScheme: string | null | undefined, props = 
 		colorScheme,
 	);
 
-test("a message from outside React returns focus after its action", async ({ colorScheme, page }) => {
-	// The message has to outlast the checks on a busy machine.
-	await mountQueue(page, colorScheme, "duration: 60000");
-	const archive = page.getByRole("button", { name: "Archive" });
-	const toast = page.getByRole("status");
-	await archive.focus();
-	await page.keyboard.press("Enter");
+// Archives an order and moves on to the button in the message.
+const archiveByKeyboard = async (page: Page) => {
+	const [archive, toast] = [page.getByRole("button", { name: "Archive" }), page.getByRole("status")];
+	await archive.press("Enter");
 	await expect(toast).toContainText("Order archived");
 	await page.keyboard.press("Tab");
 	await expect(toast.getByRole("button", { name: "Undo" })).toBeFocused();
+	return { archive, toast };
+};
+
+test("a message from outside React returns focus after its action", async ({ colorScheme, page }) => {
+	// The message has to outlast the checks on a busy machine.
+	await mountQueue(page, colorScheme, "duration: 60000");
+	const { archive, toast } = await archiveByKeyboard(page);
 	await page.keyboard.press("Enter");
 	await expect(toast).toHaveText("Order restored");
 	await expect(archive).toBeFocused();
@@ -155,12 +159,7 @@ test("the count runs on once keyboard focus leaves the toast", async ({ colorSch
 	await page.clock.install({ time: new Date("2026-01-05T09:00:00Z") });
 	await page.clock.pauseAt(new Date("2026-01-05T09:01:00Z"));
 	await mountQueue(page, colorScheme, "duration: 800");
-	const toast = page.getByRole("status");
-	await page.getByRole("button", { name: "Archive" }).focus();
-	await page.keyboard.press("Enter");
-	await expect(toast).toContainText("Order archived");
-	await page.keyboard.press("Tab");
-	await expect(toast.getByRole("button", { name: "Undo" })).toBeFocused();
+	const { toast } = await archiveByKeyboard(page);
 	await page.clock.runFor(5000);
 	await expect(toast).toContainText("Order archived");
 	await page.keyboard.press("Tab");
