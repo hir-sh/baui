@@ -52,13 +52,14 @@ test("a short event keeps its title inside its box, in forced colors too", async
 	await checkTarget(short, 24);
 });
 
+// Browsers disagree about the comma after a British weekday.
 test("a press on a free hour, on an event and from the keyboard each do their own thing", async ({
 	colorScheme,
 	page,
 }) => {
 	await page.setViewportSize(wide);
 	await live(page, colorScheme);
-	const free = page.getByRole("button", { name: "Plan a post, Thursday, 10 December 2026" });
+	const free = page.getByRole("button", { name: /^Plan a post, Thursday,? 10 December 2026$/u });
 	const hour = free.locator("span:empty").nth(7);
 	await hour.click();
 	await expect(page).toHaveTitle("2026-12-10T15:00 2026-12-10T16:00");
@@ -77,8 +78,8 @@ test("a press on a free hour, on an event and from the keyboard each do their ow
 
 test("a date opens its day and the focus stays in the calendar", async ({ colorScheme, page }) => {
 	await live(page, colorScheme);
-	await page.getByRole("button", { name: "Friday, 11 December 2026, 1 events" }).press("Enter");
-	await expect(page.getByRole("heading", { name: "Fri 11 Dec" })).toBeVisible();
+	await page.getByRole("button", { name: /^Friday,? 11 December 2026, 1 events$/u }).press("Enter");
+	await expect(page.getByRole("heading", { name: /^Fri,? 11 Dec$/u })).toBeVisible();
 	await expect(page.getByRole("radio", { name: "Day", exact: true })).toBeFocused();
 	await expect(page.getByRole("radio", { name: "Day", exact: true })).toBeChecked();
 });

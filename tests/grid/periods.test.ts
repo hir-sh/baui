@@ -69,6 +69,9 @@ it.each([
 	"last-century",
 	"century-to-date",
 	"last-7-days&x=1",
+	"the-last-7-days",
+	"last-week-or-so",
+	"the-last-week",
 	{ start: "", end: "2026-12-10" },
 	{ start: "2026-12-10", end: "2026-02-30" },
 ])("reads nothing from %j", (period) => {

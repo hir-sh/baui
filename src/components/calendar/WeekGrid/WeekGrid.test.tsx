@@ -93,7 +93,7 @@ it("lists seven days from the first weekday with their names, dates and number o
 });
 
 it("puts events of a whole day or longer in their own list, above the hours", () => {
-	setup([
+	const { rerender } = setup([
 		at("Gift week", "2026-12-08", "2026-12-10"),
 		at("Trade fair", "2026-12-11T08:00", "2026-12-12T18:00"),
 		at("Launch", "2026-12-09T09:30", "2026-12-09T10:00"),
@@ -102,8 +102,25 @@ it("puts events of a whole day or longer in their own list, above the hours", ()
 	const whole = names.map((name) => column(name).queryByRole("list", { name: "All day" })?.textContent);
 	expect(whole).toEqual(["Gift week", "Gift week", undefined, "Trade fair", "Trade fair"]);
 	expect(screen.getAllByText("All day")).toHaveLength(1);
+	expect(names.map((name) => column(name).queryAllByRole("list").length)).toEqual([1, 2, 0, 1, 1]);
+	expect(names.filter((name) => column(name).queryByText("Nothing planned"))).toEqual(["Thursday"]);
 	expect(place("Launch")).toEqual({ from: 9.5, length: 0.5, lane: 0, span: 1 });
 	expect(hourNames()).toEqual(Array.from({ length: 10 }, (_, hour) => `${String(hour + 8).padStart(2, "0")}:00`));
+	rerender(week([at("Launch", "2026-12-09T09:30", "2026-12-09T10:00")]));
+	expect(screen.queryByText("All day")).not.toBeInTheDocument();
+});
+
+it("shares the width of a day between events that overlap", () => {
+	setup([
+		at("Launch", "2026-12-10T09:00", "2026-12-10T11:00"),
+		at("Call", "2026-12-10T10:00", "2026-12-10T12:00"),
+		at("Recap", "2026-12-10T10:30", "2026-12-10T12:00"),
+		at("Notes", "2026-12-10T11:00", "2026-12-10T12:00"),
+	]);
+	expect(place("Launch")).toEqual({ from: 9, length: 2, lane: 0, span: 1 / 3 });
+	expect(place("Call")).toEqual({ from: 10, length: 2, lane: 1 / 3, span: 1 / 3 });
+	expect(place("Recap")).toEqual({ from: 10.5, length: 1.5, lane: 2 / 3, span: 1 / 3 });
+	expect(place("Notes")).toEqual({ from: 11, length: 1, lane: 0, span: 1 / 3 });
 });
 
 it("splits an event at midnight and shows the hours that it needs", () => {
@@ -152,6 +169,7 @@ it("marks the current day and puts the time before the next event", () => {
 	expect(rows()).toEqual(["Launch", "09:30", "Recap"]);
 	rerender(week(events, { now: "2026-12-11T00:00" }));
 	expect(rows()).toEqual(["Launch", "Recap"]);
+	expect(column("Friday").getByText("00:00")).toHaveAttribute("dateTime", "2026-12-11T00:00");
 });
 
 const views = {
