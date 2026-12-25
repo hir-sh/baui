@@ -1,5 +1,6 @@
 import { type ComponentPropsWithRef, type ReactNode, useId } from "react";
 
+import MessageAttachments from "@/components/messaging/MessageAttachments";
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
 
@@ -14,6 +15,8 @@ type MessageProps = ComponentPropsWithRef<"article"> & {
 	system?: boolean;
 	/** Portrait beside the bubble. Use alt="" when the sender is visible. */
 	avatar?: ReactNode;
+	/** What comes with the message, under its text: a picture, a link to a file, or a Tile of the product or order it is about. */
+	attachments?: ReactNode;
 	/** Delivery or read state below the bubble, such as "Read". The log shows the same state once for messages in a row. */
 	status?: ReactNode;
 	/** Why sending failed. Replaces the status, marks the bubble and needs a retry in actions. */
@@ -53,10 +56,12 @@ const heading = (sender: ReactNode) =>
  *
  * @use One message in a ChatLog, or with `draft` one that waits to be sent.
  * @tip Set `outgoing` for the messages of the person who uses the app.
+ * @tip Show what a question is about as a Tile in `attachments`, so nobody has to look it up.
  */
 const ChatMessage = ({
 	actions,
 	"aria-describedby": describedBy,
+	attachments,
 	avatar,
 	children,
 	className,
@@ -91,6 +96,7 @@ const ChatMessage = ({
 					{heading(sender)}
 					<div className="baui-chat-body" dir="auto">
 						<div className="baui-chat-text">{children}</div>
+						<MessageAttachments>{attachments}</MessageAttachments>
 						{filled(meta) && <span className="baui-chat-time">{meta}</span>}
 					</div>
 				</div>

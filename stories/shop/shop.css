@@ -41,18 +41,11 @@
 	inline-size: 6.5rem;
 }
 
-/* What a message shows keeps its distance from the words. */
-.shop-attached {
-	margin-block-start: var(--baui-space-8);
-}
-
+/* A cutout needs a ground of its own. */
 .shop-photo {
-	display: block;
-	inline-size: min(15rem, 100%);
 	aspect-ratio: 1;
 	object-fit: contain;
 	background: var(--baui-lavender);
-	border-radius: 1.25rem;
 }
 
 /* One day of the opening hours: its switch, then when the shop opens and closes. */

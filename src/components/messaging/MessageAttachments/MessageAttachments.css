@@ -1,0 +1,19 @@
+/* As wide as a message gets, so a picture or a Tile has room. Its corners stay inside those of the bubble. */
+.baui-chat-attached {
+	--baui-curve-field: 0rem;
+	--baui-pad: var(--baui-space-16);
+	display: grid;
+	gap: var(--baui-space-8);
+	inline-size: 20rem;
+	max-inline-size: 100%;
+	margin-block: var(--baui-space-8) var(--baui-space-4);
+
+	& > :where(img, video) {
+		inline-size: 100%;
+		border-radius: var(--baui-pad);
+	}
+
+	.baui-chat-text:empty + & {
+		margin-block-start: 0;
+	}
+}

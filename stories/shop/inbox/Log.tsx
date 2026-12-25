@@ -11,7 +11,7 @@ const Attached = ({ message }: { message: Message }) => {
 	const { priceOf } = useShop();
 	const product = message.product === undefined ? undefined : productOf(message.product);
 	return (
-		<div className="shop-attached">
+		<>
 			{message.picture !== undefined && <img alt="" className="shop-photo" src={picture(message.picture)} />}
 			{product && (
 				<Ui.Tile
@@ -23,7 +23,7 @@ const Attached = ({ message }: { message: Message }) => {
 					tone={product.tone}
 				/>
 			)}
-		</div>
+		</>
 	);
 };
 
@@ -43,6 +43,9 @@ export const Log = ({ conversation, customer }: { conversation: Conversation; cu
 				...said.map((message) => (
 					<Ui.ChatMessage
 						key={message.id}
+						attachments={
+							(message.picture ?? message.product) !== undefined && <Attached message={message} />
+						}
 						meta={time(message.minutes)}
 						outgoing={message.from === "shop"}
 						sender={
@@ -60,7 +63,6 @@ export const Log = ({ conversation, customer }: { conversation: Conversation; cu
 							: { avatar: <Portrait customer={customer} size="md" /> })}
 					>
 						{of(message.text)}
-						{(message.picture ?? message.product) !== undefined && <Attached message={message} />}
 					</Ui.ChatMessage>
 				)),
 			])}
