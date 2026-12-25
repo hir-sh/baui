@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 
 import { expect, it } from "vitest";
 
-import { recipeNames } from "../../tools/catalog/kit.js";
+import { loadKit, recipeNames } from "../../tools/catalog/kit.js";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const guides = [
@@ -37,6 +37,20 @@ it.each(guides)("names only commands and recipes that exist in %s", (path) => {
 	expect(named.filter((name) => !commands.includes(name))).toEqual([]);
 	const pages = [...text.matchAll(/baui-catalog recipe ([a-z]+)/gu)].map(([, name = ""]) => name);
 	expect(pages.filter((name) => !recipeNames.includes(name))).toEqual([]);
+});
+
+// The first is part of the language, the second stands for the name of any example. llms.txt only links to pages.
+const others = new Set(["Intl", "NameExample"]);
+
+it.each([
+	...guides.filter((path) => path !== "kit/llms.txt"),
+	"kit/skills/baui/references/design.md",
+	"kit/skills/baui/references/review.md",
+])("names only components that exist in %s", (path) => {
+	const exported = new Set(loadKit().catalog.exports.map(({ name }) => name));
+	const named = [...read(path).matchAll(/`<?([A-Z][a-z]+(?:[A-Z][a-z]+)*)(?=[\s>`])/gu)].map(([, name = ""]) => name);
+	expect(named).not.toEqual([]);
+	expect(named.filter((name) => !exported.has(name) && !others.has(name))).toEqual([]);
 });
 
 it.each(["README.md", "kit/AGENTS.md", "kit/README.md", "docs/agents.md"])(
