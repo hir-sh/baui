@@ -51,6 +51,22 @@
 		display: var(--baui-pagination-dots, none);
 	}
 
+	@container (width < 64rem) {
+		&[data-pages="12"] > * {
+			--baui-pagination-folded: 1;
+			--baui-pagination-page: none;
+			--baui-pagination-dots: grid;
+		}
+	}
+
+	@container (width < 44rem) {
+		&[data-pages="10"] > * {
+			--baui-pagination-folded: 1;
+			--baui-pagination-page: none;
+			--baui-pagination-dots: grid;
+		}
+	}
+
 	@container (width < 37rem) {
 		&[data-pages="8"] > * {
 			--baui-pagination-folded: 1;

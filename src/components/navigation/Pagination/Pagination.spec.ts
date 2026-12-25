@@ -132,6 +132,24 @@ test("a narrow pager folds pages into gaps and stays on one row", async ({ color
 	}
 });
 
+test("a pager with more siblings folds before its row wraps, at every width", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const widths = Array.from({ length: 28 }, (_, index) => 18 + 2 * index);
+	const wraps = async (siblings: number) => {
+		const pagers = widths.map((width) => {
+			const name = `${String(width)}rem`;
+			return paged({ "aria-label": name, count: 120, key: name, page: 60, siblings, width: name });
+		});
+		await openUI(page, h("div", null, pagers), colorScheme);
+		const navs = await page.getByRole("navigation").all();
+		const rows = await Promise.all(navs.map(row));
+		return widths.filter((_, index) => rows[index]?.rows !== 1 || rows[index].spill > 0);
+	};
+	for (const siblings of [1, 2, 3, 4, 5]) {
+		expect(await wraps(siblings), `${String(siblings)} siblings`).toEqual([]);
+	}
+});
+
 test("the arrows of a folded pager stay in place and its dots clear of the current page", async ({
 	colorScheme,
 	page,
