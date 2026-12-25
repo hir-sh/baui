@@ -5,6 +5,8 @@ import { fileURLToPath, URL } from "node:url";
 // The package root when installed, the repository root in a checkout.
 const home = fileURLToPath(new URL("../../", import.meta.url));
 
+export const recipeNames = ["overview", "records", "settings", "landing", "pricing"];
+
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
 const groupsIn = (directory) => {
@@ -67,7 +69,7 @@ export const formatIndex = ({ catalog, groups, name, version }) => {
 	return [
 		`# BAUI components (${name} ${version})`,
 		"",
-		`Import from "${name}". Details and an example: \`npx --no-install baui-catalog show Name\`. Pages: \`npx --no-install baui-catalog recipe overview|records|settings\`.`,
+		`Import from "${name}". Details and an example: \`npx --no-install baui-catalog show Name\`. Pages: \`npx --no-install baui-catalog recipe ${recipeNames.join("|")}\`.`,
 		"",
 		sections.join("\n\n"),
 		"",
@@ -100,8 +102,6 @@ const example = (source, name, limit = 24) => {
 	}
 	return [...block.slice(0, limit - 4), "\t…", ...block.slice(-3)].join("\n");
 };
-
-export const recipeNames = ["overview", "records", "settings"];
 
 export const readRecipes = ({ skill }) =>
 	recipeNames.map((recipe) => ({

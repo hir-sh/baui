@@ -85,6 +85,8 @@ export const recipes = {
 	overview: `export const Overview = () => (\n\t<Panel fullWidth>\n${long}\n\t</Panel>\n);\n`,
 	records: `export const Records = () => (\n\t<Panel>\n\t\t<Chart\n\t\t\tdata={[]}\n\t\t/>\n\t</Panel>\n);\n`,
 	settings: `export const Settings = () => <Panel><Chart data={[]} /></Panel>;\n`,
+	landing: "export const Landing = () => <main />;\n",
+	pricing: "export const Prices = () => <section />;\n",
 };
 
 // A checkout keeps the skill in kit/ and components in src/. A package has skills/ and dist/.

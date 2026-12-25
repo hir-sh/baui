@@ -4,6 +4,8 @@ import { classes } from "@/shared/classes";
 import type { GroupProps } from "@/types/layout";
 
 type StackProps = GroupProps & {
+	/** Center the items and their text, such as the title and the buttons of a landing page. */
+	align?: "center";
 	/** Put every visible item side by side once the stack is this wide: sm 24rem, md 36rem, lg 48rem. */
 	rowAt?: "sm" | "md" | "lg";
 };
@@ -16,8 +18,8 @@ type StackProps = GroupProps & {
  * @instead Grid for columns.
  * @tip Use a small `gap` inside a group and a larger one between groups. The space shows what belongs together.
  */
-const Stack = ({ className, gap, rowAt, ...props }: StackProps): ReactElement => (
-	<div {...props} className={classes("baui-stack", className)} data-gap={gap} data-row={rowAt} />
+const Stack = ({ align, className, gap, rowAt, ...props }: StackProps): ReactElement => (
+	<div {...props} className={classes("baui-stack", className)} data-align={align} data-gap={gap} data-row={rowAt} />
 );
 
 export default Stack;

@@ -9,6 +9,7 @@ import Toast from "@/components/feedback/Toast";
 import Navbar from "@/components/navigation/Navbar";
 import NavbarLink from "@/components/navigation/NavbarLink";
 import Sidebar from "@/components/navigation/Sidebar";
+import SidebarLink from "@/components/navigation/SidebarLink";
 
 import Shell from "./Shell";
 
@@ -47,4 +48,35 @@ test("on a phone the menu button stands clear of a page without a header", async
 	await openUI(page, h(Shell, null, h(Sidebar, names), h("p", null, "Orders today")), colorScheme);
 	const button = await bounds(page.getByRole("button", { name: "Open menu" }));
 	expect((await bounds(page.getByText("Orders today"))).top - button.bottom).toBeGreaterThanOrEqual(12);
+});
+
+test("the header and the footer keep clear of the page between them", async ({ colorScheme, page }) => {
+	const parts = [
+		h("header", { key: "header" }, "Paperlane"),
+		h("section", { key: "page" }, "Get paid"),
+		h("footer", { key: "footer" }, "Imprint"),
+	];
+	await openUI(page, h(Shell, null, parts), colorScheme);
+	const header = await bounds(page.getByText("Paperlane"));
+	const main = await bounds(page.getByText("Get paid"));
+	expect(main.top - header.bottom).toBeGreaterThanOrEqual(8);
+	expect((await bounds(page.getByText("Imprint"))).top - main.bottom).toBeGreaterThanOrEqual(8);
+});
+
+test("beside a sidebar a Navbar is the dock of phones, and wider screens go without it", async ({
+	colorScheme,
+	page,
+}) => {
+	const names = { "aria-label": "Shop", closeLabel: "Close menu", menuLabel: "Menu" };
+	const sidebar = h(Sidebar, names, h(SidebarLink, { active: true, href: "#home" }, "Home"));
+	const dock = h(Navbar, { "aria-label": "Every day" }, h(NavbarLink, { active: true, href: "#home" }, "Home"));
+	for (const { shown, width } of [
+		{ shown: true, width: 390 },
+		{ shown: false, width: 1000 },
+	]) {
+		await page.setViewportSize({ width, height: 700 });
+		await openUI(page, h(Shell, null, sidebar, h("p", null, "Orders today"), dock), colorScheme);
+		await expect(page.getByRole("navigation", { name: "Every day" })).toBeVisible({ visible: shown });
+		await expect(page.getByText("Orders today")).toBeVisible();
+	}
 });

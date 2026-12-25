@@ -1,7 +1,9 @@
 import { example, translated } from "@stories/example";
 
+import Link from "@/components/actions/Link";
 import Heading from "@/components/foundations/Heading";
 import Text from "@/components/foundations/Text";
+import Cluster from "@/components/layout/Cluster";
 
 import Stack from "./Stack";
 
@@ -16,6 +18,26 @@ export const Playground = example("Stack", { gap: "sm" }, (props) => (
 ));
 
 export const Translated = translated(Playground);
+
+/** The opening of a landing page. */
+export const Centered = example("Stack", { align: "center", gap: "lg" }, (props) => (
+	<Stack {...props}>
+		<Heading level={1} size="display">
+			Get paid without asking twice
+		</Heading>
+		<Text size="lg" tone="muted">
+			Paperlane writes your invoices and reminds your clients.
+		</Text>
+		<Cluster>
+			<Link href="#start" variant="primary">
+				Start free
+			</Link>
+			<Link href="#how" variant="quiet">
+				See how it works
+			</Link>
+		</Cluster>
+	</Stack>
+));
 
 export const SideBySide = example("Stack", { gap: "lg", rowAt: "sm" }, (props) => (
 	<Stack {...props}>

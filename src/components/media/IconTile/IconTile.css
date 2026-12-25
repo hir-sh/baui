@@ -7,7 +7,7 @@
 	inline-size: var(--baui-tile-size);
 	aspect-ratio: 1;
 	color: var(--baui-ink);
-	background: var(--baui-soft);
+	background: var(--baui-control, var(--baui-soft));
 
 	/* Inside out: the corner equals the inset of the icon, which has no curve of its own. */
 	--baui-shape-inset: calc((var(--baui-tile-size) - var(--baui-tile-icon)) / 2);

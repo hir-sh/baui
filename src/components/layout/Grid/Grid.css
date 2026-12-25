@@ -33,10 +33,25 @@
 		--baui-grid-most: 6;
 	}
 
+	/* Cards of one row are equally high, so the button at the end of each stands at the same height. */
+	& > :where(.baui-panel) > .baui-stack:where(:only-child:has(> .baui-action:last-child)) {
+		display: flex;
+		flex-direction: column;
+		block-size: 100%;
+
+		& > :where(.baui-action:last-child) {
+			margin-block-start: auto;
+		}
+	}
+
 	/* A track wider than 1/(n + 1) of the row leaves room for at most n columns. */
 	&[data-min] {
-		--baui-tracks: auto-fill;
 		--baui-minimum: max(min(100%, var(--baui-grid-column)), 100% / (var(--baui-grid-most) + 1) + 1px);
+	}
+
+	/* With a most, two tiles keep the width of three or four. Without one, the tiles share the row. */
+	&[data-min][data-columns] {
+		--baui-tracks: auto-fill;
 	}
 
 	&[data-min="xs"] {

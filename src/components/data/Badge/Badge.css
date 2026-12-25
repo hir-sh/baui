@@ -16,6 +16,11 @@
 	border-radius: var(--baui-pill);
 	corner-shape: var(--baui-pill-shape);
 
+	/* Beside a title it never makes the line higher, so the text below starts where it does without a badge. */
+	:where(.baui-heading ~ &) {
+		margin-block: calc(-1 * var(--baui-space-6));
+	}
+
 	/* In a very narrow column the dot or icon takes a line of its own before a word breaks. */
 	@container (width < 3.5rem) {
 		flex-wrap: wrap;

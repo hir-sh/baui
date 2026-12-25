@@ -1,7 +1,11 @@
 import { bounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
+
+import Button from "@/components/actions/Button";
+import Cluster from "@/components/layout/Cluster";
 
 import Stack from "./Stack";
 
@@ -39,4 +43,30 @@ test("puts items side by side in equal columns only once the stack is wide enoug
 	expect(email.left - name.right).toBeCloseTo(16, 0);
 	expect(email.width).toBeCloseTo(name.width, 0);
 	await expect(page.getByText("Roomy phone")).toBeHidden();
+});
+
+test("centers its items, their text and the actions among them", async ({ colorScheme, page }) => {
+	const actions = h(Cluster, null, h(Button, null, "Start free"));
+	const stack = h(Stack, { align: "center" }, h("p", null, "Get paid"), actions);
+	await openUI(page, h("div", { "aria-label": "Page", role: "group" }, stack), colorScheme);
+	const middle = async (locator: Locator) => {
+		const { left, right } = await bounds(locator);
+		return (left + right) / 2;
+	};
+	const center = await middle(page.getByRole("group", { name: "Page" }));
+	expect(await middle(page.getByText("Get paid"))).toBeCloseTo(center, 0);
+	expect(await middle(page.getByRole("button", { name: "Start free" }))).toBeCloseTo(center, 0);
+	await expect(page.getByText("Get paid")).toHaveCSS("text-align", "center");
+});
+
+test("parts the sections of a page more than the groups in them", async ({ colorScheme, page }) => {
+	const pair = (gap: "lg" | "xl" | "section") =>
+		h(Stack, { gap, key: gap }, h("span", null, `${gap} above`), h("span", null, `${gap} below`));
+	await openUI(page, h("div", null, pair("lg"), pair("xl"), pair("section")), colorScheme);
+	const space = async (gap: string) => {
+		const above = await bounds(page.getByText(`${gap} above`));
+		return (await bounds(page.getByText(`${gap} below`))).top - above.bottom;
+	};
+	expect(await space("xl")).toBeGreaterThanOrEqual((await space("lg")) + 8);
+	expect(await space("section")).toBeGreaterThanOrEqual((await space("xl")) + 40);
 });

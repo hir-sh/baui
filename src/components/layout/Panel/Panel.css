@@ -26,6 +26,11 @@
 	border-radius: var(--baui-surface-radius);
 	corner-shape: var(--baui-card-shape);
 
+	/* A large title needs room around it, too. */
+	&:where(:has(> .baui-stack > .baui-heading[data-size="display"])) {
+		padding-block: var(--baui-space-display);
+	}
+
 	&:has(> :is(.baui-chart, .baui-products)) {
 		display: flex;
 		flex-direction: column;
@@ -158,8 +163,8 @@
 			color: var(--baui-error-ink);
 		}
 
-		/* Plain links keep their underline and take the accent ink. */
-		& :where(a) {
+		/* Plain links keep their underline and take the accent ink. A link that looks like a button has colors of its own. */
+		& :where(a:not(.baui-action)) {
 			color: inherit;
 		}
 	}

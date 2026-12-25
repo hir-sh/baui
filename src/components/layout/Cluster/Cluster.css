@@ -39,4 +39,14 @@
 	&[data-gap="lg"] {
 		gap: var(--baui-space-24);
 	}
+
+	&[data-gap="xl"] {
+		gap: var(--baui-space-group);
+	}
+
+	/* The first and the last section keep half of the space to what is around them. */
+	&[data-gap="section"] {
+		gap: var(--baui-space-section);
+		padding-block: calc(var(--baui-space-section) / 2);
+	}
 }

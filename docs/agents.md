@@ -47,7 +47,7 @@ The recipes are checked like source: they typecheck, pass lint, render in a unit
 | `npx --no-install baui-catalog init`            | Installs the skill and the managed block. `--skills-only` skips the block.           |
 | `npx --no-install baui-catalog index`           | Every component by category, with one line on when to use it, about 2,300 tokens.    |
 | `npx --no-install baui-catalog show Panel`      | When to use it, what instead, props, valid combinations and an example.              |
-| `npx --no-install baui-catalog recipe overview` | A complete page. Also `records` and `settings`.                                      |
+| `npx --no-install baui-catalog recipe overview` | A complete page. Also `records`, `settings`, `landing` and `pricing`.                |
 | `npx --no-install baui-catalog --mcp`           | The MCP server. Older JSON lookups such as `baui-catalog Button onClick` still work. |
 
 The words `init`, `index`, `show` and `recipe` now start commands, so the older keyword search no longer runs for them. A test keeps exports from taking those names.

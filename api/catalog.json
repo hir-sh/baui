@@ -2430,8 +2430,8 @@
 				{
 					"name": "gap",
 					"optional": true,
-					"type": "\"none\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
-					"description": "Space between items, from none to lg. Omit it for the layout's default gap."
+					"type": "\"none\" | \"section\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"xs\" | undefined",
+					"description": "Space between items, from none to xl. section parts the sections of a landing page. Omit it for the layout's default gap."
 				},
 				{
 					"name": "justify",
@@ -4843,8 +4843,8 @@
 				{
 					"name": "gap",
 					"optional": true,
-					"type": "\"none\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
-					"description": "Space between items, from none to lg. Omit it for the layout's default gap."
+					"type": "\"none\" | \"section\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"xs\" | undefined",
+					"description": "Space between items, from none to xl. section parts the sections of a landing page. Omit it for the layout's default gap."
 				},
 				{
 					"name": "columns",
@@ -4901,8 +4901,8 @@
 				{
 					"name": "size",
 					"optional": true,
-					"type": "2 | 1 | 3 | undefined",
-					"description": "Look like level 1, 2 or 3 without changing the outline, e.g. a dialog title that reads as a subsection. Levels 4 to 6 look like 3."
+					"type": "2 | 1 | 3 | \"display\" | undefined",
+					"description": "Look like level 1, 2 or 3 without changing the outline, e.g. a dialog title that reads as a subsection. Levels 4 to 6 look like 3. display is for landing pages: large for a section, largest for level 1."
 				}
 			],
 			"native": [
@@ -5523,7 +5523,11 @@
 					},
 					{
 						"name": "Select",
-						"when": "or Radio when the possible answers are known."
+						"when": "when the possible answers are known."
+					},
+					{
+						"name": "Radio",
+						"when": "for a few known answers that need an explanation."
 					},
 					{
 						"name": "Suggestions",
@@ -5692,8 +5696,8 @@
 				{
 					"name": "variant",
 					"optional": true,
-					"type": "\"cards\" | \"divided\" | undefined",
-					"description": "Rows of cards have padding of their own, for a list on the page. divided starts the text at the edge, for a list inside a Panel."
+					"type": "\"cards\" | \"divided\" | \"checks\" | undefined",
+					"description": "Rows of cards have padding of their own, for a list on the page. divided starts the text at the edge, for a list inside a Panel. checks are short lines with a check mark, for what a price or a plan includes."
 				}
 			],
 			"native": [
@@ -18513,13 +18517,19 @@
 					"Use a small `gap` inside a group and a larger one between groups. The space shows what belongs together."
 				]
 			},
-			"signature": "({ className, gap, rowAt, ...props }: StackProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ align, className, gap, rowAt, ...props }: StackProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "gap",
 					"optional": true,
-					"type": "\"none\" | \"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
-					"description": "Space between items, from none to lg. Omit it for the layout's default gap."
+					"type": "\"none\" | \"section\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"xs\" | undefined",
+					"description": "Space between items, from none to xl. section parts the sections of a landing page. Omit it for the layout's default gap."
+				},
+				{
+					"name": "align",
+					"optional": true,
+					"type": "\"center\" | undefined",
+					"description": "Center the items and their text, such as the title and the buttons of a landing page."
 				},
 				{
 					"name": "rowAt",
@@ -19095,8 +19105,8 @@
 				{
 					"name": "size",
 					"optional": true,
-					"type": "\"body\" | \"sm\" | \"md\" | \"lg\" | undefined",
-					"description": "Font size: sm for helper text, md for lists and tables, lg to lead, body for reading."
+					"type": "\"body\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | undefined",
+					"description": "Font size: sm for helper text, md for lists and tables, body for reading, lg to lead a page or a section, xl for a price or a number that leads a card."
 				},
 				{
 					"name": "weight",

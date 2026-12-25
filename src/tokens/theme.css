@@ -1,5 +1,5 @@
 :root {
-	--baui-body-font: "DM Sans", system-ui, sans-serif;
+	--baui-body-font: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
 	--baui-display-font: var(--baui-body-font);
 	--baui-white: #ffffff;
 	--baui-shadow: 0 2px 5px #302e5203, 0 8px 28px #302e5204;

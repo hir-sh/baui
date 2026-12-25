@@ -20,8 +20,7 @@ it("points only to other components that exist, one in each note", () => {
 	const wrong = shown.flatMap((entry) =>
 		(entry.usage?.instead ?? [])
 			.filter(
-				({ name, when }) =>
-					name === entry.name || !names.includes(name) || !/^(?!or\b|and\b).+\.$/u.test(when),
+				({ name, when }) => name === entry.name || !names.includes(name) || !/^(?!or\b|and\b).+\.$/u.test(when),
 			)
 			.map(({ name, when }) => `${entry.name}: ${name} ${when}`),
 	);

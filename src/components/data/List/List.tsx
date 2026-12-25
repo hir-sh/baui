@@ -12,8 +12,8 @@ type ListProps = ComponentPropsWithRef<"ul"> & {
 	heading?: ReactNode;
 	/** Level of the heading in the page outline. */
 	headingLevel?: keyof typeof tags;
-	/** Rows of cards have padding of their own, for a list on the page. divided starts the text at the edge, for a list inside a Panel. */
-	variant?: "cards" | "divided";
+	/** Rows of cards have padding of their own, for a list on the page. divided starts the text at the edge, for a list inside a Panel. checks are short lines with a check mark, for what a price or a plan includes. */
+	variant?: "cards" | "divided" | "checks";
 };
 
 /**

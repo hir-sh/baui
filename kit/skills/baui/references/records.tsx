@@ -136,7 +136,7 @@ export const Records = () => {
 		setStatus("all");
 	};
 	return (
-		<Theme className="app" lang="en">
+		<Theme lang="en">
 			<Shell>
 				<main>
 					<Stack>

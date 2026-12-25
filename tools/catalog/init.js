@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { formatIndex } from "./kit.js";
+import { formatIndex, recipeNames } from "./kit.js";
 
 const skillTargets = [".claude/skills/baui", ".agents/skills/baui"];
 
@@ -10,7 +10,7 @@ const managedBlock = (name) =>
 		`<!-- ${name} start -->`,
 		`## UI with ${name}`,
 		"",
-		`Build every screen with ${name} (BAUI) in its Forma style. Before writing or reviewing UI, load the \`baui\` skill (\`.agents/skills/baui/SKILL.md\`, also in \`.claude/skills\`). List components with \`npx --no-install baui-catalog index\`, read one with \`npx --no-install baui-catalog show Name\` and start pages from \`npx --no-install baui-catalog recipe overview|records|settings\`. Compose components instead of writing layout CSS or colors.`,
+		`Build every screen with ${name} (BAUI) in its Forma style. Before writing or reviewing UI, load the \`baui\` skill (\`.agents/skills/baui/SKILL.md\`, also in \`.claude/skills\`). List components with \`npx --no-install baui-catalog index\`, read one with \`npx --no-install baui-catalog show Name\` and start pages from \`npx --no-install baui-catalog recipe ${recipeNames.join("|")}\`. Compose components instead of writing layout CSS or colors.`,
 		`<!-- ${name} end -->`,
 	].join("\n");
 

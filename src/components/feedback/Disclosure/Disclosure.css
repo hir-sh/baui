@@ -7,7 +7,7 @@
 	padding: var(--baui-space-10) min(var(--baui-space-16), var(--baui-side-max));
 	font-weight: var(--baui-weight-560);
 	list-style: none;
-	background: var(--baui-soft);
+	background: var(--baui-control, var(--baui-soft));
 	border-radius: var(--baui-row-radius);
 	corner-shape: var(--baui-card-shape);
 
@@ -19,12 +19,12 @@
 
 	@media (hover: hover) {
 		&:hover {
-			background: var(--baui-hover);
+			background: var(--baui-control-hover, var(--baui-hover));
 		}
 	}
 
 	&:active {
-		background: var(--baui-pressed);
+		background: var(--baui-control-pressed, var(--baui-pressed));
 	}
 }
 
