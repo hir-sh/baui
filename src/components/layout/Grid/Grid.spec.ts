@@ -1,9 +1,11 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, textBounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
-import { createElement as h } from "react";
+import { createElement as h, type ReactNode } from "react";
 
 import Button from "@/components/actions/Button";
+import Badge from "@/components/data/Badge";
+import Input from "@/components/forms/Input";
 import Panel from "@/components/layout/Panel";
 import Stack from "@/components/layout/Stack";
 
@@ -99,4 +101,26 @@ test("the last button of every card in a row stands at the same height", async (
 	expect(solo.top).toBeCloseTo(team.top, 0);
 	const text = await bounds(page.getByText("Five invoices"));
 	expect(solo.top - text.bottom).toBeGreaterThan(40);
+});
+
+test("a card with a button at its end keeps its badge small, its center and its row", async ({ colorScheme, page }) => {
+	const card = (name: string, props: object, ...children: ReactNode[]) =>
+		h(Panel, { "aria-label": name, key: name }, h(Stack, props, ...children, h(Button, null, `Choose ${name}`)));
+	const cards = [
+		card("Solo", {}, h(Badge, null, "New"), h("p", null, "Five invoices")),
+		card("Team", { align: "center" }, h("p", null, "Shared clients")),
+		card("Code", { rowAt: "sm" }, h(Input, { "aria-label": "Voucher" })),
+	];
+	await page.setViewportSize({ width: 1300, height: 700 });
+	await openUI(page, h("div", { style: { width: "78rem" } }, h(Grid, { columns: 2 }, cards)), colorScheme);
+	const [solo, team] = await Promise.all(["Solo", "Team"].map((name) => bounds(page.getByRole("region", { name }))));
+	expect((await bounds(page.getByText("New"))).width).toBeLessThan(80);
+	const center = ((team?.left ?? 0) + (team?.right ?? 0)) / 2;
+	const button = await bounds(page.getByRole("button", { name: "Choose Team" }));
+	const text = await textBounds(page.getByText("Shared clients"));
+	expect((button.left + button.right) / 2).toBeCloseTo(center, 0);
+	expect((text.left + text.right) / 2).toBeCloseTo(center, 0);
+	expect(button.width).toBeLessThan((solo?.width ?? 0) / 2);
+	const field = await bounds(page.getByRole("textbox", { name: "Voucher" }));
+	expect((await bounds(page.getByRole("button", { name: "Choose Code" }))).left).toBeGreaterThan(field.right);
 });

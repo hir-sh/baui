@@ -1,4 +1,4 @@
-// Landing page: say what it is, show it, explain it, prove it, name the price, answer doubts, ask once more.
+// Save the pricing recipe beside it as pricing.tsx. Landing page: say what it is, show it, explain it, prove it, name the price, answer doubts, ask once more.
 import {
 	Avatar,
 	Badge,

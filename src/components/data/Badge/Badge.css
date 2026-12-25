@@ -17,7 +17,7 @@
 	corner-shape: var(--baui-pill-shape);
 
 	/* Beside a title it never makes the line higher, so the text below starts where it does without a badge. */
-	:where(.baui-heading ~ &) {
+	:where(.baui-cluster > .baui-heading ~ &) {
 		margin-block: calc(-1 * var(--baui-space-6));
 	}
 

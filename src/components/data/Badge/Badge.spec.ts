@@ -1,11 +1,15 @@
+import { bounds } from "@e2e/bounds";
 import { brokenWords, enlarge, textPastBox } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
-import { createElement as h } from "react";
+import { createElement as h, Fragment, type ReactNode } from "react";
 
 import DataTable from "@/components/data/DataTable";
 import Chip from "@/components/forms/Chip";
+import Heading from "@/components/foundations/Heading";
+import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
+import Stack from "@/components/layout/Stack";
 import { tones } from "@/shared/tones";
 
 import Badge from "./Badge";
@@ -126,4 +130,29 @@ test("a status looks the same in both kinds of records and keeps whole words in 
 	const column = await pill("controls 50rem");
 	expect(column.overflowWrap).toBe("break-word");
 	expect(column.fontSize).not.toBe(record.fontSize);
+});
+
+test("a badge beside a title keeps the height of its line, and one below it keeps the gap", async ({
+	colorScheme,
+	page,
+}) => {
+	const title = h(Heading, null, "Team");
+	const card = (name: string, content: ReactNode) =>
+		h(Panel, { "aria-label": name, key: name }, h(Stack, { gap: "xs" }, content, h("p", null, `About ${name}`)));
+	const below = h(Fragment, null, title, h(Badge, null, "Under"));
+	const cards = [
+		card("plain", h(Cluster, null, title)),
+		card("beside", h(Cluster, null, title, h(Badge, null, "Popular"))),
+		card("below", below),
+	];
+	await openUI(page, h(Stack, null, cards), colorScheme);
+	const start = async (name: string) => {
+		const region = await bounds(page.getByRole("region", { name }));
+		return (await bounds(page.getByText(`About ${name}`))).top - region.top;
+	};
+	expect(await start("beside")).toBeCloseTo(await start("plain"), 0);
+	const badge = await bounds(page.getByText("Under"));
+	const heading = page.getByRole("region", { name: "below" }).getByRole("heading");
+	expect(badge.top - (await bounds(heading)).bottom).toBeCloseTo(4, 0);
+	expect((await bounds(page.getByText("About below"))).top - badge.bottom).toBeCloseTo(4, 0);
 });
