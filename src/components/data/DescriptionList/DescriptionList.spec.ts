@@ -3,6 +3,8 @@ import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Link from "@/components/actions/Link";
+
 import DescriptionList from "./DescriptionList";
 
 const pair = (term: string, ...details: string[]) =>
@@ -65,4 +67,26 @@ test("amounts end in one line at the edge of the list", async ({ colorScheme, pa
 	expect(subtotal.right).toBeCloseTo(list.right, 0);
 	expect(shipping.right).toBeCloseTo(list.right, 0);
 	expect(shipping.left).toBeGreaterThan(subtotal.left);
+});
+
+test("a link takes as much room as text and can be pressed above and below its line", async ({ colorScheme, page }) => {
+	const contact = h(
+		DescriptionList,
+		{ "aria-label": "Contact", style: { maxWidth: "18rem" } },
+		h("div", null, h("dt", null, "Bike"), h("dd", null, "City bike")),
+		h("div", null, h("dt", null, "Phone"), h("dd", null, h(Link, { href: "#call" }, "+1 503 555 0142"))),
+		h("div", null, h("dt", null, "Plan"), h("dd", null, "Yearly")),
+	);
+	await openUI(page, contact, colorScheme);
+	const details = page.getByRole("definition");
+	const [text, link] = [await bounds(details.nth(0)), await bounds(details.nth(1))];
+	expect(Math.abs(link.bottom - link.top - (text.bottom - text.top))).toBeLessThan(2);
+	const { bottom, left, top } = await textBounds(page.getByRole("link"));
+	await page.mouse.click(left + 8, top - 6);
+	await expect(page).toHaveURL(/#call$/u);
+	await page.evaluate(() => {
+		location.hash = "";
+	});
+	await page.mouse.click(left + 8, bottom + 6);
+	await expect(page).toHaveURL(/#call$/u);
 });

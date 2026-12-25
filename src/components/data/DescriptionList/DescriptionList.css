@@ -33,6 +33,18 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	/* A link takes no more room than other values. Its press area reaches into the gaps above and below instead. */
+	& dd > .baui-link {
+		position: relative;
+		min-block-size: 0;
+
+		&::after {
+			position: absolute;
+			inset: calc(-1 * var(--baui-space-10)) 0;
+			content: "";
+		}
+	}
+
 	@container (inline-size >= 28rem) {
 		&:where(:not([data-layout="grid"])) > div {
 			grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
