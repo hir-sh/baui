@@ -5451,7 +5451,11 @@
 					},
 					{
 						"name": "Sidebar",
-						"when": "or Navbar to move between pages."
+						"when": "to move between the pages of an app."
+					},
+					{
+						"name": "Navbar",
+						"when": "to move between the pages of a website."
 					}
 				],
 				"tips": ["Put the action that deletes something last, as `danger`."]
@@ -18330,7 +18334,11 @@
 				"instead": [
 					{
 						"name": "Navbar",
-						"when": "or Sidebar for pages."
+						"when": "for the pages of a website."
+					},
+					{
+						"name": "Sidebar",
+						"when": "for the pages of an app."
 					},
 					{
 						"name": "Segmented",

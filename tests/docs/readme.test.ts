@@ -92,7 +92,7 @@ describe("README component list", () => {
 
 describe("README sync", () => {
 	it("reads named exports from the catalog and rejects any other shape", () => {
-		const entries = [{ name: "A" }, { name: "B", description: "b" }];
+		const entries = [{ name: "A" }, { name: "B", description: "b", usage: { use: "c" } }];
 		expect(readCatalog(JSON.stringify({ exports: entries, version: 1 }))).toEqual(entries);
 		const error = "api/catalog.json needs a list of named exports. Run node tools/pack.ts --update-api.";
 		for (const text of [
@@ -105,6 +105,8 @@ describe("README sync", () => {
 			'{"exports": [{"description": "x"}]}',
 			'{"exports": [{"name": 1}]}',
 			'{"exports": [{"name": "A"}, {"name": "B", "description": 2}]}',
+			'{"exports": [{"name": "A", "usage": null}]}',
+			'{"exports": [{"name": "A", "usage": {"use": 2}}]}',
 		]) {
 			expect(() => readCatalog(text)).toThrow(error);
 		}

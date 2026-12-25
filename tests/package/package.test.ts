@@ -94,6 +94,15 @@ it("reads when to use a component from the tags of its comment", () => {
 	]);
 });
 
+it("names the component whose notes miss their first line", () => {
+	writeFileSync(entry, `export { default as Player } from './player.js';`);
+	writeFileSync(
+		join(dist, "player.d.ts"),
+		`/** @tip Keep it short. */ declare const Player: () => void; export default Player;`,
+	);
+	expect(() => inspectSample(entry)).toThrow("Add an @use tag to the comment of Player.");
+});
+
 it("shows nested fields and valid prop combinations through a named re-export", () => {
 	writeFileSync(entry, `export { default as Player } from './player.js';`);
 	writeFileSync(

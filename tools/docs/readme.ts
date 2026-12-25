@@ -32,12 +32,16 @@ interface Entry {
 	usage?: { use: string };
 }
 
+const hasUse = (usage: unknown) =>
+	typeof usage === "object" && usage !== null && "use" in usage && typeof usage.use === "string";
+
 const isEntry = (value: unknown): value is Entry =>
 	typeof value === "object" &&
 	value !== null &&
 	"name" in value &&
 	typeof value.name === "string" &&
-	(!("description" in value) || typeof value.description === "string");
+	(!("description" in value) || typeof value.description === "string") &&
+	(!("usage" in value) || hasUse(value.usage));
 
 export const readCatalog = (text: string) => {
 	const value: unknown = JSON.parse(text);

@@ -50,7 +50,8 @@ const focusFirst = (event: ToggleEvent<HTMLDivElement>) => {
  * @use Two or more actions needed now and then, behind one button.
  * @instead Button when there is a single action, or for the main one.
  * @instead Select to choose a value in a form.
- * @instead Sidebar or Navbar to move between pages.
+ * @instead Sidebar to move between the pages of an app.
+ * @instead Navbar to move between the pages of a website.
  * @tip Put the action that deletes something last, as `danger`.
  */
 const Menu = ({ className, onKeyDown, onToggle, ...props }: MenuProps) => (

@@ -70,11 +70,20 @@ it("serves the guide, components, recipes and the raw catalog as MCP tools", () 
 		content(JSON.stringify([prop("id", "string | undefined", { optional: true })])),
 	);
 	expect(tool("baui_catalog", { query: "Nope", property: "id" })).toEqual(content("[]", true));
-	expect(tool("baui_catalog", { query: "rare" })).toEqual(
-		content(JSON.stringify([{ name: "Widget", description: "Rare." }])),
-	);
+	const widget = { name: "Widget", description: "Rare.", use: "One part of a Gauge." };
+	for (const query of ["rare", "part of"]) {
+		expect(tool("baui_catalog", { query })).toEqual(content(JSON.stringify([widget])));
+	}
 	expect(tool("baui_catalog", {})).toEqual(
-		content(JSON.stringify(catalog.exports.map(({ description, name }) => ({ name, description })))),
+		content(
+			JSON.stringify(
+				catalog.exports.map((entry) => ({
+					name: entry.name,
+					description: entry.description,
+					use: entry.usage?.use,
+				})),
+			),
+		),
 	);
 	const panel = { name: "Panel", description: catalog.exports[0]?.description, element: "section" };
 	expect(tool("baui_catalog", { query: "panel" })).toEqual(
