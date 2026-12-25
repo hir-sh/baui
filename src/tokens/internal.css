@@ -63,7 +63,8 @@
 	--baui-table-field-align: initial;
 	--baui-table-number: initial;
 
-	/* How a header stays in view while the rows scroll. */
+	/* The width people gave a column, and how a header stays in view while the rows scroll. */
+	--baui-table-column: initial;
 	--baui-table-header: static;
 
 	/* The line above a row of a dense table, the fill of a row, its corners and the picture in it. */
@@ -108,6 +109,7 @@
 	/* The room above the page, and what a dock covers at the end of the window. A Shell sets both. */
 	--baui-shell-top: var(--baui-gap);
 	--baui-shell-bottom: 0px;
+	--baui-bar-room: 6rem;
 }
 
 /* Every element that sets a color scheme declares these again, like the colors in theme.css. */

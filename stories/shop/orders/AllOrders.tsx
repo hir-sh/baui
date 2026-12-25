@@ -4,14 +4,14 @@ import * as Ui from "../../../src";
 import { type Customer, customerOf } from "../data/customers";
 import type { Order } from "../data/order";
 import { orders } from "../data/orders";
-import { gridLabels } from "../gridLabels";
+import { columnLabels, gridLabels } from "../gridLabels";
 import { icon, PageHead } from "../parts";
 import { useShop } from "../shop";
 import { useText } from "../text";
 import { useColumns } from "./columns";
-import { exportOrders } from "./export";
+import { Glance } from "./Glance";
 import { type Filters, noFilters, OrderFilters } from "./OrderFilters";
-import { Picked } from "./Picked";
+import { PickedActions } from "./PickedActions";
 
 const matches = (order: Order, words: string) => {
 	const customer = customerOf(order.customer);
@@ -35,30 +35,47 @@ const useFound = ({ channel, customer, query, state }: Filters) => {
 	);
 };
 
-const nothing: ReadonlySet<number> = new Set();
+const idOf = ({ id }: Order) => String(id);
 
-const usePicked = () => {
-	const [picked, setPicked] = useState(nothing);
-	const [actions] = useState({
-		clear: () => {
-			setPicked(nothing);
+const pickedForms = [
+	{ one: "# order picked", other: "# orders picked" },
+	{
+		one: "طلب محدد",
+		two: "طلبان محددان",
+		few: "# طلبات محددة",
+		many: "# طلبًا محددًا",
+		other: "# طلب محدد",
+	},
+] as const;
+
+const useLabels = (): Ui.DataGridLabels => {
+	const text = useText();
+	const { count, plural, say } = text;
+	return {
+		...gridLabels(text, say("orders", "الطلبات")),
+		...columnLabels(text),
+		detail: (order) => say(`Items for ${order}`, `منتجات ${order}`),
+		selection: {
+			all: (total = 0) => say(`Pick all ${count(total)}`, `تحديد الكل (${count(total)})`),
+			clear: say("Clear", "مسح"),
+			count: (picked = 0) => plural(picked, ...pickedForms),
+			page: say("Pick all on this page", "تحديد كل ما في الصفحة"),
+			row: (order) => say(`Pick the order of ${order}`, `تحديد طلب ${order}`),
 		},
-		pick: (id: number) => {
-			setPicked((before) => new Set([...before, id].filter((other) => other !== id || !before.has(id))));
-		},
-	});
-	return { picked, ...actions };
+	};
 };
 
-/** Every order of two years: search, filter, sort, pick several and take them along as a file. */
+/** Every order of two years: search, filter, sort, look inside, pick several and take them along as a file. */
 export const AllOrders = ({ customer }: { customer: Customer | undefined }) => {
-	const text = useText();
-	const { of, say } = text;
+	const { code, of, say } = useText();
 	const [filters, setFilters] = useState<Filters>({ ...noFilters, customer: customer?.id ?? "" });
-	const { clear, pick, picked } = usePicked();
-	const columns = useColumns(picked, pick);
+	const [hiddenColumns, setHiddenColumns] = useState(["city", "pieces"]);
+	const [columnOrder, setColumnOrder] = useState<string[]>();
+	const columns = useColumns();
+	const labels = useLabels();
 	const rows = useFound(filters);
-	const chosen = orders.filter(({ id }) => picked.has(id));
+	// The file has the columns that people see, in their order.
+	const file = (some: readonly Order[]) => Ui.csvHref({ bom: true, columnOrder, columns, hiddenColumns, rows: some });
 	return (
 		<Ui.Stack>
 			<PageHead
@@ -69,14 +86,9 @@ export const AllOrders = ({ customer }: { customer: Customer | undefined }) => {
 								? say(`Back to ${of(customer.given)}`, `العودة إلى ${of(customer.given)}`)
 								: say("Back to packing", "العودة إلى التغليف")}
 						</Ui.Link>
-						<Ui.Button
-							startIcon={icon("download")}
-							onClick={() => {
-								exportOrders(rows);
-							}}
-						>
-							{say("Export", "تصدير")}
-						</Ui.Button>
+						<Ui.Link download="orders.csv" href={file(rows)} variant="primary">
+							{icon("download")} {say("Export", "تصدير")}
+						</Ui.Link>
 					</>
 				}
 			>
@@ -85,26 +97,28 @@ export const AllOrders = ({ customer }: { customer: Customer | undefined }) => {
 			<Ui.Panel fullWidth>
 				<Ui.Stack>
 					<OrderFilters filters={filters} found={rows.length} onChange={setFilters} />
-					{chosen.length > 0 && (
-						<Picked
-							orders={chosen}
-							onClear={clear}
-							onExport={() => {
-								exportOrders(chosen);
-							}}
-						/>
-					)}
 					<Ui.DataGrid
+						actions={(selected, clear) => {
+							const picked = orders.filter((order) => selected.includes(idOf(order)));
+							return <PickedActions file={file(picked)} orders={picked} onDone={clear} />;
+						}}
 						aria-label={say("All orders", "كل الطلبات")}
+						columnOrder={columnOrder}
 						columns={columns}
 						defaultPageSize={12}
 						defaultSort={{ column: "date", direction: "descending" }}
+						detail={(order) => <Glance order={order} />}
 						empty={say("No orders found.", "لا توجد طلبات.")}
-						labels={gridLabels(text, say("orders", "الطلبات"))}
+						hiddenColumns={hiddenColumns}
+						labels={labels}
 						pageSizes={[12, 25, 50]}
-						rowId={({ id }) => String(id)}
+						rowId={idOf}
+						rowName={({ customer: buyer, id }) => `${of(customerOf(buyer).name)}, ${code(id)}`}
 						rows={rows}
 						dense
+						pressableRows
+						onColumnOrderChange={setColumnOrder}
+						onHiddenColumnsChange={setHiddenColumns}
 					/>
 				</Ui.Stack>
 			</Ui.Panel>

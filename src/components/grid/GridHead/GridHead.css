@@ -1,0 +1,8 @@
+/* The button of the column menu adds no height to the header. */
+.baui-grid-columns {
+	margin-block: calc((1lh - var(--baui-target)) / 2);
+
+	@media (scripting: none) {
+		display: none;
+	}
+}

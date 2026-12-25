@@ -1,0 +1,51 @@
+/* A row that waits is as high as a row of text, so nothing moves when the first rows arrive. */
+.baui-grid-wait {
+	display: inline-block;
+	inline-size: 100%;
+	min-inline-size: var(--baui-space-32);
+	block-size: 0.7lh;
+	margin-block: 0.15lh;
+	vertical-align: top;
+
+	/* A status is a Badge. */
+	[data-cell="status"] > & {
+		inline-size: 5rem;
+		block-size: calc(1lh + var(--baui-space-8));
+		margin-block: 0;
+		border-radius: var(--baui-pill);
+	}
+
+	/* Numbers are short. */
+	:is(:last-child:not(:only-child), [data-cell="amount"], [data-align="end"]) > & {
+		inline-size: var(--baui-space-48);
+	}
+}
+
+.baui-grid-none {
+	color: var(--baui-mute);
+}
+
+/* The column of the menu, while no row has a button. */
+.baui-data-grid .baui-grid-spare {
+	display: var(--baui-table-columns, table-cell);
+}
+
+/* The chevron turns while the row is open. */
+.baui-grid-toggle[aria-expanded="true"] > .baui-chevron {
+	rotate: 180deg;
+}
+
+/* A closed detail is in the page only until scripts run, for people without them. */
+@media not (scripting: none) {
+	.baui-data-grid tr.baui-grid-closed {
+		display: none;
+	}
+}
+
+/* The checkboxes and the buttons that open a row need scripts. */
+@media (scripting: none) {
+	.baui-grid-toggle,
+	.baui-data-grid:has(:where(.baui-grid-pick)) [data-cell="select"]:first-child {
+		display: none;
+	}
+}

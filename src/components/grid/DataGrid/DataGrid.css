@@ -36,28 +36,3 @@
 		}
 	}
 }
-
-/* A row that waits is as high as a row of text, so nothing moves when the first rows arrive. */
-.baui-data-grid-wait {
-	min-inline-size: var(--baui-space-32);
-	block-size: 0.7lh;
-	margin-block: 0.15lh;
-
-	/* A status is a Badge. */
-	[data-cell="status"] > & {
-		inline-size: 5rem;
-		block-size: calc(1lh + var(--baui-space-8));
-		margin-block: 0;
-		border-radius: var(--baui-pill);
-	}
-
-	/* Numbers are short and end at the edge of their column. */
-	:is(:last-child:not(:only-child), [data-cell="amount"], [data-align="end"]) > & {
-		inline-size: var(--baui-space-48);
-		margin-inline-start: auto;
-	}
-}
-
-.baui-data-grid-none {
-	color: var(--baui-mute);
-}

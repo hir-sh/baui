@@ -112,7 +112,15 @@ export { default as Tabs } from "./components/navigation/Tabs";
 export { default as Tree } from "./components/navigation/Tree";
 export type { Period, PeriodDates, PeriodPreset } from "./shared/calendar/periods";
 export { periodDates } from "./shared/calendar/periods";
+export type { CsvOptions } from "./shared/grid/csv";
+export { createCsv, csvHref } from "./shared/grid/csv";
 export type { ToastMessage, ToastOptions, Toasts } from "./shared/toasts";
 export { createToasts } from "./shared/toasts";
 export { tokens } from "./tokens";
-export type { DataGridColumn, DataGridLabels, DataGridSort } from "./types/grid";
+export type {
+	DataGridColumn,
+	DataGridColumnLabels,
+	DataGridLabels,
+	DataGridSelectionLabels,
+	DataGridSort,
+} from "./types/grid";

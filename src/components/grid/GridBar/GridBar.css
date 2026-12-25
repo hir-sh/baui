@@ -1,0 +1,81 @@
+/* A tile that floats at the end of the screen while the rows scroll below it. */
+.baui-grid-bar {
+	position: sticky;
+	inset-block-end: var(--baui-space-16);
+	z-index: 3;
+	gap: var(--baui-space-8);
+
+	/* Large text on a phone needs many lines, and the rows need room too. */
+	max-block-size: 50dvh;
+	padding: var(--baui-space-12);
+	padding-inline-start: var(--baui-space-24);
+	overflow: auto;
+	background: var(--baui-overlay);
+	border-radius: var(--baui-panel-radius);
+	corner-shape: var(--baui-card-shape);
+	box-shadow: var(--baui-floating-shadow);
+
+	& > p {
+		display: flex;
+		flex: 1 1 auto;
+		flex-wrap: wrap;
+		gap: 0 var(--baui-space-8);
+		align-items: center;
+		margin: 0;
+		font-weight: var(--baui-weight-560);
+	}
+
+	@media (forced-colors: active) {
+		border: 1px solid CanvasText;
+	}
+
+	/* On a phone it stands where the dock was, with the count above the buttons. */
+	@media (width < 39rem) {
+		position: fixed;
+		inset-block-end: max(var(--baui-space-16), env(safe-area-inset-bottom));
+		inset-inline: var(--baui-space-16);
+
+		/* Like the actions at the head of the page, which come before it and wait below it. */
+		z-index: 5;
+		flex-wrap: wrap;
+		padding-block: var(--baui-space-8) var(--baui-space-16);
+		padding-inline: var(--baui-space-16);
+		pointer-events: auto;
+
+		& > p {
+			flex-basis: 100%;
+
+			& > .baui-action {
+				padding-inline: var(--baui-space-8);
+			}
+		}
+
+		& > .baui-action:not(.baui-icon-button) {
+			flex: 1 0 auto;
+			max-inline-size: 100%;
+		}
+	}
+}
+
+/* What gets focus scrolls clear of the bar, and the page can scroll until its end stands above it. */
+.baui-data-grid:has(> .baui-grid-bar) {
+	--baui-grid-bar-room: 6.5rem;
+
+	& :where(a, button, input, select, textarea, [tabindex]) {
+		scroll-margin-block-end: var(--baui-grid-bar-room);
+	}
+
+	@media (width < 39rem) {
+		--baui-grid-bar-room: 10.5rem;
+
+		&:where(:not(.baui-shell *), dialog *, [popover] *) {
+			padding-block-end: var(--baui-grid-bar-room);
+		}
+	}
+}
+
+@media (width < 39rem) {
+	.baui-shell:has(.baui-grid-bar) {
+		--baui-bar-room: 10.5rem;
+	}
+}

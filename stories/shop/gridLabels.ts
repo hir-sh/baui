@@ -14,3 +14,18 @@ export const gridLabels = ({ count, say }: Texts, name: string): Ui.DataGridLabe
 			`${count(first)} إلى ${count(last)} من ${count(total ?? last)}`,
 		),
 });
+
+/** Text of the column menu and of the lines that set the widths. */
+export const columnLabels = ({ count, say }: Texts): Pick<Ui.DataGridLabels, "columns" | "resize"> => ({
+	columns: {
+		button: say("Columns", "الأعمدة"),
+		earlier: (column) => say(`Move ${column} earlier`, `تقديم ${column}`),
+		later: (column) => say(`Move ${column} later`, `تأخير ${column}`),
+		moved: (column, place, total) =>
+			say(
+				`${column} is now ${count(place)} of ${count(total)}`,
+				`${column} الآن ${count(place)} من ${count(total)}`,
+			),
+	},
+	resize: (column) => say(`Width of ${column}`, `عرض ${column}`),
+});

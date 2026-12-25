@@ -1,6 +1,7 @@
 import { type ComponentProps, useMemo, useRef, useState } from "react";
 
 import * as Ui from "../src";
+import { columnLabels } from "./shop/gridLabels";
 import { arabic as arabicText, english as englishText } from "./shop/text";
 
 type GridProps = ComponentProps<typeof Ui.DataGrid>;
@@ -39,6 +40,16 @@ const english = {
 	filters: "Product filters",
 	none: "No products in this category",
 	total: "Total, all pages",
+	extras: {
+		all: (total: string) => `Pick all ${total}`,
+		clear: "Clear",
+		count: (count: string) => `Products picked: ${count}`,
+		detail: (name: string) => `Stock of ${name}`,
+		order: "Order more",
+		page: "Pick every product on this page",
+		row: (name: string) => `Pick ${name}`,
+		worth: (money: string) => `The stock is worth ${money}.`,
+	},
 };
 type Copy = typeof english;
 
@@ -69,6 +80,16 @@ const arabic: Copy = {
 	filters: "تصفية المنتجات",
 	none: "لا منتجات في هذه الفئة",
 	total: "إجمالي كل الصفحات",
+	extras: {
+		all: (total) => `تحديد الكل (${total})`,
+		clear: "مسح",
+		count: (count) => `المنتجات المحددة: ${count}`,
+		detail: (name) => `مخزون ${name}`,
+		order: "طلب المزيد",
+		page: "تحديد كل منتجات الصفحة",
+		row: (name) => `تحديد ${name}`,
+		worth: (money) => `قيمة المخزون ${money}.`,
+	},
 };
 const copyOf = (lang: string | undefined) => (lang === "ar" ? arabic : english);
 
@@ -129,7 +150,7 @@ export const Products = ({ columns: picked, rows, ...props }: GridProps) => {
 		const known = columnsOf(copyOf(props.lang));
 		return picked.flatMap((column) => {
 			const own = known.find(({ id }) => id === column.id);
-			return own ? [{ ...own, ...column }] : [];
+			return own ? [{ hideable: column.id !== "name", ...own, ...column }] : [];
 		});
 	}, [picked, props.lang]);
 	const shown = useMemo(() => items.filter((item) => rows.includes(item)), [rows]);
@@ -178,4 +199,34 @@ export const FilteredProducts = (props: GridProps) => {
 			/>
 		</Ui.Stack>
 	);
+};
+
+const itemOf = (row: unknown) => items.find((item) => item === row);
+
+/** What turns on the column menu, the widths, the details and the checkboxes. */
+export const extrasOf = (lang?: "ar") => {
+	const { extras, names, text } = copyOf(lang);
+	const { count, money } = text;
+	return {
+		actions: (_: readonly string[] | "all", clear: () => void) => (
+			<Ui.Button onClick={clear}>{extras.order}</Ui.Button>
+		),
+		detail: (row: unknown) => {
+			const [, , price = 0, stock = 0] = itemOf(row) ?? [];
+			return <Ui.Text>{extras.worth(money(price * stock))}</Ui.Text>;
+		},
+		labels: {
+			...columnLabels(text),
+			detail: extras.detail,
+			selection: {
+				...extras,
+				all: (total = items.length) => extras.all(count(total)),
+				count: (picked = items.length) => extras.count(count(picked)),
+			},
+		},
+		rowName: (row: unknown) => {
+			const [id = 301] = itemOf(row) ?? [];
+			return `#${text.code(id)} ${String(names[id - 301])}`;
+		},
+	};
 };

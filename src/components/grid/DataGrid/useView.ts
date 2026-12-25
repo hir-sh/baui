@@ -2,10 +2,12 @@ import { type ComponentProps, useEffect, useMemo, useRef } from "react";
 
 import type DataTable from "@/components/data/DataTable";
 import { useControlled } from "@/hooks/useControlled";
+import type { GridLayout } from "@/shared/grid/columns";
 import type { DataGridColumn, DataGridSort } from "@/types/grid";
 
 import { pageCount, pageRows, shownRange, visiblePage } from "./pages";
 import { sortRows } from "./sort";
+import { type LayoutProps, useLayout } from "./useLayout";
 
 export type ViewProps<Row> = {
 	/** Columns in reading order. Define them outside the component, or the rows sort again on every render. */
@@ -50,6 +52,7 @@ export interface View<Row> {
 	hasNext: boolean;
 	page: number;
 	pageSize: number | undefined;
+	layout: GridLayout<DataGridColumn<Row>>;
 	/** Position of the first and last visible row, and the number of all rows. */
 	range: readonly [first: number, last: number, total: number | undefined];
 	showPage: ((page: number) => void) | undefined;
@@ -88,7 +91,7 @@ const emptiness = (
 	return { elsewhere: empty && (page > 1 || hasNext) && total !== 0, empty };
 };
 
-/** Order, page and visible rows of a grid. The caller controls each part or leaves it to the grid. The other props go to the table. */
+/** Order, page, visible rows and columns of a grid. The caller controls each part or leaves it to the grid. The other props go to the table. */
 export const useView = <Row>({
 	columns,
 	defaultPage = 1,
@@ -102,8 +105,9 @@ export const useView = <Row>({
 	rows,
 	server,
 	sort: givenSort,
-	...table
-}: TableProps & ViewProps<Row>): View<Row> => {
+	...others
+}: LayoutProps & TableProps & ViewProps<Row>): View<Row> => {
+	const { layout, table } = useLayout(columns, others);
 	const busy = String(table["aria-busy"]) === "true";
 	const [sort, setSort] = useControlled(givenSort, () => defaultSort);
 	const [asked, setPage] = useControlled(givenPage, () => defaultPage);
@@ -138,6 +142,7 @@ export const useView = <Row>({
 		}, onSortChange),
 		count: pageCount({ pageSize, total }),
 		hasNext,
+		layout,
 		page,
 		pageSize,
 		range: [...shownRange(page, pageSize, shown.length), total],
