@@ -111,8 +111,8 @@ it("keeps unnamed segments in one group", async () => {
 	expect(week).toBeChecked();
 });
 
-it("takes its name from a heading and marks an error on every segment", () => {
-	render(
+it("takes its name from a heading and marks an error on every segment, or on itself around radios", () => {
+	const { rerender } = render(
 		<>
 			<h2 id="size">Size</h2>
 			<Segmented aria-labelledby="size" options={[{ value: "s", label: "Small" }]} aria-invalid />
@@ -120,4 +120,12 @@ it("takes its name from a heading and marks an error on every segment", () => {
 	);
 	expect(screen.getByRole("group", { name: "Size" })).toContainElement(screen.getByRole("radio", { name: "Small" }));
 	expect(screen.getByRole("radio", { name: "Small" })).toBeInvalid();
+	rerender(
+		<Segmented aria-label="Size" aria-invalid>
+			<Radio label="Large" name="size" value="l" />
+		</Segmented>,
+	);
+	expect(screen.getByRole("group", { name: "Size" })).toHaveAttribute("data-invalid", "true");
+	rerender(<Segmented aria-label="Size" options={[{ value: "s", label: "Small" }]} />);
+	expect(screen.getByRole("group", { name: "Size" })).not.toHaveAttribute("data-invalid");
 });

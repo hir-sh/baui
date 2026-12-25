@@ -46,6 +46,7 @@ test("in right-to-left text a date and its calendar button change sides", async 
 	const fields = [
 		h(Input, { "aria-label": "Blank", key: "blank" }),
 		h(Input, { "aria-label": "Day", defaultValue: "2026-12-24", key: "day", type: "date" }),
+		h(Input, { "aria-label": "Slot", end: h("i"), defaultValue: "2026-12-24", key: "slot", type: "date" }),
 	];
 	const drawn = async (label: string, from: number, width: number) => {
 		const { left, top } = await bounds(page.getByLabel(label));
@@ -54,20 +55,26 @@ test("in right-to-left text a date and its calendar button change sides", async 
 	};
 	for (const dir of ["ltr", "rtl"]) {
 		await openUI(page, h("div", { dir, style: { inlineSize: "16rem" } }, fields), colorScheme);
-		// From the left edge: the button's side, the room between, and the side of the date. WebKit has no button.
-		const [button, room, date] = [
+		// From the edge of the button: its place, the room between, the date, and its place beside a slot. WebKit has none.
+		const [button, room, date, beside] = [
 			[10, 30],
 			[60, 60],
 			[170, 60],
+			[52, 30],
 		].map(([from = 0, width = 0]) =>
 			dir === "rtl" ? ([from, width] as const) : ([256 - from - width, width] as const),
 		);
-		const shows = async (part = [0, 0] as readonly [number, number]) =>
-			(await drawn("Day", ...part)) !== (await drawn("Blank", ...part));
+		const shows = async (part = [0, 0] as readonly [number, number], label = "Day") =>
+			(await drawn(label, ...part)) !== (await drawn("Blank", ...part));
 		expect([await shows(button), await shows(room), await shows(date)], dir).toEqual([
 			browserName !== "webkit",
 			false,
 			true,
+		]);
+		// Something in the end slot keeps its place, and the button stands before it.
+		expect([await shows(button, "Slot"), await shows(beside, "Slot")], dir).toEqual([
+			false,
+			browserName !== "webkit",
 		]);
 	}
 	// WebKit would turn the parts around, so 10:30 would read 30:10. The year is the widest part and stays the last one.

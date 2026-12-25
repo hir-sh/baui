@@ -77,6 +77,11 @@
 	}
 
 	@media (forced-colors: active) {
+		/* System colors replace the red, so dashes mark an error, as around a field. */
+		&:is([data-invalid="true"], :has(:user-invalid)) {
+			outline: var(--baui-space-2) dashed CanvasText;
+		}
+
 		& label:where(:has(:checked), :has(~ label :checked)) {
 			color: Highlight;
 		}
