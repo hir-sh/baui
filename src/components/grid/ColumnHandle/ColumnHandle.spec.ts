@@ -102,3 +102,25 @@ test("columns grow with the text, and records have no lines", async ({ colorSche
 	await expect(sort).toBeVisible();
 	expect((await bounds(item)).width, "Only as wide as its button").toBeLessThan(120);
 });
+
+test("a date that sorts nothing still hides on narrow screens when its width can change", async ({
+	colorScheme,
+	page,
+}) => {
+	await mountGrid(page, {
+		colorScheme,
+		props: `columns: [
+			{ id: "id", header: "Item", rowHeader: true, slot: "primary", sortable: true, value: ({ id }) => id },
+			{ id: "added", header: "Added", slot: "date", value: () => "14 Dec" },
+			{ id: "units", header: "In stock", slot: "amount", sortable: true, value: ({ units }) => units },
+		],`,
+	});
+	const added = page.getByText("14 Dec").first();
+	await expect(line(page, "Added")).toBeVisible();
+	await expect(added).toBeVisible();
+	for (const width of [800, 390]) {
+		await page.setViewportSize({ width, height: 700 });
+		await expect(page.getByRole("row", { name: /A1/u })).toBeVisible();
+		await expect(added, `${String(width)}px`).toBeHidden();
+	}
+});

@@ -194,12 +194,12 @@
 	}
 }
 
-/* Keep a date that sorts the table or has an action. In a record it ends the last line. */
+/* Keep a date that sorts the table or has an action. The line that sets a column's width is neither. In a record the date ends the last line. */
 @container baui-table (width < 57rem) {
 	.baui-table[data-compact="controls"]:has(
 			:where([data-cell="date"]):where([tabindex], [contenteditable]),
 			:where([data-cell="date"])
-				:where(button, a, input, select, textarea, summary, [tabindex], [contenteditable], [controls])
+				:where(button, a, input, select, textarea, summary, [tabindex]:not(hr), [contenteditable], [controls])
 		) {
 		& [data-cell="date"] {
 			display: table-cell;
