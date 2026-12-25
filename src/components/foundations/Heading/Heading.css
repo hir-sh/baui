@@ -7,3 +7,17 @@
 .baui-heading[data-size="3"] {
 	letter-spacing: inherit;
 }
+
+/* The titles of a landing page. The one of the whole page is the largest. */
+.baui-heading[data-size="display"] {
+	max-inline-size: 13em;
+	font: var(--baui-weight-title) var(--baui-text-display) / var(--baui-display) var(--baui-display-font);
+	letter-spacing: var(--baui-tracking-display);
+	text-wrap: balance;
+
+	&:is(h1) {
+		font-size: var(--baui-text-poster);
+		line-height: var(--baui-poster);
+		letter-spacing: var(--baui-tracking-poster);
+	}
+}

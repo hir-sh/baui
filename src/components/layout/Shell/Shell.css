@@ -1,3 +1,8 @@
+/* The Theme around a page fills the window. Any rule of the app wins over this one. */
+:where(.baui:has(> .baui-shell)) {
+	min-block-size: 100dvh;
+}
+
 .baui-shell {
 	max-inline-size: 96rem;
 
@@ -30,6 +35,11 @@
 		scroll-margin-block-start: calc(6rem + env(safe-area-inset-top));
 	}
 
+	/* The header and the footer keep clear of the page between them. */
+	& > :where(header + *, * + footer) {
+		margin-block-start: var(--baui-gap);
+	}
+
 	/* A sidebar stands beside the header and the page. On phones the page keeps the full width. */
 	&:has(> .baui-navbar:is([data-position="sidebar"], [data-position="auto-sidebar"]), > .baui-sidebar) {
 		display: grid;
@@ -44,6 +54,13 @@
 			@media (width >= 39rem) {
 				grid-column: 2;
 			}
+		}
+	}
+
+	/* Beside a sidebar a Navbar is the dock of phones, with the pages of every day. */
+	@media (width >= 39rem) {
+		&:has(> .baui-sidebar) > .baui-navbar:where([data-position="auto"]) {
+			display: none;
 		}
 	}
 

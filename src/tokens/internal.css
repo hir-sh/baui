@@ -3,6 +3,20 @@
  * leaves them out of the exported tokens, so they can change in any release.
  */
 :root {
+	/* Text that leads grows with the place it stands in: a page more than a card. */
+	--baui-text-lead: clamp(1.0625rem, 0.95rem + 0.55cqi, 1.25rem);
+	--baui-text-display: clamp(min(2rem, 13cqi), 1.2rem + 3cqi, 3.25rem);
+	--baui-text-poster: clamp(min(2.5rem, 15cqi), 1.1rem + 6.6cqi, 5.25rem);
+	--baui-display: 1.06;
+	--baui-tracking-display: -0.042em;
+	--baui-poster: 1;
+	--baui-tracking-poster: -0.05em;
+
+	/* The space between large groups, between the sections of a landing page, and around a display title in a panel. */
+	--baui-space-group: clamp(var(--baui-space-32), 4vw, 3.5rem);
+	--baui-space-section: clamp(4.5rem, 10vw, 9rem);
+	--baui-space-display: clamp(3rem, 9cqi, 6rem);
+
 	/* Overlays arrive gently and leave quickly. */
 	--baui-enter: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	--baui-leave: 120ms ease-in;

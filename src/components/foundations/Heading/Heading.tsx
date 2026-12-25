@@ -7,8 +7,8 @@ const tags = { 1: "h1", 2: "h2", 3: "h3", 4: "h4", 5: "h5", 6: "h6" } as const;
 type HeadingProps = ComponentPropsWithRef<"h2"> & {
 	/** Outline level from 1 to 6. Use 1 for the page title. */
 	level?: keyof typeof tags;
-	/** Look like level 1, 2 or 3 without changing the outline, e.g. a dialog title that reads as a subsection. Levels 4 to 6 look like 3. */
-	size?: 1 | 2 | 3;
+	/** Look like level 1, 2 or 3 without changing the outline, e.g. a dialog title that reads as a subsection. Levels 4 to 6 look like 3. display is for landing pages: large for a section, largest for level 1. */
+	size?: 1 | 2 | 3 | "display";
 };
 
 /**

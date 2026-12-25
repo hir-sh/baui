@@ -36,15 +36,19 @@
 
 /* In a Metric the line sits under the text and is as wide. */
 .baui-metric-chart {
+	position: relative;
+	flex: 1 0 auto;
+	min-block-size: var(--baui-space-40);
+	max-block-size: 9rem;
 	margin-block-start: var(--baui-space-12);
 }
 
 .baui-metric-chart > .baui-sparkline {
-	display: block;
+	position: absolute;
 
 	/* Only the end keeps its padding, for the dot. The line starts at the edge of the text. */
 	inline-size: calc(100% + var(--baui-space-4));
-	block-size: var(--baui-space-40);
+	block-size: 100%;
 	margin-inline-start: calc(-1 * var(--baui-space-4));
 
 	&:not([data-tone]) {

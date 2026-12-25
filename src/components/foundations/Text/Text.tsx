@@ -3,8 +3,8 @@ import type { ComponentPropsWithRef, ReactElement } from "react";
 import { classes } from "@/shared/classes";
 
 type TextProps = ComponentPropsWithRef<"span"> & {
-	/** Font size: sm for helper text, md for lists and tables, lg to lead, body for reading. */
-	size?: "sm" | "md" | "lg" | "body";
+	/** Font size: sm for helper text, md for lists and tables, body for reading, lg to lead a page or a section, xl for a price or a number that leads a card. */
+	size?: "sm" | "md" | "body" | "lg" | "xl";
 	/** Separate without changing size: medium for labels, strong for names and values. */
 	weight?: "regular" | "medium" | "strong";
 	/** Color role: muted supports, positive, negative and warning carry status. Pair color with words. */

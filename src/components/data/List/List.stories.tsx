@@ -62,3 +62,16 @@ export const Divided = {
 		</Panel>
 	),
 };
+
+/** What a plan includes. */
+export const Checks = {
+	render: () => (
+		<Panel>
+			<List aria-label="What Studio includes" variant="checks">
+				<ListItem title="Unlimited invoices" />
+				<ListItem title="Reminders in your words" />
+				<ListItem title="Tax set aside for you" />
+			</List>
+		</Panel>
+	),
+};

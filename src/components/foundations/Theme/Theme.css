@@ -21,7 +21,11 @@
 	color-scheme: light;
 	background-color: var(--baui-ground);
 
-	& :where(h1, h2, h3, h4, h5, h6, p, figure, ul, ol, dl, dd, fieldset) {
+	& :where(blockquote) {
+		text-wrap: balance;
+	}
+
+	& :where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol, dl, dd, fieldset) {
 		margin: 0;
 	}
 

@@ -10,22 +10,13 @@ BAUI components carry the Forma look: spacing, type, corners, color and responsi
 ## Set up once
 
 1. Import `@hir-sh/baui/styles.css` once in the entry file, before app CSS.
-2. Wrap the app in `<Theme className="app" lang="en">`. Add `mode="dark"` for dark and `dir="rtl"` for right-to-left.
-3. Add this to the app stylesheet. Theme paints a panel color, so the page canvas needs it:
-    ```css
-    body {
-    	margin: 0;
-    }
-    .app {
-    	min-block-size: 100dvh;
-    	background: var(--baui-canvas);
-    }
-    ```
+2. Load the font, or text falls back to the system font: `npm install @fontsource-variable/dm-sans` and `import "@fontsource-variable/dm-sans";` in the entry file.
+3. Wrap the app in `<Theme lang="en">` and every page in a `Shell`. Add `mode="dark"` for dark and `dir="rtl"` for right-to-left. The page then fills the window on the theme's canvas. The only CSS of your own is `body { margin: 0; }`.
 
 ## Compose the page
 
 ```tsx
-<Theme className="app" lang="en">
+<Theme lang="en">
 	<Shell>
 		<header>{/* optional: Cluster justify="between" with brand, Navbar and account actions */}</header>
 		<main>
@@ -88,7 +79,7 @@ List every component with `npx --no-install baui-catalog index`. Read one with `
 
 ## Work in this order
 
-1. Start from the closest recipe: `npx --no-install baui-catalog recipe overview`, `records` or `settings`. Keep its structure and replace the data.
+1. Start from the closest recipe: `npx --no-install baui-catalog recipe overview`, `records`, `settings`, `landing` or `pricing`. Keep its structure and replace the data.
 2. Look up only the components you use with `npx --no-install baui-catalog show Name`.
 3. Run the build until it passes.
 4. Review before finishing. Read [the review list](references/review.md). If you can take screenshots, check 1440 and 390 px widths against it and fix what differs.
@@ -98,4 +89,4 @@ List every component with `npx --no-install baui-catalog index`. Read one with `
 - [Design rules](references/design.md): page anatomy, hierarchy, spacing, color, density, states, dark mode and RTL. Read it for a new kind of screen.
 - [Review list](references/review.md): do and don't, and the final check.
 - [Component index](references/components.md): every export by category, generated from the package.
-- Recipes: [overview](references/overview.tsx), [records](references/records.tsx), [settings](references/settings.tsx).
+- Recipes: [overview](references/overview.tsx), [records](references/records.tsx), [settings](references/settings.tsx), [landing](references/landing.tsx), [pricing](references/pricing.tsx).

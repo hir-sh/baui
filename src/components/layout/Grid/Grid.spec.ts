@@ -3,6 +3,10 @@ import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Button from "@/components/actions/Button";
+import Panel from "@/components/layout/Panel";
+import Stack from "@/components/layout/Stack";
+
 import Grid from "./Grid";
 
 test("fits one automatic column or two equal fixed columns in a narrow container", async ({ colorScheme, page }) => {
@@ -71,4 +75,28 @@ test("keeps tile widths of the most columns in a wide container, even with fewer
 	const gap = fourB.left - fourA.right;
 	const width = (await bounds(page.getByRole("group", { name: "Four" }))).width;
 	expect(fourA.width).toBeCloseTo((width - 3 * gap) / 4, 0);
+});
+
+test("three tiles share the whole row when no number of columns is set", async ({ colorScheme, page }) => {
+	const tiles = ["Write", "Send", "Rest"].map((name) => h("span", { key: name }, name));
+	const grid = h(Grid, { "aria-label": "Steps", minColumnWidth: "xs", role: "group" }, tiles);
+	await page.setViewportSize({ width: 900, height: 600 });
+	await openUI(page, h("div", { style: { width: "50rem" } }, grid), colorScheme);
+	const row = await bounds(page.getByRole("group", { name: "Steps" }));
+	const [first, last] = await Promise.all([bounds(page.getByText("Write")), bounds(page.getByText("Rest"))]);
+	expect(last.top).toBe(first.top);
+	expect(last.right).toBeCloseTo(row.right, 0);
+});
+
+test("the last button of every card in a row stands at the same height", async ({ colorScheme, page }) => {
+	const plan = (name: string, text: string) =>
+		h(Panel, { key: name }, h(Stack, null, h("p", null, text), h(Button, null, `Try ${name}`)));
+	const plans = [plan("Solo", "Five invoices"), plan("Team", "Shared clients. ".repeat(12))];
+	await page.setViewportSize({ width: 900, height: 700 });
+	await openUI(page, h(Grid, { columns: 2 }, plans), colorScheme);
+	const button = (name: string) => bounds(page.getByRole("button", { name }));
+	const [solo, team] = await Promise.all([button("Try Solo"), button("Try Team")]);
+	expect(solo.top).toBeCloseTo(team.top, 0);
+	const text = await bounds(page.getByText("Five invoices"));
+	expect(solo.top - text.bottom).toBeGreaterThan(40);
 });

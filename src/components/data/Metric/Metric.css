@@ -65,6 +65,12 @@
 		}
 	}
 
+	/* The line fills the height that a taller neighbor gives the tile. */
+	& > div:has(> .baui-metric-chart) {
+		display: flex;
+		flex-direction: column;
+	}
+
 	&[data-tone="neutral"] > div {
 		background: var(--baui-panel);
 	}
@@ -73,7 +79,7 @@
 	   picture stays a tile, which has the height for it. */
 	:where(.baui-panel) &[data-tone="neutral"] > div:where(:not(:has(img))) {
 		display: flex;
-		flex-wrap: wrap;
+		flex-flow: row wrap;
 		column-gap: var(--baui-space-14);
 		align-items: center;
 		min-block-size: 0;

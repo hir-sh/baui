@@ -1,3 +1,4 @@
+import { bounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { inkHeight, inkNearEnd, inkOffset } from "@e2e/ink";
 import { openUI } from "@e2e/ui";
@@ -64,4 +65,17 @@ test("a plain select centers its label and shows the shared arrow at its padding
 		expect(await inkNearEnd(control, 17, 30), `${lang}, after it`).toBe(true);
 	}
 	await page.emulateMedia({ forcedColors });
+});
+
+test("the drawing of an icon set takes the size and the lines of every other icon", async ({ colorScheme, page }) => {
+	const own = { fill: "none", height: 24, stroke: "currentColor", strokeWidth: 2, viewBox: "0 0 24 24", width: 24 };
+	const icon = h(Icon, null, h("svg", own, h("path", { d: "M4 12h16" })));
+	await openUI(page, h(IconButton, { "aria-label": "Archive" }, icon), colorScheme);
+	const button = page.getByRole("button", { name: "Archive" });
+	const width = await button.locator(".baui-icon").evaluate((element) => getComputedStyle(element).strokeWidth);
+	await expect(button.locator("path")).toHaveCSS("stroke-width", width);
+	const outer = await bounds(button.locator(".baui-icon"));
+	// Browsers disagree on whether the box of a line includes its stroke, so this measures how large one of its 24 units is.
+	const unit = await button.locator("path").evaluate((line: SVGGraphicsElement) => line.getScreenCTM()?.a);
+	expect(unit).toBeCloseTo(outer.width / 24, 2);
 });

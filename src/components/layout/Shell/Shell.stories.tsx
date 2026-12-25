@@ -3,6 +3,7 @@ import * as ar from "@stories/arabic";
 import { example, translated } from "@stories/example";
 import { overview } from "@stories/layout";
 import { Shop } from "@stories/shop/Shop";
+import { Landing as LandingPage } from "@stories/starters";
 
 import Heading from "@/components/foundations/Heading";
 import Dashboard from "@/components/layout/Dashboard";
@@ -24,6 +25,14 @@ export const Forma = {
 
 /** The same shop in Arabic, right to left, with Arabic digits, dates and plural forms. */
 export const FormaArabic = { ...Forma, name: "Forma Arabic", globals: { direction: "rtl" } };
+
+/** A page for people who do not know the product yet: what it is, how it works, what it costs. */
+export const Landing = {
+	name: "Forma Landing",
+	render: (_args: object, { globals }: { globals: Record<string, unknown> }) => (
+		<LandingPage mode={globals["mode"] === "dark" ? "dark" : "light"} />
+	),
+};
 
 /** The own example of every public component on one page. The direction toolbar switches to the Arabic ones. */
 export const AllComponents = {

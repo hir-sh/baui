@@ -124,7 +124,7 @@ const Notifications = () => {
 };
 
 export const Settings = () => (
-	<Theme className="app" lang="en">
+	<Theme lang="en">
 		<Shell>
 			<main>
 				<Stack>

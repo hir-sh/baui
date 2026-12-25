@@ -8,8 +8,18 @@
 		font-size: var(--baui-text-md);
 	}
 
+	/* In a row of a layout a long line ends where it is still easy to read. */
 	&[data-size="lg"] {
-		font-size: var(--baui-text-lg);
+		max-inline-size: 36em;
+		font-size: var(--baui-text-lead);
+		text-wrap: pretty;
+	}
+
+	&[data-size="xl"] {
+		font-size: var(--baui-text-title);
+		font-weight: var(--baui-weight-620);
+		line-height: var(--baui-tight);
+		letter-spacing: var(--baui-tracking-title);
 	}
 
 	&[data-size="body"] {

@@ -23,6 +23,32 @@
 	}
 }
 
+/* Short lines that say what is included. The mark stands beside the first line of its text. */
+.baui-list[data-variant="checks"] {
+	gap: var(--baui-space-12);
+
+	& > .baui-list-item {
+		--baui-list-side: 0rem;
+		--baui-list-weight: inherit;
+		display: flex;
+		gap: var(--baui-space-12);
+
+		&::before {
+			flex: none;
+			inline-size: var(--baui-space-20);
+			block-size: 1lh;
+			content: "";
+			background: currentcolor;
+			mask: var(--baui-check) center / var(--baui-space-16) no-repeat;
+		}
+	}
+
+	& .baui-list-row {
+		min-block-size: 0;
+		padding-block: 0;
+	}
+}
+
 /* Icons share one size, and an avatar without a size of its own is as large as an IconTile. */
 .baui-list-media > .baui-icon {
 	inline-size: var(--baui-row-icon);

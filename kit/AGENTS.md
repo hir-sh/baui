@@ -7,6 +7,6 @@ React 19 components that build admin dashboards, record tables and forms in the 
 3. Look things up instead of reading declarations or `catalog.json`:
     - `npx --no-install baui-catalog index`: every component by category, with one line that says when to use it.
     - `npx --no-install baui-catalog show Panel`: when to use one component, what to use instead, its props and an example.
-    - `npx --no-install baui-catalog recipe overview`: a complete page to start from. Also `records` and `settings`.
+    - `npx --no-install baui-catalog recipe overview`: a complete page to start from. Also `records`, `settings`, `landing` and `pricing`.
     - `npx --no-install baui-catalog --mcp`: the same as an MCP server.
-4. Import `@hir-sh/baui/styles.css` once, wrap the app in `<Theme className="app">` and give `.app` the canvas from the skill's setup. Compose components and add no colors or layout CSS of your own.
+4. Import `@hir-sh/baui/styles.css` once, load the font from the skill's setup, and wrap the app in `Theme` and every page in `Shell`. Compose components and add no colors or layout CSS of your own.

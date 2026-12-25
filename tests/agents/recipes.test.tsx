@@ -2,6 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 
+import { Landing } from "../../kit/skills/baui/references/landing.tsx";
 import { Overview } from "../../kit/skills/baui/references/overview.tsx";
 import { Records } from "../../kit/skills/baui/references/records.tsx";
 import { Settings } from "../../kit/skills/baui/references/settings.tsx";
@@ -16,8 +17,14 @@ it("keeps every recipe on exported components", () => {
 		expect(imported.length).toBeGreaterThan(10);
 		expect(imported.filter((name) => !names.has(name))).toEqual([]);
 	}
-	for (const page of [<Overview key="overview" />, <Records key="records" />, <Settings key="settings" />]) {
-		expect(renderToStaticMarkup(page)).toMatch(/^<div lang="en" class="baui app">.*<main/u);
+	const pages = [
+		<Overview key="overview" />,
+		<Records key="records" />,
+		<Settings key="settings" />,
+		<Landing key="landing" />,
+	];
+	for (const page of pages) {
+		expect(renderToStaticMarkup(page)).toMatch(/^<div lang="en" class="baui"[^>]*>.*<main/u);
 	}
 });
 

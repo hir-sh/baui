@@ -31,3 +31,17 @@ test("separates by weight and cuts long text after the given lines", async ({ co
 	await expect(clamped).toHaveText(note);
 	await expect(page.getByText("Archived note")).toBeHidden();
 });
+
+test("text that leads a page or a card is larger than body text", async ({ colorScheme, page }) => {
+	const sizes = ["sm", "md", "body", "lg", "xl"] as const;
+	const texts = sizes.map((size) => h(Text, { key: size, size }, `Reading ${size}`));
+	await openUI(page, h("div", { style: { display: "grid" } }, texts), colorScheme);
+	const measured = await Promise.all(
+		sizes.map((size) =>
+			page
+				.getByText(`Reading ${size}`, { exact: true })
+				.evaluate((text) => parseFloat(getComputedStyle(text).fontSize)),
+		),
+	);
+	expect(measured).toEqual([...new Set(measured)].sort((a, b) => a - b));
+});

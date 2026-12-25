@@ -39,7 +39,7 @@ const prefix = (start: ReactNode): ComponentPropsWithRef<"span"> & { "data-prefi
  * @use A short piece of text or a number, inside a Field.
  * @instead Textarea for more than one line.
  * @instead Select when the possible answers are known.
- * @instead Radio when there are two to five known answers with room to show them.
+ * @instead Radio for a few known answers that need an explanation.
  * @instead Suggestions to help with a search.
  * @tip Set `type`, `inputMode` and `autoComplete`, so phones show the right keys and fill it in.
  */

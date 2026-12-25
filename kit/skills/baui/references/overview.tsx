@@ -192,7 +192,7 @@ const RecentOrders = () => (
 );
 
 export const Overview = () => (
-	<Theme className="app" lang="en">
+	<Theme lang="en">
 		<Shell>
 			<Header />
 			<main id="overview">

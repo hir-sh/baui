@@ -235,3 +235,16 @@ test("in a plain panel the change keeps its fill, also when a tinted or a hero p
 		expect(distance(fill, around), `The fill in ${name}`).toBeGreaterThan(15);
 	}
 });
+
+test("the line of a tile grows with a taller neighbor and never past a limit", async ({ colorScheme, page }) => {
+	const tile = (height: string) => {
+		const chart = createElement(Sparkline, { label: `Rising ${height}`, values: [61, 66, 64, 78] });
+		const metric = createElement(Metric, { chart, label: "Paid on time", value: "94%" });
+		return createElement("div", { key: height, style: { display: "grid", height, marginBottom: "1rem" } }, metric);
+	};
+	await openUI(page, createElement("div", null, ["auto", "15rem", "40rem"].map(tile)), colorScheme);
+	const high = async (name: string) => (await bounds(page.getByRole("img", { name }))).height;
+	expect(await high("Rising auto")).toBeCloseTo(40, 0);
+	expect(await high("Rising 15rem")).toBeGreaterThan(60);
+	expect(await high("Rising 40rem")).toBeCloseTo(144, 0);
+});

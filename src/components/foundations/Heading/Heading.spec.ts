@@ -1,3 +1,4 @@
+import { bounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -36,4 +37,32 @@ test("a heading takes another level's look without changing the outline", async 
 	expect(await look("Fees")).toBe(await look("Orders"));
 	await expect(page.getByRole("heading", { level: 1, name: "Refunds" })).toBeVisible();
 	await expect(page.getByRole("heading", { level: 4, name: "Fees" })).toBeVisible();
+});
+
+test("display titles of a landing page are larger than those of an app and stay whole on a phone", async ({
+	colorScheme,
+	page,
+}) => {
+	const titles = h(
+		"section",
+		null,
+		h(Heading, { level: 1, size: "display" }, "Unforgettable invoices"),
+		h(Heading, { size: "display" }, "Prices"),
+		h(Heading, { size: 1 }, "Overview"),
+	);
+	const fontSize = (name: string) =>
+		page.getByRole("heading", { name }).evaluate((heading) => parseFloat(getComputedStyle(heading).fontSize));
+	const measure = async (width: number) => {
+		await page.setViewportSize({ width, height: 800 });
+		await openUI(page, titles, colorScheme);
+		return Promise.all([fontSize("Unforgettable"), fontSize("Prices"), fontSize("Overview")]);
+	};
+	const [poster, section, title] = await measure(1280);
+	expect(poster).toBeGreaterThan(1.4 * section);
+	expect(section).toBeGreaterThan(1.3 * title);
+	const [smallPoster, smallSection, smallTitle] = await measure(320);
+	expect(smallPoster).toBeGreaterThan(smallSection);
+	expect(smallSection).toBeGreaterThanOrEqual(smallTitle);
+	expect((await bounds(page.getByRole("heading", { name: "Unforgettable" }))).right).toBeLessThanOrEqual(320);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

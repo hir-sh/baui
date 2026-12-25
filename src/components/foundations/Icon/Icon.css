@@ -12,6 +12,11 @@
 	stroke-linejoin: round;
 }
 
+/* An icon of a set such as Lucide brings an svg of its own. Its lines are as wide as those of every other icon. */
+.baui-icon > svg {
+	stroke-width: inherit;
+}
+
 /* The one open and closed indicator, drawn in the text color. Controls place it and turn it while open. */
 .baui-chevron {
 	display: block;
