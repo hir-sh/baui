@@ -3,7 +3,7 @@ import { type ComponentProps, useRef } from "react";
 import RecordTable from "@/components/data/RecordTable";
 import { chain } from "@/shared/events";
 
-import { closesPopover, pressRow } from "./press";
+import { hasClosed, openPanels, pressRow } from "./press";
 import { reveal } from "./reveal";
 
 type RowTableProps = ComponentProps<typeof RecordTable> & {
@@ -13,21 +13,23 @@ type RowTableProps = ComponentProps<typeof RecordTable> & {
 
 /** The table inside DataTable: the fill of its rows, the selected ones, their details, the totals and the press on a row. */
 const RowTable = ({ onClick, onFocus, onPointerDownCapture, pressableRows = false, ...props }: RowTableProps) => {
-	const closingRef = useRef(false);
+	const panelsRef = useRef<HTMLElement[]>([]);
 	return (
 		<RecordTable
 			{...props}
 			data-pressable={pressableRows || undefined}
 			onClick={(event) => {
+				const closed = hasClosed(panelsRef.current);
+				panelsRef.current = [];
 				onClick?.(event);
-				if (pressableRows && !closingRef.current) {
+				if (pressableRows && !closed) {
 					pressRow(event);
 				}
 			}}
 			onFocus={chain(reveal, onFocus)}
 			onPointerDownCapture={(event) => {
 				onPointerDownCapture?.(event);
-				closingRef.current = pressableRows && closesPopover(event);
+				panelsRef.current = openPanels(event);
 			}}
 		/>
 	);

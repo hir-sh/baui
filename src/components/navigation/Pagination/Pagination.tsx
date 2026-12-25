@@ -23,7 +23,7 @@ interface Paging extends Format {
 	previousLabel: string;
 	/** Accessible name of the next page control, such as "Next page". */
 	nextLabel: string;
-	/** Whole pages shown on each side of the current one, next to the first and last. Defaults to 1. A narrow Panel, Dialog or Shell folds them into a gap to keep one row, and so does any narrow space once the pager has a range or page size. */
+	/** Whole pages shown on each side of the current one, next to the first and last. Defaults to 1. A narrow Panel, Dialog or Shell folds them into a gap to keep one row, and so does any narrow space once the pager has a range or page size. With more than six, the row can still wrap in a space just wide enough not to fold. */
 	siblings?: number;
 	/** URL of a page, so the pages are links that work without scripts. */
 	href?: (page: number) => string;

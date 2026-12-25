@@ -145,13 +145,13 @@ it("opens the link in a new tab with a held key, and drops the mark of the press
 	const open = vi.spyOn(globalThis, "open").mockReturnValue(null);
 	setup();
 	const text = screen.getByText("tomorrow");
-	getSelection()?.selectAllChildren(text);
-	fireEvent.click(text, { ctrlKey: true });
-	expect(open).toHaveBeenLastCalledWith("http://localhost:3000/lamp", "_blank", "noopener");
-	expect(getSelection()?.isCollapsed ?? true).toBe(true);
-	fireEvent.click(text, { metaKey: true });
-	fireEvent.click(text, { shiftKey: true });
-	expect(open).toHaveBeenCalledTimes(3);
+	for (const key of ["ctrlKey", "metaKey", "shiftKey"]) {
+		open.mockClear();
+		getSelection()?.selectAllChildren(text);
+		fireEvent.click(text, { [key]: true });
+		expect(open, `With ${key}`).toHaveBeenCalledExactlyOnceWith("http://localhost:3000/lamp", "_blank", "noopener");
+		expect(getSelection()?.isCollapsed ?? true, `With ${key}`).toBe(true);
+	}
 	expect(log).not.toHaveBeenCalled();
 });
 
@@ -170,7 +170,7 @@ it("lets people mark the text of a row", () => {
 	getSelection()?.removeAllRanges();
 });
 
-it("only closes an open popover with a press", () => {
+it("does nothing more with a press that closes a popover", () => {
 	const onPointerDownCapture = vi.fn();
 	setup({ onPointerDownCapture });
 	const panel = document.body.appendChild(document.createElement("div"));
@@ -182,20 +182,22 @@ it("only closes an open popover with a press", () => {
 		matches: (selector: string) => (selector === ":popover-open" ? open : matches(selector)),
 	});
 	const text = screen.getByText("tomorrow");
-	const pressText = () => {
+	const pressText = ({ closes }: { closes: boolean }) => {
+		open = true;
 		fireEvent.pointerDown(text);
+		open = !closes;
 		fireEvent.click(text);
 	};
-	pressText();
+	pressText({ closes: true });
 	expect(onPointerDownCapture).toHaveBeenCalledOnce();
 	expect(log).not.toHaveBeenCalled();
-	open = false;
-	pressText();
-	expect(log).toHaveBeenCalledOnce();
-	open = true;
+	fireEvent.click(text);
+	expect(log, "A click without a pointer, as from a screen reader, is a press of its own").toHaveBeenCalledOnce();
+	pressText({ closes: false });
+	expect(log, "A popover around the table stays open").toHaveBeenCalledTimes(2);
 	panel.setAttribute("popover", "manual");
-	pressText();
-	expect(log, "A message that stays open closes with no press").toHaveBeenCalledTimes(2);
+	pressText({ closes: true });
+	expect(log, "A message that leaves by itself is no reason").toHaveBeenCalledTimes(3);
 	panel.remove();
 });
 

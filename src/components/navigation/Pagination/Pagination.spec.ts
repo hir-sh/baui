@@ -145,7 +145,7 @@ test("a pager with more siblings folds before its row wraps, at every width", as
 		const rows = await Promise.all(navs.map(row));
 		return widths.filter((_, index) => rows[index]?.rows !== 1 || rows[index].spill > 0);
 	};
-	for (const siblings of [1, 2, 3, 4, 5]) {
+	for (const siblings of [1, 2, 3, 4, 5, 6]) {
 		expect(await wraps(siblings), `${String(siblings)} siblings`).toEqual([]);
 	}
 });

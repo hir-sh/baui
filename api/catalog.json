@@ -3506,7 +3506,7 @@
 					"name": "pressableRows",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": "Let a press anywhere in a row follow the link, or press the button, in its th with scope=\"row\". Controls in the other cells, checkboxes and row actions keep their own press, and with Ctrl or Command the link opens in a new tab. The link stays the way in for keyboards, screen readers and people without scripts."
+					"description": "Let a press anywhere in a row follow the link, or press the button, in its th with scope=\"row\". Controls in the other cells, checkboxes and row actions keep their own press, and with Ctrl, Command or Shift the link opens in a new tab. The link stays the way in for keyboards, screen readers and people without scripts."
 				},
 				{
 					"name": "columns",
@@ -4015,7 +4015,7 @@
 					"name": "pressableRows",
 					"optional": true,
 					"type": "boolean | undefined",
-					"description": "Let a press anywhere in a row follow the link, or press the button, in its th with scope=\"row\". Controls in the other cells, checkboxes and row actions keep their own press, and with Ctrl or Command the link opens in a new tab. The link stays the way in for keyboards, screen readers and people without scripts."
+					"description": "Let a press anywhere in a row follow the link, or press the button, in its th with scope=\"row\". Controls in the other cells, checkboxes and row actions keep their own press, and with Ctrl, Command or Shift the link opens in a new tab. The link stays the way in for keyboards, screen readers and people without scripts."
 				},
 				{
 					"name": "scrollProps",
@@ -6749,7 +6749,7 @@
 					"name": "siblings",
 					"optional": true,
 					"type": "number | undefined",
-					"description": "Whole pages shown on each side of the current one, next to the first and last. Defaults to 1. A narrow Panel, Dialog or Shell folds them into a gap to keep one row, and so does any narrow space once the pager has a range or page size."
+					"description": "Whole pages shown on each side of the current one, next to the first and last. Defaults to 1. A narrow Panel, Dialog or Shell folds them into a gap to keep one row, and so does any narrow space once the pager has a range or page size. With more than six, the row can still wrap in a space just wide enough not to fold."
 				},
 				{
 					"name": "href",

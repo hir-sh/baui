@@ -12,7 +12,7 @@ type TableProps = ComponentPropsWithRef<"table"> & {
 	stickyHeader?: boolean;
 	/** Keep the first column, the last or both in view while a wide table scrolls sideways. Kept columns should take less than half the width together. A first column marked with data-cell="select" keeps the next one too. A cell across several columns scrolls along, and so do all of them in an area narrower than 14em, such as a phone with large text. Compact records have no columns to keep. On a surface of your own, set --baui-table-row in its style to the color there. */
 	stickyColumn?: "both" | "first" | "last";
-	/** Let a press anywhere in a row follow the link, or press the button, in its th with scope="row". Controls in the other cells, checkboxes and row actions keep their own press, and with Ctrl or Command the link opens in a new tab. The link stays the way in for keyboards, screen readers and people without scripts. */
+	/** Let a press anywhere in a row follow the link, or press the button, in its th with scope="row". Controls in the other cells, checkboxes and row actions keep their own press, and with Ctrl, Command or Shift the link opens in a new tab. The link stays the way in for keyboards, screen readers and people without scripts. */
 	pressableRows?: boolean;
 	/** Props for the scroll area around the table, e.g. a ref to move focus to the results. */
 	scrollProps?: ComponentPropsWithRef<"div">;
