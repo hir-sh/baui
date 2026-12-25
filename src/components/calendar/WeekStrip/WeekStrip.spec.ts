@@ -1,3 +1,4 @@
+import { bounds, inline, settle } from "@e2e/bounds";
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
@@ -60,6 +61,9 @@ test("days fit phones, mark today and the selection and select natively", async 
 		// At normal text size a week fits on one row, even at 320 px.
 		expect(await target.locator(".baui-week-days").evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
 		await expect(day(/^Thursday/u).locator("[aria-hidden] > :last-child > span")).toHaveCount(3);
+		// Forced colors would paint the dot like the page.
+		const dot = day(/^Tuesday/u).locator("[aria-hidden] > :last-child > span");
+		expect(await fill(dot)).not.toBe(await fill(day(/^Tuesday/u)));
 		const [selected, rest] = [await fill(day(/^Thursday/u)), await fill(day(/^Friday/u))];
 		expect(selected).not.toBe(rest);
 		await checkToday(day(/^Wednesday/u), day(/^Friday/u));
@@ -138,6 +142,57 @@ test("a strip in a page that starts hidden opens on its selected day and still s
 	});
 	expect(settled).toBe(0);
 });
+
+test("the selected day stays in view when the strip gets another width, and scrolling stays free", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 1024, height: 700 });
+	await mountUI(
+		page,
+		`import WeekStrip from "./src/components/calendar/WeekStrip";
+		document.documentElement.style.fontSize = "200%";
+		render(h(WeekStrip, { "aria-label": "This week", defaultDate: "2026-12-13", labels: { events: String }, lang: "en-GB" }));`,
+		colorScheme,
+	);
+	const week = page.locator(".baui-week-days");
+	await expect.poll(() => place(week)).toEqual({ ...shown, scrolls: false });
+	await page.setViewportSize({ width: 375, height: 700 });
+	await expect.poll(() => place(week)).toEqual(shown);
+	// The day holds the row for a moment. People scroll after that.
+	await settle(page);
+	await week.evaluate((node) => {
+		node.scrollLeft = 0;
+	});
+	expect(await place(week)).toEqual({ ...shown, visible: false });
+	// The height of the window changes all the time on phones, as their bars come and go.
+	await page.setViewportSize({ width: 375, height: 640 });
+	await settle(page);
+	expect(await place(week)).toEqual({ ...shown, visible: false });
+});
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`the week buttons stand beside the days, or below them on a phone, ${dir}`, async ({ colorScheme, page }) => {
+		const labels = { events: String, previousWeek: "Previous week", nextWeek: "Next week" };
+		const week = h(WeekStrip, { "aria-label": "This week", date: "2026-12-10", labels, lang: "en-GB" });
+		await openUI(page, h("div", { dir }, week), colorScheme);
+		const previous = page.getByRole("button", { name: "Previous week" });
+		const next = page.getByRole("button", { name: "Next week" });
+		for (const [width, beside] of [
+			[800, true],
+			[360, false],
+		] as const) {
+			await page.setViewportSize({ width, height: 700 });
+			const days = await bounds(page.locator(".baui-week-days"));
+			const [first, second] = [await bounds(previous), await bounds(next)];
+			expect(first.top < days.bottom - 5).toBe(beside);
+			expect(inline(first, dir).end).toBeLessThanOrEqual(inline(second, dir).start);
+			await checkTarget(previous);
+			await checkTarget(next);
+			await checkTarget(page.locator(".baui-week-day").first(), 36);
+		}
+	});
+}
 
 const inside = {
 	"a shadow root": {

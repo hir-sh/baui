@@ -1,6 +1,17 @@
+/* The week buttons stand after the days, or below them when a week needs the whole width. */
 .baui-week-strip {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	align-items: center;
 	min-inline-size: 0;
 	border: 0;
+}
+
+.baui-week-steps {
+	display: flex;
+	gap: var(--baui-space-4);
+	margin-inline-start: auto;
 }
 
 /* Days share the row equally. A day only grows when its weekday needs the room, and large
@@ -9,17 +20,27 @@
 .baui-week-days {
 	--baui-week-ring: calc(var(--baui-space-3) + var(--baui-space-2));
 	display: flex;
+	flex: 1 1 min(100%, 18rem);
 	gap: var(--baui-space-4);
 	justify-content: space-between;
+	contain-intrinsic-inline-size: 18rem;
 	padding: var(--baui-week-ring);
 	margin: calc(-1 * var(--baui-week-ring));
+	container-type: inline-size;
 	overflow-x: auto;
 	scroll-snap-type: inline mandatory;
 }
 
 /* For a moment after the row appears or a day is selected, that day is the only one to snap to. So it scrolls
-   into view without scripts, focus or moving the page, and then the row scrolls freely. */
+   into view without scripts, focus or moving the page, and then the row scrolls freely. The second name starts the same
+   again when the row gets too narrow for the week, as when a phone turns. */
 @keyframes baui-week-show {
+	from {
+		scroll-snap-align: center;
+	}
+}
+
+@keyframes baui-week-show-narrow {
 	from {
 		scroll-snap-align: center;
 	}
@@ -114,6 +135,10 @@
 		background: var(--baui-action);
 		animation: baui-week-show var(--baui-fast);
 
+		@container (inline-size < 18em) {
+			animation-name: baui-week-show-narrow;
+		}
+
 		& > span > :first-child {
 			color: inherit;
 		}
@@ -127,6 +152,10 @@
 
 	@media (forced-colors: active) {
 		border: 1px solid CanvasText;
+
+		&:where(:not(:has(:checked))) > span > :last-child > span {
+			background: CanvasText;
+		}
 
 		&:has([aria-current="date"]) {
 			border-width: var(--baui-space-3);

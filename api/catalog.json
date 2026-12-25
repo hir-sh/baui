@@ -21468,14 +21468,26 @@
 				{
 					"name": "labels",
 					"optional": false,
-					"type": "Pick<EventCalendarLabels, \"events\">",
-					"description": "Translated event count for each day's accessible name.",
+					"type": "Pick<EventCalendarLabels, \"events\"> & { previousWeek?: string | undefined; nextWeek?: string | undefined; }",
+					"description": "Translated event count for each day's accessible name, and the names of the week buttons. The buttons show once both have a name.",
 					"fields": [
 						{
 							"name": "events",
 							"optional": false,
 							"type": "(count: number) => string",
 							"description": "Count added to each day's accessible name, such as \"3 events\". Format and pluralize the count."
+						},
+						{
+							"name": "previousWeek",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "Name of the button that selects the same day a week earlier, such as \"Previous week\"."
+						},
+						{
+							"name": "nextWeek",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "Name of the button that selects the same day a week later, such as \"Next week\"."
 						}
 					]
 				},
@@ -21539,7 +21551,7 @@
 					"name": "onDateChange",
 					"optional": true,
 					"type": "((date: string) => void) | undefined",
-					"description": "Called with the ISO date chosen by a tap or a key. Page keys and arrows past the ends change the week."
+					"description": "Called with the ISO date chosen by a tap, a key or a week button. Page keys and arrows past the ends change the week."
 				},
 				{
 					"name": "now",

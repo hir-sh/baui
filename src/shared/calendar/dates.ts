@@ -45,9 +45,19 @@ const weekIndex = (day: string, weekStartsOn: number) => (new Date(wallClock(day
 /** First day of the week that holds day. */
 export const startOfWeek = (day: string, weekStartsOn: number) => addDays(day, -weekIndex(day, weekStartsOn));
 
-/** Intl date format in the Gregorian calendar at UTC, since calendar values are wall-clock times read as UTC. */
-export const dateFormat = (lang: string, options: Intl.DateTimeFormatOptions) =>
-	new Intl.DateTimeFormat(lang, { calendar: "gregory", timeZone: "UTC", ...options });
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * Intl date format in the Gregorian calendar at UTC, since calendar values are wall-clock times read as UTC. A month
+ * asks for the same few formats in every cell, and creating one takes far longer than using it, so they are kept.
+ */
+export const dateFormat = (lang: string, options: Intl.DateTimeFormatOptions) => {
+	const key = `${lang} ${JSON.stringify(options)}`;
+	const known =
+		dateFormats.get(key) ?? new Intl.DateTimeFormat(lang, { calendar: "gregory", timeZone: "UTC", ...options });
+	dateFormats.set(key, known);
+	return known;
+};
 
 /**
  * Intl format for a time as the locale writes it, such as 1:00 PM or 09:30, with date parts in front if given.

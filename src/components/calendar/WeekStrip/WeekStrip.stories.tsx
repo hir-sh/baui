@@ -9,13 +9,16 @@ import PanelHeader from "@/components/layout/PanelHeader";
 
 import WeekStrip from "./WeekStrip";
 
+const labels = { events: calendarLabels.events, previousWeek: "Previous week", nextWeek: "Next week" };
+const translations = { events: arabicLabels.events, previousWeek: "الأسبوع السابق", nextWeek: "الأسبوع التالي" };
+
 export default { title: "Calendar/WeekStrip", component: WeekStrip };
 
 export const Playground = example(
 	"WeekStrip",
 	{
 		events,
-		labels: calendarLabels,
+		labels,
 		lang: "en-GB",
 		defaultDate: "2026-12-08",
 		now: "2026-12-10T20:50",
@@ -35,7 +38,7 @@ export const Playground = example(
 				<WeekStrip
 					{...props}
 					aria-labelledby="week-title"
-					labels={arabic ? arabicLabels : calendarLabels}
+					labels={arabic ? translations : props.labels}
 					lang={lang}
 				/>
 			</Panel>

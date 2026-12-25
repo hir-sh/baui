@@ -209,7 +209,7 @@ test("days picked one by one stay apart from their neighbors", async ({ colorSch
 	expect([...first.rounded, ...second.rounded]).toEqual([true, true, true, true]);
 });
 
-test("a two-day range joins into one shape within a week and splits at the week's end", async ({
+test("a two-day range joins into one shape within a week and keeps flat inner sides across the week's end", async ({
 	colorScheme,
 	page,
 }) => {
@@ -223,6 +223,6 @@ test("a two-day range joins into one shape within a week and splits at the week'
 		await expect(picked).toHaveText([start.slice(8), end.slice(8)]);
 		const [first, second] = [await shape(picked.first()), await shape(picked.last())];
 		expect(Math.abs(second.start - first.end) < 0.1).toBe(joined);
-		expect([...first.rounded, ...second.rounded]).toEqual([true, !joined, !joined, true]);
+		expect([...first.rounded, ...second.rounded]).toEqual([true, false, false, true]);
 	}
 });
