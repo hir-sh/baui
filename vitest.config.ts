@@ -26,7 +26,7 @@ export default defineConfig({
 				"tools/agents/{metrics,report,transcript}.ts",
 				"tools/architecture/chevrons.ts",
 				"tools/visual/{behavior,corners,families,references,spacing,tints}.ts",
-				"tools/catalog/{init,kit,lookup,mcp}.js",
+				"tools/catalog/{examples,init,kit,lookup,mcp}.js",
 			],
 			exclude: [
 				"**/*.d.ts",

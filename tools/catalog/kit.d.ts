@@ -24,6 +24,8 @@ export interface Kit {
 	version: string;
 	catalog: { exports: CatalogEntry[]; definitions: CatalogProp[] };
 	skill: string | undefined;
+	/** Short examples, by the name of their file. */
+	examples: Recipe[];
 	groups: Map<string, string>;
 }
 

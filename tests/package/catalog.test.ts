@@ -123,7 +123,7 @@ it("keeps only its own comment for a prop that redeclares one from React, and Re
 	]);
 });
 
-it("leaves native handlers of generic and keyboard events out of the combinations, and keeps those of the component", () => {
+it("leaves native props out of the combinations, and keeps those of the component", () => {
 	const react = join(dist, "node_modules", "@types", "react");
 	mkdirSync(react, { recursive: true });
 	writeFileSync(
@@ -155,8 +155,8 @@ it("leaves native handlers of generic and keyboard events out of the combination
 	const [picker] = inspectSample(entry).catalog.exports;
 	const variants = picker?.properties.find((prop) => prop.name === "multiple")?.variants;
 	expect(variants?.map((variant) => variant.map((prop) => prop.name).toSorted())).toEqual([
-		["id", "multiple", "onClick", "onOpen", "title"],
-		["id", "multiple", "onClick", "size"],
+		["multiple", "onOpen"],
+		["multiple"],
 	]);
 	expect(Object.keys(variants?.[0]?.[0] ?? {})).toEqual(["name", "optional", "type", "description"]);
 });

@@ -15,6 +15,13 @@ const fail = (message) => {
 	process.exitCode = 1;
 };
 
+// Whoever reads only the first lines, such as with "| head", closes the pipe early. That is no failure.
+process.stdout.on("error", (error) => {
+	if (error.code !== "EPIPE") {
+		throw error;
+	}
+});
+
 const serve = async () => {
 	for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
 		const response = reply(kit, line);

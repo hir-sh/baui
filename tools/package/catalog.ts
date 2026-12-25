@@ -26,10 +26,6 @@ interface Entry {
 	properties: Property[];
 }
 
-// Native props also differ in their type between variants, which says nothing about what goes together. This leaves out
-// those with React's generic or keyboard event handler, such as media, load, reset, invalid and select events.
-const isRelevant = ({ native, type }: Variant) => !native || !/^(?:React|Keyboard)EventHandler</u.test(type);
-
 // Reuse identical native declarations while preserving omissions and overridden types.
 export const catalog = (entries: Entry[]) => {
 	const definitions: Field[] = [];
@@ -62,13 +58,16 @@ export const catalog = (entries: Entry[]) => {
 				type,
 				description,
 				fields,
+				// Native props also differ in their type between variants, which says nothing about what goes together.
 				variants: variants?.map((variant) =>
-					variant.filter(isRelevant).map((prop) => ({
-						name: prop.name,
-						optional: prop.optional,
-						type: prop.type,
-						description: prop.description,
-					})),
+					variant
+						.filter((prop) => !prop.native)
+						.map((prop) => ({
+							name: prop.name,
+							optional: prop.optional,
+							type: prop.type,
+							description: prop.description,
+						})),
 				),
 			}));
 		return { ...entry, properties: own, native, element };

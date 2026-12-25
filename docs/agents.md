@@ -28,7 +28,10 @@ Other findings that shaped the design:
 
 1. The package ships `AGENTS.md`, `llms.txt` and a skill folder `skills/baui/`. `SKILL.md` stays short. It holds the setup, which recipe to start from, which component fits which job, and what makes a page look and work well. Design rules for each kind of page, a review list and the recipes load on demand.
 2. One command, `npx --no-install baui-catalog init`, copies the skill into `.claude/skills/baui` and `.agents/skills/baui`. It writes a short managed block into the project's `AGENTS.md`, and into `CLAUDE.md` when that exists. Agents then find the skill without a prompt, and the block stays current on every run.
-3. The catalog command prints compact Markdown instead of JSON. An index groups components by category, and `show <Name>` prints props, valid combinations and one example from a recipe. Generated text comes from `api/catalog.json` and the source tree, never from copied prop lists. What a component is for stands in its own comment: `@use` says when to use it, `@instead` names another component and when that one fits better, and `@tip` says how to use it well. A test fails when a component has no `@use`, or when an `@instead` names one that does not exist.
+3. The catalog command prints compact Markdown instead of JSON. An index groups components by category, and `show <Name>` prints props, valid combinations and an example. Generated text comes from `api/catalog.json` and the source tree, never from copied prop lists. What a component is for stands in its own comment: `@use` says when to use it, `@instead` names another component and when that one fits better, and `@tip` says how to use it well. A test fails when a component has no `@use`, or when an `@instead` names one that does not exist.
+
+    The example of a component is the export `NameExample` in `kit/examples`, printed with the data and the state it needs. Without one, the shortest use in a recipe is shown. A test fails when a component has neither, and `e2e/design/kit/examples.spec.ts` opens all of them in every browser profile.
+
 4. The MCP server offers the same content as tools for every client. Claude Code also gets resources, a prompt and server instructions.
 
 ### Where it lives
@@ -40,7 +43,7 @@ Other findings that shaped the design:
 | generated                   | `references/components.md` | `baui-catalog index` writes it while packing, and `init` writes it again in the project.                                     |
 | `tools/catalog/*.js`        | `tools/catalog/`           | Plain JavaScript, because Node does not strip types inside `node_modules`. The `.d.ts` files only serve the tests.           |
 
-Agents follow the recipes closely, so a page is rarely better than the recipe it started from. That is why the recipes are checked like source: they typecheck, pass lint, import only exported components, and `e2e/design/starters.spec.ts` opens each one in every browser profile and runs axe. It also does the main task of `detail`, `inbox` and `records`: pack an order, send an answer, use a short answer, search. Storybook shows them under Layout/Shell. Change a recipe when a component's API changes, then rerun the eval.
+Agents follow the recipes closely, so a page is rarely better than the recipe it started from. That is why the recipes are checked like source: they typecheck, pass lint, import only exported components, and `e2e/design/kit/starters.spec.ts` opens each one in every browser profile and runs axe. It also does the main task of `detail`, `inbox` and `records`: pack an order, send an answer, use a short answer, search. Storybook shows them under Layout/Shell. Change a recipe when a component's API changes, then rerun the eval.
 
 | Command                                         | Prints                                                                                                                                          |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
