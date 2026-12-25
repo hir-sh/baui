@@ -48,6 +48,21 @@ test("the family check wants every field at one height, also beside an action", 
 	]);
 });
 
+test("the family check sees the same room when only the line of a field is taller", async ({ page }) => {
+	const { good } = await openExamples(page);
+	await good.evaluate((section) => {
+		section.style.lineHeight = "1.5";
+	});
+	const field = good.locator(".baui-input").first();
+	const { padding } = await measure(field);
+	// A field of a fixed height centers its line, so its text stays where it is.
+	await field.evaluate((input) => {
+		const { height } = input.getBoundingClientRect();
+		input.style.cssText = `box-sizing: border-box; height: ${String(height)}px; padding-block: 0; line-height: 2rem`;
+	});
+	expect((await measure(field)).padding).toEqual(padding);
+});
+
 test("interaction checks pass hover fills with even room", async ({ page }) => {
 	const { context, rows } = await openExamples(page);
 	expect(await inspectBehavior(rows, context)).toEqual([]);
