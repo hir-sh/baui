@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkTints, type Painted, type Tinted, type Tints } from "../../tools/visual/tints.ts";
+import { checkTints, contrastOf, type Painted, type Tinted, type Tints } from "../../tools/visual/tints.ts";
 
 const fill = (label: string, size = 48): Painted => ({ label, size });
 const tint = (label: string, meaning = true, forced = 1): Tinted => ({ label, meaning, forced });
@@ -41,5 +41,31 @@ describe("checkTints", () => {
 			"Color: span.baui-plain has no border in forced colors. Add 1px solid CanvasText there.",
 			"Color: span.baui-thin has no border in forced colors. Add 1px solid CanvasText there.",
 		]);
+	});
+});
+
+describe("contrastOf", () => {
+	const [black, white] = [
+		[0, 0, 0],
+		[255, 255, 255],
+	];
+
+	it("measures as WCAG does, whichever color comes first", () => {
+		for (const [color, other, contrast] of [
+			[black, white, 21],
+			[white, black, 21],
+			[white, white, 1],
+			[[118, 118, 118], white, 4.542225],
+			[[255, 0, 0], white, 3.998477],
+			[[0, 0, 255], white, 8.592471],
+			[[0, 255, 0], black, 15.304],
+		] as const) {
+			expect(contrastOf(color, other), `${color.join()} on ${other.join()}`).toBeCloseTo(contrast, 6);
+		}
+	});
+
+	it("changes to the straight part of the curve for the darkest colors", () => {
+		expect(contrastOf([10, 10, 10], black)).toBeCloseTo(1.060705, 6);
+		expect(contrastOf([11, 11, 11], black)).toBeCloseTo(1.066931, 6);
 	});
 });
