@@ -10,6 +10,7 @@ import { useControlled } from "@/hooks/useControlled";
 import { dateFormat, wallClock } from "@/shared/calendar/dates";
 import { type Period, type PeriodDates, periodDates } from "@/shared/calendar/periods";
 import { classes } from "@/shared/classes";
+import { check } from "@/shared/glyphs";
 
 interface PeriodChoice {
 	/** A name that periodDates turns into dates, such as "last-30-days", or one of your own. */
@@ -113,7 +114,7 @@ const presetList = ({ name, period, presets }: Own, choose: ((preset: string) =>
 					{label}
 					{value === period && (
 						<Icon className="baui-menu-check">
-							<path d="m5 12.5 4.5 4.5L19 7.5" />
+							<path d={check} />
 						</Icon>
 					)}
 				</button>
