@@ -1,5 +1,6 @@
 import { example, translated } from "@stories/example";
 
+import Link from "@/components/actions/Link";
 import Badge from "@/components/data/Badge";
 import Heading from "@/components/foundations/Heading";
 import Panel from "@/components/layout/Panel";
@@ -82,6 +83,32 @@ export const Amounts = {
 				<div>
 					<dt>Total</dt>
 					<dd>$187.00</dd>
+				</div>
+			</DescriptionList>
+		</Panel>
+	),
+};
+
+/** Links to call and write to a customer. */
+export const Contact = {
+	render: () => (
+		<Panel style={{ maxInlineSize: "20rem" }}>
+			<DescriptionList aria-label="Contact">
+				<div>
+					<dt>Phone</dt>
+					<dd>
+						<Link href="tel:+15035550142">+1 503 555 0142</Link>
+					</dd>
+				</div>
+				<div>
+					<dt>Email</dt>
+					<dd>
+						<Link href="mailto:leila@example.com">leila@example.com</Link>
+					</dd>
+				</div>
+				<div>
+					<dt>Customer since</dt>
+					<dd>June 2025</dd>
 				</div>
 			</DescriptionList>
 		</Panel>
