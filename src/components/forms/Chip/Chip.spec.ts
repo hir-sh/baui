@@ -1,6 +1,6 @@
 import { activate } from "@e2e/activateChoice";
 import { checkTarget } from "@e2e/checks";
-import { forcedEdges } from "@e2e/color";
+import { contrast, forcedEdges, look } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
@@ -82,11 +82,31 @@ test("forced colors mark an invalid chip with dashes that show on a light and a 
 		);
 		expect(valid?.look[0], theme).toBe("solid");
 		expect(invalid, theme).toHaveLength(2);
-		for (const { look, ratio } of invalid) {
+		for (const { look: drawn, ratio } of invalid) {
 			// The fill of a checked chip ends inside the dashes, so they stay apart from it.
-			expect(look, theme).toEqual(["dashed", "padding-box", "none"]);
+			expect(drawn, theme).toEqual(["dashed", "padding-box", "none"]);
 			expect(ratio, theme).toBeGreaterThanOrEqual(3);
 		}
+	}
+	await page.emulateMedia({ forcedColors });
+});
+
+test("forced colors keep a disabled, checked chip readable and apart from an empty one", async ({
+	forcedColors,
+	page,
+}) => {
+	await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+	const chips = [
+		h(Chip, { children: "Email", disabled: true, key: "email" }),
+		h(Chip, { children: "Phone", defaultChecked: true, disabled: true, key: "phone" }),
+	];
+	for (const theme of ["dark", "light"]) {
+		await openUI(page, h(ChipGroup, { "aria-label": "Contact" }, chips), theme);
+		const [empty, checked] = await Promise.all(
+			["Email", "Phone"].map((name) => look(page.getByLabel(name).locator(".."))),
+		);
+		expect(contrast(checked?.inks[0] ?? "", checked?.fill ?? ""), theme).toBeGreaterThanOrEqual(4.5);
+		expect(checked?.fill, theme).not.toBe(empty?.fill);
 	}
 	await page.emulateMedia({ forcedColors });
 });

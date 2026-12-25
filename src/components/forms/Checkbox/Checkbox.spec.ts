@@ -6,6 +6,8 @@ import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Radio from "@/components/forms/Radio";
+import Switch from "@/components/forms/Switch";
 import Panel from "@/components/layout/Panel";
 
 import Checkbox from "./Checkbox";
@@ -70,4 +72,32 @@ test("a note below a label keeps whole words at 200% text", async ({ colorScheme
 	await openUI(page, h(Panel, null, choice), colorScheme);
 	await enlarge(page, 320);
 	expect(await brokenWords(page.getByText("Only unopened items"))).toEqual([]);
+});
+
+test("forced colors put dashes around an invalid control, and the focus ring takes their place", async ({
+	forcedColors,
+	page,
+}) => {
+	const rows = [Checkbox, Radio, Switch].flatMap((control, kind) => [
+		h(control, { key: `valid ${String(kind)}`, label: "Valid", name: `valid ${String(kind)}` }),
+		h(control, {
+			"aria-invalid": true,
+			key: `wrong ${String(kind)}`,
+			label: "Wrong",
+			name: `wrong ${String(kind)}`,
+		}),
+	]);
+	await openUI(page, h("form", null, rows), "light");
+	await page.emulateMedia({ forcedColors: "active" });
+	for (const box of await page.getByLabel("Valid").all()) {
+		await expect(box).toHaveCSS("outline-style", "none");
+	}
+	for (const box of await page.getByLabel("Wrong").all()) {
+		await expect(box).toHaveCSS("outline-style", "dashed");
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Tab");
+		await checkFocus(box);
+		await expect(box).toHaveCSS("outline-style", "solid");
+	}
+	await page.emulateMedia({ forcedColors });
 });

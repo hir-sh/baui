@@ -151,7 +151,7 @@
 		}
 
 		&:has(:disabled) {
-			color: GrayText;
+			--baui-chip-ink: GrayText;
 			border-color: GrayText;
 			opacity: 1;
 		}
@@ -160,6 +160,12 @@
 			background-clip: padding-box;
 			border: var(--baui-space-2) dashed CanvasText;
 			box-shadow: none;
+		}
+
+		/* The gray of disabled text on the selection color would be hard to read. */
+		&:has(:checked:disabled) {
+			--baui-chip-fill: GrayText;
+			--baui-chip-ink: Canvas;
 		}
 	}
 

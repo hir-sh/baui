@@ -1,6 +1,7 @@
 import { bounds } from "@e2e/bounds";
 import { distance, look } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
+import { inkHeight, inkWidths } from "@e2e/ink";
 import { openUI } from "@e2e/ui";
 import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
@@ -9,6 +10,7 @@ import Button from "@/components/actions/Button";
 import Dialog from "@/components/feedback/Dialog";
 import Input from "@/components/forms/Input";
 import Select from "@/components/forms/Select";
+import Icon from "@/components/foundations/Icon";
 import Panel from "@/components/layout/Panel";
 import ChatComposer from "@/components/messaging/ChatComposer";
 
@@ -34,6 +36,63 @@ test("a text field with a list shows no calendar, and a time field shows a clock
 	expect(city).toBe(plain);
 	// WebKit has no such button here, and Firefox draws its own ones.
 	expect(new Set([plain, date, time]).size).toBe({ chromium: 3, firefox: 3, webkit: 1 }[browserName]);
+});
+
+test("in right-to-left text a date and its calendar button change sides", async ({
+	browserName,
+	colorScheme,
+	page,
+}) => {
+	const fields = [
+		h(Input, { "aria-label": "Blank", key: "blank" }),
+		h(Input, { "aria-label": "Day", defaultValue: "2026-12-24", key: "day", type: "date" }),
+	];
+	const drawn = async (label: string, from: number, width: number) => {
+		const { left, top } = await bounds(page.getByLabel(label));
+		const shot = await page.screenshot({ clip: { height: 32, width, x: left + from, y: top + 8 } });
+		return shot.toString("base64");
+	};
+	for (const dir of ["ltr", "rtl"]) {
+		await openUI(page, h("div", { dir, style: { inlineSize: "16rem" } }, fields), colorScheme);
+		// From the left edge: the button's side, the room between, and the side of the date. WebKit has no button.
+		const [button, room, date] = [
+			[10, 30],
+			[60, 60],
+			[170, 60],
+		].map(([from = 0, width = 0]) =>
+			dir === "rtl" ? ([from, width] as const) : ([256 - from - width, width] as const),
+		);
+		const shows = async (part = [0, 0] as readonly [number, number]) =>
+			(await drawn("Day", ...part)) !== (await drawn("Blank", ...part));
+		expect([await shows(button), await shows(room), await shows(date)], dir).toEqual([
+			browserName !== "webkit",
+			false,
+			true,
+		]);
+	}
+	// WebKit would turn the parts around, so 10:30 would read 30:10. The year is the widest part and stays the last one.
+	const widths = await inkWidths(page.getByLabel("Day"));
+	expect(widths.at(-1)).toBe(Math.max(...widths));
+});
+
+test("the dots below Arabic letters show whole in plain and compact selects", async ({ colorScheme, page }) => {
+	await page.emulateMedia({ forcedColors: "none" });
+	const text = "بيضي ييي جي بيضي";
+	const plain = { style: { borderColor: "transparent", inlineSize: "14rem" } };
+	const options = [{ label: text, value: text }];
+	const fields = [
+		h(Select, { ...plain, "aria-label": "Select", key: "select", options }),
+		h(Select, { ...plain, "aria-label": "Filter", icon: h(Icon), key: "filter", options, variant: "filter" }),
+	];
+	await openUI(page, h(Panel, { dir: "rtl", lang: "ar" }, fields), colorScheme);
+	for (const label of ["Select", "Filter"]) {
+		const field = page.getByLabel(label);
+		const height = await inkHeight(field);
+		await field.evaluate((element) => {
+			element.style.lineHeight = "4";
+		});
+		expect(await inkHeight(field), label).toBe(height);
+	}
 });
 
 test("an empty date reads muted like a placeholder, and a set one like text", async ({ colorScheme, page }) => {
