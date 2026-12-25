@@ -11,13 +11,8 @@
  */
 :root {
 	--baui-curve-tile: 0.625rem;
-	--baui-curve-callout: 0.7rem;
-	--baui-curve-header: 0.8rem;
 	--baui-curve-field: 0.875rem;
 	--baui-curve-photo: 0.93rem;
-
-	/* No component reads this any more. It stays until a major version, because apps may read it. */
-	--baui-curve-menu: 1.25rem;
 }
 
 :where([class*="baui-"], [class*="baui-"] *),
