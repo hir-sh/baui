@@ -19,7 +19,7 @@ const read = async (page: Page) => {
 		const ids = Array.from(document.querySelectorAll("#storybook-root [id]"), ({ id }) => id);
 		// Radios with one name are one group, so two examples that share it take each other's choice away.
 		const groups = Array.from(document.querySelectorAll(ready), (place) => {
-			const radios = place.querySelectorAll<HTMLInputElement>("input[type=radio]");
+			const radios = place.querySelectorAll<HTMLInputElement>("input[type=radio][name]");
 			return [...new Set(Array.from(radios, ({ name }) => name))];
 		});
 		const repeats = (names: string[]) => names.filter((name, index) => names.indexOf(name) !== index);

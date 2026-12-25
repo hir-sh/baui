@@ -231,8 +231,9 @@
 }
 
 @container (width < 20rem) {
-	/* On a phone the days of a week have no room to stand apart, so every other one shows. */
-	.baui-chart-ticks:where(:has(:nth-child(7 of [data-tick="major"]))) :nth-child(even of [data-tick="major"]) {
+	/* On a phone the days of a week have no room to stand apart, so every other one shows. Of seven the last one stays. */
+	.baui-chart-ticks:where(:has(:nth-child(7 of [data-tick="major"])):not(:has(:nth-child(8 of [data-tick="major"]))))
+		:nth-child(even of [data-tick="major"]) {
 		display: none;
 	}
 

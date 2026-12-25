@@ -123,6 +123,9 @@ for (const dir of ["ltr", "rtl"]) {
 		expect(await start(row.locator(".baui-tree-chevron"))).toBeCloseTo(heading, 0);
 		expect(await start(row)).toBeLessThan(heading);
 		expect(await start(row)).toBeGreaterThan(await start(page.locator(".baui-panel")));
+		await page.setViewportSize({ width: 180, height: 700 });
+		const narrow = await start(page.getByRole("heading", { name: "Categories" }));
+		expect(await start(row.locator(".baui-tree-chevron"))).toBeCloseTo(narrow, 0);
 	});
 }
 
