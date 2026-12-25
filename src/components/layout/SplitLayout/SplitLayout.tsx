@@ -16,6 +16,12 @@ type SplitLayoutProps = ComponentPropsWithRef<"div"> & {
  * A list beside the item that is open, such as orders or customers. Pass the item as children. The list stays in
  * view and scrolls on its own. Phones and tablets show one of the two at a time. Next to a Sidebar, collapse the
  * sidebar to its icons, so the page keeps its room.
+ *
+ * @use A list beside the item that is open, such as orders, customers or files.
+ * @instead InboxLayout for conversations.
+ * @instead DataGrid when people compare the records first.
+ * @instead Drawer for a quick look at one record.
+ * @tip Give the item its own address, open the first one on wide screens, and collapse the Sidebar to its icons.
  */
 const SplitLayout = ({ back, children, className, list, open = false, ...props }: SplitLayoutProps) => (
 	<div {...props} className={classes("baui-split", className)} data-open={open || undefined}>

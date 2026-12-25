@@ -59,7 +59,9 @@ export const formatIndex = ({ catalog, groups, name, version }) => {
 		.map((group) =>
 			[
 				`## ${title(group)}`,
-				...byGroup.get(group).map((entry) => `- ${entry.name}: ${brief(entry.description)}`),
+				...byGroup
+					.get(group)
+					.map((entry) => `- ${entry.name}: ${entry.usage?.use ?? brief(entry.description)}`),
 			].join("\n"),
 		);
 	return [
@@ -124,6 +126,17 @@ const variantLines = (properties) => {
 	return sets.size === 0 ? [] : ["Valid combinations:", ...[...sets].map((set) => `- ${set}`)];
 };
 
+const section = (heading, lines) => (lines.length === 0 ? [] : [heading, ...lines.map((line) => `- ${line}`), ""]);
+
+const usageLines = ({ instead, tips, use } = { instead: [], tips: [] }) => [
+	...(use === undefined ? [] : [`Use it for: ${use}`, ""]),
+	...section(
+		"Use something else:",
+		instead.map(({ name, when }) => `${name} ${when}`),
+	),
+	...section("Do it well:", tips),
+];
+
 const shortest = (recipes, name) =>
 	recipes
 		.map((recipe) => ({ recipe: recipe.name, code: example(recipe.source, name) }))
@@ -141,6 +154,7 @@ export const formatComponent = (kit, query, recipes) => {
 		`# ${item.name}${group === undefined ? "" : ` (${group})`}`,
 		item.description,
 		"",
+		...usageLines(item.usage),
 		"Props:",
 		...(item.properties.length === 0 ? ["- none beyond the native ones"] : item.properties.flatMap(propLines)),
 		...variantLines(item.properties),

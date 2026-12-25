@@ -29,6 +29,7 @@ const order = Object.keys(groups);
 interface Entry {
 	description?: string;
 	name: string;
+	usage?: { use: string };
 }
 
 const isEntry = (value: unknown): value is Entry =>
@@ -53,7 +54,7 @@ const rank = (group: string) => (order.includes(group) ? order.indexOf(group) : 
 const label = (group: string) => groups[group] ?? group.charAt(0).toUpperCase() + group.slice(1);
 
 export const componentList = (entries: Entry[], barrel: string) => {
-	const descriptions = new Map(entries.map((entry) => [entry.name, entry.description]));
+	const descriptions = new Map(entries.map((entry) => [entry.name, entry.usage?.use ?? entry.description]));
 	const paths = storyPaths(barrel);
 	const byGroup = new Map<string, string[]>();
 	for (const [name, story] of [...paths].toSorted(([a], [b]) => a.localeCompare(b))) {

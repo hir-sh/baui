@@ -22,7 +22,7 @@ const tools = [
 	{
 		name: "baui_components",
 		description:
-			"Without a name, list every BAUI component by category with one line each. With a name, show that component's props and an example.",
+			"Without a name, list every BAUI component by category and say when to use it. With a name, show when to use that component, what to use instead, its props and an example.",
 		inputSchema: { type: "object", properties: { name: { type: "string" } }, additionalProperties: false },
 		annotations: readOnly,
 	},

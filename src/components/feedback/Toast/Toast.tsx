@@ -53,6 +53,11 @@ const dismissButton = (label: string, dismiss: () => void) => (
  * Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,
  * replace children to announce the next message. While a modal dialog is open, the message moves into it and covers
  * it, so its buttons keep working. It is dark in both themes.
+ *
+ * @use The result of something people just did, such as "Order packed", with Undo.
+ * @instead Alert for a problem that stays until it is fixed.
+ * @instead Status next to a form that is still in view.
+ * @tip Keep it to one short sentence and one action. Never put the only way to do something there.
  */
 const Toast = ({
 	action,

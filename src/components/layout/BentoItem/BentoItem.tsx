@@ -15,7 +15,12 @@ type BentoItemProps = ComponentPropsWithRef<"div"> & {
 	narrow?: "half" | "full";
 };
 
-/** The place of one tile in a Bento. The Panel, Tile, Metric or other content inside fills it. */
+/**
+ * The place of one tile in a Bento. The Panel, Tile, Metric or other content inside fills it.
+ *
+ * @use How many columns and rows a tile of a Bento takes.
+ * @tip Pair small tiles on phones with `narrow="half"`.
+ */
 const BentoItem = ({
 	className,
 	columns = 6,

@@ -18,7 +18,14 @@ const countedName = (props: ButtonProps, id: string, count: string) => {
 		: { "aria-labelledby": `${labelledBy} ${id}` };
 };
 
-/** Square target for a single icon. Supply a translated name for the action with aria-label or aria-labelledby. */
+/**
+ * Square target for a single icon. Supply a translated name for the action with aria-label or aria-labelledby.
+ *
+ * @use A frequent action whose symbol everyone knows, such as close, search or more.
+ * @instead Button when the symbol needs explaining or the action is the main one.
+ * @instead Menu to put several actions behind one symbol.
+ * @tip Name what it acts on: "Delete order 2048", not "Delete".
+ */
 const IconButton = ({
 	children,
 	className,

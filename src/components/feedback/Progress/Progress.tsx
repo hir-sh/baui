@@ -26,7 +26,14 @@ const readingOf = (
 		: undefined;
 };
 
-/** Show the share of work done. Omit value while the amount is unknown to show an indeterminate bar. */
+/**
+ * Show the share of work done. Omit value while the amount is unknown to show an indeterminate bar.
+ *
+ * @use Work that goes on, such as an upload, with how much is done.
+ * @instead Meter for a level that just is.
+ * @instead Spinner when nobody knows how long it takes.
+ * @instead Stepper for the steps of a form.
+ */
 const Progress = ({ className, formatOptions, id, label, tone, valueLabel, ...props }: ProgressProps) => {
 	const generatedId = useId();
 	const bar = { ...props, className: classes("baui-progress", className), "data-tone": tone, id };

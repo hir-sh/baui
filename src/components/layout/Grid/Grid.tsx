@@ -10,7 +10,13 @@ type GridProps = GroupProps & {
 	minColumnWidth?: "xs" | "sm" | "md" | "lg";
 };
 
-/** Tiles and cards in equal columns. Leave columns unset to fit as many as the width allows. */
+/**
+ * Tiles and cards in equal columns. Leave columns unset to fit as many as the width allows.
+ *
+ * @use Cards or fields of the same kind in equal columns, such as team members, prices or two short fields.
+ * @instead Bento when some tiles matter more than others.
+ * @instead Cluster for buttons and badges in a row.
+ */
 const Grid = ({ className, columns, gap, minColumnWidth, ...props }: GridProps): ReactElement => (
 	<div
 		{...props}

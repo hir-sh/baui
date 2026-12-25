@@ -11,7 +11,15 @@ type PopoverProps = ComponentPropsWithRef<"section"> &
 		side?: "top" | "bottom" | undefined;
 	};
 
-/** Match id to the button's popoverTarget. Auto mode supports Escape and outside clicks, and closes after a followed link. */
+/**
+ * Match id to the button's popoverTarget. Auto mode supports Escape and outside clicks, and closes after a followed
+ * link.
+ *
+ * @use A small extra that opens next to its button and can be ignored, such as notifications or a filter.
+ * @instead Dialog when people have to decide or fill in more than two fields.
+ * @instead Menu for a list of actions.
+ * @instead Tooltip for a few words of help.
+ */
 const Popover = ({ className, side, ...props }: PopoverProps) => (
 	<Popup as="section" className={classes("baui-popover", className)} data-side={side} {...props} />
 );

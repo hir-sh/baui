@@ -116,6 +116,12 @@ const useFrame = ({ children, id, ...parts }: FrameProps) => {
  * Give it a heading, a description, a closeLabel and a footer that stay in view while the body scrolls. Or name it
  * with aria-labelledby and include a close action. Open it with a show-modal command Button, or with modal and open
  * or defaultOpen. On a phone it comes up from the bottom.
+ *
+ * @use A short task or a question that must be answered before going on, such as a refund or a deletion.
+ * @instead Drawer for details or longer forms people read next to the page.
+ * @instead Popover for a small extra that can be ignored.
+ * @instead Toast to confirm something. Offer Undo there instead of asking first when a step can be taken back.
+ * @tip Name the task in the heading and repeat the verb on the button: "Refund order", then "Refund £40".
  */
 const Dialog = ({
 	actions,

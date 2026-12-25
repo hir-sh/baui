@@ -1,6 +1,6 @@
 {
-	"model": "claude-sonnet-5-5",
-	"judgeModel": "claude-sonnet-5-5",
+	"model": "claude-sonnet-5-6",
+	"judgeModel": "claude-sonnet-5-6",
 	"budgetUsd": 4,
 	"tools": ["Read", "Write", "Edit", "Glob", "Grep", "Bash", "Skill", "TodoWrite"],
 	"allowedTools": [
@@ -33,6 +33,16 @@
 			"id": "settings",
 			"reference": ["forma-form.png", "forma-controls.png"],
 			"prompt": "Build an account settings page for a small online store's admin in this Vite + React + TypeScript app, using the installed @hir-sh/baui component library. It needs a profile section (name, email, short bio, profile photo upload), notification preferences that apply immediately (order updates, weekly report, product news), a language and time zone choice, and a save action with a confirmation message. Use realistic sample data. Put the page in src/App.tsx and add files if you like. Work without asking questions. Finish when `npm run build` passes."
+		},
+		{
+			"id": "landing",
+			"reference": ["forma-desktop-preview.png", "forma-mobile-preview.png"],
+			"prompt": "Build the landing page for Tideline, an app that helps small cafés plan their shifts, in this Vite + React + TypeScript app, using the installed @hir-sh/baui component library. People who have never heard of it should understand what it does, see how it works, read what other cafés say, compare the prices of three plans, find answers to common questions and start a free trial. Use realistic sample data. Put the page in src/App.tsx and add files if you like. Work without asking questions. Finish when `npm run build` passes."
+		},
+		{
+			"id": "inbox",
+			"reference": ["forma-desktop-preview.png", "forma-mobile-preview.png"],
+			"prompt": "Build the customer inbox of a small bicycle workshop in this Vite + React + TypeScript app, using the installed @hir-sh/baui component library. The team wants to see which conversations wait for an answer, read one and reply to it, and see beside it who the customer is and what was repaired before. Choosing a conversation, sending a reply and marking one as done have to work. Use realistic sample data. Put the page in src/App.tsx and add files if you like. Work without asking questions. Finish when `npm run build` passes."
 		}
 	]
 }

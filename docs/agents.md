@@ -28,7 +28,7 @@ Other findings that shaped the design:
 
 1. The package ships `AGENTS.md`, `llms.txt` and a skill folder `skills/baui/`. `SKILL.md` stays short. It holds setup, page composition, the component choice by job and the Forma rules. Design rules, a review checklist and typechecked page recipes load on demand.
 2. One command, `npx --no-install baui-catalog init`, copies the skill into `.claude/skills/baui` and `.agents/skills/baui`. It writes a short managed block into the project's `AGENTS.md`, and into `CLAUDE.md` when that exists. Agents then find the skill without a prompt, and the block stays current on every run.
-3. The catalog command prints compact Markdown instead of JSON. An index groups components by category, and `show <Name>` prints props, valid combinations and one example from a recipe. Generated text comes from `api/catalog.json` and the source tree, never from copied prop lists.
+3. The catalog command prints compact Markdown instead of JSON. An index groups components by category, and `show <Name>` prints props, valid combinations and one example from a recipe. Generated text comes from `api/catalog.json` and the source tree, never from copied prop lists. What a component is for stands in its own comment: `@use` says when to use it, `@instead` names another component and when that one fits better, and `@tip` says how to use it well. A test fails when a component has no `@use` or names one that does not exist.
 4. The MCP server offers the same content as tools for every client. Claude Code also gets resources, a prompt and server instructions.
 
 ### Where it lives
@@ -45,8 +45,8 @@ The recipes are checked like source: they typecheck, pass lint, render in a unit
 | Command                                         | Prints                                                                               |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `npx --no-install baui-catalog init`            | Installs the skill and the managed block. `--skills-only` skips the block.           |
-| `npx --no-install baui-catalog index`           | Every component by category, one line each, about 1,700 tokens.                      |
-| `npx --no-install baui-catalog show Panel`      | Props, nested fields, valid combinations, native props and an example.               |
+| `npx --no-install baui-catalog index`           | Every component by category, with one line on when to use it, about 2,300 tokens.    |
+| `npx --no-install baui-catalog show Panel`      | When to use it, what instead, props, valid combinations and an example.              |
 | `npx --no-install baui-catalog recipe overview` | A complete page. Also `records` and `settings`.                                      |
 | `npx --no-install baui-catalog --mcp`           | The MCP server. Older JSON lookups such as `baui-catalog Button onClick` still work. |
 

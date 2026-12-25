@@ -74,7 +74,7 @@ Order the page by the question it answers: context (title, period), the answer (
 | A small trend in a tile, list or table                | `Sparkline` with a written `label`, beside the current value. In a tile, pass it to `Metric` as `chart`.                                                                                                                                                                                                                                                                                               |
 | A ranking, such as best products or countries         | `Breakdown` with `variant="ranked"`: five to ten `items` sorted from high to low, each with a bar and, where it helps, a picture in `media`                                                                                                                                                                                                                                                            |
 
-List every component with `npx --no-install baui-catalog index`. Read one with `npx --no-install baui-catalog show Name`, which prints its props and an example. Do not read `dist` declarations or `catalog.json` whole.
+List every component with `npx --no-install baui-catalog index`. Read one with `npx --no-install baui-catalog show Name`, which prints when to use it, what to use instead, its props and an example. Do not read `dist` declarations or `catalog.json` whole.
 
 ## Keep it Forma
 

@@ -5,6 +5,20 @@
 			"name": "ActionBar",
 			"runtime": true,
 			"description": "What people do on a page, such as \"Mark as packed\" beside a menu. The buttons stand in a line at the end of the\npage's title. On phones they hold on to the bottom of the screen, where the thumb is, and take the place of a\nNavbar's dock. Put it into the Shell, once per page, and give it one primary Button. A bar on a page that does not\nshow needs the hidden attribute, on itself or on the page, or it still takes the dock's place.",
+			"usage": {
+				"use": "The main things people do on a page, beside its title, such as \"Mark as packed\" next to a menu.",
+				"instead": [
+					{
+						"name": "Cluster",
+						"when": "for buttons inside a panel or at the end of a form."
+					},
+					{
+						"name": "Toolbar",
+						"when": "for tools that work on selected text or rows."
+					}
+				],
+				"tips": ["Give it one primary Button. Move the rest into a Menu."]
+			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [
@@ -27,7 +41,25 @@
 		{
 			"name": "Alert",
 			"runtime": true,
-			"description": "Keep error and warning for urgent problems and include a correction. Use info or success for a banner that can wait,\nsuch as a trial that ends soon.",
+			"description": "Keep error and warning for urgent problems and include a correction. Use info or success for a banner that can\nwait, such as a trial that ends soon.",
+			"usage": {
+				"use": "A message that has to stay in view: a problem people must fix, or news such as a trial that ends soon.",
+				"instead": [
+					{
+						"name": "Toast",
+						"when": "for the result of something people just did."
+					},
+					{
+						"name": "Status",
+						"when": "for a short update right where something changed."
+					},
+					{
+						"name": "Field",
+						"when": "with `error` when one field is wrong."
+					}
+				],
+				"tips": ["Say what happened, then what to do about it, and offer that step as an action."]
+			},
 			"signature": "({ actions, children, className, dismissLabel, heading, onDismiss, tone, ...props }: AlertProps) => Element",
 			"properties": [
 				{
@@ -81,7 +113,17 @@
 		{
 			"name": "Audio",
 			"runtime": true,
-			"description": "Audio player with a required captions track. Pass labels for Forma controls, which replace the\nbrowser's once scripts run. Pass more languages as track children. Add a visible transcript\nbeside it, since browsers do not show captions for audio.",
+			"description": "Audio player with a required captions track. Pass labels for Forma controls, which replace the browser's once\nscripts run. Pass more languages as track children. Add a visible transcript beside it, since browsers do not show\ncaptions for audio.",
+			"usage": {
+				"use": "A recording to listen to, such as a voice message or a podcast episode.",
+				"instead": [
+					{
+						"name": "Video",
+						"when": "when there is a picture to see."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ captions, children, className, labels, playerProps, ...props }: ClassAttributes<HTMLAudioElement> & AudioHTMLAttributes<HTMLAudioElement> & { captions: Captions; labels?: MediaLabels; playerProps?: PlayerProps; }) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -175,7 +217,21 @@
 		{
 			"name": "Avatar",
 			"runtime": true,
-			"description": "Portrait, or initials on a tinted circle. The ref, image attributes and events reach the image only while it shows.",
+			"description": "Portrait, or initials on a tinted circle. The ref, image attributes and events reach the image only while it\nshows.",
+			"usage": {
+				"use": "A person or a team, in a list, a conversation or beside a name.",
+				"instead": [
+					{
+						"name": "IconTile",
+						"when": "for a thing, a topic or a feature."
+					},
+					{
+						"name": "Product",
+						"when": "for a picture of an article in a ranked list."
+					}
+				],
+				"tips": ["Give it an empty `alt` when the name stands next to it."]
+			},
 			"signature": "({ alt, className, name, onError, ref, size, src, tone, ...props }: AvatarProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -265,7 +321,28 @@
 		{
 			"name": "Bento",
 			"runtime": true,
-			"description": "Tiles of different sizes on twelve columns, for an overview. Put each tile in a BentoItem. Tiles keep the order you write,\nso let the columns of each row add up to 12, and put a tall tile before the low ones that stand beside it.",
+			"description": "Tiles of different sizes on twelve columns, for an overview. Put each tile in a BentoItem. Tiles keep the order\nyou write, so let the columns of each row add up to 12, and put a tall tile before the low ones that stand beside\nit.",
+			"usage": {
+				"use": "An overview of different things at a glance, such as the start page of an app or the features on a landing page.",
+				"instead": [
+					{
+						"name": "Grid",
+						"when": "for cards that are all of one kind and size."
+					},
+					{
+						"name": "Dashboard",
+						"when": "for one wide panel beside a narrow one."
+					},
+					{
+						"name": "List",
+						"when": "for many similar things to work through."
+					}
+				],
+				"tips": [
+					"Give the most important tile the most room and a picture. Mix tinted Tiles with plain Panels, and never put two of one tone side by side.",
+					"Fill every row to 12 columns. A tile with little text looks best in 3 to 5 columns."
+				]
+			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [
@@ -289,6 +366,11 @@
 			"name": "BentoItem",
 			"runtime": true,
 			"description": "The place of one tile in a Bento. The Panel, Tile, Metric or other content inside fills it.",
+			"usage": {
+				"use": "How many columns and rows a tile of a Bento takes.",
+				"instead": [],
+				"tips": ["Pair small tiles on phones with `narrow=\"half\"`."]
+			},
 			"signature": "({ className, columns, medium, narrow, rows, mediumRows, ...props }: BentoItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -343,6 +425,20 @@
 			"name": "Breadcrumb",
 			"runtime": true,
 			"description": "Give the trail a name and place BreadcrumbItem children in root-to-page order.",
+			"usage": {
+				"use": "The way back up from a page three or more levels deep, such as Products, Lamps, Halm floor lamp.",
+				"instead": [
+					{
+						"name": "SplitLayout",
+						"when": "with `back` for one level, such as a list and its item."
+					},
+					{
+						"name": "Stepper",
+						"when": "for the steps of a form."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ children, className, ...props }: Navigation) => Element",
 			"properties": [
 				{
@@ -373,6 +469,11 @@
 			"name": "BreadcrumbItem",
 			"runtime": true,
 			"description": "Use a link for ancestors and plain text with active for the current page.",
+			"usage": {
+				"use": "One level in a Breadcrumb.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ active, ...props }: Item) => Element",
 			"properties": [
 				{
@@ -489,6 +590,32 @@
 			"name": "Button",
 			"runtime": true,
 			"description": "Native action. Set type=\"submit\" explicitly for form submission.",
+			"usage": {
+				"use": "Something that happens on this page, such as saving, sending, adding or opening a dialog.",
+				"instead": [
+					{
+						"name": "Link",
+						"when": "to go to another page or file, also when it should look like a button."
+					},
+					{
+						"name": "IconButton",
+						"when": "for an action whose symbol everyone knows."
+					},
+					{
+						"name": "Switch",
+						"when": "to turn a setting on or off."
+					},
+					{
+						"name": "Segmented",
+						"when": "to change between views of the same content."
+					}
+				],
+				"tips": [
+					"Use one `primary` per page, dialog or tile, for the step most people take next. Use `secondary` for the choice beside it, `quiet` for extras in panels and rows, and `danger` only for the step that deletes something.",
+					"Start the label with a verb and name the thing: \"Send invoice\", not \"OK\" or \"Submit\".",
+					"Set `loading` while it works, so nobody presses twice."
+				]
+			},
 			"signature": "({ children, className, endIcon, fullWidth, loading, loadingLabel, startIcon, type, variant, ...props }: ButtonProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -682,7 +809,21 @@
 		{
 			"name": "Carousel",
 			"runtime": true,
-			"description": "A row of slides that scrolls and snaps, with the next slide peeking in. Pass one li per slide.\nPeople swipe, scroll, or focus the row and use the arrow keys. The buttons and the position need\nscripts and hide while every slide fits.",
+			"description": "A row of slides that scrolls and snaps, with the next slide peeking in. Pass one li per slide. People swipe,\nscroll, or focus the row and use the arrow keys. The buttons and the position need scripts and hide while every\nslide fits.",
+			"usage": {
+				"use": "A few pictures or cards to browse, where seeing the first ones is enough.",
+				"instead": [
+					{
+						"name": "Grid",
+						"when": "when people need to compare or must not miss any."
+					},
+					{
+						"name": "ProductList",
+						"when": "for ranked articles with prices."
+					}
+				],
+				"tips": ["Never hide something people need in it. Most only see the first slide."]
+			},
 			"signature": "({ children, className, nextLabel, position, previousLabel, tabIndex, ...props }: CarouselProps) => Element",
 			"properties": [
 				{
@@ -2082,6 +2223,24 @@
 			"name": "Cluster",
 			"runtime": true,
 			"description": "Group actions in a row that wraps when space runs out.",
+			"usage": {
+				"use": "Things in one row that may wrap, such as buttons, badges, or a title with its action.",
+				"instead": [
+					{
+						"name": "Stack",
+						"when": "for things below each other."
+					},
+					{
+						"name": "Grid",
+						"when": "for columns of the same width."
+					},
+					{
+						"name": "ActionBar",
+						"when": "for the main action of a page."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, gap, justify, ...props }: ClusterProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -2600,7 +2759,21 @@
 		{
 			"name": "CommandPalette",
 			"runtime": true,
-			"description": "Search pages and actions from anywhere, in a modal with grouped results. Arrow keys move between\nthe search field and the results. Enter in the field opens the marked result: the one under the pointer,\nelse the first. Searching needs scripts; without them every result is a link to Tab to, and actions do nothing.",
+			"description": "Search pages and actions from anywhere, in a modal with grouped results. Arrow keys move between the search field\nand the results. Enter in the field opens the marked result: the one under the pointer, else the first. Searching\nneeds scripts; without them every result is a link to Tab to, and actions do nothing.",
+			"usage": {
+				"use": "Search and quick commands for the whole app, opened from the navigation or with a shortcut.",
+				"instead": [
+					{
+						"name": "Suggestions",
+						"when": "to search one list on a page."
+					},
+					{
+						"name": "Menu",
+						"when": "for a few actions on one thing."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, closeLabel, empty, filter, groups, onClose, onKeyDown, onQueryChange, onSelect, placeholder, shortcut, ...props }: CommandPaletteProps) => Element",
 			"properties": [
 				{
@@ -2698,7 +2871,17 @@
 		{
 			"name": "CopyButton",
 			"runtime": true,
-			"description": "Copies a value, such as an API key or a link, with one press. Show the value beside it so people\ncan also select it by hand. Copying needs scripts, so the button stays hidden until they run.",
+			"description": "Copies a value, such as an API key or a link, with one press. Show the value beside it so people can also select\nit by hand. Copying needs scripts, so the button stays hidden until they run.",
+			"usage": {
+				"use": "A value people need elsewhere, such as a link, a tracking number or a code.",
+				"instead": [
+					{
+						"name": "Button",
+						"when": "for everything else that happens on a press."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ children, className, copiedLabel, failedLabel, hidden, onClick, value, variant, ...props }: CopyButtonProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -2759,6 +2942,11 @@
 			"name": "createToasts",
 			"runtime": true,
 			"description": "Create one store per app, next to its other shared modules, and pass it to a Toast. Any code can then show a\nmessage, such as a request handler outside React. Use createToasts<ReactNode>() for messages with markup.",
+			"usage": {
+				"use": "The store behind the one Toast of an app, so any code can show a message.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "<Content = string>() => Toasts<Content>",
 			"properties": [],
 			"native": []
@@ -2767,6 +2955,24 @@
 			"name": "Dashboard",
 			"runtime": true,
 			"description": "Pair a wide primary panel with a supporting panel. MetricGrid spans both columns.",
+			"usage": {
+				"use": "One wide panel beside a narrow one, such as a chart with a list.",
+				"instead": [
+					{
+						"name": "Bento",
+						"when": "for tiles of several sizes."
+					},
+					{
+						"name": "Grid",
+						"when": "for columns of the same width."
+					},
+					{
+						"name": "SplitLayout",
+						"when": "for a list that opens items."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [
@@ -3439,6 +3645,26 @@
 			"name": "Dialog",
 			"runtime": true,
 			"description": "Give it a heading, a description, a closeLabel and a footer that stay in view while the body scrolls. Or name it\nwith aria-labelledby and include a close action. Open it with a show-modal command Button, or with modal and open\nor defaultOpen. On a phone it comes up from the bottom.",
+			"usage": {
+				"use": "A short task or a question that must be answered before going on, such as a refund or a deletion.",
+				"instead": [
+					{
+						"name": "Drawer",
+						"when": "for details or longer forms people read next to the page."
+					},
+					{
+						"name": "Popover",
+						"when": "for a small extra that can be ignored."
+					},
+					{
+						"name": "Toast",
+						"when": "to confirm something. Offer Undo there instead of asking first when a step can be taken back."
+					}
+				],
+				"tips": [
+					"Name the task in the heading and repeat the verb on the button: \"Refund order\", then \"Refund £40\"."
+				]
+			},
 			"signature": "({ actions, children, className, closeLabel, defaultOpen, description, footer, heading, id, initialFocus, modal, onCancel, onClose, onOpenChange, onToggle, open, ref, returnFocus, ...props }: DialogProps) => Element",
 			"properties": [
 				{
@@ -3529,6 +3755,22 @@
 			"name": "Disclosure",
 			"runtime": true,
 			"description": "Give related disclosures the same unique name for a native single-open accordion.",
+			"usage": {
+				"use": "Details that only some people need, such as answers to common questions or advanced settings.",
+				"instead": [
+					{
+						"name": "Tabs",
+						"when": "for parts of equal weight."
+					},
+					{
+						"name": "Popover",
+						"when": "for a short extra next to a control."
+					}
+				],
+				"tips": [
+					"Write the summary so people know what is inside without opening it. Never hide errors or required fields."
+				]
+			},
 			"signature": "({ children, className, defaultOpen, onOpenChange, onToggle, open, summary, summaryProps, ...props }: DisclosureProps) => Element",
 			"properties": [
 				{
@@ -3583,6 +3825,16 @@
 			"name": "Divider",
 			"runtime": true,
 			"description": "Separate topics inside a Panel or Stack. Set aria-orientation=\"vertical\" between items in a row.",
+			"usage": {
+				"use": "A thin line between topics where space alone does not separate them.",
+				"instead": [
+					{
+						"name": "Stack",
+						"when": "with a larger `gap`. Space is enough most of the time."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLHRElement>, HTMLHRElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [
@@ -3605,7 +3857,21 @@
 		{
 			"name": "Drawer",
 			"runtime": true,
-			"description": "Side panel or bottom sheet with the Dialog API. Give it a heading and closeLabel for a header that stays\nin view while the body scrolls, or name it with aria-labelledby and include your own close action.",
+			"description": "Side panel or bottom sheet with the Dialog API. Give it a heading and closeLabel for a header that stays in view\nwhile the body scrolls, or name it with aria-labelledby and include your own close action.",
+			"usage": {
+				"use": "More about something on the page, or a longer form, without leaving the page, such as filters or a new product.",
+				"instead": [
+					{
+						"name": "Dialog",
+						"when": "for a short question or a task of a few fields."
+					},
+					{
+						"name": "SplitLayout",
+						"when": "when people go through many items one after another."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, edge, ...props }: DrawerProps) => Element",
 			"properties": [
 				{
@@ -3702,6 +3968,20 @@
 			"name": "EmptyState",
 			"runtime": true,
 			"description": "Compose a heading, a short explanation and a next action inside the empty region.",
+			"usage": {
+				"use": "The place of a list or a panel that has nothing to show yet, or no results.",
+				"instead": [
+					{
+						"name": "Skeleton",
+						"when": "while the content still loads."
+					},
+					{
+						"name": "Alert",
+						"when": "when loading failed."
+					}
+				],
+				"tips": ["Say why it is empty and offer the next step, such as \"Add a product\" or \"Clear filters\"."]
+			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => Element",
 			"properties": [],
 			"native": [
@@ -4244,6 +4524,20 @@
 			"name": "Grid",
 			"runtime": true,
 			"description": "Tiles and cards in equal columns. Leave columns unset to fit as many as the width allows.",
+			"usage": {
+				"use": "Cards or fields of the same kind in equal columns, such as team members, prices or two short fields.",
+				"instead": [
+					{
+						"name": "Bento",
+						"when": "when some tiles matter more than others."
+					},
+					{
+						"name": "Cluster",
+						"when": "for buttons and badges in a row."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, columns, gap, minColumnWidth, ...props }: GridProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -4286,6 +4580,16 @@
 			"name": "Heading",
 			"runtime": true,
 			"description": "Use level 1 for the page title. Panel headings default to level 2.",
+			"usage": {
+				"use": "The title of the page or of a section.",
+				"instead": [
+					{
+						"name": "Text",
+						"when": "for everything that is not a title, however large."
+					}
+				],
+				"tips": ["Say what people find there, in a few words and in sentence case. One level 1 per page."]
+			},
 			"signature": "({ className, level, size, ...props }: HeadingProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -4420,6 +4724,16 @@
 			"name": "Icon",
 			"runtime": true,
 			"description": "Decorative line art. Pass SVG children and put the accessible name on the enclosing control.",
+			"usage": {
+				"use": "A small line drawing that helps to find a control or a row faster.",
+				"instead": [
+					{
+						"name": "IconTile",
+						"when": "when the symbol stands alone at the start of a card or a row."
+					}
+				],
+				"tips": ["Take all icons from one line set, such as Lucide, with 24 by 24 units."]
+			},
 			"signature": "({ className, ...props }: SVGProps<SVGSVGElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [
@@ -4453,6 +4767,20 @@
 			"name": "IconButton",
 			"runtime": true,
 			"description": "Square target for a single icon. Supply a translated name for the action with aria-label or aria-labelledby.",
+			"usage": {
+				"use": "A frequent action whose symbol everyone knows, such as close, search or more.",
+				"instead": [
+					{
+						"name": "Button",
+						"when": "when the symbol needs explaining or the action is the main one."
+					},
+					{
+						"name": "Menu",
+						"when": "to put several actions behind one symbol."
+					}
+				],
+				"tips": ["Name what it acts on: \"Delete order 2048\", not \"Delete\"."]
+			},
 			"signature": "({ children, className, count, variant, ...props }: IconButtonProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -4585,6 +4913,20 @@
 			"name": "IconTile",
 			"runtime": true,
 			"description": "Tinted square around one line icon. Leads a list row or a card.",
+			"usage": {
+				"use": "A symbol that leads a feature, a category or a row without a picture.",
+				"instead": [
+					{
+						"name": "Avatar",
+						"when": "for a person."
+					},
+					{
+						"name": "Icon",
+						"when": "inside buttons, links and badges."
+					}
+				],
+				"tips": ["Give each topic one tone and keep it on every page."]
+			},
 			"signature": "({ className, label, size, tone, ...props }: IconTileProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -4855,7 +5197,12 @@
 		{
 			"name": "Kbd",
 			"runtime": true,
-			"description": "A key people press, such as Esc. For a combination, nest one Kbd per key inside an outer Kbd,\nas HTML does: Ctrl + K. Write the key names in the reader's language and platform.",
+			"description": "A key people press, such as Esc. For a combination, nest one Kbd per key inside an outer Kbd, as HTML does: Ctrl +\nK. Write the key names in the reader's language and platform.",
+			"usage": {
+				"use": "A key to press, such as in a list of shortcuts.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [
@@ -4879,6 +5226,18 @@
 			"name": "Link",
 			"runtime": true,
 			"description": "Navigation or download. Pass a button variant for a prominent destination.",
+			"usage": {
+				"use": "Going somewhere else, such as another page, a section or a file.",
+				"instead": [
+					{
+						"name": "Button",
+						"when": "when something happens on this page."
+					}
+				],
+				"tips": [
+					"Say where it leads: \"All orders\", not \"Click here\". Use `variant=\"primary\"` for the one step a landing page is about, and `quiet` in panel headers."
+				]
+			},
 			"signature": "({ children, className, newTabLabel, variant, ...props }: LinkProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -5078,7 +5437,25 @@
 		{
 			"name": "Menu",
 			"runtime": true,
-			"description": "Offer a short list of actions or options behind one button, such as row actions.\nGive the trigger popoverTarget set to this id and aria-haspopup=\"menu\", then render the menu\nright after it.",
+			"description": "Offer a short list of actions or options behind one button, such as row actions. Give the trigger popoverTarget\nset to this id and aria-haspopup=\"menu\", then render the menu right after it.",
+			"usage": {
+				"use": "Two or more actions needed now and then, behind one button.",
+				"instead": [
+					{
+						"name": "Button",
+						"when": "when there is a single action, or for the main one."
+					},
+					{
+						"name": "Select",
+						"when": "to choose a value in a form."
+					},
+					{
+						"name": "Sidebar",
+						"when": "or Navbar to move between pages."
+					}
+				],
+				"tips": ["Put the action that deletes something last, as `danger`."]
+			},
 			"signature": "({ className, onKeyDown, onToggle, ...props }: MenuProps) => Element",
 			"properties": [
 				{
@@ -5133,6 +5510,11 @@
 			"name": "MenuItem",
 			"runtime": true,
 			"description": "Use a verb for actions. Put an optional decorative Icon before the label.",
+			"usage": {
+				"use": "One action in a Menu, or with `checked` one option.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ checked, children, className, onClick, type, variant, ...props }: MenuItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -5363,6 +5745,22 @@
 			"name": "Navbar",
 			"runtime": true,
 			"description": "Label this landmark. Docked positions need 5.25rem plus the bottom safe gap in page and scroll padding.",
+			"usage": {
+				"use": "The navigation of a website, a landing page or an app with up to five places.",
+				"instead": [
+					{
+						"name": "Sidebar",
+						"when": "for an app with more places or for work all day."
+					},
+					{
+						"name": "Tabs",
+						"when": "for parts of one record."
+					}
+				],
+				"tips": [
+					"On a landing page, center three to five links and end with one action. On phones it becomes a bar at the bottom."
+				]
+			},
 			"signature": "({ brand, children, className, footer, position, variant, ...props }: NavbarProps) => Element",
 			"properties": [
 				{
@@ -5417,6 +5815,11 @@
 			"name": "NavbarLink",
 			"runtime": true,
 			"description": "Supply a short label as children and an optional decorative icon. Mark one destination active.",
+			"usage": {
+				"use": "One place in a Navbar.",
+				"instead": [],
+				"tips": ["Use one word for it, and add an `icon` for the bar on phones."]
+			},
 			"signature": "({ active, children, className, count, countLabel, icon, ...props }: NavbarLinkProps) => Element",
 			"properties": [
 				{
@@ -5470,7 +5873,21 @@
 		{
 			"name": "Pagination",
 			"runtime": true,
-			"description": "Name the result set. Pass page, count and labels to list the pages, hasNext in place of an unknown count, or add your own PaginationLink children.",
+			"description": "Name the result set. Pass page, count and labels to list the pages, hasNext in place of an unknown count, or add\nyour own PaginationLink children.",
+			"usage": {
+				"use": "Moving through a long list page by page.",
+				"instead": [
+					{
+						"name": "DataGrid",
+						"when": "for records in a table. It brings its own pages."
+					},
+					{
+						"name": "Carousel",
+						"when": "for a few pictures."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ children, className, count, formatNumber, hasNext, href, nextLabel, onPageChange, onPageSizeChange, page, pageLabel, pageSize, pageSizeLabel, pageSizes, previousLabel, range, siblings, ...props }: PaginationProps) => Element",
 			"properties": [
 				{
@@ -5591,6 +6008,11 @@
 			"name": "PaginationLink",
 			"runtime": true,
 			"description": "Use a page URL. Set active on the current page and rel on the previous and next links.",
+			"usage": {
+				"use": "One page in a Pagination you build yourself.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ active, children, ...props }: PageLink) => Element",
 			"properties": [
 				{
@@ -5627,6 +6049,24 @@
 			"name": "Panel",
 			"runtime": true,
 			"description": "Label the section with aria-labelledby. Content first, then any dismiss control.",
+			"usage": {
+				"use": "A section of a page whose content belongs together, such as a chart with its title.",
+				"instead": [
+					{
+						"name": "Tile",
+						"when": "for one thing with a picture."
+					},
+					{
+						"name": "Metric",
+						"when": "for one number."
+					},
+					{
+						"name": "Stack",
+						"when": "to group things inside a panel. Never put a panel into a panel."
+					}
+				],
+				"tips": ["Use `variant=\"hero\"` once at most, for the part that should stand out from the whole page."]
+			},
 			"signature": "({ children, className, dismiss, fullWidth, tone, variant, ...props }: PanelProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -5675,6 +6115,16 @@
 			"name": "PanelHeader",
 			"runtime": true,
 			"description": "Place a Heading first, then any actions. The subtitle and the link follow the children.",
+			"usage": {
+				"use": "The title of a Panel, with a link or a small control at its end.",
+				"instead": [
+					{
+						"name": "ChatHeader",
+						"when": "in a Chat."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ children, className, link, subtitle, ...props }: PanelHeaderProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -5724,7 +6174,25 @@
 		{
 			"name": "Popover",
 			"runtime": true,
-			"description": "Match id to the button's popoverTarget. Auto mode supports Escape and outside clicks, and closes after a followed link.",
+			"description": "Match id to the button's popoverTarget. Auto mode supports Escape and outside clicks, and closes after a followed\nlink.",
+			"usage": {
+				"use": "A small extra that opens next to its button and can be ignored, such as notifications or a filter.",
+				"instead": [
+					{
+						"name": "Dialog",
+						"when": "when people have to decide or fill in more than two fields."
+					},
+					{
+						"name": "Menu",
+						"when": "for a list of actions."
+					},
+					{
+						"name": "Tooltip",
+						"when": "for a few words of help."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, side, ...props }: PopoverProps) => Element",
 			"properties": [
 				{
@@ -5869,6 +6337,24 @@
 			"name": "Progress",
 			"runtime": true,
 			"description": "Show the share of work done. Omit value while the amount is unknown to show an indeterminate bar.",
+			"usage": {
+				"use": "Work that goes on, such as an upload, with how much is done.",
+				"instead": [
+					{
+						"name": "Meter",
+						"when": "for a level that just is."
+					},
+					{
+						"name": "Spinner",
+						"when": "when nobody knows how long it takes."
+					},
+					{
+						"name": "Stepper",
+						"when": "for the steps of a form."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, formatOptions, id, label, tone, valueLabel, ...props }: ProgressProps) => Element",
 			"properties": [
 				{
@@ -5916,7 +6402,21 @@
 		{
 			"name": "ProgressCircle",
 			"runtime": true,
-			"description": "Shows how much of a known amount is done, as a compact ring for cards, rows and checklists.\nUse Progress for a full-width bar and Spinner when the amount is unknown.",
+			"description": "Shows how much of a known amount is done, as a compact ring for cards, rows and checklists. Use Progress for a\nfull-width bar and Spinner when the amount is unknown.",
+			"usage": {
+				"use": "How much of a goal is done, where there is little room, such as in a row or a tile.",
+				"instead": [
+					{
+						"name": "Progress",
+						"when": "for a full width."
+					},
+					{
+						"name": "Breakdown",
+						"when": "with `variant=\"ring\"` for the parts of a total."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, max, style, tone, value, ...props }: ProgressCircleProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -16841,7 +17341,12 @@
 		{
 			"name": "Shell",
 			"runtime": true,
-			"description": "Center the header and page inside the same gutters. A Sidebar or sidebar Navbar first stands beside the header and the page.",
+			"description": "Center the header and page inside the same gutters. A Sidebar or sidebar Navbar first stands beside the header and\nthe page.",
+			"usage": {
+				"use": "The frame of every page, inside Theme.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [
@@ -16864,7 +17369,24 @@
 		{
 			"name": "Sidebar",
 			"runtime": true,
-			"description": "Side navigation for an app with many sections. Put SidebarLink and SidebarGroup children in reading order and\nlabel the landmark. Give top-level items an icon for the rail. On phones a menu button opens it as a drawer,\nand in a Shell it shares the first row with a header right after it. Without scripts the labels show, except\nwith \"auto\" on tablets while every group is closed. Groups and the drawer still open.",
+			"description": "Side navigation for an app with many sections. Put SidebarLink and SidebarGroup children in reading order and\nlabel the landmark. Give top-level items an icon for the rail. On phones a menu button opens it as a drawer, and\nin a Shell it shares the first row with a header right after it. Without scripts the labels show, except with\n\"auto\" on tablets while every group is closed. Groups and the drawer still open.",
+			"usage": {
+				"use": "The navigation of an app people work in, with five places or more.",
+				"instead": [
+					{
+						"name": "Navbar",
+						"when": "for a website or a small app."
+					},
+					{
+						"name": "List",
+						"when": "for records. They belong on the page, beside the item that is open."
+					}
+				],
+				"tips": [
+					"Leave it wide by default. Collapse it to its icons only on pages with a list of their own.",
+					"Order the places by how often people need them, and give a `count` only to the ones that wait for someone."
+				]
+			},
 			"signature": "({ actions, brand, children, className, closeLabel, collapsed, defaultCollapsed, footer, menuLabel, onCollapsedChange, pinned, search, variant, ...props }: SidebarProps) => Element",
 			"properties": [
 				{
@@ -16961,6 +17483,11 @@
 			"name": "SidebarGroup",
 			"runtime": true,
 			"description": "A section of a Sidebar with SidebarLink children or further groups. Set open on the group that holds the current\npage. Opening and closing work without scripts. In the icon rail a press shows the labels and opens the group.",
+			"usage": {
+				"use": "Pages that belong to one topic, in an app with more than about eight places.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ children, className, icon, label, ...props }: SidebarGroupProps) => Element",
 			"properties": [
 				{
@@ -16997,6 +17524,11 @@
 			"name": "SidebarLink",
 			"runtime": true,
 			"description": "One destination in a Sidebar or SidebarGroup. Supply a short label as children and mark the current page active.",
+			"usage": {
+				"use": "One place in a Sidebar.",
+				"instead": [],
+				"tips": ["Use one or two words, with an `icon`."]
+			},
 			"signature": "({ active, children, className, count, countLabel, icon, ...props }: SidebarLinkProps) => Element",
 			"properties": [
 				{
@@ -17051,6 +17583,20 @@
 			"name": "Skeleton",
 			"runtime": true,
 			"description": "Decorative placeholder. Announce loading once on the containing region.",
+			"usage": {
+				"use": "The place of content that will be there in a moment.",
+				"instead": [
+					{
+						"name": "Spinner",
+						"when": "when nobody knows what will appear."
+					},
+					{
+						"name": "EmptyState",
+						"when": "when there is nothing."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, shape, ...props }: SkeletonProps) => Element",
 			"properties": [
 				{
@@ -17081,6 +17627,11 @@
 			"name": "SkipLink",
 			"runtime": true,
 			"description": "Place first in the tab order. Point href to the main content with tabIndex={-1}.",
+			"usage": {
+				"use": "The first thing on a page with a navigation, for people who use the keyboard.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ children, className, ...props }: Destination) => Element",
 			"properties": [
 				{
@@ -17260,7 +17811,25 @@
 		{
 			"name": "Spinner",
 			"runtime": true,
-			"description": "Shows that work of unknown length is running. Use Progress when the amount done is known.\nSet aria-busy on the region that is loading, since screen readers may not announce a new\nspinner. In a button, keep visible text such as \"Saving\" beside it.",
+			"description": "Shows that work of unknown length is running. Use Progress when the amount done is known. Set aria-busy on the\nregion that is loading, since screen readers may not announce a new spinner. In a button, keep visible text such\nas \"Saving\" beside it.",
+			"usage": {
+				"use": "A short wait of unknown length.",
+				"instead": [
+					{
+						"name": "Skeleton",
+						"when": "when you know what will appear."
+					},
+					{
+						"name": "Progress",
+						"when": "when you know how much is done."
+					},
+					{
+						"name": "Button",
+						"when": "with `loading` for an action people started."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, size, tone, ...props }: SpinnerProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -17303,6 +17872,26 @@
 			"name": "SplitLayout",
 			"runtime": true,
 			"description": "A list beside the item that is open, such as orders or customers. Pass the item as children. The list stays in\nview and scrolls on its own. Phones and tablets show one of the two at a time. Next to a Sidebar, collapse the\nsidebar to its icons, so the page keeps its room.",
+			"usage": {
+				"use": "A list beside the item that is open, such as orders, customers or files.",
+				"instead": [
+					{
+						"name": "InboxLayout",
+						"when": "for conversations."
+					},
+					{
+						"name": "DataGrid",
+						"when": "when people compare the records first."
+					},
+					{
+						"name": "Drawer",
+						"when": "for a quick look at one record."
+					}
+				],
+				"tips": [
+					"Give the item its own address, open the first one on wide screens, and collapse the Sidebar to its icons."
+				]
+			},
 			"signature": "({ back, children, className, list, open, ...props }: SplitLayoutProps) => Element",
 			"properties": [
 				{
@@ -17365,6 +17954,22 @@
 			"name": "Stack",
 			"runtime": true,
 			"description": "Space items vertically, or side by side with rowAt. Use gap=\"xs\" to pair a label and a hint.",
+			"usage": {
+				"use": "Things below each other with even space, in a page, a panel or a form.",
+				"instead": [
+					{
+						"name": "Cluster",
+						"when": "for things in a row."
+					},
+					{
+						"name": "Grid",
+						"when": "for columns."
+					}
+				],
+				"tips": [
+					"Use a small `gap` inside a group and a larger one between groups. The space shows what belongs together."
+				]
+			},
 			"signature": "({ className, gap, rowAt, ...props }: StackProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -17400,7 +18005,21 @@
 		{
 			"name": "Status",
 			"runtime": true,
-			"description": "Mount an empty output first, then update children for polite announcements. Use Alert for a heading, actions or a dismiss button.",
+			"description": "Mount an empty output first, then update children for polite announcements. Use Alert for a heading, actions or a\ndismiss button.",
+			"usage": {
+				"use": "A short update in its place, such as \"Saved\" beside a form or the number of results.",
+				"instead": [
+					{
+						"name": "Toast",
+						"when": "when the place may be out of view."
+					},
+					{
+						"name": "Alert",
+						"when": "for problems and longer messages."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, tone, ...props }: StatusProps) => Element",
 			"properties": [
 				{
@@ -17431,6 +18050,11 @@
 			"name": "Step",
 			"runtime": true,
 			"description": "One stage of a Stepper. Set active on the current step, which can also have a problem.",
+			"usage": {
+				"use": "One step in a Stepper.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ active, children, description, href, status: state, statusLabel, ...props }: StepProps) => Element",
 			"properties": [
 				{
@@ -17485,6 +18109,20 @@
 			"name": "Stepper",
 			"runtime": true,
 			"description": "List Step children in order. Set start for a flow that continues on another page.",
+			"usage": {
+				"use": "Where people are in a task of three to six steps, such as a checkout.",
+				"instead": [
+					{
+						"name": "Tabs",
+						"when": "for parts in any order."
+					},
+					{
+						"name": "Timeline",
+						"when": "for what happened already."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, orientation, ...props }: StepperProps) => Element",
 			"properties": [
 				{
@@ -17686,7 +18324,25 @@
 		{
 			"name": "Tabs",
 			"runtime": true,
-			"description": "Switch between related views of one record, such as items, shipping and history.\nUse Segmented to choose a value and Navbar to move between pages. Switching needs scripts;\nserver markup shows the selected panel.",
+			"description": "Switch between related views of one record, such as items, shipping and history. Use Segmented to choose a value\nand Navbar to move between pages. Switching needs scripts; server markup shows the selected panel.",
+			"usage": {
+				"use": "Parts of one record of which people need one at a time, such as Items, Shipping and History.",
+				"instead": [
+					{
+						"name": "Navbar",
+						"when": "or Sidebar for pages."
+					},
+					{
+						"name": "Segmented",
+						"when": "to change how the same content looks."
+					},
+					{
+						"name": "Disclosure",
+						"when": "when people may want several open."
+					}
+				],
+				"tips": ["Do not hide what most people need. If everything fits on the page, leave the tabs out."]
+			},
 			"signature": "({ activation, \"aria-label\": label, \"aria-labelledby\": labelledBy, className, defaultValue, items, onValueChange, value, ...props }: TabsProps) => Element",
 			"properties": [
 				{
@@ -17833,6 +18489,18 @@
 			"name": "Text",
 			"runtime": true,
 			"description": "Style inline copy; lines makes it a block. Use tabular for aligned numbers and tone=\"muted\" for supporting text.",
+			"usage": {
+				"use": "Every text that is not a title.",
+				"instead": [
+					{
+						"name": "Heading",
+						"when": "for titles."
+					}
+				],
+				"tips": [
+					"Use `tone=\"muted\"` only for the less important half of a pair, and `size=\"lg\"` for the line under a page title."
+				]
+			},
 			"signature": "({ className, lines, size, tabular, tone, weight, ...props }: TextProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -17910,6 +18578,11 @@
 			"name": "Theme",
 			"runtime": true,
 			"description": "Scope typography and the color scheme. Set lang and dir on this boundary or on html.",
+			"usage": {
+				"use": "The look, the language and dark mode, once around the whole app.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ className, mode, ...props }: ThemeProps) => Element",
 			"properties": [
 				{
@@ -17945,7 +18618,25 @@
 		{
 			"name": "Tile",
 			"runtime": true,
-			"description": "A card with one thing to see or do: a title, a line and a large picture. The whole tile can be a link or a toggle button.",
+			"description": "A card with one thing to see or do: a title, a line and a large picture. The whole tile can be a link or a toggle\nbutton.",
+			"usage": {
+				"use": "One thing to see or to do, with a large picture, such as a product, a next step or a feature.",
+				"instead": [
+					{
+						"name": "Panel",
+						"when": "for lists, charts and forms."
+					},
+					{
+						"name": "Metric",
+						"when": "for a number."
+					},
+					{
+						"name": "ListItem",
+						"when": "when there are many."
+					}
+				],
+				"tips": ["Tint it to match its picture, and say one thing with one action."]
+			},
 			"signature": "({ children, className, description, headingLevel, href, image, imagePosition, onClick, pressed, title, tone, value, ...props }: TileProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -18101,6 +18792,20 @@
 			"name": "Toast",
 			"runtime": true,
 			"description": "Mount one Toast per app and pass it a store from createToasts, so any code can show a message. Without a store,\nreplace children to announce the next message. While a modal dialog is open, the message moves into it and covers\nit, so its buttons keep working. It is dark in both themes.",
+			"usage": {
+				"use": "The result of something people just did, such as \"Order packed\", with Undo.",
+				"instead": [
+					{
+						"name": "Alert",
+						"when": "for a problem that stays until it is fixed."
+					},
+					{
+						"name": "Status",
+						"when": "next to a form that is still in view."
+					}
+				],
+				"tips": ["Keep it to one short sentence and one action. Never put the only way to do something there."]
+			},
 			"signature": "({ action, actions, children, className, dismissLabel, duration, onDismiss, ref, toasts, tone, ...props }: ToastProps) => Element",
 			"properties": [
 				{
@@ -18313,7 +19018,7 @@
 		{
 			"name": "tokens",
 			"runtime": true,
-			"description": "Generated by pnpm run tokens. These CSS references resolve in the current theme.",
+			"description": "Values of the current theme for your own styles, such as tokens[\"--baui-canvas\"]. Generated by pnpm run tokens.",
 			"signature": "{ readonly \"--baui-accent\": \"var(--baui-accent)\"; readonly \"--baui-accent-focus\": \"var(--baui-accent-focus)\"; readonly \"--baui-accent-hover\": \"var(--baui-accent-hover)\"; readonly \"--baui-accent-ink\": \"var(--baui-accent-ink)\"; readonly \"--baui-accent-pressed\": \"var(--baui-accent-pressed)\"; readonly \"--baui-accent-red\": \"var(--baui-accent-red)\"; readonly \"--baui-action\": \"var(--baui-action)\"; readonly \"--baui-action-hover\": \"var(--baui-action-hover)\"; readonly \"--baui-action-pressed\": \"var(--baui-action-pressed)\"; readonly \"--baui-backdrop\": \"var(--baui-backdrop)\"; readonly \"--baui-badge-compact-pad\": \"var(--baui-badge-compact-pad)\"; readonly \"--baui-badge-compact-text\": \"var(--baui-badge-compact-text)\"; readonly \"--baui-badge-count\": \"var(--baui-badge-count)\"; readonly \"--baui-badge-gap\": \"var(--baui-badge-gap)\"; readonly \"--baui-badge-info\": \"var(--baui-badge-info)\"; readonly \"--baui-badge-info-fill\": \"var(--baui-badge-info-fill)\"; readonly \"--baui-badge-pad\": \"var(--baui-badge-pad)\"; readonly \"--baui-badge-success-fill\": \"var(--baui-badge-success-fill)\"; readonly \"--baui-badge-warning\": \"var(--baui-badge-warning)\"; readonly \"--baui-badge-warning-fill\": \"var(--baui-badge-warning-fill)\"; readonly \"--baui-blue\": \"var(--baui-blue)\"; readonly \"--baui-body-font\": \"var(--baui-body-font)\"; readonly \"--baui-button-gap\": \"var(--baui-button-gap)\"; readonly \"--baui-canvas\": \"var(--baui-canvas)\"; readonly \"--baui-card-shape\": \"var(--baui-card-shape)\"; readonly \"--baui-category-pad\": \"var(--baui-category-pad)\"; readonly \"--baui-category-size\": \"var(--baui-category-size)\"; readonly \"--baui-chart-axis\": \"var(--baui-chart-axis)\"; readonly \"--baui-chart-end\": \"var(--baui-chart-end)\"; readonly \"--baui-chart-overview-height\": \"var(--baui-chart-overview-height)\"; readonly \"--baui-chart-overview-top\": \"var(--baui-chart-overview-top)\"; readonly \"--baui-chart-peak-gap\": \"var(--baui-chart-peak-gap)\"; readonly \"--baui-chart-peak-leading\": \"var(--baui-chart-peak-leading)\"; readonly \"--baui-chart-peak-padding\": \"var(--baui-chart-peak-padding)\"; readonly \"--baui-chart-peak-radius\": \"var(--baui-chart-peak-radius)\"; readonly \"--baui-chart-peak-text\": \"var(--baui-chart-peak-text)\"; readonly \"--baui-chart-text\": \"var(--baui-chart-text)\"; readonly \"--baui-chart-tick-gap\": \"var(--baui-chart-tick-gap)\"; readonly \"--baui-chart-tip-radius\": \"var(--baui-chart-tip-radius)\"; readonly \"--baui-chart-top\": \"var(--baui-chart-top)\"; readonly \"--baui-chat-tint\": \"var(--baui-chat-tint)\"; readonly \"--baui-chevron\": \"var(--baui-chevron)\"; readonly \"--baui-chevron-adjust\": \"var(--baui-chevron-adjust)\"; readonly \"--baui-chevron-size\": \"var(--baui-chevron-size)\"; readonly \"--baui-corner-scale\": \"var(--baui-corner-scale)\"; readonly \"--baui-curve\": \"var(--baui-curve)\"; readonly \"--baui-curve-callout\": \"var(--baui-curve-callout)\"; readonly \"--baui-curve-field\": \"var(--baui-curve-field)\"; readonly \"--baui-curve-header\": \"var(--baui-curve-header)\"; readonly \"--baui-curve-menu\": \"var(--baui-curve-menu)\"; readonly \"--baui-curve-photo\": \"var(--baui-curve-photo)\"; readonly \"--baui-curve-tile\": \"var(--baui-curve-tile)\"; readonly \"--baui-day-compact-min\": \"var(--baui-day-compact-min)\"; readonly \"--baui-day-gap\": \"var(--baui-day-gap)\"; readonly \"--baui-day-min\": \"var(--baui-day-min)\"; readonly \"--baui-day-pad\": \"var(--baui-day-pad)\"; readonly \"--baui-day-radius\": \"var(--baui-day-radius)\"; readonly \"--baui-day-size\": \"var(--baui-day-size)\"; readonly \"--baui-day-text\": \"var(--baui-day-text)\"; readonly \"--baui-day-view-max\": \"var(--baui-day-view-max)\"; readonly \"--baui-display-font\": \"var(--baui-display-font)\"; readonly \"--baui-dock-gap\": \"var(--baui-dock-gap)\"; readonly \"--baui-dock-glass\": \"var(--baui-dock-glass)\"; readonly \"--baui-dock-ink\": \"var(--baui-dock-ink)\"; readonly \"--baui-dock-leading\": \"var(--baui-dock-leading)\"; readonly \"--baui-dock-shadow\": \"var(--baui-dock-shadow)\"; readonly \"--baui-dock-space\": \"var(--baui-dock-space)\"; readonly \"--baui-edge\": \"var(--baui-edge)\"; readonly \"--baui-event-dot\": \"var(--baui-event-dot)\"; readonly \"--baui-event-mark\": \"var(--baui-event-mark)\"; readonly \"--baui-event-pad\": \"var(--baui-event-pad)\"; readonly \"--baui-event-radius\": \"var(--baui-event-radius)\"; readonly \"--baui-event-row-radius\": \"var(--baui-event-row-radius)\"; readonly \"--baui-event-text\": \"var(--baui-event-text)\"; readonly \"--baui-fast\": \"var(--baui-fast)\"; readonly \"--baui-field-gap\": \"var(--baui-field-gap)\"; readonly \"--baui-field-pad\": \"var(--baui-field-pad)\"; readonly \"--baui-field-tracking\": \"var(--baui-field-tracking)\"; readonly \"--baui-filter-start\": \"var(--baui-filter-start)\"; readonly \"--baui-floating-shadow\": \"var(--baui-floating-shadow)\"; readonly \"--baui-focus\": \"var(--baui-focus)\"; readonly \"--baui-focus-fill\": \"var(--baui-focus-fill)\"; readonly \"--baui-gap\": \"var(--baui-gap)\"; readonly \"--baui-green\": \"var(--baui-green)\"; readonly \"--baui-group-radius\": \"var(--baui-group-radius)\"; readonly \"--baui-hover\": \"var(--baui-hover)\"; readonly \"--baui-info\": \"var(--baui-info)\"; readonly \"--baui-ink\": \"var(--baui-ink)\"; readonly \"--baui-inner-curve\": \"var(--baui-inner-curve)\"; readonly \"--baui-inset\": \"var(--baui-inset)\"; readonly \"--baui-inverse\": \"var(--baui-inverse)\"; readonly \"--baui-item-gap\": \"var(--baui-item-gap)\"; readonly \"--baui-lavender\": \"var(--baui-lavender)\"; readonly \"--baui-leading\": \"var(--baui-leading)\"; readonly \"--baui-line\": \"var(--baui-line)\"; readonly \"--baui-link-gap\": \"var(--baui-link-gap)\"; readonly \"--baui-link-pad\": \"var(--baui-link-pad)\"; readonly \"--baui-menu-text\": \"var(--baui-menu-text)\"; readonly \"--baui-menu-title\": \"var(--baui-menu-title)\"; readonly \"--baui-menu-tracking\": \"var(--baui-menu-tracking)\"; readonly \"--baui-metric-after\": \"var(--baui-metric-after)\"; readonly \"--baui-metric-before\": \"var(--baui-metric-before)\"; readonly \"--baui-metric-blue-shade\": \"var(--baui-metric-blue-shade)\"; readonly \"--baui-metric-compact-delta\": \"var(--baui-metric-compact-delta)\"; readonly \"--baui-metric-compact-label\": \"var(--baui-metric-compact-label)\"; readonly \"--baui-metric-compact-margin\": \"var(--baui-metric-compact-margin)\"; readonly \"--baui-metric-compact-pad\": \"var(--baui-metric-compact-pad)\"; readonly \"--baui-metric-compact-size\": \"var(--baui-metric-compact-size)\"; readonly \"--baui-metric-delta-gap\": \"var(--baui-metric-delta-gap)\"; readonly \"--baui-metric-delta-pad\": \"var(--baui-metric-delta-pad)\"; readonly \"--baui-metric-delta-tracking\": \"var(--baui-metric-delta-tracking)\"; readonly \"--baui-metric-label\": \"var(--baui-metric-label)\"; readonly \"--baui-metric-label-tracking\": \"var(--baui-metric-label-tracking)\"; readonly \"--baui-metric-lavender-shade\": \"var(--baui-metric-lavender-shade)\"; readonly \"--baui-metric-leading\": \"var(--baui-metric-leading)\"; readonly \"--baui-metric-mint-shade\": \"var(--baui-metric-mint-shade)\"; readonly \"--baui-metric-pad\": \"var(--baui-metric-pad)\"; readonly \"--baui-metric-peach-shade\": \"var(--baui-metric-peach-shade)\"; readonly \"--baui-metric-size\": \"var(--baui-metric-size)\"; readonly \"--baui-metric-track\": \"var(--baui-metric-track)\"; readonly \"--baui-metric-track-inset\": \"var(--baui-metric-track-inset)\"; readonly \"--baui-metric-tracking\": \"var(--baui-metric-tracking)\"; readonly \"--baui-mint\": \"var(--baui-mint)\"; readonly \"--baui-move\": \"var(--baui-move)\"; readonly \"--baui-mute\": \"var(--baui-mute)\"; readonly \"--baui-nav-pad\": \"var(--baui-nav-pad)\"; readonly \"--baui-option-gap\": \"var(--baui-option-gap)\"; readonly \"--baui-pad\": \"var(--baui-pad)\"; readonly \"--baui-panel\": \"var(--baui-panel)\"; readonly \"--baui-panel-radius\": \"var(--baui-panel-radius)\"; readonly \"--baui-peach\": \"var(--baui-peach)\"; readonly \"--baui-period-end\": \"var(--baui-period-end)\"; readonly \"--baui-period-narrow-end\": \"var(--baui-period-narrow-end)\"; readonly \"--baui-period-narrow-start\": \"var(--baui-period-narrow-start)\"; readonly \"--baui-period-narrow-text\": \"var(--baui-period-narrow-text)\"; readonly \"--baui-photo-blue\": \"var(--baui-photo-blue)\"; readonly \"--baui-photo-lavender\": \"var(--baui-photo-lavender)\"; readonly \"--baui-photo-mint\": \"var(--baui-photo-mint)\"; readonly \"--baui-photo-pad\": \"var(--baui-photo-pad)\"; readonly \"--baui-photo-peach\": \"var(--baui-photo-peach)\"; readonly \"--baui-photo-radius\": \"var(--baui-photo-radius)\"; readonly \"--baui-pill\": \"var(--baui-pill)\"; readonly \"--baui-pill-shape\": \"var(--baui-pill-shape)\"; readonly \"--baui-pressed\": \"var(--baui-pressed)\"; readonly \"--baui-primary\": \"var(--baui-primary)\"; readonly \"--baui-product-detail-gap\": \"var(--baui-product-detail-gap)\"; readonly \"--baui-product-detail-tracking\": \"var(--baui-product-detail-tracking)\"; readonly \"--baui-product-expanded-pad\": \"var(--baui-product-expanded-pad)\"; readonly \"--baui-product-expanded-pad-small\": \"var(--baui-product-expanded-pad-small)\"; readonly \"--baui-product-gap\": \"var(--baui-product-gap)\"; readonly \"--baui-product-gap-compact\": \"var(--baui-product-gap-compact)\"; readonly \"--baui-product-tile-detail-gap\": \"var(--baui-product-tile-detail-gap)\"; readonly \"--baui-product-tile-photo-pad\": \"var(--baui-product-tile-photo-pad)\"; readonly \"--baui-product-tile-price\": \"var(--baui-product-tile-price)\"; readonly \"--baui-product-tile-text\": \"var(--baui-product-tile-text)\"; readonly \"--baui-product-tracking\": \"var(--baui-product-tracking)\"; readonly \"--baui-pulse\": \"var(--baui-pulse)\"; readonly \"--baui-radius\": \"var(--baui-radius)\"; readonly \"--baui-raised\": \"var(--baui-raised)\"; readonly \"--baui-record-avatar-gap\": \"var(--baui-record-avatar-gap)\"; readonly \"--baui-record-avatar-gap-small\": \"var(--baui-record-avatar-gap-small)\"; readonly \"--baui-record-gap\": \"var(--baui-record-gap)\"; readonly \"--baui-record-gap-small\": \"var(--baui-record-gap-small)\"; readonly \"--baui-record-indent\": \"var(--baui-record-indent)\"; readonly \"--baui-record-pad\": \"var(--baui-record-pad)\"; readonly \"--baui-record-phone-gap\": \"var(--baui-record-phone-gap)\"; readonly \"--baui-record-phone-label\": \"var(--baui-record-phone-label)\"; readonly \"--baui-record-phone-pad\": \"var(--baui-record-phone-pad)\"; readonly \"--baui-record-primary-text\": \"var(--baui-record-primary-text)\"; readonly \"--baui-record-primary-weight\": \"var(--baui-record-primary-weight)\"; readonly \"--baui-record-text\": \"var(--baui-record-text)\"; readonly \"--baui-red\": \"var(--baui-red)\"; readonly \"--baui-secondary\": \"var(--baui-secondary)\"; readonly \"--baui-segment-gap\": \"var(--baui-segment-gap)\"; readonly \"--baui-select-end\": \"var(--baui-select-end)\"; readonly \"--baui-select-start\": \"var(--baui-select-start)\"; readonly \"--baui-shadow\": \"var(--baui-shadow)\"; readonly \"--baui-shape-inner\": \"var(--baui-shape-inner)\"; readonly \"--baui-shape-inset\": \"var(--baui-shape-inset)\"; readonly \"--baui-side-max\": \"var(--baui-side-max)\"; readonly \"--baui-soft\": \"var(--baui-soft)\"; readonly \"--baui-space-1\": \"var(--baui-space-1)\"; readonly \"--baui-space-10\": \"var(--baui-space-10)\"; readonly \"--baui-space-12\": \"var(--baui-space-12)\"; readonly \"--baui-space-14\": \"var(--baui-space-14)\"; readonly \"--baui-space-16\": \"var(--baui-space-16)\"; readonly \"--baui-space-18\": \"var(--baui-space-18)\"; readonly \"--baui-space-2\": \"var(--baui-space-2)\"; readonly \"--baui-space-20\": \"var(--baui-space-20)\"; readonly \"--baui-space-22\": \"var(--baui-space-22)\"; readonly \"--baui-space-24\": \"var(--baui-space-24)\"; readonly \"--baui-space-28\": \"var(--baui-space-28)\"; readonly \"--baui-space-3\": \"var(--baui-space-3)\"; readonly \"--baui-space-32\": \"var(--baui-space-32)\"; readonly \"--baui-space-36\": \"var(--baui-space-36)\"; readonly \"--baui-space-4\": \"var(--baui-space-4)\"; readonly \"--baui-space-40\": \"var(--baui-space-40)\"; readonly \"--baui-space-44\": \"var(--baui-space-44)\"; readonly \"--baui-space-48\": \"var(--baui-space-48)\"; readonly \"--baui-space-5\": \"var(--baui-space-5)\"; readonly \"--baui-space-6\": \"var(--baui-space-6)\"; readonly \"--baui-space-7\": \"var(--baui-space-7)\"; readonly \"--baui-space-8\": \"var(--baui-space-8)\"; readonly \"--baui-surface-radius\": \"var(--baui-surface-radius)\"; readonly \"--baui-switch-off\": \"var(--baui-switch-off)\"; readonly \"--baui-table-header-pad\": \"var(--baui-table-header-pad)\"; readonly \"--baui-table-header-radius\": \"var(--baui-table-header-radius)\"; readonly \"--baui-table-header-weight\": \"var(--baui-table-header-weight)\"; readonly \"--baui-table-label\": \"var(--baui-table-label)\"; readonly \"--baui-table-pad\": \"var(--baui-table-pad)\"; readonly \"--baui-table-text\": \"var(--baui-table-text)\"; readonly \"--baui-target\": \"var(--baui-target)\"; readonly \"--baui-text-body\": \"var(--baui-text-body)\"; readonly \"--baui-text-control\": \"var(--baui-text-control)\"; readonly \"--baui-text-field\": \"var(--baui-text-field)\"; readonly \"--baui-text-heading\": \"var(--baui-text-heading)\"; readonly \"--baui-text-lg\": \"var(--baui-text-lg)\"; readonly \"--baui-text-md\": \"var(--baui-text-md)\"; readonly \"--baui-text-sm\": \"var(--baui-text-sm)\"; readonly \"--baui-text-title\": \"var(--baui-text-title)\"; readonly \"--baui-text-xs\": \"var(--baui-text-xs)\"; readonly \"--baui-tight\": \"var(--baui-tight)\"; readonly \"--baui-tone-edge\": \"var(--baui-tone-edge)\"; readonly \"--baui-tone-ink\": \"var(--baui-tone-ink)\"; readonly \"--baui-tone-solid\": \"var(--baui-tone-solid)\"; readonly \"--baui-tone-surface\": \"var(--baui-tone-surface)\"; readonly \"--baui-tooltip-shadow\": \"var(--baui-tooltip-shadow)\"; readonly \"--baui-tracking\": \"var(--baui-tracking)\"; readonly \"--baui-tracking-heading\": \"var(--baui-tracking-heading)\"; readonly \"--baui-tracking-title\": \"var(--baui-tracking-title)\"; readonly \"--baui-wait\": \"var(--baui-wait)\"; readonly \"--baui-warning\": \"var(--baui-warning)\"; readonly \"--baui-week-day-max\": \"var(--baui-week-day-max)\"; readonly \"--baui-week-day-min\": \"var(--baui-week-day-min)\"; readonly \"--baui-week-day-size\": \"var(--baui-week-day-size)\"; readonly \"--baui-week-dot\": \"var(--baui-week-dot)\"; readonly \"--baui-weight-450\": \"var(--baui-weight-450)\"; readonly \"--baui-weight-500\": \"var(--baui-weight-500)\"; readonly \"--baui-weight-540\": \"var(--baui-weight-540)\"; readonly \"--baui-weight-560\": \"var(--baui-weight-560)\"; readonly \"--baui-weight-580\": \"var(--baui-weight-580)\"; readonly \"--baui-weight-600\": \"var(--baui-weight-600)\"; readonly \"--baui-weight-620\": \"var(--baui-weight-620)\"; readonly \"--baui-weight-640\": \"var(--baui-weight-640)\"; readonly \"--baui-weight-700\": \"var(--baui-weight-700)\"; readonly \"--baui-weight-title\": \"var(--baui-weight-title)\"; readonly \"--baui-white\": \"var(--baui-white)\"; }",
 			"properties": [
 				{
@@ -19804,7 +20509,21 @@
 		{
 			"name": "Toolbar",
 			"runtime": true,
-			"description": "Groups related controls, such as formatting or bulk actions, into one tab stop. Arrow keys move\nbetween the controls and Home and End reach the ends. Text fields inside keep their arrow keys.",
+			"description": "Groups related controls, such as formatting or bulk actions, into one tab stop. Arrow keys move between the\ncontrols and Home and End reach the ends. Text fields inside keep their arrow keys.",
+			"usage": {
+				"use": "Tools that work on one thing, such as formatting a text or acting on selected rows.",
+				"instead": [
+					{
+						"name": "ActionBar",
+						"when": "for the main action of a page."
+					},
+					{
+						"name": "Cluster",
+						"when": "for two or three separate buttons."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, onFocus, onKeyDown, orientation, ref, ...props }: ToolbarProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -19841,6 +20560,20 @@
 			"name": "Tooltip",
 			"runtime": true,
 			"description": "Use a short label or named icon as children. Put optional help in tip.",
+			"usage": {
+				"use": "A few words about a control, such as what a symbol means.",
+				"instead": [
+					{
+						"name": "Popover",
+						"when": "for more than a sentence, or anything to press."
+					},
+					{
+						"name": "Field",
+						"when": "with `help` for something everyone needs to know."
+					}
+				],
+				"tips": ["Never put anything important there. It does not show on touch until pressed."]
+			},
 			"signature": "({ \"aria-describedby\": description, className, defaultOpen, onOpenChange, open, ref, side, tip, variant, ...props }: TooltipProps) => Element",
 			"properties": [
 				{
@@ -19900,7 +20633,21 @@
 		{
 			"name": "Tree",
 			"runtime": true,
-			"description": "Shows a hierarchy to pick from, such as product categories, folders or teams. Arrow keys move,\nopen and close items, and typing a letter jumps to the next item that starts with it. A press\non a branch opens or closes it and selects it. Use Navbar for page navigation. Opening, closing\nand selecting need scripts; server markup shows the items open at first.",
+			"description": "Shows a hierarchy to pick from, such as product categories, folders or teams. Arrow keys move, open and close\nitems, and typing a letter jumps to the next item that starts with it. A press on a branch opens or closes it and\nselects it. Use Navbar for page navigation. Opening, closing and selecting need scripts; server markup shows the\nitems open at first.",
+			"usage": {
+				"use": "A hierarchy to choose from, such as folders or categories.",
+				"instead": [
+					{
+						"name": "SidebarGroup",
+						"when": "for the pages of an app."
+					},
+					{
+						"name": "List",
+						"when": "for a single level."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ className, defaultExpanded, defaultValue, expanded, items, onExpandedChange, onValueChange, value, ...props }: TreeProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -20004,7 +20751,17 @@
 		{
 			"name": "Video",
 			"runtime": true,
-			"description": "Video that plays inline, with a required captions track. Pass labels for Forma controls below\nthe picture, which replace the browser's once scripts run. Pass more languages, sources and\ndescriptions as children. The captions toggle shows the track marked default.",
+			"description": "Video that plays inline, with a required captions track. Pass labels for Forma controls below the picture, which\nreplace the browser's once scripts run. Pass more languages, sources and descriptions as children. The captions\ntoggle shows the track marked default.",
+			"usage": {
+				"use": "A film to watch on the page, such as a tour of the product.",
+				"instead": [
+					{
+						"name": "Audio",
+						"when": "when there is nothing to see."
+					}
+				],
+				"tips": []
+			},
 			"signature": "({ captions, children, className, labels, playerProps, ...props }: ClassAttributes<HTMLVideoElement> & VideoHTMLAttributes<HTMLVideoElement> & { captions: Captions; labels?: VideoLabels; playerProps?: PlayerProps; }) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
@@ -20112,6 +20869,11 @@
 			"name": "VisuallyHidden",
 			"runtime": true,
 			"description": "Supplemental text for assistive technology. Keep interactive content outside.",
+			"usage": {
+				"use": "Words only a screen reader needs, such as the unit of a number.",
+				"instead": [],
+				"tips": []
+			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
 			"native": [

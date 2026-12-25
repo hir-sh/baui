@@ -34,7 +34,14 @@ const useOpenReport = (
 	};
 };
 
-/** Give related disclosures the same unique name for a native single-open accordion. */
+/**
+ * Give related disclosures the same unique name for a native single-open accordion.
+ *
+ * @use Details that only some people need, such as answers to common questions or advanced settings.
+ * @instead Tabs for parts of equal weight.
+ * @instead Popover for a short extra next to a control.
+ * @tip Write the summary so people know what is inside without opening it. Never hide errors or required fields.
+ */
 const Disclosure = ({
 	children,
 	className,

@@ -7,7 +7,13 @@ type StepperProps = ComponentPropsWithRef<"ol"> & {
 	orientation?: "horizontal" | "vertical";
 };
 
-/** List Step children in order. Set start for a flow that continues on another page. */
+/**
+ * List Step children in order. Set start for a flow that continues on another page.
+ *
+ * @use Where people are in a task of three to six steps, such as a checkout.
+ * @instead Tabs for parts in any order.
+ * @instead Timeline for what happened already.
+ */
 const Stepper = ({ className, orientation = "horizontal", ...props }: StepperProps) => (
 	<div className="baui-stepper-room">
 		<ol {...props} className={classes("baui-stepper", className)} data-orientation={orientation} />

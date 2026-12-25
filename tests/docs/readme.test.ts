@@ -25,7 +25,7 @@ const catalog = {
 		{ name: "Alert", description: "Urgent news." },
 		{ name: "Button", description: 'Say "save" or use a \\ path.' },
 		{ name: "Anchor", description: "Navigation." },
-		{ name: "Bee", description: "Buzz." },
+		{ name: "Bee", description: "Buzz.", usage: { use: "A garden." } },
 		{ name: "Apple", description: "Fruit." },
 	],
 };
@@ -37,7 +37,7 @@ const expected = [
 	'- **Actions:** [Anchor](src/components/actions/Anchor "Navigation."), [Button](src/components/actions/Button "Say \\"save\\" or use a \\\\ path.")',
 	'- **Data display:** [Badge](src/components/data/Badge "")',
 	'- **Feedback and overlays:** [Alert](src/components/feedback/Alert "Urgent news.")',
-	'- **Beta:** [Bee](src/components/beta/Bee "Buzz.")',
+	'- **Beta:** [Bee](src/components/beta/Bee "A garden.")',
 	'- **Zeta:** [Apple](src/components/zeta/Apple "Fruit.")',
 ].join("\n");
 

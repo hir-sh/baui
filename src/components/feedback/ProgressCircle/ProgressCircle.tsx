@@ -16,8 +16,12 @@ type ProgressCircleProps = Omit<ComponentPropsWithRef<"progress">, "children" | 
 };
 
 /**
- * Shows how much of a known amount is done, as a compact ring for cards, rows and checklists.
- * Use Progress for a full-width bar and Spinner when the amount is unknown.
+ * Shows how much of a known amount is done, as a compact ring for cards, rows and checklists. Use Progress for a
+ * full-width bar and Spinner when the amount is unknown.
+ *
+ * @use How much of a goal is done, where there is little room, such as in a row or a tile.
+ * @instead Progress for a full width.
+ * @instead Breakdown with `variant="ring"` for the parts of a total.
  */
 const ProgressCircle = ({ className, max = 1, style, tone, value, ...props }: ProgressCircleProps): ReactElement => {
 	// Like the native bar, a max of zero or less counts as 1, and a missing value as none done.

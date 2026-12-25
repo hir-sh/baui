@@ -131,9 +131,13 @@ const clear = (update: (value: string) => void) =>
 	});
 
 /**
- * Search pages and actions from anywhere, in a modal with grouped results. Arrow keys move between
- * the search field and the results. Enter in the field opens the marked result: the one under the pointer,
- * else the first. Searching needs scripts; without them every result is a link to Tab to, and actions do nothing.
+ * Search pages and actions from anywhere, in a modal with grouped results. Arrow keys move between the search field
+ * and the results. Enter in the field opens the marked result: the one under the pointer, else the first. Searching
+ * needs scripts; without them every result is a link to Tab to, and actions do nothing.
+ *
+ * @use Search and quick commands for the whole app, opened from the navigation or with a shortcut.
+ * @instead Suggestions to search one list on a page.
+ * @instead Menu for a few actions on one thing.
  */
 const CommandPalette = ({
 	className,

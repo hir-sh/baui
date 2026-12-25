@@ -11,7 +11,13 @@ type HeadingProps = ComponentPropsWithRef<"h2"> & {
 	size?: 1 | 2 | 3;
 };
 
-/** Use level 1 for the page title. Panel headings default to level 2. */
+/**
+ * Use level 1 for the page title. Panel headings default to level 2.
+ *
+ * @use The title of the page or of a section.
+ * @instead Text for everything that is not a title, however large.
+ * @tip Say what people find there, in a few words and in sentence case. One level 1 per page.
+ */
 const Heading = ({ className, level = 2, size, ...props }: HeadingProps): ReactElement => {
 	const Tag = tags[level];
 	return <Tag {...props} className={classes("baui-heading", className)} data-size={size} />;
