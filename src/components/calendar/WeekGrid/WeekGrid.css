@@ -14,6 +14,11 @@
 }
 
 @container baui-calendar (inline-size >= 38em) {
+	/* Late in the evening the hours stay as they are, without a line. */
+	.baui-week-grid .baui-day-now[data-outside] {
+		display: none;
+	}
+
 	.baui-week-grid {
 		--baui-week-count: 10;
 		display: grid;

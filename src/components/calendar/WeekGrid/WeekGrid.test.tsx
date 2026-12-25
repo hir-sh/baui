@@ -162,11 +162,13 @@ it("marks the current day and puts the time before the next event", () => {
 			.map((row) => row.textContent);
 	expect(rows()).toEqual(["Launch", "Recap", "Now, 20:15"]);
 	expect(screen.getByText("Now, 20:15")).toHaveAttribute("dateTime", "2026-12-10T20:15");
-	expect(hourNames().at(-1)).toBe("20:00");
+	expect(screen.getByText("Now, 20:15").parentElement).toHaveAttribute("data-outside");
+	expect(hourNames().at(-1), "The evening adds no hours").toBe("17:00");
 	expect(document.querySelectorAll('[aria-current="date"]')).toHaveLength(1);
 	expect(column("Thursday").getByText("10").closest('[aria-current="date"]')).toBeInTheDocument();
 	rerender(week(events, { now: "2026-12-10T09:30" }));
 	expect(rows()).toEqual(["Launch", "09:30", "Recap"]);
+	expect(screen.getByText("09:30").parentElement).not.toHaveAttribute("data-outside");
 	rerender(week(events, { now: "2026-12-11T00:00" }));
 	expect(rows()).toEqual(["Launch", "Recap"]);
 	expect(column("Friday").getByText("00:00")).toHaveAttribute("dateTime", "2026-12-11T00:00");

@@ -34,12 +34,13 @@ const data = {
 	now: "2026-12-10T13:15",
 } as const satisfies Partial<ComponentProps<typeof EventCalendar>>;
 
-const week = (dir = "ltr") =>
+const week = (dir = "ltr", props?: Partial<ComponentProps<typeof EventCalendar>>) =>
 	h(
 		"div",
 		{ dir },
 		h(EventCalendar, {
 			...data,
+			...props,
 			labels: { ...calendarTexts, more: String, events: (count) => `${String(count)} events` },
 			eventHref: ({ id }) => `#${id}`,
 			onSlotSelect: () => undefined,
@@ -75,6 +76,24 @@ for (const dir of ["ltr", "rtl"]) {
 		expect(Math.abs((now.top + now.bottom) / 2 - launch.top - 4.25 * hour)).toBeLessThan(2);
 	});
 }
+
+test("the working hours stay as they are at night, and the list still says how late it is", async ({
+	colorScheme,
+	page,
+}) => {
+	const heights: number[] = [];
+	const line = page.locator(".baui-day-now");
+	await page.setViewportSize(wide);
+	for (const now of ["2026-12-07T13:15", "2026-12-07T23:40"]) {
+		await openUI(page, week("ltr", { events: data.events.slice(0, 4), now }), colorScheme);
+		await expect(line).toBeVisible({ visible: now.endsWith("13:15") });
+		heights.push((await bounds(page.locator(".baui-week-grid"))).height);
+	}
+	expect(heights[1]).toBe(heights[0]);
+	await page.setViewportSize({ width: 375, height: 800 });
+	await expect(line).toBeVisible();
+	await expect(line).toContainText("23:40");
+});
 
 test("a narrow week lists its days with full targets, without scripts too", async ({
 	colorScheme,

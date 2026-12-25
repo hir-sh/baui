@@ -56,7 +56,6 @@ const WeekGrid = (props: WeekGridProps) => {
 	const hours = hoursOf(
 		week.flatMap(({ spots }) => spots),
 		usual,
-		week.find(({ hour }) => hour !== undefined)?.hour,
 	);
 	const shared = { format, hours, item, labels, lang, level, now, onOpen, onSlotSelect };
 	const size: Style = { "--baui-week-first": hours[0], "--baui-week-count": hours.length };

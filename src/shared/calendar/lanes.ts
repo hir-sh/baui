@@ -38,13 +38,9 @@ export const lanesOf = <E extends Timed>(entries: readonly Placed<E>[], day: str
 
 export type Spot<E extends Timed> = ReturnType<typeof lanesOf<E>>[number];
 
-/** The hours to show: the usual ones, and earlier and later ones for events and the current time. */
-export const hoursOf = (
-	spots: readonly Record<"from" | "to", number>[],
-	usual: readonly [number, number],
-	now: number | undefined,
-) => {
-	const times = [...usual, ...spots.flatMap(({ from, to }) => [from, to]), ...(now === undefined ? [] : [now])];
+/** The hours to show: the usual ones, and earlier and later ones for events. */
+export const hoursOf = (spots: readonly Record<"from" | "to", number>[], usual: readonly [number, number]) => {
+	const times = [...usual, ...spots.flatMap(({ from, to }) => [from, to])];
 	const first = Math.floor(Math.min(...times));
 	return Array.from({ length: Math.ceil(Math.max(...times)) - first }, (_, index) => first + index);
 };

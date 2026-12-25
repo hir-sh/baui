@@ -47,7 +47,7 @@ export type EventCalendarProps = Omit<ComponentPropsWithRef<"section">, "childre
 		actions?: ReactNode;
 		/** Rows of events in a month view day, counting the overflow control. At least 2. */
 		maxEventsPerDay?: number;
-		/** First and last hour that the week view always shows, from 0 to 24. Defaults to 8 and 18. Events and the current time add earlier and later ones. */
+		/** First and last hour that the week view always shows, from 0 to 24. Defaults to 8 and 18. Events add earlier and later ones. The line of the current time shows only among them. */
 		hours?: readonly [first: number, last: number];
 		/** Called to create an event: from a day's list for that day, in the week view also for a free hour. Needs labels.newEvent. */
 		onSlotSelect?: (slot: CalendarSlot) => void;
