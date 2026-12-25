@@ -54,8 +54,9 @@ export const Owner = ({ size = "lg" }: { size?: "lg" | "xl" }) => (
 
 export const Bell = ({ variant = "quiet" }: { variant?: "quiet" | "secondary" }) => {
 	const { say } = useText();
+	const label = say("Notifications", "الإشعارات");
 	return (
-		<Ui.IconButton aria-label={say("Notifications", "الإشعارات")} popoverTarget="notifications" variant={variant}>
+		<Ui.IconButton aria-label={label} popoverTarget="notifications" tip={label} variant={variant}>
 			{icon("bell")}
 		</Ui.IconButton>
 	);

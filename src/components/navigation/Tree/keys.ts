@@ -1,5 +1,7 @@
 import type { KeyboardEvent } from "react";
 
+import { seek } from "@/shared/rove";
+
 import { branch, type Row } from "./flatten";
 
 interface Move {
@@ -59,20 +61,17 @@ export const travel = (key: string, { id, open, rows, rtl }: Place) => {
 	);
 };
 
-/** Typing a character moves to the next shown item whose text starts with it, as in a file manager. */
-export const seek = (event: KeyboardEvent<HTMLElement>) => {
-	const letter = event.key.toLocaleLowerCase();
+/** Typing a letter moves to the next shown item that starts with it. */
+export const jump = (event: KeyboardEvent<HTMLElement>) => {
 	const tree = event.currentTarget.parentElement;
-	if (event.key.length !== 1 || tree === null) {
-		return;
-	}
-	const shown = Array.from(tree.querySelectorAll<HTMLElement>(":scope > [role=treeitem]:not([hidden])"));
-	const at = shown.indexOf(event.currentTarget);
-	const next = [...shown.slice(at + 1), ...shown.slice(0, at)].find((row) =>
-		row.textContent.trim().toLocaleLowerCase().startsWith(letter),
+	const shown = [...new Set(tree?.querySelectorAll<HTMLElement>(":scope > [role=treeitem]:not([hidden])"))];
+	const next = seek(
+		event,
+		shown.map((row) => row.textContent),
+		shown.indexOf(event.currentTarget),
 	);
 	if (next !== undefined) {
 		event.preventDefault();
-		next.focus();
+		shown[next]?.focus();
 	}
 };

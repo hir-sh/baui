@@ -112,6 +112,52 @@ it("starts arrow keys from either end when the menu itself has focus", () => {
 	expect(screen.getByRole("menuitem", { name: "Edit" })).toHaveFocus();
 });
 
+it("jumps to the next enabled item that starts with a typed letter", async () => {
+	const user = userEvent.setup();
+	render(
+		<Menu aria-label="Order actions" id="actions">
+			{actions}
+			<MenuItem>Émigré label</MenuItem>
+		</Menu>,
+	);
+	const item = (name: string) => screen.getByRole("menuitem", { name });
+	open(screen.getByRole("menu"));
+	await user.keyboard("d");
+	expect(item("Delete")).toHaveFocus();
+	await user.keyboard("d");
+	expect(item("Delete")).toHaveFocus();
+	await user.keyboard("e");
+	expect(item("Émigré label")).toHaveFocus();
+	await user.keyboard("E");
+	expect(item("Edit")).toHaveFocus();
+	expect(fireEvent.keyDown(item("Edit"), { ctrlKey: true, key: "d" })).toBe(true);
+	expect(fireEvent.keyDown(item("Edit"), { key: "x" })).toBe(true);
+	expect(item("Edit")).toHaveFocus();
+});
+
+it("goes on from the focused item, and only for a letter", async () => {
+	const user = userEvent.setup();
+	render(
+		<Menu aria-label="Order actions" id="actions">
+			<MenuItem>Edit</MenuItem>
+			<MenuItem>Email</MenuItem>
+			<MenuItem>Delete</MenuItem>
+			<MenuItem>Export</MenuItem>
+		</Menu>,
+	);
+	const item = (name: string) => screen.getByRole("menuitem", { name });
+	item("Email").focus();
+	for (const key of ["Delete", "^", " "]) {
+		expect(fireEvent.keyDown(item("Email"), { key }), `Key ${key}`).toBe(true);
+		expect(item("Email")).toHaveFocus();
+	}
+	await user.keyboard("e");
+	expect(item("Export")).toHaveFocus();
+	screen.getByRole("menu").focus();
+	await user.keyboard("e");
+	expect(item("Edit")).toHaveFocus();
+});
+
 it("leaves the focus to a popup that opens inside it", () => {
 	render(
 		<Menu aria-label="Order actions" id="actions">
@@ -122,4 +168,36 @@ it("leaves the focus to a popup that opens inside it", () => {
 	);
 	open(screen.getByTestId("hint"));
 	expect(document.body).toHaveFocus();
+});
+
+it("leaves the letters to a field that an app puts into it", async () => {
+	const user = userEvent.setup();
+	render(
+		<Menu aria-label="Order actions" id="actions">
+			<input aria-label="Find" />
+			{actions}
+		</Menu>,
+	);
+	const field = screen.getByRole("textbox", { name: "Find" });
+	await user.type(field, "delete");
+	expect(field).toHaveFocus();
+	expect(field).toHaveValue("delete");
+	await user.keyboard("{ArrowDown}");
+	expect(screen.getByRole("menuitem", { name: "Edit" })).toHaveFocus();
+});
+
+it("finds the letter i on a device in Turkish too, where it has a capital of its own", async () => {
+	const user = userEvent.setup();
+	const lower = vi.spyOn(String.prototype, "toLocaleLowerCase").mockImplementation(function (this: string, locale) {
+		return locale === undefined ? this.replaceAll("I", "ı").toLowerCase() : this.toLowerCase();
+	});
+	render(
+		<Menu aria-label="Order actions" id="actions">
+			<MenuItem>Import</MenuItem>
+		</Menu>,
+	);
+	screen.getByRole("menu").focus();
+	await user.keyboard("i");
+	expect(screen.getByRole("menuitem", { name: "Import" })).toHaveFocus();
+	lower.mockRestore();
 });

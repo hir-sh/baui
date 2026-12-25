@@ -15,3 +15,21 @@ export const describedBy = (own: string | undefined, notes: readonly { id: strin
 
 /** Controls in a fieldset without a name of its own belong to the FieldGroup around it, so it is no second group. */
 export const groupRole = (...names: unknown[]) => (names.some(filled) ? undefined : "none");
+
+interface Described {
+	"aria-describedby"?: string | undefined;
+	"aria-label"?: string | undefined;
+}
+
+/**
+ * What describes a control with a tip: the tip, after what the caller names. A tip that only repeats the control's name,
+ * as on an icon, adds nothing to hear.
+ */
+export const describe = (
+	{ "aria-describedby": description, "aria-label": name }: Described,
+	tip: unknown,
+	id: string,
+) => {
+	const repeats = name?.includes(String(tip)) === true;
+	return !filled(tip) || repeats ? description : [description, id].filter(filled).join(" ");
+};

@@ -32,15 +32,6 @@
 	}
 }
 
-a > .baui-icon:is(.baui-new-tab, .baui-link-arrow) {
-	inline-size: var(--baui-space-16);
-	stroke-width: 2.25;
-
-	&:dir(rtl) {
-		scale: -1 1;
-	}
-}
-
 /* A quiet link has no fill, so its padding may sit outside and the arrow stays beside the label. */
 a.baui-action[data-variant="quiet"] {
 	flex-wrap: nowrap;

@@ -1,6 +1,5 @@
 import * as Ui from "../../../src";
 import { Bell, icon, Owner, PageHead } from "../parts";
-import { go } from "../route";
 import { useText } from "../text";
 import { Figure, Praise } from "./Figures";
 import { Latest } from "./Latest";
@@ -28,20 +27,12 @@ const Welcome = () => {
 						</Ui.Link>
 					</Ui.Cluster>
 					<Ui.Menu aria-label={say("Create", "إنشاء")} id="create">
-						<Ui.MenuItem
-							onClick={() => {
-								go("products/new");
-							}}
-						>
+						<Ui.MenuLink href="#products/new">
 							{icon("package")} {say("Product", "منتج")}
-						</Ui.MenuItem>
-						<Ui.MenuItem
-							onClick={() => {
-								go("calendar/new");
-							}}
-						>
+						</Ui.MenuLink>
+						<Ui.MenuLink href="#calendar/new">
 							{icon("cal")} {say("Event", "حدث")}
-						</Ui.MenuItem>
+						</Ui.MenuLink>
 					</Ui.Menu>
 				</>
 			}

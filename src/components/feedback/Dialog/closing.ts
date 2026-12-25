@@ -1,6 +1,6 @@
 import { type RefObject, type SyntheticEvent, useEffect, useRef } from "react";
 
-export type CloseReason = "escape" | "outside" | "close";
+import type { CloseReason } from "@/types/overlay";
 
 type DialogRef = RefObject<HTMLDialogElement | null>;
 

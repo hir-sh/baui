@@ -7,6 +7,8 @@ import { markup, mount, names, panel, summary } from "@e2e/setups/sidebar";
 import { openUI } from "@e2e/ui";
 import { createElement as h, Fragment } from "react";
 
+import Link from "@/components/actions/Link";
+
 import Sidebar from "./Sidebar";
 
 type Page = Parameters<typeof openUI>[0];
@@ -226,4 +228,16 @@ test("an automatic rail shows between phones and 76rem until someone shows or hi
 	// The choice also holds at widths that start with labels.
 	await page.setViewportSize(wide);
 	expect(await width()).toBe(108);
+});
+
+test("a logo with a tip stays in the rail", async ({ colorScheme, page }) => {
+	await page.setViewportSize(wide);
+	const logo = h("svg", { viewBox: "0 0 24 24", width: 24 }, h("circle", { cx: 12, cy: 12, r: 8 }));
+	const brand = h(Link, { "aria-label": "Fernway", href: "#home", tip: "To the start" }, logo);
+	await openUI(page, h(Sidebar, { ...names, brand, collapsed: true }), colorScheme);
+	const shows = await page.getByRole("link", { name: "Fernway" }).evaluate((link) => {
+		const { height, left, top, width } = link.getBoundingClientRect();
+		return link.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+	});
+	expect(shows, "The logo shows and takes a press").toBe(true);
 });

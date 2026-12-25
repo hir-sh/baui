@@ -73,6 +73,7 @@ const Toggle = ({ label, list, onChange, rail }: ToggleProps) => {
 				aria-expanded={!collapsed}
 				aria-label={label}
 				className="baui-sidebar-toggle"
+				tip={label}
 				variant="quiet"
 				onClick={() => {
 					setPressed(identity);

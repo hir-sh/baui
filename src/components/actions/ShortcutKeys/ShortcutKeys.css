@@ -1,0 +1,17 @@
+/* A narrow screen needs the width for the words, and a touch screen has no keys to press. */
+.baui-menu-keys {
+	max-inline-size: clamp(0px, (100vi - 22rem) * 999, 100%);
+	margin-inline-start: auto;
+	overflow: hidden;
+
+	@media (hover: none) {
+		display: none;
+	}
+
+	/* The keys already push the check to the end, where they show. */
+	@media not (hover: none) {
+		& + .baui-menu-check {
+			margin-inline-start: 0;
+		}
+	}
+}

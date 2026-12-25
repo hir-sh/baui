@@ -55,6 +55,22 @@ it("exposes checked options with a decorative check", () => {
 	expect(item).toHaveAttribute("aria-checked", "false");
 });
 
+it("shows a shortcut at the end that only aria-keyshortcuts announces", () => {
+	const { rerender } = render(
+		<MenuItem aria-keyshortcuts="Control+P" shortcut="Ctrl P" checked>
+			Print
+		</MenuItem>,
+	);
+	const item = screen.getByRole("menuitemcheckbox", { name: "Print" });
+	expect(item).toHaveAttribute("aria-keyshortcuts", "Control+P");
+	expect(screen.getByText("Ctrl P")).toHaveClass("baui-kbd");
+	const keys = screen.getByText("Ctrl P").parentElement;
+	expect(keys).toHaveAttribute("aria-hidden", "true");
+	expect(keys?.nextElementSibling).toHaveClass("baui-menu-check");
+	rerender(<MenuItem>Print</MenuItem>);
+	expect(screen.getByRole("menuitem", { name: "Print" }).childElementCount).toBe(0);
+});
+
 it("closes its menu after an action unless the action prevents it", async () => {
 	const user = userEvent.setup();
 	render(

@@ -1,10 +1,13 @@
+import { settle } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement as h, type ReactElement } from "react";
 
 import Menu from "@/components/actions/Menu";
+import MenuLink from "@/components/actions/MenuLink";
 
 import MenuItem from "./MenuItem";
 
@@ -54,4 +57,32 @@ test("a menu keeps whole words at 200% text", async ({ colorScheme, page }) => {
 	const menu = page.getByRole("menu");
 	await expect(menu).toBeVisible();
 	expect(await brokenWords(menu)).toEqual([]);
+});
+
+// The look of a row once its transition ends. Forced colors give links a color of their own.
+const look = async (row: Locator) => {
+	await settle(row.page());
+	return row.evaluate((node) => {
+		const { backgroundColor, color, fontWeight, height, textDecorationLine } = getComputedStyle(node);
+		const ink = matchMedia("(forced-colors: active)").matches ? "from the system" : color;
+		return { backgroundColor, fontWeight, height, ink, textDecorationLine };
+	});
+};
+const pointed = async (row: Locator) => {
+	await row.hover();
+	return look(row);
+};
+
+test("a menu link looks like the action beside it, at rest and under the pointer", async ({ colorScheme, page }) => {
+	const items = [h(MenuLink, { href: "#orders" }, "Orders"), h(MenuItem, null, "Sign out")];
+	await openUI(page, inMenu("Account", ...items), colorScheme);
+	await page.getByRole("button", { name: "Account" }).click();
+	const [link, action] = [page.getByRole("menuitem").first(), page.getByRole("menuitem").last()];
+	const rest = await look(link);
+	expect(await look(action)).toEqual(rest);
+	const hovered = await pointed(link);
+	expect(await pointed(action)).toEqual(hovered);
+	expect(hovered.backgroundColor !== rest.backgroundColor).toBe(
+		await page.evaluate(() => matchMedia("(hover: hover)").matches),
+	);
 });

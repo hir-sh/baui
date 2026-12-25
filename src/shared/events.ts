@@ -26,8 +26,9 @@ interface Click extends Press {
 	nativeEvent: { composedPath: () => readonly object[] };
 }
 
-// Without a key held down. With one, browsers open a link in another tab or window, or save it.
-const plain = ({ altKey, ctrlKey, metaKey, shiftKey }: Press) => ![altKey, ctrlKey, metaKey, shiftKey].includes(true);
+/** Without a key held down. With one, browsers open a link in another tab or window, or save it. */
+export const plain = ({ altKey, ctrlKey, metaKey, shiftKey }: Press) =>
+	![altKey, ctrlKey, metaKey, shiftKey].includes(true);
 
 const followed = 'a[href]:not([download]):is(:not([target]), [target=""], [target="_self" i])';
 

@@ -9,11 +9,13 @@ export const Sales = ({ span }: { span: Span }) => {
 	const { days, money, say } = useText();
 	const total = money(revenue(spans(span).now));
 	const time = days(span.from, span.to);
+	const send = say("Send as a report", "إرسال كتقرير");
 	return (
 		<Card
 			action={
 				<Ui.IconButton
-					aria-label={say("Send as a report", "إرسال كتقرير")}
+					aria-label={send}
+					tip={send}
 					variant="quiet"
 					onClick={() => {
 						tell(say("The report is in your mailbox", "التقرير في بريدك"), {

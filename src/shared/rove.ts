@@ -1,3 +1,5 @@
+import { fold } from "./options";
+
 interface Press {
 	key: string;
 	altKey: boolean;
@@ -39,6 +41,21 @@ export const rove = (press: Press, steps: Partial<Record<string, number>>, count
 	}
 	const step = steps[press.key];
 	return step === undefined ? undefined : wrap(from, step, count);
+};
+
+/**
+ * Index of the next item that starts with the typed letter, as in a file manager. After the last item the search goes on
+ * at the first. Undefined means the key is no letter or no item starts with it.
+ */
+export const seek = (press: Press, labels: readonly string[], from: number) => {
+	// Nothing is left of an accent by itself, such as ^, and every label starts with nothing.
+	const letter = fold(press.key);
+	if (shortcut(press) || press.key.length !== 1 || letter === "") {
+		return undefined;
+	}
+	const starts = labels.map((label, index) => index !== from && fold(label.trim()).startsWith(letter));
+	const next = [starts.indexOf(true, from + 1), starts.indexOf(true)];
+	return next.find((index) => index !== -1);
 };
 
 /**

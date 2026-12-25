@@ -79,6 +79,7 @@
 }
 
 /* Browsers hide a datalist and style options for menus. Show every list as plain rows. */
+.baui-menu-group,
 .baui-suggest-popup :is(datalist, .baui-option-group) {
 	display: grid;
 	gap: var(--baui-option-gap);
@@ -90,6 +91,7 @@
 
 /* A heading is smaller and heavier than a disabled option, which shares its color. The room above it is larger than
    the room below, so it belongs to its own options. */
+.baui-menu-group legend,
 .baui-option-group legend {
 	padding: var(--baui-space-16) var(--baui-space-16) var(--baui-space-2);
 	font-size: var(--baui-text-xs);
@@ -97,6 +99,7 @@
 	color: var(--baui-mute);
 }
 
+.baui-menu-group:first-child legend,
 .baui-option-group:first-child legend {
 	padding-block-start: var(--baui-space-10);
 }

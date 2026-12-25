@@ -225,3 +225,16 @@ test("records with large text keep names whole and all amounts in the same place
 		expect(new Set(below).size, `Amounts differ at ${String(width)}px`).toBe(1);
 	}
 });
+
+test("a tip on the only button of a cell moves nothing", async ({ colorScheme, page }) => {
+	const place = async (width: number, tip?: string) => {
+		await page.setViewportSize({ width, height: 800 });
+		await openUI(page, records(record("Maya Bennett", h(Button, { tip, variant: "quiet" }, "£5"))), colorScheme);
+		const [row, button] = [page.getByRole("row"), page.getByRole("button", { exact: true, name: "£5" })];
+		const [line, own] = [await bounds(row), await bounds(button)];
+		return [line.height, own.left - line.left, own.right - line.left, own.top - line.top].map(Math.round);
+	};
+	for (const width of [390, 1100]) {
+		expect(await place(width, "Paid by card"), `At ${String(width)}px`).toEqual(await place(width));
+	}
+});

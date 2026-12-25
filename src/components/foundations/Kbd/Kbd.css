@@ -20,10 +20,16 @@
 		border-block-end-width: var(--baui-space-2);
 		border-radius: var(--baui-surface-radius);
 		corner-shape: var(--baui-card-shape);
+		unicode-bidi: plaintext;
 	}
 
 	@media (forced-colors: active) {
 		&:not(:has(.baui-kbd)) {
+			color: CanvasText;
+
+			/* The backdrop that browsers paint behind text would cover the border. */
+			forced-color-adjust: none;
+			background: Canvas;
 			border-color: CanvasText;
 		}
 	}

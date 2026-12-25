@@ -25,7 +25,8 @@ it("holds the brand, its buttons, the search, the links, the footer and the pinn
 		pinned: <SidebarLink href="#settings">Settings</SidebarLink>,
 		search: <b>Search</b>,
 	});
-	expect(panel?.textContent).toBe("BrandBellSearchHomeStatusSettings");
+	// The button that hides the labels brings its tip, "Menu".
+	expect(panel?.textContent).toBe("BrandBellMenuSearchHomeStatusSettings");
 	expect(screen.getByText("Settings").closest("ul")).toHaveClass("baui-sidebar-pinned");
 	expect(nav).not.toHaveAttribute("data-variant");
 });

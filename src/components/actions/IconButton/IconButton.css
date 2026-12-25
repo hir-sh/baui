@@ -5,7 +5,7 @@
 	block-size: var(--baui-target);
 	padding: 0;
 
-	&[data-variant="secondary"]:has(+ :popover-open) {
+	&[data-variant="secondary"]:has(+ :popover-open:where(:not(.baui-tooltip))) {
 		background: var(--baui-control-hover, var(--baui-hover));
 	}
 

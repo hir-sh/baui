@@ -43,3 +43,14 @@ export const WithIcon = {
 	name: "With icon",
 	args: { ...Playground.args, children: "Export orders", variant: "secondary", startIcon: download },
 };
+
+/** It still takes focus, so everyone can learn what is missing. */
+export const Waiting = {
+	...Playground,
+	args: {
+		...Playground.args,
+		"aria-disabled": true,
+		children: "Mark as packed",
+		tip: "The mug is not in the box yet",
+	},
+};
