@@ -1,11 +1,11 @@
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from "react";
 
 import Swatch from "@/components/charts/Swatch";
+import { percent } from "@/shared/charts/plot";
+import { known } from "@/shared/charts/scale";
+import { type PlotSeries, plotted, type SeriesTone, sum } from "@/shared/charts/series";
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
-import { percent } from "@/shared/plot";
-import { known } from "@/shared/scale";
-import { type PlotSeries, plotted, type SeriesTone, sum } from "@/shared/series";
 
 interface BreakdownItem {
 	/** Unique name of the part, e.g. "Online store". */

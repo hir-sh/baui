@@ -1,6 +1,6 @@
+import { sampleAt, spoken } from "@/shared/charts/sample";
+import type { FormatAmount } from "@/shared/charts/series";
 import { rowSteps } from "@/shared/rove";
-import { sampleAt, spoken } from "@/shared/sample";
-import type { FormatAmount } from "@/shared/series";
 import type { Plot } from "@/types/chart";
 
 // Each slot of a bar is as wide as the next. The outer points of a line sit on the edges, so they

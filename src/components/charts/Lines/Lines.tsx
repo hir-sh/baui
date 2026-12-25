@@ -1,9 +1,9 @@
 import { Fragment, useId } from "react";
 
-import { across, bridges, curve, dots, runs } from "@/shared/curve";
-import { beyond, within } from "@/shared/plot";
-import { known } from "@/shared/scale";
-import { comparisonClass, type PlotSeries } from "@/shared/series";
+import { across, bridges, curve, dots, runs } from "@/shared/charts/curve";
+import { beyond, within } from "@/shared/charts/plot";
+import { known } from "@/shared/charts/scale";
+import { comparisonClass, type PlotSeries } from "@/shared/charts/series";
 import type { Plot } from "@/types/chart";
 
 // Readings without a line of their own: between two gaps, or beyond the scale, where the line is cut off.

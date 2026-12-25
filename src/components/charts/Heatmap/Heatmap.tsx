@@ -2,10 +2,10 @@ import type { ComponentPropsWithRef, CSSProperties } from "react";
 
 import Readout from "@/components/charts/Readout";
 import Values from "@/components/charts/Values";
+import { known, tidy } from "@/shared/charts/scale";
+import type { FormatAmount } from "@/shared/charts/series";
 import { classes } from "@/shared/classes";
 import { rowSteps } from "@/shared/rove";
-import { known, tidy } from "@/shared/scale";
-import type { FormatAmount } from "@/shared/series";
 import type { ChartProps } from "@/types/chart";
 
 interface HeatmapRow {

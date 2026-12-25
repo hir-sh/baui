@@ -1,4 +1,4 @@
-import type { SeriesTone } from "@/shared/series";
+import type { SeriesTone } from "@/shared/charts/series";
 
 interface Step {
 	/** Unique name of the day or the step, e.g. "September 14". */

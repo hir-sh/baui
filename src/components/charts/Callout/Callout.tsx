@@ -2,11 +2,11 @@ import { type CSSProperties, Fragment } from "react";
 
 import Bars from "@/components/charts/Bars";
 import Swatch from "@/components/charts/Swatch";
+import { percent, within } from "@/shared/charts/plot";
+import type { Sample } from "@/shared/charts/sample";
+import { known, tidy } from "@/shared/charts/scale";
+import { comparisonClass, type FormatAmount, isTotal } from "@/shared/charts/series";
 import { classes } from "@/shared/classes";
-import { percent, within } from "@/shared/plot";
-import type { Sample } from "@/shared/sample";
-import { known, tidy } from "@/shared/scale";
-import { comparisonClass, type FormatAmount, isTotal } from "@/shared/series";
 import type { Plot } from "@/types/chart";
 
 // The date and the value, then a comparison with a sample of its line or bar.

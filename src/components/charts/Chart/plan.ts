@@ -1,5 +1,5 @@
-import { known } from "@/shared/scale";
-import { type FormatAmount, parts, type PlotSeries, plotted, sum, totals } from "@/shared/series";
+import { known } from "@/shared/charts/scale";
+import { type FormatAmount, parts, type PlotSeries, plotted, sum, totals } from "@/shared/charts/series";
 import type { ChartProps, Plot } from "@/types/chart";
 
 import { plotScale } from "./scale";

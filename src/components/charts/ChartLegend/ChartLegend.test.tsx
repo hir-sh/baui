@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { expect, test } from "vitest";
 
-import { seriesTones } from "@/shared/series";
+import { seriesTones } from "@/shared/charts/series";
 
 import ChartLegend from "./ChartLegend";
 

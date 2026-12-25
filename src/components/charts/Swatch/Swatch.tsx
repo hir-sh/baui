@@ -1,4 +1,4 @@
-import { comparisonClass, isComparison, type NamedSeries } from "@/shared/series";
+import { comparisonClass, isComparison, type NamedSeries } from "@/shared/charts/series";
 
 interface SwatchProps {
 	bars: boolean;

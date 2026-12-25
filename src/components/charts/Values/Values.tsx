@@ -1,6 +1,6 @@
 import Link from "@/components/actions/Link";
 import DataTable from "@/components/data/DataTable";
-import type { FormatAmount } from "@/shared/series";
+import type { FormatAmount } from "@/shared/charts/series";
 import type { ChartProps, Plot } from "@/types/chart";
 
 type ValuesProps = Pick<ChartProps, "caption" | "columnLabel" | "detailsLabel"> &

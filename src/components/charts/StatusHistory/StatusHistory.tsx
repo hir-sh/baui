@@ -1,8 +1,8 @@
 import type { ComponentPropsWithRef, CSSProperties } from "react";
 
 import Readout from "@/components/charts/Readout";
+import { position } from "@/shared/charts/plot";
 import { classes } from "@/shared/classes";
-import { position } from "@/shared/plot";
 import { rowSteps } from "@/shared/rove";
 
 import { isFine, type Mark, marksOf, type StatusMark } from "./marks";
