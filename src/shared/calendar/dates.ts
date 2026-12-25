@@ -3,16 +3,26 @@ export const dayLength = 86_400_000;
 
 const format = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?)?$/u;
 
+/** Milliseconds of a wall-clock ISO date or date-time, or undefined for any other text. */
+const readTime = (value: string) => {
+	const time = Date.parse(value.length > 10 ? `${value}Z` : value);
+	const exists = format.test(value) && Number.isFinite(time) && new Date(time).toISOString().startsWith(value);
+	return exists ? time : undefined;
+};
+
 /** Milliseconds of a wall-clock ISO date or date-time. */
 export const wallClock = (value: string) => {
-	const time = Date.parse(value.length > 10 ? `${value}Z` : value);
-	if (!format.test(value) || !Number.isFinite(time) || !new Date(time).toISOString().startsWith(value)) {
+	const time = readTime(value);
+	if (time === undefined) {
 		throw new RangeError(`Calendar dates use YYYY-MM-DD or YYYY-MM-DDTHH:mm, not ${value}`);
 	}
 	return time;
 };
 
 export const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+/** ISO date and time to the minute, such as 2026-12-10T09:30. */
+export const isoMinute = (time: number) => new Date(time).toISOString().slice(0, 16);
 
 /** ISO date of a wall-clock date or date-time, such as 2026-12-10 for 2026-12-10T09:30. */
 export const dayOf = (value: string) => isoDay(wallClock(value));
@@ -122,5 +132,5 @@ export const moveStripDay = (day: string, key: string, options: { rtl: boolean; 
 /** Local wall-clock time of the device clock, in the calendar's format. */
 export const deviceTime = () => {
 	const date = new Date();
-	return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+	return isoMinute(date.getTime() - date.getTimezoneOffset() * 60_000);
 };

@@ -70,3 +70,45 @@ it("switches views with radios named by the labels and names the steps for the v
 	await user.click(screen.getByRole("radio", { name: "Day" }));
 	expect(change).toHaveBeenLastCalledWith("day");
 });
+
+it("offers the week only when it has a name, and falls back to the general step names", async () => {
+	const user = userEvent.setup();
+	const change = vi.fn();
+	const toolbar = (views: object) => (
+		<CalendarToolbar
+			labels={{ ...viewLabels, views: { ...viewLabels.views, week: "Week", ...views } }}
+			level={2}
+			title="7 – 13 Dec 2026"
+			titleId="title"
+			view="week"
+			onMove={vi.fn()}
+			onViewChange={change}
+		/>
+	);
+	const { rerender } = render(switcher("month", change));
+	expect(screen.queryByRole("radio", { name: "Week" })).not.toBeInTheDocument();
+	await user.click(screen.getByRole("radio", { name: "Day" }));
+	rerender(toolbar({ previousWeek: "Previous week", nextWeek: "Next week" }));
+	const options = screen.getAllByRole("radio").map((radio) => radio.closest("label")?.textContent);
+	expect(options).toEqual(["Day", "Week", "Month"]);
+	expect(screen.getByRole("radio", { name: "Week" })).toBeChecked();
+	expect(screen.getByRole("button", { name: "Previous week" })).toBeVisible();
+	expect(screen.getByRole("button", { name: "Next week" })).toBeVisible();
+	rerender(toolbar({}));
+	expect(screen.getByRole("button", { name: "Previous month" })).toBeVisible();
+	expect(screen.getByRole("button", { name: "Next month" })).toBeVisible();
+	rerender(switcher("month", change));
+	rerender(
+		<CalendarToolbar
+			labels={{ ...viewLabels, views: { ...viewLabels.views, week: "Week" } }}
+			level={2}
+			title="December 2026"
+			titleId="title"
+			view="month"
+			onMove={vi.fn()}
+			onViewChange={change}
+		/>,
+	);
+	await user.click(screen.getByRole("radio", { name: "Week" }));
+	expect(change).toHaveBeenLastCalledWith("week");
+});

@@ -1,0 +1,71 @@
+/* A week is a list of days, and seven columns by the hour when there is room. The width counts in letters, so large text keeps the list. */
+.baui-week-grid {
+	& > div {
+		display: none;
+	}
+
+	& > ol {
+		display: grid;
+		gap: var(--baui-space-20);
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+}
+
+@container baui-calendar (inline-size >= 38em) {
+	.baui-week-grid {
+		--baui-week-count: 10;
+		display: grid;
+		grid-template-rows: auto auto calc(var(--baui-week-count) * var(--baui-week-hour));
+		grid-template-columns: auto repeat(7, minmax(0, 1fr));
+		column-gap: var(--baui-day-gap);
+
+		/* The names of the hours, each at its line. */
+		& > div {
+			display: grid;
+			grid-template-rows: subgrid;
+			grid-row: 1 / -1;
+			padding-inline-end: var(--baui-space-4);
+			font-size: var(--baui-text-xs);
+			font-variant-numeric: tabular-nums;
+			line-height: var(--baui-tight);
+			color: var(--baui-mute);
+			overflow-wrap: normal;
+
+			& > span {
+				grid-row: 2;
+				inline-size: min-content;
+				padding-block: var(--baui-space-5) var(--baui-space-12);
+			}
+
+			& > div {
+				display: grid;
+				grid-row: 3;
+				grid-auto-rows: var(--baui-week-hour);
+				align-items: start;
+
+				& > span {
+					translate: 0 -50%;
+				}
+			}
+		}
+
+		& > ol {
+			position: relative;
+			grid-area: 1 / 2 / -1 / -1;
+			grid-template: subgrid / subgrid;
+			gap: inherit;
+
+			/* A line for each hour, across the days and below their events. */
+			&::before {
+				position: absolute;
+				inset: 0;
+				grid-area: 3 / 1 / -1 / -1;
+				pointer-events: none;
+				content: "";
+				background: repeating-linear-gradient(var(--baui-line) 0 1px, transparent 1px var(--baui-week-hour));
+			}
+		}
+	}
+}

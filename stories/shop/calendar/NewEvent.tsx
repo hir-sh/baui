@@ -18,8 +18,14 @@ const minutesOf = (time: string) => {
 	return hours * 60 + minutes;
 };
 
-const Fields = ({ date, errors }: { date: string; errors: Errors }) => {
+const hourAfter = (time: string) => {
+	const hour = Number(time.slice(0, 2)) + 1;
+	return hour > 23 ? "23:59" : `${String(hour).padStart(2, "0")}${time.slice(2)}`;
+};
+
+const Fields = ({ errors, start }: { errors: Errors; start: string }) => {
 	const { of, say } = useText();
+	const [date, from = "10:00"] = start.split("T");
 	return (
 		<>
 			<Ui.Field error={errors.title} label={say("Name", "الاسم")} required>
@@ -41,17 +47,24 @@ const Fields = ({ date, errors }: { date: string; errors: Errors }) => {
 			</Ui.Field>
 			<Ui.Grid columns={2}>
 				<Ui.Field label={say("From", "من")}>
-					{(control) => <Ui.Input {...control} defaultValue="10:00" name="from" type="time" />}
+					{(control) => <Ui.Input {...control} defaultValue={from} name="from" type="time" />}
 				</Ui.Field>
 				<Ui.Field error={errors.to} label={say("To", "إلى")}>
-					{(control) => <Ui.Input {...control} defaultValue="11:00" name="to" type="time" />}
+					{(control) => <Ui.Input {...control} defaultValue={hourAfter(from)} name="to" type="time" />}
 				</Ui.Field>
 			</Ui.Grid>
 		</>
 	);
 };
 
-export const NewEvent = ({ date, onClose, open }: { date: string; onClose: () => void; open: boolean }) => {
+interface NewEventProps {
+	onClose: () => void;
+	open: boolean;
+	/** The day, or the day and hour, that was pressed. */
+	start: string;
+}
+
+export const NewEvent = ({ onClose, open, start }: NewEventProps) => {
 	const { say } = useText();
 	const { plan } = useShop();
 	const [errors, setErrors] = useState<Errors>({});
@@ -90,7 +103,7 @@ export const NewEvent = ({ date, onClose, open }: { date: string; onClose: () =>
 			submit={say("Add event", "إضافة الحدث")}
 			onClose={close}
 		>
-			<Fields key={date} date={date} errors={errors} />
+			<Fields key={start} errors={errors} start={start} />
 		</PanelForm>
 	);
 };

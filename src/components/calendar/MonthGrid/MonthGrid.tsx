@@ -1,8 +1,8 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef } from "react";
 
 import DayEvents from "@/components/calendar/DayEvents";
-import { addDays, dateFormat, monthWeeks, moveDay, weekdayNames } from "@/shared/calendarDates";
-import { joinLabel } from "@/shared/calendarEvents";
+import { addDays, dateFormat, monthWeeks, moveDay, weekdayNames } from "@/shared/calendar/dates";
+import { joinLabel } from "@/shared/calendar/events";
 import { followsMove, forgetMove, pendMove, shortcut } from "@/shared/rove";
 import type { CalendarSlot, EventCalendarLabels } from "@/types/calendar";
 
@@ -58,7 +58,7 @@ const monthDay = ({ day, events, id, labels, lang, max, ...props }: DayProps) =>
 					props.onKey(day, event);
 				}}
 			>
-				<span>{dateFormat(lang, { day: "numeric" }).format(time)}</span>
+				<span className="baui-day-number">{dateFormat(lang, { day: "numeric" }).format(time)}</span>
 			</button>
 			{shown > 0 && <ul>{chips.slice(0, shown)}</ul>}
 			{shown < chips.length && (

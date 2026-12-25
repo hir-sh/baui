@@ -96,20 +96,21 @@
 		outline-offset: calc(-1 * var(--baui-space-3));
 	}
 
-	& > span {
-		display: grid;
-		place-items: center;
-		min-inline-size: var(--baui-day-size);
-		block-size: var(--baui-day-size);
-		padding-inline: var(--baui-space-4);
-		border-radius: var(--baui-pill);
-	}
-
 	[data-outside="true"] > & {
 		color: var(--baui-mute);
 	}
+}
 
-	&[aria-current="date"] > span {
+/* The day of the month, in a dark circle on the current day. The week view shows it too. */
+.baui-day-number {
+	display: grid;
+	place-items: center;
+	min-inline-size: var(--baui-day-size);
+	block-size: var(--baui-day-size);
+	padding-inline: var(--baui-space-4);
+	border-radius: var(--baui-pill);
+
+	[aria-current="date"] & {
 		color: var(--baui-inverse);
 		background: var(--baui-action);
 

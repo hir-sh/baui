@@ -4,6 +4,7 @@
 	--baui-shape-inner: var(--baui-space-12);
 	display: grid;
 	gap: var(--baui-space-16);
+	container-name: baui-calendar;
 	border-radius: var(--baui-surface-radius);
 }
 

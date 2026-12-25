@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 import Button from "@/components/actions/Button";
 import Text from "@/components/foundations/Text";
-import { timeFormat, wallClock } from "@/shared/calendarDates";
-import type { Placed } from "@/shared/calendarEvents";
+import { timeFormat, wallClock } from "@/shared/calendar/dates";
+import type { Placed } from "@/shared/calendar/events";
 import type { CalendarEvent, EventCalendarLabels } from "@/types/calendar";
 
 interface DayTimelineProps {

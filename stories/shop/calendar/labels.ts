@@ -24,9 +24,12 @@ export const labelsOf = ({ count, plural, say }: Texts): CalendarProps["labels"]
 	views: {
 		name: say("View", "طريقة العرض"),
 		day: say("Day", "يوم"),
+		week: say("Week", "أسبوع"),
 		month: say("Month", "شهر"),
 		previousDay: say("Day before", "اليوم السابق"),
 		nextDay: say("Day after", "اليوم التالي"),
+		previousWeek: say("Week before", "الأسبوع السابق"),
+		nextWeek: say("Week after", "الأسبوع التالي"),
 	},
 	now: (time) => say(`Now, ${time}`, `الآن، ${time}`),
 });

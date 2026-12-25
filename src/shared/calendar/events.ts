@@ -1,6 +1,6 @@
-import { dateFormat, dayLength, isoDay, startOfDay, timeFormat, wallClock } from "./calendarDates";
+import { dateFormat, dayLength, isoDay, startOfDay, timeFormat, wallClock } from "./dates";
 
-interface Timed {
+export interface Timed {
 	start: string;
 	end: string;
 	allDay?: boolean;

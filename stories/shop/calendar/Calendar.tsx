@@ -68,8 +68,8 @@ export const Calendar = () => {
 				}}
 			/>
 			<NewEvent
-				date={slot ?? iso(0)}
 				open={slot !== undefined || id === "new"}
+				start={slot ?? iso(0)}
 				onClose={() => {
 					setSlot(undefined);
 					if (id === "new") {

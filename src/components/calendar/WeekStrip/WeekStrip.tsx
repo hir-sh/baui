@@ -1,8 +1,8 @@
 import { type ComponentPropsWithRef, type KeyboardEvent, type Ref, useEffect, useId, useRef, useState } from "react";
 
 import { useControlled } from "@/hooks/useControlled";
-import { addDays, dateFormat, dayOf, deviceTime, moveStripDay, startOfWeek, wallClock } from "@/shared/calendarDates";
-import { eventsOn, joinLabel, placeEvents } from "@/shared/calendarEvents";
+import { addDays, dateFormat, dayOf, deviceTime, moveStripDay, startOfWeek, wallClock } from "@/shared/calendar/dates";
+import { eventsOn, joinLabel, placeEvents } from "@/shared/calendar/events";
 import { classes } from "@/shared/classes";
 import { followsMove, forgetMove, pendMove, shortcut } from "@/shared/rove";
 import type { CalendarEvent, EventCalendarLabels } from "@/types/calendar";
