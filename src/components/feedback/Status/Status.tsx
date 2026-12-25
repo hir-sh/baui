@@ -12,7 +12,8 @@ type StatusProps = ComponentPropsWithRef<"output"> & {
  * Mount an empty output first, then update children for polite announcements. Use Alert for a heading, actions or a
  * dismiss button.
  *
- * @use A short update in its place, such as "Saved" beside a form or the number of results.
+ * @use A short update in its place, such as "Saved" beside a form.
+ * @instead Text with `tone="muted"` for the number of rows or results.
  * @instead Toast when the place may be out of view.
  * @instead Alert for problems and longer messages.
  */

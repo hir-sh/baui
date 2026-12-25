@@ -651,7 +651,7 @@
 					}
 				],
 				"tips": [
-					"Use one `primary` per page, dialog or tile, for the step most people take next. Use `secondary` for the choice beside it, `quiet` for extras in panels and rows, and `danger` only for the step that deletes something.",
+					"Use one `primary` per page, dialog or tile, for the step most people take next. Without a `variant` a Button is `primary`, so write `secondary` for the choice beside it, `quiet` for extras in panels and rows, and `danger` only for the step that deletes something.",
 					"Start the label with a verb and name the thing: \"Send invoice\", not \"OK\" or \"Submit\".",
 					"Set `loading` while it works, so nobody presses twice."
 				]
@@ -6144,14 +6144,16 @@
 			"runtime": true,
 			"description": "Pass Metric children and a localized comparison label. Label the scrollable group with aria-label.",
 			"usage": {
-				"use": "Two to four Metrics in one row.",
+				"use": "Two to four numbers that matter equally, such as the key figures of a report.",
 				"instead": [
 					{
 						"name": "Bento",
-						"when": "to mix numbers with other tiles."
+						"when": "for a start page, where one number leads and the tiles differ."
 					}
 				],
-				"tips": []
+				"tips": [
+					"Leave most of them white with `tone=\"neutral\"`, because four tints in a row look like a template."
+				]
 			},
 			"signature": "({ className, compareLabel, dir, hidden, id, lang, tabIndex, ...props }: MetricGridProps) => Element",
 			"properties": [
@@ -6202,10 +6204,11 @@
 					}
 				],
 				"tips": [
+					"Beside a Sidebar it is the bar of phones. Give it the four places of every day and `more` for the others.",
 					"On a landing page, center three to five links and end with one action. On phones it becomes a bar at the bottom."
 				]
 			},
-			"signature": "({ brand, children, className, footer, position, variant, ...props }: NavbarProps) => Element",
+			"signature": "({ brand, children, className, footer, more, position, variant, ...props }: NavbarProps) => Element",
 			"properties": [
 				{
 					"name": "data-theme",
@@ -6224,6 +6227,26 @@
 					"optional": true,
 					"type": "ReactNode",
 					"description": "Status card at the foot of a wide sidebar, such as background job health. Hidden in other positions."
+				},
+				{
+					"name": "more",
+					"optional": true,
+					"type": "{ label: string; target: string; } | undefined",
+					"description": "Ends the links with a button that opens a popover by its id. Beside a Sidebar with the id \"pages\" use { label: \"More\", target: \"pages-panel\" }: it opens the drawer, and the Sidebar goes without its own menu button on phones.",
+					"fields": [
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "target",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						}
+					]
 				},
 				{
 					"name": "position",
@@ -6567,7 +6590,7 @@
 						"when": "in a Chat."
 					}
 				],
-				"tips": []
+				"tips": ["Put the Segmented or Select that changes the panel in here, after the Heading."]
 			},
 			"signature": "({ children, className, link, subtitle, ...props }: PanelHeaderProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -6595,7 +6618,7 @@
 					"name": "subtitle",
 					"optional": true,
 					"type": "ReactNode",
-					"description": "Short context after the children, such as a period or a count. Pass only the Heading as children with it."
+					"description": "Short context after the children, such as a period or a count. It stays beside the title, and controls among the children still end the row."
 				}
 			],
 			"native": [
@@ -17917,6 +17940,12 @@
 			"signature": "({ actions, brand, children, className, closeLabel, collapsed, defaultCollapsed, footer, menuLabel, onCollapsedChange, pinned, search, variant, ...props }: SidebarProps) => Element",
 			"properties": [
 				{
+					"name": "id",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Also names the drawer of phones: with the id \"pages\" it is \"pages-panel\", for a button that opens it."
+				},
+				{
 					"name": "data-theme",
 					"optional": true,
 					"type": "\"dark\" | \"light\" | undefined",
@@ -17990,10 +18019,10 @@
 				}
 			],
 			"native": [
-				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
-				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
-				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
-				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
+				29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54,
+				55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
+				81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
 				105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
 				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
 				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
@@ -18560,8 +18589,12 @@
 			"runtime": true,
 			"description": "Mount an empty output first, then update children for polite announcements. Use Alert for a heading, actions or a\ndismiss button.",
 			"usage": {
-				"use": "A short update in its place, such as \"Saved\" beside a form or the number of results.",
+				"use": "A short update in its place, such as \"Saved\" beside a form.",
 				"instead": [
+					{
+						"name": "Text",
+						"when": "with `tone=\"muted\"` for the number of rows or results."
+					},
 					{
 						"name": "Toast",
 						"when": "when the place may be out of view."

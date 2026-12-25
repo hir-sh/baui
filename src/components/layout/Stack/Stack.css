@@ -9,6 +9,24 @@
 		& > .baui-cluster {
 			justify-content: center;
 		}
+
+		& > .baui-badge {
+			place-self: center;
+		}
+
+		/* Columns and forms take the room they need, and labels stand at the start of their fields. */
+		& > :where(form, .baui-grid) {
+			place-self: stretch;
+		}
+
+		& > :where(form, .baui-grid:has(> .baui-field)) {
+			text-align: start;
+		}
+
+		& > :where(.baui-field) {
+			inline-size: min(100%, 26rem);
+			text-align: start;
+		}
 	}
 
 	/* Each item's basis is huge below the width and zero above it, so they wrap or share one row. */

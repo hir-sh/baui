@@ -41,6 +41,12 @@
 		}
 	}
 
+	/* The subtitle belongs to the title, so a control passed as a child still ends the row. */
+	&:has(> .baui-panel-subtitle)
+		> :where(:not(h1, h2, h3, h4, h5, h6, .baui-badge, .baui-panel-subtitle, :first-child)) {
+		order: 1;
+	}
+
 	/* A link that wraps starts on the title's edge, with its padding outside. Beside the title, it still ends the row. */
 	& > * + a.baui-action[data-variant="quiet"] {
 		max-inline-size: none;

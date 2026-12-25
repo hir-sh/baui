@@ -22,7 +22,7 @@
 
 	@container baui-inbox (width >= 64rem) {
 		&:has(> [data-part="details"]) {
-			grid-template-columns: clamp(16rem, 26cqi, 20rem) minmax(0, 1fr) clamp(15rem, 23cqi, 18rem);
+			grid-template-columns: clamp(16rem, 26cqi, 20rem) minmax(0, 1fr) clamp(15rem, 24cqi, 20rem);
 		}
 	}
 }

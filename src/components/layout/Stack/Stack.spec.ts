@@ -1,11 +1,15 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, textBounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
+import Badge from "@/components/data/Badge";
+import Field from "@/components/forms/Field";
+import Input from "@/components/forms/Input";
 import Cluster from "@/components/layout/Cluster";
+import Grid from "@/components/layout/Grid";
 
 import Stack from "./Stack";
 
@@ -45,9 +49,9 @@ test("puts items side by side in equal columns only once the stack is wide enoug
 	await expect(page.getByText("Roomy phone")).toBeHidden();
 });
 
-test("centers its items, their text and the actions among them", async ({ colorScheme, page }) => {
+test("centers its items, their text and the actions and badges among them", async ({ colorScheme, page }) => {
 	const actions = h(Cluster, null, h(Button, null, "Start free"));
-	const stack = h(Stack, { align: "center" }, h("p", null, "Get paid"), actions);
+	const stack = h(Stack, { align: "center" }, h("p", null, "Get paid"), h(Badge, null, "New"), actions);
 	await openUI(page, h("div", { "aria-label": "Page", role: "group" }, stack), colorScheme);
 	const middle = async (locator: Locator) => {
 		const { left, right } = await bounds(locator);
@@ -55,6 +59,7 @@ test("centers its items, their text and the actions among them", async ({ colorS
 	};
 	const center = await middle(page.getByRole("group", { name: "Page" }));
 	expect(await middle(page.getByText("Get paid"))).toBeCloseTo(center, 0);
+	expect(await middle(page.getByText("New"))).toBeCloseTo(center, 0);
 	expect(await middle(page.getByRole("button", { name: "Start free" }))).toBeCloseTo(center, 0);
 	await expect(page.getByText("Get paid")).toHaveCSS("text-align", "center");
 });
@@ -69,4 +74,34 @@ test("parts the sections of a page more than the groups in them", async ({ color
 	};
 	expect(await space("xl")).toBeGreaterThanOrEqual((await space("lg")) + 8);
 	expect(await space("section")).toBeGreaterThanOrEqual((await space("xl")) + 40);
+});
+
+test("a form in a centered stack takes the width, and its labels stand at the start of the fields", async ({
+	colorScheme,
+	page,
+}) => {
+	const field = (name: string) => h(Field, { children: (props) => h(Input, props), label: name });
+	const form = h("form", null, h(Grid, { minColumnWidth: "sm" }, field("Café"), field("Email")));
+	const stack = h(Stack, { align: "center" }, h("p", null, "Try it"), form, field("Code"));
+	await page.setViewportSize({ width: 1000, height: 700 });
+	await openUI(page, h("div", { "aria-label": "Page", role: "group" }, stack), colorScheme);
+	const whole = await bounds(page.getByRole("group", { name: "Page" }));
+	const cafe = await bounds(page.getByRole("textbox", { name: "Café" }));
+	const email = await bounds(page.getByRole("textbox", { name: "Email" }));
+	expect(cafe.left).toBeCloseTo(whole.left, 0);
+	expect(email.right).toBeCloseTo(whole.right, 0);
+	const code = await bounds(page.getByRole("textbox", { name: "Code" }));
+	expect(code.width).toBeCloseTo(416, 0);
+	expect((code.left + code.right) / 2).toBeCloseTo((whole.left + whole.right) / 2, 0);
+	expect((await textBounds(page.getByText("Code"))).left - code.left).toBeLessThanOrEqual(8);
+});
+
+test("a grid without fields keeps its text centered in a centered stack", async ({ colorScheme, page }) => {
+	const grid = h(Grid, { minColumnWidth: "sm" }, h("p", null, "No setup"), h("p", null, "No contract"));
+	await page.setViewportSize({ width: 1000, height: 700 });
+	await openUI(page, h(Stack, { align: "center" }, h("p", null, "Why Fernway"), grid), colorScheme);
+	const text = page.getByText("No setup");
+	const [box, words] = [await bounds(text), await textBounds(text)];
+	expect(box.right - words.right).toBeCloseTo(words.left - box.left, 0);
+	expect(words.left - box.left).toBeGreaterThan(24);
 });

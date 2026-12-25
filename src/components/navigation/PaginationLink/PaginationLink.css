@@ -12,7 +12,7 @@
 /* The pointer softens a link in a bar or a page. Links back along a trail or to a finished step only change their color, as
    Link does. SidebarLink.css has the rows of a sidebar. */
 :is(.baui-navbar, .baui-breadcrumb, .baui-pagination, .baui-stepper) a,
-.baui-pagination > button,
+:is(.baui-navbar-more, .baui-pagination) > button,
 .baui-sidebar-link,
 .baui-skip-link {
 	font-weight: var(--baui-weight-560);

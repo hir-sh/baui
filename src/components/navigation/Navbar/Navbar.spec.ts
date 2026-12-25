@@ -183,3 +183,34 @@ test("an automatic sidebar docks on phones, keeps icons on tablets and labels on
 	// In a Shell the sidebar runs from the top of the window to its end.
 	expect(side.height === viewport?.height).toBe(layout !== "dock");
 });
+
+test("the button at the end of the dock looks like a link and stays in view at 200% text", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	await page.emulateMedia({ forcedColors: "none" });
+	const more = { label: "More", target: "pages-panel" };
+	const links = ["Overview", "Orders", "Customers", "Products"].map((name) =>
+		h(NavbarLink, { count: 3, countLabel: "3 new", href: `/${name}`, icon: dot, key: name }, name),
+	);
+	await openUI(page, h(Navbar, { "aria-label": "Shop", more }, links), colorScheme);
+	const button = page.getByRole("button", { name: "More" });
+	const shape = (element: Element) => {
+		const { borderTopLeftRadius, color, fontSize, fontWeight } = getComputedStyle(element);
+		return { borderTopLeftRadius, color, fontSize, fontWeight };
+	};
+	expect(await button.evaluate(shape)).toEqual(await page.getByRole("link", { name: "Products" }).evaluate(shape));
+	for (const size of ["150%", "200%"]) {
+		await page.addStyleTag({ content: `html { font-size: ${size} }` });
+		const dock = await bounds(page.locator(".baui-navbar-links"));
+		const { bottom, right, top } = await bounds(button);
+		expect(right, size).toBeLessThanOrEqual(dock.right);
+		expect(top, size).toBeGreaterThanOrEqual(dock.top);
+		expect(bottom, size).toBeLessThanOrEqual(dock.bottom);
+		await expect(button).toBeInViewport({ ratio: 1 });
+	}
+	await page.getByRole("link", { name: "Products" }).focus();
+	const reached = await bounds(page.getByText("Products", { exact: true }));
+	expect(reached.right).toBeLessThanOrEqual((await bounds(button)).left + 1);
+});

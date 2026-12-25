@@ -9,7 +9,7 @@ import type { Destination } from "@/types/navigation";
 type PanelHeaderProps = ComponentPropsWithRef<"header"> & {
 	/** Trailing link with an arrow, such as { href: "/posts", children: "All posts" }. */
 	link?: Destination & { children: ReactNode };
-	/** Short context after the children, such as a period or a count. Pass only the Heading as children with it. */
+	/** Short context after the children, such as a period or a count. It stays beside the title, and controls among the children still end the row. */
 	subtitle?: ReactNode;
 };
 
@@ -18,6 +18,7 @@ type PanelHeaderProps = ComponentPropsWithRef<"header"> & {
  *
  * @use The title of a Panel, with a link or a small control at its end.
  * @instead ChatHeader in a Chat.
+ * @tip Put the Segmented or Select that changes the panel in here, after the Heading.
  */
 const PanelHeader = ({ children, className, link, subtitle, ...props }: PanelHeaderProps): ReactElement => (
 	<header {...props} className={classes("baui-panel-header", className)}>

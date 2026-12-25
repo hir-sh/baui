@@ -9,6 +9,8 @@ import { filled } from "@/shared/content";
 import type { Navigation } from "@/types/navigation";
 
 type SidebarProps = Navigation & {
+	/** Also names the drawer of phones: with the id "pages" it is "pages-panel", for a button that opens it. */
+	id?: string | undefined;
 	/** Names the menu button, such as "Menu". It opens the drawer on phones and shows or hides the labels on wider screens. */
 	menuLabel: string;
 	/** Names the button that closes the drawer on phones, such as "Close menu". */
@@ -44,6 +46,11 @@ const menu = "M4 7h16M4 12h16M4 17h16";
 // A page that sets the state without a handler decides alone.
 const isFree = (collapsed: Collapsed | undefined, onChange: SidebarProps["onCollapsedChange"]) =>
 	collapsed === undefined || onChange !== undefined;
+
+const usePanelId = (id: string | undefined) => {
+	const generatedId = useId();
+	return `${id ?? generatedId}-panel`;
+};
 
 interface ToggleProps {
 	label: string;
@@ -105,16 +112,16 @@ const Sidebar = ({
 	variant,
 	...props
 }: SidebarProps) => {
-	const id = useId();
+	const panelId = usePanelId(props.id);
 	const [rail, change] = useControlled<boolean, Collapsed>(collapsed, () => defaultCollapsed, onCollapsedChange);
 	const free = isFree(collapsed, onCollapsedChange);
 	return (
 		<nav {...props} className={classes("baui-sidebar", className)} data-collapsed={rail} data-variant={variant}>
-			<IconButton aria-label={menuLabel} className="baui-sidebar-open" popoverTarget={`${id}-panel`}>
+			<IconButton aria-label={menuLabel} className="baui-sidebar-open" popoverTarget={panelId}>
 				{glyph(menu)}
 			</IconButton>
 			<SidebarPanel
-				id={`${id}-panel`}
+				id={panelId}
 				rail={rail}
 				onExpand={(panel) => {
 					if (free) {
@@ -127,11 +134,11 @@ const Sidebar = ({
 				<div className="baui-sidebar-head">
 					{filled(brand) && <div className="baui-sidebar-brand">{brand}</div>}
 					{filled(actions) && <div className="baui-sidebar-actions">{actions}</div>}
-					{free && <Toggle label={menuLabel} list={`${id}-list`} rail={rail} onChange={change} />}
+					{free && <Toggle label={menuLabel} list={`${panelId}-list`} rail={rail} onChange={change} />}
 					<IconButton
 						aria-label={closeLabel}
 						className="baui-sidebar-close"
-						popoverTarget={`${id}-panel`}
+						popoverTarget={panelId}
 						popoverTargetAction="hide"
 						variant="quiet"
 					>
@@ -139,7 +146,7 @@ const Sidebar = ({
 					</IconButton>
 				</div>
 				{filled(search) && <div className="baui-sidebar-search">{search}</div>}
-				<ul className="baui-sidebar-list baui-scroll-fade" id={`${id}-list`}>
+				<ul className="baui-sidebar-list baui-scroll-fade" id={`${panelId}-list`}>
 					{children}
 				</ul>
 				{filled(footer) && <div className="baui-sidebar-footer">{footer}</div>}

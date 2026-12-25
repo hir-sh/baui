@@ -68,6 +68,21 @@
 	}
 }
 
+.baui-navbar-more {
+	display: contents;
+}
+
+/* What opens a drawer is a button and looks like the links beside it. */
+button.baui-navbar-link {
+	background: none;
+	border: 0;
+
+	/* Its three dots are as heavy as the icons beside them. */
+	& svg {
+		stroke-width: 3.6;
+	}
+}
+
 /* Links in the dock share its width and sit close together. A count needs room beside its label, so with counts they
    take their own width. */
 @container baui-dock (width >= 0) {
@@ -126,7 +141,7 @@
 	}
 
 	/* A label with a count may need more than half the dock. Two columns that fit their links still keep two rows. */
-	.baui-navbar .baui-navbar-links:has(.baui-navbar-count) {
+	.baui-navbar .baui-navbar-links:has(.baui-navbar-count):where(:not(:has(> .baui-navbar-more))) {
 		display: grid;
 		grid-template-columns: auto auto;
 	}
@@ -150,6 +165,37 @@
 	@media (height >= 32rem) {
 		.baui-navbar-link:where(:has(> [aria-hidden])) {
 			flex: 1 0 var(--baui-target);
+		}
+	}
+}
+
+/* A button at the end is the way to every other page, so it stays in view. In large text the links beside it keep one row
+   and their whole labels, and scroll sideways under it. */
+@container baui-dock (width >= 0) {
+	.baui-navbar-links:has(> .baui-navbar-more) {
+		flex-wrap: nowrap;
+		scroll-padding-inline-end: var(--baui-dock-link);
+
+		& > * {
+			flex: 1 0 var(--baui-target);
+			min-inline-size: max-content;
+		}
+	}
+
+	.baui-navbar-more {
+		position: sticky;
+		inset-inline-end: 0;
+		display: flex;
+		background: var(--baui-panel);
+
+		/* The padding of the dock hides what scrolls past, too. */
+		&::after {
+			position: absolute;
+			inset-block: 0;
+			inset-inline-start: 100%;
+			inline-size: var(--baui-space-7);
+			content: "";
+			background: var(--baui-panel);
 		}
 	}
 }

@@ -7,8 +7,9 @@ type MetricGridProps = ComponentPropsWithRef<"section"> & { compareLabel: string
 /**
  * Pass Metric children and a localized comparison label. Label the scrollable group with aria-label.
  *
- * @use Two to four Metrics in one row.
- * @instead Bento to mix numbers with other tiles.
+ * @use Two to four numbers that matter equally, such as the key figures of a report.
+ * @instead Bento for a start page, where one number leads and the tiles differ.
+ * @tip Leave most of them white with `tone="neutral"`, because four tints in a row look like a template.
  */
 const MetricGrid = ({ className, compareLabel, dir, hidden, id, lang, tabIndex = 0, ...props }: MetricGridProps) => {
 	const generatedId = useId();

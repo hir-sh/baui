@@ -121,6 +121,20 @@
 		letter-spacing: var(--baui-metric-tracking);
 	}
 
+	/* In a tile as tall as its neighbors the number stands at the foot, so the room above it looks meant. */
+	:where(.baui-bento-item) > & > :where(div:not(:has(img, .baui-metric-chart))) {
+		display: flex;
+		flex-direction: column;
+
+		& > dt {
+			margin-block-end: var(--baui-metric-before);
+		}
+
+		& > dd:first-of-type {
+			margin-block-start: auto;
+		}
+	}
+
 	& :is(dt, dd) {
 		margin-inline-end: var(--baui-art-lane, 0);
 	}

@@ -6,6 +6,7 @@ import { createElement as h } from "react";
 import Button from "@/components/actions/Button";
 import Dialog from "@/components/feedback/Dialog";
 import Toast from "@/components/feedback/Toast";
+import ActionBar from "@/components/layout/ActionBar";
 import Navbar from "@/components/navigation/Navbar";
 import NavbarLink from "@/components/navigation/NavbarLink";
 import Sidebar from "@/components/navigation/Sidebar";
@@ -79,4 +80,53 @@ test("beside a sidebar a Navbar is the dock of phones, and wider screens go with
 		await expect(page.getByRole("navigation", { name: "Every day" })).toBeVisible({ visible: shown });
 		await expect(page.getByText("Orders today")).toBeVisible();
 	}
+});
+
+const names = { "aria-label": "Shop", closeLabel: "Close menu", id: "pages", menuLabel: "Menu" };
+const sidebar = h(Sidebar, { ...names, key: "pages" }, h(SidebarLink, { href: "#reports" }, "Reports"));
+const dock = h(
+	Navbar,
+	{ "aria-label": "Every day", key: "dock", more: { label: "More", target: "pages-panel" } },
+	h(NavbarLink, { active: true, href: "#home" }, "Home"),
+);
+
+test("a button in the dock opens the drawer, and the page starts at the top without a menu button", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	await openUI(page, h(Shell, null, sidebar, h("p", null, "Orders today"), dock), colorScheme);
+	await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
+	const shell = await bounds(page.locator(".baui-shell"));
+	expect((await bounds(page.getByText("Orders today"))).top - shell.top).toBeLessThanOrEqual(24);
+	const more = page.getByRole("button", { name: "More" });
+	const home = await bounds(page.getByRole("link", { name: "Home" }));
+	expect((await bounds(more)).height).toBeCloseTo(home.height, 0);
+	await more.click();
+	await expect(page.getByRole("link", { name: "Reports" })).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(page.getByRole("link", { name: "Reports" })).toBeHidden();
+	await expect(more).toBeFocused();
+});
+
+test("the menu button stays while an action bar takes the place of the dock", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	const bar = h(ActionBar, { key: "bar" }, h(Button, { variant: "primary" }, "Mark as packed"));
+	await openUI(page, h(Shell, null, sidebar, h("p", { key: "text" }, "Olive tree"), bar, dock), colorScheme);
+	await expect(page.getByRole("button", { name: "More" })).toBeHidden();
+	await page.getByRole("button", { name: "Menu" }).click();
+	await expect(page.getByRole("link", { name: "Reports" })).toBeVisible();
+});
+
+test("beside a dock with a button for the drawer a header keeps the edges of the page", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	const header = h("header", { key: "header" }, "Fernway");
+	await openUI(page, h(Shell, null, sidebar, header, h("p", { key: "text" }, "Orders today"), dock), colorScheme);
+	const text = await bounds(page.getByText("Orders today"));
+	const top = await bounds(page.getByText("Fernway", { exact: true }));
+	expect(top.left).toBeCloseTo(text.left, 0);
+	expect(top.right).toBeCloseTo(text.right, 0);
 });
