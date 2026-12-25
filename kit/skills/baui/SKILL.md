@@ -1,92 +1,82 @@
 ---
 name: baui
-description: Build or review React screens with the BAUI component library (@hir-sh/baui) in its Forma style, such as admin dashboards, record tables, forms and settings pages. Use whenever code imports @hir-sh/baui or a UI task runs in a project that has it installed.
+description: Design and build React screens with the BAUI component library (@hir-sh/baui), such as dashboards, admin panels, record tables, inboxes, settings and landing pages. Use whenever code imports @hir-sh/baui, or a page, screen or UI task runs in a project that has it installed.
 ---
 
-# Build Forma screens with BAUI
+# Build screens with BAUI
 
-BAUI components carry the Forma look: spacing, type, corners, color and responsive behavior. Compose them and leave their styling alone. If a screen needs CSS beyond the setup below, the composition is usually wrong.
+The components already look right: spacing, type, corners, colors, dark mode and phones are done. Your work is to decide **what people need here, what comes first and which component says it best**. If you are about to write CSS, look for the component first.
 
 ## Set up once
 
-1. Import `@hir-sh/baui/styles.css` once in the entry file, before app CSS.
-2. Load the font, or text falls back to the system font: `npm install @fontsource-variable/dm-sans` and `import "@fontsource-variable/dm-sans";` in the entry file.
-3. Wrap the app in `<Theme lang="en">` and every page in a `Shell`. Add `mode="dark"` for dark and `dir="rtl"` for right-to-left. The page then fills the window on the theme's canvas. The only CSS of your own is `body { margin: 0; }`.
+1. `npm install lucide-react @fontsource-variable/dm-sans`. The first has the icons, the second the font. Without the font, everything looks wrong.
+2. In the entry file, before the app's own CSS:
+    ```ts
+    import "@fontsource-variable/dm-sans";
+    import "@hir-sh/baui/styles.css";
+    ```
+3. Add `body { margin: 0; }` and put `Theme` around the app. Every page is one `Shell` right inside it, and then fills the window:
+    ```tsx
+    createRoot(document.getElementById("root")!).render(
+    	<Theme lang="en">
+    		<App />
+    	</Theme>,
+    );
+    ```
+    `mode="dark"` turns on dark mode, `dir="rtl"` mirrors the page.
 
-## Compose the page
+## Start from a page, not from nothing
 
-```tsx
-<Theme lang="en">
-	<Shell>
-		<header>{/* optional: Cluster justify="between" with brand, Navbar and account actions */}</header>
-		<main>
-			<Stack>
-				<Cluster justify="between">{/* Heading level={1} + period Select + one primary action */}</Cluster>
-				<Dashboard>{/* MetricGrid, a wide Panel, a narrow Panel, then fullWidth Panels */}</Dashboard>
-			</Stack>
-		</main>
-	</Shell>
-</Theme>
-```
+Print the recipe that is closest with `npx --no-install baui-catalog recipe <name>`, copy it and change the content. It takes several names, such as `recipe detail frame`. Each one is a finished page in the right look.
 
-Order the page by the question it answers: context (title, period), the answer (a few key numbers), the explanation (one chart and a supporting list), the evidence (records), then work (forms). Put each section in a `Panel` with a `PanelHeader` that starts with a `Heading`.
+| People come to...                             | Recipe     | What it shows                                                                     |
+| --------------------------------------------- | ---------- | --------------------------------------------------------------------------------- |
+| see how things are and what needs doing       | `overview` | A `Bento` of tiles: what to do first, one large chart, a few numbers, latest rows |
+| find and compare many records                 | `records`  | Search and filters above a `DataGrid`, with an empty state                        |
+| work through a list, one item at a time       | `detail`   | `SplitLayout`: the list, and the open item with its actions, facts and history    |
+| read and answer messages                      | `inbox`    | `InboxLayout`: the conversations, the open one, who it is with                    |
+| change how something works                    | `settings` | One panel per topic, fields with one save button, switches that apply at once     |
+| understand a product they have never heard of | `landing`  | A large title, the product itself, how it works, a voice, prices, questions       |
+| choose a plan                                 | `pricing`  | The voice, prices and questions of the landing page                               |
 
-## Choose the component
+The app pages import `frame`, the sidebar and the phone dock around each of them, and `landing` imports `pricing`. Print and copy those too. Keep the frame even if the task names a single screen: the name of the place, the three to five other pages people of this team need, and the count of what waits there. Without it a screen looks unfinished. `landing` has a `Navbar` in its header instead of the sidebar. If a page mixes two kinds, start from the one people came for.
 
-| Job                                                   | Use                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Page frame and gutters                                | `Theme` > `Shell` > `main`                                                                                                                                                                                                                                                                                                                                                                             |
-| Vertical rhythm, rows of actions, equal columns       | `Stack`, `Cluster`, `Grid`. They own the gaps.                                                                                                                                                                                                                                                                                                                                                         |
-| A list beside the item that is open                   | `SplitLayout` with a `list` and the item as children. Set `open` while the address names an item, and pass the way back as `back={{ href, children }}`. Phones show one of the two. Collapse the `Sidebar` to its icons on such pages.                                                                                                                                                                 |
-| What people do on a page                              | `ActionBar` beside the page's `Heading`, with one primary `Button`. On phones it holds on to the bottom of the screen in place of the dock.                                                                                                                                                                                                                                                            |
-| Wide panel beside a narrow one                        | `Dashboard`. `MetricGrid` and `fullWidth` panels span both columns.                                                                                                                                                                                                                                                                                                                                    |
-| Tiles of different sizes on an overview               | `Bento` of `BentoItem`s. Let `columns` add up to 12 per row, put a tall tile (`rows={2}`) before the low ones beside it, and give small pairs `narrow="half"`. Each item holds one `Tile`, `Panel` or `Metric`.                                                                                                                                                                                        |
-| One thing to see or do, with a large picture          | `Tile` with `title`, `description`, `image` and a `tone`. The whole tile is a link with `href`, or a toggle button with `pressed` for ticking off a list.                                                                                                                                                                                                                                              |
-| A section of the page                                 | `Panel` with `aria-labelledby`, `PanelHeader` with `Heading` then a quiet `Link` or a `Cluster`                                                                                                                                                                                                                                                                                                        |
-| Key numbers                                           | `MetricGrid` of up to four `Metric`s, tones lavender, mint, peach, blue, each with a written trend                                                                                                                                                                                                                                                                                                     |
-| Trend over time                                       | `Chart` with a written `summary`, a dotted comparison, a `limit` for a goal and `null` for missing days. It works out its scale.                                                                                                                                                                                                                                                                       |
-| Records                                               | `DataTable compact` with `data-cell` markers, `Badge` for status, `Pagination`, `EmptyState` when nothing matches                                                                                                                                                                                                                                                                                      |
-| Records to sort or page                               | `DataGrid` with one `columns` entry per column and a `slot` for its place on phones. A column with `rowSelect` and without a slot comes first and holds a `Checkbox` per row. Filter `rows` yourself, for example with `FilterBar`                                                                                                                                                                     |
-| Facts about one record                                | `DescriptionList`, such as an order summary                                                                                                                                                                                                                                                                                                                                                            |
-| Views of one record                                   | `Tabs`. Not for pages (`Navbar`) or for choosing a value (`Segmented`).                                                                                                                                                                                                                                                                                                                                |
-| Ranked items with photos                              | `ProductList` of `Product`                                                                                                                                                                                                                                                                                                                                                                             |
-| Labeled inputs                                        | `Field` render prop around `Input`, `Textarea`, `Select` or `FileUpload`                                                                                                                                                                                                                                                                                                                               |
-| Settings that apply at once                           | `Switch`. One of several: `Segmented` with `Radio`. Filters: `FilterBar`.                                                                                                                                                                                                                                                                                                                              |
-| Actions                                               | `Button` and `IconButton`; `Link` for navigation. One `variant="primary"` per area, `secondary` for reset or cancel, `quiet` for "View all".                                                                                                                                                                                                                                                           |
-| Row actions                                           | `Menu` behind an `IconButton`                                                                                                                                                                                                                                                                                                                                                                          |
-| Conversations                                         | `Inbox` of `InboxThread` with `count`, `status` and, for actions on several, `selection`. The open one is a `Chat` with `ChatHeader`, `ChatLog` and `ChatComposer`. `InboxLayout` puts the list, the chat and the details side by side, and shows one at a time on phones. In a long `ChatLog`, `latestLabel` adds a button back to the newest message. A `ChatMessage` with `draft` waits to be sent. |
-| Feedback                                              | One `Toast` with a `createToasts()` store for results such as "Saved", shown from any code; `Status` for polite updates in place; `Alert` for urgent errors, or with `tone="info"` or `"success"` for a banner that can wait; `Skeleton` while loading                                                                                                                                                 |
-| Overlays and extra detail                             | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Disclosure`                                                                                                                                                                                                                                                                                                                                                 |
-| Text                                                  | `Heading` (`level={1}` once per page), `Text` (`tone="muted"`, `tabular` for numbers)                                                                                                                                                                                                                                                                                                                  |
-| Several series, or parts of a total over time         | `Chart` with `series`, and `variant="bar" stacked` for the parts. `ChartLegend` puts the names in a panel header instead of `legend`.                                                                                                                                                                                                                                                                  |
-| Pick from a list                                      | `Select` for a short list. `Combobox` to find a listed entry by name, such as a customer or several labels; it submits ids. `Suggestions` when other text is fine too.                                                                                                                                                                                                                                 |
-| Shares of one total                                   | `Breakdown` with `items`, as a bar, or `variant="ring"` for two to six parts. It lists every amount and share.                                                                                                                                                                                                                                                                                         |
-| When most happens, such as orders by weekday and hour | `Heatmap` with the hours as `columns` and a row of `values` per weekday. Give each row a short `tickLabel` for phones.                                                                                                                                                                                                                                                                                 |
-| A small trend in a tile, list or table                | `Sparkline` with a written `label`, beside the current value. In a tile, pass it to `Metric` as `chart`.                                                                                                                                                                                                                                                                                               |
-| A ranking, such as best products or countries         | `Breakdown` with `variant="ranked"`: five to ten `items` sorted from high to low, each with a bar and, where it helps, a picture in `media`                                                                                                                                                                                                                                                            |
+## Know which component fits
 
-List every component with `npx --no-install baui-catalog index`. Read one with `npx --no-install baui-catalog show Name`, which prints when to use it, what to use instead, its props and an example. Do not read `dist` declarations or `catalog.json` whole.
+Read [the index](references/components.md) once. It says in one line when to use each component. Then run `npx --no-install baui-catalog show Name Other` with the names of all you use. It prints when another fits better, how to use it well, its props and an example. Do not read the declarations or `catalog.json`.
 
-## Keep it Forma
+The choices that decide most about how a page feels:
 
-- **Color:** add none. Panels stay neutral. Color comes only from `Metric` tones, `Chart` series and `Badge` tones. No custom backgrounds, borders, gradients, shadows or colored text.
-- **Hierarchy:** one page title, one filled primary action per area, section headings in panels, numbers larger than their labels.
-- **Spacing:** let `Stack`, `Cluster`, `Grid` and `Dashboard` set gaps. No margins, no wrapper divs for spacing, no panel inside a panel.
-- **Density:** on an overview show at most four metrics, one chart, about four list items and four to eight table rows. Link to the full list with a quiet "View all".
-- **Data:** format numbers, money and dates with `Intl`. Write status as a word in a `Badge`. Write trends with direction and period, such as "Up 12% from last month".
-- **Names:** label panels with `aria-labelledby`, and `MetricGrid`, `DataTable` and icon buttons with `aria-label`. Pass all visible copy and names in the user's language.
-- **States:** plan empty, loading and error states with `EmptyState`, `Skeleton` and `Field` `error`.
+- **Buttons.** Always write the `variant`, because a `Button` without one is `primary`. `primary` is dark and says "this is the next step". Use it once on a page, and once more in a dialog or a tile that has a step of its own. `secondary` is the choice beside it, and the same step in many rows. `quiet` has no fill, so it is only for extras in panel headers and rows. `danger` is for the button in a `Dialog` that really deletes, never for the one that opens it. Something that goes to another page is a `Link` with the same `variant`.
+- **Showing things.** One number with its change: `Metric`. A number that needs a picture or a step: `Tile`. Things to open: `List`. Things to compare: `DataGrid`, or `DataTable` for a few rows. Facts about one thing: `DescriptionList`. Over time: `Chart`. Parts of a whole or a ranking: `Breakdown`.
+- **Choosing.** Two to four views: `Segmented`. On or off, at once: `Switch`. Up to about fifteen known values: `Select`. More, or people type: `Combobox`. Quick filters: `ChipGroup`.
+- **Opening more.** Stay on the page whenever you can. `Disclosure` for details, `Popover` for a small extra, `Drawer` for a longer form, `Dialog` only for a question that must be answered.
+- **Saying what happened.** `Toast` after an action, with Undo. `Status` beside a form. `Alert` only for something that has to stay in view. `Badge` for the state of one row. A number of waiting things is a `count` in the sidebar or a tile, not an `Alert`.
+- **Finding the way.** An app: `Sidebar`. A website: `Navbar`. Parts of one record: `Tabs`.
 
-## Work in this order
+## Make it look right
 
-1. Start from the closest recipe: `npx --no-install baui-catalog recipe overview`, `records`, `settings`, `landing` or `pricing`. Keep its structure and replace the data.
-2. Look up only the components you use with `npx --no-install baui-catalog show Name`.
-3. Run the build until it passes.
-4. Review before finishing. Read [the review list](references/review.md). If you can take screenshots, check 1440 and 390 px widths against it and fix what differs.
+1. **Give it room.** Few things, large, with space around them. When you hesitate between more and less, take less and link to the rest.
+2. **One thing leads.** Every screen has one element that is clearly the largest: the title of a landing page, the main chart of an overview, the open item of a list.
+3. **Vary the tiles.** In a `Bento` one tile is large and tall, the others are smaller, and two or three have a `tone`. Four equal boxes in a row look like a template. Let every row add up to 12 columns.
+4. **Color sits in tiles, pictures and data.** Give a tile a `tone` that fits its topic and leave most tiles white. Two tinted tiles next to each other have different tones. Never color text, borders or buttons.
+5. **Show the subject.** Photos and cutouts in `Tile`, `ListItem` and `ProductList` if the project has them. If not: `Avatar` for people, `IconTile` for things, `Sparkline` and `Chart` for numbers. On a landing page build a small piece of the product from real components. Never use gray placeholder boxes or links to pictures you did not check.
+6. **Take icons from `lucide-react`.** `<Icon><Package /></Icon>` gives them the right size and line. Never draw paths yourself.
+7. **Fill it with real content.** Names, amounts and dates that could be true and agree with each other: the total is the sum of the rows, the badge counts what the list shows.
 
-## References
+## Make it work well
 
-- [Design rules](references/design.md): page anatomy, hierarchy, spacing, color, density, states, dark mode and RTL. Read it for a new kind of screen.
-- [Review list](references/review.md): do and don't, and the final check.
-- [Component index](references/components.md): every export by category, generated from the package.
-- Recipes: [overview](references/overview.tsx), [records](references/records.tsx), [settings](references/settings.tsx), [landing](references/landing.tsx), [pricing](references/pricing.tsx).
+- **Every control does something.** Filters filter, tabs switch, buttons change the page. Leave out what you cannot build.
+- **Answer at once.** Change the page first, then say it in a `Toast` with Undo. Ask before only when there is no way back.
+- **Keep the address.** What is open belongs in the URL, so the back button, links and reloads work.
+- **Plan the other states.** Nothing there yet, nothing found, loading, failed, a very long name, zero.
+- **Think of the phone first.** One column, the main step in reach of the thumb. The components do the rest if you add no widths of your own.
+- **Write like a person.** Short words that say what happens: "Mark as packed", "Nobody by that name". Sentence case, no exclamation marks, no filler such as "Manage your orders efficiently".
+
+## Finish
+
+1. Run the build until it passes.
+2. Go through [the review list](references/review.md) and fix what it finds.
+3. If you can take screenshots, look at 1440 and 390 px and compare with the recipe.
+
+[Design rules](references/design.md) has the details: how to lay out each kind of page, charts, tables, forms, states, languages and accessibility. Read the part about the page you build.

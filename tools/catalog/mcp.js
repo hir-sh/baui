@@ -29,7 +29,7 @@ const tools = [
 	{
 		name: "baui_recipe",
 		description:
-			"A complete BAUI page in TSX to start from: overview (metrics, chart, lists), records (filters, table, paging), settings (fields, switches, save) and landing (a page for people who do not know the product). landing imports pricing (a voice, prices and questions), so read that one, too.",
+			"A complete BAUI page in TSX to start from: overview (what to do first, a chart, numbers, latest rows), records (search, filters, grid), detail (a list beside the open item), inbox (conversations), settings (fields, switches) and landing (a page for people who do not know the product). The app pages import frame (the sidebar and the phone dock), and landing imports pricing, so read those too.",
 		inputSchema: {
 			type: "object",
 			properties: { name: { type: "string", enum: recipeNames } },

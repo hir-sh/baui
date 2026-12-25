@@ -5,7 +5,7 @@ import { fileURLToPath, URL } from "node:url";
 // The package root when installed, the repository root in a checkout.
 const home = fileURLToPath(new URL("../../", import.meta.url));
 
-export const recipeNames = ["overview", "records", "settings", "landing", "pricing"];
+export const recipeNames = ["frame", "overview", "records", "detail", "inbox", "settings", "landing", "pricing"];
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 

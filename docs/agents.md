@@ -2,7 +2,7 @@
 
 This page covers coding agents that build screens with the published package in someone else's app. Agents that work on this repository follow [AGENTS.md](../AGENTS.md) instead.
 
-The goal is a screen that looks like the Forma references in `ref/` on the first try, for the fewest tokens.
+The goal is a page that looks as if a good designer had made it with this library, on the first try and for few tokens. It has to work well for the people who use it, too.
 
 ## What agents read on their own
 
@@ -26,7 +26,7 @@ Other findings that shaped the design:
 
 ## Design
 
-1. The package ships `AGENTS.md`, `llms.txt` and a skill folder `skills/baui/`. `SKILL.md` stays short. It holds setup, page composition, the component choice by job and the Forma rules. Design rules, a review checklist and typechecked page recipes load on demand.
+1. The package ships `AGENTS.md`, `llms.txt` and a skill folder `skills/baui/`. `SKILL.md` stays short. It holds the setup, which recipe to start from, which component fits which job, and what makes a page look and work well. Design rules for each kind of page, a review list and the recipes load on demand.
 2. One command, `npx --no-install baui-catalog init`, copies the skill into `.claude/skills/baui` and `.agents/skills/baui`. It writes a short managed block into the project's `AGENTS.md`, and into `CLAUDE.md` when that exists. Agents then find the skill without a prompt, and the block stays current on every run.
 3. The catalog command prints compact Markdown instead of JSON. An index groups components by category, and `show <Name>` prints props, valid combinations and one example from a recipe. Generated text comes from `api/catalog.json` and the source tree, never from copied prop lists. What a component is for stands in its own comment: `@use` says when to use it, `@instead` names another component and when that one fits better, and `@tip` says how to use it well. A test fails when a component has no `@use`, or when an `@instead` names one that does not exist.
 4. The MCP server offers the same content as tools for every client. Claude Code also gets resources, a prompt and server instructions.
@@ -40,15 +40,15 @@ Other findings that shaped the design:
 | generated                   | `references/components.md` | `baui-catalog index` writes it while packing, and `init` writes it again in the project.                                     |
 | `tools/catalog/*.js`        | `tools/catalog/`           | Plain JavaScript, because Node does not strip types inside `node_modules`. The `.d.ts` files only serve the tests.           |
 
-The recipes are checked like source: they typecheck, pass lint, render in a unit test and import only exported components. Change a recipe when a component's API changes, then rerun the eval.
+Agents follow the recipes closely, so a page is rarely better than the recipe it started from. That is why the recipes are checked like source: they typecheck, pass lint, import only exported components, and `e2e/design/starters.spec.ts` opens each one in every browser profile and runs axe. It also does the main task of `detail`, `inbox` and `records`: pack an order, send an answer, search. Storybook shows them under Layout/Shell. Change a recipe when a component's API changes, then rerun the eval.
 
-| Command                                         | Prints                                                                                                      |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `npx --no-install baui-catalog init`            | Installs the skill and the managed block. `--skills-only` skips the block.                                  |
-| `npx --no-install baui-catalog index`           | Every component by category, with one line on when to use it, about 2,300 tokens.                           |
-| `npx --no-install baui-catalog show Panel`      | When to use it, what instead, props, valid combinations and an example.                                     |
-| `npx --no-install baui-catalog recipe overview` | A complete page. Also `records`, `settings` and `landing`. `pricing` holds sections that `landing` imports. |
-| `npx --no-install baui-catalog --mcp`           | The MCP server. Older JSON lookups such as `baui-catalog Button onClick` still work.                        |
+| Command                                         | Prints                                                                                                          |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `npx --no-install baui-catalog init`            | Installs the skill and the managed block. `--skills-only` skips the block.                                      |
+| `npx --no-install baui-catalog index`           | Every component by category, with one line on when to use it, about 2,300 tokens.                               |
+| `npx --no-install baui-catalog show Panel`      | When to use it, what instead, props, valid combinations and an example. `show` and `recipe` take several names. |
+| `npx --no-install baui-catalog recipe overview` | A complete page. Also `records`, `detail`, `inbox`, `settings` and `landing`.                                   |
+| `npx --no-install baui-catalog --mcp`           | The MCP server. Older JSON lookups such as `baui-catalog Button onClick` still work.                            |
 
 The words `init`, `index`, `show` and `recipe` now start commands, so the older keyword search no longer runs for them. A test keeps exports from taking those names.
 
@@ -62,61 +62,45 @@ For each run it records:
 - the type check and the production build;
 - axe violations, horizontal overflow and console errors at 1440 × 900 and 390 × 844, with full-page screenshots;
 - how much of the markup uses package components, plus custom CSS lines, inline styles and color literals;
-- with `--judge`, a score from a second model that compares the screenshots with the references against [the rubric](../tools/agents/rubric.md).
+- with `--judge`, a score from a second model that compares the screenshots with the pictures in `docs/images` against [the rubric](../tools/agents/rubric.md).
 
-Run one condition at a time, since each run builds an app and starts a browser.
+Each task is a run of its own with a folder of its own, so several can run at the same time.
 
 ```sh
 pnpm run release:pack
-pnpm run agents:eval --label baseline --tarball reports/package/hir-sh-baui-1.1.15.tgz --judge
-pnpm run agents:eval --compare baseline --compare kit
+pnpm run agents:eval --label kit --tarball reports/package/hir-sh-baui-2.42.0.tgz --setup "npx --no-install baui-catalog init" --judge
+pnpm run agents:eval --compare before --compare kit
 ```
 
-Results go to `reports/agents/<label>/<task>/`. Each run takes about five minutes and costs about $0.25 with the default model. One run per task and condition is noisy, so treat a single point of difference as noise.
+Results go to `reports/agents/<label>/<task>/`. Each run takes about five minutes and costs about $0.50 with the default model. One run per task and condition is noisy, so treat one or two points of difference as noise.
 
-### Vite build note
+## Results
 
-Vite 8 minifies CSS with Lightning CSS for `chrome111`, which lowers `light-dark()`. Until 67f2b9f that left every package color invalid in a production build, so the recorded baseline and kit runs set `build.cssTarget` in the eval app for every condition. The theme now redeclares its tokens for lowered builds, and `tools/package/lightning.ts` checks them at pack time. The eval app and the skill therefore keep Vite's defaults.
+December 2026, model `claude-sonnet-5-6` for agent and judge. One agent built each page once. The judge then scored every page three times with the seven criteria of the rubric, without knowing which run it came from. The table shows the averages out of 35. "Before" is the package without usage notes, landing page parts and the new recipes.
 
-## Baseline
+| Task      | Asks for                                  | Before | With the kit | Cost before | Cost with the kit |
+| --------- | ----------------------------------------- | ------ | ------------ | ----------- | ----------------- |
+| `orders`  | The start page of a store's admin         | 20.7   | 27.3         | $0.30       | $0.47             |
+| `landing` | A landing page with prices and a trial    | 21.7   | 28.3         | $0.53       | $0.51             |
+| `inbox`   | An inbox with replies and customer facts  | 25.7   | 26.3         | $0.40       | $0.54             |
+| `courses` | Courses, bookings and check-in, no recipe | 20.7   | 24.7         | $0.44       | $0.47             |
 
-Package 1.1.15 as published, without any agent guidance. Model `claude-sonnet-5-5` for agent and judge.
+The three scores of a page lay at most two points apart, so the inbox did not measurably improve. It was the best page before, and its layout came from ready components already. After these runs the kit changed once more: three comments in the recipes, and a `Metric` in a tall tile now has its number at the foot. A second run of `orders` and `inbox` with most of these changes scored 28 and 29, judged once. Axe found two regions with the same name in that inbox, which the third comment is about.
 
-| Task     | Turns | Input tokens | Uncached | Output | Cost  | Build | Axe nodes | Package share | Components | Custom CSS | Color literals | Rubric /30 |
-| -------- | ----- | ------------ | -------- | ------ | ----- | ----- | --------- | ------------- | ---------- | ---------- | -------------- | ---------- |
-| orders   | 16    | 275k         | 31k      | 9k     | $0.24 | pass  | 0         | 0.51          | 14         | 0          | 17             | 17         |
-| settings | 9     | 140k         | 19k      | 9k     | $0.18 | pass  | 4         | 0.90          | 19         | 0          | 0              | 21         |
+All eight pages built, without sideways scrolling, findings by axe, color values or inline styles of their own.
 
-- Both agents first looked for a README inside the package, found none and read `catalog.json` with Node one-liners. The orders agent also loaded a general chart skill.
-- Neither page sets the canvas color, so the panels sit on white instead of the gray Forma canvas.
-- On a phone the orders table keeps every column. Status badges wrap one letter per line.
-- The settings page has no `main` landmark, and its save action floats between two panels.
+What the pages taught, and what changed because of it:
 
-| Orders                                                  | Settings                                                    |
-| ------------------------------------------------------- | ----------------------------------------------------------- |
-| ![Orders, desktop](agents/baseline-orders-desktop.webp) | ![Settings, desktop](agents/baseline-settings-desktop.webp) |
-| ![Orders, phone](agents/baseline-orders-phone.webp)     | ![Settings, phone](agents/baseline-settings-phone.webp)     |
+- **Agents copy the closest recipe, down to its comments.** The dashboard stayed a row of four equal tiles until the overview recipe itself held four numbers in different places. A rule in the text alone did not change that.
+- **They build only what the task names.** Asked for one screen, they left out the navigation and the thing to do first. The skill now asks for both.
+- **They cannot see the page.** What can go wrong in a layout has to be impossible or stand in the review list. So a centered `Stack` widens forms and centers badges by itself.
+- **They look up many components at once.** `show` and `recipe` take several names, because shell loops need an approval that headless runs do not get.
 
-## With the kit
+The judge still marks down initials where a real product would have photos, one-line footers and a missing search in the inbox.
 
-The package with the kit, installed with `npx --no-install baui-catalog init` before the agent starts. Same tasks, model, budget and judge as the baseline. Two runs per task show how much one run varies.
-
-| Task     | Run      | Turns | Input tokens | Uncached | Output | Cost  | Axe nodes | Custom CSS | Color literals | Rubric /30 |
-| -------- | -------- | ----- | ------------ | -------- | ------ | ----- | --------- | ---------- | -------------- | ---------- |
-| orders   | baseline | 16    | 275k         | 31k      | 9k     | $0.24 | 0         | 0          | 17             | 17         |
-| orders   | kit 1    | 9     | 110k         | 18k      | 5k     | $0.13 | 2         | 7          | 0              | 24         |
-| orders   | kit 2    | 9     | 86k          | 17k      | 5k     | $0.13 | 0         | 7          | 0              | 23         |
-| settings | baseline | 9     | 140k         | 19k      | 9k     | $0.18 | 4         | 0          | 0              | 21         |
-| settings | kit 1    | 9     | 81k          | 14k      | 3k     | $0.10 | 0         | 7          | 0              | 25         |
-| settings | kit 2    | 10    | 102k         | 15k      | 5k     | $0.12 | 0         | 7          | 0              | 22         |
-
-- Every kit run loaded the skill first, printed the closest recipe and adapted it. None read declarations or `catalog.json`.
-- On average input tokens fell by 64 % on orders and 35 % on settings, and cost by 40 to 45 %. The rubric rose by 6.5 and 2.5 points.
-- The 7 CSS lines are the canvas setup from the skill. No run added colors or inline styles.
-- Kit 1 found an unlabeled header region in the overview recipe. Kit 2 ran after the recipe wrapped it in `header`.
-- The judge still marks down the stretched narrow panel beside a tall one, the native file and select controls, and the fixed phone navigation, which covers content in a full-page capture.
-
-| Orders                                             | Settings                                               |
-| -------------------------------------------------- | ------------------------------------------------------ |
-| ![Orders, desktop](agents/kit-orders-desktop.webp) | ![Settings, desktop](agents/kit-settings-desktop.webp) |
-| ![Orders, phone](agents/kit-orders-phone.webp)     | ![Settings, phone](agents/kit-settings-phone.webp)     |
+| Task      | Before                                              | With the kit                                           |
+| --------- | --------------------------------------------------- | ------------------------------------------------------ |
+| `orders`  | ![Store admin, before](agents/before-orders.webp)   | ![Store admin, with the kit](agents/kit-orders.webp)   |
+| `landing` | ![Landing page, before](agents/before-landing.webp) | ![Landing page, with the kit](agents/kit-landing.webp) |
+| `inbox`   | ![Inbox, before](agents/before-inbox.webp)          | ![Inbox, with the kit](agents/kit-inbox.webp)          |
+| `courses` | ![Courses, before](agents/before-courses.webp)      | ![Courses, with the kit](agents/kit-courses.webp)      |
