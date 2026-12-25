@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   # Verification runs as parallel jobs: static checks with the package, the browser matrix in
-  # two shards, and mutation testing in eight. The verify job passes only when all of them pass.
+  # three shards, and mutation testing in eight. The verify job passes only when all of them pass.
   static:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     concurrency:
@@ -67,11 +67,11 @@ jobs:
 
   browser:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
-    name: browser ${{ matrix.shard }}/2
+    name: browser ${{ matrix.shard }}/3
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     concurrency:
       group: browser-${{ matrix.shard }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -79,9 +79,9 @@ jobs:
     timeout-minutes: 30
     env:
       HUSKY: "0"
-      # Each shard runs every second spec file and fails unless all of its files ran in all seven profiles.
+      # Each shard runs every third spec file and fails unless all of its files ran in all seven profiles.
       BROWSER_REQUIRE_FULL: "1"
-      BROWSER_SHARD: ${{ matrix.shard }}/2
+      BROWSER_SHARD: ${{ matrix.shard }}/3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
