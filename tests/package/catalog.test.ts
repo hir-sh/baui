@@ -122,3 +122,41 @@ it("keeps only its own comment for a prop that redeclares one from React, and Re
 		["name", sentence],
 	]);
 });
+
+it("leaves native media and keyboard events out of the combinations", () => {
+	const react = join(dist, "node_modules", "@types", "react");
+	mkdirSync(react, { recursive: true });
+	writeFileSync(
+		join(react, "index.d.ts"),
+		`export type KeyboardEventHandler<T> = (event: T) => void;
+		export type ReactEventHandler<T> = (event: T) => void;
+		export type MouseEventHandler<T> = (event: T) => void;
+		export interface Native {
+			id?: string;
+			onClick?: MouseEventHandler<string>;
+			onKeyDown?: KeyboardEventHandler<string>;
+			onLoad?: ReactEventHandler<string>;
+			onPlay?: ReactEventHandler<string>;
+			size?: number;
+			title?: string;
+		}`,
+	);
+	writeFileSync(entry, `export { default as Picker } from './picker.js';`);
+	writeFileSync(
+		join(dist, "picker.d.ts"),
+		`
+			import type { Native } from "./node_modules/@types/react/index.js";
+			type Props =
+				| (Omit<Native, "size" | "onPlay"> & { multiple: true; icon?: never; onPlay?: Native["onPlay"] })
+				| (Omit<Native, "title" | "onPlay"> & { multiple?: false; icon: string; onPlay?: never });
+			declare const Picker: (props: Props) => void;
+			export default Picker;
+		`,
+	);
+	const [picker] = inspectSample(entry).catalog.exports;
+	const variants = picker?.properties.find((prop) => prop.name === "multiple")?.variants;
+	expect(variants?.map((variant) => variant.map((prop) => prop.name).toSorted())).toEqual([
+		["icon", "id", "multiple", "onClick", "onPlay", "title"],
+		["icon", "id", "multiple", "onClick", "onPlay", "size"],
+	]);
+});
