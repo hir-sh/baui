@@ -178,7 +178,7 @@ Run this once in your project after installing BAUI, and commit what it writes:
 npx --no-install baui-catalog init
 ```
 
-It copies the BAUI skill to `.claude/skills` and `.agents/skills`, where coding agents look for skills, and adds a short block to your `AGENTS.md`. From then on an agent finds the guide without being told: which page to start from, which component fits, and how to check the result. Run it again after an update of BAUI.
+It copies the BAUI skill to `.claude/skills` and `.agents/skills`, where coding agents look for skills, and adds a short block to your `AGENTS.md`, and to `CLAUDE.md` if you have one. From then on an agent finds the guide without being told: which page to start from, which component fits, and how to check the result. Run it again after an update of BAUI.
 
 The skill leads agents to these commands. They print short text instead of long declarations:
 

@@ -55,6 +55,9 @@ const parts = (type: ts.Type) => {
 	return all.filter(({ name }, index) => all.findIndex((part) => part.name === name) === index);
 };
 
+const isNative = (prop: ts.Symbol) =>
+	prop.declarations?.every((node) => node.getSourceFile().fileName.includes("/@types/react/")) === true;
+
 const catalogEntry = (item: Api[number], checker: ts.TypeChecker, directory: string) => {
 	const { name, target, type, value } = item;
 	const flags: ts.TypeFormatFlags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias;
@@ -91,7 +94,7 @@ const catalogEntry = (item: Api[number], checker: ts.TypeChecker, directory: str
 					branch
 						.getProperties()
 						.filter((prop) => prop !== shape.getProperty(prop.name))
-						.map((prop) => field(prop, prop.valueDeclaration)),
+						.map((prop) => ({ ...field(prop, prop.valueDeclaration), native: isNative(prop) })),
 				)
 			: [];
 	return {
@@ -102,8 +105,7 @@ const catalogEntry = (item: Api[number], checker: ts.TypeChecker, directory: str
 		signature: value && checker.typeToString(value, undefined, flags),
 		type: type && checker.typeToString(type, undefined, flags),
 		properties: (shape?.getProperties() ?? []).map((prop) => {
-			const native =
-				prop.declarations?.every((node) => node.getSourceFile().fileName.includes("/@types/react/")) === true;
+			const native = isNative(prop);
 			return {
 				...field(prop),
 				native,

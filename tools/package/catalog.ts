@@ -7,10 +7,13 @@ interface Field {
 	description: string;
 }
 
-interface Property extends Field {
+interface Variant extends Field {
 	native: boolean;
+}
+
+interface Property extends Variant {
 	fields: Field[] | undefined;
-	variants: Field[][] | undefined;
+	variants: Variant[][] | undefined;
 }
 
 interface Entry {
@@ -22,6 +25,10 @@ interface Entry {
 	type: string | undefined;
 	properties: Property[];
 }
+
+// Native props also differ in their type between variants, which says nothing about what goes together. This leaves out
+// those with React's generic or keyboard event handler, such as media, load, reset, invalid and select events.
+const isRelevant = ({ native, type }: Variant) => !native || !/^(?:React|Keyboard)EventHandler</u.test(type);
 
 // Reuse identical native declarations while preserving omissions and overridden types.
 export const catalog = (entries: Entry[]) => {
@@ -47,11 +54,6 @@ export const catalog = (entries: Entry[]) => {
 				description,
 			}),
 		);
-		const names = new Set(properties.filter((prop) => !prop.native).map((prop) => prop.name));
-		// Native props also differ in their type between variants. They say nothing about what goes together. This leaves
-		// out media and keyboard events, and the others follow, because one review cannot read the change for all of them.
-		const isRelevant = ({ name, type }: Field) =>
-			names.has(name) || !/^(?:React|Keyboard)EventHandler</u.test(type);
 		const own = properties
 			.filter((prop) => !prop.native)
 			.map(({ description, fields, name, optional, type, variants }) => ({
@@ -60,7 +62,14 @@ export const catalog = (entries: Entry[]) => {
 				type,
 				description,
 				fields,
-				variants: variants?.map((variant) => variant.filter(isRelevant)),
+				variants: variants?.map((variant) =>
+					variant.filter(isRelevant).map((prop) => ({
+						name: prop.name,
+						optional: prop.optional,
+						type: prop.type,
+						description: prop.description,
+					})),
+				),
 			}));
 		return { ...entry, properties: own, native, element };
 	});

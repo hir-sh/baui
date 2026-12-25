@@ -123,7 +123,7 @@ it("keeps only its own comment for a prop that redeclares one from React, and Re
 	]);
 });
 
-it("leaves native media and keyboard events out of the combinations", () => {
+it("leaves native handlers of generic and keyboard events out of the combinations, and keeps those of the component", () => {
 	const react = join(dist, "node_modules", "@types", "react");
 	mkdirSync(react, { recursive: true });
 	writeFileSync(
@@ -135,8 +135,7 @@ it("leaves native media and keyboard events out of the combinations", () => {
 			id?: string;
 			onClick?: MouseEventHandler<string>;
 			onKeyDown?: KeyboardEventHandler<string>;
-			onLoad?: ReactEventHandler<string>;
-			onPlay?: ReactEventHandler<string>;
+			onReset?: ReactEventHandler<string>;
 			size?: number;
 			title?: string;
 		}`,
@@ -145,10 +144,10 @@ it("leaves native media and keyboard events out of the combinations", () => {
 	writeFileSync(
 		join(dist, "picker.d.ts"),
 		`
-			import type { Native } from "./node_modules/@types/react/index.js";
+			import type { Native, ReactEventHandler } from "./node_modules/@types/react/index.js";
 			type Props =
-				| (Omit<Native, "size" | "onPlay"> & { multiple: true; icon?: never; onPlay?: Native["onPlay"] })
-				| (Omit<Native, "title" | "onPlay"> & { multiple?: false; icon: string; onPlay?: never });
+				| (Omit<Native, "size"> & { multiple: true; onOpen?: ReactEventHandler<string> })
+				| (Omit<Native, "title"> & { multiple?: false });
 			declare const Picker: (props: Props) => void;
 			export default Picker;
 		`,
@@ -156,7 +155,8 @@ it("leaves native media and keyboard events out of the combinations", () => {
 	const [picker] = inspectSample(entry).catalog.exports;
 	const variants = picker?.properties.find((prop) => prop.name === "multiple")?.variants;
 	expect(variants?.map((variant) => variant.map((prop) => prop.name).toSorted())).toEqual([
-		["icon", "id", "multiple", "onClick", "onPlay", "title"],
-		["icon", "id", "multiple", "onClick", "onPlay", "size"],
+		["id", "multiple", "onClick", "onOpen", "title"],
+		["id", "multiple", "onClick", "size"],
 	]);
+	expect(Object.keys(variants?.[0]?.[0] ?? {})).toEqual(["name", "optional", "type", "description"]);
 });
