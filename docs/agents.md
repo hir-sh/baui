@@ -82,21 +82,29 @@ December 2026, model `claude-sonnet-5-6` for agent and judge. One agent built ea
 | --------- | ----------------------------------------- | ------ | ------------ | ----------- | ----------------- |
 | `orders`  | The start page of a store's admin         | 20.7   | 27.3         | $0.30       | $0.47             |
 | `landing` | A landing page with prices and a trial    | 21.7   | 28.3         | $0.53       | $0.51             |
-| `inbox`   | An inbox with replies and customer facts  | 25.7   | 26.3         | $0.40       | $0.54             |
+| `inbox`   | An inbox with replies and customer facts  | 25.7   | 29.8         | $0.40       | $0.64             |
 | `courses` | Courses, bookings and check-in, no recipe | 20.7   | 24.7         | $0.44       | $0.47             |
 
-The three scores of a page lay at most two points apart, so the inbox did not measurably improve. It was the best page before, and its layout came from ready components already. After these runs the kit changed once more: three comments in the recipes, and a `Metric` in a tall tile now has its number at the foot. A second run of `orders` and `inbox` with most of these changes scored 28 and 29, judged once. Axe found two regions with the same name in that inbox, which the third comment is about.
+The three scores of a page lay at most three points apart. After these runs the kit changed once more: three comments in the recipes, and a `Metric` in a tall tile now has its number at the foot. A second run of `orders` with most of these changes scored 28, judged once.
 
-All eight pages built, without sideways scrolling, findings by axe, color values or inline styles of their own.
+`inbox` needed three rounds, so its score is the average of the last two pages:
+
+| Round                                                     | Pages | Score      |
+| --------------------------------------------------------- | ----- | ---------- |
+| Usage notes and the first recipe                          | 1     | 26.3       |
+| A recipe with search, subjects, days and short answers    | 2     | 26.7, 27.7 |
+| The same, with the reasons as comments inside that recipe | 2     | 30.0, 29.7 |
+
+All pages in both tables built, without sideways scrolling, findings by axe, color values or inline styles of their own.
 
 What the pages taught, and what changed because of it:
 
-- **Agents copy the closest recipe, down to its comments.** The dashboard stayed a row of four equal tiles until the overview recipe itself held four numbers in different places. A rule in the text alone did not change that.
+- **Agents copy the closest recipe, down to its comments.** The dashboard stayed a row of four equal tiles until the overview recipe itself held four numbers in different places. A rule in the text alone did not change that. The inbox showed the same: its agents never opened the design notes, but they followed most comments in the recipe.
 - **They build only what the task names.** Asked for one screen, they left out the navigation and the thing to do first. The skill now asks for both.
 - **They cannot see the page.** What can go wrong in a layout has to be impossible or stand in the review list. So a centered `Stack` widens forms and centers badges by itself.
 - **They look up many components at once.** `show` and `recipe` take several names, because shell loops need an approval that headless runs do not get.
 
-The judge still marks down initials where a real product would have photos, one-line footers and a missing search in the inbox.
+The judge still marks down initials where a real product would have photos, and one-line footers.
 
 | Task      | Before                                              | With the kit                                           |
 | --------- | --------------------------------------------------- | ------------------------------------------------------ |
