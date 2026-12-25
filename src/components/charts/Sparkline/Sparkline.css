@@ -34,13 +34,16 @@
 	}
 }
 
-/* In a Metric the line sits under the text and is as wide. */
+/* In a Metric the line sits under the text and is as wide. Any other chart there keeps its own height. */
 .baui-metric-chart {
-	position: relative;
-	flex: 1 0 auto;
-	min-block-size: var(--baui-space-40);
-	max-block-size: 9rem;
 	margin-block-start: var(--baui-space-12);
+
+	&:has(> .baui-sparkline) {
+		position: relative;
+		flex: 1 0 auto;
+		min-block-size: var(--baui-space-40);
+		max-block-size: 9rem;
+	}
 }
 
 .baui-metric-chart > .baui-sparkline {
