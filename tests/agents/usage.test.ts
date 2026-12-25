@@ -9,10 +9,10 @@ const names = shown.map((entry) => entry.name);
 const components = shown.filter((entry) => groups.has(entry.name));
 
 it("says of every component when to use it, in one short sentence", () => {
-	const unclear = components.filter((entry) => !/^[A-Z].{10,150}\.$/u.test(entry.usage?.use ?? ""));
+	const unclear = components.filter((entry) => !/^[A-Z].{8,148}\.$/u.test(entry.usage?.use ?? ""));
 	expect(
 		unclear.map((entry) => entry.name),
-		"Add an @use tag to the comment of the component. Then run node tools/pack.ts --update-api.",
+		"Add an @use tag to the comment of the component: 10 to 150 characters, from a capital letter to a period. Then run node tools/pack.ts --update-api.",
 	).toEqual([]);
 });
 

@@ -27,7 +27,7 @@
 .baui-list[data-variant="checks"] {
 	gap: var(--baui-space-12);
 
-	& > .baui-list-item {
+	& > .baui-list-item:where(:not([hidden])) {
 		--baui-list-side: 0rem;
 		--baui-list-weight: var(--baui-weight-500);
 		display: flex;
