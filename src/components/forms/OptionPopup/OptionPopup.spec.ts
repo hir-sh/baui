@@ -72,6 +72,31 @@ test("a long list scrolls in the room it has and stays open while the pointer us
 	await hour.press("Escape");
 });
 
+test("a list that someone scrolled shows its best match again once the text changes", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import { Combobox, Suggestions } from "./src";
+		const options = Array.from({ length: 40 }, (_, index) => ({ label: "City " + (index + 1), value: "City " + (index + 1) }));
+		render(h("div", null, h(Combobox, { "aria-label": "Home", emptyLabel: "None", options }),
+			h(Suggestions, { "aria-label": "Work", options })));`,
+		colorScheme,
+	);
+	for (const name of ["Home", "Work"]) {
+		const field = page.getByRole("combobox", { name });
+		await field.pressSequentially("cit");
+		const popup = page.locator(".baui-suggest-popup:not([hidden])");
+		const top = () => popup.evaluate((node) => node.scrollTop);
+		await popup.evaluate((node) => {
+			node.scrollTop = 600;
+		});
+		expect(await top()).toBeGreaterThan(300);
+		await field.press("y");
+		await expect.poll(top).toBe(0);
+		await expect(page.getByRole("option", { exact: true, name: "City 1" })).toBeInViewport({ ratio: 1 });
+		await field.press("Escape");
+	}
+});
+
 test("a long list ends inside a row, so people see that more options follow", async ({ colorScheme, page }) => {
 	await page.setViewportSize({ width: page.viewportSize()?.width ?? 1280, height: 800 });
 	await mountUI(

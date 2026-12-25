@@ -16,6 +16,9 @@ const links = (
 		<a href="/orders" target="_self" onClick={route}>
 			Same tab
 		</a>
+		<a href="/orders" target="" onClick={route}>
+			No target
+		</a>
 		<a href="/orders" target="_blank" onClick={route}>
 			New tab
 		</a>
@@ -42,6 +45,8 @@ it("closes after a link that leaves the page", () => {
 	expect(hidePopover).toHaveBeenCalledOnce();
 	fireEvent.click(screen.getByText("Same tab"));
 	expect(hidePopover).toHaveBeenCalledTimes(2);
+	fireEvent.click(screen.getByText("No target"));
+	expect(hidePopover).toHaveBeenCalledTimes(3);
 });
 
 it("closes after a press on an icon that a web component draws inside a link", () => {

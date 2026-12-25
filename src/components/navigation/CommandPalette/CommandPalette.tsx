@@ -17,6 +17,7 @@ import Input from "@/components/forms/Input";
 import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
 import { direct } from "@/shared/events";
+import { cross } from "@/shared/glyphs";
 
 import { points, travel } from "./keys";
 import { type CommandGroup, type Found, search } from "./search";
@@ -55,7 +56,7 @@ interface Marks {
 const closeButton = (label: string, palette: string) => (
 	<IconButton aria-label={label} command="close" commandfor={palette} variant="quiet">
 		<Icon>
-			<path d="m6 6 12 12M18 6 6 18" />
+			<path d={cross} />
 		</Icon>
 	</IconButton>
 );

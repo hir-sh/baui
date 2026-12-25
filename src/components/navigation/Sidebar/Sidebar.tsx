@@ -6,6 +6,7 @@ import SidebarPanel, { type Collapsed } from "@/components/navigation/SidebarPan
 import { useControlled } from "@/hooks/useControlled";
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
+import { cross } from "@/shared/glyphs";
 import type { Navigation } from "@/types/navigation";
 
 type SidebarProps = Navigation & {
@@ -142,7 +143,7 @@ const Sidebar = ({
 						popoverTargetAction="hide"
 						variant="quiet"
 					>
-						{glyph("m6 6 12 12M18 6 6 18")}
+						{glyph(cross)}
 					</IconButton>
 				</div>
 				{filled(search) && <div className="baui-sidebar-search">{search}</div>}

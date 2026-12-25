@@ -29,6 +29,20 @@ it("returns focus when a message leaves with the focused button", async () => {
 	expect(button("Save")).toHaveFocus();
 });
 
+it("returns focus only once", () => {
+	const { show } = open();
+	show("Order archived");
+	focus("Save");
+	focus("Dismiss");
+	press("Dismiss");
+	expect(button("Save")).toHaveFocus();
+	act(() => {
+		button("Save").blur();
+	});
+	show("Order shipped");
+	expect(document.body).toHaveFocus();
+});
+
 it("remembers where the focus came from while another window has it", async () => {
 	const { show } = open();
 	show("Order archived");

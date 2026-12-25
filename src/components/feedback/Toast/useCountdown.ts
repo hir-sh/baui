@@ -13,6 +13,9 @@ interface Hold {
 	over: boolean;
 }
 
+// Browsers count in 32 bits, about 24.8 days, and run a longer timer at once. A message that long simply stays.
+const longest = 2_147_483_647;
+
 // A mouse click focuses a button without :focus-visible, so after the pointer leaves, the next
 // message still times out.
 const focused = (toast: HTMLElement | null) => Boolean(toast?.querySelector(":focus-visible"));
@@ -65,7 +68,7 @@ export const useCountdown = (toastRef: RefObject<HTMLElement | null>, { duration
 		const count = () => {
 			clearTimeout(timer);
 			const held = hold.away || hold.over || document.hidden || focused(toast);
-			if (message && !held && Number.isFinite(duration)) {
+			if (message && !held && duration !== undefined && duration <= longest) {
 				timer = setTimeout(dismiss, duration);
 			}
 		};

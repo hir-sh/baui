@@ -10,6 +10,7 @@ import Heading from "@/components/foundations/Heading";
 import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
+import { check } from "@/shared/glyphs";
 import type { ToneName } from "@/shared/tones";
 
 type TileProps = Omit<ComponentPropsWithRef<"section">, "title"> &
@@ -43,7 +44,7 @@ const tick = (pressed: boolean | undefined) =>
 	pressed !== undefined && (
 		<span aria-hidden="true" className="baui-tile-tick">
 			<Icon>
-				<path d="m5 12.5 4.5 4.5L19 7.5" />
+				<path d={check} />
 			</Icon>
 		</span>
 	);

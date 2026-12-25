@@ -196,13 +196,10 @@ test("each tone has its own symbol beside the message", async ({ colorScheme, pa
 	expect(images).not.toContain("none");
 });
 
-test("the dismiss button leaves large text a row of its own on a phone", async ({ colorScheme, page }) => {
+test("large text on a phone gets a row of its own, and alone it has even sides", async ({ colorScheme, page }) => {
 	await page.setViewportSize({ width: 375, height: 800 });
-	await openUI(
-		page,
-		createElement(Toast, { dismissLabel: "Dismiss", tone: "success" }, "Product saved"),
-		colorScheme,
-	);
+	const toast = (props: object) => openUI(page, createElement(Toast, props, "Product saved"), colorScheme);
+	await toast({ dismissLabel: "Dismiss", tone: "success" });
 	const message = page.getByText("Product saved");
 	const dismiss = page.getByRole("button", { name: "Dismiss" });
 	const gap = async () => (await bounds(dismiss)).top - (await bounds(message)).bottom;
@@ -210,6 +207,10 @@ test("the dismiss button leaves large text a row of its own on a phone", async (
 	await enlarge(page);
 	expect(await gap()).toBeGreaterThanOrEqual(0);
 	expect(await brokenWords(message)).toEqual([]);
+	await toast({});
+	await enlarge(page);
+	const [box, text] = [await bounds(page.getByRole("status")), await textBounds(message)];
+	expect(box.right - text.right).toBeCloseTo(text.left - box.left, 0);
 });
 
 test("a failure on a small phone keeps its words and buttons whole and the action below the message", async ({

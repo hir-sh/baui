@@ -1,6 +1,7 @@
 import { bounds, inline } from "@e2e/bounds";
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
 import { names, panel } from "@e2e/setups/sidebar";
 import { openUI } from "@e2e/ui";
 import { createElement as h, type ReactNode } from "react";
@@ -122,3 +123,34 @@ for (const defaultCollapsed of [false, true]) {
 		await expect(settings).toBeInViewport({ ratio: 1 });
 	});
 }
+
+test("in the rail labels stand beside their icon, over the page and its sticky parts", async ({
+	colorScheme,
+	page,
+}) => {
+	for (const dir of ["ltr", "rtl"]) {
+		await mountUI(
+			page,
+			`import { Shell, Sidebar, SidebarLink } from "./src";
+			const icon = h("svg", { viewBox: "0 0 24 24" });
+			const block = { blockSize: 600, insetBlockStart: 0, position: "sticky" };
+			render(h("div", { dir: "${dir}" }, h(Shell, null,
+				h(Sidebar, { "aria-label": "Shop", closeLabel: "Close", collapsed: true, menuLabel: "Menu" },
+					h(SidebarLink, { href: "#orders", icon }, "Orders")),
+				h("section", { style: block }, h("p", { style: { blockSize: 600 } }, "Page")))));`,
+			colorScheme,
+		);
+		await page.setViewportSize(wide);
+		const link = page.getByRole("link", { name: "Orders" });
+		const label = link.locator(".baui-sidebar-label");
+		await link.hover();
+		expect(inline(await bounds(label), dir).start).toBeCloseTo(inline(await bounds(link), dir).end + 12, 0);
+		// Presses go through the label, so ask for what shows with that turned off.
+		const covered = await label.evaluate((element) => {
+			element.style.pointerEvents = "auto";
+			const { height, left, right, top } = element.getBoundingClientRect();
+			return [left + 6, right - 6].some((x) => document.elementFromPoint(x, top + height / 2) !== element);
+		});
+		expect(covered).toBe(false);
+	}
+});

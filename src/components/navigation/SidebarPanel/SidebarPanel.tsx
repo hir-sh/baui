@@ -1,5 +1,7 @@
 import type { FocusEvent, MouseEvent, ReactNode } from "react";
 
+import { follows } from "@/shared/events";
+
 /** Whether only the icons show. "auto" leaves it to the width of the window. */
 export type Collapsed = boolean | "auto";
 
@@ -37,7 +39,7 @@ const panelEvents = (rail: Collapsed, expand: SidebarPanelProps["onExpand"]) => 
 		const target = event.nativeEvent.composedPath().find((node) => node instanceof Element);
 		if (!isDrawer(event.currentTarget)) {
 			widen(event, target);
-		} else if (target?.closest("a")) {
+		} else if (follows(event)) {
 			event.currentTarget.hidePopover();
 		}
 	};

@@ -6,11 +6,13 @@ import IconButton from "@/components/actions/IconButton";
 import Icon from "@/components/foundations/Icon";
 import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
+import { cross } from "@/shared/glyphs";
 import type { ToastOptions } from "@/shared/toasts";
 
 import { useCountdown } from "./useCountdown";
+import { useFocusReturn } from "./useFocusReturn";
 import { useLayer } from "./useLayer";
-import { type ToastSource, useFocusReturn, useMessage } from "./useMessage";
+import { type ToastSource, useMessage } from "./useMessage";
 
 type ToastProps = ComponentPropsWithRef<"output"> & {
 	/** Shows messages from createToasts one after the other. While one shows, it replaces children, actions and tone. */
@@ -44,7 +46,7 @@ const actionButton = ({ label, onAction }: NonNullable<ToastOptions["action"]>, 
 const dismissButton = (label: string, dismiss: () => void) => (
 	<IconButton aria-label={label} variant="quiet" onClick={dismiss}>
 		<Icon>
-			<path d="m6 6 12 12M18 6 6 18" />
+			<path d={cross} />
 		</Icon>
 	</IconButton>
 );

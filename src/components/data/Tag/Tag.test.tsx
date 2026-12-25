@@ -21,6 +21,7 @@ it("shows a remove button only when it is named", async () => {
 	expect(remove).toHaveAttribute("type", "button");
 	expect(remove).toHaveClass("baui-tag-remove");
 	expect(remove.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+	expect(remove.querySelector("path")).toHaveAttribute("d", "m6 6 12 12M18 6 6 18");
 	await user.click(remove);
 	expect(onRemove).toHaveBeenCalledOnce();
 	remove.focus();

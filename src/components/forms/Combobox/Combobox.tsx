@@ -8,6 +8,7 @@ import Icon from "@/components/foundations/Icon";
 import VisuallyHidden from "@/components/foundations/VisuallyHidden";
 import { classes } from "@/shared/classes";
 import { comboProps, listName, optionIds } from "@/shared/combobox";
+import { check } from "@/shared/glyphs";
 
 import type { Entry } from "./entry";
 import { fieldEvents } from "./events";
@@ -82,7 +83,7 @@ const row = (entry: Entry, combo: Combo, id: string | undefined) => (
 			{entry.description !== undefined && <small> {entry.description}</small>}
 		</span>
 		<Icon>
-			<path d="m5 12.5 4.5 4.5L19 7.5" />
+			<path d={check} />
 		</Icon>
 	</div>
 );
@@ -107,6 +108,7 @@ const popup = ({ combo, id, idOf, label, text }: Popup) => {
 			list={list}
 			message={text.message}
 			open={text.expanded}
+			query={combo.query}
 			row={(entry) => row(entry, combo, idOf(entry))}
 		>
 			{(rows) => rows}

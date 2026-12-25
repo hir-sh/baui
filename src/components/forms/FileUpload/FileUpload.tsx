@@ -5,6 +5,7 @@ import Progress from "@/components/feedback/Progress";
 import Input from "@/components/forms/Input";
 import Icon from "@/components/foundations/Icon";
 import VisuallyHidden from "@/components/foundations/VisuallyHidden";
+import { check, cross } from "@/shared/glyphs";
 
 import { formatSize, review } from "./files";
 import { useFiles } from "./useFiles";
@@ -67,7 +68,6 @@ const bar = (id: string, done: boolean, progress: number | undefined) => {
 };
 
 const paper = "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zv5h5";
-const check = "m5 12.5 4.5 4.5L19 7.5";
 
 const outcome = (invalid: string | undefined, state: UploadStatus | undefined) => {
 	const [error, progress] = [invalid ?? state?.error, state?.progress];
@@ -101,7 +101,7 @@ const fileRow = ({ alert, file, id, invalid, onRemove, removeLabel, rowKey, size
 					}}
 				>
 					<Icon>
-						<path d="M18 6 6 18M6 6l12 12" />
+						<path d={cross} />
 					</Icon>
 				</IconButton>
 			)}
