@@ -53,6 +53,29 @@ test("an answer stands in the conversation and the customer no longer waits", as
 	await expect(page.locator(".baui-thread").first()).not.toContainText("Waits for your answer");
 });
 
+test("a short answer goes into the field and can be changed before it is sent", async ({ colorScheme, page }) => {
+	await openStarter(page, "Messages", colorScheme);
+	await page.getByRole("link", { name: /Aylin Kaya/u }).click();
+	await page.getByRole("button", { name: "It leaves today." }).click();
+	const field = page.getByRole("textbox", { name: "Answer to Aylin Kaya" });
+	await expect(field).toHaveValue("It leaves today.");
+	await expect(field).toBeFocused();
+	await field.pressSequentially(" Sorry!");
+	await field.press("Enter");
+	await expect(page.getByRole("log").getByText("It leaves today. Sorry!")).toBeVisible();
+	await expect(field).toHaveValue("");
+});
+
+test("the search finds a conversation by what was said in it", async ({ colorScheme, page }) => {
+	await openStarter(page, "Messages", colorScheme);
+	const search = page.getByRole("searchbox", { name: "Search conversations" });
+	await search.fill("print");
+	await expect(page.locator(".baui-thread")).toHaveCount(1);
+	await expect(page.locator(".baui-thread")).toContainText("Lena Brandt");
+	await search.fill("zebra");
+	await expect(page.getByText("Nothing about “zebra”.")).toBeVisible();
+});
+
 test("a search without results offers the way back", async ({ colorScheme, page }) => {
 	await openStarter(page, "Records", colorScheme);
 	await page.getByRole("searchbox", { name: "Search customers" }).fill("Zebra");

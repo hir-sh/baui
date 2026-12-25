@@ -7,6 +7,6 @@ React 19 components for dashboards, record lists, inboxes, settings and landing 
 3. Look things up instead of reading declarations or `catalog.json`:
     - `npx --no-install baui-catalog index`: every component by category, with one line that says when to use it.
     - `npx --no-install baui-catalog show Panel`: when to use one component, what to use instead, its props and an example.
-    - `npx --no-install baui-catalog recipe overview`: a complete page to start from. Also `records`, `detail`, `inbox`, `settings` and `landing`. The app pages import `frame`, and `landing` imports `pricing`.
+    - `npx --no-install baui-catalog recipe overview`: a complete page to start from. Also `records`, `detail`, `inbox`, `settings` and `landing`. The app pages import `frame`, `inbox` also imports `conversation`, and `landing` imports `pricing`.
     - `npx --no-install baui-catalog --mcp`: the same as an MCP server.
 4. Import `@hir-sh/baui/styles.css` once, load the font as the skill's setup shows, and put `Theme` around the app and `Shell` around every page. Compose components and add no colors or layout CSS of your own.

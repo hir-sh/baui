@@ -29,17 +29,18 @@ The components already look right: spacing, type, corners, colors, dark mode and
 
 Print the recipe that is closest with `npx --no-install baui-catalog recipe <name>`, copy it and change the content. It takes several names, such as `recipe detail frame`. Each one is a finished page in the right look.
 
-| People come to...                             | Recipe     | What it shows                                                                     |
-| --------------------------------------------- | ---------- | --------------------------------------------------------------------------------- |
-| see how things are and what needs doing       | `overview` | A `Bento` of tiles: what to do first, one large chart, a few numbers, latest rows |
-| find and compare many records                 | `records`  | Search and filters above a `DataGrid`, with an empty state                        |
-| work through a list, one item at a time       | `detail`   | `SplitLayout`: the list, and the open item with its actions, facts and history    |
-| read and answer messages                      | `inbox`    | `InboxLayout`: the conversations, the open one, who it is with                    |
-| change how something works                    | `settings` | One panel per topic, fields with one save button, switches that apply at once     |
-| understand a product they have never heard of | `landing`  | A large title, the product itself, how it works, a voice, prices, questions       |
-| choose a plan                                 | `pricing`  | The voice, prices and questions of the landing page                               |
+| People come to...                             | Recipe         | What it shows                                                                     |
+| --------------------------------------------- | -------------- | --------------------------------------------------------------------------------- |
+| see how things are and what needs doing       | `overview`     | A `Bento` of tiles: what to do first, one large chart, a few numbers, latest rows |
+| find and compare many records                 | `records`      | Search and filters above a `DataGrid`, with an empty state                        |
+| work through a list, one item at a time       | `detail`       | `SplitLayout`: the list, and the open item with its actions, facts and history    |
+| read and answer messages                      | `inbox`        | `InboxLayout`: the conversations, the open one, who it is with                    |
+| one open conversation                         | `conversation` | Messages by day, what they are about, short answers, the person beside them       |
+| change how something works                    | `settings`     | One panel per topic, fields with one save button, switches that apply at once     |
+| understand a product they have never heard of | `landing`      | A large title, the product itself, how it works, a voice, prices, questions       |
+| choose a plan                                 | `pricing`      | The voice, prices and questions of the landing page                               |
 
-The app pages import `frame`, the sidebar and the phone dock around each of them, and `landing` imports `pricing`. Print and copy those too. Keep the frame even if the task names a single screen: the name of the place, the three to five other pages people of this team need, and the count of what waits there. Without it a screen looks unfinished. `landing` has a `Navbar` in its header instead of the sidebar. If a page mixes two kinds, start from the one people came for.
+The app pages import `frame`, the sidebar and the phone dock around each of them, `inbox` also imports `conversation`, and `landing` imports `pricing`. Print and copy those too. Keep the frame even if the task names a single screen: the name of the place, the three to five other pages people of this team need, and the count of what waits there. Without it a screen looks unfinished. `landing` has a `Navbar` in its header instead of the sidebar. If a page mixes two kinds, start from the one people came for.
 
 ## Know which component fits
 

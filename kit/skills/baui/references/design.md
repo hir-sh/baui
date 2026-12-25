@@ -25,10 +25,14 @@ People open it several times a day and ask: **what do I have to do, and is every
 
 ## An inbox
 
+- The list starts with a search and a `Segmented` for open and done. Newest first, each row with a name, what it is about in two to four words, and the time.
 - Mark who waits for an answer with a dot (`unreadLabel`), a `count` or a `Badge`, and nothing else. If every row has a badge, none stands out.
-- The person beside the conversation is one `Panel`: `Avatar`, name, a few facts, what they bought or asked before.
-- Offer two or three short answers above the field when most answers are alike, as a `Cluster` of `secondary` `Button`s.
+- Show what a question is about as a `Tile` in the message (`attachments`): the product, the repair, the booking, with its picture if there is one and the facts for the answer. People then answer without looking anything up.
+- A heading for each day, the `Avatar` beside what the other person writes, and the time in `meta` without the day.
+- Offer two or three short answers above the field when most answers are alike, as a `Cluster` of `secondary` `Button`s. A press puts one into the field.
+- The person beside the conversation is one short `Panel`: `Avatar`, name, one line about them, and the two or three things they bought or asked before. What belongs to the open question goes into the conversation instead.
 - "Done" takes the conversation out of the list, opens the next one and can be undone.
+- Sample data: six or more conversations, and four to six messages over two days in the first ones. Two short messages leave most of the page empty.
 
 ## Settings
 

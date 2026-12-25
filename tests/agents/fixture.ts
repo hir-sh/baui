@@ -87,6 +87,7 @@ export const recipes = {
 	records: `export const Records = () => (\n\t<Panel>\n\t\t<Chart\n\t\t\tdata={[]}\n\t\t/>\n\t</Panel>\n);\n`,
 	detail: "export const Detail = () => <article />;\n",
 	inbox: "export const Messages = () => <section />;\n",
+	conversation: "export const Conversation = () => <article />;\n",
 	settings: `export const Settings = () => <Panel><Chart data={[]} /></Panel>;\n`,
 	landing: "export const Landing = () => <main />;\n",
 	pricing: "export const Prices = () => <section />;\n",

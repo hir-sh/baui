@@ -1,90 +1,99 @@
-// Needs the frame recipe beside it. Inbox: who waits for an answer, the open conversation, and who it is with. Phones show one of the three.
+// Needs the frame and conversation recipes beside it. Inbox: who waits for an answer, the open conversation, and who it is with. Phones show one of the three.
 import {
 	Avatar,
-	Button,
-	Chat,
-	ChatComposer,
-	ChatHeader,
-	ChatLog,
-	ChatMessage,
 	Cluster,
 	createToasts,
-	DescriptionList,
+	EmptyState,
 	Heading,
-	IconButton,
 	Inbox,
 	InboxLayout,
-	InboxStepLink,
 	InboxThread,
-	List,
-	ListItem,
-	Panel,
+	Input,
 	Segmented,
 	Stack,
-	Text,
 	Toast,
 	VisuallyHidden,
 } from "baui";
-import { Check, Send, User } from "lucide-react";
+import { Search } from "lucide-react";
 import { useState } from "react";
 
+import { Conversation, Person, type Talk, waits } from "./conversation";
 import { Frame, icon } from "./frame";
 
 const toasts = createToasts();
 
-interface Message {
-	id: number;
-	from: "customer" | "team";
-	text: string;
-	time: string;
-}
-
-interface Talk {
-	id: string;
-	name: string;
-	town: string;
-	since: string;
-	bought: { title: string; date: string }[];
-	messages: Message[];
-	done: boolean;
-}
-
+// Newest first. Conversations go back and forth over days, so write samples like that, or the page looks empty.
 const start: Talk[] = [
 	{
 		id: "aylin",
 		name: "Aylin Kaya",
-		town: "Köln",
-		since: "June 2025",
-		bought: [{ title: "Two clay pots", date: "9 December" }],
+		subject: "A broken pot",
+		since: "Customer since June 2025",
+		bought: [
+			{ title: "Two clay pots", date: "9 December" },
+			{ title: "Watering can", date: "2 June" },
+		],
+		answers: ["It leaves today.", "Would you rather have your money back?"],
 		done: false,
 		messages: [
-			{ id: 1, from: "customer", text: "Hello, one of the pots arrived broken.", time: "08:58" },
-			{ id: 2, from: "team", text: "I am sorry about that. Shall I send you a new one today?", time: "09:10" },
-			{ id: 3, from: "customer", text: "Yes, please! That would be lovely.", time: "09:20" },
+			{ day: "Yesterday", from: "customer", text: "Hello, one of the pots arrived broken.", time: "16:58" },
+			{ day: "Yesterday", from: "team", text: "I am sorry about that. Is the other one fine?", time: "17:10" },
+			{ day: "Yesterday", from: "customer", text: "Yes, it stands by the window already.", time: "17:12" },
+			{ day: "Today", from: "team", text: "Good. Shall I send you a new one?", time: "09:02" },
+			{
+				day: "Today",
+				from: "customer",
+				text: "Yes, please! It is this one.",
+				time: "09:20",
+				about: { title: "Clay pot, large", note: "€24, 12 in stock" },
+			},
 		],
 	},
 	{
 		id: "jonas",
 		name: "Jonas Weber",
-		town: "Leipzig",
-		since: "March 2024",
+		subject: "Olive tree in winter",
+		since: "Customer since March 2024",
 		bought: [{ title: "Olive tree", date: "14 December" }],
+		answers: ["Yes, down to −5 °C.", "Better bring it in."],
 		done: false,
-		messages: [{ id: 1, from: "customer", text: "Can the olive tree stay outside in winter?", time: "08:40" }],
+		messages: [
+			{ day: "Monday", from: "team", text: "Your olive tree is on its way.", time: "15:30" },
+			{
+				day: "Today",
+				from: "customer",
+				text: "It is here, thank you! Can it stay outside in winter?",
+				time: "08:40",
+				about: { title: "Olive tree", note: "Hardy to −5 °C, 90 cm" },
+			},
+		],
+	},
+	{
+		id: "lena",
+		name: "Lena Brandt",
+		subject: "Gift card",
+		since: "Customer since October 2026",
+		bought: [{ title: "Gift card, €50", date: "Yesterday" }],
+		answers: [],
+		done: false,
+		messages: [
+			{ day: "Yesterday", from: "customer", text: "Can I print the gift card myself?", time: "11:15" },
+			{ day: "Yesterday", from: "team", text: "Yes, the file is in your email.", time: "11:32" },
+		],
 	},
 ];
 
-const waits = ({ messages }: Talk) => messages.at(-1)?.from === "customer";
-
 interface ThreadsProps {
 	current: string | undefined;
+	query: string;
 	show: string;
 	talks: Talk[];
 	onOpen: (id: string) => void;
+	onSearch: (query: string) => void;
 	onShow: (show: string) => void;
 }
 
-const Threads = ({ current, onOpen, onShow, show, talks }: ThreadsProps) => (
+const Threads = ({ current, onOpen, onSearch, onShow, query, show, talks }: ThreadsProps) => (
 	<Stack>
 		<Cluster justify="between">
 			<Heading size={1}>Inbox</Heading>
@@ -98,120 +107,54 @@ const Threads = ({ current, onOpen, onShow, show, talks }: ThreadsProps) => (
 				onValueChange={onShow}
 			/>
 		</Cluster>
-		<Inbox aria-label="Conversations" empty="Nothing here. Time to water the plants.">
+		<Input
+			aria-label="Search conversations"
+			placeholder="Search"
+			start={icon(Search)}
+			type="search"
+			value={query}
+			onChange={({ currentTarget }) => {
+				onSearch(currentTarget.value);
+			}}
+		/>
+		<Inbox aria-label="Conversations" empty={query === "" ? "All answered." : `Nothing about “${query}”.`}>
 			{talks.map((talk) => (
 				<InboxThread
 					key={talk.id}
 					aria-current={talk.id === current}
 					avatar={<Avatar alt="" name={talk.name} />}
 					href="#chat"
-					meta={talk.messages.at(-1)?.time}
+					meta={
+						talk.messages.at(-1)?.day === "Today" ? talk.messages.at(-1)?.time : talk.messages.at(-1)?.day
+					}
 					sender={talk.name}
 					unreadLabel={waits(talk) ? "Waits for your answer" : ""}
 					onClick={() => {
 						onOpen(talk.id);
 					}}
 				>
-					{talk.messages.at(-1)?.text}
+					{talk.subject}
 				</InboxThread>
 			))}
 		</Inbox>
 	</Stack>
 );
 
-interface OpenTalkProps {
-	talk: Talk;
-	onDone: () => void;
-	onSend: (text: string) => void;
-}
-
-const OpenTalk = ({ onDone, onSend, talk }: OpenTalkProps) => (
-	<Chat aria-labelledby="chat-name" id="chat">
-		<ChatHeader
-			avatar={<Avatar alt="" name={talk.name} />}
-			back={<InboxStepLink aria-label="All conversations" href="#list" to="list" />}
-			name={talk.name}
-			nameId="chat-name"
-		>
-			<InboxStepLink aria-label="About the customer" href="#person" to="details">
-				{icon(User)}
-			</InboxStepLink>
-			<Button startIcon={icon(Check)} variant="secondary" onClick={onDone}>
-				{talk.done ? "Open again" : "Done"}
-			</Button>
-		</ChatHeader>
-		<ChatLog key={talk.id} aria-label={`Messages with ${talk.name}`} latestLabel="Newest message" followLatest>
-			{talk.messages.map(({ from, id, text, time }) => (
-				<ChatMessage
-					key={id}
-					meta={time}
-					outgoing={from === "team"}
-					sender={<VisuallyHidden>{from === "team" ? "You" : talk.name}</VisuallyHidden>}
-				>
-					{text}
-				</ChatMessage>
-			))}
-		</ChatLog>
-		<ChatComposer
-			action={(form) => {
-				const text = form.get("message");
-				if (typeof text === "string" && text.trim() !== "") {
-					onSend(text.trim());
-				}
-			}}
-			field={{ name: "message", placeholder: "Write an answer", required: true }}
-			label={`Answer to ${talk.name}`}
-			hideLabel
-			submitOnEnter
-		>
-			<IconButton aria-label="Send" type="submit" variant="primary">
-				{icon(Send)}
-			</IconButton>
-		</ChatComposer>
-	</Chat>
-);
-
-/** Its label is not the name of the customer, because the conversation already has that one. */
-const Person = ({ talk }: { talk: Talk }) => (
-	<Panel aria-label="About the customer" id="person">
-		<Stack gap="lg">
-			<InboxStepLink href="#chat" to="chat">
-				Conversation
-			</InboxStepLink>
-			<Stack align="center" gap="sm">
-				<Avatar alt="" name={talk.name} size="xl" />
-				<Heading>{talk.name}</Heading>
-			</Stack>
-			<DescriptionList>
-				<div>
-					<dt>Lives in</dt>
-					<dd>{talk.town}</dd>
-				</div>
-				<div>
-					<dt>Customer since</dt>
-					<dd>{talk.since}</dd>
-				</div>
-			</DescriptionList>
-			<List heading="Bought before" variant="divided">
-				{talk.bought.map(({ date, title }) => (
-					<ListItem key={title} description={date} title={title} />
-				))}
-			</List>
-		</Stack>
-	</Panel>
-);
+const finds = ({ messages, name, subject }: Talk, query: string) =>
+	[name, subject, ...messages.map(({ text }) => text)].join(" ").toLowerCase().includes(query.toLowerCase());
 
 export const Messages = () => {
 	const [talks, setTalks] = useState(start);
 	const [show, setShow] = useState("open");
+	const [query, setQuery] = useState("");
 	const [openId, setOpenId] = useState(start[0]?.id);
-	const shown = talks.filter(({ done }) => done === (show === "done"));
+	const shown = talks.filter((talk) => talk.done === (show === "done") && finds(talk, query));
 	const talk = shown.find(({ id }) => id === openId) ?? shown[0];
 	const change = (id: string, part: Partial<Talk>) => {
 		setTalks((all) => all.map((item) => (item.id === id ? { ...item, ...part } : item)));
 	};
 	const send = ({ id, messages }: Talk, text: string) => {
-		change(id, { messages: [...messages, { id: messages.length + 1, from: "team", text, time: "10:30" }] });
+		change(id, { messages: [...messages, { day: "Today", from: "team", text, time: "10:30" }] });
 	};
 	const finish = ({ done, id }: Talk) => {
 		const onAction = () => {
@@ -227,10 +170,21 @@ export const Messages = () => {
 			</Heading>
 			<InboxLayout
 				details={talk && <Person talk={talk} />}
-				list={<Threads current={talk?.id} show={show} talks={shown} onOpen={setOpenId} onShow={setShow} />}
+				list={
+					<Threads
+						current={talk?.id}
+						query={query}
+						show={show}
+						talks={shown}
+						onOpen={setOpenId}
+						onSearch={setQuery}
+						onShow={setShow}
+					/>
+				}
 			>
 				{talk ? (
-					<OpenTalk
+					<Conversation
+						key={talk.id}
 						talk={talk}
 						onDone={() => {
 							finish(talk);
@@ -240,7 +194,7 @@ export const Messages = () => {
 						}}
 					/>
 				) : (
-					<Text tone="muted">Pick a conversation.</Text>
+					<EmptyState>Pick a conversation.</EmptyState>
 				)}
 			</InboxLayout>
 			<Toast dismissLabel="Dismiss" toasts={toasts} />
