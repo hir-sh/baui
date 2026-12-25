@@ -57,6 +57,8 @@ export { default as Select } from "./components/forms/Select";
 export { default as Suggestions } from "./components/forms/Suggestions";
 export { default as Switch } from "./components/forms/Switch";
 export { default as Textarea } from "./components/forms/Textarea";
+export { default as Code } from "./components/foundations/Code";
+export { default as CodeBlock } from "./components/foundations/CodeBlock";
 export { default as Heading } from "./components/foundations/Heading";
 export { default as Icon } from "./components/foundations/Icon";
 export { default as Kbd } from "./components/foundations/Kbd";

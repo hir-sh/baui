@@ -6,6 +6,7 @@ import { Notices } from "./Notices";
 import { Profile } from "./Profile";
 import { Shipping } from "./Shipping";
 import { Subscription, Team } from "./Team";
+import { Website } from "./Website";
 
 export const Settings = () => {
 	const { say } = useText();
@@ -30,6 +31,9 @@ export const Settings = () => {
 				</Ui.BentoItem>
 				<Ui.BentoItem columns={5}>
 					<Subscription />
+				</Ui.BentoItem>
+				<Ui.BentoItem columns={12}>
+					<Website />
 				</Ui.BentoItem>
 			</Ui.Bento>
 		</Ui.Stack>

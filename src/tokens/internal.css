@@ -12,6 +12,9 @@
 	--baui-poster: 1;
 	--baui-tracking-poster: -0.05em;
 
+	/* Code, in the font that the system has for it. */
+	--baui-mono-font: ui-monospace, "SFMono-Regular", menlo, consolas, "Liberation Mono", monospace;
+
 	/* The space between large groups, between the sections of a landing page, and around a display title in a panel. */
 	--baui-space-group: clamp(var(--baui-space-32), 4vw, 3.5rem);
 	--baui-space-section: clamp(4.5rem, 10vw, 9rem);
