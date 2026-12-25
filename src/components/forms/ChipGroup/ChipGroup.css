@@ -3,6 +3,9 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-8);
+
+	/* Beside something taller the parts keep their height and leave the rest of the place empty. */
+	align-content: start;
 	min-inline-size: 0;
 	padding: 0;
 	margin: 0;

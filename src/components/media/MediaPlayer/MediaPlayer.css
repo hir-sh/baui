@@ -8,6 +8,9 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--baui-space-8);
+
+	/* Beside something taller the parts keep their height and leave the rest of the place empty. */
+	align-content: start;
 	min-inline-size: 0;
 	padding: var(--baui-space-6);
 	background: var(--baui-soft);

@@ -1,4 +1,5 @@
 import { bounds, inline, textBounds } from "@e2e/bounds";
+import { brokenWords } from "@e2e/brokenWords";
 import { checkFocus } from "@e2e/checks";
 import { contrast } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
@@ -9,9 +10,12 @@ import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
 import Badge from "@/components/data/Badge";
+import DataTable from "@/components/data/DataTable";
+import DescriptionList from "@/components/data/DescriptionList";
 import ListItem from "@/components/data/ListItem";
 import Switch from "@/components/forms/Switch";
 import Panel from "@/components/layout/Panel";
+import Stack from "@/components/layout/Stack";
 
 import List from "./List";
 
@@ -216,4 +220,21 @@ test("checks start every line with a mark, beside the first line of a long one",
 	await expect(lines.nth(0).getByText("Reminders")).toHaveCSS("font-weight", "500");
 	const ink = await inkColor(page, { size: 16, x: first.left + 10, y: first.top + first.height / 2 });
 	expect(contrast(ink, await painted(page, first.left + 1, first.top + 1))).toBeGreaterThan(3);
+});
+
+test("a list in the record of a table takes the whole line below its name", async ({ colorScheme, page }) => {
+	const facts = h("div", null, h("dt", null, "Street"), h("dd", null, "Harbor Lane 12"));
+	const list = h(List, { "aria-label": "Mara", variant: "divided" }, rows);
+	const cells = [list, h(Stack, null, "3 visits", list), h(DescriptionList, null, facts)].map((content, key) =>
+		h("td", { "data-cell": "field", "data-label": "Mara", key }, content),
+	);
+	const week = { "aria-label": "Week", compact: true, scrollProps: { style: { maxWidth: "20rem" } } };
+	await openUI(page, h(DataTable, week, h("tbody", null, h("tr", null, cells))), colorScheme);
+	for (const cell of await page.locator("[data-cell=field]").all()) {
+		const [line, content] = [await bounds(cell), await bounds(cell.locator("> *"))];
+		expect(content.right - content.left).toBeCloseTo(line.right - line.left, 0);
+		expect(content.top - line.top, "Below the name").toBeGreaterThan(14);
+		await expect(cell.locator("> *")).toHaveCSS("text-align", "start");
+	}
+	expect(await brokenWords(page.getByRole("table"))).toEqual([]);
 });

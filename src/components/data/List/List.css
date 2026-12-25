@@ -23,6 +23,13 @@
 	}
 }
 
+/* The entries measure the room they have, so these lists have no width of their own. In the record of a table they take
+   the whole line below the name of the column. */
+[data-cell="field"] > :where(.baui-list, .baui-description-list, :has(.baui-list, .baui-description-list)) {
+	flex: 1 0 100%;
+	text-align: start;
+}
+
 /* Short lines that say what is included. The mark stands beside the first line of its text. */
 .baui-list[data-variant="checks"] {
 	gap: var(--baui-space-12);
