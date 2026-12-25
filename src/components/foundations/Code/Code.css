@@ -1,0 +1,15 @@
+/* The ground comes from the text color, so it shows on any surface. */
+.baui-code {
+	--baui-shape-inner: var(--baui-space-6);
+	padding: var(--baui-space-2) var(--baui-space-6);
+	font-family: var(--baui-mono-font);
+	font-size: 92%;
+	overflow-wrap: anywhere;
+	background: color-mix(in srgb, currentcolor 7%, transparent);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+
+	@media (forced-colors: active) {
+		outline: 1px solid CanvasText;
+	}
+}

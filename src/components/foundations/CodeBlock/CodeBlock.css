@@ -1,0 +1,86 @@
+/* A small tile: white on the page and soft on a panel. The controls stand beside the title, or beside the code. */
+.baui-code-block {
+	--baui-code-side: var(--baui-space-24);
+	display: grid;
+	grid-template: "code actions" / minmax(0, 1fr) auto;
+	align-items: start;
+	min-inline-size: 0;
+	overflow: clip;
+	background: var(--baui-tile-fill);
+	border-radius: var(--baui-row-radius);
+	corner-shape: var(--baui-card-shape);
+
+	&:has(> figcaption) {
+		grid-template: "title actions" "code code" / minmax(0, 1fr) auto;
+	}
+
+	/* As high as the row of the controls, with or without them. */
+	& > figcaption {
+		display: grid;
+		grid-area: title;
+		align-items: center;
+		min-block-size: calc(var(--baui-target) + var(--baui-space-8));
+		padding: var(--baui-space-8) var(--baui-code-side) 0;
+		font-weight: var(--baui-weight-600);
+	}
+
+	/* The spans of a highlighter. */
+	& pre [data-tone] {
+		color: var(--baui-tone-ink);
+	}
+
+	@media (forced-colors: active) {
+		border: 1px solid CanvasText;
+	}
+}
+
+/* Buttons on the tile take the color below it. */
+.baui-code-actions {
+	--baui-control: var(--baui-ground);
+	display: flex;
+	grid-area: actions;
+	gap: var(--baui-space-8);
+	padding: var(--baui-space-8);
+	padding-inline-start: 0;
+}
+
+/* Code reads from left to right in every language. A long line scrolls to the edge of the tile, not only to that of the
+   text, and fades out there. */
+.baui-code-lines {
+	--baui-fade-toward: to right;
+	grid-area: code;
+	min-inline-size: 0;
+	padding: var(--baui-space-20) var(--baui-code-side);
+	overflow-x: auto;
+	border-radius: inherit;
+	corner-shape: inherit;
+	direction: ltr;
+	animation-timeline: scroll(self inline);
+
+	figcaption ~ & {
+		padding-block: var(--baui-space-12) var(--baui-space-24);
+	}
+
+	/* The ring shows in full. */
+	&:focus-visible {
+		outline-offset: calc(-1 * var(--baui-space-4));
+		mask-image: none;
+	}
+
+	& > pre {
+		inline-size: fit-content;
+		margin: 0;
+		font: var(--baui-weight-450) var(--baui-text-md) / 1.75 var(--baui-mono-font);
+		tab-size: 4;
+	}
+
+	/* Paper does not scroll. */
+	@media print {
+		mask-image: none;
+
+		& > pre {
+			overflow-wrap: anywhere;
+			white-space: pre-wrap;
+		}
+	}
+}
