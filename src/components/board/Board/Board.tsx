@@ -15,11 +15,11 @@ type BoardProps = Omit<ComponentPropsWithRef<"section">, "children" | "onSelect"
 	/** Level of the names of the columns, one below the heading above the board. Default 2. */
 	headingLevel?: 2 | 3 | 4;
 	/** Runs when people drag a card or move it with its menu. Change columns in it. Without it the cards stay where they are. */
-	onMove?: (move: BoardMove) => void;
+	onMove?: ((move: BoardMove) => void) | undefined;
 	/** Runs when people press a card without an href, such as to open it in a Drawer. */
-	onSelect?: (id: string) => void;
+	onSelect?: ((id: string) => void) | undefined;
 	/** Runs with the title of a new card. It shows a button below each column. */
-	onAdd?: (column: string, title: string) => void;
+	onAdd?: ((column: string, title: string) => void) | undefined;
 };
 
 /** What screen readers hear about a move. */
