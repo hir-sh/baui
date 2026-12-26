@@ -51,6 +51,8 @@ export const loadKit = (root = home) => {
 	return {
 		name: manifest.name,
 		version: manifest.version,
+		// Packages that only the other entries need.
+		extras: Object.keys(manifest.peerDependenciesMeta ?? {}),
 		catalog,
 		skill,
 		examples: examples === undefined ? [] : sourcesIn(examples),
@@ -100,7 +102,10 @@ export const formatIndex = ({ catalog, groups, name, version }) => {
 				`## ${title(group)}`,
 				...byGroup
 					.get(group)
-					.map((entry) => `- ${entry.name}: ${entry.usage?.use ?? brief(entry.description)}`),
+					.map(
+						(item) =>
+							`- ${item.name}${item.entry === undefined ? "" : ` (from "${name}/${item.entry}")`}: ${item.usage?.use ?? brief(item.description)}`,
+					),
 			].join("\n"),
 		);
 	return [
@@ -125,6 +130,12 @@ const propLine = (prop, prefix = "- ") =>
 	`${prefix}${prop.name}${prop.optional ? "?" : ""}: ${typeText(prop)}${prop.description ? ` (${prop.description})` : ""}`;
 
 const propLines = (prop) => [propLine(prop), ...(prop.fields ?? []).map((field) => propLine(field, "    - "))];
+
+// Where a component comes from when that is not the main entry.
+const entryLines = ({ extras, name }, { entry }) =>
+	entry === undefined
+		? []
+		: [`Import it from "${name}/${entry}". Install what it needs once: \`npm install ${extras.join(" ")}\`.`, ""];
 
 // Related props share their valid combinations. Print each combination once.
 const variantLines = (properties) => {
@@ -159,6 +170,7 @@ export const formatComponent = (kit, query, recipes) => {
 		`# ${item.name}${group === undefined ? "" : ` (${group})`}`,
 		item.description,
 		"",
+		...entryLines(kit, item),
 		...usageLines(item.usage),
 		"Props:",
 		...(item.properties.length === 0 ? ["- none beyond the native ones"] : item.properties.flatMap(propLines)),

@@ -2,6 +2,7 @@ import { posix } from "node:path";
 
 import ts from "typescript";
 
+import { barrelPaths } from "../storybookCoverage.ts";
 import type { Report } from "./imports.ts";
 
 const runtimeExport = (symbol: ts.Symbol) => {
@@ -56,16 +57,19 @@ const localDefault = (entry: ts.ExportDeclaration, name: string) => {
 	return values.length === 1 && values.every((item) => item.name.text === "default" && !item.propertyName);
 };
 
+// What the package offers.
+const entries: ReadonlySet<string> = new Set(barrelPaths);
+
 const validIndex = (source: ts.SourceFile) => {
-	const entries = source.statements.filter(barrel);
-	if (entries.length !== source.statements.length) {
+	const lines = source.statements.filter(barrel);
+	if (lines.length !== source.statements.length) {
 		return false;
 	}
-	if (source.fileName === "src/index.ts") {
+	if (entries.has(source.fileName)) {
 		return true;
 	}
 	const name = posix.basename(posix.dirname(source.fileName));
-	const runtime = entries.filter((node) => !typeOnly(node));
+	const runtime = lines.filter((node) => !typeOnly(node));
 	return runtime.length === 1 && runtime.every((entry) => localDefault(entry, name));
 };
 
@@ -76,7 +80,7 @@ export const checkComponents = (source: ts.SourceFile, checker: ts.TypeChecker, 
 		checkView(source, values, report);
 		return;
 	}
-	if (/^src\/(?:components\/.*\/)?index\.ts$/u.test(path)) {
+	if (entries.has(path) || /^src\/components\/.*\/index\.ts$/u.test(path)) {
 		if (!validIndex(source)) {
 			report(1, "component-index", "Keep index.ts for re-exports. Re-export the local component as default.");
 		}

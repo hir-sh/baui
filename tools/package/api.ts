@@ -5,34 +5,13 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import ts from "typescript";
 
 import { catalog } from "./catalog.ts";
+import { type Api, entryFiles, packageApi } from "./modules.ts";
 import { baseline, checkBreaking } from "./release.ts";
 import { compareTypes } from "./types.ts";
 import { usage } from "./usage.ts";
 
 const apiPath = "api/public.json";
 const catalogPath = "api/catalog.json";
-
-const moduleApi = (program: ts.Program, file: string) => {
-	const checker = program.getTypeChecker();
-	const source = program.getSourceFile(file);
-	const mod = source && checker.getSymbolAtLocation(source);
-	if (!mod) {
-		throw new Error(`Missing module: ${file}`);
-	}
-	const namespace = checker.getTypeOfSymbolAtLocation(mod, source);
-	return checker.getExportsOfModule(mod).map((item) => {
-		const target = item.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(item) : item;
-		const value = namespace.getProperty(item.name);
-		return {
-			name: item.name,
-			target,
-			value: value && checker.getTypeOfSymbolAtLocation(value, source),
-			type: target.flags & ts.SymbolFlags.Type ? checker.getDeclaredTypeOfSymbol(target) : undefined,
-		};
-	});
-};
-
-type Api = ReturnType<typeof moduleApi>;
 
 // Text has only the methods of the language, also as one side of a union.
 const isText = (shape: ts.Type) =>
@@ -63,7 +42,7 @@ const isNative = (prop: ts.Symbol) =>
 	prop.declarations?.every((node) => node.getSourceFile().fileName.includes("/@types/react/")) === true;
 
 const catalogEntry = (item: Api[number], checker: ts.TypeChecker, directory: string) => {
-	const { name, target, type, value } = item;
+	const { entry, name, target, type, value } = item;
 	const flags: ts.TypeFormatFlags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias;
 	// A prop that redeclares a native one also has the comment from React's types, which says less than its own.
 	const describe = (symbol: ts.Symbol) =>
@@ -103,6 +82,7 @@ const catalogEntry = (item: Api[number], checker: ts.TypeChecker, directory: str
 			: [];
 	return {
 		name,
+		entry,
 		runtime: value !== undefined,
 		description: describe(target),
 		usage: usage(target),
@@ -161,14 +141,14 @@ const compatibleValue = (checker: ts.TypeChecker, old: Api[number], next: Api[nu
 	return members(old, checker).every((prop) => names.has(prop.name));
 };
 
-const incompatible = (program: ts.Program, earlier: string, entry: string) => {
+const incompatible = (program: ts.Program, earlier: string, directory: string) => {
 	const checker = program.getTypeChecker();
-	const previous = moduleApi(program, earlier);
-	const current = moduleApi(program, entry);
-	const compatibleType = compareTypes(program, previous, current, entry);
+	const previous = packageApi(program, earlier);
+	const current = packageApi(program, directory);
+	const compatibleType = compareTypes(program, previous, current, join(directory, "index.d.ts"));
 	return previous
 		.filter((old) => {
-			const next = current.find((item) => item.name === old.name);
+			const next = current.find((item) => item.name === old.name && item.entry === old.entry);
 			return !next || !compatibleValue(checker, old, next) || !compatibleType(old, next);
 		})
 		.map((old) => old.name);
@@ -201,24 +181,21 @@ const compile = (roots: string[], libs: string[] | undefined) => {
 };
 
 export const inspectApi = (directory: string, consumer: string, previous?: string, libs?: string[]) => {
-	const entry = join(directory, "index.d.ts");
-	const old = join(dirname(consumer), "previous");
-	const earlier = join(old, "index.d.ts");
-	const roots = [consumer];
+	const earlier = join(dirname(consumer), "previous");
+	const roots = [consumer, ...entryFiles(directory)];
 	if (previous !== undefined) {
-		restore(old, previous);
-		roots.push(earlier);
+		restore(earlier, previous);
+		roots.push(...entryFiles(earlier));
 	}
 	const program = compile(roots, libs);
 	const checker = program.getTypeChecker();
-	const current = moduleApi(program, entry);
-	const changes = previous === undefined ? [] : incompatible(program, earlier, entry);
-	const entries = current.map((item) => catalogEntry(item, checker, directory));
-	entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
+	const changes = previous === undefined ? [] : incompatible(program, earlier, directory);
+	const exports = packageApi(program, directory).map((item) => catalogEntry(item, checker, directory));
+	exports.sort((a, b) => a.name.localeCompare(b.name, "en"));
 	return {
 		changes,
 		files: report(program, directory),
-		catalog: catalog(entries),
+		catalog: catalog(exports),
 	};
 };
 

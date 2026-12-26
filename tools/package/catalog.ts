@@ -18,6 +18,8 @@ interface Property extends Variant {
 
 interface Entry {
 	name: string;
+	/** The entry of the package that has it, unless it is the main one. */
+	entry: string | undefined;
 	runtime: boolean;
 	description: string;
 	usage: ReturnType<typeof usage>;

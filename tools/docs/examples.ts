@@ -2,8 +2,6 @@ import ts from "typescript";
 
 import { storyPaths } from "../storybookCoverage.ts";
 
-export const barrelPath = "src/index.ts";
-
 /** The stories every component has: one to try its props, and the same in Arabic from right to left. */
 export const examples = ["Playground", "Translated"] as const;
 
@@ -20,11 +18,11 @@ const storyNames = (path: string, text: string) =>
 		.flatMap(({ declarationList }) => declarationList.declarations)
 		.map(({ name }) => (ts.isIdentifier(name) ? name.text : ""));
 
-/** The stories that public components lack, such as "Card: Translated", in the order of the barrel. */
+/** The stories that public components lack, such as "Card: Translated", in the order of the barrels. */
 export const missingExamples = (barrel: string, read: Read) => {
 	const paths = [...storyPaths(barrel)];
 	if (paths.length === 0) {
-		throw new Error(`No components in ${barrelPath}`);
+		throw new Error("No components in the entries of the package");
 	}
 	return paths.flatMap(([component, path]) => {
 		const names = storyNames(path, read(path) ?? "");
