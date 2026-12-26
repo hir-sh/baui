@@ -32,6 +32,7 @@ export const Playground = example(
 			<Gallery {...props} />
 		</div>
 	),
+	{ labels: { control: "object" } },
 );
 
 const digits = new Intl.NumberFormat("ar-EG");

@@ -118,6 +118,7 @@
 		font-size: 92%;
 		background: color-mix(in srgb, currentcolor 7%, transparent);
 		border-radius: var(--baui-space-6);
+		corner-shape: var(--baui-card-shape);
 	}
 
 	&:where(pre) {

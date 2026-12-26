@@ -36,6 +36,10 @@
 		border-radius: var(--baui-radius);
 		corner-shape: var(--baui-card-shape);
 
+		@media (forced-colors: active) {
+			border: 1px solid CanvasText;
+		}
+
 		/* The ring of the picture on the stage. */
 		&[aria-current] {
 			outline: var(--baui-space-2) solid var(--baui-ink);
