@@ -181,3 +181,18 @@ it("starts anew for the picture that takes the place of a removed one", () => {
 	fireEvent.click(screen.getByRole("button", { name: "save" }));
 	expect(editor.getHTML()).toContain('<img src="/b.png" alt="Other">');
 });
+
+it("follows a picture that changes under the field, as when people undo", () => {
+	const { editor } = show('<img src="/a.png" alt="Old">');
+	const field = () => screen.getByRole("textbox", { name: "description" });
+	const change = (attributes: object) => {
+		act(() => {
+			editor.chain().setNodeSelection(0).updateAttributes("image", attributes).setNodeSelection(0).run();
+		});
+	};
+	change({ alt: "New" });
+	expect(field()).toHaveValue("New");
+	fireEvent.change(field(), { target: { value: "Half a sen" } });
+	change({ src: "/b.png" });
+	expect(field()).toHaveValue("New");
+});
