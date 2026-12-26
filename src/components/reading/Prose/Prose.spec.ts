@@ -131,3 +131,30 @@ for (const dir of ["ltr", "rtl"]) {
 		expect(await start("Card")).toBeCloseTo(await start("Money"), 0);
 	});
 }
+
+test("points of one paragraph stand as close as plain ones, and longer points further apart", async ({
+	colorScheme,
+	page,
+}) => {
+	const point = (key: string, paragraphs: number) =>
+		h("li", { key }, ...Array.from({ length: paragraphs }, (_, place) => h("p", { key: place }, "The lamp")));
+	await openUI(
+		page,
+		h(
+			Prose,
+			null,
+			h("ul", null, h("li", null, "The lamp"), h("li", null, "The bulb")),
+			h("ul", null, point("a", 1), point("b", 1)),
+			h("ul", null, point("a", 2), point("b", 1)),
+		),
+		colorScheme,
+	);
+	const gap = async (list: number) => {
+		const points = page.getByRole("list").nth(list).getByRole("listitem");
+		const [first, second] = await Promise.all([bounds(points.first()), bounds(points.last())]);
+		return second.top - first.bottom;
+	};
+	expect(await gap(0)).toBeCloseTo(8, 0);
+	expect(await gap(1)).toBeCloseTo(8, 0);
+	expect(await gap(2)).toBeCloseTo(20, 0);
+});
