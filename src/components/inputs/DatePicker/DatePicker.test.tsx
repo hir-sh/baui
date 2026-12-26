@@ -110,16 +110,22 @@ it.each([
 	expect(screen.getAllByRole("columnheader", hidden)[0]).toHaveAccessibleName("Sunday");
 });
 
-it.each(["0027-01-14", "0099-12-31", "20277-01-14"])("opens this month for %s, a year people mistype", (date) => {
+it.each(["0027-01-14", "0999-12-31", "9999-06-15", "9999-12-31", "20277-01-14"])(
+	"opens this month for %s, a year without one",
+	(date) => {
+		render(<DatePicker {...props} value={date} />);
+		toggle("open");
+		expect(screen.getByRole("table", hidden)).toHaveAccessibleName("December 2026");
+	},
+);
+
+it.each([
+	["1000-01-14", "January 1000"],
+	["9998-12-31", "December 9998"],
+])("opens the month of %s, the first and the last year with one", (date, month) => {
 	render(<DatePicker {...props} value={date} />);
 	toggle("open");
-	expect(screen.getByRole("table", hidden)).toHaveAccessibleName("December 2026");
-});
-
-it("opens the month of the first year with three digits", () => {
-	render(<DatePicker {...props} defaultValue="0100-01-14" />);
-	toggle("open");
-	expect(screen.getByRole("table", hidden)).toHaveAccessibleName(/^January 100/u);
+	expect(screen.getByRole("table", hidden)).toHaveAccessibleName(month);
 });
 
 it("follows a controlled date and reports a typed one", () => {
@@ -165,12 +171,6 @@ it("starts closed, keeps the month open while people turn pages and closes it af
 	await userEvent.click(day(/20 February/u));
 	expect(togglePopover).toHaveBeenLastCalledWith(false);
 	Reflect.deleteProperty(HTMLElement.prototype, "togglePopover");
-});
-
-it("opens the current month for a year with a digit too many", () => {
-	render(<DatePicker {...props} value="20277-01-14" />);
-	toggle("open");
-	expect(day(/14 December 2026/u)).toBeInTheDocument();
 });
 
 it("stays on the month people went to while it closes", async () => {

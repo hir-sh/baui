@@ -43,8 +43,9 @@ type DatePickerProps = Omit<
 	weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
 };
 
-// Years below 100 and beyond 9999 have no month to show. People reach them by typing 27 for 2027 or a digit too many.
-const plain = /^(?!00)\d{4}-/u;
+// Only the years from 1000 to 9998 have a month to show. People type 27 for 2027 or a digit too many, and some write the
+// last day of 9999 for "no end".
+const plain = /^(?!0|9999)\d{4}-/u;
 
 // The middle one of the three. Dates in this form sort like text.
 const within = (day: string, min = "", max = "9999") => [min, day, max].toSorted().slice(1, 2).join("");
