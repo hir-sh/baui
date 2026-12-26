@@ -42,6 +42,15 @@ it("takes the words of what comes with a picture of itself, such as cells of a s
 	expect(editor.getText()).toContain("Lamp 840");
 });
 
+it("takes a picture that comes with its own name as text", async () => {
+	const { editor, text } = show("<p>One</p>", { onPicture: store });
+	expect(paste(text, [lamp], "lamp.png")).toBe(true);
+	await vi.waitFor(() => {
+		expect(editor.getHTML()).toContain('<img src="/lamp.png" alt="">');
+	});
+	expect(editor.getText()).not.toContain("lamp.png");
+});
+
 it("shows a picture in the HTML when it arrives while that is open", async () => {
 	const { editor } = show("<p>One</p>", { onPicture: store });
 	fireEvent.change(screen.getByLabelText("picture"), { target: { files: [lamp] } });

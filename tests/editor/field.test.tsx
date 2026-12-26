@@ -84,6 +84,28 @@ it("counts the way back from a field that closes as no way in", async () => {
 	}
 });
 
+it("counts the next way in after the app changed the text under the focus", () => {
+	const onFocus = vi.fn();
+	const body = (value: string) => <RichText aria-label="Body" labels={labels} value={value} onFocus={onFocus} />;
+	const { rerender } = render(body("<p>One</p>"));
+	const enter = () => {
+		act(() => {
+			screen.getByRole("textbox", { name: "Body" }).focus();
+		});
+	};
+	enter();
+	expect(onFocus).toHaveBeenCalledOnce();
+	rerender(body(""));
+	enter();
+	expect(onFocus).toHaveBeenCalledTimes(2);
+});
+
+it("opens the field for an address on the keyboard of another alphabet", () => {
+	render(<RichText aria-label="Body" defaultValue="<p>One</p>" labels={labels} />);
+	fireEvent.keyDown(screen.getByRole("textbox", { name: "Body" }), { code: "KeyK", ctrlKey: true, key: "ن" });
+	expect(screen.getByRole("textbox", { name: "address" })).toBeInTheDocument();
+});
+
 it("opens the field for an address with Caps Lock too, but not with Shift or where no link fits", () => {
 	render(<RichText aria-label="Body" defaultValue="<pre><code>One</code></pre><p>Two</p>" labels={labels} />);
 	const text = screen.getByRole("textbox", { name: "Body" });

@@ -98,19 +98,28 @@ pnpm add @tiptap/core @tiptap/react @tiptap/starter-kit
 ```
 
 ```tsx
-import { RichText, type RichTextTool } from "@hir-sh/baui/editor";
+import { Icon } from "@hir-sh/baui";
+import { RichText, type RichTextLabels, type RichTextTool } from "@hir-sh/baui/editor";
 
 const signature: RichTextTool = {
 	id: "signature",
 	label: "Signature",
-	icon: <PenLine aria-hidden="true" />,
-	onSelect: (editor) => editor.chain().focus().insertContent("<p>Your team at the shop</p>").run(),
+	icon: (
+		<Icon>
+			<path d="M4 17c4 0 5-11 8-11s-2 11 1 11 3-4 7-4" />
+		</Icon>
+	),
+	onSelect: (editor) => {
+		editor.chain().focus().insertContent("<p>Your team at the shop</p>").run();
+	},
 };
 
-<RichText aria-label="Article" labels={labels} name="body" tools={[signature]} />;
+export const ArticleField = ({ labels }: { labels: RichTextLabels }) => (
+	<RichText aria-label="Article" labels={labels} name="body" tools={[signature]} />
+);
 ```
 
-`labels` holds every word of the toolbar. `tools` adds buttons of your app, and `extensions` takes Tiptap extensions for blocks of your own. `onPicture` stores a picture and returns its address. Clean the HTML on your server before you show it to others, because a request can come from anywhere.
+`labels` holds every word of the toolbar, and `npx --no-install baui-catalog show RichText` prints an example with all of them. `tools` adds buttons of your app, and `extensions` takes Tiptap extensions for blocks of your own. `onPicture` stores a picture and returns its address. Clean the HTML on your server before you show it to others, because a request can come from anywhere.
 
 ## Theming
 
