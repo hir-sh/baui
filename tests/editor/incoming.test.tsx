@@ -18,8 +18,9 @@ it("takes pictures from the menu", async () => {
 	});
 });
 
-const paste = (text: HTMLElement, files: File[]) => {
-	const event = createEvent.paste(text, { clipboardData: { files, getData: () => "", types: [] } });
+const paste = (text: HTMLElement, files: File[], words = "") => {
+	const getData = (type: string) => (type === "text/plain" ? words : "");
+	const event = createEvent.paste(text, { clipboardData: { files, getData, types: [] } });
 	fireEvent(text, event);
 	return event.defaultPrevented;
 };
@@ -31,6 +32,27 @@ it("takes a pasted picture only if the app can store it", async () => {
 	await vi.waitFor(() => {
 		expect(editor.getHTML()).toContain("lamp.png");
 	});
+});
+
+it("takes the words of what comes with a picture of itself, such as cells of a spreadsheet", () => {
+	const onPicture = vi.fn(store);
+	const { editor, text } = show("<p>One</p>", { onPicture });
+	paste(text, [lamp], "Lamp 840");
+	expect(onPicture).not.toHaveBeenCalled();
+	expect(editor.getText()).toContain("Lamp 840");
+});
+
+it("shows a picture in the HTML when it arrives while that is open", async () => {
+	const { editor } = show("<p>One</p>", { onPicture: store });
+	fireEvent.change(screen.getByLabelText("picture"), { target: { files: [lamp] } });
+	fireEvent.click(screen.getByRole("button", { name: "html" }));
+	const source = screen.getByRole("textbox", { name: "html" });
+	expect(source).toHaveValue("<p>One</p>");
+	await vi.waitFor(() => {
+		expect(source).toHaveValue('<img src="/lamp.png" alt="">\n\n<p>One</p>');
+	});
+	fireEvent.change(source, { target: { value: '<p>Two</p><img src="/lamp.png" alt="">' } });
+	expect(editor.getHTML()).toContain("lamp.png");
 });
 
 it("leaves a pasted picture alone without a place to store it", () => {

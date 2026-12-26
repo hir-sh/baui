@@ -95,6 +95,27 @@ it("rests where a tool can't work, and steps back and forth through the changes"
 	expect(screen.getByRole("button", { name: "bold" })).toBeDisabled();
 });
 
+it.each([
+	["a code block", "<pre><code>Lamp</code></pre><p>Two</p>", 2],
+	["a picture", '<img src="/a.png"><p>Two</p>', undefined],
+])("offers no link in %s", (_, html, caret) => {
+	const editor = makeEditor(html);
+	const place = (at: number | undefined) => {
+		act(() => {
+			if (at === undefined) {
+				editor.commands.setNodeSelection(0);
+			} else {
+				editor.commands.setTextSelection(at);
+			}
+		});
+	};
+	render(<EditorTools editor={editor} labels={labels} tools={marks} onLink={vi.fn()} />);
+	place(caret);
+	expect(screen.getByRole("button", { name: "link" })).toBeDisabled();
+	place(editor.state.doc.content.size - 1);
+	expect(screen.getByRole("button", { name: "link" })).toBeEnabled();
+});
+
 it("ends on the tool for links where one is wanted, and then on what the app adds", () => {
 	const onLink = vi.fn();
 	const editor = makeEditor('<p>Lamp <a href="/x">guide</a></p>');
