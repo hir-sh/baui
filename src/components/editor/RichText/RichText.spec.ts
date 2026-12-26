@@ -2,6 +2,7 @@ import { activate } from "@e2e/activateChoice";
 import { bounds } from "@e2e/bounds";
 import { surface } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
+import { painted } from "@e2e/painted";
 import { mountEditor, sent } from "@e2e/setups/editor";
 import { openUI } from "@e2e/ui";
 import { labels } from "@tests/editor/labels";
@@ -65,4 +66,22 @@ test("it has the edge of a field inside a panel, and shows an error", async ({ c
 	await mountEditor(page, colorScheme, "", { around: around(true) });
 	await expect(page.getByRole("textbox", { name: "Short version" })).toHaveAttribute("aria-invalid", "true");
 	await expect(frame).toHaveCSS("outline-style", "solid");
+});
+
+test("the edge around the text shows on every side while people write, also beside the bar", async ({
+	colorScheme,
+	page,
+}) => {
+	const text = await mountEditor(page, colorScheme, "<p>One</p>");
+	const frame = await bounds(page.locator(".baui-rich-text"));
+	const [middle, side] = [Math.round(frame.left + frame.width / 2), Math.round(frame.top + frame.height / 2)];
+	const sides = async () => [
+		await painted(page, middle, Math.round(frame.top) - 1),
+		await painted(page, Math.round(frame.left) - 1, side),
+	];
+	const [canvas] = await sides();
+	await text.focus();
+	const [top, start] = await sides();
+	expect(top).toBe(start);
+	expect(top).not.toBe(canvas);
 });

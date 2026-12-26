@@ -52,21 +52,20 @@
 :where(.baui-panel, .baui-dialog) .baui-rich-text {
 	--baui-editor-curve: 0.875rem;
 	--baui-editor-room: 10rem;
+	outline-offset: -1px;
 	border: 1px solid var(--baui-edge);
 }
 
-/* While people write, the sheet has the edge of a field, and in a panel the line of every field with the focus. */
+/* While people write, the sheet has the edge of a field, and in a panel the line of every field with the focus. It lies
+   around the sheet, where the bar can't cover it. */
 .baui-rich-text:where(:has([role="textbox"]:focus)) {
 	outline: 1px solid var(--baui-edge);
-	outline-offset: -1px;
 
 	&:where(.baui-panel *, .baui-dialog *) {
 		outline: var(--baui-space-2) solid var(--baui-focus);
-		outline-offset: calc(-1 * var(--baui-space-2));
 	}
 }
 
 .baui-rich-text:has([aria-invalid="true"]) {
 	outline: var(--baui-space-2) solid var(--baui-red);
-	outline-offset: calc(-1 * var(--baui-space-2));
 }
