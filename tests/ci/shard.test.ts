@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import { afterAll, expect, it } from "vitest";
 
@@ -40,7 +40,7 @@ it("covers every matching file exactly once across the shards", () => {
 	expect(shard(patterns, "1/10", cwd)).toEqual(["a.ts"]);
 });
 
-it("deals out the largest files first, so no shard gets all the long ones", () => {
+it("gives each file to the shard with the least work, the largest files first", () => {
 	for (const [file, lines] of Object.entries({
 		"a.ts": 30,
 		"b.ts": 1,
@@ -52,10 +52,20 @@ it("deals out the largest files first, so no shard gets all the long ones", () =
 		writeFileSync(join(sizes, file), "export {};\n".repeat(lines));
 	}
 	const parts = [1, 2, 3].map((index) => shard(["*.ts"], `${String(index)}/3`, sizes));
+	expect(parts).toEqual([["c.ts"], ["a.ts"], ["e.ts", "b.ts", "d.ts", "f.ts"]]);
+});
+
+it("shares the work by another weight than the size", () => {
+	const weights = new Map([
+		["b.ts", 5],
+		["d.ts", 4],
+		["f.ts", 3],
+	]);
+	const weigh = (path: string) => weights.get(basename(path)) ?? 1;
+	const parts = [1, 2].map((index) => shard(["*.ts"], `${String(index)}/2`, sizes, weigh));
 	expect(parts).toEqual([
-		["c.ts", "b.ts"],
-		["a.ts", "d.ts"],
-		["e.ts", "f.ts"],
+		["b.ts", "a.ts", "c.ts", "e.ts"],
+		["d.ts", "f.ts"],
 	]);
 });
 

@@ -21,7 +21,7 @@ export default defineConfig({
 				"tools/policy.ts",
 				"tools/bump.ts",
 				"tools/version.ts",
-				"tools/ci/shard.ts",
+				"tools/ci/{changes,shard}.ts",
 				"tools/docs/{examples,readme}.ts",
 				"tools/agents/{metrics,report,transcript}.ts",
 				"tools/architecture/chevrons.ts",
