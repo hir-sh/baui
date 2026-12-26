@@ -26,6 +26,11 @@
 	overscroll-behavior: contain;
 	border-radius: var(--baui-panel-radius);
 
+	/* It covers the bottom navigation of a Shell, so a bar that sticks in it needs no room for that. */
+	@media (width >= 39rem) {
+		--baui-shell-bottom: 0px;
+	}
+
 	&[open] {
 		display: grid;
 	}
