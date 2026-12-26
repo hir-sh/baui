@@ -14,9 +14,10 @@ test("the line stands where a dragged card would land", async ({ colorScheme, pa
 	const lineOf = (selector: string, part: string) =>
 		page.locator(selector).evaluate((node, name) => {
 			const { backgroundColor, blockSize } = getComputedStyle(node, name);
-			return { blockSize, drawn: backgroundColor !== "rgba(0, 0, 0, 0)" };
+			return { blockSize, color: backgroundColor };
 		}, part);
-	const line = { blockSize: "2px", drawn: true };
+	const color = await page.getByRole("heading", { name: "Lane 1" }).evaluate((node) => getComputedStyle(node).color);
+	const line = { blockSize: "2px", color };
 	expect(await lineOf("li[data-gap]", "::before")).toEqual(line);
 	await expect(page.locator("li[data-gap]")).toContainText("Stand");
 	expect(await lineOf("ul[data-gap]", "::after")).toEqual(line);

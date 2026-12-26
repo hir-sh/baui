@@ -22,20 +22,32 @@ type BoardProps = Omit<ComponentPropsWithRef<"section">, "children" | "onSelect"
 	onAdd?: ((column: string, title: string) => void) | undefined;
 };
 
-/** What screen readers hear about a move. */
-const tell = ({ id, index, to }: BoardMove, columns: readonly BoardColumn[], labels: BoardLabels) =>
+/** Where a card is, and how screen readers hear it. */
+const spotOf = (id: string | undefined, columns: readonly BoardColumn[], labels: BoardLabels) =>
 	columns
-		.flatMap(({ items }) => items)
-		.filter((item) => item.id === id)
-		.flatMap(({ title }) =>
-			columns
-				.filter((column) => column.id === to)
-				.map((target) => {
-					const others = target.items.filter((item) => item.id !== id);
-					return labels.moved(title, target.title, index + 1, others.length + 1);
-				}),
+		.flatMap((column) =>
+			column.items.map((item, index) => ({
+				id: item.id,
+				place: [column.id, index].join(" "),
+				text: labels.moved(item.title, column.title, index + 1, column.items.length),
+			})),
 		)
-		.join("");
+		.find((spot) => spot.id === id);
+
+/** Tells where a card is once the app has moved it. An app that keeps the card in its place says nothing. */
+const useSpoken = (columns: readonly BoardColumn[], labels: BoardLabels) => {
+	const [left, setLeft] = useState<ReturnType<typeof spotOf>>();
+	const [message, setMessage] = useState("");
+	const now = spotOf(left?.id, columns, labels);
+	if (now && now.place !== left?.place) {
+		setLeft(undefined);
+		setMessage(now.text);
+	}
+	const leave = (id: string) => {
+		setLeft(spotOf(id, columns, labels));
+	};
+	return [message, leave] as const;
+};
 
 const useDrag = () => {
 	const [drag, setDrag] = useState<Drag>();
@@ -78,7 +90,7 @@ const Board = ({
 	...props
 }: BoardProps): ReactElement => {
 	const [drag, dragTo] = useDrag();
-	const [message, setMessage] = useState("");
+	const [message, leave] = useSpoken(columns, labels);
 	const lanesRef = useRef<HTMLDivElement>(null);
 	const movedRef = useRef<string>(undefined);
 	// A card that changed its column is a new element, so the focus follows it there when it got lost.
@@ -97,7 +109,7 @@ const Board = ({
 		onMove &&
 		((next: BoardMove) => {
 			movedRef.current = next.id;
-			setMessage(tell(next, columns, labels));
+			leave(next.id);
 			onMove(next);
 		});
 	return (

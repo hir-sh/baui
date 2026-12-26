@@ -140,3 +140,24 @@ test("rows picked in a closed dialog leave the navigation of a phone in place", 
 	await page.keyboard.press("Escape");
 	await expect(dock).toBeVisible();
 });
+
+test("the bar stands above a Navbar at the bottom of a wide screen", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1100, height: 700 });
+	await mountUI(
+		page,
+		`import { extras } from "./e2e/setups/extras";
+		import Shell from "./src/components/layout/Shell";
+		import Navbar from "./src/components/navigation/Navbar";
+		import NavbarLink from "./src/components/navigation/NavbarLink";
+		render(h(Shell, null, extras({ pageSize: 25, defaultSelected: ["A1"] }),
+			h(Navbar, { "aria-label": "Pages", position: "bottom" }, h(NavbarLink, { href: "#home" }, "Home"))));`,
+		colorScheme,
+	);
+	const { bar, row } = parts(page);
+	const dock = await bounds(page.getByRole("navigation", { name: "Pages" }));
+	expect((await bounds(bar)).bottom).toBeLessThanOrEqual(dock.top);
+	for (const name of ["Pick A9", "Pick A17"]) {
+		await row(name).focus();
+		expect((await bounds(row(name))).bottom, name).toBeLessThanOrEqual((await bounds(bar)).top);
+	}
+});

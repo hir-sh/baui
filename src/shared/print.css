@@ -57,6 +57,7 @@
 	}
 
 	/* Nothing scrolls on paper. */
+	.baui-board,
 	.baui-chat-log,
 	.baui-dialog-body,
 	.baui-scroll-fade,
@@ -73,6 +74,17 @@
 		overflow: visible;
 	}
 
+	/* Columns that do not fit beside each other go on below. */
+	.baui-board {
+		padding: 0;
+		margin: 0;
+	}
+
+	.baui-board > div {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+		grid-auto-flow: row;
+	}
+
 	/* A table prints as one, with all its columns, however narrow the paper is. Totals stand at the end only. */
 	.baui-table-scroll {
 		container: none;
@@ -84,6 +96,7 @@
 
 	/* A part moves to the next page before it breaks, and a title stays with what it names. */
 	.baui-bento-item,
+	.baui-board-card,
 	.baui-chart > :not(details),
 	.baui-chat-message,
 	.baui-list-item,

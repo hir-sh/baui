@@ -62,7 +62,7 @@ const menuOf = (
 		<Menu aria-label={name} id={id}>
 			{moves.map(({ index, label, to }) => (
 				<MenuItem
-					key={label}
+					key={[to, index].join(" ")}
 					onClick={() => {
 						onMove(to, index);
 					}}

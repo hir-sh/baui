@@ -8,7 +8,7 @@ test("a long title breaks beside its menu, and the last line ends the card", asy
 		`import BoardCard from "./src/components/board/BoardCard";
 		const labels = { move: (title) => "Move " + title };
 		const item = { id: "1", title: "Donaudampfschifffahrtsgesellschaft in Cologne answers", meta: "Dec 18", people: h("b", null, "Mia") };
-		render(h("ul", { style: { inlineSize: 240, padding: 0 } }, h(BoardCard, { gap: false, item, labels, lifted: false, moves: [], onDragEnd() {}, onDragStart() {}, onMove() {} })));`,
+		render(h("ul", { style: { inlineSize: 240, padding: 0 } }, h(BoardCard, { gap: false, item, labels, lifted: false, moves: [], onMove() {} })));`,
 		colorScheme,
 	);
 	const [card, title, menu, day, person] = await Promise.all([
