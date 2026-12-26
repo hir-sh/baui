@@ -132,10 +132,13 @@ const propLine = (prop, prefix = "- ") =>
 const propLines = (prop) => [propLine(prop), ...(prop.fields ?? []).map((field) => propLine(field, "    - "))];
 
 // Where a component comes from when that is not the main entry.
-const entryLines = ({ extras, name }, { entry }) =>
-	entry === undefined
-		? []
-		: [`Import it from "${name}/${entry}". Install what it needs once: \`npm install ${extras.join(" ")}\`.`, ""];
+const entryLines = ({ extras, name }, { entry }) => {
+	if (entry === undefined) {
+		return [];
+	}
+	const install = extras.length > 0 ? ` Install what it needs once: \`npm install ${extras.join(" ")}\`.` : "";
+	return [`Import it from "${name}/${entry}".${install}`, ""];
+};
 
 // Related props share their valid combinations. Print each combination once.
 const variantLines = (properties) => {

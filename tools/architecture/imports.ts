@@ -78,7 +78,7 @@ export const checkImport = (file: string, specifier: string, line: number, repor
 		report(line, "library-only", `Remove ${specifier}. Keep repository helpers outside the library.`);
 	} else if (demoDependency(file, target)) {
 		report(line, "no-demo", `Remove the demo dependency ${specifier} from library code.`);
-	} else if (isPure(file) && /^react(?:-dom)?(?:\/|$)/u.test(specifier)) {
+	} else if (isPure(file) && /^(?:react(?:-dom)?|@tiptap\/react)(?:\/|$)/u.test(specifier)) {
 		report(line, "no-react", "Keep React imports in components. Pass plain values to helpers.");
 	} else if (wrongLayer(file, target)) {
 		report(line, "layer", `Remove ${specifier}. Depend only on the same or a lower layer.`);

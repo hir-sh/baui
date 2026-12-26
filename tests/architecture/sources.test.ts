@@ -95,6 +95,7 @@ it.each([
 	["src/components/forms/Field/Field.stories.tsx", `import '@stories/example.ts'`, "import-path"],
 	[tokens, `import type { Ref } from 'react'`, "no-react"],
 	[shared, `import 'react-dom/client'`, "no-react"],
+	[shared, `import { Node } from '@tiptap/react'`, "no-react"],
 	["src/shared/view.tsx", "export const node = <br />", "no-react"],
 	[shared, "export const root = document.body", "no-browser"],
 	[tokens, "const lang = globalThis.navigator.language", "no-browser"],

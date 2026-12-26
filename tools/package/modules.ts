@@ -34,6 +34,9 @@ export const entryFiles = (directory: string) =>
 export const packageApi = (program: ts.Program, directory: string) =>
 	modules
 		.filter(({ file }) => existsSync(join(directory, file)))
-		.flatMap(({ entry, file }) => moduleApi(program, join(directory, file)).map((item) => ({ ...item, entry })));
+		.flatMap(({ entry, file }) => {
+			const path = join(directory, file);
+			return moduleApi(program, path).map((item) => ({ ...item, entry, file: path }));
+		});
 
 export type Api = ReturnType<typeof packageApi>;
