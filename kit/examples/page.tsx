@@ -105,10 +105,10 @@ export const CarouselExample = () => {
 						<Stack>
 							<Heading level={2}>{idea}</Heading>
 							<Button
-								disabled={planned.includes(idea)}
+								aria-disabled={planned.includes(idea) || undefined}
 								variant="secondary"
 								onClick={() => {
-									setPlanned([...planned, idea]);
+									setPlanned([...new Set([...planned, idea])]);
 								}}
 							>
 								{planned.includes(idea) ? "Planned" : "Plan it"}

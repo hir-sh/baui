@@ -35,10 +35,10 @@ export const DialogExample = () => {
 		<>
 			{/* The page only opens the question. The button that really does it stands in the dialog. */}
 			<Button
-				disabled={refunded}
+				aria-disabled={refunded || undefined}
 				variant="secondary"
 				onClick={() => {
-					setOpen(true);
+					setOpen(!refunded);
 				}}
 			>
 				{refunded ? "Refunded" : "Refund order"}
@@ -69,6 +69,7 @@ export const DialogExample = () => {
 				description="The money goes back to the card of Aylin Kaya in three to five days."
 				heading="Refund order 2048?"
 				open={open}
+				modal
 				onOpenChange={setOpen}
 			/>
 		</>
@@ -97,6 +98,7 @@ export const DrawerExample = () => {
 				closeLabel="Close"
 				heading="New customer"
 				open={open}
+				modal
 				onOpenChange={setOpen}
 			>
 				<form

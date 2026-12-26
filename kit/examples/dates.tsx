@@ -88,6 +88,7 @@ export const EventCalendarExample = () => {
 				closeLabel="Close"
 				heading={open?.title ?? "Appointment"}
 				open={open !== undefined}
+				modal
 				onOpenChange={() => {
 					setOpen(undefined);
 				}}
