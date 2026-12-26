@@ -7,7 +7,12 @@ import type { Page } from "@playwright/test";
 const files = globSync("*.tsx", { cwd: "kit/examples" }).map((file) => file.replace(".tsx", ""));
 
 // The addresses in the examples lead to files of the app that copies them.
-const mountExamples = async (page: Page, file: string, colorScheme: string | null | undefined, place: string) => {
+const mountExamples = async (
+	page: Page,
+	file: string,
+	colorScheme: string | null | undefined,
+	place = "(example) => example",
+) => {
 	await page.route(/\/(?:photos|media)\//u, (route) => route.fulfill({ status: 200, body: "" }));
 	await mountUI(
 		page,
@@ -29,7 +34,7 @@ const mountExamples = async (page: Page, file: string, colorScheme: string | nul
 for (const file of files) {
 	// Every example stands in the page as an agent copies it. The fixture runs axe and measures the overflow.
 	test(`the ${file} examples stand on a page`, async ({ colorScheme, page }) => {
-		await mountExamples(page, file, colorScheme, "(example) => example");
+		await mountExamples(page, file, colorScheme);
 		const empty = await page
 			.locator("[id$=Example]")
 			.evaluateAll((all) => all.filter((node) => node.getBoundingClientRect().height < 8).map(({ id }) => id));
