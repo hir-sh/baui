@@ -37,15 +37,15 @@ test("Forma controls play, seek and mute the audio element by keyboard or touch"
 	await checkTarget(mute, 44);
 	await expect(slider).toHaveAttribute("aria-valuetext", /^0:00 \/ 0:01$/u);
 
-	// The recording is short. At a slow speed it cannot end before the test sees it play.
-	const speed = async (rate: number) =>
+	// The recording is short. Repeating, it cannot end before the test sees it play.
+	const repeat = async (on: boolean) =>
 		audio.evaluate((element: HTMLAudioElement, value) => {
-			element.playbackRate = value;
-		}, rate);
-	await speed(0.1);
+			element.loop = value;
+		}, on);
+	await repeat(true);
 	await press(play, hasTouch, "Enter");
 	await expect(group.getByRole("button", { name: "Pause" })).toBeVisible();
-	await speed(1);
+	await repeat(false);
 	// It ends by itself, and the button offers to play again.
 	await expect(play).toBeVisible();
 	await expect.poll(async () => audio.evaluate((element: HTMLAudioElement) => element.ended)).toBe(true);

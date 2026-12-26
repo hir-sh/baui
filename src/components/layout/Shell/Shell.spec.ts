@@ -134,10 +134,18 @@ test("beside a dock with a button for the drawer a header keeps the edges of the
 test("a narrow page stands in the middle and fills a phone", async ({ colorScheme, page }) => {
 	const height = 700;
 	await page.setViewportSize({ width: 1400, height });
-	await openUI(page, h(Shell, { width: "narrow" }, h("main", { id: "article" }, "Article")), colorScheme);
-	// The page of the tests has a main of its own around it.
-	await page.locator("main.baui").evaluate((around) => {
-		around.setAttribute("role", "none");
+	await openUI(
+		page,
+		h(Shell, { width: "narrow" }, h("main", { id: "article" }, h("h1", null, "Article"))),
+		colorScheme,
+	);
+	// The page of the tests has a main of its own around it. A page has only one.
+	await page.locator(".baui-shell").evaluate((shell) => {
+		const around = document.createElement("div");
+		around.className = "baui";
+		around.dataset["theme"] = shell.closest("main")?.dataset["theme"];
+		around.append(shell);
+		document.body.replaceChildren(around);
 	});
 	const main = page.locator("#article");
 	const wide = await bounds(main);
