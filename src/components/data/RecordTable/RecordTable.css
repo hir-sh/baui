@@ -13,7 +13,7 @@
 		--baui-record-indent: calc(var(--baui-table-avatar) + var(--baui-record-avatar-gap));
 	}
 
-	& :where(tr > :last-child:not(:only-child), [data-cell="amount"], [data-align="end"]) {
+	& :where(tr > :last-child:not(:only-child, [data-align="start"]), [data-cell="amount"], [data-align="end"]) {
 		--baui-table-field-align: end;
 		--baui-sort-order: -1;
 		text-align: end;

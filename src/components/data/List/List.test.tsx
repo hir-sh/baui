@@ -42,3 +42,11 @@ it("renders the plain list alone when nothing surrounds it", () => {
 	expect(screen.getByRole("heading", { level: 3, name: "Week" })).toBeVisible();
 	expect(container.querySelector(".baui-list-footer")).toBeNull();
 });
+
+it("puts a summary beside its heading, outside its name", () => {
+	const { rerender } = render(<List heading="Today" summary="€84.20" />);
+	expect(screen.getByRole("list", { name: "Today" })).toBeInTheDocument();
+	expect(screen.getByRole("heading", { name: "Today" }).nextElementSibling).toHaveTextContent("€84.20");
+	rerender(<List heading="Today" />);
+	expect(screen.getByRole("heading", { name: "Today" }).nextElementSibling).toBeNull();
+});

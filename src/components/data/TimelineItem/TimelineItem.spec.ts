@@ -1,3 +1,4 @@
+import { bounds, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -48,4 +49,30 @@ test("a long date wraps between its parts instead of leaving the item at 200% te
 	const row = page.getByRole("listitem");
 	expect(await brokenWords(row)).toEqual([]);
 	expect(await row.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("a picture takes the place of the marker, and texts line up with items without one", async ({
+	colorScheme,
+	page,
+}) => {
+	const picture = h("span", { style: { blockSize: "32px", display: "block", inlineSize: "32px" } }, "MB");
+	const view = h(
+		Timeline,
+		null,
+		h(TimelineItem, { dateTime: "2026-12-12", media: picture, time: "Dec 12" }, h("strong", null, "Packed")),
+		h(TimelineItem, { dateTime: "2026-12-11", time: "Dec 11" }, h("strong", null, "Paid")),
+	);
+	await openUI(page, view, colorScheme);
+	const [packed, paid, face] = await Promise.all([
+		textBounds(page.getByText("Packed")),
+		textBounds(page.getByText("Paid")),
+		bounds(page.getByText("MB")),
+	]);
+	expect(packed.left).toBeCloseTo(paid.left, 0);
+	expect(face.right).toBeLessThan(packed.left);
+	expect(Math.abs((face.top + face.bottom) / 2 - (packed.top + packed.bottom) / 2)).toBeLessThan(3);
+	const markers = await page
+		.getByRole("listitem")
+		.evaluateAll((items) => items.map((item) => getComputedStyle(item, "::before").display !== "none"));
+	expect(markers).toEqual([false, true]);
 });

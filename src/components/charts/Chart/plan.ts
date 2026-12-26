@@ -19,6 +19,12 @@ interface TargetOptions extends Pick<ChartProps, "limit" | "limitLabel">, Pick<P
 const target = ({ format, height, limit, limitLabel }: TargetOptions) =>
 	known(limit) ? { label: limitLabel ?? format(limit), level: height(limit) } : undefined;
 
+const banded = (range: ChartProps["range"], height: Plot["height"]) =>
+	range && { from: height(range.from), label: range.label, to: height(range.to) };
+
+// The scale has room for the levels people compare with.
+const levels = ({ limit, range }: Pick<ChartProps, "limit" | "range">) => [limit, range?.from, range?.to];
+
 // Phones show the bars of an overview as a line, so each shape has its own dates and readout.
 const shapesOf = (bars: boolean, overview: boolean) => (bars && overview ? [true, false] : [bars]);
 
@@ -40,6 +46,7 @@ export const plan = ({
 	onPointSelect,
 	overview = false,
 	peakIndex,
+	range,
 	series,
 	stacked = false,
 	valueLabel,
@@ -52,7 +59,7 @@ export const plan = ({
 	const names = series === undefined ? { comparisonLabel, valueLabel } : { series };
 	const lines = plotted(data, names);
 	const labels = data.map(({ label }) => label);
-	const amounts = [...reach(lines, labels.length, stack), limit].filter(known);
+	const amounts = [...reach(lines, labels.length, stack), ...levels({ limit, range })].filter(known);
 	const limits = fixed({ data, max, min, yTicks });
 	const { height, ticks } = plotScale({ amounts, bars, formatTick, formatValue, ...limits });
 	const format: FormatAmount = (value) => (known(value) ? formatValue(value) : missingLabel);
@@ -62,6 +69,7 @@ export const plan = ({
 		format,
 		limit: target({ format, height, limit, limitLabel }),
 		names,
+		range: banded(range, height),
 		onPointSelect,
 		plot: { baseline: height(0), height, labels, overview, rows, series: lines, stacked: stack },
 		rest,

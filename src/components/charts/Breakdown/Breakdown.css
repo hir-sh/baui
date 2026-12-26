@@ -31,6 +31,12 @@
 		font-weight: var(--baui-weight-560);
 	}
 
+	& small {
+		font-size: var(--baui-text-md);
+		font-weight: var(--baui-weight-450);
+		color: var(--baui-mute);
+	}
+
 	& ul > li > :last-child {
 		flex: none;
 		min-inline-size: 4ch;
@@ -90,6 +96,11 @@
 		flex: 1 1 min-content;
 		gap: var(--baui-space-8);
 		min-inline-size: 0;
+	}
+
+	/* A link is a full target without more room for its row. */
+	& .baui-breakdown-line a {
+		margin-block: calc((1lh - var(--baui-target)) / 2);
 	}
 
 	/* The smallest amounts keep a visible bar, and none stays empty. */

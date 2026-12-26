@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from "react";
 
+import Link from "@/components/actions/Link";
 import Swatch from "@/components/charts/Swatch";
 import { percent } from "@/shared/charts/plot";
 import { known } from "@/shared/charts/scale";
@@ -13,6 +14,10 @@ export interface BreakdownItem {
 	label: string;
 	/** Decorative picture or icon beside a ranked part, e.g. <img alt="" src={photo} />. */
 	media?: ReactNode;
+	/** A few words after the name, such as "+12%" or "3 orders". */
+	detail?: ReactNode;
+	/** Page with what the part is made of. It makes the name a link. */
+	href?: string;
 	/** Color. By default each part takes the next tone of a Chart with the same number of series, and ranked parts share the primary color. */
 	tone?: SeriesTone | undefined;
 	/** Amount, zero or more. */
@@ -55,6 +60,14 @@ const measured = (items: readonly BreakdownItem[]) => {
 	});
 };
 
+// The name of a part, which can lead to what it is made of.
+const nameOf = (label: string, { detail, href }: Pick<BreakdownItem, "detail" | "href"> = {}) => (
+	<span>
+		{href === undefined ? label : <Link href={href}>{label}</Link>}
+		{filled(detail) && <small> {detail}</small>}
+	</span>
+);
+
 interface PartsProps extends Pick<BreakdownProps, "formatShare" | "items" | "lang"> {
 	children: ReactNode;
 	formatValue: (value: number) => string;
@@ -86,10 +99,10 @@ const split = ({ children, formatShare, formatValue, items, lang }: PartsProps) 
 				</div>
 			</div>
 			<ul>
-				{parts.map(({ amount, entry, share: size }) => (
+				{parts.map(({ amount, entry, share: size }, index) => (
 					<li key={entry.key}>
 						<Swatch entry={entry} bars />
-						<span>{entry.name}</span>
+						{nameOf(entry.name, items[index])}
 						<span>{formatValue(amount)}</span>
 						<span>{(formatShare ?? share.format)(size)}</span>
 					</li>
@@ -101,7 +114,7 @@ const split = ({ children, formatShare, formatValue, items, lang }: PartsProps) 
 
 // Each bar is measured against the longest one.
 const ranking = ({ children, formatValue, items }: PartsProps) => {
-	const ranked = items.map((item) => ({ ...item, amount: positive(item.value) }));
+	const ranked = items.map((item) => ({ amount: positive(item.value), item }));
 	const most = Math.max(0, ...ranked.map(({ amount }) => amount));
 	const style = (amount: number): RankStyle => ({
 		"--baui-part-share": percent(most > 0 ? (100 * amount) / most : 0),
@@ -110,7 +123,7 @@ const ranking = ({ children, formatValue, items }: PartsProps) => {
 		<>
 			{children}
 			<ol>
-				{ranked.map(({ amount, label, media, tone }) => (
+				{ranked.map(({ amount, item, item: { label, media, tone } }) => (
 					<li key={label}>
 						{media !== undefined && (
 							<span aria-hidden="true" className="baui-breakdown-media" data-tone={tone}>
@@ -119,7 +132,7 @@ const ranking = ({ children, formatValue, items }: PartsProps) => {
 						)}
 						<div>
 							<div className="baui-breakdown-line">
-								<span>{label}</span>
+								{nameOf(label, item)}
 								<span>{formatValue(amount)}</span>
 							</div>
 							<div

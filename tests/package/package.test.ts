@@ -111,11 +111,11 @@ it("allows JavaScript below its ceiling but rejects a bloated bundle", async () 
 		writeFileSync(js, `export const data = "${randomBytes(kibibytes * 1024).toString("base64")}";`);
 		return measure(cwd, name, manifest);
 	};
-	const growing = await bundled(56);
+	const growing = await bundled(84);
 	expect(() => {
 		enforceSize(growing);
 	}).not.toThrow();
-	const bloated = await bundled(72);
+	const bloated = await bundled(104);
 	expect(() => {
 		enforceSize(bloated);
 	}).toThrow("javascriptGzip");

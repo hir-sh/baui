@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, inline } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
@@ -123,3 +123,81 @@ test("leaves the dock on a phone while the bar itself is hidden", async ({ color
 	await expect(bar).toBeVisible();
 	await expect(dock).toBeHidden();
 });
+
+const settings = (page: Page, width: number, scheme?: string | null) =>
+	page.setViewportSize({ width, height: 640 }).then(() =>
+		openUI(
+			page,
+			h(
+				Shell,
+				null,
+				h(
+					Stack,
+					null,
+					Array.from({ length: 12 }, (_, index) => h(Panel, { key: index }, `Setting ${String(index + 1)}`)),
+					h(ActionBar, { sticky: true }, h("span", null, "2 changes not saved"), h(Button, null, "Save")),
+				),
+			),
+			scheme,
+		),
+	);
+
+for (const width of [390, 1200]) {
+	test(`a sticky bar keeps its words and its button in sight at ${String(width)} pixels`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await settings(page, width, colorScheme);
+		const [words, save] = [page.getByText("2 changes not saved"), page.getByRole("button", { name: "Save" })];
+		await expect(save).toBeInViewport({ ratio: 1 });
+		await expect(words).toBeInViewport({ ratio: 1 });
+		const [text, button] = [await bounds(words), await bounds(save)];
+		expect(button.bottom).toBeGreaterThan(560);
+		expect(text.bottom <= button.top, "Phones have the words above").toBe(width < 600);
+		await page.evaluate(() => {
+			scrollTo(0, document.documentElement.scrollHeight);
+		});
+		expect((await bounds(page.getByText("Setting 12"))).bottom).toBeLessThan((await bounds(words)).top);
+	});
+}
+
+test("a sticky bar has more room beside its words than beside its button in both directions", async ({
+	colorScheme,
+	page,
+}) => {
+	for (const dir of ["ltr", "rtl"]) {
+		await page.setViewportSize({ width: 1200, height: 640 });
+		const bar = h(ActionBar, { sticky: true }, h("span", null, "2 changes"), h(Button, null, "Save"));
+		await openUI(page, h(Shell, { dir }, bar), colorScheme);
+		const [edge, words, save] = await Promise.all([
+			bounds(page.locator(".baui-action-bar")),
+			bounds(page.getByText("2 changes")),
+			bounds(page.getByRole("button", { name: "Save" })),
+		]);
+		const before = inline(words, dir).start - inline(edge, dir).start;
+		const after = inline(edge, dir).end - inline(save, dir).end;
+		expect(before - after, dir).toBeCloseTo(12, 0);
+	}
+});
+
+for (const width of [390, 1200]) {
+	test(`the keyboard reaches nothing below a sticky bar at ${String(width)} pixels`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 640 });
+		const lines = Array.from({ length: 24 }, (_, index) => `Line ${String(index + 1)}`);
+		const bar = h(ActionBar, { sticky: true }, h("span", null, "2 changes not saved"), h(Button, null, "Save"));
+		const controls = lines.map((line) => h(Button, { key: line }, line));
+		await openUI(page, h(Shell, null, h(Stack, null, controls, bar)), colorScheme);
+		for (const name of lines.slice(3, 16)) {
+			const line = page.getByRole("button", { name, exact: true });
+			await line.focus();
+			const [{ bottom }, words] = await Promise.all([
+				bounds(line),
+				bounds(page.getByText("2 changes not saved")),
+			]);
+			expect(bottom, name).toBeLessThanOrEqual(words.top);
+		}
+	});
+}

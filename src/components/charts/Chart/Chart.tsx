@@ -10,6 +10,7 @@ import Values from "@/components/charts/Values";
 import { percent, position } from "@/shared/charts/plot";
 import { sampleAt } from "@/shared/charts/sample";
 import { classes } from "@/shared/classes";
+import { describedBy } from "@/shared/content";
 import type { ChartProps, Plot } from "@/types/chart";
 
 import { plan } from "./plan";
@@ -60,18 +61,23 @@ const graph = (plot: Plot, bars: boolean, limit: Planned["limit"]) => (
 	</>
 );
 
-interface HeadingProps extends Pick<Planned, "limit" | "names">, Pick<ChartProps, "variant"> {
+interface HeadingProps extends Pick<Planned, "limit" | "names" | "range">, Pick<ChartProps, "variant"> {
 	legend: boolean | undefined;
 	noteId: string;
 }
 
-const heading = ({ legend = false, limit, names, noteId, variant }: HeadingProps) =>
-	(legend || limit) && (
+const heading = ({ legend = false, limit, names, noteId, range, variant }: HeadingProps) =>
+	[legend, limit, range].some(Boolean) && (
 		<figcaption>
 			{legend && <ChartLegend {...names} variant={variant} />}
 			{limit && (
 				<span className="baui-chart-note" id={noteId}>
 					{limit.label}
+				</span>
+			)}
+			{range && (
+				<span className="baui-chart-note" data-range="" id={`${noteId}-range`}>
+					{range.label}
 				</span>
 			)}
 		</figcaption>
@@ -88,13 +94,13 @@ const waiting = (summary: string) => (
 );
 
 const drawing = (
-	{ bars, format, limit, onPointSelect, plot, shapes, start, ticks }: Planned,
+	{ bars, format, limit, onPointSelect, plot, range, shapes, start, ticks }: Planned,
 	label: string,
 	noteId: string,
 ) => (
 	<>
 		<div aria-hidden="true" className="baui-chart-layers">
-			<Axis baseline={plot.baseline} ticks={ticks} />
+			<Axis baseline={plot.baseline} range={range} ticks={ticks} />
 			{graph(plot, bars, limit)}
 		</div>
 		{shapes.map((shape) => (
@@ -103,7 +109,7 @@ const drawing = (
 				{...reading(plot, shape, format)}
 				data-bars={shape}
 				label={label}
-				noteId={limit && noteId}
+				noteId={describedBy(limit && noteId, range ? [{ id: `${noteId}-range` }] : [])}
 				start={start}
 				onPointSelect={onPointSelect}
 			>
@@ -132,7 +138,7 @@ const drawing = (
 const Chart = (options: ChartProps) => {
 	const noteId = useId();
 	const planned = plan(options);
-	const { format, limit, names, plot, rest, shapes, ticks } = planned;
+	const { format, limit, names, plot, range, rest, shapes, ticks } = planned;
 	const { caption, className, columnLabel, detailsHref, detailsLabel, legend, summary, ...props } = rest;
 	const { data, overview, valueLabel, variant = "line" } = options;
 	const root = { ...props, className: classes("baui-chart", className) };
@@ -142,7 +148,7 @@ const Chart = (options: ChartProps) => {
 	}
 	return (
 		<figure aria-label={summary} {...root} data-overview={overview} data-variant={variant}>
-			{heading({ legend, limit, names, noteId, variant })}
+			{heading({ legend, limit, names, noteId, range, variant })}
 			<div className="baui-chart-graph">
 				{scaleLabels(empty ? [] : ticks)}
 				<div className="baui-chart-plot">{empty ? waiting(summary) : drawing(planned, valueLabel, noteId)}</div>

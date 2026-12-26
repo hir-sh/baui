@@ -134,3 +134,20 @@ test("ranks parts against the largest one, with pictures and without shares", ()
 	expect(bars()).toEqual([[undefined, "0%"]]);
 	expect(container.querySelector(".baui-breakdown-total")).toBeNull();
 });
+
+test("parts lead to their page and carry a short note, in every form", () => {
+	const linked = [
+		{ detail: "+12%", href: "/online", label: "Online store", value: 3 },
+		{ detail: "3 days", label: "Fair", value: 1 },
+	];
+	const { rerender } = render(<Breakdown items={linked} lang="en" />);
+	for (const variant of ["bar", "ring", "ranked"] as const) {
+		rerender(<Breakdown items={linked} lang="en" variant={variant} />);
+		expect(screen.getByRole("link", { name: "Online store" })).toHaveAttribute("href", "/online");
+		expect(screen.getAllByRole("link")).toHaveLength(1);
+		expect(screen.getByText("+12%").tagName).toBe("SMALL");
+		expect(screen.getByText("3 days").parentElement).toHaveTextContent(/^Fair ?3 days/u);
+	}
+	rerender(<Breakdown items={items} />);
+	expect(document.querySelector("small")).toBeNull();
+});

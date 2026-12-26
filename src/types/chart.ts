@@ -91,6 +91,8 @@ export type ChartProps = Omit<ComponentPropsWithRef<"figure">, "children"> &
 		limit?: number | undefined;
 		/** Note above the plot that names the limit, e.g. "Goal $4,000". Defaults to the formatted limit. */
 		limitLabel?: string | undefined;
+		/** The values that are fine, such as 60 to 100 for a pulse at rest, drawn as a quiet band behind the data. Its label stands above the plot. */
+		range?: { from: number; to: number; label: string } | undefined;
 		/** Format the round values on the scale. Keep them short, e.g. new Intl.NumberFormat(lang, { notation: "compact" }).format. Defaults to formatValue. */
 		formatTick?: ((value: number) => string) | undefined;
 		/** Show the series names above the plot. Omit when using an external legend. */

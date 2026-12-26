@@ -1,4 +1,5 @@
 import { bounds } from "@e2e/bounds";
+import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
@@ -155,3 +156,15 @@ for (const size of [100, 200]) {
 		}
 	});
 }
+
+test("the way to a part is a target of its own beside a short note", async ({ colorScheme, page }) => {
+	const linked = [
+		{ detail: "+12%", href: "/online", label: "Online store", value: 3 },
+		{ detail: "3 days", label: "Fair", value: 1 },
+	];
+	await openUI(page, createElement(Breakdown, { "aria-label": "Sales", items: linked }), colorScheme);
+	await checkTarget(page.getByRole("link", { name: "Online store" }));
+	const [name, note] = [await bounds(page.getByText("Fair")), await bounds(page.getByText("3 days"))];
+	expect(note.left).toBeGreaterThan(name.left);
+	expect(Math.abs(note.bottom - name.bottom)).toBeLessThan(6);
+});

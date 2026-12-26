@@ -90,3 +90,10 @@ it("leaves out the parts a drawer does not use", () => {
 	expect(screen.getByRole("dialog")).not.toHaveAttribute("id");
 	expect(screen.queryByRole("button")).toBeNull();
 });
+
+it("is wide only when asked", () => {
+	const { rerender } = render(<Drawer aria-label="Photos" open />);
+	expect(screen.getByRole("dialog")).not.toHaveAttribute("data-size", "lg");
+	rerender(<Drawer aria-label="Photos" size="lg" open />);
+	expect(screen.getByRole("dialog")).toHaveAttribute("data-size", "lg");
+});

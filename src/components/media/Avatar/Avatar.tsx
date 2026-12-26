@@ -9,8 +9,8 @@ type AvatarProps = ComponentPropsWithRef<"img"> & {
 	alt: string;
 	/** Full name for the initials, shown when the image is missing or fails to load. Defaults to alt. */
 	name?: string;
-	/** sm is 24 px, md 32 px, lg 40 px and xl 48 px. */
-	size?: "sm" | "md" | "lg" | "xl";
+	/** sm is 24 px, md 32 px, lg 40 px, xl 48 px and 2xl 96 px, for the top of a profile. */
+	size?: "sm" | "md" | "lg" | "xl" | "2xl";
 	/** Tint behind the initials. Defaults to a stable tone picked from the name. */
 	tone?: Tone;
 };

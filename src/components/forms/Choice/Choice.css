@@ -48,11 +48,22 @@
 	flex-wrap: wrap;
 	padding: calc((var(--baui-choice-row) - max(1lh, var(--baui-choice-control))) / 2) var(--baui-choice-inset);
 
-	& > span {
+	& > span:not(.baui-choice-media) {
 		flex: 1 1 min-content;
 		max-inline-size: 100%;
 		overflow-wrap: break-word;
 	}
+}
+
+/* A picture stands in a column of its own, so the labels below each other line up. Like the box it is centered on the first
+   line, and the row's own height leaves room for it. */
+.baui-choice-media {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--baui-choice-media);
+	block-size: var(--baui-choice-media);
+	margin-block: calc((1lh - var(--baui-choice-media)) / 2);
 }
 
 /* The corner follows the box inside, or the round track of a switch. */
@@ -115,6 +126,13 @@
 		}
 	}
 
+	&:has(.baui-choice-media) {
+		--baui-choice-media: var(--baui-space-40);
+		--baui-choice-indent: calc(
+			var(--baui-choice-inset) + var(--baui-choice-control) + var(--baui-choice-media) + 2 * var(--baui-space-10)
+		);
+	}
+
 	&:has([role="switch"]) {
 		--baui-choice-indent: var(--baui-choice-inset);
 		--baui-choice-curve: calc(var(--baui-choice-control) / 2);
@@ -131,6 +149,11 @@
 
 	&:has(input[hidden]) {
 		display: none;
+	}
+
+	/* A switch stands at the end, so only the picture comes before the text. */
+	&:has(.baui-choice-media):has([role="switch"]) {
+		--baui-choice-indent: calc(var(--baui-choice-inset) + var(--baui-choice-media) + var(--baui-space-12));
 	}
 
 	/* Indent the notes to the label text and pull them into the row's tap area. */

@@ -130,3 +130,21 @@ test("beside a dock with a button for the drawer a header keeps the edges of the
 	expect(top.left).toBeCloseTo(text.left, 0);
 	expect(top.right).toBeCloseTo(text.right, 0);
 });
+
+test("a narrow page stands in the middle and fills a phone", async ({ colorScheme, page }) => {
+	const height = 700;
+	await page.setViewportSize({ width: 1400, height });
+	await openUI(page, h(Shell, { width: "narrow" }, h("main", { id: "article" }, "Article")), colorScheme);
+	// The page of the tests has a main of its own around it.
+	await page.locator("main.baui").evaluate((around) => {
+		around.setAttribute("role", "none");
+	});
+	const main = page.locator("#article");
+	const wide = await bounds(main);
+	expect(wide.width).toBe(768);
+	expect(wide.left).toBeCloseTo(1400 - wide.right, 0);
+	await page.setViewportSize({ width: 390, height });
+	const phone = await bounds(main);
+	expect(phone.width).toBeGreaterThan(300);
+	expect(phone.left).toBeCloseTo(390 - phone.right, 0);
+});

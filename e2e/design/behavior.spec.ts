@@ -1,8 +1,16 @@
 import type { Page } from "@playwright/test";
+import { createElement as h } from "react";
+
+import DataTable from "@/components/data/DataTable";
+import List from "@/components/data/List";
+import ListItem from "@/components/data/ListItem";
+import Drawer from "@/components/feedback/Drawer";
 
 import { inspectBehavior } from "../../tools/visual/interact.ts";
 import { inspectFamilies, inspectQuiet, measure } from "../../tools/visual/members.ts";
+import { bounds, textBounds } from "../bounds.ts";
 import { expect, openFixture, test } from "../fixture.ts";
+import { openUI } from "../ui.ts";
 
 // Opens the examples. The good field and value are the references the others are compared with.
 const openExamples = async (page: Page) => {
@@ -115,4 +123,49 @@ test("interaction checks name states that break Forma", async ({ page }) => {
 			/^Overlay: button\.baui-trigger in section\.baui-bad opens .+ from its trigger\. Anchor it to the trigger\.$/u,
 		),
 	]);
+});
+
+test("a summary stands at the end of the line of its heading", async ({ colorScheme, page }) => {
+	await openUI(
+		page,
+		h(
+			List,
+			{ heading: "Today", headingLevel: 2, summary: "€84.20", variant: "divided" },
+			h(ListItem, { title: "Bakery" }),
+		),
+		colorScheme,
+	);
+	const [heading, sum, row] = await Promise.all([
+		bounds(page.getByRole("heading", { name: "Today" })),
+		bounds(page.getByText("€84.20")),
+		bounds(page.getByRole("list")),
+	]);
+	expect((sum.top + sum.bottom) / 2).toBeCloseTo((heading.top + heading.bottom) / 2, 0);
+	expect(sum.right).toBeCloseTo(row.right, 0);
+});
+
+test("a large drawer takes more of a wide screen and fits a narrow one", async ({ colorScheme, page }) => {
+	const height = 700;
+	await page.setViewportSize({ width: 1400, height });
+	await openUI(page, h(Drawer, { "aria-label": "Photos", open: true, size: "lg" }, "Photos"), colorScheme);
+	const drawer = page.getByRole("dialog", { name: "Photos" });
+	await expect.poll(async () => (await bounds(drawer)).width).toBe(832);
+	await page.setViewportSize({ width: 390, height });
+	await expect.poll(async () => (await bounds(drawer)).width).toBeLessThanOrEqual(390);
+});
+
+test("words in the last column start in one line when they ask for it", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const row = (tag: string, ...cells: string[]) =>
+		h("tr", { key: cells[0] }, h(tag, null, cells[0]), h(tag, { "data-align": "start" }, cells[1]));
+	const rows = [row("td", "Lena Roth", "Ulm"), row("td", "Tom Adler", "Bad Reichenhall")];
+	const table = h(DataTable, { "aria-label": "Clients" }, [
+		h("thead", { key: "head" }, row("th", "Name", "Town")),
+		h("tbody", { key: "body" }, rows),
+	]);
+	await openUI(page, table, colorScheme);
+	const starts = await Promise.all(
+		["Town", "Ulm", "Bad Reichenhall"].map(async (name) => (await textBounds(page.getByText(name))).left),
+	);
+	expect(Math.max(...starts) - Math.min(...starts)).toBeLessThanOrEqual(1);
 });

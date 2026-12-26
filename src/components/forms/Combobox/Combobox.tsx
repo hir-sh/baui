@@ -179,10 +179,11 @@ const single = (handle: ((value: string) => void) | undefined) => (values: reado
  * @instead Select for up to about ten choices.
  * @instead Suggestions when any text is fine.
  * @instead CommandPalette to search the whole app.
+ * @tip Let people add what is missing with `createLabel`, such as a new label for orders.
  * @avoid Five entries behind a search. A Select shows them with one press.
  */
 const Combobox = ({
-	className,
+	createLabel,
 	defaultValue,
 	emptyLabel,
 	errorLabel,
@@ -207,6 +208,7 @@ const Combobox = ({
 }: ComboboxProps) => {
 	const id = useId();
 	const combo = useCombobox({
+		createLabel,
 		defaults: defaultValue,
 		filter,
 		loading,
@@ -225,13 +227,12 @@ const Combobox = ({
 			{carrier({ ...props, name, options }, combo)}
 			<div className="baui-suggest" hidden={!combo.enhanced}>
 				<Input
-					{...asTyped}
-					{...props}
+					{...{ ...asTyped, ...props }}
 					{...comboProps({ active: idOf(combo.active), expanded: text.expanded }, id, props.autoComplete)}
 					{...fieldProps(props, combo, `${id}-picks`)}
 					{...fieldEvents(combo, { onBlur, onClick, onKeyDown })}
 					ref={combo.attach}
-					className={classes("baui-suggestions", className)}
+					className={classes("baui-suggestions", props.className)}
 				/>
 				<span aria-hidden="true" className="baui-chevron" />
 				{popup({ combo, id, idOf, label, text })}

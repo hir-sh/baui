@@ -1,6 +1,8 @@
 import { activate } from "@e2e/activateChoice";
+import { bounds, textBounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Checkbox from "@/components/forms/Checkbox";
@@ -42,4 +44,33 @@ test("a radio looks like a checkbox, only round", async ({ colorScheme, page }) 
 	for (const state of ["on", "off"]) {
 		expect(await drawn(`Radio ${state}`)).toEqual(await drawn(`Checkbox ${state}`));
 	}
+});
+
+test("a picture stands level with the box and the label, and names line up below each other", async ({
+	colorScheme,
+	page,
+}) => {
+	const media = (size: string) => h("span", { style: { blockSize: size, inlineSize: size } }, "P");
+	const view = h(
+		"form",
+		{ style: { inlineSize: "18rem" } },
+		h(Radio, { description: "Runs out in May", label: "Card", media: media("40px") }),
+		h(Radio, { label: "Bill", media: media("32px") }),
+	);
+	await openUI(page, view, colorScheme);
+	const middle = async (locator: Locator) => {
+		const { bottom, top } = await bounds(locator);
+		return (bottom + top) / 2;
+	};
+	const pictures = page.locator(".baui-choice-media");
+	for (const [index, name] of ["Card", "Bill"].entries()) {
+		const line = await middle(page.getByText(name, { exact: true }));
+		expect(await middle(page.getByRole("radio", { name }))).toBeCloseTo(line, 0);
+		expect(await middle(pictures.nth(index))).toBeCloseTo(line, 0);
+	}
+	const [card, bill, note] = await Promise.all(
+		["Card", "Bill", "Runs out in May"].map((text) => textBounds(page.getByText(text, { exact: true }))),
+	);
+	expect(card?.left).toBeCloseTo(bill?.left ?? 0, 0);
+	expect(note?.left).toBeCloseTo(card?.left ?? 0, 0);
 });

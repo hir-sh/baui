@@ -32,3 +32,21 @@ it("puts the event before a machine-readable time", () => {
 	expect(item).not.toHaveAttribute("data-tone");
 	expect(screen.getByText("Today")).toHaveAttribute("datetime", "2026-12-15");
 });
+
+it("shows who did it in place of the marker", () => {
+	const item = (media?: string) => (
+		<ul>
+			<TimelineItem
+				dateTime="2026-12-12"
+				media={media === undefined ? undefined : <img alt="Mia" src={media} />}
+				time="Dec 12"
+			>
+				Packed
+			</TimelineItem>
+		</ul>
+	);
+	const { rerender } = render(item("mia.webp"));
+	expect(screen.getByAltText("Mia").parentElement).toHaveClass("baui-timeline-media");
+	rerender(item());
+	expect(document.querySelector(".baui-timeline-media")).toBeNull();
+});

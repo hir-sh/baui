@@ -26,3 +26,18 @@ test("steps can run down a column", () => {
 	);
 	expect(screen.getByRole("list", { name: "Setup" })).toHaveAttribute("data-orientation", "vertical");
 });
+
+test("a compact stepper keeps every name for screen readers", () => {
+	const steps = (look: { compact?: boolean }) => (
+		<Stepper aria-label="Checkout" {...look}>
+			<Step>Address</Step>
+			<Step active>Pay</Step>
+		</Stepper>
+	);
+	const { rerender } = render(steps({}));
+	const list = screen.getByRole("list", { name: "Checkout" });
+	expect(list).not.toHaveAttribute("data-compact", "true");
+	rerender(steps({ compact: true }));
+	expect(list).toHaveAttribute("data-compact", "true");
+	expect(list).toHaveTextContent("AddressPay");
+});

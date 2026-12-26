@@ -1,4 +1,5 @@
-import { checkTarget } from "@e2e/checks";
+import { bounds } from "@e2e/bounds";
+import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -113,3 +114,44 @@ test("a vertical right-to-left stepper stacks its steps and marks a problem on t
 		0,
 	);
 });
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`a compact stepper shows its marks in a row and one name on a phone, ${dir}`, async ({
+		colorScheme,
+		page,
+	}) => {
+		await page.setViewportSize({ width: 340, height: 700 });
+		await openUI(
+			page,
+			h(
+				Stepper,
+				{ "aria-label": "Checkout", compact: true, dir },
+				h(Step, { href: "/address", key: "a", status: "complete" }, "Address"),
+				h(Step, { active: true, description: "Card or bill", key: "b" }, "Payment"),
+				h(Step, { key: "c" }, "Review"),
+			),
+			colorScheme,
+		);
+		const marks = await page
+			.locator(".baui-step-mark")
+			.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
+		expect(new Set(marks.map(Math.round)).size).toBe(1);
+		const list = await bounds(page.getByRole("list", { name: "Checkout" }));
+		const name = await bounds(page.getByText("Payment"));
+		expect(name.top).toBeGreaterThan((marks[0] ?? 0) + 30);
+		expect(name.bottom).toBeLessThanOrEqual(list.bottom + 0.5);
+		expect(name.right - name.left).toBeGreaterThan(200);
+		const address = page.getByRole("link", { name: "Address" });
+		const [target, mark, end] = await Promise.all([
+			bounds(address),
+			bounds(page.locator(".baui-step-mark").first()),
+			bounds(page.getByRole("listitem").last()),
+		]);
+		expect(target.left, "The link covers its mark").toBeLessThanOrEqual(mark.left + 0.5);
+		expect(target.right).toBeGreaterThanOrEqual(mark.right - 0.5);
+		expect(end.width, "The last step is only its mark").toBeLessThan(60);
+		await address.focus();
+		await checkFocus(address);
+		await expect(page.getByRole("listitem").last()).toContainText("Review");
+	});
+}

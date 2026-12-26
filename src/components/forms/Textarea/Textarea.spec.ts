@@ -1,5 +1,7 @@
+import { bounds } from "@e2e/bounds";
 import { contrast, states } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
+import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
@@ -65,4 +67,19 @@ test("fields on a tinted card are filled like a plain card, and gray on a plain 
 		expect(await fill(`Sand ${field}`)).toBe(panel);
 		expect(await fill(`Plain ${field}`)).not.toBe(panel);
 	}
+});
+
+test("the count follows the typing at the end below the field", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import Textarea from "./src/components/forms/Textarea";
+		render(h(Textarea, { "aria-label": "Notes", countLabel: (length, max) => length + " of " + max, maxLength: 20 }));`,
+		colorScheme,
+	);
+	const notes = page.getByRole("textbox", { name: "Notes" });
+	await notes.fill("Ring twice");
+	const count = page.getByText("10 of 20");
+	const [field, note] = [await bounds(notes), await bounds(count)];
+	expect(note.top).toBeGreaterThanOrEqual(field.bottom);
+	expect(note.right).toBeCloseTo(field.right, 0);
 });
