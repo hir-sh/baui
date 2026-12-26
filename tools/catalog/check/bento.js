@@ -1,10 +1,11 @@
 import { direct, has, own, text } from "./tree.js";
 
-// The tiles of a Bento that all stand in the code one by one, with the columns each of them takes.
+// The tiles of a Bento that all stand in the code one by one, with the columns each of them takes. Without a number
+// a tile takes 6.
 const tiles = (file, parent) => {
 	const children = direct(file, parent);
 	return children.every(({ component, literal, spread }) => component === "BentoItem" && literal && !spread)
-		? children.map((element) => ({ element, columns: Number(text(element, "columns")) }))
+		? children.map((element) => ({ element, columns: Number(text(element, "columns") ?? 6) }))
 		: [];
 };
 

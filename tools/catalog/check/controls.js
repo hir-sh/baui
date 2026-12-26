@@ -2,12 +2,21 @@ import { has, inside, is, layers, own, repeated, text } from "./tree.js";
 
 const plainWords = (value) => value.replaceAll(/\s+/gu, " ").trim().toLowerCase();
 
+// Whether a text holds these pieces one after the other, with anything between them.
+const holds = (whole, [piece, ...others]) => {
+	const at = whole.indexOf(piece);
+	return at >= 0 && (others.length === 0 || holds(whole.slice(at + piece.length), others));
+};
+
 // Whether a name that is written out here leaves out the words between the tags. Code between them may say anything.
 const leavesOut = ({ props, words }) => {
 	const { code, text: name = "" } = props.get("aria-label") ?? {};
 	const written = code ? /^(["'`]).*\1$/su.test(name) : name !== "";
-	return written && !plainWords(name).includes(plainWords(words));
+	return written && !holds(plainWords(name), words.map(plainWords));
 };
+
+// A hidden field has no look, and a form may need one.
+const visible = (element) => !is(element, "type", "hidden");
 
 const matches = (source, expression) => [...source.matchAll(expression)].map(({ index }) => ({ start: index }));
 
@@ -61,7 +70,7 @@ const looks = () => {
 		{
 			name: "own-control",
 			say: ({ name }) => `A plain <${name}> has none of the look, states or names. Use ${plain[name]}.`,
-			find: (file) => file.elements.filter(({ name }) => Object.hasOwn(plain, name)),
+			find: (file) => file.elements.filter(({ name }) => Object.hasOwn(plain, name)).filter(visible),
 		},
 		{
 			name: "drawn-icon",

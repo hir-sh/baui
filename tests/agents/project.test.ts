@@ -78,6 +78,15 @@ it("says what the whole project is missing, but not when it reads only some file
 		"styles/globals.css": `@import "${library}/styles.css";\n`,
 	});
 	expect(check(library, folders)).toEqual({ count: 1, found: [] });
+	const branded = (style: string) => ({
+		"app/layout.tsx": `import "${library}/styles.css";\nimport { Theme } from "${library}";\nexport default () => <Theme lang="en" style={{ ${style} }} />;\n`,
+	});
+	expect(check(library, project("own-font", branded('"--baui-body-font": "Inter"')))).toEqual({
+		count: 1,
+		found: [],
+	});
+	const colored = check(library, project("own-color", branded('"--baui-primary": "#2f6b4f"'))).found;
+	expect(colored.map(({ name }) => name)).toEqual(["no-font"]);
 });
 
 it("finds the styles, the font and the Theme in every kind of file that can load them", () => {

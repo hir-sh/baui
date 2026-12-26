@@ -10,12 +10,9 @@ import { loadKit, readRecipes, recipeNames } from "../../tools/catalog/kit.js";
 const readImports = (recipe: string) => {
 	const kit = loadKit();
 	const source = readRecipes(kit).find(({ name }) => name === recipe)?.source ?? "";
-	// A part of the page in a file of its own counts with it. The frame stands around every page.
-	const parts = [...source.matchAll(/from "\.\/(\w+)";/gu)].map(([, name = ""]) => name);
 	const list = /import \{([^}]+)\} from "baui";/u.exec(source)?.[1] ?? "";
 	return {
 		exported: new Set(kit.catalog.exports.map((entry) => entry.name)),
-		parts: parts.filter((name) => name !== "frame"),
 		imported: list.replaceAll(/\btype /gu, "").match(/\w+/gu) ?? [],
 	};
 };
@@ -31,9 +28,9 @@ it.each(recipeNames)("keeps the %s recipe on exported components", (recipe) => {
 const parts = ["frame", "appointment", "figures"];
 
 it.each(recipeNames.filter((name) => !parts.includes(name)))("builds the %s recipe from the library", (recipe) => {
-	const { imported, parts: own } = readImports(recipe);
-	const all = new Set([...imported, ...own.flatMap((part) => readImports(part).imported)]);
-	expect(all.size).toBeGreaterThan(10);
+	// Most of the schedule is one component, the EventCalendar, and its form is a file of its own.
+	const form = recipe === "schedule" ? readImports("appointment").imported : [];
+	expect(new Set([...readImports(recipe).imported, ...form]).size).toBeGreaterThan(10);
 });
 
 it.each(Object.entries(starters))("renders %s as one page with one main region and one title", (_name, Page) => {

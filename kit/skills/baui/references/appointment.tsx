@@ -120,12 +120,14 @@ interface VisitDrawerProps {
 	onClose: () => void;
 	onSave: (visit: Visit) => void;
 	open: boolean;
+	/** Another number for each opening, so the form begins anew and shows nothing that was dropped before. */
+	turn: number;
 	/** The visit to change. A new one has no id yet. */
 	visit: Visit;
 	visits: readonly Visit[];
 }
 
-export const VisitDrawer = ({ onCancel, onClose, onSave, open, visit, visits }: VisitDrawerProps) => {
+export const VisitDrawer = ({ onCancel, onClose, onSave, open, turn, visit, visits }: VisitDrawerProps) => {
 	const [other, setOther] = useState<Visit>();
 	const close = () => {
 		setOther(undefined);
@@ -158,7 +160,7 @@ export const VisitDrawer = ({ onCancel, onClose, onSave, open, visit, visits }: 
 			onOpenChange={close}
 		>
 			<VisitForm
-				key={`${visit.id} ${visit.start}`}
+				key={turn}
 				busy={
 					other &&
 					`${nameOf(other.person)} is at ${other.customer} from ${timeOf(other.start)} to ${timeOf(endOf(other))}.`

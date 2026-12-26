@@ -3,6 +3,7 @@ import { extname, join, relative, resolve } from "node:path";
 
 import { readElements } from "./jsx.js";
 import { rules } from "./rules.js";
+import { own, text as valueOf } from "./tree.js";
 
 const sources = ["src", "app", "pages", "components", "lib", "styles", "index.html"];
 const kinds = new Set([".css", ".html", ".js", ".jsx", ".mdx", ".ts", ".tsx"]);
@@ -63,6 +64,7 @@ const inFile = (file, cwd) =>
 
 // What every app needs once. Only a check of the whole project can tell that it is missing.
 const setup = (files, library) => {
+	const themes = files.flatMap((file) => own(file, "Theme"));
 	const somewhere = (expression) => files.some(({ source }) => expression.test(source));
 	return [
 		{
@@ -72,12 +74,13 @@ const setup = (files, library) => {
 		},
 		{
 			name: "no-font",
-			missing: !somewhere(/dm-sans|DM[ _+]Sans/u),
+			missing:
+				!somewhere(/dm-sans|DM[ _+]Sans/u) && !themes.some((theme) => /font/iu.test(valueOf(theme, "style"))),
 			say: "The font is missing, so everything looks wrong. Install @fontsource-variable/dm-sans and import it in the entry file.",
 		},
 		{
 			name: "no-theme",
-			missing: !files.some(({ elements }) => elements.some(({ component }) => component === "Theme")),
+			missing: themes.length === 0,
 			say: "No Theme around the app. Colors, dark mode and the direction of the text come from it.",
 		},
 	]
