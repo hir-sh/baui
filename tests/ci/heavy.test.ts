@@ -130,6 +130,7 @@ it("stops with a message instead of waiting forever on bad input or missing tool
 		expect(result.status).toBe(2);
 		expect(result.stderr).toContain(`not '${slots}'`);
 	}
+	expect(run({ GIT_DIR: join(cwd, "none") }).stderr).toContain("inside a Git repository");
 	expect(run({ PATH: bin }).stderr).toContain("needs flock");
 	symlinkSync(where("flock"), join(bin, "flock"));
 	writeFileSync(join(bin, "date"), "#!/bin/sh\necho 1700000000N\n", { mode: 0o755 });

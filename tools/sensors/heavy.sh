@@ -14,7 +14,8 @@ fail() {
 [[ $slots =~ ^[1-9][0-9]*$ ]] || fail "BAUI_HEAVY_SLOTS must be a positive whole number, not '$slots'"
 command -v flock > /dev/null || fail "needs flock from util-linux"
 [[ $(date +%s%N) =~ ^[0-9]+$ ]] || fail "needs GNU date for nanosecond tickets"
-dir=$(git rev-parse --path-format=absolute --git-common-dir)/baui-heavy
+common=$(git rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || fail "run it inside a Git repository"
+dir=$common/baui-heavy
 queue=$dir/queue
 mkdir -p "$queue"
 ticket=$queue/$(date +%s%N)-$$

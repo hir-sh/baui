@@ -34,6 +34,33 @@ export const declarations = (root: Root) => {
 	return names;
 };
 
+/** The variables that styles use, in a value or in a condition such as `@container style(--wide)`. */
+export const readings = (root: Root) => {
+	const names: string[] = [];
+	const collect = (text: string) => {
+		names.push(...(text.match(/--[\w-]+/gu) ?? []));
+	};
+	root.walkDecls((decl) => {
+		collect(decl.value);
+	});
+	root.walkAtRules(/^(?!property$)/u, (rule) => {
+		collect(rule.params);
+	});
+	return names;
+};
+
+/** Tokens are public, so apps may read them. A variable of a component has no other reader than the library. */
+export const checkUnread = (file: string, root: Root, used: ReadonlySet<string>, report: Report) => {
+	if (isTokens(file)) {
+		return;
+	}
+	root.walkDecls(/^--/u, (decl) => {
+		if (!used.has(decl.prop)) {
+			report(decl.source?.start?.line ?? 1, "unused-variable", `Remove ${decl.prop}, because nothing reads it.`);
+		}
+	});
+};
+
 const inScope = (rule: Rule) => {
 	for (let node: AnyNode | undefined = rule.parent; node !== undefined; node = node.parent) {
 		if (node.type === "rule") {

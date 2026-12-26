@@ -80,7 +80,7 @@ Each task is a run of its own with a folder of its own, so several can run at th
 
 ```sh
 pnpm run release:pack
-pnpm run agents:eval --label kit --tarball reports/package/hir-sh-baui-2.42.0.tgz --setup "npx --no-install baui-catalog init" --judge
+pnpm run agents:eval --label kit --tarball reports/package/*.tgz --setup "npx --no-install baui-catalog init" --judge
 pnpm run agents:eval --compare before --compare kit
 ```
 

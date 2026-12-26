@@ -1,13 +1,25 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
+import { checkBranch } from "../ci/branch.ts";
 import { changes, head } from "./inputs.ts";
 import { changedSpecs } from "./plan.ts";
 import { readiness } from "./state.ts";
 
-const updates = readFileSync(0, "utf8").trim().split("\n");
-const commits = updates.map((line) => line.split(" ")[1]).filter((sha) => sha !== undefined && !/^0+$/u.test(sha));
+// Git passes a line for each pushed ref: local name, commit, name on GitHub, commit there. A deleted ref has no commit.
+const updates = readFileSync(0, "utf8")
+	.trim()
+	.split("\n")
+	.map((line) => line.split(" "))
+	.filter(([, sha = ""]) => /[1-9a-f]/u.test(sha));
+const commits = updates.map(([, sha]) => sha);
 if (commits.length) {
+	// CI refuses a pull request from any other branch, so say so before the long checks.
+	for (const [, , name = ""] of updates) {
+		if (name.startsWith("refs/heads/") && name !== "refs/heads/main") {
+			checkBranch(name.slice("refs/heads/".length));
+		}
+	}
 	const current = head();
 	if (commits.some((sha) => sha !== current)) {
 		throw new Error("Check out the exact commit before pushing it");

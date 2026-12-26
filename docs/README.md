@@ -6,6 +6,7 @@ Guides for contributors and agents. Start with [CONTRIBUTING.md](../CONTRIBUTING
 | ----------------------------------- | ---------------------------------------------------------------------------------- |
 | [Agent workflow](sensors.md)        | Focused checks, background sensors, scoped tasks and the handoff run               |
 | [Source checks](source-checks.md)   | Component paths, imports, tokens, native controls and caller-supplied copy         |
+| [Design checks](design-checks.md)   | Which Forma rule is measured where, and which a reviewer has to judge              |
 | [Browser checks](browser-checks.md) | The seven browser profiles, reports, snapshots and how to add a case               |
 | [Package checks](package-checks.md) | The verified archive, public API baseline, catalog, consumer check and size limits |
 | [Agents](agents.md)                 | Using BAUI from AI coding agents: the catalog, the MCP tool and the agent kit      |
