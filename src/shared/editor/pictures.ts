@@ -17,6 +17,13 @@ export const picture = () =>
 export const picturesIn = (data: DataTransfer | null) =>
 	Array.from(data?.files ?? []).filter(({ type }) => type.startsWith("image/"));
 
+/** Whether text comes along. The names of copied files are none: some systems add them. */
+export const hasWords = (data: DataTransfer | null) => {
+	const names = new Set(Array.from(data?.files ?? [], ({ name }) => name));
+	const lines = data?.getData("text/plain").split(/[\r\n]+/u) ?? [];
+	return lines.some((line) => line !== "" && !names.has(line));
+};
+
 export type Upload = (file: File) => Promise<string | undefined>;
 
 // Puts a picture into the text and selects it.

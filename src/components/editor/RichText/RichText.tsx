@@ -7,6 +7,7 @@ import {
 	type Ref,
 	useCallback,
 	useId,
+	useRef,
 	useState,
 	useSyncExternalStore,
 } from "react";
@@ -92,13 +93,25 @@ const forward = ({ currentTarget }: FocusEvent<HTMLElement>) => {
 		?.focus();
 };
 
-// The focus moves between the text and its tools all the time. Only the way in and out concerns the app.
-const across =
-	(listener: ((event: FocusEvent<HTMLDivElement>) => void) | undefined) => (event: FocusEvent<HTMLDivElement>) => {
-		if (!event.currentTarget.contains(event.relatedTarget)) {
-			listener?.(event);
-		}
+// The focus moves between the text and its tools all the time. Only the way in and out concerns the app. A field that
+// closes takes the focus with it, and the text gets it a moment later. That is no way in.
+const useCrossing = ({ onBlur, onFocus }: Pick<RichTextProps, "onBlur" | "onFocus">) => {
+	const insideRef = useRef(false);
+	return {
+		onBlur: (event: FocusEvent<HTMLDivElement>) => {
+			if (!event.currentTarget.contains(event.relatedTarget)) {
+				insideRef.current = false;
+				onBlur?.(event);
+			}
+		},
+		onFocus: (event: FocusEvent<HTMLDivElement>) => {
+			if (!insideRef.current) {
+				insideRef.current = true;
+				onFocus?.(event);
+			}
+		},
 	};
+};
 
 /** The HTML and how often the editor started anew, because something other than people's writing changed the text. */
 const useHtml = ({
@@ -183,18 +196,12 @@ const RichText = ({
 	...props
 }: RichTextProps): ReactElement => {
 	const scripted = useScripted();
+	const crossing = useCrossing({ onBlur, onFocus });
 	const text = useHtml({ defaultValue, onValueChange, value });
 	const [named, read] = useNames(ref);
 	const [, attach] = useField(read, text.reset);
 	return (
-		<div
-			className={classes("baui-rich-text", className)}
-			dir={dir}
-			lang={lang}
-			style={style}
-			onBlur={across(onBlur)}
-			onFocus={across(onFocus)}
-		>
+		<div className={classes("baui-rich-text", className)} dir={dir} lang={lang} style={style} {...crossing}>
 			<textarea
 				{...props}
 				ref={attach}

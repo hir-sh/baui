@@ -1,14 +1,15 @@
 import { type Editor, EditorContent, type Extensions, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactElement, useRef, useState } from "react";
+import { type FocusEvent, type PointerEvent, type ReactElement, useRef, useState } from "react";
 
 import EditorBar from "@/components/editor/EditorBar";
 import EditorSource from "@/components/editor/EditorSource";
 import EditorTips from "@/components/editor/EditorTips";
 import { formatHtml } from "@/shared/editor/html";
 import { pickWord } from "@/shared/editor/links";
-import { insertPictures, picture, picturesIn, type Upload } from "@/shared/editor/pictures";
-import { canLink } from "@/shared/editor/tools";
+import { hasWords, insertPictures, picture, picturesIn, type Upload } from "@/shared/editor/pictures";
+import { canLink, linkKeys } from "@/shared/editor/tools";
+import { isShortcut } from "@/shared/keys";
 import type { RichTextLabels, RichTextTool } from "@/types/editor";
 
 interface RichEditorProps {
@@ -69,8 +70,7 @@ const useText = (
 				"aria-multiline": "true",
 			},
 			// Cells of a spreadsheet come as text and as a picture of themselves. The text is what people mean.
-			handlePaste: (_view, event) =>
-				event.clipboardData?.getData("text/plain") === "" && take(event.clipboardData),
+			handlePaste: (_view, { clipboardData }) => !hasWords(clipboardData) && take(clipboardData),
 			handleDrop: (view, event, _slice, moved) =>
 				!moved && take(event.dataTransfer, view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos),
 		},
@@ -139,10 +139,6 @@ const usePlace = (editor: Editor) => {
 	};
 };
 
-// Caps Lock makes it a "K". With Shift it belongs to the browser.
-const isLinkKey = ({ ctrlKey, key, metaKey, shiftKey }: KeyboardEvent) =>
-	(ctrlKey || metaKey) && !shiftKey && key.toLowerCase() === "k";
-
 /** The editor itself, once scripts run: the bar, the text or its HTML, and what opens at the selected words. */
 const RichEditor = (props: RichEditorProps): ReactElement => {
 	const { attributes, labels, onPicture, tools } = props;
@@ -158,7 +154,7 @@ const RichEditor = (props: RichEditorProps): ReactElement => {
 			role="presentation"
 			{...events}
 			onKeyDown={(event) => {
-				if (source === undefined && isLinkKey(event)) {
+				if (source === undefined && isShortcut(event, linkKeys)) {
 					event.preventDefault();
 					openLink();
 				}
