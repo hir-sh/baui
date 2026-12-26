@@ -3,7 +3,9 @@ import {
 	type ComponentPropsWithRef,
 	type FocusEvent,
 	type ReactElement,
+	type Ref,
 	useCallback,
+	useId,
 	useState,
 	useSyncExternalStore,
 } from "react";
@@ -24,7 +26,9 @@ type RichTextProps = Omit<
 	| "disabled"
 	| "maxLength"
 	| "minLength"
+	| "onBlur"
 	| "onChange"
+	| "onFocus"
 	| "readOnly"
 	| "rows"
 	| "value"
@@ -38,6 +42,10 @@ type RichTextProps = Omit<
 	value?: string | undefined;
 	/** Called with the HTML after each change. An empty text gives "". */
 	onValueChange?: ((html: string) => void) | undefined;
+	/** Called when the focus enters the editor, not when it moves between the text and its tools. */
+	onFocus?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
+	/** Called when the focus leaves the editor with all its tools, such as to check the text then. */
+	onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
 	/** Stores a picture that people choose, paste or drop, and returns its address, or undefined if that failed. Say then on the page what went wrong. Without it people can't add pictures. */
 	onPicture?: ((file: File) => Promise<string | undefined>) | undefined;
 	/** Tools of your app: buttons in the bar or entries behind the plus. */
@@ -58,11 +66,25 @@ const useScripted = () =>
 	);
 
 // The label of a Field names a control by its id, which only works for native ones. So the editor points back at it.
-const nameOf = (field: HTMLTextAreaElement) =>
+const nameOf = (field: HTMLTextAreaElement, id: string) =>
 	Array.from(field.labels, (label, place) => {
-		label.id ||= `${field.id}-label-${String(place)}`;
+		label.id ||= `${field.id || id}-label-${String(place)}`;
 		return label.id;
 	}).join(" ");
+
+// The ids of the field's labels, and the ref that reads them.
+const useNames = (ref: Ref<HTMLTextAreaElement> | undefined) => {
+	const [named, setNamed] = useState("");
+	const id = useId();
+	const read = useCallback(
+		(node: HTMLTextAreaElement) => {
+			setNamed(nameOf(node, id));
+			return shareRef(ref, node);
+		},
+		[id, ref],
+	);
+	return [named, read] as const;
+};
 
 // A label and the browser's own checks move the focus to the field that holds the value. It belongs into the text.
 const forward = ({ currentTarget }: FocusEvent<HTMLElement>) => {
@@ -70,6 +92,14 @@ const forward = ({ currentTarget }: FocusEvent<HTMLElement>) => {
 		?.querySelector<HTMLElement>('.baui-editor-source > textarea, :not([hidden]) > [role="textbox"]')
 		?.focus();
 };
+
+// The focus moves between the text and its tools all the time. Only the way in and out concerns the app.
+const across =
+	(listener: ((event: FocusEvent<HTMLDivElement>) => void) | undefined) => (event: FocusEvent<HTMLDivElement>) => {
+		if (!event.currentTarget.contains(event.relatedTarget)) {
+			listener?.(event);
+		}
+	};
 
 /** The HTML and how often the editor started anew, because something other than people's writing changed the text. */
 const useHtml = ({
@@ -107,7 +137,7 @@ const describe = (props: ComponentPropsWithRef<"textarea">, named: string, empty
 		"aria-describedby": props["aria-describedby"],
 		"aria-invalid": props["aria-invalid"],
 		"aria-label": props["aria-label"],
-		"aria-labelledby": props["aria-label"] === undefined ? named : undefined,
+		"aria-labelledby": props["aria-labelledby"] ?? (props["aria-label"] === undefined ? named : undefined),
 		"aria-placeholder": empty ? props.placeholder : undefined,
 		"aria-required": props.required,
 	};
@@ -142,6 +172,8 @@ const RichText = ({
 	extensions = none,
 	labels,
 	lang,
+	onBlur,
+	onFocus,
 	onPicture,
 	onValueChange,
 	ref,
@@ -152,17 +184,17 @@ const RichText = ({
 }: RichTextProps): ReactElement => {
 	const scripted = useScripted();
 	const text = useHtml({ defaultValue, onValueChange, value });
-	const [named, setNamed] = useState("");
-	const read = useCallback(
-		(node: HTMLTextAreaElement) => {
-			setNamed(nameOf(node));
-			return shareRef(ref, node);
-		},
-		[ref],
-	);
+	const [named, read] = useNames(ref);
 	const [, attach] = useField(read, text.reset);
 	return (
-		<div className={classes("baui-rich-text", className)} dir={dir} lang={lang} style={style}>
+		<div
+			className={classes("baui-rich-text", className)}
+			dir={dir}
+			lang={lang}
+			style={style}
+			onBlur={across(onBlur)}
+			onFocus={across(onFocus)}
+		>
 			<textarea
 				{...props}
 				ref={attach}

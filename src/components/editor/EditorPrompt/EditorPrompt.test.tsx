@@ -51,6 +51,15 @@ it("saves and removes with its buttons, and gives up on Escape", () => {
 	expect(screen.getByRole("button", { name: "Remove" })).toHaveAttribute("data-variant", "quiet");
 });
 
+it("leaves the keys alone while people compose a word", () => {
+	const { field, onCancel, onSave } = show();
+	for (const key of ["Enter", "Escape"]) {
+		expect(fireEvent.keyDown(field, { isComposing: true, key })).toBe(true);
+	}
+	expect(onSave).not.toHaveBeenCalled();
+	expect(onCancel).not.toHaveBeenCalled();
+});
+
 it("takes the caret without moving the page, and has nothing to remove at first", () => {
 	const focus = vi.spyOn(HTMLElement.prototype, "focus");
 	const { field } = show({ focused: true, onRemove: undefined });

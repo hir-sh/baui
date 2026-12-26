@@ -33,7 +33,7 @@ Several agents can work at once, each in its own worktree. These rules keep them
 
 ## Test paths
 
-- Group components by purpose, like [Checkbox](src/components/forms/Checkbox). Each `src/components/group/Name/` contains `Name.tsx`, `index.ts`, `Name.css`, `Name.test.tsx` and `Name.spec.ts`. Export the public API through `src/index.ts`. Only a component that needs a package besides React gets an entry of its own, such as `src/editor.ts` for Tiptap, so nobody else has to install that package.
+- Group components by purpose, like [Checkbox](src/components/forms/Checkbox). Each `src/components/group/Name/` contains `Name.tsx`, `index.ts`, `Name.css`, `Name.test.tsx` and `Name.spec.ts`. Export the public API through `src/index.ts`.
 - Add `Name.stories.tsx` beside each public component. Export `Playground` using the [Button example](src/components/actions/Button/Button.stories.tsx), and `Translated` with Arabic copy from right to left. `pnpm run docs:showcase` names the components that lack one. The story Layout / Shell / All Components shows them all on one page. [Check the controls](#storybook) after prop changes.
 - Use a component in the [Forma showcase](stories/shop) only where a shop's back office needs it, with English and Arabic copy. When a component keeps the showcase from looking or working its best, improve the component.
 - Import `test` and `expect` from [the browser fixture](e2e/fixture.ts). It runs axe and checks page overflow after each test. Test open and error states before closing them.
@@ -79,7 +79,7 @@ Use [focused checks](docs/sensors.md) during edits. The commit hook checks the w
 
 The README's component overview and images come from the code. Refresh them instead of editing them by hand.
 
-- `pnpm run docs:overview` rewrites the list between the `components` markers in `README.md` from `src/index.ts`, `src/editor.ts` and the [catalog](api/catalog.json). `node tools/pack.ts --update-api` runs it too, right after it refreshes the catalog, so adding, moving or describing a component updates the list in the same step. `pnpm run check` fails while the list is stale.
+- `pnpm run docs:overview` rewrites the list between the `components` markers in `README.md` from `src/index.ts` and the [catalog](api/catalog.json). `node tools/pack.ts --update-api` runs it too, right after it refreshes the catalog, so adding, moving or describing a component updates the list in the same step. `pnpm run check` fails while the list is stale.
 - `pnpm run docs:screenshots` builds Storybook and captures the README images into [docs/images](docs/images) in light and dark with Chromium. The shot list sits at the top of [the script](tools/docs/screenshots.ts). Run it after a visible change to the Forma dashboard or a pictured component. Review every image before you commit it, and keep the folder well under 1 MB.
 
 ## Trunk and releases

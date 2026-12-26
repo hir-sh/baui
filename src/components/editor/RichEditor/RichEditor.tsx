@@ -52,6 +52,8 @@ const useText = ({ attributes, content, extensions, onChange, onPicture }: RichE
 		content,
 		extensions: all,
 		injectCSS: false,
+		// RichText draws it only in the browser. Tiptap would otherwise wait in every Next.js app, and complain there.
+		immediatelyRender: true,
 		editorProps: {
 			attributes: {
 				...attributes,
