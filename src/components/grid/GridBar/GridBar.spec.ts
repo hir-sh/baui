@@ -141,23 +141,31 @@ test("rows picked in a closed dialog leave the navigation of a phone in place", 
 	await expect(dock).toBeVisible();
 });
 
-test("the bar stands above a Navbar at the bottom of a wide screen", async ({ colorScheme, page }) => {
+test("the bar stands above a Navbar at the bottom of a wide screen, and at the end of a dialog", async ({
+	colorScheme,
+	page,
+}) => {
 	await page.setViewportSize({ width: 1100, height: 700 });
-	await mountUI(
-		page,
-		`import { extras } from "./e2e/setups/extras";
-		import Shell from "./src/components/layout/Shell";
-		import Navbar from "./src/components/navigation/Navbar";
-		import NavbarLink from "./src/components/navigation/NavbarLink";
-		render(h(Shell, null, extras({ pageSize: 25, defaultSelected: ["A1"] }),
-			h(Navbar, { "aria-label": "Pages", position: "bottom" }, h(NavbarLink, { href: "#home" }, "Home"))));`,
-		colorScheme,
-	);
+	const grid = 'extras({ pageSize: 25, defaultSelected: ["A1"] })';
+	await mountUI(page, inShell(grid), colorScheme);
 	const { bar, row } = parts(page);
-	const dock = await bounds(page.getByRole("navigation", { name: "Pages" }));
+	const dock = await bounds(page.getByRole("navigation", { name: "Main" }));
 	expect((await bounds(bar)).bottom).toBeLessThanOrEqual(dock.top);
 	for (const name of ["Pick A9", "Pick A17"]) {
 		await row(name).focus();
 		expect((await bounds(row(name))).bottom, name).toBeLessThanOrEqual((await bounds(bar)).top);
+	}
+	const bars = `h(ActionBar, { sticky: true }, h("span", null, "2 changes"), h(Button, null, "Save"))`;
+	for (const [content, name] of [
+		[grid, ".baui-grid-bar"],
+		[`h("div", null, h("div", { style: { blockSize: 1200 } }), ${bars})`, ".baui-action-bar"],
+	] as const) {
+		await mountUI(
+			page,
+			inShell(`h(Dialog, { "aria-label": "Items", modal: true, open: true }, ${content})`),
+			colorScheme,
+		);
+		const [sheet, stuck] = await Promise.all([bounds(page.getByRole("dialog")), bounds(page.locator(name))]);
+		expect(sheet.bottom - stuck.bottom, `${name} with the padding of the dialog`).toBeLessThan(52);
 	}
 });

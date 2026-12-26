@@ -14,7 +14,7 @@
 			--baui-shape-inset: var(--baui-space-12);
 			--baui-shape-inner: calc(var(--baui-target) / 2);
 			position: sticky;
-			inset-block-end: max(var(--baui-space-16), var(--baui-shell-bottom, 0px), env(safe-area-inset-bottom));
+			inset-block-end: max(var(--baui-space-16), var(--baui-shell-bottom), env(safe-area-inset-bottom));
 			z-index: 4;
 			gap: var(--baui-space-12);
 			padding-block: var(--baui-space-12);

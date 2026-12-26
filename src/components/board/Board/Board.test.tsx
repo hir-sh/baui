@@ -93,7 +93,6 @@ it("offers each column in the menu, also when two have the same name", () => {
 	render(<Board aria-label="Tasks" columns={[...start, ...twins]} labels={labels} onMove={vi.fn()} />);
 	expect(within(menuOf("Prices")).getAllByText("Move to Later")).toHaveLength(2);
 	expect(warn).not.toHaveBeenCalled();
-	expect(screen.getByText("Prices").closest("li")).toHaveAttribute("draggable", "true");
 });
 
 it("leaves the focus alone when people went on, or when the app keeps the card", async () => {
@@ -120,6 +119,13 @@ it("leaves the focus alone when people went on, or when the app keeps the card",
 	const [first, ...others] = start;
 	rerender(board([{ id: "todo", title: "To do", ...first, items: [] }, ...others]));
 	expect(document.querySelector("[aria-live]"), "A card that is gone has no place").toBeEmptyDOMElement();
+	const linen = { id: "Linen", title: "Linen" };
+	const put = (at: string) =>
+		start.map(({ items, ...column }) => ({ ...column, items: column.id === at ? [linen, ...items] : [] }));
+	rerender(board(put("review")));
+	expect(document.querySelector("[aria-live]"), "Nobody chose this column").toBeEmptyDOMElement();
+	rerender(board(put("done")));
+	expect(document.querySelector("[aria-live]"), "Saved later").toHaveTextContent("Linen: 1 of 2 in Done");
 });
 
 // Cards stand 100 apart, each 80 high.
@@ -163,6 +169,7 @@ it("drops a card where the line shows it", async () => {
 	await nextFrame();
 	expect(document.querySelector("[data-lifted]"), "The name of a column is no card").toBeNull();
 	const { dataTransfer, target } = await lift("Photos");
+	expect(target).toHaveAttribute("draggable", "true");
 	expect(dataTransfer.effectAllowed).toBe("move");
 	expect(dataTransfer.setData).toHaveBeenCalledWith("text/plain", "Photos");
 	expect(target).toHaveAttribute("data-lifted", "true");

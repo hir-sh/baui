@@ -27,6 +27,7 @@ const spotOf = (id: string | undefined, columns: readonly BoardColumn[], labels:
 	columns
 		.flatMap((column) =>
 			column.items.map((item, index) => ({
+				column: column.id,
 				id: item.id,
 				place: [column.id, index].join(" "),
 				text: labels.moved(item.title, column.title, index + 1, column.items.length),
@@ -34,17 +35,20 @@ const spotOf = (id: string | undefined, columns: readonly BoardColumn[], labels:
 		)
 		.find((spot) => spot.id === id);
 
-/** Tells where a card is once the app has moved it. An app that keeps the card in its place says nothing. */
+/**
+ * Tells where a card is once the app has moved it to the column people chose, right away or after saving. An app that
+ * keeps the card in its place says nothing.
+ */
 const useSpoken = (columns: readonly BoardColumn[], labels: BoardLabels) => {
-	const [left, setLeft] = useState<ReturnType<typeof spotOf>>();
+	const [left, setLeft] = useState<{ id: string; place: string | undefined; to: string }>();
 	const [message, setMessage] = useState("");
 	const now = spotOf(left?.id, columns, labels);
-	if (now && now.place !== left?.place) {
+	if (now && now.column === left?.to && now.place !== left.place) {
 		setLeft(undefined);
 		setMessage(now.text);
 	}
-	const leave = (id: string) => {
-		setLeft(spotOf(id, columns, labels));
+	const leave = ({ id, to }: BoardMove) => {
+		setLeft({ id, place: spotOf(id, columns, labels)?.place, to });
 	};
 	return [message, leave] as const;
 };
@@ -109,7 +113,7 @@ const Board = ({
 		onMove &&
 		((next: BoardMove) => {
 			movedRef.current = next.id;
-			leave(next.id);
+			leave(next);
 			onMove(next);
 		});
 	return (
