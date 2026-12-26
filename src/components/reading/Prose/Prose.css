@@ -76,7 +76,7 @@
 		}
 
 		/* Points of several paragraphs stand further apart than their paragraphs. */
-		&:has(> li > p) > li + li {
+		&:has(> li > p + p) > li + li {
 			margin-block-start: var(--baui-space-20);
 		}
 	}
