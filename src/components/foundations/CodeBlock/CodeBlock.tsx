@@ -24,6 +24,7 @@ type CodeBlockProps = Omit<ComponentPropsWithRef<"figure">, "title"> & {
  * @instead Code for a word within a sentence.
  * @tip Put a CopyButton in `actions` when people need the text elsewhere.
  * @tip Give each block on a page a title of its own, because screen readers list them by it.
+ * @avoid Raw errors for people who do not write code. Tell them what happened in words.
  */
 const CodeBlock = ({
 	actions,

@@ -21,8 +21,9 @@ type PanelProps = ComponentPropsWithRef<"section"> & {
  * @use A section of a page whose content belongs together, such as a chart with its title.
  * @instead Tile for one thing with a picture.
  * @instead Metric for one number.
- * @instead Stack to group things inside a panel. Never put a panel into a panel.
+ * @instead Stack to group things inside a panel.
  * @tip Use `variant="hero"` once at most, for the part that should stand out from the whole page.
+ * @avoid A panel in a panel. Use a Stack, or a List with `variant="divided"`.
  */
 const Panel = ({ children, className, dismiss, fullWidth, tone, variant, ...props }: PanelProps): ReactElement => (
 	<section

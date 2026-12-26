@@ -20,8 +20,8 @@ type TextProps = ComponentPropsWithRef<"span"> & {
  *
  * @use Every text that is not a title.
  * @instead Heading for titles.
- * @tip Use `tone="muted"` only for the less important half of a pair, and `size="lg"` for the line under a page
- * title.
+ * @tip Use `tone="muted"` only for the less important half of a pair, and `size="lg"` for the line under a page title.
+ * @avoid `tone="muted"` for something people have to read, such as a price or a deadline.
  */
 const Text = ({ className, lines, size, tabular, tone, weight, ...props }: TextProps): ReactElement => (
 	<span

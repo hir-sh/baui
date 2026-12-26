@@ -35,6 +35,7 @@ const none: readonly MenuOption[] = [];
  * @instead Segmented for two to four short options that fit on the page.
  * @instead Select to choose a value in a form.
  * @tip Use `checked` on a MenuItem for options that go on and off by themselves.
+ * @avoid Headings in a menu of three or four items.
  */
 const MenuGroup = ({
 	children,

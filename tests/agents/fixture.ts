@@ -61,6 +61,7 @@ export const catalog = {
 				use: "Anything without a place.",
 				instead: [{ name: "Panel", when: "for a section." }],
 				tips: ["Name it."],
+				avoid: ["Two in a row."],
 			},
 			properties: [],
 			native: [],

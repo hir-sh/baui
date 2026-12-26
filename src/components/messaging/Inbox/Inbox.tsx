@@ -15,6 +15,7 @@ type InboxProps = ComponentPropsWithRef<"ul"> & {
  *
  * @use The conversations to choose from, newest first.
  * @instead List for things that are not conversations.
+ * @avoid A badge on every conversation. Mark only the ones that wait for an answer.
  */
 const Inbox = ({ children, className, empty, ...props }: InboxProps) => (
 	<ul className={classes("baui-inbox", className)} {...props}>

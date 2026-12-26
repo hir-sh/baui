@@ -58,6 +58,7 @@ const notes = ({ hintId, leftId }: ReturnType<typeof noteIds>, hint: ReactNode, 
  * @use The field to write and send an answer, at the end of a Chat.
  * @instead Textarea for a longer text in a form.
  * @tip Offer two or three short answers as Chips or quiet Buttons above it when most answers are alike.
+ * @avoid Showing a sent answer only after the server has replied. Add it to the ChatLog at once.
  */
 const ChatComposer = ({
 	attachments,

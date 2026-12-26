@@ -17,7 +17,8 @@
 						"when": "for tools that work on selected text or rows."
 					}
 				],
-				"tips": ["Give it one primary Button. Move the rest into a Menu."]
+				"tips": ["Give it one primary Button. Move the rest into a Menu."],
+				"avoid": ["Three or more buttons side by side. Nobody sees which one matters."]
 			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
@@ -58,7 +59,11 @@
 						"when": "with `error` when one field is wrong."
 					}
 				],
-				"tips": ["Say what happened, then what to do about it, and offer that step as an action."]
+				"tips": ["Say what happened, then what to do about it, and offer that step as an action."],
+				"avoid": [
+					"Good news, or a number of waiting things. Those are a Toast, a Metric or a `count`.",
+					"Several at the top of one page."
+				]
 			},
 			"signature": "({ actions, children, className, dismissLabel, heading, onDismiss, tone, ...props }: AlertProps) => Element",
 			"properties": [
@@ -155,7 +160,8 @@
 						"when": "when there is a picture to see."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Playing it before people ask for it."]
 			},
 			"signature": "({ captions, children, className, labels, playerProps, ...props }: ClassAttributes<HTMLAudioElement> & AudioHTMLAttributes<HTMLAudioElement> & { captions: Captions; labels?: MediaLabels; playerProps?: PlayerProps; }) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -263,7 +269,8 @@
 						"when": "for a picture of an article in a ranked list."
 					}
 				],
-				"tips": ["Give it an empty `alt` when the name stands next to it."]
+				"tips": ["Give it an empty `alt` when the name stands next to it."],
+				"avoid": ["A logo or an article in it. It cuts every picture to a circle."]
 			},
 			"signature": "({ alt, className, name, onError, ref, size, src, tone, ...props }: AvatarProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -325,7 +332,10 @@
 						"when": "when people need the names, or do something with one person."
 					}
 				],
-				"tips": ["Name the group with `aria-label` when the names matter, and give its Avatars an empty `alt`."]
+				"tips": [
+					"Name the group with `aria-label` when the names matter, and give its Avatars an empty `alt`."
+				],
+				"avoid": ["Relying on it where people have to know who is in it. Most of them see only small circles."]
 			},
 			"signature": "({ children, className, count, countLabel, size, ...props }: AvatarGroupProps) => Element",
 			"properties": [
@@ -398,8 +408,9 @@
 					}
 				],
 				"tips": [
-					"Keep one tone per meaning on all pages: success is done, warning waits for someone, danger is wrong. Give most rows no badge when only the exceptions matter."
-				]
+					"Keep one tone per meaning on all pages: success is done, warning waits for someone, danger is wrong."
+				],
+				"avoid": ["A badge on every row. When all are marked, none stands out."]
 			},
 			"signature": "({ children, className, icon, tone, variant, ...props }: BadgeProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -460,9 +471,10 @@
 					}
 				],
 				"tips": [
-					"Give the most important tile the most room and a picture. Mix tinted Tiles with plain Panels, and never put two of one tone side by side.",
+					"Give the most important tile the most room and a picture. Mix tinted Tiles with plain Panels.",
 					"Fill every row to 12 columns. A tile with little text looks best in 3 to 5 columns."
-				]
+				],
+				"avoid": ["Four equal tiles in a row. It looks like a template.", "Two tiles of one tone side by side."]
 			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
@@ -490,7 +502,8 @@
 			"usage": {
 				"use": "How many columns and rows a tile of a Bento takes.",
 				"instead": [],
-				"tips": ["Pair small tiles on phones with `narrow=\"half\"`."]
+				"tips": ["Pair small tiles on phones with `narrow=\"half\"`."],
+				"avoid": ["Rows that do not add up to 12 columns. They leave a hole."]
 			},
 			"signature": "({ className, columns, medium, narrow, rows, mediumRows, ...props }: BentoItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -558,7 +571,8 @@
 						"when": "for the steps of a form."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Using it one level below the start. A link back is enough there."]
 			},
 			"signature": "({ children, className, ...props }: Navigation) => Element",
 			"properties": [
@@ -593,7 +607,8 @@
 			"usage": {
 				"use": "One level in a Breadcrumb.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ active, ...props }: Item) => Element",
 			"properties": [
@@ -643,7 +658,8 @@
 				],
 				"tips": [
 					"Use the ring for two to six parts, the bar where height is short, and `ranked` for five to ten things in order."
-				]
+				],
+				"avoid": ["A ring with more than six parts. Put the small ones together as \"Other\"."]
 			},
 			"signature": "({ className, formatShare, formatValue, items, total, variant, ...props }: BreakdownProps) => Element",
 			"properties": [
@@ -789,6 +805,10 @@
 					"Start the label with a verb and name the thing: \"Send invoice\", not \"OK\" or \"Submit\".",
 					"Set `loading` while it works, so nobody presses twice.",
 					"Say why it waits in `tip`, with `aria-disabled` instead of `disabled`, so people can still reach it."
+				],
+				"avoid": [
+					"Two `primary` ones in view. Then nobody knows what comes next.",
+					"Going to another page from `onClick`. A Link also opens in a new tab and works without scripts."
 				]
 			},
 			"signature": "({ children, className, endIcon, fullWidth, loading, loadingLabel, startIcon, tip, type, variant, ...props }: ButtonProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
@@ -885,7 +905,8 @@
 						"when": "to move between the days of one week."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Asking for a birthday with it. People would have to go back month by month."]
 			},
 			"signature": "({ caption, className, isDateDisabled, lang, max, min, month, nextLabel, onMonthChange, onSelectDate, previousLabel, renderDay, selected, today, weekStartsOn, ...props }: CalendarProps) => Element",
 			"properties": [
@@ -1134,7 +1155,8 @@
 						"when": "for ranked articles with prices."
 					}
 				],
-				"tips": ["Never hide something people need in it. Most only see the first slide."]
+				"tips": [],
+				"avoid": ["Hiding something people need in it. Most only see the first slide."]
 			},
 			"signature": "({ children, className, nextLabel, position, previousLabel, tabIndex, ...props }: CarouselProps) => Element",
 			"properties": [
@@ -1213,7 +1235,8 @@
 				"tips": [
 					"Use a line for something that goes on, such as visitors, and bars for separate amounts, such as orders per month.",
 					"Give it a wide place, at least half of the page. Compare with the period before instead of adding more series."
-				]
+				],
+				"avoid": ["Drawing two or three values. A sentence or a Breakdown says them faster."]
 			},
 			"signature": "(options: ChartProps) => Element",
 			"properties": [
@@ -1973,7 +1996,8 @@
 			"usage": {
 				"use": "The names of the lines in a panel's header, where the chart has no room of its own for them.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ className, comparisonLabel, series, valueLabel, variant, ...props }: ChartLegendProps) => Element",
 			"properties": [
@@ -2292,7 +2316,8 @@
 						"when": "when there are several conversations."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Notes under a record that nobody answers soon. A Timeline fits those."]
 			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>) => Element",
 			"properties": [],
@@ -2327,7 +2352,8 @@
 				],
 				"tips": [
 					"Offer two or three short answers as Chips or quiet Buttons above it when most answers are alike."
-				]
+				],
+				"avoid": ["Showing a sent answer only after the server has replied. Add it to the ChatLog at once."]
 			},
 			"signature": "({ attachments, children, className, disabled, field, hideLabel, hint, label, onReset, onSubmit, remaining, sending, submitOnEnter, ...props }: ComposerProps) => Element",
 			"properties": [
@@ -2423,7 +2449,8 @@
 						"when": "for the title of any other section."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["More than two controls in it. Put the others into a Menu."]
 			},
 			"signature": "({ avatar, back, children, className, level, name, nameId, subtitle, ...props }: ChatHeaderProps) => Element",
 			"properties": [
@@ -2488,7 +2515,8 @@
 			"usage": {
 				"use": "The messages of a Chat.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ children, className, earlier, followLatest, latestLabel, onScroll, tabIndex, typing, ...props }: LogProps) => Element",
 			"properties": [
@@ -2544,7 +2572,8 @@
 				"tips": [
 					"Set `outgoing` for the messages of the person who uses the app.",
 					"Show what a question is about as a Tile in `attachments`, so nobody has to look it up."
-				]
+				],
+				"avoid": []
 			},
 			"signature": "({ actions, \"aria-describedby\": describedBy, attachments, avatar, children, className, draft, error, meta, outgoing, sender, status, system, ...props }: MessageProps) => Element",
 			"properties": [
@@ -2648,8 +2677,9 @@
 				],
 				"tips": [
 					"Put several that answer one question into a FieldGroup.",
-					"Write what is true when it is checked. Avoid \"Do not\"."
-				]
+					"Write what is true when it is checked."
+				],
+				"avoid": ["A label that says no, such as \"Do not send\". A check then means the opposite."]
 			},
 			"signature": "({ indeterminate, onChange, ref, ...props }: CheckboxProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -2722,7 +2752,8 @@
 						"when": "in a form with explanations."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Whole sentences. A chip holds one to three words."]
 			},
 			"signature": "({ children, count, icon, labelProps, tone, type, ...props }: ChipProps) => Element",
 			"properties": [
@@ -2801,7 +2832,8 @@
 						"when": "when there are more than about eight."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Two topics in one group, such as sizes and colors."]
 			},
 			"signature": "({ children, className, legend, ...props }: ChipGroupProps) => Element",
 			"properties": [
@@ -2857,7 +2889,8 @@
 						"when": "for the main action of a page."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Things that have to line up with the row below. Each row wraps on its own."]
 			},
 			"signature": "({ className, gap, justify, ...props }: ClusterProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -2907,7 +2940,8 @@
 						"when": "for a key to press."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Marking names, buttons or amounts with it."]
 			},
 			"signature": "({ className, dir, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>) => Element",
 			"properties": [],
@@ -2943,7 +2977,8 @@
 				"tips": [
 					"Put a CopyButton in `actions` when people need the text elsewhere.",
 					"Give each block on a page a title of its own, because screen readers list them by it."
-				]
+				],
+				"avoid": ["Raw errors for people who do not write code. Tell them what happened in words."]
 			},
 			"signature": "({ actions, \"aria-label\": label, children, className, tabIndex, title, ...props }: CodeBlockProps) => Element",
 			"properties": [
@@ -3015,7 +3050,8 @@
 						"when": "to search the whole app."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Five entries behind a search. A Select shows them with one press."]
 			},
 			"signature": "({ className, defaultValue, emptyLabel, errorLabel, filter, listLabel, loading, loadingLabel, multiple, name, onBlur, onClick, onKeyDown, onQueryChange, onValueChange, options, pickedLabel, ref, removeLabel, resultsLabel, value, ...props }: ComboboxProps) => Element",
 			"properties": [
@@ -3655,7 +3691,8 @@
 						"when": "for a few actions on one thing."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Making it the only way to a page. Many people never find it."]
 			},
 			"signature": "({ className, closeLabel, empty, filter, groups, onClose, onKeyDown, onQueryChange, onSelect, placeholder, shortcut, ...props }: CommandPaletteProps) => Element",
 			"properties": [
@@ -3763,7 +3800,8 @@
 						"when": "for everything else that happens on a press."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["One beside every value of a page. Offer it where people really paste the value."]
 			},
 			"signature": "({ children, className, copiedLabel, failedLabel, hidden, onClick, value, variant, ...props }: CopyButtonProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -3917,7 +3955,8 @@
 			"usage": {
 				"use": "The store behind the one Toast of an app, so any code can show a message.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "<Content = string>() => Toasts<Content>",
 			"properties": [],
@@ -4154,7 +4193,10 @@
 						"when": "for a list that opens items."
 					}
 				],
-				"tips": []
+				"tips": [
+					"Put what people came for into the wide panel, and what helps them with it into the narrow one."
+				],
+				"avoid": ["The most important content in the narrow panel."]
 			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
@@ -4195,7 +4237,8 @@
 					"Put a search field and at most three filters above it. Order the columns by what people look for first, and keep them under about seven. Hide the rest at first with defaultHiddenColumns.",
 					"Turn on only the extras that people need every day. Most tables are better without any.",
 					"To let people take the rows along, put a Link with download and an href from csvHref({ columns, rows }) above the grid."
-				]
+				],
+				"avoid": ["Several facts in one cell. Then nobody can sort by them, and phones have no room."]
 			},
 			"signature": "<Row>({ actions, detail, empty, error, rowName, sortName, ...props }: DataGridProps<Row>) => Element",
 			"properties": [
@@ -5244,7 +5287,13 @@
 						"when": "for the facts about a single thing."
 					}
 				],
-				"tips": []
+				"tips": [
+					"Set `compact` and name each cell with `data-cell`, so rows turn into short records on phones."
+				],
+				"avoid": [
+					"A plan for a week, or any cell with several entries. Use an EventCalendar or a List for each day.",
+					"Leaving out `compact` when the columns do not fit on a phone. The table then scrolls sideways."
+				]
 			},
 			"signature": "({ scrollProps, stickyColumn, stickyHeader, ...props }: TableProps) => Element",
 			"properties": [
@@ -5318,7 +5367,8 @@
 						"when": "for a number that matters by itself."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Rows without a value. Leave them out instead of printing a dash."]
 			},
 			"signature": "({ align, className, layout, ...props }: DescriptionListProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -5374,6 +5424,10 @@
 				],
 				"tips": [
 					"Name the task in the heading and repeat the verb on the button: \"Refund order\", then \"Refund £40\"."
+				],
+				"avoid": [
+					"\"Are you sure?\" before something that can be taken back. Do it and offer Undo in a Toast.",
+					"A dialog that opens another one."
 				]
 			},
 			"signature": "({ actions, children, className, closeLabel, defaultOpen, description, footer, heading, id, initialFocus, modal, onCancel, onClose, onOpenChange, onToggle, open, ref, returnFocus, ...props }: DialogProps) => Element",
@@ -5478,9 +5532,8 @@
 						"when": "for a short extra next to a control."
 					}
 				],
-				"tips": [
-					"Write the summary so people know what is inside without opening it. Never hide errors or required fields."
-				]
+				"tips": ["Write the summary so people know what is inside without opening it."],
+				"avoid": ["Errors or required fields in it."]
 			},
 			"signature": "({ children, className, defaultOpen, onOpenChange, onToggle, open, summary, summaryProps, ...props }: DisclosureProps) => Element",
 			"properties": [
@@ -5544,7 +5597,8 @@
 						"when": "with a larger `gap`. Space is enough most of the time."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["A line between all rows or panels. Let the space part them."]
 			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLHRElement>, HTMLHRElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
@@ -5581,7 +5635,8 @@
 						"when": "when people go through many items one after another."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["A drawer for one or two fields, or one that opens another."]
 			},
 			"signature": "({ className, edge, ...props }: DrawerProps) => Element",
 			"properties": [
@@ -5691,7 +5746,10 @@
 						"when": "when loading failed."
 					}
 				],
-				"tips": ["Say why it is empty and offer the next step, such as \"Add a product\" or \"Clear filters\"."]
+				"tips": [
+					"Say why it is empty and offer the next step, such as \"Add a product\" or \"Clear filters\"."
+				],
+				"avoid": ["A bare \"No data\". Say what will be here."]
 			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => Element",
 			"properties": [],
@@ -5732,7 +5790,13 @@
 						"when": "for what happened in the past."
 					}
 				],
-				"tips": []
+				"tips": [
+					"For a team, make each person a category with a tone of their own. A press on a name hides or shows that person.",
+					"Start with the week when people plan by the hour. Open an appointment in a Drawer, so the calendar stays in view."
+				],
+				"avoid": [
+					"A table of your own because several people work at the same time. Make each person a category instead."
+				]
 			},
 			"signature": "({ actions, categories, className, headingLevel, labels, lang, ...props }: EventCalendarProps) => Element",
 			"properties": [
@@ -6167,7 +6231,8 @@
 				],
 				"tips": [
 					"Keep the label to a few words and put rules into `help` before people get them wrong. Mark what is optional, not everything that is required."
-				]
+				],
+				"avoid": ["A placeholder in place of the label. It is gone once people type."]
 			},
 			"signature": "({ children, className, controlId, error, help, label, required, ...props }: FieldProps) => Element",
 			"properties": [
@@ -6249,7 +6314,8 @@
 					"Leave aria-label off a Segmented, a Rating or a ChipGroup in it. The label of the group names them.",
 					"Give an error about one Field to that Field, so it stands right below it.",
 					"Ask in the label and answer in the choices: \"How should it arrive?\" with \"By van\" and \"By post\"."
-				]
+				],
+				"avoid": ["Putting one around a whole form. A Heading names that."]
 			},
 			"signature": "({ \"aria-describedby\": describes, children, className, error, help, label, layout, required, ...props }: FieldGroupProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -6379,7 +6445,8 @@
 						"when": "for a link to a file that is online already."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Naming the allowed types and sizes only after a file was refused."]
 			},
 			"signature": "({ children, countError, formatSize: format, listLabel, maxFiles, maxSize, ref, removeLabel, sizeError, status, typeError, ...props }: FileUploadProps) => Element",
 			"properties": [
@@ -6474,7 +6541,8 @@
 						"when": "when one row of quick filters is enough."
 					}
 				],
-				"tips": ["Show how many results are left, and pass the active filters so people can remove each one."]
+				"tips": ["Show how many results are left, and pass the active filters so people can remove each one."],
+				"avoid": ["A filter for every column. Two or three that people really use are enough."]
 			},
 			"signature": "({ children, className, clearHref, clearLabel, filters, filtersLabel, onClear, onRemove, ...props }: FilterBarProps) => Element",
 			"properties": [
@@ -6574,7 +6642,8 @@
 						"when": "for buttons and badges in a row."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Numbers in four equal boxes on top of a start page. A Bento gives the main one more room."]
 			},
 			"signature": "({ className, columns, gap, minColumnWidth, ...props }: GridProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -6626,7 +6695,10 @@
 						"when": "for everything that is not a title, however large."
 					}
 				],
-				"tips": ["Say what people find there, in a few words and in sentence case. One level 1 per page."]
+				"tips": ["Say what people find there, in a few words and in sentence case. One level 1 per page."],
+				"avoid": [
+					"Choosing the `level` for its size. The level is the outline of the page, and `size` sets the look."
+				]
 			},
 			"signature": "({ className, level, size, ...props }: HeadingProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -6676,7 +6748,8 @@
 						"when": "to compare a few parts."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Showing exact amounts with it. People see dark and light, not numbers."]
 			},
 			"signature": "({ caption, className, columnLabel, columns, data, detailsLabel, formatValue, missingLabel, summary, valueLabel, ...props }: HeatmapProps) => Element",
 			"properties": [
@@ -6811,7 +6884,8 @@
 						"when": "when the symbol stands alone at the start of a card or a row."
 					}
 				],
-				"tips": ["Take all icons from one line set, such as Lucide, with 24 by 24 units."]
+				"tips": ["Take all icons from one line set, such as Lucide, with 24 by 24 units."],
+				"avoid": ["Icons from several sets, or one beside every text."]
 			},
 			"signature": "({ className, ...props }: SVGProps<SVGSVGElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
@@ -6861,7 +6935,8 @@
 				"tips": [
 					"Name what it acts on: \"Delete order 2048\", not \"Delete\".",
 					"Repeat the name as its `tip` where the symbol could mean several things."
-				]
+				],
+				"avoid": ["More than three in a row. Put them into a Menu."]
 			},
 			"signature": "({ children, className, count, variant, ...props }: IconButtonProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -6989,7 +7064,8 @@
 						"when": "inside buttons, links and badges."
 					}
 				],
-				"tips": ["Give each topic one tone and keep it on every page."]
+				"tips": ["Give each topic one tone and keep it on every page."],
+				"avoid": ["One symbol for different topics."]
 			},
 			"signature": "({ className, label, size, tone, ...props }: IconTileProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -7041,7 +7117,8 @@
 						"when": "for things that are not conversations."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["A badge on every conversation. Mark only the ones that wait for an answer."]
 			},
 			"signature": "({ children, className, empty, ...props }: InboxProps) => Element",
 			"properties": [
@@ -7085,7 +7162,8 @@
 						"when": "for a single conversation."
 					}
 				],
-				"tips": ["Collapse the Sidebar to its icons on this page."]
+				"tips": ["Collapse the Sidebar to its icons on this page."],
+				"avoid": ["A wide Sidebar beside it. Three columns of names leave no room for the conversation."]
 			},
 			"signature": "({ children, className, details, height, list, step, style, ...props }: LayoutProps) => Element",
 			"properties": [
@@ -7138,7 +7216,8 @@
 			"usage": {
 				"use": "The way between the list, the conversation and the details on a phone.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ children, className, to, ...props }: StepLinkProps) => Element",
 			"properties": [
@@ -7184,7 +7263,8 @@
 						"when": "for any other kind of row."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["A subject that repeats the name. Say in two to four words what it is about."]
 			},
 			"signature": "({ avatar, children, className, count, countLabel, href, meta, onKeyDown, selection, sender, status, unreadLabel, ...props }: ThreadProps) => Element",
 			"properties": [
@@ -7284,7 +7364,8 @@
 						"when": "to help with a search."
 					}
 				],
-				"tips": ["Set `type`, `inputMode` and `autoComplete`, so phones show the right keys and fill it in."]
+				"tips": ["Set `type`, `inputMode` and `autoComplete`, so phones show the right keys and fill it in."],
+				"avoid": ["`type=\"number\"` for something nobody counts with, such as a postal code."]
 			},
 			"signature": "({ className, end, start, ...props }: InputProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -7326,7 +7407,8 @@
 			"usage": {
 				"use": "A key to press, such as in a list of shortcuts.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
@@ -7361,7 +7443,8 @@
 				],
 				"tips": [
 					"Say where it leads: \"All orders\", not \"Click here\". Use `variant=\"primary\"` for the one step a landing page is about, and `quiet` in panel headers."
-				]
+				],
+				"avoid": ["Running an action with it, such as deleting. People open links in new tabs."]
 			},
 			"signature": "({ children, className, newTabLabel, tip, variant, ...props }: LinkProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -7427,7 +7510,8 @@
 						"when": "for ranked articles with pictures and prices."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["The same button in every row when the row could simply open."]
 			},
 			"signature": "({ className, footer, heading, headingLevel, variant, ...props }: ListProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -7482,7 +7566,8 @@
 				"instead": [],
 				"tips": [
 					"Lead with a picture, an Avatar or an IconTile, then the name, then one line of detail. Keep the end for one amount or one state."
-				]
+				],
+				"avoid": ["Two or three lines of detail. One is enough to choose."]
 			},
 			"signature": "({ actions, attention, chevron, children, className, description, disabled, href, media, meta, onClick, rowProps, selected, title, trailing, ...props }: ListItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -7617,7 +7702,8 @@
 				"tips": [
 					"Use MenuItem for what happens here, MenuLink for places to go and MenuGroup for a heading or one choice.",
 					"Put the action that deletes something last, as `variant=\"danger\"`."
-				]
+				],
+				"avoid": ["Hiding the one thing most people came for in it."]
 			},
 			"signature": "({ className, onKeyDown, onToggle, ...props }: MenuProps) => Element",
 			"properties": [
@@ -7685,7 +7771,8 @@
 						"when": "to choose a value in a form."
 					}
 				],
-				"tips": ["Use `checked` on a MenuItem for options that go on and off by themselves."]
+				"tips": ["Use `checked` on a MenuItem for options that go on and off by themselves."],
+				"avoid": ["Headings in a menu of three or four items."]
 			},
 			"signature": "({ children, className, defaultValue, label, onValueChange, options, value, ...props }: MenuGroupProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -7773,7 +7860,8 @@
 						"when": "with `options` for one choice of several."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["A label that needs a guess, such as \"Options\". Say what happens."]
 			},
 			"signature": "({ checked, children, className, onClick, role, shortcut, type, variant, ...props }: MenuItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -7829,7 +7917,8 @@
 						"when": "to move between the pages of an app."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Leading to a page that nothing else leads to. Many people never open the menu."]
 			},
 			"signature": "({ children, className, href, newTabLabel, onClick, onKeyDown, shortcut, ...props }: ClassAttributes<HTMLAnchorElement> & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; } & NewTab & Shortcut) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -7920,7 +8009,8 @@
 						"when": "for several parts of a total."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["A bar without words. Say \"7 of 10 GB\" beside it."]
 			},
 			"signature": "({ className, formatOptions, id, label, limit, limitLabel, tone, valueLabel, ...props }: MeterProps) => Element",
 			"properties": [
@@ -8000,9 +8090,8 @@
 						"when": "when the way there matters."
 					}
 				],
-				"tips": [
-					"Show two to four, never more. Add a Sparkline as `chart` or a picture, and say what the change compares with."
-				]
+				"tips": ["Add a Sparkline as `chart` or a picture, and say what the change compares with."],
+				"avoid": ["A number nobody acts on, or more than four of them on a page."]
 			},
 			"signature": "({ chart, className, icon, image, label, tone, trend, value, ...props }: MetricProps) => Element",
 			"properties": [
@@ -8106,7 +8195,8 @@
 				],
 				"tips": [
 					"Leave most of them white with `tone=\"neutral\"`, because four tints in a row look like a template."
-				]
+				],
+				"avoid": ["Opening a start page with it. Four equal boxes say that nothing matters more."]
 			},
 			"signature": "({ className, compareLabel, dir, hidden, id, lang, tabIndex, ...props }: MetricGridProps) => Element",
 			"properties": [
@@ -8159,7 +8249,8 @@
 				"tips": [
 					"Beside a Sidebar it is the bar of phones. Give it the four places of every day and `more` for the others.",
 					"On a landing page, center three to five links and end with one action. On phones it becomes a bar at the bottom."
-				]
+				],
+				"avoid": ["More than five places in view. A phone has no room for them."]
 			},
 			"signature": "({ brand, children, className, footer, more, position, variant, ...props }: NavbarProps) => Element",
 			"properties": [
@@ -8238,7 +8329,8 @@
 			"usage": {
 				"use": "One place in a Navbar.",
 				"instead": [],
-				"tips": ["Use one word for it, and add an `icon` for the bar on phones."]
+				"tips": ["Use one word for it, and add an `icon` for the bar on phones."],
+				"avoid": []
 			},
 			"signature": "({ active, children, className, count, countLabel, icon, ...props }: NavbarLinkProps) => Element",
 			"properties": [
@@ -8333,7 +8425,8 @@
 						"when": "for a few pictures."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Paging through less than one screen of rows."]
 			},
 			"signature": "({ children, className, count, formatNumber, hasNext, href, nextLabel, onPageChange, onPageSizeChange, page, pageLabel, pageSize, pageSizeLabel, pageSizes, previousLabel, range, siblings, ...props }: PaginationProps) => Element",
 			"properties": [
@@ -8458,7 +8551,8 @@
 			"usage": {
 				"use": "One page in a Pagination you build yourself.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ active, children, ...props }: PageLink) => Element",
 			"properties": [
@@ -8509,10 +8603,13 @@
 					},
 					{
 						"name": "Stack",
-						"when": "to group things inside a panel. Never put a panel into a panel."
+						"when": "to group things inside a panel."
 					}
 				],
-				"tips": ["Use `variant=\"hero\"` once at most, for the part that should stand out from the whole page."]
+				"tips": [
+					"Use `variant=\"hero\"` once at most, for the part that should stand out from the whole page."
+				],
+				"avoid": ["A panel in a panel. Use a Stack, or a List with `variant=\"divided\"`."]
 			},
 			"signature": "({ children, className, dismiss, fullWidth, tone, variant, ...props }: PanelProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -8570,7 +8667,8 @@
 						"when": "in a Chat."
 					}
 				],
-				"tips": ["Put the Segmented or Select that changes the panel in here, after the Heading."]
+				"tips": ["Put the Segmented or Select that changes the panel in here, after the Heading."],
+				"avoid": ["Several buttons beside the title. One quiet link or control is enough."]
 			},
 			"signature": "({ children, className, link, subtitle, ...props }: PanelHeaderProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -8694,7 +8792,8 @@
 				],
 				"tips": [
 					"Turn the choice into days with `periodDates`, on the server too. It gives undefined for anything it cannot read."
-				]
+				],
+				"avoid": ["Changing one chart while the other numbers keep their old period."]
 			},
 			"signature": "({ children, className, defaultValue, icon, labels, max, min, name, onSubmit, onValueChange, presets, value, ...props }: PeriodPickerProps) => Element",
 			"properties": [
@@ -8878,7 +8977,8 @@
 						"when": "for a few words of help."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Something people must not miss, such as an error."]
 			},
 			"signature": "({ className, side, ...props }: PopoverProps) => Element",
 			"properties": [
@@ -8937,7 +9037,8 @@
 			"usage": {
 				"use": "One article in a ProductList.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ className, detail, image, name, price, tone, ...props }: ProductProps) => Element",
 			"properties": [
@@ -9005,7 +9106,8 @@
 						"when": "to manage a stock."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["More than about six articles. Show the first ones and link to all."]
 			},
 			"signature": "({ bleed, className, expanded, ...props }: ListProps) => Element",
 			"properties": [
@@ -9059,7 +9161,8 @@
 						"when": "for the steps of a form."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Guessing how far it is. A bar that waits at 99% is worse than a Spinner."]
 			},
 			"signature": "({ className, formatOptions, id, label, tone, valueLabel, ...props }: ProgressProps) => Element",
 			"properties": [
@@ -9121,7 +9224,8 @@
 						"when": "with `variant=\"ring\"` for the parts of a total."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Several side by side to compare. Bars are easier to compare than circles."]
 			},
 			"signature": "({ className, max, style, tone, value, ...props }: ProgressCircleProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -9187,7 +9291,8 @@
 						"when": "when several can be true."
 					}
 				],
-				"tips": ["Put them into a FieldGroup. Its label asks the question."]
+				"tips": ["Put them into a FieldGroup. Its label asks the question."],
+				"avoid": ["Leaving all of them empty when most people take the same one."]
 			},
 			"signature": "(props: ChoiceProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -9248,7 +9353,8 @@
 				],
 				"tips": [
 					"For a visible question, a note or an error, put it into a FieldGroup and leave out aria-label."
-				]
+				],
+				"avoid": ["Asking for a score without saying of what."]
 			},
 			"signature": "({ \"aria-invalid\": invalid, className, defaultValue, labels, name, onValueChange, required, value, ...props }: RatingProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -9367,7 +9473,8 @@
 				],
 				"tips": [
 					"For a visible question, a note or an error, put it into a FieldGroup and leave out aria-label."
-				]
+				],
+				"avoid": ["Long labels. One or two words fit on a phone."]
 			},
 			"signature": "({ \"aria-invalid\": invalid, children, className, defaultValue, name, onValueChange, options, value, ...props }: SegmentedProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -9465,7 +9572,8 @@
 						"when": "when people have to search."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Yes and No in a list. A Switch or a Checkbox answers with one press."]
 			},
 			"signature": "({ children, className, icon, indicator, options, placeholder, variant, ...props }: SelectProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -9859,7 +9967,8 @@
 			"usage": {
 				"use": "The frame of every page, inside Theme.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
@@ -9899,7 +10008,8 @@
 				"tips": [
 					"Leave it wide by default. Collapse it to its icons only on pages with a list of their own.",
 					"Order the places by how often people need them, and give a `count` only to the ones that wait for someone."
-				]
+				],
+				"avoid": ["Actions in it. It holds places, and what people do there stands on the page."]
 			},
 			"signature": "({ actions, brand, children, className, closeLabel, collapsed, defaultCollapsed, footer, menuLabel, onCollapsedChange, pinned, search, variant, ...props }: SidebarProps) => Element",
 			"properties": [
@@ -10006,7 +10116,8 @@
 			"usage": {
 				"use": "Pages that belong to one topic, in an app with more than about eight places.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ children, className, icon, label, ...props }: SidebarGroupProps) => Element",
 			"properties": [
@@ -10047,7 +10158,8 @@
 			"usage": {
 				"use": "One place in a Sidebar.",
 				"instead": [],
-				"tips": ["Use one or two words, with an `icon`."]
+				"tips": ["Use one or two words, with an `icon`."],
+				"avoid": []
 			},
 			"signature": "({ active, children, className, count, countLabel, icon, ...props }: SidebarLinkProps) => Element",
 			"properties": [
@@ -10115,7 +10227,13 @@
 						"when": "when there is nothing."
 					}
 				],
-				"tips": []
+				"tips": [
+					"Put it in the same parts as the content, such as a ListItem with an avatar as its media and a line of text."
+				],
+				"avoid": [
+					"A line of text straight in a Cluster. It has no width there.",
+					"Showing it after a press. Change the page at once, or set `loading` on the Button."
+				]
 			},
 			"signature": "({ className, shape, ...props }: SkeletonProps) => Element",
 			"properties": [
@@ -10150,7 +10268,8 @@
 			"usage": {
 				"use": "The first thing on a page with a navigation, for people who use the keyboard.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ children, className, ...props }: Destination) => Element",
 			"properties": [
@@ -10190,7 +10309,8 @@
 						"when": "to have the sorting done for you."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["One on every column. Offer the two or three that help."]
 			},
 			"signature": "({ buttonProps, children, className, direction, firstDirection, onSort, scope, ...props }: SortProps) => Element",
 			"properties": [
@@ -10304,7 +10424,8 @@
 						"when": "to read amounts or dates."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Leaving out the current number beside it."]
 			},
 			"signature": "({ className, label, tone, values, ...props }: SparklineProps) => Element",
 			"properties": [
@@ -10374,7 +10495,8 @@
 						"when": "with `loading` for an action people started."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["One over the whole page. Show what is there already."]
 			},
 			"signature": "({ className, size, tone, ...props }: SpinnerProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -10436,7 +10558,8 @@
 				],
 				"tips": [
 					"Give the item its own address, open the first one on wide screens, and collapse the Sidebar to its icons."
-				]
+				],
+				"avoid": ["Nothing open on a wide screen. Half of the page is empty then."]
 			},
 			"signature": "({ back, children, className, list, open, ...props }: SplitLayoutProps) => Element",
 			"properties": [
@@ -10520,7 +10643,8 @@
 				],
 				"tips": [
 					"Use a small `gap` inside a group and a larger one between groups. The space shows what belongs together."
-				]
+				],
+				"avoid": ["The same `gap` everywhere. Then nothing belongs together."]
 			},
 			"signature": "({ align, className, gap, rowAt, ...props }: StackProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -10580,7 +10704,8 @@
 						"when": "for problems and longer messages."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["The error of a field. It stands in the Field."]
 			},
 			"signature": "({ className, tone, ...props }: StatusProps) => Element",
 			"properties": [
@@ -10628,7 +10753,8 @@
 						"when": "for the state right now."
 					}
 				],
-				"tips": ["Say the result in `summary`, because nobody counts ninety marks."]
+				"tips": ["Say the result in `summary`, because nobody counts ninety marks."],
+				"avoid": ["A tone on most days. Then the limit is too strict to say anything."]
 			},
 			"signature": "({ className, data, detailsLabel, fineLabel, label, summary, ...props }: StatusHistoryProps) => Element",
 			"properties": [
@@ -10794,7 +10920,8 @@
 			"usage": {
 				"use": "One step in a Stepper.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ active, children, description, href, status: state, statusLabel, ...props }: StepProps) => Element",
 			"properties": [
@@ -10862,7 +10989,8 @@
 						"when": "for what happened already."
 					}
 				],
-				"tips": []
+				"tips": ["Keep what people entered when they go back, and check each step before the next one."],
+				"avoid": ["Steps for a form that fits on one page."]
 			},
 			"signature": "({ className, orientation, ...props }: StepperProps) => Element",
 			"properties": [
@@ -10939,7 +11067,8 @@
 						"when": "to search the whole app."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Refusing what people typed because the list does not have it."]
 			},
 			"signature": "({ className, emptyLabel, filter, listLabel, listProps, loading, loadingLabel, onBlur, onChange, onClick, onKeyDown, onOptionSelect, options, ref, resultsLabel, type, ...props }: SuggestionsProps) => Element",
 			"properties": [
@@ -11076,7 +11205,8 @@
 						"when": "for a choice between two named things."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["One that only counts after a save button. People leave the page and lose it."]
 			},
 			"signature": "(props: ChoiceProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -11180,7 +11310,8 @@
 						"when": "when people may want several open."
 					}
 				],
-				"tips": ["Do not hide what most people need. If everything fits on the page, leave the tabs out."]
+				"tips": [],
+				"avoid": ["Hiding what most people need. If everything fits on the page, leave the tabs out."]
 			},
 			"signature": "({ activation, \"aria-label\": label, \"aria-labelledby\": labelledBy, className, defaultValue, items, onValueChange, value, ...props }: TabsProps) => Element",
 			"properties": [
@@ -11280,7 +11411,8 @@
 						"when": "to switch something on."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["One that nobody can remove. A state is a Badge."]
 			},
 			"signature": "({ children, className, onRemove, removeHref, removeLabel, ...props }: TagProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -11352,7 +11484,8 @@
 				],
 				"tips": [
 					"Use `tone=\"muted\"` only for the less important half of a pair, and `size=\"lg\"` for the line under a page title."
-				]
+				],
+				"avoid": ["`tone=\"muted\"` for something people have to read, such as a price or a deadline."]
 			},
 			"signature": "({ className, lines, size, tabular, tone, weight, ...props }: TextProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -11420,7 +11553,8 @@
 						"when": "to answer in a conversation."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Two lines for a long answer. The height says how much people should write."]
 			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<TextareaHTMLAttributes<HTMLTextAreaElement>, HTMLTextAreaElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
@@ -11448,7 +11582,10 @@
 			"usage": {
 				"use": "The look, the language and dark mode, once around the whole app.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": [
+					"Colors of your own in CSS. They break in dark mode. Set `--baui-primary` and `--baui-secondary` in its `style`."
+				]
 			},
 			"signature": "({ className, mode, ...props }: ThemeProps) => Element",
 			"properties": [
@@ -11502,7 +11639,11 @@
 						"when": "when there are many."
 					}
 				],
-				"tips": ["Tint it to match its picture, and say one thing with one action."]
+				"tips": ["Tint it to match its picture, and say one thing with one action."],
+				"avoid": [
+					"A list, a form or a chart in it. Those belong in a Panel.",
+					"A tone on every tile. Leave most of them white."
+				]
 			},
 			"signature": "({ children, className, description, headingLevel, href, image, imagePosition, onClick, pressed, title, tone, value, ...props }: TileProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -11610,7 +11751,8 @@
 						"when": "to plan ahead."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Every small change. Show what explains where things stand."]
 			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<OlHTMLAttributes<HTMLOListElement>, HTMLOListElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
@@ -11638,7 +11780,8 @@
 			"usage": {
 				"use": "One event in a Timeline.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ children, className, dateTime, time, tone, ...props }: TimelineItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -11694,7 +11837,8 @@
 						"when": "next to a form that is still in view."
 					}
 				],
-				"tips": ["Keep it to one short sentence and one action. Never put the only way to do something there."]
+				"tips": ["Keep it to one short sentence and one action."],
+				"avoid": ["The only way to do something, or an error people have to fix. It goes away."]
 			},
 			"signature": "({ action, actions, children, className, dismissLabel, duration, onDismiss, ref, toasts, tone, ...props }: ToastProps) => Element",
 			"properties": [
@@ -13282,7 +13426,8 @@
 						"when": "for two or three separate buttons."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Symbols without a name. Give each one a `tip`."]
 			},
 			"signature": "({ className, onFocus, onKeyDown, orientation, ref, ...props }: ToolbarProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -13336,7 +13481,8 @@
 						"when": "with `help` for something everyone needs to know."
 					}
 				],
-				"tips": ["Never put anything important there. It does not show on touch until pressed."]
+				"tips": [],
+				"avoid": ["Anything important. On touch it does not show until pressed."]
 			},
 			"signature": "({ \"aria-describedby\": description, className, defaultOpen, onOpenChange, open, ref, side, tip, variant, ...props }: TooltipProps) => Element",
 			"properties": [
@@ -13410,7 +13556,8 @@
 						"when": "for a single level."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["More than about four levels. People lose track of where they are."]
 			},
 			"signature": "({ className, defaultExpanded, defaultValue, expanded, items, onExpandedChange, onValueChange, value, ...props }: TreeProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -13595,7 +13742,8 @@
 						"when": "when there is nothing to see."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Playing it with sound before people ask for it."]
 			},
 			"signature": "({ captions, children, className, labels, playerProps, ...props }: ClassAttributes<HTMLVideoElement> & VideoHTMLAttributes<HTMLVideoElement> & { captions: Captions; labels?: VideoLabels; playerProps?: PlayerProps; }) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
@@ -13707,7 +13855,8 @@
 			"usage": {
 				"use": "Words only a screen reader needs, such as the unit of a number.",
 				"instead": [],
-				"tips": []
+				"tips": [],
+				"avoid": []
 			},
 			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [],
@@ -13744,7 +13893,8 @@
 						"when": "for any date."
 					}
 				],
-				"tips": []
+				"tips": [],
+				"avoid": ["Choosing a day months ahead with it. People would go through every week."]
 			},
 			"signature": "({ className, date, defaultDate, events, labels, lang, now, onDateChange, weekStartsOn, ...props }: WeekStripProps) => Element",
 			"properties": [

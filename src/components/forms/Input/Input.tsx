@@ -42,6 +42,7 @@ const prefix = (start: ReactNode): ComponentPropsWithRef<"span"> & { "data-prefi
  * @instead Radio for a few known answers that need an explanation.
  * @instead Suggestions to help with a search.
  * @tip Set `type`, `inputMode` and `autoComplete`, so phones show the right keys and fill it in.
+ * @avoid `type="number"` for something nobody counts with, such as a postal code.
  */
 const Input = ({ className, end, start, ...props }: InputProps): ReactElement => {
 	const input = <input {...props} className={classes("baui-input", className)} />;

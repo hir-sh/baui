@@ -99,7 +99,7 @@ const useInView = (selected: string | undefined) => {
  * @instead Sidebar for the pages of an app.
  * @instead Segmented to change how the same content looks.
  * @instead Disclosure when people may want several open.
- * @tip Do not hide what most people need. If everything fits on the page, leave the tabs out.
+ * @avoid Hiding what most people need. If everything fits on the page, leave the tabs out.
  */
 const Tabs = ({
 	activation = "automatic",

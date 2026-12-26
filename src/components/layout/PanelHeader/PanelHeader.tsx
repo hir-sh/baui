@@ -19,6 +19,7 @@ type PanelHeaderProps = ComponentPropsWithRef<"header"> & {
  * @use The title of a Panel, with a link or a small control at its end.
  * @instead ChatHeader in a Chat.
  * @tip Put the Segmented or Select that changes the panel in here, after the Heading.
+ * @avoid Several buttons beside the title. One quiet link or control is enough.
  */
 const PanelHeader = ({ children, className, link, subtitle, ...props }: PanelHeaderProps): ReactElement => (
 	<header {...props} className={classes("baui-panel-header", className)}>

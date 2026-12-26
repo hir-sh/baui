@@ -33,6 +33,9 @@ type TableProps = ComponentPropsWithRef<"table"> & {
  * @instead DataGrid when people sort and page through many records.
  * @instead List for people, files or tasks to open one by one.
  * @instead DescriptionList for the facts about a single thing.
+ * @tip Set `compact` and name each cell with `data-cell`, so rows turn into short records on phones.
+ * @avoid A plan for a week, or any cell with several entries. Use an EventCalendar or a List for each day.
+ * @avoid Leaving out `compact` when the columns do not fit on a phone. The table then scrolls sideways.
  */
 const DataTable = ({ scrollProps, stickyColumn, stickyHeader = false, ...props }: TableProps) => (
 	<TableScroll

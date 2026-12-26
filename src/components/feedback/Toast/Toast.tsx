@@ -59,7 +59,8 @@ const dismissButton = (label: string, dismiss: () => void) => (
  * @use The result of something people just did, such as "Order packed", with Undo.
  * @instead Alert for a problem that stays until it is fixed.
  * @instead Status next to a form that is still in view.
- * @tip Keep it to one short sentence and one action. Never put the only way to do something there.
+ * @tip Keep it to one short sentence and one action.
+ * @avoid The only way to do something, or an error people have to fix. It goes away.
  */
 const Toast = ({
 	action,

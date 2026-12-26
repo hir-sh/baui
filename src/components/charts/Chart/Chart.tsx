@@ -126,8 +126,8 @@ const drawing = (
  * @instead Metric when one number says it all.
  * @tip Use a line for something that goes on, such as visitors, and bars for separate amounts, such as orders per
  * month.
- * @tip Give it a wide place, at least half of the page. Compare with the period before instead of adding more
- * series.
+ * @tip Give it a wide place, at least half of the page. Compare with the period before instead of adding more series.
+ * @avoid Drawing two or three values. A sentence or a Breakdown says them faster.
  */
 const Chart = (options: ChartProps) => {
 	const noteId = useId();

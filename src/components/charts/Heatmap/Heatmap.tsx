@@ -112,6 +112,7 @@ const labels = ({ columns, data }: Pick<HeatmapProps, "columns" | "data">) => {
  * @use When most happens, such as orders by weekday and hour.
  * @instead Chart for exact amounts over time.
  * @instead Breakdown to compare a few parts.
+ * @avoid Showing exact amounts with it. People see dark and light, not numbers.
  */
 const Heatmap = ({
 	caption,

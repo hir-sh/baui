@@ -53,7 +53,8 @@ const fitted = (value: ReactNode): (CSSProperties & Record<"--baui-metric-length
  * @use One number people check often, with how it changed.
  * @instead DescriptionList for facts that do not change.
  * @instead Chart when the way there matters.
- * @tip Show two to four, never more. Add a Sparkline as `chart` or a picture, and say what the change compares with.
+ * @tip Add a Sparkline as `chart` or a picture, and say what the change compares with.
+ * @avoid A number nobody acts on, or more than four of them on a page.
  */
 const Metric = ({ chart, className, icon, image, label, tone, trend, value, ...props }: MetricProps) => (
 	<dl {...props} className={classes("baui-metric", className)} data-tone={tone}>

@@ -23,6 +23,7 @@ type SortProps = Omit<ComponentPropsWithRef<"th">, "aria-sort"> & {
  *
  * @use The head of a column people can sort, in a DataTable.
  * @instead DataGrid to have the sorting done for you.
+ * @avoid One on every column. Offer the two or three that help.
  */
 const SortHeader = ({
 	buttonProps,

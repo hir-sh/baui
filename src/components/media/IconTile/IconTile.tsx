@@ -19,6 +19,7 @@ type IconTileProps = ComponentPropsWithRef<"span"> & {
  * @instead Avatar for a person.
  * @instead Icon inside buttons, links and badges.
  * @tip Give each topic one tone and keep it on every page.
+ * @avoid One symbol for different topics.
  */
 const IconTile = ({ className, label, size, tone, ...props }: IconTileProps): ReactElement => (
 	<span

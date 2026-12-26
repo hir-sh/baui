@@ -19,6 +19,7 @@ type PopoverProps = ComponentPropsWithRef<"section"> &
  * @instead Dialog when people have to decide or fill in more than two fields.
  * @instead Menu for a list of actions.
  * @instead Tooltip for a few words of help.
+ * @avoid Something people must not miss, such as an error.
  */
 const Popover = ({ className, side, ...props }: PopoverProps) => (
 	<Popup as="section" className={classes("baui-popover", className)} data-side={side} {...props} />

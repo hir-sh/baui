@@ -99,6 +99,8 @@ const details = ({ children, description, image, value }: Details) => (
  * @instead Metric for a number.
  * @instead ListItem when there are many.
  * @tip Tint it to match its picture, and say one thing with one action.
+ * @avoid A list, a form or a chart in it. Those belong in a Panel.
+ * @avoid A tone on every tile. Leave most of them white.
  */
 const Tile = ({
 	children,

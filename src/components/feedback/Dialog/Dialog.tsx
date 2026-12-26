@@ -123,6 +123,8 @@ const useFrame = ({ children, id, ...parts }: FrameProps) => {
  * @instead Popover for a small extra that can be ignored.
  * @instead Toast to confirm something. Offer Undo there instead of asking first when a step can be taken back.
  * @tip Name the task in the heading and repeat the verb on the button: "Refund order", then "Refund £40".
+ * @avoid "Are you sure?" before something that can be taken back. Do it and offer Undo in a Toast.
+ * @avoid A dialog that opens another one.
  */
 const Dialog = ({
 	actions,

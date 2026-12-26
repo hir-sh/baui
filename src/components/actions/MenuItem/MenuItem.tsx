@@ -20,6 +20,7 @@ type MenuItemProps = ComponentPropsWithRef<"button"> &
  * @use One action in a Menu, or with `checked` one option that goes on and off.
  * @instead MenuLink to go to another page.
  * @instead MenuGroup with `options` for one choice of several.
+ * @avoid A label that needs a guess, such as "Options". Say what happens.
  */
 const MenuItem = ({
 	checked,

@@ -16,6 +16,7 @@ type GridProps = GroupProps & {
  * @use Cards or fields of the same kind in equal columns, such as team members, prices or two short fields.
  * @instead Bento when some tiles matter more than others.
  * @instead Cluster for buttons and badges in a row.
+ * @avoid Numbers in four equal boxes on top of a start page. A Bento gives the main one more room.
  */
 const Grid = ({ className, columns, gap, minColumnWidth, ...props }: GridProps): ReactElement => (
 	<div

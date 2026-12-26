@@ -14,6 +14,8 @@ type ThemeProps = Omit<ComponentPropsWithRef<"div">, "style"> & {
  * Scope typography and the color scheme. Set lang and dir on this boundary or on html.
  *
  * @use The look, the language and dark mode, once around the whole app.
+ * @avoid Colors of your own in CSS. They break in dark mode. Set `--baui-primary` and `--baui-secondary` in its
+ * `style`.
  */
 const Theme = ({ className, mode, ...props }: ThemeProps) => (
 	<div {...props} className={classes("baui", className)} data-theme={mode} />

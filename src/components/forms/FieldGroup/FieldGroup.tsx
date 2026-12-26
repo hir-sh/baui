@@ -38,6 +38,7 @@ type FieldGroupProps = Omit<ComponentPropsWithRef<"fieldset">, "children"> & {
  * @tip Leave aria-label off a Segmented, a Rating or a ChipGroup in it. The label of the group names them.
  * @tip Give an error about one Field to that Field, so it stands right below it.
  * @tip Ask in the label and answer in the choices: "How should it arrive?" with "By van" and "By post".
+ * @avoid Putting one around a whole form. A Heading names that.
  */
 const FieldGroup = ({
 	"aria-describedby": describes,

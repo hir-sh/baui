@@ -19,8 +19,9 @@ type LinkProps = ComponentPropsWithRef<"a"> &
  *
  * @use Going somewhere else, such as another page, a section or a file.
  * @instead Button when something happens on this page.
- * @tip Say where it leads: "All orders", not "Click here". Use `variant="primary"` for the one step a landing page
- * is about, and `quiet` in panel headers.
+ * @tip Say where it leads: "All orders", not "Click here". Use `variant="primary"` for the one step a landing page is
+ * about, and `quiet` in panel headers.
+ * @avoid Running an action with it, such as deleting. People open links in new tabs.
  */
 const Link = ({ children, className, newTabLabel = "", tip, variant, ...props }: LinkProps): ReactElement => {
 	const tipId = useId();

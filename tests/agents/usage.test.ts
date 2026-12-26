@@ -27,6 +27,20 @@ it("points only to other components that exist, one in each note", () => {
 	expect(wrong).toEqual([]);
 });
 
+it("warns of the usual mistake wherever people choose between components", () => {
+	const silent = components.filter(
+		({ usage }) => (usage?.instead.length ?? 0) > 0 && (usage?.avoid ?? []).length === 0,
+	);
+	expect(
+		silent.map((entry) => entry.name),
+		"Add an @avoid tag to the comment of the component: what goes wrong most often, and what to do instead. Then run node tools/pack.ts --update-api.",
+	).toEqual([]);
+	const unclear = shown.flatMap((entry) =>
+		(entry.usage?.avoid ?? []).filter((text) => !/^[A-Z"`].{8,168}[.?]$/u.test(text)),
+	);
+	expect(unclear).toEqual([]);
+});
+
 it("shows an example of every component", () => {
 	const kit = loadKit();
 	const recipes = readRecipes(kit);
@@ -76,8 +90,8 @@ it("names only props, values and exports that exist in its notes", () => {
 		...names,
 	]);
 	const unknown = shown.flatMap((entry) => {
-		const { instead = [], tips = [], use = "" } = entry.usage ?? {};
-		const text = [use, ...tips, ...instead.map(({ when }) => when)].join(" ");
+		const { avoid = [], instead = [], tips = [], use = "" } = entry.usage ?? {};
+		const text = [use, ...tips, ...avoid, ...instead.map(({ when }) => when)].join(" ");
 		return [...text.matchAll(/`([a-z][\w-]*)(?:=[^`]*)?`/gu)]
 			.map(([, name = ""]) => name)
 			.filter((name) => !props.has(name) && !name.startsWith("data-"))

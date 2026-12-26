@@ -12,6 +12,7 @@ import type { PlayerProps, VideoLabels } from "@/types/media";
  *
  * @use A film to watch on the page, such as a tour of the product.
  * @instead Audio when there is nothing to see.
+ * @avoid Playing it with sound before people ask for it.
  */
 const Video = ({
 	captions,

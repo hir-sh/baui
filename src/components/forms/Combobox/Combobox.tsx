@@ -179,6 +179,7 @@ const single = (handle: ((value: string) => void) | undefined) => (values: reado
  * @instead Select for up to about ten choices.
  * @instead Suggestions when any text is fine.
  * @instead CommandPalette to search the whole app.
+ * @avoid Five entries behind a search. A Select shows them with one press.
  */
 const Combobox = ({
 	className,

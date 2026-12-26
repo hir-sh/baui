@@ -50,6 +50,7 @@ const forwarded = /^(?:aria-|data-)|^(?:dir|hidden|id|lang|style|title)$/u;
  * @instead IconTile for a thing, a topic or a feature.
  * @instead Product for a picture of an article in a ranked list.
  * @tip Give it an empty `alt` when the name stands next to it.
+ * @avoid A logo or an article in it. It cuts every picture to a circle.
  */
 const Avatar = ({ alt, className, name = alt, onError, ref, size, src, tone, ...props }: AvatarProps): ReactElement => {
 	const [failed, setFailed] = useState<string>();

@@ -22,6 +22,7 @@ type SplitLayoutProps = ComponentPropsWithRef<"div"> & {
  * @instead DataGrid when people compare the records first.
  * @instead Drawer for a quick look at one record.
  * @tip Give the item its own address, open the first one on wide screens, and collapse the Sidebar to its icons.
+ * @avoid Nothing open on a wide screen. Half of the page is empty then.
  */
 const SplitLayout = ({ back, children, className, list, open = false, ...props }: SplitLayoutProps) => (
 	<div {...props} className={classes("baui-split", className)} data-open={open || undefined}>

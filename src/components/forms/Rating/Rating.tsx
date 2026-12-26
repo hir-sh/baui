@@ -38,6 +38,7 @@ const picked = (count: number, value?: number | null, initial?: number) =>
  * @use A score people give, such as for an order or an answer.
  * @instead Text to show a score somebody else gave.
  * @tip For a visible question, a note or an error, put it into a FieldGroup and leave out aria-label.
+ * @avoid Asking for a score without saying of what.
  */
 const Rating = ({
 	"aria-invalid": invalid,

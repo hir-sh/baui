@@ -15,6 +15,7 @@ type ClusterProps = GroupProps & {
  * @instead Stack for things below each other.
  * @instead Grid for columns of the same width.
  * @instead ActionBar for the main action of a page.
+ * @avoid Things that have to line up with the row below. Each row wraps on its own.
  */
 const Cluster = ({ className, gap, justify, ...props }: ClusterProps): ReactElement => (
 	<div {...props} className={classes("baui-cluster", className)} data-gap={gap} data-justify={justify} />

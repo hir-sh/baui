@@ -24,6 +24,7 @@ type ChatHeaderProps = ComponentPropsWithRef<"header"> & {
  *
  * @use Who the conversation is with, at the top of a Chat.
  * @instead PanelHeader for the title of any other section.
+ * @avoid More than two controls in it. Put the others into a Menu.
  */
 const ChatHeader = ({
 	avatar,

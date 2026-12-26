@@ -31,6 +31,7 @@ const mark = () => (
  * @use A value people chose and can take back, such as a filter or a recipient.
  * @instead Badge for a state.
  * @instead Chip to switch something on.
+ * @avoid One that nobody can remove. A state is a Badge.
  */
 const Tag = ({ children, className, onRemove, removeHref, removeLabel, ...props }: TagProps): ReactElement => (
 	<Badge {...props} className={classes("baui-tag", className)}>

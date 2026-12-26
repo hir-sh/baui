@@ -142,6 +142,7 @@ const announcement = (
  * @use A text field that offers entries while people type, such as a search or a city.
  * @instead Combobox when it has to be one of the list.
  * @instead CommandPalette to search the whole app.
+ * @avoid Refusing what people typed because the list does not have it.
  */
 const Suggestions = ({
 	className,

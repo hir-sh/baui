@@ -97,6 +97,7 @@ const Toggle = ({ label, list, onChange, rail }: ToggleProps) => {
  * @instead List for records. They belong on the page, beside the item that is open.
  * @tip Leave it wide by default. Collapse it to its icons only on pages with a list of their own.
  * @tip Order the places by how often people need them, and give a `count` only to the ones that wait for someone.
+ * @avoid Actions in it. It holds places, and what people do there stands on the page.
  */
 const Sidebar = ({
 	actions,

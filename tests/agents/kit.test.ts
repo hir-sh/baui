@@ -144,6 +144,9 @@ it("says when to use a component, what to use instead and how to use it well", (
 			"Do it well:",
 			"- Name it.",
 			"",
+			"Avoid:",
+			"- Two in a row.",
+			"",
 			"Props:",
 		].join("\n"),
 	);

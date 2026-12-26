@@ -31,6 +31,7 @@ const part = (name: LayoutProps["step"], open: LayoutProps["step"], content: Rea
  * @instead SplitLayout for orders, customers and other records.
  * @instead Chat for a single conversation.
  * @tip Collapse the Sidebar to its icons on this page.
+ * @avoid A wide Sidebar beside it. Three columns of names leave no room for the conversation.
  */
 const InboxLayout = ({ children, className, details, height, list, step = "list", style, ...props }: LayoutProps) => {
 	const size: (CSSProperties & Record<"--baui-inbox-height", string>) | undefined =

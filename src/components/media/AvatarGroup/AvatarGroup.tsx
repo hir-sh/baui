@@ -38,6 +38,7 @@ const more = ({ count, countLabel }: Pick<AvatarGroupProps, "count" | "countLabe
  * @instead Avatar for one person.
  * @instead List when people need the names, or do something with one person.
  * @tip Name the group with `aria-label` when the names matter, and give its Avatars an empty `alt`.
+ * @avoid Relying on it where people have to know who is in it. Most of them see only small circles.
  */
 const AvatarGroup = ({ children, className, count, countLabel, size, ...props }: AvatarGroupProps) => (
 	<span

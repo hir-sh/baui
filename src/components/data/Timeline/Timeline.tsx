@@ -10,6 +10,7 @@ import { classes } from "@/shared/classes";
  * @instead Stepper for steps still to do.
  * @instead List when the time does not matter.
  * @instead EventCalendar to plan ahead.
+ * @avoid Every small change. Show what explains where things stand.
  */
 const Timeline = ({ className, ...props }: ComponentPropsWithRef<"ol">): ReactElement => (
 	<ol {...props} className={classes("baui-timeline", className)} />

@@ -10,6 +10,7 @@ type MetricGridProps = ComponentPropsWithRef<"section"> & { compareLabel: string
  * @use Two to four numbers that matter equally, such as the key figures of a report.
  * @instead Bento for a start page, where one number leads and the tiles differ.
  * @tip Leave most of them white with `tone="neutral"`, because four tints in a row look like a template.
+ * @avoid Opening a start page with it. Four equal boxes say that nothing matters more.
  */
 const MetricGrid = ({ className, compareLabel, dir, hidden, id, lang, tabIndex = 0, ...props }: MetricGridProps) => {
 	const generatedId = useId();

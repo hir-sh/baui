@@ -131,6 +131,7 @@ const weekButtons = ({ labels: { nextWeek, previousWeek }, onStep, reached }: St
  * @use The days of one week to choose from, above a day's appointments.
  * @instead EventCalendar for a month.
  * @instead Calendar for any date.
+ * @avoid Choosing a day months ahead with it. People would go through every week.
  */
 const WeekStrip = ({
 	className,

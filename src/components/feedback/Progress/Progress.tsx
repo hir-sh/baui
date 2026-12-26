@@ -33,6 +33,7 @@ const readingOf = (
  * @instead Meter for a level that just is.
  * @instead Spinner when nobody knows how long it takes.
  * @instead Stepper for the steps of a form.
+ * @avoid Guessing how far it is. A bar that waits at 99% is worse than a Spinner.
  */
 const Progress = ({ className, formatOptions, id, label, tone, valueLabel, ...props }: ProgressProps) => {
 	const generatedId = useId();

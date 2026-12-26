@@ -17,6 +17,7 @@ type StackProps = GroupProps & {
  * @instead Cluster for things in a row.
  * @instead Grid for columns.
  * @tip Use a small `gap` inside a group and a larger one between groups. The space shows what belongs together.
+ * @avoid The same `gap` everywhere. Then nothing belongs together.
  */
 const Stack = ({ align, className, gap, rowAt, ...props }: StackProps): ReactElement => (
 	<div {...props} className={classes("baui-stack", className)} data-align={align} data-gap={gap} data-row={rowAt} />

@@ -18,6 +18,7 @@ it("reads when to use a component from the tags of its comment", () => {
 			 * listen to.
 			 * @instead Video when there is a picture.
 			 * @tip Keep it short.
+			 * @avoid Music that starts on its own.
 			 */
 			declare const Player: () => void;
 			export default Player;
@@ -30,6 +31,7 @@ it("reads when to use a component from the tags of its comment", () => {
 				use: "A recording to listen to.",
 				instead: [{ name: "Video", when: "when there is a picture." }],
 				tips: ["Keep it short."],
+				avoid: ["Music that starts on its own."],
 			},
 		}),
 	]);
@@ -39,7 +41,7 @@ it("names the component whose notes miss their first line", () => {
 	writeFileSync(entry, `export { default as Player } from './player.js';`);
 	writeFileSync(
 		join(dist, "player.d.ts"),
-		`/** @tip Keep it short. */ declare const Player: () => void; export default Player;`,
+		`/** @avoid Music that starts on its own. */ declare const Player: () => void; export default Player;`,
 	);
 	expect(() => inspectSample(entry)).toThrow("Add an @use tag to the comment of Player.");
 });

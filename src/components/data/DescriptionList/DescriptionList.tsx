@@ -16,6 +16,7 @@ type DescriptionListProps = ComponentPropsWithRef<"dl"> & {
  * @use The facts about one thing, such as the price, the size and the stock of a product.
  * @instead DataTable for several things with the same facts.
  * @instead Metric for a number that matters by itself.
+ * @avoid Rows without a value. Leave them out instead of printing a dash.
  */
 const DescriptionList = ({ align, className, layout = "rows", ...props }: DescriptionListProps): ReactElement => (
 	<dl {...props} className={classes("baui-description-list", className)} data-align={align} data-layout={layout} />

@@ -205,6 +205,7 @@ const heading = (title: ReactNode, id: string, steps: ReactNode) =>
  * @instead Input with `type="date"` for a date people know, such as a birthday.
  * @instead EventCalendar to see and open appointments.
  * @instead WeekStrip to move between the days of one week.
+ * @avoid Asking for a birthday with it. People would have to go back month by month.
  */
 const Calendar = ({
 	caption,
