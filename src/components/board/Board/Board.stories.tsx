@@ -1,5 +1,6 @@
-import { example, translated } from "@stories/example";
+import { choice, example, translated } from "@stories/example";
 import { type ComponentProps, useState } from "react";
+import { fn } from "storybook/test";
 
 import Avatar from "@/components/media/Avatar";
 import { moveCard } from "@/shared/moveCard";
@@ -8,23 +9,33 @@ import Board from "./Board";
 
 export default { title: "Boards/Board", component: Board };
 
-const Tasks = ({ columns: first, ...props }: ComponentProps<typeof Board>) => {
+const [logAdd, logMove] = [fn(), fn()];
+
+const Tasks = ({ columns: first, onAdd, onMove, ...props }: ComponentProps<typeof Board>) => {
 	const [columns, setColumns] = useState(first);
 	return (
 		<Board
 			{...props}
 			columns={columns}
-			onAdd={(to, title) => {
-				const card = { id: crypto.randomUUID(), title };
-				setColumns(
-					columns.map((column) =>
-						column.id === to ? { ...column, items: [...column.items, card] } : column,
-					),
-				);
-			}}
-			onMove={(move) => {
-				setColumns(moveCard(columns, move));
-			}}
+			onAdd={
+				onAdd &&
+				((to, title) => {
+					onAdd(to, title);
+					const card = { id: crypto.randomUUID(), title };
+					setColumns(
+						columns.map((column) =>
+							column.id === to ? { ...column, items: [...column.items, card] } : column,
+						),
+					);
+				})
+			}
+			onMove={
+				onMove &&
+				((move) => {
+					onMove(move);
+					setColumns(moveCard(columns, move));
+				})
+			}
 		/>
 	);
 };
@@ -56,6 +67,8 @@ export const Playground = example(
 			{ id: "done", title: "Done", tone: "mint", items: [], empty: "Nothing done yet today." },
 		],
 		headingLevel: 2,
+		onAdd: logAdd,
+		onMove: logMove,
 		labels: {
 			move: (title) => `Move ${title}`,
 			moveTo: (column) => `Move to ${column}`,
@@ -66,6 +79,7 @@ export const Playground = example(
 		},
 	},
 	(props) => <Tasks {...props} />,
+	{ onAdd: choice("Log", logAdd), onMove: choice("Log", logMove), onSelect: choice("Log", fn()) },
 );
 
 const digits = new Intl.NumberFormat("ar-EG");
