@@ -74,6 +74,31 @@ it("keeps the order of pictures that fall together, also when people click elsew
 	expect(editor.getAttributes("image")).toMatchObject({ src: "/c.png" });
 });
 
+it("tells a new picture from the same one right before it", async () => {
+	const editor = makeEditor("<p>One</p>");
+	await insertPictures(editor, [file("a.png"), file("a.png")], store, 0);
+	expect(editor.state.selection.from).toBe(1);
+	editor.commands.setContent("<p>One</p>");
+	await insertPictures(editor, [file("a.png"), file("a.png"), file("c.png")], store, 0);
+	const pictures = ["a", "a", "c"].map((name) => `<img src="/${name}.png" alt="">`).join("");
+	expect(editor.getHTML()).toBe(`${pictures}<p>One</p>`);
+	expect(editor.getAttributes("image")).toMatchObject({ src: "/c.png" });
+});
+
+it("keeps the place of a drop while people write before it, and lets go of the editor afterwards", async () => {
+	const editor = makeEditor("<p>One</p><p>Two</p>");
+	const off = vi.spyOn(editor, "off");
+	const upload = vi.fn((picked: File) => {
+		editor.commands.insertContentAt(1, "Twenty-");
+		return store(picked);
+	});
+	await insertPictures(editor, [file("a.png")], upload, 5);
+	expect(editor.getHTML()).toBe('<p>Twenty-One</p><img src="/a.png" alt=""><p>Two</p>');
+	const failing = insertPictures(editor, [file("b.png")], () => Promise.reject(new Error("Offline")), 0);
+	await expect(failing).rejects.toThrow("Offline");
+	expect(off.mock.calls.filter(([name]) => name === "transaction")).toHaveLength(2);
+});
+
 it("goes on with the next picture when one could not be stored", async () => {
 	const editor = makeEditor("<p>One</p>");
 	const upload = vi.fn(({ name }: File) => Promise.resolve(name === "a.png" ? undefined : `/${name}`));

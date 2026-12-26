@@ -1,4 +1,4 @@
-import { type Editor, mergeAttributes, Node } from "@tiptap/core";
+import { type Editor, type EditorEvents, mergeAttributes, Node } from "@tiptap/core";
 
 const plain = (names: readonly string[]) => Object.fromEntries(names.map((name) => [name, { default: null }]));
 
@@ -19,29 +19,42 @@ export const picturesIn = (data: DataTransfer | null) =>
 
 export type Upload = (file: File) => Promise<string | undefined>;
 
+// Puts a picture into the text and selects it.
+const insertPicture = (editor: Editor, src: string, at: number) => {
+	const { doc } = editor.state;
+	const place = Math.min(at, doc.content.size);
+	editor.chain().focus().insertContentAt(place, { type: "image", attrs: { src } }).run();
+	// It takes the place of an empty line, or parts the line in two. Between two blocks it starts right at that place.
+	const from = doc.resolve(place).parent.isTextblock ? place - 1 : place;
+	let found = false;
+	editor.state.doc.descendants((node, position) => {
+		if (!found && position >= from && node.attrs["src"] === src) {
+			found = editor.commands.setNodeSelection(position);
+		}
+	});
+};
+
 /** Uploads pictures one after another and puts each into the text, selected, so its description comes next. */
 export const insertPictures = async (editor: Editor, files: readonly File[], upload: Upload, at?: number) => {
 	let next = at;
-	for (const file of files) {
-		const src = await upload(file);
-		if (editor.isDestroyed) {
-			return;
-		}
-		if (src === undefined) {
-			continue;
-		}
-		const { doc, selection } = editor.state;
-		// People may have gone on writing, so the place can lie behind the end by now.
-		const place = Math.min(next ?? selection.to, doc.content.size);
-		editor.chain().focus().insertContentAt(place, { type: "image", attrs: { src } }).run();
-		// It takes the place of an empty line, or parts the line in two, so it starts right around that place.
-		let found = false;
-		editor.state.doc.descendants((node, position) => {
-			if (!found && position >= place - 1 && node.attrs["src"] === src) {
-				found = editor.commands.setNodeSelection(position);
+	// People may go on writing during an upload, which moves the place.
+	const follow = ({ transaction }: EditorEvents["transaction"]) => {
+		next = next === undefined ? undefined : transaction.mapping.map(next);
+	};
+	editor.on("transaction", follow);
+	try {
+		for (const file of files) {
+			const src = await upload(file);
+			if (editor.isDestroyed) {
+				return;
 			}
-		});
-		// The others of the same drop follow this one.
-		next = at === undefined ? undefined : editor.state.selection.to;
+			if (src !== undefined) {
+				insertPicture(editor, src, next ?? editor.state.selection.to);
+				// The others of the same drop follow this one.
+				next = at === undefined ? undefined : editor.state.selection.to;
+			}
+		}
+	} finally {
+		editor.off("transaction", follow);
 	}
 };
