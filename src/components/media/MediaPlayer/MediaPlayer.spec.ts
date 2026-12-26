@@ -60,8 +60,10 @@ test("Forma controls play, seek and mute the audio element by keyboard or touch"
 	// For a jump from its end WebKit loads the recording again, and a slow machine can lose the jump. So it pauses first.
 	await activate(pause, hasTouch);
 	await expect(play).toBeVisible();
+	await expect(slider).not.toHaveValue("0");
 	await seekStart(slider, hasTouch);
 	await expect.poll(time).toBe(0);
+	await expect(slider).toHaveValue("0");
 	await expect(slider).toHaveAttribute("aria-valuetext", "0:00 / 0:01");
 
 	await press(mute, hasTouch, "Space");
@@ -146,15 +148,7 @@ test("in a right-to-left page, the video's toggles show captions and fill the sc
 });
 
 test("the times follow the language of the page and keep their reading order", async ({ colorScheme, page }) => {
-	await serve(page);
-	await mountUI(
-		page,
-		`import Audio from "./src/components/media/Audio";
-		render(h(Audio, { "aria-label": "Voice note", src: "/chime.wav", preload: "auto",
-			captions: ${JSON.stringify(captions)}, labels: ${JSON.stringify(labels)} }));`,
-		colorScheme,
-	);
-	const slider = page.getByRole("slider", { name: "Seek" });
+	const { slider } = await open(page, colorScheme);
 	await expect(slider).toHaveAttribute("aria-valuetext", "0:00 / 0:01");
 	// The page changes its language while the player is paused, so no media event reports it.
 	await page.evaluate(() => {
