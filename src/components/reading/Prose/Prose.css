@@ -4,25 +4,32 @@
 	font-size: var(--baui-text-read);
 	line-height: var(--baui-leading-read);
 	overflow-wrap: break-word;
+}
 
-	/* The room between the parts is the article's to give, also around components that bring none. */
-	&:not([hidden]) > :where(*) {
+/* The room between the parts is the article's to give, also around components that bring none. The same goes for its plain sections. */
+.baui-prose:not([hidden]),
+.baui-prose :where(section:not([class], [hidden], .baui-prose [class*="baui-"] *)) {
+	& > :where(*) {
 		margin-block: 0;
 	}
 
-	&:not([hidden]) > :where(* + *) {
+	& > :where(* + *) {
 		margin-block-start: var(--baui-space-20);
 	}
 
-	&:not([hidden]) > :where(* + h2) {
-		margin-block-start: calc(1.5 * var(--baui-space-32));
-	}
-
-	&:not([hidden]) > :where(* + h3, * + h4) {
+	& > :where(* + hr, hr + *) {
 		margin-block-start: var(--baui-space-32);
 	}
 
-	&:not([hidden]) > :where(h2 + *, h3 + *, h4 + *) {
+	& > :where(* + h2, * + section:not([class]):has(> h2:first-child)) {
+		margin-block-start: calc(1.5 * var(--baui-space-32));
+	}
+
+	& > :where(* + h3, * + h4, * + section:not([class]):has(> :is(h3, h4):first-child)) {
+		margin-block-start: var(--baui-space-32);
+	}
+
+	& > :where(h2 + *, h3 + *, h4 + *) {
 		margin-block-start: var(--baui-space-12);
 	}
 }
@@ -63,8 +70,14 @@
 			}
 		}
 
-		& > li + li {
+		& > li + li,
+		& > :where(li) > :where(ul, ol) {
 			margin-block-start: var(--baui-space-8);
+		}
+
+		/* Points of several paragraphs stand further apart than their paragraphs. */
+		&:has(> li > p) > li + li {
+			margin-block-start: var(--baui-space-20);
 		}
 	}
 
@@ -99,6 +112,11 @@
 		border-inline-start: 3px solid var(--baui-line);
 	}
 
+	/* Only blocks, because words, links and tags follow each other in a line. */
+	&:where(blockquote, li) > :where(* + :is(p, ul, ol, blockquote, pre, table)) {
+		margin-block-start: var(--baui-space-12);
+	}
+
 	&:where(img) {
 		max-inline-size: 100%;
 		block-size: auto;
@@ -107,7 +125,6 @@
 
 	&:where(hr) {
 		block-size: 1px;
-		margin-block: var(--baui-space-32);
 		background: var(--baui-line);
 		border: 0;
 	}

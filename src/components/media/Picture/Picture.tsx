@@ -1,7 +1,7 @@
 import { type ComponentPropsWithRef, type ReactElement, type ReactNode, useState } from "react";
 
 import { classes } from "@/shared/classes";
-import { filled, given } from "@/shared/content";
+import { filled, forwarded, given } from "@/shared/content";
 import type { Tone } from "@/shared/tones";
 
 type PictureProps = Omit<ComponentPropsWithRef<"img">, "children"> & {
@@ -49,6 +49,7 @@ const Picture = ({
 			{missing ? (
 				<span
 					aria-hidden={alt === "" || undefined}
+					{...forwarded(props)}
 					className={classes("baui-picture-missing", className)}
 					style={style}
 				>

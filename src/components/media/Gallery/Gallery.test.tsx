@@ -47,6 +47,9 @@ const swipe = (row: HTMLElement, place: number) => {
 	row.scrollLeft = place * 300;
 	fireEvent.scroll(row);
 };
+const place = (element: Element | null, left: number, right: number) => {
+	vi.spyOn(element ?? document.body, "getBoundingClientRect").mockReturnValue(new DOMRect(left, 0, right - left, 80));
+};
 const small = (name: string) => screen.getByRole("button", { name });
 
 it("moves with the small pictures and marks the one on the stage", async () => {
@@ -66,6 +69,26 @@ it("moves with the small pictures and marks the one on the stage", async () => {
 	expect(small("The front")).not.toHaveAttribute("aria-current");
 	expect(screen.getByText("3 of 3")).toBeInTheDocument();
 	expect(screen.getByRole("img", { name: "The front" }).parentElement).toHaveAttribute("data-ratio", "landscape");
+});
+
+it("keeps the current small picture in view, and only its row scrolls", () => {
+	const scrollBy = vi.fn();
+	Object.defineProperty(HTMLElement.prototype, "scrollBy", { configurable: true, value: scrollBy });
+	render(<Gallery {...props} />);
+	const stage = screen.getByRole("list", { name: "Oak chair" });
+	const cell = (name: string) => small(name).parentElement;
+	place(document.querySelector(".baui-gallery-row"), 100, 300);
+	place(cell("The front"), 40, 120);
+	place(cell("The side"), 100, 300);
+	place(cell("The back"), 290, 370);
+	swipe(stage, 1);
+	expect(scrollBy, "All of it is in view").not.toHaveBeenCalled();
+	swipe(stage, 2);
+	expect(scrollBy.mock.calls).toEqual([[{ left: 70 }]]);
+	swipe(stage, 0);
+	expect(scrollBy).toHaveBeenLastCalledWith({ left: -60 });
+	expect(scrollTo).not.toHaveBeenCalled();
+	Reflect.deleteProperty(HTMLElement.prototype, "scrollBy");
 });
 
 it("names the small pictures as told, or leaves them out", () => {

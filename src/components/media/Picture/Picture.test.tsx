@@ -57,10 +57,12 @@ it("shows its words in place of a picture that does not load, until another one 
 		rerender(<Picture alt="Oak chair" src={src} />);
 		expect(screen.getByText("Oak chair")).toBeInTheDocument();
 	}
-	rerender(<Picture alt="" className="hero" style={{ width: 90 }} />);
+	rerender(<Picture alt="" className="hero" id="photo" sizes="50vw" style={{ width: 90 }} />);
 	const words = document.querySelector(".baui-picture-missing");
 	expect(words).toHaveAttribute("aria-hidden", "true");
 	expect(words).toHaveClass("hero");
+	expect(words).toHaveAttribute("id", "photo");
+	expect(words).not.toHaveAttribute("sizes");
 	expect(words).toHaveStyle({ width: "90px" });
 });
 

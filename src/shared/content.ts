@@ -5,6 +5,13 @@ export const filled = <T>(node: T): node is Exclude<T, false | "" | null | undef
 /** The address of a picture. An empty one counts as none, so the browser never requests the page itself. */
 export const given = (source: string | undefined) => (source === "" ? undefined : source);
 
+// Attributes that mean something on any element: global ones, ARIA and data.
+const anywhere = /^(?:aria-|data-)|^(?:dir|hidden|id|lang|style|title)$/u;
+
+/** What the words in place of a picture keep of its attributes, so a link or a description still finds them. */
+export const forwarded = (props: object) =>
+	Object.fromEntries(Object.entries(props).filter(([key]) => anywhere.test(key)));
+
 /** The note and the error of a field or a group, as far as there are any. Screen readers read an error once it shows. */
 export const messages = <T>(id: string, note: T, error: T) =>
 	[

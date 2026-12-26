@@ -5,12 +5,12 @@ import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import type { Page } from "@playwright/test";
 
-const open = async (page: Page, dir: string, colorScheme: string | null | undefined) => {
+const open = async (page: Page, dir: string, colorScheme: string | null | undefined, more = 0) => {
 	await mountUI(
 		page,
 		`import Gallery from "./src/components/media/Gallery";
 		const picture = (color) => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="' + color + '"/></svg>');
-		const pictures = [["The front", "teal"], ["The side", "tan"], ["The back", "plum"]].map(([alt, color]) => ({ alt, src: picture(color) }));
+		const pictures = [["The front", "teal"], ["The side", "tan"], ["The back", "plum"], ...Array.from({ length: ${String(more)} }, (_, at) => ["More " + (at + 1), "hsl(" + at * 30 + " 40% 50%)"])].map(([alt, color]) => ({ alt, src: picture(color) }));
 		const labels = { previous: "Previous", next: "Next", open: "Enlarge", close: "Close", position: (at, count) => at + " of " + count };
 		render(h("div", { dir: ${JSON.stringify(dir)}, style: { maxInlineSize: 480 } }, h(Gallery, { "aria-label": "Oak chair", labels, pictures })));`,
 		colorScheme,
@@ -44,6 +44,39 @@ for (const dir of ["ltr", "rtl"]) {
 		await page.keyboard.press(dir === "rtl" ? "ArrowRight" : "ArrowLeft");
 		await expect(gallery.getByText("2 of 3")).toBeVisible();
 		await checkState(page);
+	});
+}
+
+test("the focus shows on the current small picture", async ({ colorScheme, page }) => {
+	const gallery = await open(page, "ltr", colorScheme);
+	const current = gallery.getByRole("button", { name: "The front" });
+	await expect(current).toHaveAttribute("aria-current", "true");
+	await expect(current).toHaveCSS("outline-width", "2px");
+	const ring = () => current.evaluate((element) => getComputedStyle(element).outlineColor);
+	const rest = await ring();
+	await current.focus();
+	await page.keyboard.press("Shift+Tab");
+	await page.keyboard.press("Tab");
+	await checkFocus(current);
+	await expect(current).toHaveCSS("outline-width", "3px");
+	expect(await ring()).not.toBe(rest);
+});
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`the row of small pictures follows the stage in ${dir}`, async ({ colorScheme, page }) => {
+		const gallery = await open(page, dir, colorScheme, 12);
+		const row = gallery.getByRole("list", { name: "Oak chair" });
+		const last = gallery.getByRole("button", { name: "More 12" });
+		await expect(last).not.toBeInViewport();
+		await row.evaluate((element) => {
+			element.scrollTo({
+				behavior: "instant",
+				left: element.scrollWidth * (element.matches(":dir(rtl)") ? -1 : 1),
+			});
+		});
+		await expect(last).toHaveAttribute("aria-current", "true");
+		await expect(last).toBeInViewport({ ratio: 0.95 });
+		expect(await page.evaluate(() => scrollY), "The page stays").toBe(0);
 	});
 }
 

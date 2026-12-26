@@ -48,6 +48,7 @@ type PictureStageProps = GalleryLook & {
 	onIndexChange: (index: number) => void;
 	pictures: readonly GalleryPicture[];
 	stage: Ref<Stage>;
+	/** Always 0. The lint rules take a list for the keyboard only from a prop. */
 	tabIndex?: number;
 };
 

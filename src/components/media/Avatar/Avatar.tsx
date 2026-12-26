@@ -1,7 +1,7 @@
 import { type ComponentPropsWithRef, type ReactElement, useState } from "react";
 
 import { classes } from "@/shared/classes";
-import { given } from "@/shared/content";
+import { forwarded, given } from "@/shared/content";
 import type { Tone } from "@/shared/tones";
 
 type AvatarProps = ComponentPropsWithRef<"img"> & {
@@ -37,9 +37,6 @@ const initials = (name: string, lang: string | undefined) => {
 const naming = (alt: string) =>
 	alt === "" ? ({ "aria-hidden": true } as const) : ({ "aria-label": alt, role: "img" } as const);
 
-// Attributes that also mean something on the initials: global ones, ARIA and data.
-const forwarded = /^(?:aria-|data-)|^(?:dir|hidden|id|lang|style|title)$/u;
-
 /**
  * Portrait, or initials on a tinted circle. The ref, image attributes and events reach the image only while it
  * shows.
@@ -69,9 +66,8 @@ const Avatar = ({ alt, className, name = alt, onError, ref, size, src, tone, ...
 			/>
 		);
 	}
-	const attributes = Object.fromEntries(Object.entries(props).filter(([key]) => forwarded.test(key)));
 	return (
-		<span {...shared} {...attributes} {...naming(alt)} data-tone={tone ?? toneFor(name)}>
+		<span {...shared} {...forwarded(props)} {...naming(alt)} data-tone={tone ?? toneFor(name)}>
 			<span aria-hidden="true">{initials(name, props.lang)}</span>
 		</span>
 	);

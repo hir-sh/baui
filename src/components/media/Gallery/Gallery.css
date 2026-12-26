@@ -17,6 +17,10 @@
 	list-style: none;
 	scrollbar-width: none;
 
+	@media (prefers-reduced-motion: no-preference) {
+		scroll-behavior: smooth;
+	}
+
 	& img {
 		display: block;
 		inline-size: 100%;
@@ -46,7 +50,9 @@
 			outline-offset: calc(-1 * var(--baui-space-2));
 		}
 
+		/* The focus takes the place of that ring, so it shows on the current one too. */
 		&:focus-visible {
+			outline: var(--baui-space-3) solid var(--baui-focus);
 			outline-offset: calc(-1 * var(--baui-space-3));
 		}
 
