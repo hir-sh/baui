@@ -178,6 +178,7 @@
 				position: absolute;
 				inset-block: 0 auto;
 				inset-inline: 0 auto;
+				display: block;
 				inline-size: var(--baui-space-32);
 				padding: 0;
 				margin: 0;
