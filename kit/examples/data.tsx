@@ -5,6 +5,7 @@ import {
 	Badge,
 	Cluster,
 	DataTable,
+	FieldGroup,
 	List,
 	ListItem,
 	Meter,
@@ -15,7 +16,7 @@ import {
 	SortHeader,
 	Tag,
 } from "baui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export const AvatarGroupExample = () => (
 	<AvatarGroup aria-label="Ines, Sam and 3 others" count={3} countLabel="3 more people">
@@ -124,20 +125,27 @@ export const ProductListExample = () => (
 
 export const TagExample = () => {
 	const [people, setPeople] = useState(["Ines Moreau", "Sam Ortiz"]);
+	const groupRef = useRef<HTMLFieldSetElement>(null);
 	return (
-		<Cluster gap="sm">
-			{people.map((name) => (
-				<Tag
-					key={name}
-					removeLabel={`Remove ${name}`}
-					onRemove={() => {
-						setPeople(people.filter((other) => other !== name));
-					}}
-				>
-					{name}
-				</Tag>
-			))}
-		</Cluster>
+		<FieldGroup ref={groupRef} label="Recipients" tabIndex={-1}>
+			<Cluster gap="sm">
+				{people.map((name) => (
+					<Tag
+						key={name}
+						removeLabel={`Remove ${name}`}
+						onRemove={({ currentTarget }) => {
+							// The button goes away with its tag, so the focus moves to the next one, or to the group.
+							const buttons = [...(groupRef.current?.querySelectorAll("button") ?? [])];
+							const place = buttons.findIndex((button) => button === currentTarget);
+							(buttons[place + 1] ?? buttons[place - 1] ?? groupRef.current)?.focus();
+							setPeople(people.filter((other) => other !== name));
+						}}
+					>
+						{name}
+					</Tag>
+				))}
+			</Cluster>
+		</FieldGroup>
 	);
 };
 

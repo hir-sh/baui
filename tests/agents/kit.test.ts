@@ -148,6 +148,7 @@ it("says when to use a component, what to use instead and how to use it well", (
 		].join("\n"),
 	);
 	expect(formatComponent(kit, "Widget", [])).toContain("Use it for: One part of a Gauge.\n\nProps:");
+	expect(formatComponent(kit, "Widget", [])).toContain("const WidgetExample = () => <Widget />;");
 });
 
 it("shortens a long example and keeps its closing lines", () => {

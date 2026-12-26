@@ -14,7 +14,7 @@ const mountExamples = async (page: Page, file: string, colorScheme: string | nul
 		`import { Shell, Stack, Theme } from "./src";
 		import * as examples from "./kit/examples/${file}";
 		const mode = ${JSON.stringify(colorScheme === "dark" ? "dark" : "light")};
-		const all = Object.entries(examples).filter(([name]) => name !== "ThemeExample");
+		const all = Object.entries(examples);
 		const host = document.createElement("div");
 		document.querySelector("main").replaceWith(host);
 		const parts = all.map(([name, Example]) => h("div", { id: name, key: name }, h(Example)));
@@ -35,3 +35,19 @@ for (const file of files) {
 		expect(empty).toEqual([]);
 	});
 }
+
+test("the focus stays on the page when a control of an example goes away", async ({ colorScheme, page }) => {
+	await mountExamples(page, "data", colorScheme);
+	const recipients = page.getByRole("group", { name: "Recipients" });
+	const remove = (name: string) => recipients.getByRole("button", { name: `Remove ${name}` });
+	await remove("Ines Moreau").press("Enter");
+	await expect(remove("Sam Ortiz")).toBeFocused();
+	await page.keyboard.press("Enter");
+	await expect(recipients).toBeFocused();
+	await mountExamples(page, "feedback", colorScheme);
+	const result = page.locator("#AlertExample").getByRole("status");
+	await expect(result).toHaveText("");
+	await page.getByRole("button", { name: "Try again" }).press("Enter");
+	await expect(page.getByRole("heading", { name: "Payment" })).toBeFocused();
+	await expect(result).toHaveText("Paid");
+});

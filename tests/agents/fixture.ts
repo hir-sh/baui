@@ -93,7 +93,9 @@ export const recipes = {
 	pricing: "export const Prices = () => <section />;\n",
 };
 
-// A checkout keeps the skill in kit/ and components in src/. A package has skills/ and dist/.
+const example = "export const WidgetExample = () => <Widget />;\n";
+
+// A checkout keeps the skill in kit/, the examples beside it and components in src/. A package has skills/ and dist/.
 export const fixture = (layout: "checkout" | "package" | "bare") => {
 	const root = join(cwd, layout);
 	const [skill, components] =
@@ -109,6 +111,7 @@ export const fixture = (layout: "checkout" | "package" | "bare") => {
 	write(join(root, skill, "SKILL.md"), "# Skill\n");
 	write(join(root, skill, "references/design.md"), "# Design\n");
 	write(join(root, skill, "references/review.md"), "# Review\n");
+	write(join(root, layout === "package" ? "examples" : "kit/examples", "page.tsx"), example);
 	for (const [name, source] of Object.entries(recipes)) {
 		write(join(root, skill, `references/${name}.tsx`), source);
 	}
