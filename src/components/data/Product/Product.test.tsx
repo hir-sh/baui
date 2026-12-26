@@ -36,6 +36,8 @@ const chair = { detail: "12 sold", image: "chair.webp", name: "Falun chair", pri
 it("is a link as a whole with an address", () => {
 	const { rerender } = render(<Product {...chair} href="/falun" />);
 	expect(screen.getByRole("link", { name: "Falun chair" })).toHaveAttribute("href", "/falun");
+	expect(screen.getByRole("listitem")).toHaveAttribute("data-linked", "true");
 	rerender(<Product {...chair} />);
 	expect(screen.getByText("Falun chair").tagName).toBe("SPAN");
+	expect(screen.getByRole("listitem")).not.toHaveAttribute("data-linked");
 });
