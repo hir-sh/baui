@@ -29,7 +29,7 @@
 			font-size: var(--baui-text-lg);
 			font-weight: var(--baui-weight-600);
 			font-variant-numeric: tabular-nums;
-			content: counter(baui-step);
+			content: counter(baui-step, var(--baui-step-digits, decimal));
 			background: var(--baui-control, var(--baui-soft));
 			border-radius: var(--baui-pill);
 		}

@@ -4,6 +4,7 @@ import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
 import Link from "@/components/actions/Link";
+import Quote from "@/components/reading/Quote";
 import Steps from "@/components/reading/Steps";
 
 import Prose from "./Prose";
@@ -39,6 +40,47 @@ test("plain HTML reads as an article and components keep their look", async ({ c
 	await expect(page.getByRole("list").first()).toHaveCSS("list-style-type", "disc");
 	await expect(page.getByRole("link", { name: "The money" })).toHaveCSS("text-decoration-line", "underline");
 	await expect(page.getByRole("link", { name: "Start" })).toHaveCSS("text-decoration-line", "none");
+});
+
+test("components inside keep their look, and long words and code fit a phone", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 320, height: 700 });
+	const long = "Rindfleischetikettierungsueberwachungsaufgabenuebertragungsgesetz";
+	const cells = (name: "td" | "th") => ["one", "two", "three"].map((key) => h(name, { key }, long));
+	const parts = [
+		h("blockquote", { key: "plain" }, "A plain quote"),
+		h(Quote, { key: "quote", by: "Mira", children: "It came on time." }),
+		h("pre", { key: "code" }, h("code", null, `pnpm add ${long}`)),
+		h(
+			"table",
+			{ key: "table" },
+			h(
+				"thead",
+				null,
+				h("tr", null, h("th", null, "Payment"), h("th", null, "Condition"), h("th", null, "Address")),
+			),
+			h("tbody", null, h("tr", null, cells("td"))),
+		),
+	];
+	await openUI(
+		page,
+		h("div", null, h("section", null, h(Quote, { by: "Mira", children: "Alone" })), h(Prose, null, parts)),
+		colorScheme,
+	);
+	const look = (text: string) =>
+		page.locator("blockquote", { hasText: text }).evaluate((element) => {
+			const { borderInlineStartWidth, fontSize, marginInlineStart, paddingInlineStart } =
+				getComputedStyle(element);
+			return [borderInlineStartWidth, fontSize, marginInlineStart, paddingInlineStart];
+		});
+	expect(await look("It came on time.")).toEqual(await look("Alone"));
+	expect(await look("A plain quote")).toEqual(["3px", "17px", "0px", "20px"]);
+	for (const part of await page.locator(".baui-prose > :is(pre, table)").all()) {
+		const { left, right } = await bounds(part);
+		expect(left).toBeGreaterThanOrEqual(0);
+		expect(right).toBeLessThanOrEqual(320);
+	}
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+	await expect(page.locator("pre code")).toHaveCSS("padding-inline-start", "0px");
 });
 
 for (const dir of ["ltr", "rtl"]) {

@@ -28,50 +28,6 @@
 		content: counter(list-item, var(--baui-step-digits, decimal));
 	}
 
-	/* The digits are the ones Intl writes for the nearest language, where all browsers agree on them.
-	   Chromium reads neither lists nor wildcards in :lang(), so each language stands alone.
-	   A tag can also ask for Western digits, such as ar-EG-u-nu-latn. */
-	&:where(:not([lang*="-nu-latn"] *)) {
-		&:where(
-			:lang(ar-BH),
-			:lang(ar-DJ),
-			:lang(ar-EG),
-			:lang(ar-ER),
-			:lang(ar-IL),
-			:lang(ar-IQ),
-			:lang(ar-JO),
-			:lang(ar-KM),
-			:lang(ar-KW),
-			:lang(ar-LB),
-			:lang(ar-MR),
-			:lang(ar-OM),
-			:lang(ar-PS),
-			:lang(ar-QA),
-			:lang(ar-SA),
-			:lang(ar-SD),
-			:lang(ar-SO),
-			:lang(ar-SS),
-			:lang(ar-SY),
-			:lang(ar-TD),
-			:lang(ar-YE),
-			:lang(ar-u-nu-arab)
-		) {
-			--baui-step-digits: arabic-indic;
-		}
-
-		&:where(:lang(fa), :lang(pa-Arab), :lang(pa-PK), :lang(ur-IN), :lang(uz-AF), :lang(uz-Arab)) {
-			--baui-step-digits: persian;
-		}
-
-		&:where(:lang(bn)) {
-			--baui-step-digits: bengali;
-		}
-
-		&:where(:lang(mr)) {
-			--baui-step-digits: devanagari;
-		}
-	}
-
 	& .baui-icon {
 		inline-size: var(--baui-space-18);
 	}

@@ -25,19 +25,21 @@
 		grid-column: 1;
 	}
 
-	/* The ring of a focused control in it may reach outside. */
+	/* A scroller cuts off at its edge, so it reaches out a little for the ring of a focused control. */
 	.baui-aside-side {
 		position: sticky;
-		inset-block-start: var(--baui-gap);
+		inset-block-start: calc(var(--baui-gap) - var(--baui-space-8));
 		grid-row: 1;
 		grid-column: 2;
-		max-block-size: calc(100dvh - 2 * var(--baui-gap));
-		overflow: visible auto;
+		max-block-size: calc(100dvh - 2 * var(--baui-gap) + 2 * var(--baui-space-8));
+		padding: var(--baui-space-8);
+		margin: calc(-1 * var(--baui-space-8));
+		overflow: hidden auto;
 	}
 
 	/* A bar that sticks to the top of the Shell covers as much as Shell.css allows for. */
 	:where(.baui-shell:has(.baui-navbar[data-position="sticky"]:not([hidden]))) .baui-aside-side {
-		inset-block-start: calc(6rem + env(safe-area-inset-top));
-		max-block-size: calc(100dvh - 6rem - var(--baui-gap) - env(safe-area-inset-top));
+		inset-block-start: calc(6rem - var(--baui-space-8) + env(safe-area-inset-top));
+		max-block-size: calc(100dvh - 6rem + 2 * var(--baui-space-8) - var(--baui-gap) - env(safe-area-inset-top));
 	}
 }

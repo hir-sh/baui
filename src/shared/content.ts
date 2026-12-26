@@ -2,6 +2,9 @@
 export const filled = <T>(node: T): node is Exclude<T, false | "" | null | undefined> =>
 	node !== undefined && node !== null && node !== false && node !== "";
 
+/** The address of a picture. An empty one counts as none, so the browser never requests the page itself. */
+export const given = (source: string | undefined) => (source === "" ? undefined : source);
+
 /** The note and the error of a field or a group, as far as there are any. Screen readers read an error once it shows. */
 export const messages = <T>(id: string, note: T, error: T) =>
 	[

@@ -3,7 +3,15 @@ import { useEffect, useState } from "react";
 // A part counts as read once its heading passes this share of the window.
 const line = 0.3;
 
-const partOf = (href: string) => document.getElementById(decodeURIComponent(href.slice(1)));
+const partOf = (href: string) => {
+	const id = href.slice(1);
+	try {
+		return document.getElementById(decodeURIComponent(id));
+	} catch {
+		// A bare percent sign, as in "#save-20%", is no code for a character.
+		return document.getElementById(id);
+	}
+};
 
 /** The last part whose heading stands in the upper part of the window, or the last one of all at the end of the page. */
 const readCurrent = (hrefs: readonly string[]) => {

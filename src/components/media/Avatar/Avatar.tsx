@@ -1,6 +1,7 @@
 import { type ComponentPropsWithRef, type ReactElement, useState } from "react";
 
 import { classes } from "@/shared/classes";
+import { given } from "@/shared/content";
 import type { Tone } from "@/shared/tones";
 
 type AvatarProps = ComponentPropsWithRef<"img"> & {
@@ -35,9 +36,6 @@ const initials = (name: string, lang: string | undefined) => {
 // Screen readers hear the name once, never the letters spelled out.
 const naming = (alt: string) =>
 	alt === "" ? ({ "aria-hidden": true } as const) : ({ "aria-label": alt, role: "img" } as const);
-
-// An empty source counts as none, so the browser never requests the page itself.
-const given = (source: string | undefined) => (source === "" ? undefined : source);
 
 // Attributes that also mean something on the initials: global ones, ARIA and data.
 const forwarded = /^(?:aria-|data-)|^(?:dir|hidden|id|lang|style|title)$/u;

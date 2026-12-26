@@ -7005,7 +7005,7 @@
 							"name": "open",
 							"optional": true,
 							"type": "string",
-							"description": "Name of the button that shows the picture in full size, such as \"Enlarge\"."
+							"description": "Name of the button that shows the picture in full size, such as \"Enlarge\". Needs close too."
 						},
 						{
 							"name": "close",
@@ -9989,6 +9989,10 @@
 					{
 						"name": "Text",
 						"when": "for the words of an app."
+					},
+					{
+						"name": "DataTable",
+						"when": "for figures people sort, or a table of many columns."
 					},
 					{
 						"name": "List",

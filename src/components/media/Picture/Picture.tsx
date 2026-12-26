@@ -1,7 +1,7 @@
 import { type ComponentPropsWithRef, type ReactElement, type ReactNode, useState } from "react";
 
 import { classes } from "@/shared/classes";
-import { filled } from "@/shared/content";
+import { filled, given } from "@/shared/content";
 import type { Tone } from "@/shared/tones";
 
 type PictureProps = Omit<ComponentPropsWithRef<"img">, "children"> & {
@@ -42,7 +42,8 @@ const Picture = ({
 	...props
 }: PictureProps): ReactElement => {
 	const [failed, setFailed] = useState<string>();
-	const missing = src === undefined || src === "" || src === failed;
+	const image = given(src) ?? given(props.srcSet);
+	const missing = image === undefined || image === failed;
 	const frame = (
 		<span className="baui-picture-frame" data-fit={fit} data-ratio={ratio} data-tone={tone}>
 			{missing ? (
@@ -55,9 +56,9 @@ const Picture = ({
 					loading="lazy"
 					{...props}
 					alt={alt}
-					src={src}
+					src={given(src)}
 					onError={(event) => {
-						setFailed(src);
+						setFailed(image);
 						onError?.(event);
 					}}
 				/>

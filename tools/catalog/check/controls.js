@@ -15,10 +15,13 @@ const leavesOut = ({ props, words }) => {
 	return written && !holds(plainWords(name), words.map(plainWords));
 };
 
-// A hidden field has no look, and a form may need one.
-const visible = (element) => !is(element, "type", "hidden");
-
 const matches = (source, expression) => [...source.matchAll(expression)].map(({ index }) => ({ start: index }));
+
+// Prose gives plain headings and tables their look, but no control.
+const inArticle = (element) => ["h1", "h2", "table"].includes(element.name) && inside(element, "Prose");
+
+// A hidden field has no look, and a form may need one.
+const replaceable = (element) => !is(element, "type", "hidden") && !inArticle(element);
 
 // What people style or draw themselves, and buttons that all look alike.
 const looks = () => {
@@ -70,11 +73,7 @@ const looks = () => {
 		{
 			name: "own-control",
 			say: ({ name }) => `A plain <${name}> has none of the look, states or names. Use ${plain[name]}.`,
-			find: (file) =>
-				file.elements
-					.filter(({ name }) => Object.hasOwn(plain, name))
-					// Prose gives plain headings and tables their look.
-					.filter((element) => visible(element) && !inside(element, "Prose")),
+			find: (file) => file.elements.filter(({ name }) => Object.hasOwn(plain, name)).filter(replaceable),
 		},
 		{
 			name: "drawn-icon",

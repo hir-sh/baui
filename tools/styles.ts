@@ -21,7 +21,7 @@ const styles = [...themes, ...components, "shared/print.css"];
 export const libraryCSS = () => `@layer baui {\n${styles.map(read).join("\n")}\n}`;
 export const imports = styles.map((path) => `@import "./${path}" layer(baui);`).join("\n");
 
-const internal = ["tokens/internal.css", "tokens/series.css", "tokens/text.css"];
+const internal = ["tokens/digits.css", "tokens/internal.css", "tokens/series.css", "tokens/text.css"];
 
 const declaredIn = (paths: string[]) => {
 	const names = new Set<string>();

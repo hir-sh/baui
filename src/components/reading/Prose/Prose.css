@@ -1,4 +1,4 @@
-/* Native elements only: anything with a class is a component and keeps its own look. */
+/* Native elements only: anything with a class, and what stands in a component, keeps its own look. */
 .baui-prose {
 	max-inline-size: 42rem;
 	font-size: var(--baui-text-read);
@@ -25,31 +25,34 @@
 	&:not([hidden]) > :where(h2 + *, h3 + *, h4 + *) {
 		margin-block-start: var(--baui-space-12);
 	}
+}
 
-	& :where(h1, h2, h3, h4):not([class]) {
+/* Low in weight, so a class of the page wins. Nothing inside a component of ours counts as plain. */
+.baui-prose :where(:not([class], .baui-prose [class*="baui-"] *)) {
+	&:where(h1, h2, h3, h4) {
 		font-weight: var(--baui-weight-600);
 		line-height: var(--baui-tight);
 		text-wrap: balance;
 		scroll-margin-block-start: var(--baui-space-32);
 	}
 
-	& :where(h1):not([class]) {
+	&:where(h1) {
 		font-size: var(--baui-text-title);
 	}
 
-	& :where(h2):not([class]) {
+	&:where(h2) {
 		font-size: var(--baui-text-chapter);
 	}
 
-	& :where(h3):not([class]) {
+	&:where(h3) {
 		font-size: var(--baui-text-heading);
 	}
 
-	& :where(h4):not([class]) {
+	&:where(h4) {
 		font-size: inherit;
 	}
 
-	& :where(ul, ol):not([class]) {
+	&:where(ul, ol) {
 		padding-inline-start: var(--baui-space-24);
 
 		& > li {
@@ -65,15 +68,15 @@
 		}
 	}
 
-	& :where(ul):not([class]) {
+	&:where(ul) {
 		list-style: disc;
 	}
 
-	& :where(ol):not([class]) {
+	&:where(ol) {
 		list-style: decimal;
 	}
 
-	& :where(a):not([class]) {
+	&:where(a) {
 		color: inherit;
 		text-decoration: underline;
 		text-decoration-color: var(--baui-edge);
@@ -86,30 +89,30 @@
 		}
 	}
 
-	& :where(strong, b, th):not([class]) {
+	&:where(strong, b, th) {
 		font-weight: var(--baui-weight-600);
 	}
 
-	& :where(blockquote):not([class]) {
+	&:where(blockquote) {
 		padding-inline-start: var(--baui-space-20);
 		margin-inline: 0;
 		border-inline-start: 3px solid var(--baui-line);
 	}
 
-	& :where(img):not([class]) {
+	&:where(img) {
 		max-inline-size: 100%;
 		block-size: auto;
 		border-radius: var(--baui-radius);
 	}
 
-	& :where(hr):not([class]) {
+	&:where(hr) {
 		block-size: 1px;
 		margin-block: var(--baui-space-32);
 		background: var(--baui-line);
 		border: 0;
 	}
 
-	& :where(code):not([class], pre code) {
+	&:where(code:not(pre *)) {
 		padding: var(--baui-space-2) var(--baui-space-6);
 		font-family: var(--baui-mono-font);
 		font-size: 92%;
@@ -117,17 +120,41 @@
 		border-radius: var(--baui-space-6);
 	}
 
-	& :where(table):not([class]) {
+	&:where(pre) {
+		padding: var(--baui-space-16) var(--baui-space-20);
+		font-family: var(--baui-mono-font);
+		font-size: var(--baui-text-md);
+		line-height: var(--baui-leading);
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
+		background: color-mix(in srgb, currentcolor 7%, transparent);
+		border-radius: var(--baui-radius);
+	}
+
+	&:where(table) {
 		inline-size: 100%;
 		font-size: var(--baui-text-body);
 		border-collapse: collapse;
+
+		/* On a phone the names of the columns stay whole. A table with too many of them scrolls. */
+		@media (width <= 40rem) {
+			display: block;
+			overflow-x: auto;
+		}
 
 		& :is(td, th) {
 			padding-block: var(--baui-space-12);
 			padding-inline: 0 var(--baui-space-16);
 			vertical-align: top;
 			text-align: start;
+			hyphens: auto;
+			overflow-wrap: anywhere;
 			border-block-end: 1px solid var(--baui-line);
+		}
+
+		& thead :is(td, th) {
+			hyphens: manual;
+			overflow-wrap: normal;
 		}
 
 		& :where(:is(tbody, tfoot):last-child > tr:last-child > *) {
