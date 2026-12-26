@@ -192,3 +192,30 @@ it("rejects unit evidence that passes only the harness tests", () => {
 	expect(result.status).toBe(1);
 	expect(result.stderr).toContain(`${path}: expected tests were not collected`);
 });
+
+it("stops a push from a branch that no pull request may have, before the long checks", () => {
+	const { cwd } = workspace();
+	const git = (...args: string[]) =>
+		execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.org", ...args], {
+			cwd,
+			encoding: "utf8",
+			env: { PATH: process.env["PATH"], HOME: cwd },
+		}).trim();
+	git("commit", "--quiet", "--allow-empty", "-m", "chore: Initialize");
+	const sha = git("rev-parse", "HEAD");
+	writeFileSync(join(cwd, "left.ts"), "");
+	const none = "0".repeat(40);
+	const push = (name: string, commit = sha) =>
+		spawnSync(process.execPath, [resolve("tools/sensors/push.ts")], {
+			cwd,
+			encoding: "utf8",
+			env: { PATH: process.env["PATH"], HOME: cwd },
+			input: `refs/heads/work ${commit} ${name} ${none}\n`,
+		});
+	expect(push("refs/heads/docs/guides").stderr).toContain("Use a short feat/, fix/, chore/ or hotfix/ branch");
+	// These get as far as the next question, whether everything is committed.
+	for (const name of ["refs/heads/fix/guides", "refs/heads/main", "refs/tags/v1.0.0"]) {
+		expect(push(name).stderr).toContain("Push from a clean checkout");
+	}
+	expect(push("refs/heads/docs/guides", none).status).toBe(0);
+});

@@ -4,6 +4,8 @@ import process from "node:process";
 import lint from "@commitlint/lint";
 import load from "@commitlint/load";
 
+import { checkBranch } from "./ci/branch.ts";
+
 const { BASE_SHA, HEAD_SHA, PR_BASE, PR_BRANCH, PR_TITLE } = process.env;
 const config = await load();
 
@@ -19,16 +21,6 @@ const check = async (message, label) => {
 	for (const issue of [...errors, ...warnings]) {
 		process.stderr.write(`${label}: ${issue.message} [${issue.name}]\n`);
 		process.exitCode = 1;
-	}
-};
-
-const checkBranch = () => {
-	if (PR_BASE !== "main") {
-		throw new Error("Target main for all pull requests");
-	}
-	const branch = /^(?:feat|fix|chore|hotfix)\/(?:[A-Z][A-Z0-9]+-\d+-)?[a-z0-9]+(?:-[a-z0-9]+)*$/u;
-	if (!branch.test(PR_BRANCH)) {
-		throw new Error("Use a short feat/, fix/, chore/ or hotfix/ branch from main");
 	}
 };
 
@@ -51,7 +43,10 @@ const commits = () => {
 };
 
 if (PR_TITLE !== undefined) {
-	checkBranch();
+	if (PR_BASE !== "main") {
+		throw new Error("Target main for all pull requests");
+	}
+	checkBranch(PR_BRANCH);
 	await check(PR_TITLE, "PR title");
 }
 

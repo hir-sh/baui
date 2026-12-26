@@ -59,7 +59,6 @@
 	}
 
 	& td > .baui-icon {
-		--baui-icon-size: var(--baui-space-20);
 		display: block;
 		block-size: 1lh;
 

@@ -3,7 +3,7 @@ import ts from "typescript";
 import { checkComponents } from "./components.ts";
 import { checkImport, isHooks, isPure, isTokens, moduleName, type Report } from "./imports.ts";
 import { checkMarkup } from "./markup.ts";
-import { checkStyles, declarations, stylesheet } from "./styles.ts";
+import { checkStyles, checkUnread, declarations, readings, stylesheet } from "./styles.ts";
 
 const globals = new Set([
 	"window",
@@ -167,6 +167,9 @@ const collectStyles = (files: ReadonlyMap<string, string>, reporter: (file: stri
 	return { styles, tokens };
 };
 
+const readInScripts = (text: string) =>
+	[...text.matchAll(/(?:var|getPropertyValue)\(\s*["'`]?(--[\w-]+)/gu)].map(([, name = ""]) => name);
+
 export const checkSources = (files: ReadonlyMap<string, string>) => {
 	const issues: string[] = [];
 	const reporter =
@@ -175,8 +178,13 @@ export const checkSources = (files: ReadonlyMap<string, string>) => {
 			issues.push(`${file}:${String(line)} [${rule}] ${fix}`);
 		};
 	const { styles, tokens } = collectStyles(files, reporter);
+	const used = new Set([
+		...styles.flatMap(({ root }) => readings(root)),
+		...[...files].filter(([file]) => /\.tsx?$/u.test(file)).flatMap(([, text]) => readInScripts(text)),
+	]);
 	for (const { file, root } of styles) {
 		checkStyles(file, root, tokens, reporter(file));
+		checkUnread(file, root, used, reporter(file));
 	}
 	const program = scripts(files);
 	const checker = program.getTypeChecker();

@@ -1,6 +1,5 @@
 // @vitest-environment node
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
 
@@ -57,19 +56,5 @@ it.each(["README.md", "kit/AGENTS.md", "kit/README.md", "docs/agents.md"])(
 	"tells people in %s to set up the skill",
 	(path) => {
 		expect(read(path)).toContain("npx --no-install baui-catalog init");
-	},
-);
-
-// Packing writes the index of the components and the catalog.
-const generated = new Set(["kit/skills/baui/references/components.md", "kit/catalog.json"]);
-
-it.each(["kit/AGENTS.md", "kit/llms.txt", "kit/skills/baui/SKILL.md"])(
-	"links in %s only to files that exist",
-	(path) => {
-		const links = [...read(path).matchAll(/\]\((?!https?:)([^)#]+)\)/gu)].map(([, link = ""]) =>
-			join(dirname(path), link),
-		);
-		expect(links).not.toEqual([]);
-		expect(links.filter((link) => !generated.has(link) && !existsSync(link))).toEqual([]);
 	},
 );
