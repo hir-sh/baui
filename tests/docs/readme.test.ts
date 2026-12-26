@@ -57,6 +57,7 @@ describe("README component list", () => {
 			["layout", "Layout"],
 			["actions", "Actions"],
 			["forms", "Forms"],
+			["inputs", "Special fields"],
 			["navigation", "Navigation"],
 			["data", "Data display"],
 			["charts", "Charts"],
@@ -66,10 +67,10 @@ describe("README component list", () => {
 		] as const;
 		// Names sort in the reverse of the reading order, so only the group order can restore it.
 		const reversed = labels
-			.map(([group], index) => `export { default as C${String(9 - index)} } from "@/components/${group}/C";`)
+			.map(([group], index) => `export { default as C${String(90 - index)} } from "@/components/${group}/C";`)
 			.join("\n");
 		const lines = componentList([], reversed).split("\n");
-		expect(lines[0]).toMatch(/^10 components\./u);
+		expect(lines[0]).toMatch(/^11 components\./u);
 		expect(lines.slice(2).map((line) => /\*\*(?<label>.+):\*\*/u.exec(line)?.groups?.["label"])).toEqual(
 			labels.map(([, label]) => label),
 		);

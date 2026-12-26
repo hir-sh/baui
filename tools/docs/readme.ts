@@ -17,6 +17,7 @@ const groups: Record<string, string> = {
 	layout: "Layout",
 	actions: "Actions",
 	forms: "Forms",
+	inputs: "Special fields",
 	navigation: "Navigation",
 	data: "Data display",
 	charts: "Charts",

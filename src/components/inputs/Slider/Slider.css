@@ -1,0 +1,15 @@
+/* The frame of a Slider and a RangeSlider. */
+.baui-slider {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	inline-size: 100%;
+	min-inline-size: 0;
+	padding: 0;
+	margin: 0;
+	border: 0;
+}
+
+.baui-slider:has(input:disabled) {
+	cursor: not-allowed;
+	opacity: var(--baui-disabled);
+}

@@ -40,6 +40,10 @@ export const samples: Record<string, { wrong: string[]; fine: string[] }> = {
 		fine: ['<input name="period" type="hidden" />', "<h3>Today</h3>", "<form />", "<p />"],
 	},
 	"drawn-icon": { wrong: ["<svg><path d={d} /></svg>"], fine: ["<Icon><Package /></Icon>"] },
+	"not-modal": {
+		wrong: ["<Dialog open={open} />", "<Drawer open={open} onOpenChange={setOpen} />"],
+		fine: ["<Dialog modal open={open} />", '<Drawer id="cart" />', "<Drawer {...props} open={open} />"],
+	},
 	"idle-button": {
 		wrong: [
 			'<Button variant="secondary">Save</Button>',

@@ -26,6 +26,9 @@
 	--baui-poster: 1;
 	--baui-tracking-poster: -0.05em;
 
+	/* The knob of a Slider and a RangeSlider. */
+	--baui-slider-size: 1.75rem;
+
 	/* Code, in the font that the system has for it. */
 	--baui-mono-font: ui-monospace, "SFMono-Regular", menlo, consolas, "Liberation Mono", monospace;
 

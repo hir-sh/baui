@@ -103,6 +103,14 @@ const actions = () => [
 			),
 	},
 	{
+		name: "not-modal",
+		say: "A dialog with open but no modal leaves the page behind active, ignores Escape and loses the focus. Add modal.",
+		find: (file) =>
+			[...own(file, "Dialog"), ...own(file, "Drawer")].filter(
+				(element) => element.props.has("open") && !has(element, "modal"),
+			),
+	},
+	{
 		name: "empty-action",
 		say: "An empty function. Do what the label says, or leave the control out.",
 		find: (file) =>

@@ -58,7 +58,18 @@ export const loadKit = (root = home) => {
 	};
 };
 
-const order = ["layout", "data", "charts", "forms", "actions", "navigation", "feedback", "foundations", "media"];
+const order = [
+	"layout",
+	"data",
+	"charts",
+	"forms",
+	"inputs",
+	"actions",
+	"navigation",
+	"feedback",
+	"foundations",
+	"media",
+];
 const rank = (group) => (order.includes(group) ? order.indexOf(group) : order.length);
 const title = (group) => group.charAt(0).toUpperCase() + group.slice(1);
 

@@ -1,0 +1,155 @@
+/* The native range inputs lie on top and are clear. What people see is drawn below them the same way in every browser. */
+.baui-slider-value {
+	font-size: var(--baui-text-lg);
+	font-weight: var(--baui-weight-600);
+	font-variant-numeric: tabular-nums;
+	line-height: var(--baui-leading);
+	overflow-wrap: anywhere;
+}
+
+.baui-slider-track {
+	--baui-slider-from: 0;
+	--baui-slider-to: 0;
+
+	/* The middle of a knob moves between half a knob from the start and half a knob from the end. */
+	--baui-slider-way: calc(100% - var(--baui-slider-size));
+	position: relative;
+	display: grid;
+	align-items: center;
+	block-size: var(--baui-target);
+	touch-action: pan-y;
+	cursor: pointer;
+
+	/* The whole way, and the part that counts on top of it. */
+	&::before,
+	&::after {
+		position: absolute;
+		inset-inline: 0;
+		block-size: var(--baui-space-8);
+		pointer-events: none;
+		content: "";
+		background: var(--baui-track);
+		border-radius: var(--baui-pill);
+	}
+
+	&::after {
+		inset-inline: calc(var(--baui-slider-from) * var(--baui-slider-way))
+			calc((1 - var(--baui-slider-to)) * var(--baui-slider-way));
+		background: var(--baui-action);
+	}
+
+	/* The native knob is a full target, so the input hangs over both ends by what the drawn one is smaller. */
+	& > input {
+		position: absolute;
+		inset-inline: calc((var(--baui-slider-size) - var(--baui-target)) / 2);
+		z-index: 1;
+		block-size: var(--baui-target);
+		margin: 0;
+		appearance: none;
+		cursor: inherit;
+		background: transparent;
+		opacity: 0;
+
+		&::-webkit-slider-thumb {
+			inline-size: var(--baui-target);
+			block-size: var(--baui-target);
+			appearance: none;
+		}
+
+		&::-moz-range-thumb {
+			box-sizing: border-box;
+			inline-size: var(--baui-target);
+			block-size: var(--baui-target);
+			border: 0;
+		}
+	}
+}
+
+/* A dark point in a ring of the panel's color, like a point on a chart. */
+.baui-slider-knob {
+	--baui-slider-at: 0;
+	position: absolute;
+	inset-inline-start: calc(var(--baui-slider-at) * var(--baui-slider-way));
+	z-index: 1;
+	inline-size: var(--baui-slider-size);
+	block-size: var(--baui-slider-size);
+	pointer-events: none;
+	outline: var(--baui-space-2) none var(--baui-focus);
+	background: var(--baui-action);
+	border: var(--baui-space-4) solid var(--baui-ground);
+	border-radius: 50%;
+
+	input:focus-visible + & {
+		outline-style: solid;
+	}
+
+	input:is([aria-invalid="true"], :user-invalid) + & {
+		background: var(--baui-red);
+	}
+
+	@media (hover: hover) {
+		input:enabled:hover + & {
+			box-shadow: 0 0 0 var(--baui-space-4) color-mix(in srgb, var(--baui-action) 18%, transparent);
+		}
+	}
+}
+
+/* All marks share one row. Each one stands as far along its own width as along the track, so none leaves the ends. */
+.baui-slider-marks {
+	display: grid;
+	font-size: var(--baui-text-sm);
+	font-variant-numeric: tabular-nums;
+	line-height: var(--baui-leading);
+	color: var(--baui-mute);
+
+	& > span {
+		--baui-slider-at: 0;
+		position: relative;
+		inset-inline-start: calc(var(--baui-slider-at) * 100%);
+		grid-area: 1 / 1;
+		justify-self: start;
+		white-space: nowrap;
+		translate: calc(var(--baui-slider-at) * -100%);
+
+		&:dir(rtl) {
+			translate: calc(var(--baui-slider-at) * 100%);
+		}
+	}
+}
+
+@media (forced-colors: active) {
+	.baui-slider-track::before {
+		border: 1px solid CanvasText;
+	}
+
+	.baui-slider-track::after,
+	.baui-slider-knob {
+		outline-color: CanvasText;
+		forced-color-adjust: none;
+		background: Highlight;
+		border-color: Canvas;
+	}
+}
+
+/* Without scripts nothing moves the drawn parts, so the native ones show, one below the other. */
+@media (scripting: none) {
+	.baui-slider-track {
+		block-size: auto;
+
+		&::before,
+		&::after {
+			content: none;
+		}
+
+		& > input {
+			position: static;
+			appearance: auto;
+			accent-color: var(--baui-action);
+			opacity: 1;
+		}
+	}
+
+	:is(.baui-slider-value, .baui-slider-knob, .baui-slider-bars) {
+		display: none;
+	}
+}
