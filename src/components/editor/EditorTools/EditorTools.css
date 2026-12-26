@@ -1,0 +1,6 @@
+.baui-editor-group {
+	display: flex;
+	flex: none;
+	gap: var(--baui-space-2);
+	align-items: center;
+}

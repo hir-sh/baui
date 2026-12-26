@@ -25,4 +25,4 @@ await replaceTscAliasPaths({
 
 writeFileSync("dist/styles.css", shippedCSS());
 writeFileSync("dist/styles.d.css.ts", "export {};\n");
-await import("baui");
+await Promise.all([import("baui"), import("baui/editor")]);

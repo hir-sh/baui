@@ -76,3 +76,6 @@ export const records = (
 		</tbody>
 	</>
 );
+
+/** The English words of a RichText, as in the example that people copy. */
+export { labels } from "../kit/examples/writing";

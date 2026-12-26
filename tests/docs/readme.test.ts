@@ -59,6 +59,7 @@ describe("README component list", () => {
 			["forms", "Forms"],
 			["inputs", "Special fields"],
 			["reading", "Text to read"],
+			["editor", "Text to write"],
 			["navigation", "Navigation"],
 			["data", "Data display"],
 			["charts", "Charts"],
@@ -71,7 +72,7 @@ describe("README component list", () => {
 			.map(([group], index) => `export { default as C${String(90 - index)} } from "@/components/${group}/C";`)
 			.join("\n");
 		const lines = componentList([], reversed).split("\n");
-		expect(lines[0]).toMatch(/^12 components\./u);
+		expect(lines[0]).toMatch(/^13 components\./u);
 		expect(lines.slice(2).map((line) => /\*\*(?<label>.+):\*\*/u.exec(line)?.groups?.["label"])).toEqual(
 			labels.map(([, label]) => label),
 		);
@@ -119,7 +120,10 @@ describe("README sync", () => {
 		mkdirSync(join(cwd, "api"), { recursive: true });
 		mkdirSync(join(cwd, "src"));
 		writeFileSync(join(cwd, "api/catalog.json"), JSON.stringify(catalog));
-		writeFileSync(join(cwd, "src/index.ts"), barrel);
+		// The list covers both entries of the package.
+		const [last = "", ...others] = barrel.split("\n").toReversed();
+		writeFileSync(join(cwd, "src/index.ts"), others.join("\n"));
+		writeFileSync(join(cwd, "src/editor.ts"), last);
 		const stale = "# BAUI\n\n<!-- components:start -->\n\n1 component.\n\n<!-- components:end -->\n";
 		const readme = join(cwd, "README.md");
 		writeFileSync(readme, stale);

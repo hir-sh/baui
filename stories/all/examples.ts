@@ -9,3 +9,4 @@ export * from "../../kit/examples/overlays";
 export * from "../../kit/examples/page";
 export * from "../../kit/examples/reading";
 export * from "../../kit/examples/work";
+export { RichTextExample } from "../../kit/examples/writing";

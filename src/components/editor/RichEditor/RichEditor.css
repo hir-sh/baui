@@ -1,0 +1,82 @@
+.baui-editor-page {
+	position: relative;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.baui-editor-text {
+	box-sizing: content-box;
+	min-block-size: var(--baui-editor-room);
+	padding: var(--baui-space-16) var(--baui-space-24) var(--baui-space-40);
+	margin-inline: auto;
+
+	/* What the editor counts on: spaces that people type stay, and letters keep a place for the caret between them. */
+	font-variant-ligatures: none;
+	white-space: break-spaces;
+
+	/* RichText.css draws a line around the frame instead. Forced colors show this one as well, so it stays inside. */
+	outline-color: transparent;
+	outline-offset: calc(-1 * var(--baui-space-3));
+
+	&::before {
+		float: inline-start;
+		block-size: 0;
+		color: var(--baui-mute);
+		pointer-events: none;
+		content: attr(aria-placeholder);
+	}
+
+	& ::selection {
+		background: var(--baui-editor-picked);
+	}
+
+	& [contenteditable="false"] {
+		white-space: normal;
+	}
+
+	/* A selected picture has a class from Tiptap, so Prose no longer counts it as plain. */
+	& img {
+		display: block;
+		max-inline-size: 100%;
+		block-size: auto;
+		border-radius: var(--baui-radius);
+		corner-shape: var(--baui-card-shape);
+	}
+
+	& hr {
+		block-size: 1px;
+		margin-block: var(--baui-space-32) 0;
+		background: var(--baui-line);
+		border: 0;
+	}
+
+	& [class~="ProseMirror-selectednode"] {
+		outline: var(--baui-space-2) solid var(--baui-focus);
+		outline-offset: var(--baui-space-3);
+	}
+
+	/* A caret on a line of its own, where no text can stand, such as between two pictures. */
+	& [class~="ProseMirror-gapcursor"] {
+		position: relative;
+		display: none;
+		pointer-events: none;
+
+		&::after {
+			position: absolute;
+			inline-size: var(--baui-space-20);
+			content: "";
+			border-block-start: 1px solid currentcolor;
+		}
+	}
+
+	&:focus [class~="ProseMirror-gapcursor"] {
+		display: block;
+	}
+}
+
+/* Where a dragged block lands. */
+.baui-editor-drop {
+	background: var(--baui-focus);
+}

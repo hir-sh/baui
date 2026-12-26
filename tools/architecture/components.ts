@@ -57,7 +57,7 @@ const localDefault = (entry: ts.ExportDeclaration, name: string) => {
 	return values.length === 1 && values.every((item) => item.name.text === "default" && !item.propertyName);
 };
 
-// What the package offers.
+// What the package offers: everything, and apart from it what needs a package of its own.
 const entries: ReadonlySet<string> = new Set(barrelPaths);
 
 const validIndex = (source: ts.SourceFile) => {

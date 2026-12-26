@@ -1,0 +1,57 @@
+.baui-editor-mark {
+	position: absolute;
+	anchor-name: --baui-editor-mark;
+	pointer-events: none;
+}
+
+/* It stands in the middle above the words. Without room there it goes below them. */
+.baui-editor-popup[popover] {
+	max-inline-size: calc(100% - var(--baui-space-16));
+	padding: var(--baui-space-6);
+	overflow: visible;
+	color: var(--baui-ink);
+	border: 0;
+	border-radius: calc(var(--baui-editor-curve) * var(--baui-corner-scale));
+	corner-shape: var(--baui-card-shape);
+	box-shadow: var(--baui-floating-shadow);
+
+	--baui-target: 2.75rem;
+	--baui-view-tile: var(--baui-pressed);
+
+	& .baui-action {
+		border-radius: calc((var(--baui-editor-curve) - var(--baui-space-6)) * var(--baui-corner-scale));
+		corner-shape: var(--baui-card-shape);
+	}
+
+	& .baui-toolbar {
+		flex-wrap: nowrap;
+		gap: var(--baui-space-2);
+	}
+
+	/* Without anchors the browser keeps it in the middle of the window. */
+	@supports (position-anchor: --baui-editor-mark) and (inset-block-end: anchor(start)) {
+		inset-block: auto anchor(start);
+		inset-inline: var(--baui-space-8);
+		justify-self: anchor-center;
+		margin: var(--baui-space-10) 0;
+		position-anchor: --baui-editor-mark;
+		position-try-fallbacks: flip-block;
+
+		/* The words stand right below the bar, which stays free. */
+		:where(.baui-editor-mark[data-below]) + & {
+			inset-block: anchor(end) auto;
+		}
+	}
+
+	@media (forced-colors: active) {
+		border: 1px solid CanvasText;
+	}
+}
+
+/* Where people select with a finger, the phone shows its own
+   menu in the same place, and the bar has the same tools. */
+.baui-editor-tools[popover] {
+	@media (pointer: coarse) {
+		display: none;
+	}
+}

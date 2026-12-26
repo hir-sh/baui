@@ -2,8 +2,9 @@ import type { Locator, Page } from "@playwright/test";
 
 import { park } from "./members.ts";
 
+// Links in a text that people edit take the caret and not the focus.
 const controls =
-	":is(a[href],button,input,textarea,select,summary,[tabindex],[contenteditable=true]):not(:disabled,[inert] *,[tabindex='-1']):visible";
+	":is(a[href],button,input,textarea,select,summary,[tabindex],[contenteditable=true]):not(:disabled,[inert] *,[contenteditable=true] *,[tabindex='-1']):visible";
 
 // Keep the first example of each control and variant. Repeated rows share a style.
 const candidates = (nodes: Element[]) => {
@@ -61,7 +62,9 @@ const tabTo = async (page: Page, target: Locator, limit: number) => {
 
 const frame = (node: Element) => {
 	const owner =
-		node.closest(".baui-segmented,.baui-toast,.baui-chat-composer-field") ?? node.closest("label") ?? node;
+		node.closest(".baui-segmented,.baui-toast,.baui-chat-composer-field,.baui-rich-text") ??
+		node.closest("label") ??
+		node;
 	const boxes = [owner.getBoundingClientRect()];
 	if (node instanceof HTMLButtonElement && node.popoverTargetElement?.matches(":popover-open") === true) {
 		boxes.push(node.popoverTargetElement.getBoundingClientRect());
@@ -76,8 +79,10 @@ const frame = (node: Element) => {
 const ring = (node: Element) => {
 	const style = getComputedStyle(node);
 	const hidden = style.opacity === "0" || style.clipPath !== "none";
-	// The frame around a reply field and its buttons draws the ring of the field, and the sample the ring of a swatch.
-	const framed = node.closest(".baui-chat-composer-field:has(> textarea:focus)");
+	// The frame around a reply field or an editor draws the ring of the field, and the sample the ring of a swatch.
+	const framed = node.closest(
+		".baui-chat-composer-field:has(> textarea:focus), .baui-rich-text:has([role=textbox]:focus)",
+	);
 	const sample = node.closest(".baui-swatch")?.querySelector(".baui-swatch-sample");
 	const owner = framed ?? sample ?? (hidden ? node.closest("label") : null) ?? node;
 	const { outlineColor, outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(owner);

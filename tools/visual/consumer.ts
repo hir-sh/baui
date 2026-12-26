@@ -32,9 +32,11 @@ export const checkConsumer = async (page: Page, name: string, rtl: boolean) => {
 	const props = await target.evaluate((node) => {
 		// Chromium lays out a date field by its own language, and a code reads from left to right in every one.
 		const box = node.matches("input[type=date], .baui-code-field > input") ? (node.parentElement ?? node) : node;
+		// A RichText looks like its frame, and its form value is the native field inside, which has the ref and the props.
+		const field = node.matches(".baui-rich-text") ? node.querySelector(":scope > textarea") : node;
 		return {
-			ref: node.hasAttribute("data-story-ref"),
-			native: node.getAttribute("data-consumer") === "native",
+			ref: field?.hasAttribute("data-story-ref") === true,
+			native: field?.getAttribute("data-consumer") === "native",
 			style: node.style.getPropertyValue("--consumer-probe") === "forwarded",
 			language: node.closest("[lang]")?.getAttribute("lang"),
 			direction: getComputedStyle(box).direction,

@@ -26,6 +26,7 @@
 		"allowUnusedLabels": false,
 		"paths": {
 			"baui": ["./src/index.ts"],
+			"baui/editor": ["./src/editor.ts"],
 			"@/*": ["./src/*"],
 			"@e2e/*": ["./e2e/*"],
 			"@stories/*": ["./stories/*"],

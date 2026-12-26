@@ -1,0 +1,19 @@
+/* The names differ in length, so the tools beside them keep their place. */
+.baui-editor-style {
+	justify-content: space-between;
+	min-inline-size: 8.5rem;
+}
+
+/* Each style looks a little like what it makes. */
+.baui-menu-item [data-style="heading"] {
+	font-size: var(--baui-text-heading);
+	font-weight: var(--baui-weight-600);
+}
+
+.baui-menu-item [data-style="subheading"] {
+	font-weight: var(--baui-weight-600);
+}
+
+.baui-menu-item [data-style="codeBlock"] {
+	font-family: var(--baui-mono-font);
+}

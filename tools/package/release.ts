@@ -43,7 +43,7 @@ const repository = () => {
 export const packageManifest = () => {
 	const repo = repository();
 	const owner = repo?.slice(0, repo.indexOf("/")).toLowerCase() ?? "local";
-	const { exports, name, peerDependencies, type } = manifest;
+	const { exports, name, peerDependencies, peerDependenciesMeta, type } = manifest;
 	const pkg = {
 		name: `@${owner}/${name}`,
 		description: manifest.description,
@@ -53,6 +53,7 @@ export const packageManifest = () => {
 		type,
 		exports: { ...exports, "./catalog.json": "./catalog.json" },
 		peerDependencies,
+		peerDependenciesMeta,
 		sideEffects: ["**/*.css"],
 	};
 	if (repo === undefined) {

@@ -17,14 +17,16 @@ import { enforceSize, measure } from "./package/size.ts";
 
 const output = "reports/package";
 
-// The agent kit imports "baui" through a path alias. The package names itself instead.
+// The agent kit imports "baui" and "baui/editor" through path aliases. The package names itself instead.
 const stageKit = (stage: string, name: string) => {
 	cpSync("kit", stage, { recursive: true });
 	for (const file of globSync("**/*.{md,tsx,txt}", { cwd: "kit" })) {
 		const path = join(stage, file);
 		writeFileSync(
 			path,
-			readFileSync(path, "utf8").replaceAll('from "baui"', `from "${name}"`).replaceAll("@hir-sh/baui", name),
+			readFileSync(path, "utf8")
+				.replaceAll(/from "baui(?=["/])/gu, `from "${name}`)
+				.replaceAll("@hir-sh/baui", name),
 		);
 	}
 	const index = execFileSync(process.execPath, [join(stage, "tools/catalog/cli.js"), "index"], { encoding: "utf8" });

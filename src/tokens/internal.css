@@ -191,8 +191,7 @@
 	}
 }
 
-/* What stands on these surfaces takes the soft fill instead of the page's raised one, also in a theme of its own. A docked
-   sidebar is none of them, because its rows stand on the page. */
+/* What stands on these surfaces takes the soft fill, also in a theme of its own. A docked sidebar belongs to the page. */
 :where(
 	.baui-panel,
 	.baui-dialog,
@@ -200,6 +199,7 @@
 	.baui-menu,
 	.baui-suggest-popup,
 	.baui-command-palette,
+	.baui-rich-text,
 	.baui-toast,
 	.baui-notice,
 	.baui-metric,

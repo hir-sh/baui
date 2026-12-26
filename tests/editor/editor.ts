@@ -6,12 +6,25 @@ import { picture } from "@/shared/editor/pictures";
 
 const area = { bottom: 40, height: 20, left: 30, right: 130, top: 20, width: 100, x: 30, y: 20 };
 
-/** jsdom lays nothing out, so this says where the words are. */
+/** jsdom lays nothing out and has no popovers, so these say where the words are and which panels are open. */
 export const fakeBrowser = () => {
+	const shown = document.createElement("style");
+	shown.textContent = "[popover] { display: grid }";
+	const togglePopover = vi.fn(function toggle(this: HTMLElement, options?: boolean | { force?: boolean }) {
+		const open = typeof options === "object" ? options.force === true : options === true;
+		this.toggleAttribute("data-open", open);
+		return open;
+	});
 	beforeEach(() => {
+		document.head.append(shown);
 		const rect = { ...area, toJSON: () => area };
+		Object.assign(HTMLElement.prototype, { hidePopover: vi.fn(), togglePopover });
 		Object.assign(Range.prototype, { getBoundingClientRect: () => rect, getClientRects: () => [rect] });
 		Object.assign(document, { elementFromPoint: () => null });
+	});
+	afterEach(() => {
+		shown.remove();
+		togglePopover.mockClear();
 	});
 };
 

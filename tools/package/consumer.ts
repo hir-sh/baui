@@ -22,6 +22,22 @@ const locate = (name: string, parent: string): string => {
 	return join(directory, "node_modules", name);
 };
 
+const needs = (path: string) => {
+	const manifest: unknown = JSON.parse(readFileSync(join(path, "package.json"), "utf8"));
+	const dependencies = manifest instanceof Object && "dependencies" in manifest ? manifest.dependencies : {};
+	return dependencies instanceof Object ? Object.keys(dependencies) : [];
+};
+
+// Tiptap brings packages of its own, so follow what each of them needs.
+const closure = (names: readonly string[], parent: string, found = new Map<string, string>()) => {
+	for (const name of names.filter((item) => !found.has(item))) {
+		const path = realpathSync(locate(name, parent));
+		found.set(name, path);
+		closure(needs(path), path, found);
+	}
+	return found;
+};
+
 const unpack = (cwd: string, pkg: Package, archive: string) => {
 	const modules = join(cwd, "node_modules");
 	const installed = join(modules, pkg.name);
@@ -52,6 +68,9 @@ const unpack = (cwd: string, pkg: Package, archive: string) => {
 	] as const;
 	for (const [name, parent] of dependencies) {
 		cpSync(locate(name, parent), join(modules, name), { recursive: true, dereference: true });
+	}
+	for (const [name, path] of closure(["@tiptap/react", "@tiptap/starter-kit", "@tiptap/core", "@tiptap/pm"], ".")) {
+		cpSync(path, join(modules, name), { recursive: true, dereference: true });
 	}
 	const css = readFileSync(join(installed, "dist/styles.css"), "utf8");
 	deepStrictEqual(css, shippedCSS());
@@ -132,15 +151,18 @@ export const checkConsumer = (cwd: string, pkg: Package, archive: string) => {
 		file,
 		`
 			import * as ui from "${pkg.name}";
+			import * as editor from "${pkg.name}/editor";
 			import type {} from "${pkg.name}/styles.css";
 			import catalog from "${pkg.name}/catalog.json" with { type: "json" };
 			import { createElement } from "react";
 			import { renderToStaticMarkup } from "react-dom/server";
 
-			const entries: { name: string; runtime: boolean }[] = catalog.exports;
-			const names = entries.filter((item) => item.runtime).map((item) => item.name);
-			if (JSON.stringify(Object.keys(ui).sort()) !== JSON.stringify(names.sort())) {
-				throw new Error("Packed runtime exports do not match declarations");
+			const entries: { name: string; runtime: boolean; entry?: string }[] = catalog.exports;
+			for (const [entry, module] of [[undefined, ui], ["editor", editor]] as const) {
+				const names = entries.filter((item) => item.runtime && item.entry === entry).map((item) => item.name);
+				if (JSON.stringify(Object.keys(module).sort()) !== JSON.stringify(names.sort())) {
+					throw new Error("Packed runtime exports do not match declarations");
+				}
 			}
 			const html = renderToStaticMarkup(createElement(ui.Button, {type: "submit",lang:"ar",dir:"rtl",className:"save",style:{padding:7}}, "حفظ"));
 			if (!['type="submit"','lang="ar"','dir="rtl"','save','padding:7', '>حفظ</button>'].every(value=>html.includes(value))) {
