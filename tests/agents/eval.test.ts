@@ -236,11 +236,8 @@ it("renders one Markdown row per run", () => {
 });
 
 it("leaves out the rules that only ask to look again", () => {
-	const found = [
-		{ look: false, name: "no-font" },
-		{ look: true, name: "two-titles" },
-	];
-	expect(rulesToFix(found)).toEqual(["no-font"]);
+	const found = { "no-font": false, "two-titles": true };
+	expect(rulesToFix(Object.entries(found).map(([name, look]) => ({ look, name })))).toEqual(["no-font"]);
 });
 
 it("recognizes stored results", () => {

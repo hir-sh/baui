@@ -71,6 +71,18 @@ const looks = () => {
 	];
 };
 
+// With one of these a button does something, or says why it cannot.
+const working = [
+	"onClick",
+	"type",
+	"command",
+	"commandfor",
+	"formAction",
+	"popoverTarget",
+	"disabled",
+	"aria-disabled",
+];
+
 // Buttons and links that do not do what they say.
 const actions = () => [
 	{
@@ -78,18 +90,7 @@ const actions = () => [
 		say: 'This Button does nothing. Give it an onClick or type="submit", or leave it out.',
 		find: (file) =>
 			[...own(file, "Button"), ...own(file, "IconButton"), ...own(file, "MenuItem")].filter(
-				(element) =>
-					!has(
-						element,
-						"onClick",
-						"type",
-						"command",
-						"commandfor",
-						"formAction",
-						"popoverTarget",
-						"disabled",
-						"aria-disabled",
-					),
+				(element) => !has(element, ...working),
 			),
 	},
 	{
