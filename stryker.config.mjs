@@ -1,5 +1,6 @@
 import process from "node:process";
 
+import { countChanges } from "./tools/ci/changes.ts";
 import { shard } from "./tools/ci/shard.ts";
 import { workers } from "./tools/parallel.ts";
 
@@ -20,10 +21,12 @@ export default {
 			"tools/visual/{behavior,corners,families,references,spacing,tints}.ts",
 			"tools/catalog/{examples,init,kit,lookup,mcp}.js",
 			"tools/catalog/check/*.js",
-			"tools/ci/shard.ts",
+			"tools/ci/{changes,shard}.ts",
 			"tools/docs/{examples,readme}.ts",
 		],
 		process.env.MUTATION_SHARD,
+		undefined,
+		countChanges,
 	),
 	ignorePatterns: ["ref", "coverage", "dist", "reports", "test-results", "playwright-report"],
 	testRunner: "vitest",

@@ -11,12 +11,29 @@ const parse = (spec: string) => {
 	return { count, index };
 };
 
-// CI splits mutation testing and the browser specs over parallel jobs. A spec like "2/5" takes every
-// fifth file of the list, starting with the second, so the shards cover each file exactly once. The
-// largest files come first, because by name every other file is a short index.ts, and some shards
-// would get nearly all the work. Files of one size keep the order of their names. Without a spec, Stryker and Playwright get the patterns unchanged and use every file. The
-// browser report works out with it which files a shard has to run.
-export const shard = (patterns: string[], spec: string | undefined, cwd = process.cwd()): string[] => {
+const sizeOf = (path: string) => statSync(path).size;
+
+const deal = (files: { file: string; weight: number }[], count: number) => {
+	const shards = Array.from({ length: count }, () => ({ files: [] as string[], work: 0 }));
+	for (const { file, weight } of files) {
+		const least = shards.reduce((one, other) => (other.work < one.work ? other : one));
+		least.files.push(file);
+		least.work += weight;
+	}
+	return shards;
+};
+
+// CI splits mutation testing and the browser specs over parallel jobs. A spec like "2/5" takes the second of five
+// shards. The heaviest files come first, and each goes to the shard with the least work so far, so the shards take
+// about as long and cover each file exactly once. Files of one weight keep the order of their names. Without a spec,
+// Stryker and Playwright get the patterns unchanged and use every file. The browser report works out with it which
+// files a shard has to run.
+export const shard = (
+	patterns: string[],
+	spec: string | undefined,
+	cwd = process.cwd(),
+	weigh: (path: string) => number = sizeOf,
+): string[] => {
 	if (spec === undefined || spec === "") {
 		return patterns;
 	}
@@ -27,9 +44,11 @@ export const shard = (patterns: string[], spec: string | undefined, cwd = proces
 	const negated = exclude.map((pattern) => pattern.slice(1));
 	const files = globSync(include, { cwd, exclude: negated })
 		.sort()
-		.map((file) => ({ file, size: statSync(join(cwd, file)).size }))
-		.sort((one, other) => other.size - one.size);
-	const picked = files.filter((_, position) => position % count === index - 1).map(({ file }) => file);
+		.map((file) => ({ file, weight: weigh(join(cwd, file)) }))
+		.sort((one, other) => other.weight - one.weight);
+	const picked = deal(files, count)
+		.filter((_, position) => position === index - 1)
+		.flatMap((one) => one.files);
 	if (!picked.length) {
 		throw new Error(`Shard ${spec} has no files out of ${String(files.length)}`);
 	}

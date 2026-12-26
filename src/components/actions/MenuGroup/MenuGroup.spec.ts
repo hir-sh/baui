@@ -43,6 +43,8 @@ test("a choice in a menu closes it, and opening it again shows the choice", asyn
 	await button.press("Enter");
 	await expect(radio("Largest total")).toBeChecked();
 	await expect(radio("Newest first")).not.toBeChecked();
+	// The menu takes the focus once it is open.
+	await expect(radio("Newest first")).toBeFocused();
 	// Arrow keys and letters pass from one group into the next.
 	await page.keyboard.press("ArrowDown");
 	await page.keyboard.press("ArrowDown");
