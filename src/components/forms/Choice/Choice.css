@@ -143,10 +143,6 @@
 		--baui-choice-inset: min((var(--baui-choice-row) - var(--baui-choice-control)) / 2, var(--baui-side-max));
 	}
 
-	@container (width < 7rem) {
-		--baui-choice-indent: var(--baui-choice-inset);
-	}
-
 	&:has(input[hidden]) {
 		display: none;
 	}
@@ -160,6 +156,11 @@
 	& > small {
 		padding-inline: var(--baui-choice-indent) var(--baui-choice-inset);
 		font-size: var(--baui-text-md);
+
+		/* The narrowest column has no room for an indent, with a picture or without. */
+		@container (width < 7rem) {
+			padding-inline-start: var(--baui-choice-inset);
+		}
 	}
 
 	& > .baui-choice + small {

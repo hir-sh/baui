@@ -1,4 +1,5 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, textBounds } from "@e2e/bounds";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -155,3 +156,48 @@ for (const dir of ["ltr", "rtl"]) {
 		await expect(page.getByRole("listitem").last()).toContainText("Review");
 	});
 }
+
+test("a long name in a compact stepper wraps below the marks at 200% text", async ({ colorScheme, page }) => {
+	const names = ["Address", "Check your whole order and send it", "Done"];
+	const steps = names.map((name, place) => h(Step, { active: place === 1, key: name }, name));
+	const after = h("p", null, "Below");
+	await openUI(page, h("div", null, h(Stepper, { "aria-label": "Order", compact: true }, steps), after), colorScheme);
+	await enlarge(page, 340);
+	const name = page.getByText("Check your whole order");
+	expect(await brokenWords(name)).toEqual([]);
+	expect(await name.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+	const [text, mark, below] = await Promise.all([
+		textBounds(name),
+		bounds(page.locator(".baui-step-mark").last()),
+		bounds(page.getByText("Below")),
+	]);
+	expect(text.bottom - text.top, "Several lines").toBeGreaterThan(60);
+	expect(text.top).toBeGreaterThanOrEqual(mark.bottom);
+	expect(below.top, "The list grows with the name").toBeGreaterThanOrEqual(text.bottom);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("a compact stepper keeps the numbers of its steps", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 340, height: 700 });
+	const look = async (compact: boolean, active: number) => {
+		const steps = ["a", "b", "c"].map((key, place) => h(Step, { active: place === active, key }, "Step"));
+		await openUI(page, h(Stepper, { "aria-label": "Order", compact, start: 4 }, steps), colorScheme);
+		const shots = [];
+		for (const mark of await page.locator(".baui-step-mark").all()) {
+			// Every mark is drawn on the same spot, so only its number can differ.
+			await mark.evaluate((node) => {
+				node.style.cssText = "position: fixed; inset: 0 auto auto 0; margin: 0; z-index: 9";
+			});
+			shots.push(await mark.screenshot());
+			await mark.evaluate((node) => {
+				node.removeAttribute("style");
+			});
+		}
+		return shots.map((shot) => shot.toString("base64"));
+	};
+	for (const active of [0, 1, 2]) {
+		const shown = await look(true, active);
+		expect(new Set(shown).size).toBe(3);
+		expect(shown).toEqual(await look(false, active));
+	}
+});

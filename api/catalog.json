@@ -13114,7 +13114,7 @@
 					"name": "countLabel",
 					"optional": true,
 					"type": "((length: number, max: number | undefined) => string) | undefined",
-					"description": "Shows below the field how much is written, such as (length, max) => `${length} of ${max}`. Max is the maxLength. Needs scripts to count along."
+					"description": "Shows below the field how much is written, such as (length, max) => `${length} of ${max}`. Max is the maxLength. Needs scripts to count along. Set it from the start: adding it later creates the field anew."
 				}
 			],
 			"native": [

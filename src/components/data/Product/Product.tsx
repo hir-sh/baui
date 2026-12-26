@@ -23,7 +23,12 @@ type ProductProps = Omit<ComponentPropsWithRef<"li">, "children"> & {
  * @use One article in a ProductList.
  */
 const Product = ({ className, detail, href, image, name, price, tone, ...props }: ProductProps) => (
-	<li {...props} className={classes("baui-product", className)} data-tone={tone}>
+	<li
+		{...props}
+		className={classes("baui-product", className)}
+		data-linked={href !== undefined || undefined}
+		data-tone={tone}
+	>
 		<img alt="" src={image} />
 		<div>
 			<span>{href === undefined ? name : <a href={href}>{name}</a>}</span>
