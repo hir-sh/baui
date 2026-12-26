@@ -65,6 +65,7 @@ export const Playground = example(
 		</Field>
 	),
 	{
+		createLabel: choice("Offer a new one", (text: string) => `Add “${text}”`),
 		onQueryChange: choice("Log the text", logQuery),
 		onValueChange: choice("Log the pick", logPick),
 		removeLabel: choice("Name the button", (label: string) => `Remove ${label}`),

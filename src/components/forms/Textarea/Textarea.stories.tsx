@@ -1,4 +1,4 @@
-import { example, translated } from "@stories/example";
+import { choice, example, translated } from "@stories/example";
 
 import Textarea from "./Textarea";
 
@@ -14,6 +14,7 @@ export const Playground = example(
 		maxLength: 250,
 	},
 	(props) => <Textarea {...props} />,
+	{ countLabel: choice("Count", (length: number, max?: number) => [length, max].join(" of ")) },
 );
 
 export const Translated = translated(Playground, {
