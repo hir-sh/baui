@@ -12,7 +12,7 @@ Paths are relative to the package root in `node_modules/@hir-sh/baui`. Run the c
 ## Guides
 
 - [Design rules](skills/baui/references/design.md): page anatomy, hierarchy, spacing, color, density, states, dark mode and RTL
-- [Review list](skills/baui/references/review.md): do and don't, and the final check
+- [Review list](skills/baui/references/review.md): do and don't, and the final check. `npx --no-install baui-catalog check` reads finished pages and finds much of it.
 
 ## Reference
 

@@ -10,7 +10,7 @@ const managedBlock = (name) =>
 		`<!-- ${name} start -->`,
 		`## UI with ${name}`,
 		"",
-		`Build every screen with ${name} (BAUI) in its Forma style. Before writing or reviewing UI, load the \`baui\` skill (\`.agents/skills/baui/SKILL.md\`, also in \`.claude/skills\`). List components with \`npx --no-install baui-catalog index\`, read one with \`npx --no-install baui-catalog show Name\` and start pages from \`npx --no-install baui-catalog recipe ${recipeNames.join("|")}\`. Compose components instead of writing layout CSS or colors.`,
+		`Build every screen with ${name} (BAUI) in its Forma style. Before writing or reviewing UI, load the \`baui\` skill (\`.agents/skills/baui/SKILL.md\`, also in \`.claude/skills\`). List components with \`npx --no-install baui-catalog index\`, read one with \`npx --no-install baui-catalog show Name\` and start pages from \`npx --no-install baui-catalog recipe ${recipeNames.join("|")}\`. Compose components instead of writing layout CSS or colors. Before you finish, run \`npx --no-install baui-catalog check\` and fix what it lists.`,
 		`<!-- ${name} end -->`,
 	].join("\n");
 

@@ -1,14 +1,15 @@
 import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
+import { check } from "../catalog/check/index.js";
 import { runAgent } from "./agent.ts";
 import { createApp, skeleton } from "./app.ts";
 import { buildApp, inspectApp } from "./inspect.ts";
 import { judge } from "./judge.ts";
 import { addedDependencies, analyzeSource } from "./metrics.ts";
-import { isTaskResult, table, type TaskResult } from "./report.ts";
+import { isTaskResult, rulesToFix, table, type TaskResult } from "./report.ts";
 import config from "./tasks.json" with { type: "json" };
 
 const { values } = parseArgs({
@@ -38,8 +39,13 @@ const sources = (app: string) =>
 const field = (value: unknown, key: string): unknown =>
 	typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
 
+const catalogOf = (app: string) => globSync("node_modules/@*/baui/catalog.json", { cwd: app })[0];
+
+const libraryOf = (app: string) =>
+	relative("node_modules", dirname(catalogOf(app) ?? "node_modules/baui/catalog.json"));
+
 const exportsOf = (app: string) => {
-	const [path] = globSync("node_modules/@*/baui/catalog.json", { cwd: app });
+	const path = catalogOf(app);
 	const entries = path === undefined ? [] : field(readJson(join(app, path)), "exports");
 	return Array.isArray(entries) ? entries.map((entry: unknown) => String(field(entry, "name"))) : [];
 };
@@ -75,6 +81,7 @@ const runTask = async (task: (typeof config.tasks)[number], label: string, tarba
 		build,
 		shots,
 		source: analyzeSource(sources(app), exportsOf(app)),
+		check: rulesToFix(check(libraryOf(app), app).found),
 		addedDependencies: addedDependencies(dependencyNames(app), [
 			...Object.keys(skeleton.dependencies),
 			...Object.keys(skeleton.devDependencies),

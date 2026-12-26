@@ -1,7 +1,9 @@
 #!/usr/bin/env node
+import { existsSync } from "node:fs";
 import process from "node:process";
 import { createInterface } from "node:readline";
 
+import { check, formatCheck } from "./check/index.js";
 import { init } from "./init.js";
 import { formatComponent, formatIndex, loadKit, readRecipes, recipeNames } from "./kit.js";
 import { lookup, missing } from "./lookup.js";
@@ -56,6 +58,19 @@ const commands = {
 			} else {
 				print(found.source);
 			}
+		}
+	},
+	check: () => {
+		const paths = [argument, ...rest].filter((path) => path !== undefined);
+		const unknown = paths.find((path) => !existsSync(path));
+		if (unknown !== undefined) {
+			fail(`No file or folder named "${unknown}".`);
+			return;
+		}
+		const result = check(kit.name, process.cwd(), paths);
+		print(formatCheck(result, kit.name));
+		if (result.count === 0 || result.found.some(({ look }) => !look)) {
+			process.exitCode = 1;
 		}
 	},
 	init: () => {

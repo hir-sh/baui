@@ -27,6 +27,7 @@ export default defineConfig({
 				"tools/architecture/chevrons.ts",
 				"tools/visual/{behavior,corners,families,references,spacing,tints}.ts",
 				"tools/catalog/{examples,init,kit,lookup,mcp}.js",
+				"tools/catalog/check/*.js",
 			],
 			exclude: [
 				"**/*.d.ts",

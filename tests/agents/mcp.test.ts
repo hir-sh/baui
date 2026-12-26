@@ -1,6 +1,9 @@
 // @vitest-environment node
+import process from "node:process";
+
 import { expect, it } from "vitest";
 
+import { check, formatCheck } from "../../tools/catalog/check/index.js";
 import { formatComponent, formatIndex, recipeNames } from "../../tools/catalog/kit.js";
 import { reply } from "../../tools/catalog/mcp.js";
 import { catalog, kit, prop, recipes } from "./fixture.ts";
@@ -35,6 +38,7 @@ it("describes each tool with a closed, read-only schema", () => {
 				},
 				{ name: "baui_components", inputSchema: schema({ name: text }) },
 				{ name: "baui_recipe", inputSchema: schema({ name: { ...text, enum: recipeNames } }, ["name"]) },
+				{ name: "baui_check", inputSchema: schema({ path: text }) },
 				{ name: "baui_catalog", inputSchema: schema({ query: text, property: text }) },
 			].map((item) => ({ ...item, annotations: { readOnlyHint: true } })),
 		},
@@ -100,7 +104,8 @@ it("serves the guide, components, recipes and the raw catalog as MCP tools", () 
 });
 
 it("rejects unknown tools and arguments outside each tool's schema", () => {
-	const expected = "Expected one of baui_guide, baui_components, baui_recipe, baui_catalog and an arguments object";
+	const expected =
+		"Expected one of baui_guide, baui_components, baui_recipe, baui_check, baui_catalog and an arguments object";
 	expect(tool("baui_other", {})).toEqual(invalid(expected));
 	expect(tool("baui_guide", null)).toEqual(invalid(expected));
 	expect(tool("baui_guide", ["skill"])).toEqual(invalid(expected));
@@ -196,4 +201,14 @@ it("answers JSON-RPC errors and stays silent for notifications", () => {
 		id: 7,
 		error: { code: -32601, message: "Unknown method" },
 	});
+});
+
+it("checks the pages of the project that the server runs in, or one path of it", () => {
+	const result = (path?: string) => tool("baui_check", path === undefined ? {} : { path });
+	expect(result("tests/agents/mcp.test.ts")).toEqual(
+		content("No file imports @acme/baui. Name the files or folders with your pages.\n"),
+	);
+	expect(result("nowhere")).toEqual(content("No file or folder named nowhere.", true));
+	const everything = check("@acme/baui", process.cwd());
+	expect(result()).toEqual(content(formatCheck(everything, "@acme/baui")));
 });
