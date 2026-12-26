@@ -25,11 +25,20 @@
 		padding: var(--baui-space-20) min(var(--baui-space-20), var(--baui-side-max));
 	}
 
-	/* The name reaches over the whole article. */
-	&:has(> div > span a) {
+	/* With an address the name reaches over the whole article, below other links and buttons in it. */
+	&[data-linked="true"] {
 		position: relative;
 
-		& > div > span a {
+		& :is(small, strong) :is(:any-link, button) {
+			position: relative;
+		}
+
+		&:where(:has(> div > span > a:focus-visible)) {
+			outline: var(--baui-space-3) solid var(--baui-focus);
+			outline-offset: calc(-1 * var(--baui-space-1));
+		}
+
+		& > div > span > a {
 			color: inherit;
 			text-decoration: none;
 			outline-color: transparent;
@@ -53,11 +62,6 @@
 
 	&:nth-child(4n) {
 		--baui-tone: var(--baui-peach);
-	}
-
-	&:has(> div > span a:focus-visible) {
-		outline: var(--baui-space-3) solid var(--baui-focus);
-		outline-offset: calc(-1 * var(--baui-space-1));
 	}
 
 	&[data-tone="lavender"] {

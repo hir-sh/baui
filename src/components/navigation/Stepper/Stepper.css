@@ -46,22 +46,18 @@
 	}
 }
 
-/* Without room for the names the marks share one row, each with its line to the next one. The current step keeps its
-   name on a line of its own. */
+/* Without room for the names the marks share one row, each with its line to the next one. The current step keeps its name on
+   a line of its own, where a long one wraps. A list that counts down or in its own way stacks as usual, see Step.css. */
 @container baui-stepper (width < 30rem) {
-	.baui-stepper[data-compact="true"][data-orientation="horizontal"] {
-		position: relative;
-		display: flex;
-		flex-wrap: nowrap;
-		gap: var(--baui-space-8);
-		padding-block-end: calc(1lh + var(--baui-space-24));
+	.baui-stepper[data-compact="true"]:where([data-orientation="horizontal"]:not([reversed], :has(> [value]))) {
+		gap: 0 var(--baui-space-4);
 
 		& > li {
-			flex: none;
+			flex: 1 1 var(--baui-space-32);
 		}
 
-		& > li:not(:where(:last-child)) {
-			flex: 1 1 0;
+		& > li:last-child {
+			flex-grow: 0;
 		}
 	}
 }

@@ -64,15 +64,28 @@ test("a press anywhere on a product with an address opens it", async ({ colorSch
 	await expect(page.getByText("Falun chair")).toHaveCSS("text-decoration-line", "none");
 });
 
-test("a link in the detail stays a link of its own", async ({ colorScheme, page }) => {
-	const product = createElement(Product, {
-		detail: createElement("a", { href: "#reviews" }, "12 reviews"),
-		image: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>",
-		name: "Oak chair",
-		price: "€12",
-	});
-	await openUI(page, createElement(ProductList, { "aria-label": "Stock" }, product), colorScheme);
-	const link = page.getByRole("link", { name: "12 reviews" });
-	await expect(link).not.toHaveCSS("text-decoration-line", "none");
-	expect(await link.evaluate((node) => getComputedStyle(node, "::after").content)).toBe("none");
+test("links in the parts of a product stay links of their own", async ({ colorScheme, page }) => {
+	const image = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>";
+	const link = (name: string) => createElement("a", { href: `#${name}` }, name);
+	const products = [
+		createElement(Product, {
+			detail: link("reviews"),
+			href: "#oak",
+			image,
+			key: "oak",
+			name: "Oak chair",
+			price: "€12",
+		}),
+		createElement(Product, { detail: link("stock"), image, key: "bag", name: link("bag"), price: "€42" }),
+	];
+	await openUI(page, createElement(ProductList, { "aria-label": "Stock" }, products), colorScheme);
+	for (const name of ["reviews", "bag", "stock"]) {
+		const part = page.getByRole("link", { name });
+		await expect(part).not.toHaveCSS("text-decoration-line", "none");
+		await part.click();
+		await expect(page).toHaveURL(new RegExp(`#${name}$`, "u"));
+	}
+	const { bottom, left, right, top } = await bounds(page.locator("img").last());
+	await page.mouse.click((left + right) / 2, (top + bottom) / 2);
+	await expect(page, "Without an address only the link opens a page").toHaveURL(/#stock$/u);
 });

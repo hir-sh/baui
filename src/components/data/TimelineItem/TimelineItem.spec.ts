@@ -76,3 +76,17 @@ test("a picture takes the place of the marker, and texts line up with items with
 		.evaluateAll((items) => items.map((item) => getComputedStyle(item, "::before").display !== "none"));
 	expect(markers).toEqual([false, true]);
 });
+
+test("in the narrowest column the words take the room of the picture", async ({ colorScheme, page }) => {
+	const media = h("span", { style: { blockSize: "32px", display: "block", inlineSize: "32px" } }, "MB");
+	const item = h(TimelineItem, { dateTime: "2026-12-12", media, time: "Dec 12" }, h("strong", null, "Packed by Mia"));
+	const column = { style: { containerType: "inline-size", inlineSize: "6rem" } } as const;
+	await openUI(page, h("div", column, h(Timeline, null, item)), colorScheme);
+	await expect(page.getByText("MB")).toBeHidden();
+	const [row, words] = await Promise.all([
+		bounds(page.getByRole("listitem")),
+		textBounds(page.getByText("Packed by Mia")),
+	]);
+	expect(words.left).toBeCloseTo(row.left, 0);
+	expect(await brokenWords(page.getByRole("listitem"))).toEqual([]);
+});

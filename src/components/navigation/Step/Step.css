@@ -149,28 +149,30 @@
 	}
 }
 
-/* In a compact Stepper without room for the names. The name of the current step stands below the row, the others cover
-   their marks without showing, so links among them keep their press and their focus. */
+/* In a compact Stepper without room for the names. */
 @container baui-stepper (width < 30rem) {
-	:where([data-compact="true"][data-orientation="horizontal"]) {
-		& .baui-step {
-			align-items: center;
+	:where([data-compact="true"][data-orientation="horizontal"]:not([reversed], :has(> [value]))) {
+		/* The mark, the line and the name of the current step become parts of the list, so the name can take the line below the
+		   row. An item without a box does not count, so its mark does. */
+		& [aria-current="step"],
+		& [aria-current="step"] :is(.baui-step, .baui-step-text) {
+			display: contents;
 		}
 
-		& [aria-current="step"] .baui-step {
-			position: static;
+		& [aria-current="step"] .baui-step-mark {
+			counter-increment: list-item;
 		}
 
-		& .baui-step-text {
-			flex: 1 1 0;
+		& [aria-current="step"] .baui-step-text > :first-child {
+			flex: 0 0 100%;
+			order: 1;
+			padding-inline: 0;
+			margin-inline: 0;
+		}
+
+		/* The others cover their marks without showing, so links among them keep their press and their focus. */
+		& li:not([aria-current="step"]) .baui-step-text {
 			padding: 0;
-
-			/* From this mark to the next one. */
-			&::after {
-				position: static;
-				inline-size: 100%;
-				block-size: var(--baui-space-2);
-			}
 
 			& > :first-child {
 				position: absolute;
@@ -183,16 +185,19 @@
 				text-indent: 100%;
 				white-space: nowrap;
 			}
-
-			& > small {
-				display: none;
-			}
 		}
 
-		& [aria-current="step"] .baui-step-text > :first-child {
-			inset-block: auto 0;
+		& .baui-step-text > small {
+			display: none;
+		}
+
+		/* From one mark to the next one. */
+		& .baui-step-text::after {
+			position: static;
+			flex: 1 1 0;
 			inline-size: 100%;
-			text-indent: 0;
+			block-size: var(--baui-space-2);
+			margin-block-start: calc(var(--baui-target) / 2 - var(--baui-space-1));
 		}
 	}
 }

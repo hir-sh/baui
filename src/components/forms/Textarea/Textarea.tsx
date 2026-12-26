@@ -7,7 +7,7 @@ import { chain } from "@/shared/events";
 import { shareRef } from "@/shared/refs";
 
 type TextareaProps = ComponentPropsWithRef<"textarea"> & {
-	/** Shows below the field how much is written, such as (length, max) => `${length} of ${max}`. Max is the maxLength. Needs scripts to count along. */
+	/** Shows below the field how much is written, such as (length, max) => `${length} of ${max}`. Max is the maxLength. Needs scripts to count along. Set it from the start: adding it later creates the field anew. */
 	countLabel?: ((length: number, max: number | undefined) => string) | undefined;
 };
 

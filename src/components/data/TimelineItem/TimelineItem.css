@@ -47,7 +47,7 @@
 			display: none;
 		}
 
-		& > :not(.baui-timeline-media) {
+		& > :where(:not(.baui-timeline-media)) {
 			padding-block-start: calc(var(--baui-space-20) - 0.5lh);
 		}
 	}
@@ -64,13 +64,18 @@
 		}
 	}
 
-	/* In the narrowest column the words take the room of the marker too. */
+	/* In the narrowest column the words take the room of the marker or the picture too. */
 	@container (width < 7rem) {
 		padding-inline-start: 0;
 
 		&::before,
-		&:not(:last-child)::after {
+		&:not(:last-child)::after,
+		& > .baui-timeline-media {
 			display: none;
+		}
+
+		&:has(> .baui-timeline-media) > :where(*) {
+			padding-block-start: 0;
 		}
 	}
 

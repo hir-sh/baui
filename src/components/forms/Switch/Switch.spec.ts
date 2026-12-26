@@ -7,6 +7,7 @@ import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import Checkbox from "@/components/forms/Checkbox";
 import Theme from "@/components/foundations/Theme";
 import Panel from "@/components/layout/Panel";
 
@@ -76,7 +77,7 @@ for (const label of ["Remind customers", "Weekly newsletter by email"]) {
 for (const dir of ["ltr", "rtl"]) {
 	test(`the note stands below the text of a switch with a picture, ${dir}`, async ({ colorScheme, page }) => {
 		const media = h("span", { style: { blockSize: 40, inlineSize: 40 } });
-		const choice = h(Switch, { description: "Once a day", label: "Email", media });
+		const choice = h(Switch, { description: "Once a day", label: "Newsletter", media });
 		await openUI(page, h("div", { style: { inlineSize: 320 } }, choice), colorScheme, dir);
 		const [name, note] = await Promise.all([
 			textBounds(page.getByText("Email")),
@@ -85,3 +86,23 @@ for (const dir of ["ltr", "rtl"]) {
 		expect(inline(note, dir).start).toBeCloseTo(inline(name, dir).start, 0);
 	});
 }
+
+test("in the narrowest column notes below a picture start at the edge", async ({ colorScheme, page }) => {
+	const media = h("span", { style: { blockSize: 40, inlineSize: 40 } });
+	const column = { style: { containerType: "inline-size", inlineSize: "6rem" } } as const;
+	const view = h(
+		"div",
+		column,
+		h(Checkbox, { description: "Costs a little more", label: "Express", media }),
+		h(Switch, { description: "Sent once a day", label: "Newsletter", media }),
+	);
+	await openUI(page, view, colorScheme);
+	for (const [label, note] of [
+		["Express", "Costs a little more"],
+		["Newsletter", "Sent once a day"],
+	] as const) {
+		const [name, words] = await Promise.all([textBounds(page.getByText(label)), textBounds(page.getByText(note))]);
+		expect(words.left).toBeCloseTo(name.left, 0);
+		expect(await brokenWords(page.getByText(note))).toEqual([]);
+	}
+});

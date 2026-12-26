@@ -32,7 +32,8 @@
 		--baui-avatar-size: var(--baui-space-48);
 	}
 
-	&[data-size="2xl"] {
+	&[data-size="2xl"],
+	:where([data-cell="primary"]):has(> &[data-size="2xl"]) {
 		--baui-avatar-size: calc(2 * var(--baui-space-48));
 	}
 
