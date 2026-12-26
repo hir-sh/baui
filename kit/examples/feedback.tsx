@@ -3,6 +3,7 @@ import {
 	Alert,
 	Button,
 	Cluster,
+	Heading,
 	List,
 	ListItem,
 	Progress,
@@ -14,30 +15,39 @@ import {
 	Text,
 	VisuallyHidden,
 } from "baui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export const AlertExample = () => {
 	const [failed, setFailed] = useState(true);
-	if (!failed) {
-		return <Status>Paid</Status>;
-	}
+	const titleRef = useRef<HTMLHeadingElement>(null);
 	return (
-		<Alert
-			actions={
-				<Button
-					variant="secondary"
-					onClick={() => {
-						setFailed(false);
-					}}
+		<Stack>
+			<Heading ref={titleRef} tabIndex={-1}>
+				Payment
+			</Heading>
+			{failed && (
+				<Alert
+					actions={
+						<Button
+							variant="secondary"
+							onClick={() => {
+								setFailed(false);
+								// The button goes away with the alert, so the focus moves to the heading.
+								titleRef.current?.focus();
+							}}
+						>
+							Try again
+						</Button>
+					}
+					heading="The last payment did not go through"
+					tone="warning"
 				>
-					Try again
-				</Button>
-			}
-			heading="The last payment did not go through"
-			tone="warning"
-		>
-			Your bank turned it down on December 12. The shop stays open until December 26.
-		</Alert>
+					Your bank turned it down on December 12. The shop stays open until December 26.
+				</Alert>
+			)}
+			{/* The Status is there from the start, so screen readers hear the change. */}
+			<Status tone="success">{failed ? "" : "Paid"}</Status>
+		</Stack>
 	);
 };
 
