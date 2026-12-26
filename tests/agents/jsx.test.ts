@@ -112,7 +112,7 @@ it("says where an element stands and what its props hold", () => {
 		</Panel>
 	);`;
 	const [panel, button, badge, heading, row] = readElements(source);
-	expect(panel).toMatchObject({ parent: undefined, prop: undefined, literal: false, spread: true });
+	expect(panel).toMatchObject({ parent: undefined, prop: undefined, literal: false, spread: true, coded: true });
 	expect([...(panel?.props ?? [])]).toEqual([
 		["tone", { text: "mint", code: false }],
 		["actions", { text: "<Button />", code: true }],
@@ -120,7 +120,7 @@ it("says where an element stands and what its props hold", () => {
 	]);
 	expect(button).toMatchObject({ parent: panel, prop: "actions", literal: false, spread: false });
 	expect(badge).toMatchObject({ parent: panel, prop: "...", literal: false });
-	expect(heading).toMatchObject({ parent: panel, prop: undefined, literal: true });
+	expect(heading).toMatchObject({ parent: panel, prop: undefined, literal: true, coded: false });
 	expect(heading?.props.get("level")).toEqual({ text: "1", code: true });
 	expect(row).toMatchObject({ parent: panel, prop: undefined, literal: false });
 });

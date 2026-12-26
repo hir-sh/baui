@@ -4,7 +4,7 @@ import { direct, has, own, text } from "./tree.js";
 // a tile takes 6.
 const tiles = (file, parent) => {
 	const children = direct(file, parent);
-	return children.every(({ component, literal, spread }) => component === "BentoItem" && literal && !spread)
+	return !parent.coded && children.every(({ component, spread }) => component === "BentoItem" && !spread)
 		? children.map((element) => ({ element, columns: Number(text(element, "columns") ?? 6) }))
 		: [];
 };
