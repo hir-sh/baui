@@ -59,3 +59,14 @@ it("shows its words in place of a picture that does not load, until another one 
 	rerender(<Picture alt="" />);
 	expect(document.querySelector(".baui-picture-missing")).toHaveAttribute("aria-hidden", "true");
 });
+
+it("takes a picture that only has a list of sizes, until it fails", () => {
+	const { rerender } = render(<Picture alt="Oak chair" src="" srcSet="/chair.webp 2x" />);
+	expect(image()).toHaveAttribute("srcset", "/chair.webp 2x");
+	expect(image()).not.toHaveAttribute("src");
+	fireEvent.error(image());
+	expect(screen.queryByRole("img")).not.toBeInTheDocument();
+	expect(screen.getByText("Oak chair")).toBeInTheDocument();
+	rerender(<Picture alt="Oak chair" srcSet="/table.webp 2x" />);
+	expect(image()).toHaveAttribute("srcset", "/table.webp 2x");
+});

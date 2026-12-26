@@ -18,6 +18,20 @@ for (const dir of ["ltr", "rtl"]) {
 			.getByRole("listitem")
 			.first()
 			.evaluate((item) => getComputedStyle(item, "::before").content);
-		expect(badge).toContain("counter(baui-step)");
+		expect(badge).toContain("counter(baui-step");
 	});
 }
+
+test("numbers take the digits of the page's language, like a Stepper", async ({ colorScheme, page }) => {
+	const steps = [{ title: "Open your order" }];
+	const list = (lang: string) => h(Steps, { headingLevel: 2, key: lang, lang, steps });
+	await openUI(page, h("div", null, ["ar-EG", "ar-EG-u-nu-latn", "fa", "en"].map(list)), colorScheme);
+	const digits = await page
+		.locator(".baui-steps > li")
+		.evaluateAll((items) =>
+			items.map((item) => getComputedStyle(item, "::before").content.replaceAll(/^.*, |\)$/gu, "")),
+		);
+	expect(digits[0]).toBe("arabic-indic");
+	expect(digits[2]).toBe("persian");
+	expect(digits[1]).toBe(digits[3]);
+});

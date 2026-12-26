@@ -20,7 +20,7 @@ type GalleryProps = Omit<ComponentPropsWithRef<"div">, "children"> &
 		pictures: readonly GalleryPicture[];
 		/** Translated names and texts. Give open and close too, and people can see the pictures in full size. */
 		labels: GalleryLabels & {
-			/** Name of the button that shows the picture in full size, such as "Enlarge". */
+			/** Name of the button that shows the picture in full size, such as "Enlarge". Needs close too. */
 			open?: string;
 			/** Name of the button that closes the full size, such as "Close". */
 			close?: string;
@@ -86,7 +86,7 @@ const useFullSize = ({ onClose, ...stage }: FullSizeProps) => {
 		onClose();
 	};
 	const { close, open: openLabel } = stage.labels;
-	if (openLabel === undefined) {
+	if (openLabel === undefined || close === undefined) {
 		return undefined;
 	}
 	return (
@@ -96,14 +96,7 @@ const useFullSize = ({ onClose, ...stage }: FullSizeProps) => {
 				setOpen(true);
 			})}
 			<Dialog aria-label={label} className="baui-gallery-full" open={open} modal onOpenChange={shut}>
-				{open && (
-					<PictureStage
-						{...stage}
-						corner={corner(close ?? openLabel, cross, shut)}
-						fit="contain"
-						stage={setFull}
-					/>
-				)}
+				{open && <PictureStage {...stage} corner={corner(close, cross, shut)} fit="contain" stage={setFull} />}
 			</Dialog>
 		</>
 	);

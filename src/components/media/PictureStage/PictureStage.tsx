@@ -4,6 +4,8 @@ import IconButton from "@/components/actions/IconButton";
 import Picture from "@/components/media/Picture";
 import type { Tone } from "@/shared/tones";
 
+import { useRow } from "./useRow";
+
 /** One picture of a Gallery. */
 export interface GalleryPicture {
 	/** Address of the picture. */
@@ -49,19 +51,19 @@ type PictureStageProps = GalleryLook & {
 	tabIndex?: number;
 };
 
-type ArrowsProps = Pick<PictureStageProps, "index" | "labels"> & { last: number; show: (index: number) => void };
+type ArrowsProps = Pick<PictureStageProps, "index" | "labels"> & { last: number; step: (by: -1 | 1) => void };
 
 // An arrow with nowhere to go stays in place, so the focus stays on it.
-const arrows = ({ index, labels, last, show }: ArrowsProps) => {
-	const arrow = (name: string, toward: "end" | "start", next: number) => {
-		const end = next < 0 || next > last;
+const arrows = ({ index, labels, last, step }: ArrowsProps) => {
+	const arrow = (name: string, toward: "end" | "start", by: -1 | 1) => {
+		const end = index + by < 0 || index + by > last;
 		return (
 			<IconButton
 				aria-disabled={end || undefined}
 				aria-label={name}
 				onClick={() => {
 					if (!end) {
-						show(next);
+						step(by);
 					}
 				}}
 			>
@@ -71,8 +73,8 @@ const arrows = ({ index, labels, last, show }: ArrowsProps) => {
 	};
 	return (
 		<div className="baui-stage-steps">
-			{arrow(labels.previous, "start", index - 1)}
-			{arrow(labels.next, "end", index + 1)}
+			{arrow(labels.previous, "start", -1)}
+			{arrow(labels.next, "end", 1)}
 		</div>
 	);
 };
@@ -83,14 +85,6 @@ const slides = (pictures: readonly GalleryPicture[], look: GalleryLook) =>
 			<Picture {...look} alt={alt} loading={place === 0 ? "eager" : "lazy"} src={src} />
 		</li>
 	));
-
-// Only the row scrolls, never the page around it.
-const scrollTo = (row: HTMLElement | null, place: number, behavior?: ScrollBehavior) => {
-	const slide = row?.children.item(place);
-	if (slide instanceof HTMLElement) {
-		row?.scrollTo({ left: slide.offsetLeft, ...(behavior && { behavior }) });
-	}
-};
 
 /** The pictures of a Gallery in one row that snaps, one at a time. People swipe, scroll, press the arrows or use the keys. */
 const PictureStage = ({
@@ -108,18 +102,8 @@ const PictureStage = ({
 }: PictureStageProps): ReactElement => {
 	const [row, setRow] = useState<HTMLUListElement | null>(null);
 	const last = pictures.length - 1;
-	const show = (next: number) => {
-		scrollTo(row, next);
-	};
-	useImperativeHandle(
-		stage,
-		() => ({
-			show: (next, behavior) => {
-				scrollTo(row, next, behavior);
-			},
-		}),
-		[row],
-	);
+	const { moving, scrollTo, step } = useRow(row, index);
+	useImperativeHandle(stage, () => ({ show: scrollTo }), [scrollTo]);
 	return (
 		<div className="baui-stage">
 			<ul
@@ -128,6 +112,7 @@ const PictureStage = ({
 				// The row scrolls with the arrow keys, also in browsers that skip scrollers.
 				tabIndex={tabIndex}
 				onScroll={({ currentTarget: { clientWidth, scrollLeft } }) => {
+					moving();
 					// Offsets are negative in right-to-left rows, and a hidden row has no width.
 					const next = Math.round(Math.abs(scrollLeft) / Math.max(clientWidth, 1));
 					if (next !== index) {
@@ -140,7 +125,7 @@ const PictureStage = ({
 			{corner}
 			{last > 0 && (
 				<>
-					{arrows({ index, labels, last, show })}
+					{arrows({ index, labels, last, step })}
 					<span aria-live="polite" className="baui-stage-position">
 						{labels.position(index + 1, pictures.length)}
 					</span>

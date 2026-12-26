@@ -88,6 +88,17 @@ it("marks nothing at the end of a page that does not scroll, but its first part"
 	expect(current()).toEqual(["Before you start"]);
 });
 
+it("finds a part whose id holds a bare percent sign", () => {
+	render(
+		<>
+			<TableOfContents aria-label="On this page" items={[{ href: "#save-20%", label: "Save 20%" }]} />
+			<h2 id="save-20%">Save 20%</h2>
+		</>,
+	);
+	settle();
+	expect(current()).toEqual(["Save 20%"]);
+});
+
 it("follows other parts and stops listening once it is gone", () => {
 	const { rerender, unmount } = render(view());
 	settle();

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ComponentProps, createRef } from "react";
 import { expect, it, vi } from "vitest";
@@ -11,6 +11,15 @@ const labels = {
 	next: "Next",
 	position: (current: number, count: number) => `${String(current)} of ${String(count)}`,
 };
+
+// The row counts as still a moment after its last movement.
+const quiet = (time = 230) =>
+	act(
+		() =>
+			new Promise((resolve) => {
+				setTimeout(resolve, time);
+			}),
+	);
 
 const setup = (props: Partial<ComponentProps<typeof PictureStage>> = {}) => {
 	const stage = createRef<Stage>();
@@ -49,6 +58,9 @@ it("scrolls to the picture before and after, and stays at both ends", async () =
 	expect(next?.firstElementChild).toHaveAttribute("data-toward", "end");
 	await userEvent.click(screen.getByRole("button", { name: "Next" }));
 	expect(scrollTo).toHaveBeenLastCalledWith({ left: 600 });
+	rerender({ index: 2 });
+	rerender({ index: 1 });
+	await quiet();
 	await userEvent.click(screen.getByRole("button", { name: "Previous" }));
 	expect(scrollTo).toHaveBeenLastCalledWith({ left: 0 });
 	stage.current?.show(1, "instant");
@@ -65,6 +77,28 @@ it("scrolls to the picture before and after, and stays at both ends", async () =
 		await userEvent.click(button);
 	}
 	expect(scrollTo).toHaveBeenCalledTimes(3);
+});
+
+it("counts a quick second press from where the first one leads", async () => {
+	const { onIndexChange, rerender, row, scrollTo } = setup({ index: 0 });
+	const next = screen.getByRole("button", { name: "Next" });
+	await userEvent.click(next);
+	await quiet(150);
+	row.scrollLeft = 40;
+	fireEvent.scroll(row);
+	await quiet(150);
+	expect(onIndexChange).not.toHaveBeenCalled();
+	await userEvent.click(next);
+	expect(scrollTo).toHaveBeenLastCalledWith({ left: 600 });
+	await userEvent.click(next);
+	expect(scrollTo, "There is no fourth picture").toHaveBeenCalledTimes(2);
+	rerender({ index: 1 });
+	await userEvent.click(screen.getByRole("button", { name: "Previous" }));
+	expect(scrollTo, "Back from the third").toHaveBeenLastCalledWith({ left: 300 });
+	rerender({ index: 0 });
+	await quiet();
+	await userEvent.click(next);
+	expect(scrollTo).toHaveBeenLastCalledWith({ left: 300 });
 });
 
 it("tells which picture people see after a swipe, in both directions", () => {

@@ -36,7 +36,7 @@ export const samples: Record<string, { wrong: string[]; fine: string[] }> = {
 		],
 	},
 	"own-control": {
-		wrong: ["<button />", "<table />", '<input type="text" />', "<h1>Orders</h1>"],
+		wrong: ["<button />", "<table />", '<input type="text" />', "<h1>Orders</h1>", "<Prose><button /></Prose>"],
 		fine: [
 			'<input name="period" type="hidden" />',
 			"<h3>Today</h3>",

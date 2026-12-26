@@ -99,8 +99,15 @@ it("opens the full size at the picture people see and comes back to the last one
 	expect(small("The back")).toHaveAttribute("aria-current", "true");
 });
 
+it("offers the full size only with a name for the way in and the way out", () => {
+	const { rerender } = render(<Gallery {...props} labels={{ ...labels, open: "Enlarge" }} />);
+	expect(screen.queryByRole("button", { name: "Enlarge" })).not.toBeInTheDocument();
+	rerender(<Gallery {...props} labels={{ ...labels, close: "Close" }} />);
+	expect(screen.queryByRole("dialog", { hidden: true })).not.toBeInTheDocument();
+});
+
 it("comes back after the Escape key as well", async () => {
-	render(<Gallery {...props} labels={{ ...labels, open: "Enlarge" }} />);
+	render(<Gallery {...props} labels={full} />);
 	await userEvent.click(small("Enlarge"));
 	const dialog = screen.getByRole<HTMLDialogElement>("dialog");
 	swipe(within(dialog).getByRole("list"), 1);

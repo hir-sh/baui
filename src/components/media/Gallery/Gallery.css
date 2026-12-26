@@ -43,8 +43,7 @@
 		}
 
 		&:focus-visible {
-			outline: var(--baui-space-2) solid var(--baui-focus);
-			outline-offset: calc(-1 * var(--baui-space-2));
+			outline-offset: calc(-1 * var(--baui-space-3));
 		}
 
 		&:where([data-fit="contain"]) > img {

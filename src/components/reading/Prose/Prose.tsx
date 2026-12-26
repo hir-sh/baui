@@ -11,6 +11,7 @@ type ProseProps = ComponentPropsWithRef<"div">;
  *
  * @use Text people read: a help article, a post, terms or a changelog.
  * @instead Text for the words of an app.
+ * @instead DataTable for figures people sort, or a table of many columns.
  * @instead List for rows of things to open.
  * @tip Start with a sentence that gives the answer, and break the text with a heading every few paragraphs.
  * @tip Put a TableOfContents beside it in an AsideLayout once it has more than three headings.
