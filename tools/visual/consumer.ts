@@ -29,13 +29,17 @@ const checkTranslation = async (target: Locator, name: string) => {
 
 export const checkConsumer = async (page: Page, name: string, rtl: boolean) => {
 	const target = page.locator("#storybook-root .story-probe").first();
-	const props = await target.evaluate((node) => ({
-		ref: node.hasAttribute("data-story-ref"),
-		native: node.getAttribute("data-consumer") === "native",
-		style: node.style.getPropertyValue("--consumer-probe") === "forwarded",
-		language: node.closest("[lang]")?.getAttribute("lang"),
-		direction: getComputedStyle(node).direction,
-	}));
+	const props = await target.evaluate((node) => {
+		// Chromium lays out a date field by its own language, and a code reads from left to right in every one.
+		const box = node.matches("input[type=date], .baui-code-field > input") ? (node.parentElement ?? node) : node;
+		return {
+			ref: node.hasAttribute("data-story-ref"),
+			native: node.getAttribute("data-consumer") === "native",
+			style: node.style.getPropertyValue("--consumer-probe") === "forwarded",
+			language: node.closest("[lang]")?.getAttribute("lang"),
+			direction: getComputedStyle(box).direction,
+		};
+	});
 	if (![props.ref, props.native, props.style].every(Boolean)) {
 		throw new Error(`${name}: consumer props failed: ${JSON.stringify(props)}`);
 	}

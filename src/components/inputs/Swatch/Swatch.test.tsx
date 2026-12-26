@@ -25,7 +25,8 @@ it("is a native radio named by its color and its addition", async () => {
 	);
 	const smoked = screen.getByRole("radio", { name: /^Smoked oak\s*\+ €40$/u });
 	expect(smoked).toBe(ref.current);
-	expect(smoked.parentElement).toHaveClass("baui-swatch", "wide");
+	expect(smoked).toHaveClass("wide");
+	expect(smoked.parentElement).toHaveClass("baui-swatch", { exact: true });
 	expect(smoked.parentElement).not.toHaveAttribute("data-hide-label");
 	await userEvent.click(screen.getByText("Smoked oak"));
 	expect(screen.getByRole("form")).toHaveFormValues({ wood: "smoked" });
@@ -37,9 +38,14 @@ it("is a native radio named by its color and its addition", async () => {
 it("shows a picture of the material and can hide its name", () => {
 	render(<Swatch label="Linen" src="/linen.webp" style={{ margin: 0 }} hideLabel />);
 	expect(sample()?.getAttribute("style")).toContain("/linen.webp");
-	const swatch = screen.getByRole("radio", { name: "Linen" }).parentElement;
-	expect(swatch).toHaveAttribute("data-hide-label", "true");
+	const swatch = screen.getByRole("radio", { name: "Linen" });
+	expect(swatch.parentElement).toHaveAttribute("data-hide-label", "true");
 	expect(swatch).toHaveStyle({ margin: 0 });
+});
+
+it("takes a picture whose address holds quotes", () => {
+	render(<Swatch label="Dots" src={`data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>`} />);
+	expect(sample()?.getAttribute("style")).toContain(String.raw`xmlns=\"http`);
 });
 
 it("draws no picture for a plain color", () => {

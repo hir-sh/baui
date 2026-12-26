@@ -35,7 +35,7 @@ export const Playground = example(
 			</Panel>
 		);
 	},
-	{ onValueChange: choice("Log", fn()) },
+	{ isDateDisabled: choice("Sundays", sunday), onValueChange: choice("Log", fn()) },
 );
 
 export const Translated = translated(Playground, {

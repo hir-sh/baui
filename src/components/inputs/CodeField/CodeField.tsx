@@ -1,9 +1,8 @@
 import { type ComponentPropsWithRef, type ReactElement, useState } from "react";
 
 import Input from "@/components/forms/Input";
-import { useControlled } from "@/hooks/useControlled";
 import { useField } from "@/hooks/useField";
-import { classes } from "@/shared/classes";
+import { useFieldValue } from "@/hooks/useFieldValue";
 import { chain } from "@/shared/events";
 
 import { selectCell, tidy } from "./code";
@@ -37,8 +36,7 @@ type CodeFieldProps = Omit<
  * @avoid Emptying the field after a wrong code. People often have one digit to correct.
  */
 const CodeField = ({
-	className,
-	defaultValue = "",
+	defaultValue,
 	length = 6,
 	letters = false,
 	onChange,
@@ -47,19 +45,16 @@ const CodeField = ({
 	onSelect,
 	onValueChange,
 	ref,
-	style,
 	value,
 	...props
 }: CodeFieldProps): ReactElement => {
-	const [code, setCode] = useControlled<string>(value, () => defaultValue, onValueChange);
-	const [, attach] = useField(ref, () => {
-		setCode(defaultValue);
-	});
+	const [code, setCode, restore] = useFieldValue({ defaultValue, empty: "", onValueChange, value });
+	const [, attach] = useField(ref, restore);
 	// Where the next character goes. The caret itself is not to see.
 	const [caret, setCaret] = useState(code.length);
 	const next = Math.min(caret, code.length, length - 1);
 	return (
-		<span className={classes("baui-code-field", className)} style={style}>
+		<span className="baui-code-field">
 			<Input
 				autoCapitalize={letters ? "characters" : undefined}
 				autoComplete="one-time-code"

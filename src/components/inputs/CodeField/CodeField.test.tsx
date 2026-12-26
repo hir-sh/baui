@@ -18,8 +18,9 @@ it("is one native text input for a code from a message, drawn as cells", async (
 	expect(field()).toHaveAttribute("pattern", String.raw`\d{6}`);
 	expect(field()).toHaveAttribute("spellcheck", "false");
 	expect(field()).not.toHaveAttribute("autocapitalize");
-	expect(field().parentElement).toHaveClass("baui-code-field", "wide");
-	expect(field().parentElement).toHaveStyle({ margin: 0 });
+	expect(field()).toHaveClass("baui-input", "wide");
+	expect(field()).toHaveStyle({ margin: 0 });
+	expect(field().parentElement).toHaveClass("baui-code-field", { exact: true });
 	expect(cells()).toHaveLength(6);
 	expect(next()).toBe(0);
 	await userEvent.type(field(), "48");

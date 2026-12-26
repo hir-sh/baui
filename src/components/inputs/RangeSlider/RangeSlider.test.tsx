@@ -28,7 +28,7 @@ it("is a group of two native range inputs over the whole scale", () => {
 	expect(screen.getByRole("form")).toHaveFormValues({ from: "0", to: "100" });
 	expect(low()).toHaveAttribute("step", "1");
 	expect(text()).toBe("0 – 100");
-	expect(track()).not.toHaveAttribute("data-crowded");
+	expect(track()).not.toHaveAttribute("data-low-on-top");
 	expect(document.querySelector(".baui-slider-bars")).toBeNull();
 });
 
@@ -65,9 +65,9 @@ it("never lets the two pass each other", () => {
 	render(<RangeSlider aria-label="Price" defaultValue={[40, 60]} labels={labels} />);
 	fireEvent.change(low(), { target: { value: 90 } });
 	expect(text()).toBe("60 – 60");
-	expect(track()).toHaveAttribute("data-crowded", "true");
+	expect(track()).toHaveAttribute("data-low-on-top", "true");
 	fireEvent.change(low(), { target: { value: 50 } });
-	expect(track()).not.toHaveAttribute("data-crowded");
+	expect(track()).not.toHaveAttribute("data-low-on-top");
 	fireEvent.change(high(), { target: { value: 10 } });
 	expect(text()).toBe("50 – 50");
 });

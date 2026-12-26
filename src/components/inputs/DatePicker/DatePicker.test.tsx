@@ -43,6 +43,7 @@ it("is a native date input with a button for its month", () => {
 				ref={ref}
 				className="wide"
 				defaultValue="2027-01-14"
+				dir="rtl"
 				max="2027-03-01"
 				min="2027-01-05"
 				name="day"
@@ -55,8 +56,9 @@ it("is a native date input with a button for its month", () => {
 	expect(field()).toHaveAttribute("min", "2027-01-05");
 	expect(field()).toHaveAttribute("max", "2027-03-01");
 	expect(screen.getByRole("form")).toHaveFormValues({ day: "2027-01-14" });
-	expect(document.querySelector(".baui-date-picker")).toHaveClass("wide");
-	expect(document.querySelector(".baui-date-picker")).toHaveStyle({ margin: 0 });
+	expect(field()).toHaveClass("baui-input", "wide");
+	expect(field()).toHaveStyle({ margin: 0 });
+	expect(document.querySelector(".baui-date-picker")).toHaveAttribute("dir", "rtl");
 	expect(opener()).toBeEnabled();
 	expect(opener()).toHaveAttribute("popovertarget", panel().id);
 	expect(panel()).toHaveAttribute("aria-label", "Open calendar");
@@ -106,6 +108,18 @@ it.each([
 	toggle("open");
 	expect(screen.getByRole("table", hidden)).toHaveAccessibleName(month);
 	expect(screen.getAllByRole("columnheader", hidden)[0]).toHaveAccessibleName("Sunday");
+});
+
+it.each(["0027-01-14", "0099-12-31", "20277-01-14"])("opens this month for %s, a year people mistype", (date) => {
+	render(<DatePicker {...props} value={date} />);
+	toggle("open");
+	expect(screen.getByRole("table", hidden)).toHaveAccessibleName("December 2026");
+});
+
+it("opens the month of the first year with three digits", () => {
+	render(<DatePicker {...props} defaultValue="0100-01-14" />);
+	toggle("open");
+	expect(screen.getByRole("table", hidden)).toHaveAccessibleName(/^January 100/u);
 });
 
 it("follows a controlled date and reports a typed one", () => {

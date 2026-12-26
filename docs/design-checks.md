@@ -200,7 +200,7 @@ Buttons, fields, selects, chips and segment tracks are all 48px tall, so they li
 
 A `Select` in a `Field` is compared with Input. Elsewhere it is compared with the Select reference.
 
-**Family** covers Select, text fields, Textarea, choice rows and the labels that hovering brings up. Some members share fewer traits: pickers and summaries, such as Disclosure's, only the chevron, a combobox and a field with an icon or button all but the padding, and a switch row all but the padding. Checkbox, radio, slider, color, file and image inputs outside a choice row are not compared.
+**Family** covers Select, text fields, Textarea, choice rows and the labels that hovering brings up. Some members share fewer traits: pickers and summaries, such as Disclosure's, only the chevron, a combobox, a number between two buttons and a field with an icon or button all but the padding, and a switch row all but the padding. Checkbox, radio, slider, color, file and image inputs outside a choice row are not compared.
 
 **State** tries the first visible Input, Textarea and Select of each kind, variant and state. It reads outlines on the field itself. One drawn on a wrapper counts as missing, and a second one there goes unseen.
 

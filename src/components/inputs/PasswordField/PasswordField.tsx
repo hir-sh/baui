@@ -5,7 +5,6 @@ import Input from "@/components/forms/Input";
 import Icon from "@/components/foundations/Icon";
 import VisuallyHidden from "@/components/foundations/VisuallyHidden";
 import { useField } from "@/hooks/useField";
-import { classes } from "@/shared/classes";
 import { describedBy } from "@/shared/content";
 import { chain } from "@/shared/events";
 import { check } from "@/shared/glyphs";
@@ -72,13 +71,11 @@ const ruleList = (id: string, password: string, rules: readonly PasswordRule[], 
  * @avoid Asking for the password twice. People can check it with the button.
  */
 const PasswordField = ({
-	className,
 	metLabel,
 	onChange,
 	ref,
 	rules = noRules,
 	showLabel,
-	style,
 	...props
 }: PasswordFieldProps): ReactElement => {
 	const id = useId();
@@ -90,7 +87,7 @@ const PasswordField = ({
 	useHideOnSubmit(input, setShown);
 	const password = String(props.value ?? typed);
 	return (
-		<div className={classes("baui-password-field", className)} style={style}>
+		<div className="baui-password-field" dir={props.dir} lang={props.lang}>
 			<Input
 				autoCapitalize="none"
 				spellCheck={false}

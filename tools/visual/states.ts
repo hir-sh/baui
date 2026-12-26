@@ -76,9 +76,10 @@ const frame = (node: Element) => {
 const ring = (node: Element) => {
 	const style = getComputedStyle(node);
 	const hidden = style.opacity === "0" || style.clipPath !== "none";
-	// The frame around a reply field and its buttons draws the ring of the field.
+	// The frame around a reply field and its buttons draws the ring of the field, and the sample the ring of a swatch.
 	const framed = node.closest(".baui-chat-composer-field:has(> textarea:focus)");
-	const owner = framed ?? (hidden ? node.closest("label") : null) ?? node;
+	const sample = node.closest(".baui-swatch")?.querySelector(".baui-swatch-sample");
+	const owner = framed ?? sample ?? (hidden ? node.closest("label") : null) ?? node;
 	const { outlineColor, outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(owner);
 	const context = document.createElement("canvas").getContext("2d");
 	if (!context) {
@@ -87,7 +88,8 @@ const ring = (node: Element) => {
 	context.fillStyle = outlineColor;
 	context.fillRect(0, 0, 1, 1);
 	// Chromium can report a nonzero width for outline-style: none.
-	const visible = outlineStyle !== "none" && outlineWidth !== "0px" && context.getImageData(0, 0, 1, 1).data[3] !== 0;
+	const alpha = context.getImageData(0, 0, 1, 1).data[3];
+	const visible = [outlineStyle !== "none", outlineWidth !== "0px", alpha !== 0].every(Boolean);
 	return { outlineWidth, outlineColor, outlineOffset, outlineStyle, visible };
 };
 
@@ -95,6 +97,23 @@ interface Checks {
 	issues: string[];
 	manual: string[];
 }
+
+// Between the knobs of a range slider only the track takes the pointer, so go to the knob itself.
+const knobAt = (node: Element) => {
+	if (!(node instanceof HTMLInputElement) || node.type !== "range") {
+		return;
+	}
+	const { height, width } = node.getBoundingClientRect();
+	const [low, high] = [Number(node.min || 0), Number(node.max || 100)];
+	const share = (node.valueAsNumber - low) / (high - low);
+	const way = (getComputedStyle(node).direction === "rtl" ? 1 - share : share) * (width - height);
+	return { x: way + height / 2, y: height / 2 };
+};
+
+const hoverOver = async (hit: Locator) => {
+	const position = await hit.evaluate(knobAt);
+	await hit.hover({ timeout: 2000, ...(position && { position }) });
+};
 
 const pointer = async (target: Locator) =>
 	(await target.evaluate((node) => node.matches(".baui-sr"))) ? target.locator("xpath=ancestor::label[1]") : target;
@@ -115,7 +134,7 @@ const focusCheck = async (target: Locator, hit: Locator, checks: Checks, base: s
 
 const hoverOnly = async (hit: Locator, checks: Checks, base: string) => {
 	const rest = await hit.evaluate(ring);
-	await hit.hover({ timeout: 2000 });
+	await hoverOver(hit);
 	if (!(await hit.evaluate((node) => node.matches(":hover:not(:focus-within)")))) {
 		checks.issues.push(`${base}: Could not isolate hover`);
 	}
@@ -159,7 +178,7 @@ const compare = async (target: Locator, base: string, limit: number, checks: Che
 		page.screenshot({ path: `${base}-${state}.png`, clip, animations: "disabled", caret: "hide" });
 	const focus = await save("focus");
 	const outline = await target.evaluate(ring);
-	await hit.hover({ timeout: 2000 });
+	await hoverOver(hit);
 	const combined = await focusCheck(target, hit, checks, base);
 	const both = await save("both");
 	await park(page);

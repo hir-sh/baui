@@ -5,10 +5,9 @@ import Calendar from "@/components/data/Calendar";
 import Popover from "@/components/feedback/Popover";
 import Input from "@/components/forms/Input";
 import Icon from "@/components/foundations/Icon";
-import { useControlled } from "@/hooks/useControlled";
 import { enter, useField } from "@/hooks/useField";
+import { useFieldValue } from "@/hooks/useFieldValue";
 import { dayOf, deviceTime } from "@/shared/calendar/dates";
-import { classes } from "@/shared/classes";
 import { chain } from "@/shared/events";
 
 interface DatePickerLabels {
@@ -44,8 +43,8 @@ type DatePickerProps = Omit<
 	weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
 };
 
-// Years beyond 9999 have no month to show. People reach one by typing a digit too many.
-const plain = /^\d{4}-/u;
+// Years below 100 and beyond 9999 have no month to show. People reach them by typing 27 for 2027 or a digit too many.
+const plain = /^(?!00)\d{4}-/u;
 
 // The middle one of the three. Dates in this form sort like text.
 const within = (day: string, min = "", max = "9999") => [min, day, max].toSorted().slice(1, 2).join("");
@@ -113,24 +112,20 @@ const useMonth = ({ date, id, input, labels, max, min, ...calendar }: MonthProps
  * @avoid Relying on `isDateDisabled` alone. People can type any date, so check it when the form goes off.
  */
 const DatePicker = ({
-	className,
-	defaultValue = "",
+	defaultValue,
 	isDateDisabled,
 	labels,
 	lang,
 	onChange,
 	onValueChange,
 	ref,
-	style,
 	value,
 	weekStartsOn = 1,
 	...props
 }: DatePickerProps): ReactElement => {
 	const id = useId();
-	const [date, setDate] = useControlled<string>(value, () => defaultValue, onValueChange);
-	const [input, attach] = useField(ref, () => {
-		setDate(defaultValue);
-	});
+	const [date, setDate, restore] = useFieldValue({ defaultValue, empty: "", onValueChange, value });
+	const [input, attach] = useField(ref, restore);
 	const { disabled = false, max, min, readOnly = false } = props;
 	const month = useMonth({
 		date,
@@ -151,11 +146,12 @@ const DatePicker = ({
 		</IconButton>
 	);
 	return (
-		<div className={classes("baui-date-picker", className)} style={style}>
+		<div className="baui-date-picker" dir={props.dir} lang={lang}>
 			<Input
 				{...props}
 				ref={attach}
 				end={opener}
+				lang={lang}
 				type="date"
 				value={date}
 				onChange={chain((event) => {

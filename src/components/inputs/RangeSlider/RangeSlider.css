@@ -13,8 +13,8 @@
 	}
 }
 
-/* Where both knobs meet near the end, the lower one lies on top, or nobody could move it back. */
-.baui-slider-track[data-crowded] > input:first-of-type {
+/* Past the middle the lower knob lies on top. If both met near the end below the upper one, nobody could move it back. */
+.baui-slider-track[data-low-on-top] > input:first-of-type {
 	z-index: 2;
 }
 
@@ -32,8 +32,7 @@
 	& > span {
 		min-block-size: var(--baui-space-2);
 		background: var(--baui-track);
-		border-start-start-radius: var(--baui-space-4);
-		border-start-end-radius: var(--baui-space-4);
+		border-radius: var(--baui-space-2);
 
 		&[data-in] {
 			background: var(--baui-primary);

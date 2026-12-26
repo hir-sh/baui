@@ -175,7 +175,7 @@ test("one period changes every number of the report and the file", async ({ colo
 	await openStarter(page, "Report", colorScheme);
 	const file = page.getByRole("link", { name: "Save as a file" });
 	const read = async () => {
-		const [total = ""] = await page.locator(".baui-metric dd").allInnerTexts();
+		const total = await page.locator(".baui-metric dd", { hasText: "€" }).first().innerText();
 		const sales = await page.getByRole("table", { name: "Products" }).locator("tbody tr").allInnerTexts();
 		const amounts = sales.map((row) => Number(/€([\d,]+)/u.exec(row)?.[1]?.replace(",", "")));
 		return { total, rows: amounts.reduce((sum, amount) => sum + amount, 0), href: await file.getAttribute("href") };

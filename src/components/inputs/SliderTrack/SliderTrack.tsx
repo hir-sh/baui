@@ -34,7 +34,7 @@ export interface SliderKnob {
 	share: number;
 }
 
-type SliderTrackProps = Omit<ComponentPropsWithRef<"span">, "children"> &
+type SliderTrackProps = Omit<ComponentPropsWithRef<"span">, "children" | "className" | "style"> &
 	Pick<SliderScale, "hideValue" | "marks"> & {
 		/** Where the filled part starts and ends, from 0 to 1. */
 		filled: readonly [from: number, to: number];

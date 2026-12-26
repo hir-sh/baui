@@ -1,8 +1,8 @@
 import { type ComponentPropsWithRef, type MouseEvent, type ReactElement, useState } from "react";
 
 import SliderTrack, { type SliderKnob, type SliderScale } from "@/components/inputs/SliderTrack";
-import { useControlled } from "@/hooks/useControlled";
 import { enter } from "@/hooks/useField";
+import { useFieldValue } from "@/hooks/useFieldValue";
 import { useFormReset } from "@/hooks/useFormReset";
 import { classes } from "@/shared/classes";
 import { groupRole } from "@/shared/content";
@@ -132,12 +132,14 @@ const RangeSlider = ({
 	...props
 }: RangeSliderProps): ReactElement => {
 	const scale = scaleOf({ max, min, step });
-	const initial: SliderRange = defaultValue ?? [scale.min, scale.max];
-	const [chosen, setRange] = useControlled<SliderRange>(value, () => initial, onValueChange);
-	const [input, setInput] = useState<HTMLInputElement | null>(null);
-	useFormReset(input, () => {
-		setRange(initial);
+	const [chosen, setRange, restore] = useFieldValue<SliderRange>({
+		defaultValue,
+		empty: [scale.min, scale.max],
+		onValueChange,
+		value,
 	});
+	const [input, setInput] = useState<HTMLInputElement | null>(null);
+	useFormReset(input, restore);
 	const range: SliderRange = [onStep({ ...scale, value: chosen[0] }), onStep({ ...scale, value: chosen[1] })];
 	const [low, high] = range;
 	const shares: SliderRange = [shareOf({ ...scale, value: low }), shareOf({ ...scale, value: high })];
@@ -149,7 +151,7 @@ const RangeSlider = ({
 		>
 			<SliderTrack
 				{...{ hideValue, marks, max: scale.max, min: scale.min }}
-				data-crowded={shares[0] > 0.5 || undefined}
+				data-low-on-top={shares[0] > 0.5 || undefined}
 				filled={shares}
 				knobs={thumbs({ ...scale, attach: setInput, labels, names, range, setRange, text }, shares)}
 				scene={distribution && bars(distribution, shares)}

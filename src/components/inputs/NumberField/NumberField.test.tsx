@@ -20,16 +20,18 @@ it("is a native number input between two buttons outside the tab order", async (
 				aria-label="Pieces"
 				className="wide"
 				defaultValue={2}
+				lang="de"
 				name="pieces"
-				style={{ width: "128px" }}
+				style={{ margin: 0 }}
 			/>
 		</form>,
 	);
 	expect(field()).toBe(ref.current);
 	expect(field()).toHaveAttribute("inputmode", "numeric");
 	expect(screen.getByRole("form")).toHaveFormValues({ pieces: 2 });
-	expect(field().parentElement).toHaveClass("baui-number-field", "wide");
-	expect(field().parentElement).toHaveStyle({ width: "128px" });
+	expect(field()).toHaveClass("baui-input", "wide");
+	expect(field()).toHaveStyle({ margin: 0 });
+	expect(field().parentElement).toHaveAttribute("lang", "de");
 	expect(field().parentElement).not.toHaveAttribute("data-full-width");
 	await userEvent.tab();
 	expect(field()).toHaveFocus();
@@ -98,6 +100,21 @@ it("is empty without a number and tells so when people clear it", async () => {
 	await userEvent.clear(field());
 	expect(onValueChange).toHaveBeenLastCalledWith(null);
 	expect(field()).toHaveValue(null);
+});
+
+it.each([
+	{ defaultValue: 4, max: 5, min: 0, step: 2 },
+	{ defaultValue: 0.3, max: 0.35, min: 0, step: 0.1 },
+	{ defaultValue: 5, max: 5 },
+])("stops at the last step of %o", async (range) => {
+	const onValueChange = vi.fn();
+	render(<NumberField {...labels} {...range} aria-label="Pieces" onValueChange={onValueChange} />);
+	expect(more()).toHaveAttribute("aria-disabled", "true");
+	await userEvent.click(more());
+	expect(onValueChange).not.toHaveBeenCalled();
+	await userEvent.click(fewer());
+	expect(onValueChange).toHaveBeenCalledOnce();
+	expect(more()).not.toHaveAttribute("aria-disabled");
 });
 
 it("follows a controlled number and an empty one", async () => {
