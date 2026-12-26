@@ -32,8 +32,8 @@ it("is a native password input whose button shows the text", async () => {
 	expect(field()).toHaveAttribute("spellcheck", "false");
 	expect(field()).toHaveAttribute("autocapitalize", "none");
 	expect(field()).not.toHaveAttribute("aria-describedby");
-	expect(document.querySelector(".baui-password-field")).toHaveClass("wide");
-	expect(document.querySelector(".baui-password-field")).toHaveStyle({ maxWidth: "320px" });
+	expect(field()).toHaveClass("baui-input", "wide");
+	expect(field()).toHaveStyle({ maxWidth: "320px" });
 	expect(screen.queryByRole("list")).toBeNull();
 	const strokes = show().querySelectorAll("path").length;
 	await userEvent.click(show());

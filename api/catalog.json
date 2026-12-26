@@ -3049,7 +3049,7 @@
 				"tips": ["Check the code in `onComplete`, and offer to send a new one right below."],
 				"avoid": ["Emptying the field after a wrong code. People often have one digit to correct."]
 			},
-			"signature": "({ className, defaultValue, length, letters, onChange, onClick, onComplete, onSelect, onValueChange, ref, style, value, ...props }: CodeFieldProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ defaultValue, length, letters, onChange, onClick, onComplete, onSelect, onValueChange, ref, value, ...props }: CodeFieldProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "length",
@@ -5452,7 +5452,7 @@
 					"Relying on `isDateDisabled` alone. People can type any date, so check it when the form goes off."
 				]
 			},
-			"signature": "({ className, defaultValue, isDateDisabled, labels, lang, onChange, onValueChange, ref, style, value, weekStartsOn, ...props }: DatePickerProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ defaultValue, isDateDisabled, labels, lang, onChange, onValueChange, ref, value, weekStartsOn, ...props }: DatePickerProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "lang",
@@ -8597,7 +8597,7 @@
 				"tips": ["Set `min` and `max`, so the buttons stop where the order does."],
 				"avoid": ["A number nobody counts with, such as a postal code or a card number."]
 			},
-			"signature": "({ className, decreaseLabel, defaultValue, fullWidth, increaseLabel, onChange, onValueChange, ref, style, value, ...props }: NumberFieldProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ decreaseLabel, defaultValue, fullWidth, increaseLabel, onChange, onValueChange, ref, value, ...props }: NumberFieldProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "decreaseLabel",
@@ -9024,7 +9024,7 @@
 				],
 				"avoid": ["Asking for the password twice. People can check it with the button."]
 			},
-			"signature": "({ className, metLabel, onChange, ref, rules, showLabel, style, ...props }: PasswordFieldProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ metLabel, onChange, ref, rules, showLabel, ...props }: PasswordFieldProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "showLabel",
@@ -10818,7 +10818,7 @@
 		{
 			"name": "Slider",
 			"runtime": true,
-			"description": "A native range input with its value above the track. Props and ref reach the input, className and style the element\naround it.",
+			"description": "A native range input with its value above the track. Props and ref reach the input.",
 			"usage": {
 				"use": "A number people try out, where near enough is good enough, such as a monthly goal, a budget or a volume.",
 				"instead": [
@@ -10841,7 +10841,7 @@
 				],
 				"avoid": ["A number people know exactly, such as an age. Typing it is faster."]
 			},
-			"signature": "({ className, defaultValue, formatValue, hideValue, marks, max, min, onChange, onValueChange, ref, step, style, value, ...props }: SliderProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ defaultValue, formatValue, hideValue, marks, max, min, onChange, onValueChange, ref, step, value, ...props }: SliderProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "min",
@@ -11867,7 +11867,7 @@
 					"`hideLabel` without the chosen name in words nearby. Many people cannot tell two greens apart."
 				]
 			},
-			"signature": "({ className, color, detail, hideLabel, label, src, style, ...props }: SwatchProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ color, detail, hideLabel, label, src, ...props }: SwatchProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "label",

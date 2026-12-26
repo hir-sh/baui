@@ -33,9 +33,8 @@ it("is a native range input that shows its value above the track", () => {
 	expect(slider()).toHaveAttribute("aria-valuetext", "€250");
 	expect(screen.getByRole("form")).toHaveFormValues({ goal: "250" });
 	expect(screen.getByText("€250")).toHaveAttribute("aria-hidden", "true");
-	const around = document.querySelector(".baui-slider");
-	expect(around).toHaveClass("wide");
-	expect(around).toHaveStyle({ maxWidth: "320px" });
+	expect(slider()).toHaveClass("wide");
+	expect(slider()).toHaveStyle({ maxWidth: "320px" });
 	expect(document.querySelector<HTMLElement>(".baui-slider-track")?.style.getPropertyValue("--baui-slider-to")).toBe(
 		"0.25",
 	);

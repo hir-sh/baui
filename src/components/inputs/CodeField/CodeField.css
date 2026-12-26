@@ -1,21 +1,21 @@
-/* The input lies over its cells with clear text. The cells take the look of the other fields. Codes run from left to
+/* The input lies clear over its cells. The cells take the look of the other fields. Codes run from left to
    right in every language. */
 .baui-code-field {
 	position: relative;
 	display: inline-grid;
 	max-inline-size: 100%;
-	direction: ltr;
 
 	& > :where([aria-hidden]) {
 		display: grid;
 		grid-auto-columns: minmax(0, var(--baui-target));
 		grid-auto-flow: column;
 		gap: clamp(var(--baui-space-4), 2%, var(--baui-space-8));
+		direction: ltr;
 
 		& > span {
 			display: grid;
 			place-items: center;
-			block-size: calc(var(--baui-target) + var(--baui-space-8));
+			block-size: var(--baui-target);
 			font-size: var(--baui-text-heading);
 			font-weight: var(--baui-weight-600);
 			font-variant-numeric: tabular-nums;
@@ -32,6 +32,12 @@
 	&:focus-within [data-next] {
 		outline-style: solid;
 		background: var(--baui-focus-fill);
+	}
+
+	@media (hover: hover) {
+		&:hover:where(:not(:has(:disabled))) [data-next] {
+			outline-style: solid;
+		}
 	}
 
 	&:where(:has([aria-invalid="true"], :user-invalid:not(:focus))) > span > span {
@@ -56,23 +62,16 @@
 	}
 }
 
+.baui-code-field > .baui-input {
+	direction: ltr;
+}
+
 @media not (scripting: none) {
-	.baui-code-field > .baui-input:is(*, :focus) {
+	.baui-code-field > .baui-input {
 		position: absolute;
 		inset: 0;
 		z-index: 1;
-		block-size: 100%;
-		color: transparent;
-		caret-color: transparent;
-		outline-color: transparent;
-		forced-color-adjust: none;
-		background: transparent;
-		border-color: transparent;
-
-		&::selection {
-			color: transparent;
-			background: transparent;
-		}
+		opacity: 0;
 	}
 }
 

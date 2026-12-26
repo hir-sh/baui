@@ -3,10 +3,10 @@ import { type ComponentPropsWithRef, type ReactElement } from "react";
 import IconButton from "@/components/actions/IconButton";
 import Input from "@/components/forms/Input";
 import Icon from "@/components/foundations/Icon";
-import { useControlled } from "@/hooks/useControlled";
 import { enter, useField } from "@/hooks/useField";
-import { classes } from "@/shared/classes";
+import { useFieldValue } from "@/hooks/useFieldValue";
 import { chain } from "@/shared/events";
+import { onStep } from "@/shared/reading";
 
 type NumberFieldProps = Omit<
 	ComponentPropsWithRef<"input">,
@@ -65,10 +65,16 @@ const step = ({ disabled, input, label, last, toward }: StepProps) => (
 	</IconButton>
 );
 
+type Limits = Pick<NumberFieldProps, "max" | "min" | "step">;
+
+// The browser counts its steps from the lowest number, so the highest one may lie between two of them.
+const highest = ({ max = Infinity, min = -Infinity, step: by = 1 }: Limits) =>
+	Number.isFinite(max - min) ? onStep({ max, min, step: by, value: max }) : max;
+
 // Past the lowest or highest number the button stops. An empty field stops neither.
-const ends = (at: number | null, { max = Infinity, min = -Infinity }: Pick<NumberFieldProps, "max" | "min">) => ({
-	down: at !== null && at <= min,
-	up: at !== null && at >= max,
+const ends = (at: number | null, limits: Limits) => ({
+	down: at !== null && at <= (limits.min ?? -Infinity),
+	up: at !== null && at >= highest(limits),
 });
 
 /**
@@ -81,7 +87,6 @@ const ends = (at: number | null, { max = Infinity, min = -Infinity }: Pick<Numbe
  * @avoid A number nobody counts with, such as a postal code or a card number.
  */
 const NumberField = ({
-	className,
 	decreaseLabel,
 	defaultValue,
 	fullWidth = false,
@@ -89,24 +94,22 @@ const NumberField = ({
 	onChange,
 	onValueChange,
 	ref,
-	style,
 	value,
 	...props
 }: NumberFieldProps): ReactElement => {
-	const [current, setCurrent] = useControlled<number | null>(value, () => defaultValue ?? null, onValueChange);
-	const [input, attach] = useField(ref, () => {
-		setCurrent(defaultValue ?? null);
+	const [current, setCurrent, restore] = useFieldValue<number | null>({
+		defaultValue,
+		empty: null,
+		onValueChange,
+		value,
 	});
+	const [input, attach] = useField(ref, restore);
 	// useControlled takes null for a missing prop, but here it means an empty field.
 	const shown = value === null ? null : current;
 	const last = ends(shown, props);
 	const shared = { disabled: Boolean(props.disabled) || Boolean(props.readOnly), input };
 	return (
-		<span
-			className={classes("baui-number-field", className)}
-			data-full-width={fullWidth || undefined}
-			style={style}
-		>
+		<span className="baui-number-field" data-full-width={fullWidth || undefined} dir={props.dir} lang={props.lang}>
 			{step({ ...shared, label: decreaseLabel, last: last.down, toward: "stepDown" })}
 			<Input
 				inputMode="numeric"

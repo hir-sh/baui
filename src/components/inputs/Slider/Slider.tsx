@@ -1,9 +1,8 @@
 import { type ComponentPropsWithRef, type ReactElement } from "react";
 
 import SliderTrack, { type SliderScale } from "@/components/inputs/SliderTrack";
-import { useControlled } from "@/hooks/useControlled";
 import { useField } from "@/hooks/useField";
-import { classes } from "@/shared/classes";
+import { useFieldValue } from "@/hooks/useFieldValue";
 import { chain } from "@/shared/events";
 import { onStep, shareOf } from "@/shared/reading";
 
@@ -20,8 +19,7 @@ type SliderProps = Native &
 	};
 
 /**
- * A native range input with its value above the track. Props and ref reach the input, className and style the element
- * around it.
+ * A native range input with its value above the track. Props and ref reach the input.
  *
  * @use A number people try out, where near enough is good enough, such as a monthly goal, a budget or a volume.
  * @instead RangeSlider for a lowest and a highest value.
@@ -32,7 +30,6 @@ type SliderProps = Native &
  * @avoid A number people know exactly, such as an age. Typing it is faster.
  */
 const Slider = ({
-	className,
 	defaultValue,
 	formatValue = String,
 	hideValue,
@@ -43,14 +40,11 @@ const Slider = ({
 	onValueChange,
 	ref,
 	step = 1,
-	style,
 	value,
 	...props
 }: SliderProps): ReactElement => {
-	const [chosen, setChosen] = useControlled<number>(value, () => defaultValue ?? min, onValueChange);
-	const [, attach] = useField(ref, () => {
-		setChosen(defaultValue ?? min);
-	});
+	const [chosen, setChosen, restore] = useFieldValue({ defaultValue, empty: min, onValueChange, value });
+	const [, attach] = useField(ref, restore);
 	const current = onStep({ max, min, step, value: chosen });
 	const share = shareOf({ max, min, value: current });
 	const input = (
@@ -69,7 +63,7 @@ const Slider = ({
 		/>
 	);
 	return (
-		<span className={classes("baui-slider", className)} style={style}>
+		<span className="baui-slider" dir={props.dir} lang={props.lang}>
 			<SliderTrack
 				{...{ hideValue, marks, max, min }}
 				filled={[0, share]}

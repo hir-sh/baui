@@ -1,6 +1,5 @@
 import type { ComponentPropsWithRef, CSSProperties, ReactElement, ReactNode } from "react";
 
-import { classes } from "@/shared/classes";
 import { filled } from "@/shared/content";
 
 type SwatchProps = Omit<ComponentPropsWithRef<"input">, "children" | "color" | "src" | "type"> & {
@@ -26,22 +25,13 @@ type SwatchProps = Omit<ComponentPropsWithRef<"input">, "children" | "color" | "
  * @tip Keep a sold out one in the row with `disabled`, so people see that it exists.
  * @avoid `hideLabel` without the chosen name in words nearby. Many people cannot tell two greens apart.
  */
-const Swatch = ({
-	className,
-	color,
-	detail,
-	hideLabel = false,
-	label,
-	src,
-	style,
-	...props
-}: SwatchProps): ReactElement => {
+const Swatch = ({ color, detail, hideLabel = false, label, src, ...props }: SwatchProps): ReactElement => {
 	const look: CSSProperties = {
 		backgroundColor: color,
-		backgroundImage: src === undefined ? undefined : `url("${src}")`,
+		backgroundImage: src === undefined ? undefined : `url(${JSON.stringify(src)})`,
 	};
 	return (
-		<label className={classes("baui-swatch", className)} data-hide-label={hideLabel || undefined} style={style}>
+		<label className="baui-swatch" data-hide-label={hideLabel || undefined} dir={props.dir} lang={props.lang}>
 			<input {...props} type="radio" />
 			<span aria-hidden="true" className="baui-swatch-sample" style={look} />
 			<span className="baui-swatch-text">

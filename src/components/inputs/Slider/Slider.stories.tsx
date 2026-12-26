@@ -24,7 +24,7 @@ export const Playground = example(
 						<Slider
 							{...props}
 							{...control}
-							formatValue={(value) => money.format(value)}
+							formatValue={props.formatValue ?? ((value) => money.format(value))}
 							marks={scale.map((value) => ({ value, label: money.format(value) }))}
 						/>
 					)}
@@ -32,7 +32,7 @@ export const Playground = example(
 			</Panel>
 		);
 	},
-	{ onValueChange: choice("Log", fn()) },
+	{ formatValue: choice("Plain", String), onValueChange: choice("Log", fn()) },
 );
 
 export const Translated = translated(Playground, { lang: "ar-EG" });

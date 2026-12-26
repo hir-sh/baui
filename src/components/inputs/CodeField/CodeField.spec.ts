@@ -51,7 +51,7 @@ test("six cells fit the smallest phone with large text", async ({ colorScheme, p
 		document.documentElement.style.fontSize = "200%";
 	});
 	await expect(page.locator("[aria-hidden] > span").last()).toBeInViewport({ ratio: 1 });
-	await expect(page.getByRole("textbox"), "Only the cells show the code").toHaveCSS("color", "rgba(0, 0, 0, 0)");
+	await expect(page.getByRole("textbox"), "Only the cells show the code").toHaveCSS("opacity", "0");
 });
 
 test("a plain field takes the code without scripts", async ({ colorScheme, noScripts, page }) => {
@@ -61,7 +61,7 @@ test("a plain field takes the code without scripts", async ({ colorScheme, noScr
 	await expect(noScripts.locator("[aria-hidden]")).toBeHidden();
 	const field = noScripts.getByRole("textbox", { name: "Code" });
 	await field.fill("482913");
-	await expect(field).not.toHaveCSS("color", "rgba(0, 0, 0, 0)");
+	await expect(field).toHaveCSS("opacity", "1");
 	expect(await field.evaluate((input: HTMLInputElement) => input.validity.valid)).toBe(true);
 	await checkState(page);
 });

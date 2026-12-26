@@ -11,6 +11,8 @@ export default { title: "Inputs/RangeSlider", component: RangeSlider };
 const moneyIn = (lang: string) =>
 	new Intl.NumberFormat(lang, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
+const words = (from: string, to: string) => `${from} up to ${to}`;
+
 export const Playground = example(
 	"RangeSlider",
 	{
@@ -31,7 +33,7 @@ export const Playground = example(
 				<FieldGroup label={arabic ? "السعر كل شهر" : "Price per month"}>
 					<RangeSlider
 						{...props}
-						formatValue={(value) => money.format(value)}
+						formatValue={props.formatValue ?? ((value) => money.format(value))}
 						marks={[
 							{ value: 0, label: money.format(0) },
 							{
@@ -44,7 +46,7 @@ export const Playground = example(
 			</Panel>
 		);
 	},
-	{ onValueChange: choice("Log", fn()) },
+	{ formatValue: choice("Plain", String), onValueChange: choice("Log", fn()), formatRange: choice("Words", words) },
 );
 
 export const Translated = translated(Playground, { lang: "ar-EG", labels: ["أقل سعر", "أعلى سعر"] });

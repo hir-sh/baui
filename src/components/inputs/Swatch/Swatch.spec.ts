@@ -32,7 +32,9 @@ test("presses and arrow keys choose a swatch, with or without scripts", async ({
 		await current.getByRole("radio", { name: "Natural oak" }).focus();
 		await expect(sample(/Natural/u)).toHaveCSS("outline-style", "solid");
 		const plain = await sample(/Smoked/u).evaluate((element) => getComputedStyle(element).boxShadow);
+		const chosen = await sample(/Natural/u).evaluate((element) => getComputedStyle(element).boxShadow);
 		await activate(swatch(/Smoked/u), hasTouch);
+		await expect(sample(/Smoked/u), "Also under the pointer").toHaveCSS("box-shadow", chosen);
 		await expect(current.getByRole("radio", { name: /Smoked oak/u })).toBeChecked();
 		await current.mouse.move(0, 0);
 		await expect(sample(/Smoked/u)).not.toHaveCSS("box-shadow", plain);

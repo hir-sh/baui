@@ -18,6 +18,7 @@
 	& > input {
 		position: absolute;
 		inset: 0;
+		z-index: 1;
 		inline-size: 100%;
 		block-size: 100%;
 		margin: 0;
@@ -68,7 +69,7 @@
 	}
 
 	@media (hover: hover) {
-		input:enabled:hover + & {
+		input:where(:enabled:not(:checked)):hover + & {
 			box-shadow: 0 0 0 var(--baui-space-2) var(--baui-edge);
 		}
 	}

@@ -21,7 +21,7 @@ const families: readonly { family: string; selector: string; traits: readonly Tr
 	{
 		family: "field",
 		selector:
-			":is(input.baui-input, textarea.baui-textarea):not([role=combobox], .baui-input-group *, [type=range], [type=color], [type=file], [type=checkbox], [type=radio], [type=image])",
+			":is(input.baui-input, textarea.baui-textarea):not([role=combobox], .baui-input-group *, .baui-number-field *, [type=range], [type=color], [type=file], [type=checkbox], [type=radio], [type=image])",
 		traits: shape,
 	},
 	// You type in a combobox, so it has a text field's shape, and a select in a Field looks like the fields around it.
@@ -29,7 +29,7 @@ const families: readonly { family: string; selector: string; traits: readonly Tr
 	{
 		family: "field",
 		selector:
-			"input.baui-input:is([role=combobox], .baui-input-group *), .baui-field select.baui-select:not([multiple], .baui-picker *)",
+			"input.baui-input:is([role=combobox], .baui-input-group *, .baui-number-field *), .baui-field select.baui-select:not([multiple], .baui-picker *)",
 		traits: ["radius", "height", "centering"],
 	},
 	{
