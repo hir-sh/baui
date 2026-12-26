@@ -19,6 +19,7 @@ export default {
 			"tools/architecture/chevrons.ts",
 			"tools/visual/{behavior,corners,families,references,spacing,tints}.ts",
 			"tools/catalog/{examples,init,kit,lookup,mcp}.js",
+			"tools/catalog/check/*.js",
 			"tools/ci/shard.ts",
 			"tools/docs/{examples,readme}.ts",
 		],

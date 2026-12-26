@@ -77,7 +77,8 @@ The choices that decide most about how a page feels:
 ## Finish
 
 1. Run the build until it passes.
-2. Go through [the review list](references/review.md) and fix what it finds.
-3. If you can take screenshots, look at 1440 and 390 px and compare with the recipe.
+2. Run `npx --no-install baui-catalog check` and fix what it lists. It finds what the build cannot: a button that does nothing, a table that scrolls on a phone, a row of tiles with a hole. What it asks you to look at again may stay if you have a reason.
+3. Go through [the review list](references/review.md) and fix what it finds.
+4. If you can take screenshots, look at 1440 and 390 px and compare with the recipe.
 
 [Design rules](references/design.md) has the details: how to lay out each kind of page, charts, tables, forms, states, languages and accessibility. Read the part about the page you build.

@@ -2,7 +2,7 @@
 import { expect, it } from "vitest";
 
 import { addedDependencies, analyzeSource } from "../../tools/agents/metrics.ts";
-import { isTaskResult, table, type TaskResult } from "../../tools/agents/report.ts";
+import { isTaskResult, rulesToFix, table, type TaskResult } from "../../tools/agents/report.ts";
 import { agentArguments, summarizeTranscript } from "../../tools/agents/transcript.ts";
 
 const app = `import "@hir-sh/baui/styles.css";
@@ -206,18 +206,31 @@ it("renders one Markdown row per run", () => {
 		result({
 			build: { ok: false, bundled: true, typeErrors: 2, errors: [] },
 			shots: [],
+			check: ["no-font", "no-variant"],
 			judge: { total: 24, scores: {} },
 		}),
+		result({ check: [] }),
 	]).split("\n");
 	expect(rows[0]).toBe(
-		"| Run | Turns | Input tokens | Uncached | Output | Cost | Build | Axe nodes | Overflow px | BAUI share | Components | CSS lines | Inline styles | Colors | Rubric /35 |",
+		"| Run | Turns | Input tokens | Uncached | Output | Cost | Build | Axe nodes | Overflow px | BAUI share | Components | CSS lines | Inline styles | Colors | To fix | Rubric /35 |",
 	);
 	expect(rows[1]).toMatch(/^\| --- \|( --- \|)+$/u);
-	expect(rows[2]).toBe("| kit / orders | 9 | 167k | 32k | 8k | $0.00 | pass | 7 | 3 | 0.00 | 0 | 0 | 0 | 0 | – |");
-	expect(rows[3]).toBe(
-		"| kit / orders | 9 | 167k | 32k | 8k | $0.00 | fail (2 TS) | 0 | 0 | 0.00 | 0 | 0 | 0 | 0 | 24 |",
+	expect(rows[2]).toBe(
+		"| kit / orders | 9 | 167k | 32k | 8k | $0.00 | pass | 7 | 3 | 0.00 | 0 | 0 | 0 | 0 | – | – |",
 	);
-	expect(rows).toHaveLength(4);
+	expect(rows[3]).toBe(
+		"| kit / orders | 9 | 167k | 32k | 8k | $0.00 | fail (2 TS) | 0 | 0 | 0.00 | 0 | 0 | 0 | 0 | no-font, no-variant | 24 |",
+	);
+	expect(rows[4]).toContain("| 0 | none | – |");
+	expect(rows).toHaveLength(5);
+});
+
+it("leaves out the rules that only ask to look again", () => {
+	const found = [
+		{ look: false, name: "no-font" },
+		{ look: true, name: "two-titles" },
+	];
+	expect(rulesToFix(found)).toEqual(["no-font"]);
 });
 
 it("recognizes stored results", () => {

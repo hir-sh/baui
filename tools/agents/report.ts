@@ -9,6 +9,8 @@ export interface TaskResult {
 	shots: { viewport: string; overflow: number; errors: string[]; axe: { id: string; nodes: number }[] }[];
 	source: SourceSummary;
 	addedDependencies: string[];
+	/** The rules of `baui-catalog check` that the finished page breaks, without those that only ask to look again. */
+	check?: string[];
 	judge?: { total: number; scores: Record<string, { score: number; evidence: string }> };
 }
 
@@ -16,6 +18,10 @@ export const isTaskResult = (value: unknown): value is TaskResult =>
 	typeof value === "object" &&
 	value !== null &&
 	["agent", "build", "shots", "source"].every((key) => typeof Reflect.get(value, key) === "object");
+
+/** What the command counts as "to fix". */
+export const rulesToFix = (found: readonly { look: boolean; name: string }[]) =>
+	found.filter(({ look }) => !look).map(({ name }) => name);
 
 const thousands = (value: number) => `${String(Math.round(value / 1000))}k`;
 
@@ -39,6 +45,7 @@ const columns: [string, (result: TaskResult) => string][] = [
 	["CSS lines", (result) => String(result.source.cssLines)],
 	["Inline styles", (result) => String(result.source.inlineStyles)],
 	["Colors", (result) => String(result.source.colorLiterals)],
+	["To fix", (result) => (result.check === undefined ? "–" : result.check.join(", ") || "none")],
 	["Rubric /35", (result) => (result.judge === undefined ? "–" : String(result.judge.total))],
 ];
 

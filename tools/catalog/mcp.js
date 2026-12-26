@@ -1,6 +1,8 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import process from "node:process";
 
+import { check, formatCheck } from "./check/index.js";
 import { formatComponent, formatIndex, readRecipes, recipeNames } from "./kit.js";
 import { lookup, missing } from "./lookup.js";
 
@@ -22,7 +24,7 @@ const tools = [
 	{
 		name: "baui_components",
 		description:
-			"Without a name, list every BAUI component by category and say when to use it. With a name, show when to use that component, what to use instead, its props and an example.",
+			"Without a name, list every BAUI component by category and say when to use it. With a name, show when to use that component, what to use instead, what to avoid, its props and an example.",
 		inputSchema: { type: "object", properties: { name: { type: "string" } }, additionalProperties: false },
 		annotations: readOnly,
 	},
@@ -39,6 +41,13 @@ const tools = [
 		annotations: readOnly,
 	},
 	{
+		name: "baui_check",
+		description:
+			"Read the finished pages of this project and list what does not fit the guide: buttons without a variant, styling of your own, tables that scroll on phones, rows of a Bento with a hole. Run it before you say a page is done. Without a path it reads the whole project.",
+		inputSchema: { type: "object", properties: { path: { type: "string" } }, additionalProperties: false },
+		annotations: readOnly,
+	},
+	{
 		name: "baui_catalog",
 		description:
 			"List BAUI exports, search by keyword or read a component as JSON. Pass a property for its type and nested fields, or * for all native props.",
@@ -52,7 +61,7 @@ const tools = [
 ];
 
 const instructions = (name) =>
-	`Build UI in this project with ${name} (BAUI) in its Forma style. Before writing UI, read baui_guide once. Use baui_components for the index or one component and start pages from baui_recipe. Compose components instead of writing layout CSS or colors.`;
+	`Build UI in this project with ${name} (BAUI) in its Forma style. Before writing UI, read baui_guide once. Use baui_components for the index or one component and start pages from baui_recipe. Compose components instead of writing layout CSS or colors. Run baui_check before you finish.`;
 
 const error = (code, message) => ({ error: { code, message } });
 const text = (value, isError = false) => ({ result: { content: [{ type: "text", text: value }], isError } });
@@ -72,11 +81,19 @@ const catalog = (kit, args) => {
 	return text(JSON.stringify(data), missing(data));
 };
 
+const inspect = (kit, { path }) => {
+	if (path !== undefined && !existsSync(path)) {
+		return text(`No file or folder named ${path}.`, true);
+	}
+	return text(formatCheck(check(kit.name, process.cwd(), path === undefined ? [] : [path]), kit.name));
+};
+
 // Tool names are snake case, so the handlers live in a map instead of an object literal.
 const handlers = new Map([
 	["baui_guide", (kit, args) => text(guide(kit, args.topic))],
 	["baui_components", components],
 	["baui_recipe", (kit, args) => text(readRecipes(kit).find((recipe) => recipe.name === args.name).source)],
+	["baui_check", inspect],
 	["baui_catalog", catalog],
 ]);
 

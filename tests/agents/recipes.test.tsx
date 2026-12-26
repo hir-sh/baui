@@ -41,6 +41,6 @@ it.each(Object.entries(starters))("renders %s as one page with one main region a
 
 // These words start CLI commands, so an export with one of these names would be unreachable by the legacy lookup.
 it("keeps export names apart from the CLI commands", () => {
-	const commands = new Set(["--mcp", "index", "show", "recipe", "init"]);
+	const commands = new Set(["--mcp", "index", "show", "recipe", "check", "init"]);
 	expect(loadKit().catalog.exports.filter((entry) => commands.has(entry.name))).toEqual([]);
 });

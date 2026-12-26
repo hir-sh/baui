@@ -1,0 +1,131 @@
+import { has, inside, is, layers, own, repeated, text } from "./tree.js";
+
+const matches = (source, expression) => [...source.matchAll(expression)].map(({ index }) => ({ start: index }));
+
+// What people style or draw themselves, and buttons that all look alike.
+const looks = () => {
+	const plain = {
+		button: "Button",
+		dialog: "Dialog",
+		h1: "Heading",
+		h2: "Heading",
+		input: "Field with an Input, Checkbox, Radio or Switch",
+		meter: "Meter",
+		progress: "Progress",
+		select: "Select",
+		table: "DataTable or DataGrid",
+		textarea: "Textarea",
+	};
+	return [
+		{
+			name: "no-variant",
+			say: "A Button without a variant is primary. Write the variant: one primary for the next step, secondary for the others.",
+			find: (file) => own(file, "Button").filter((element) => !has(element, "variant")),
+		},
+		{
+			name: "two-primaries",
+			look: true,
+			say: "More than one primary button in one view. Keep the one that most people need next, and make the others secondary.",
+			find: (file) =>
+				repeated(
+					file.elements.filter(
+						(element) =>
+							["Button", "Link"].includes(element.component) &&
+							is(element, "variant", "primary") &&
+							!inside(element, ...layers),
+					),
+				),
+		},
+		{
+			name: "own-style",
+			say: "Styling of your own. Use Stack, Cluster, Grid or Bento with a gap, and the props of the component.",
+			find: (file) =>
+				file.elements.filter(
+					(element) =>
+						!["body", "html"].includes(element.name) &&
+						((element.props.has("className") && !/^["']?baui-/u.test(text(element, "className"))) ||
+							(element.props.has("style") &&
+								element.component !== "Skeleton" &&
+								!/^\{\s*["']--baui-/u.test(text(element, "style")))),
+				),
+		},
+		{
+			name: "own-control",
+			say: ({ name }) => `A plain <${name}> has none of the look, states or names. Use ${plain[name]}.`,
+			find: (file) => file.elements.filter(({ name }) => Object.hasOwn(plain, name)),
+		},
+		{
+			name: "drawn-icon",
+			say: "A drawing of your own. Take the icon from lucide-react: <Icon><Package /></Icon>.",
+			find: (file) => file.elements.filter(({ name }) => name === "svg"),
+		},
+	];
+};
+
+// Buttons and links that do not do what they say.
+const actions = () => [
+	{
+		name: "idle-button",
+		say: 'This Button does nothing. Give it an onClick or type="submit", or leave it out.',
+		find: (file) =>
+			[...own(file, "Button"), ...own(file, "IconButton"), ...own(file, "MenuItem")].filter(
+				(element) =>
+					!has(
+						element,
+						"onClick",
+						"type",
+						"command",
+						"commandfor",
+						"formAction",
+						"popoverTarget",
+						"disabled",
+						"aria-disabled",
+					),
+			),
+	},
+	{
+		name: "empty-action",
+		say: "An empty function. Do what the label says, or leave the control out.",
+		find: (file) =>
+			file.elements.filter((element) =>
+				[...element.props].some(
+					([prop, { text: code }]) =>
+						/^on[A-Z]/u.test(prop) && /^\(\w*\) => (?:\{\s*\}|undefined|null)$/u.test(code),
+				),
+			),
+	},
+	{
+		name: "button-as-link",
+		look: true,
+		say: "This Button opens a page. Use a Link with the same variant: it also opens in a new tab and works without scripts.",
+		find: (file) =>
+			own(file, "Button").filter((element) =>
+				/\blocation\.(?:assign|hash|href)\b|\bnavigate\(|\brouter\.push\(/u.test(
+					text(element, "onClick") ?? "",
+				),
+			),
+	},
+	{
+		name: "dead-link",
+		say: "This Link leads nowhere. Write where it goes, or use a Button for something that happens on this page.",
+		find: (file) => file.elements.filter((element) => is(element, "href", "#") || is(element, "href", "")),
+	},
+];
+
+// Pictures and amounts that only look real.
+const contents = () => [
+	{
+		name: "unknown-picture",
+		say: "A placeholder picture from another site. Use pictures of the project, or an Avatar, an IconTile or a Sparkline.",
+		find: (file) =>
+			matches(file.source, /:\/\/[\w.-]*(?:placehold|picsum|dummyimage|loremflickr|unsplash|pravatar)/gu),
+	},
+	{
+		name: "money-by-hand",
+		look: true,
+		say: "An amount put together by hand. Intl.NumberFormat places the sign, the point and the thousands for each language.",
+		find: (file) => matches(file.source, /[€£$]\$\{|["'`][€£$]["'`]\s*\+/gu),
+	},
+];
+
+export const controls = () => [...looks(), ...actions(), ...contents()];

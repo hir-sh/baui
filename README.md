@@ -187,6 +187,7 @@ These commands print short text instead of long declarations. The skill leads ag
 | `npx --no-install baui-catalog index`           | Every component, with one line that says when to use it             |
 | `npx --no-install baui-catalog show Dialog`     | When to use it, what else fits, what to avoid, props and an example |
 | `npx --no-install baui-catalog recipe overview` | A complete page to start from                                       |
+| `npx --no-install baui-catalog check`           | What on your finished pages does not fit the guide, with the line   |
 | `npx --no-install baui-catalog --mcp`           | The same as an MCP server                                           |
 
 [Agents](docs/agents.md) explains the skill, the catalog, the MCP setup and how pages made by agents are tested.

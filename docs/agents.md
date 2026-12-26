@@ -41,7 +41,7 @@ Other findings that shaped the design:
 | `kit/AGENTS.md`, `llms.txt` | package root               | Entry points for agents that open the package, and the README an agent finds first.                                          |
 | `kit/skills/baui/`          | `skills/baui/`             | Recipes import `baui` through the repository's path alias. Packing rewrites imports and names to the published package name. |
 | generated                   | `references/components.md` | `baui-catalog index` writes it while packing, and `init` writes it again in the project.                                     |
-| `tools/catalog/*.js`        | `tools/catalog/`           | Plain JavaScript, because Node does not strip types inside `node_modules`. The `.d.ts` files only serve the tests.           |
+| `tools/catalog/**/*.js`     | `tools/catalog/`           | Plain JavaScript, because Node does not strip types inside `node_modules`. The `.d.ts` files only serve the tests.           |
 
 Agents follow the recipes closely, so a page is rarely better than the recipe it started from. That is why the recipes are checked like source: they typecheck, pass lint, import only exported components, and `e2e/design/kit/starters.spec.ts` opens each one in every browser profile and runs axe. It also does the main task of `detail`, `inbox` and `records`: pack an order, send an answer, use a short answer, search. Storybook shows them under Layout/Shell. Change a recipe when a component's API changes, then rerun the eval.
 
@@ -51,9 +51,18 @@ Agents follow the recipes closely, so a page is rarely better than the recipe it
 | `npx --no-install baui-catalog index`           | Every component by category, with one line on when to use it, about 2,300 tokens.                                                               |
 | `npx --no-install baui-catalog show Panel`      | When to use it, what instead, what to avoid, props, valid combinations and an example. `show` and `recipe` take several names.                  |
 | `npx --no-install baui-catalog recipe overview` | A complete page. Also `records`, `detail`, `inbox`, `settings` and `landing`, and the parts they import: `frame`, `conversation` and `pricing`. |
+| `npx --no-install baui-catalog check`           | What on the finished pages does not fit the guide, with file and line. It exits with 1 until nothing is left to fix. Takes files and folders.   |
 | `npx --no-install baui-catalog --mcp`           | The MCP server. Older JSON lookups such as `baui-catalog Button onClick` still work.                                                            |
 
-The words `init`, `index`, `show` and `recipe` now start commands, so the older keyword search no longer runs for them. A test keeps exports from taking those names.
+The words `init`, `index`, `show`, `recipe` and `check` now start commands, so the older keyword search no longer runs for them. A test keeps exports from taking those names.
+
+### What the check finds
+
+Agents cannot see the page, and the type check cannot tell a good one from a bad one. `tools/catalog/check/` reads the code instead. It knows the mistakes that the evaluation below turned up, and those that follow from the skill: a `Button` without a variant or without anything to do, styling and controls of one's own, tables that scroll sideways or hold several entries in one cell, a row of a `Bento` that does not add up, two titles or two main steps in one view, and a project without the styles, the font or the `Theme`.
+
+Rules that may have a reason behind them ask to look again and do not fail the command. The recipes and the examples pass every rule, and `tests/agents/samples.ts` holds for each rule what it finds and what comes close and is fine. To add a rule, put it into `controls.js`, `layout.js` or `bento.js`, and give it such a sample.
+
+The package brings no parser, and an app may use any version of TypeScript or none. So `jsx.js` reads the elements itself, and a test compares it with TypeScript on every `.tsx` file of this repository.
 
 ## Evaluation
 
