@@ -3031,6 +3031,82 @@
 			"element": "HTMLElement"
 		},
 		{
+			"name": "CodeField",
+			"runtime": true,
+			"description": "One native text input drawn as a row of cells, so pasting, autofill from a message and screen readers work as in any\nfield. Props and ref reach the input.",
+			"usage": {
+				"use": "A short code from a message, an email or an authenticator app.",
+				"instead": [
+					{
+						"name": "PasswordField",
+						"when": "for a password."
+					},
+					{
+						"name": "Input",
+						"when": "for a voucher or anything else without a fixed length."
+					}
+				],
+				"tips": ["Check the code in `onComplete`, and offer to send a new one right below."],
+				"avoid": ["Emptying the field after a wrong code. People often have one digit to correct."]
+			},
+			"signature": "({ className, defaultValue, length, letters, onChange, onComplete, onSelect, onValueChange, ref, style, value, ...props }: CodeFieldProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "length",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "How many characters the code has. Defaults to 6."
+				},
+				{
+					"name": "letters",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Take letters too, and write them as capitals. Otherwise the field keeps digits only."
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "The code when you keep the state. Pair with onValueChange."
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "The first characters when the field keeps its own state."
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((code: string) => void) | undefined",
+					"description": "Receives what was typed or pasted so far, without spaces and dashes."
+				},
+				{
+					"name": "onComplete",
+					"optional": true,
+					"type": "((code: string) => void) | undefined",
+					"description": "Runs once the last character is there. Check the code then, so nobody has to press a button."
+				}
+			],
+			"native": [
+				307, 324, 325, 1, 289, 326, 327, 16, 292, 298, 46, 40, 28, 24, 15, 301, 19, 21, 23, 12, 328, 33, 6, 13,
+				52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 300, 329, 0, 330, 331, 332, 333, 334, 302, 303, 304, 305,
+				306, 335, 337, 338, 339, 340, 341, 2, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39,
+				41, 42, 43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
+				72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97,
+				98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119,
+				120, 121, 122, 123, 124, 125, 126, 127, 342, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140,
+				141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161,
+				162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182,
+				183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203,
+				204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224,
+				225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245,
+				246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266,
+				267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLInputElement"
+		},
+		{
 			"name": "Combobox",
 			"runtime": true,
 			"description": "Field that finds entries of a fixed list by name, such as a customer, a team member or labels. The form submits\nthe picked values under name. Use Select for a short list, and Suggestions when people may also enter other text.",
@@ -5350,6 +5426,126 @@
 				264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLTableElement"
+		},
+		{
+			"name": "DatePicker",
+			"runtime": true,
+			"description": "A native date input with a button that opens the month. Props and ref reach the input, so people can type the date as\nwell, and the form sends it as YYYY-MM-DD.",
+			"usage": {
+				"use": "One day that depends on the week or on closed days, such as an appointment or a delivery.",
+				"instead": [
+					{
+						"name": "Input",
+						"when": "with `type=\"date\"` for a date people know by heart, such as a birthday."
+					},
+					{
+						"name": "Calendar",
+						"when": "when the month should stay in view, or for a first and a last day."
+					},
+					{
+						"name": "PeriodPicker",
+						"when": "for the period of a report."
+					}
+				],
+				"tips": ["Put it into a Field, and say in `help` which days are closed."],
+				"avoid": [
+					"Relying on `isDateDisabled` alone. People can type any date, so check it when the form goes off."
+				]
+			},
+			"signature": "({ className, defaultValue, isDateDisabled, labels, lang, onChange, onValueChange, ref, style, value, weekStartsOn, ...props }: DatePickerProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "lang",
+					"optional": false,
+					"type": "string",
+					"description": "BCP 47 language of the month and its days."
+				},
+				{
+					"name": "labels",
+					"optional": false,
+					"type": "DatePickerLabels",
+					"description": "Translated accessible names of the buttons.",
+					"fields": [
+						{
+							"name": "open",
+							"optional": false,
+							"type": "string",
+							"description": "Name of the button that opens the month, such as \"Open calendar\"."
+						},
+						{
+							"name": "previous",
+							"optional": false,
+							"type": "string",
+							"description": "Name of the button to the month before, such as \"Previous month\"."
+						},
+						{
+							"name": "next",
+							"optional": false,
+							"type": "string",
+							"description": "Name of the button to the month after, such as \"Next month\"."
+						}
+					]
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "The date as YYYY-MM-DD when you keep the state, or \"\" for none. Pair with onValueChange."
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "The first date as YYYY-MM-DD when the field keeps its own state."
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((date: string) => void) | undefined",
+					"description": "Receives the date as YYYY-MM-DD, or \"\" once people clear the field."
+				},
+				{
+					"name": "min",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Earliest date people can pick, as YYYY-MM-DD."
+				},
+				{
+					"name": "max",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Latest date people can pick, as YYYY-MM-DD."
+				},
+				{
+					"name": "isDateDisabled",
+					"optional": true,
+					"type": "((date: string) => boolean) | undefined",
+					"description": "Return true for dates people cannot pick in the month, such as closed days. Check a typed date yourself."
+				},
+				{
+					"name": "weekStartsOn",
+					"optional": true,
+					"type": "0 | 2 | 1 | 3 | 4 | 5 | 6 | undefined",
+					"description": "First column of each week, from 0 for Sunday to 6 for Saturday. Defaults to Monday."
+				}
+			],
+			"native": [
+				307, 325, 1, 289, 327, 16, 292, 298, 46, 40, 28, 24, 15, 301, 19, 21, 23, 12, 328, 33, 6, 13, 52, 49, 9,
+				56, 31, 26, 10, 14, 53, 18, 22, 300, 329, 0, 330, 331, 332, 333, 334, 302, 303, 304, 305, 306, 335, 336,
+				337, 338, 339, 340, 341, 2, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43,
+				44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74,
+				75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100,
+				101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122,
+				123, 124, 125, 126, 127, 342, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
+				144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164,
+				165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185,
+				186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206,
+				207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227,
+				228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248,
+				249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269,
+				270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLInputElement"
 		},
 		{
 			"name": "DescriptionList",
@@ -8383,6 +8579,100 @@
 			"element": "HTMLAnchorElement"
 		},
 		{
+			"name": "NumberField",
+			"runtime": true,
+			"description": "A native number input between a minus and a plus button. Props and ref reach the input.",
+			"usage": {
+				"use": "A small count that people change by a few, such as guests, pieces or licenses.",
+				"instead": [
+					{
+						"name": "Slider",
+						"when": "where near enough is good enough."
+					},
+					{
+						"name": "Input",
+						"when": "with `inputMode=\"decimal\"` for an amount of money or a measurement that people type."
+					}
+				],
+				"tips": ["Set `min` and `max`, so the buttons stop where the order does."],
+				"avoid": ["A number nobody counts with, such as a postal code or a card number."]
+			},
+			"signature": "({ className, decreaseLabel, defaultValue, fullWidth, increaseLabel, onChange, onValueChange, ref, style, value, ...props }: NumberFieldProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "decreaseLabel",
+					"optional": false,
+					"type": "string",
+					"description": "Accessible name of the minus button, such as \"Fewer guests\"."
+				},
+				{
+					"name": "increaseLabel",
+					"optional": false,
+					"type": "string",
+					"description": "Accessible name of the plus button, such as \"More guests\"."
+				},
+				{
+					"name": "min",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Lowest number. The minus button stops there."
+				},
+				{
+					"name": "max",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Highest number. The plus button stops there."
+				},
+				{
+					"name": "step",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "What a press adds or takes away. Defaults to 1."
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "number | null | undefined",
+					"description": "The number when you keep the state, or null while the field is empty. Pair with onValueChange."
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "The first number when the field keeps its own state. Leave it out to start empty."
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((value: number | null) => void) | undefined",
+					"description": "Receives each new number, and null once people clear the field."
+				},
+				{
+					"name": "fullWidth",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Fill the row, like the other fields of a form. Otherwise the field is as wide as a number needs."
+				}
+			],
+			"native": [
+				307, 325, 1, 289, 327, 16, 292, 298, 46, 40, 28, 24, 15, 301, 19, 21, 23, 12, 328, 33, 6, 13, 52, 17,
+				49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 300, 329, 0, 330, 331, 332, 333, 334, 302, 303, 304, 305, 306,
+				335, 336, 337, 338, 339, 341, 2, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42,
+				43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73,
+				74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
+				100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121,
+				122, 123, 124, 125, 126, 127, 342, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142,
+				143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163,
+				164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184,
+				185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205,
+				206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226,
+				227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247,
+				248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268,
+				269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLInputElement"
+		},
+		{
 			"name": "OptionGroup",
 			"runtime": false,
 			"description": "Options of a Select, a Combobox or Suggestions under one heading.",
@@ -8715,6 +9005,98 @@
 				273, 274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLElement"
+		},
+		{
+			"name": "PasswordField",
+			"runtime": true,
+			"description": "A native password input with a button that shows the text. Props and ref reach the input.",
+			"usage": {
+				"use": "Signing in, and choosing a new password.",
+				"instead": [
+					{
+						"name": "CodeField",
+						"when": "for the code from a message or an app."
+					}
+				],
+				"tips": [
+					"`autoComplete=\"current-password\"` to sign in and `\"new-password\"` to choose one, so password managers help.",
+					"Give `rules` for a new password only. Ask for length rather than for special characters."
+				],
+				"avoid": ["Asking for the password twice. People can check it with the button."]
+			},
+			"signature": "({ className, metLabel, onChange, ref, rules, showLabel, style, ...props }: PasswordFieldProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "showLabel",
+					"optional": false,
+					"type": "string",
+					"description": "Accessible name of the button that shows what was typed, such as \"Show password\". It stays the same while pressed."
+				},
+				{
+					"name": "rules",
+					"optional": true,
+					"type": "readonly PasswordRule[] | undefined",
+					"description": "What a new password needs. Each line gets a check as soon as the typed text has it.",
+					"fields": [
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": "What it needs, such as \"At least 12 characters\"."
+						},
+						{
+							"name": "test",
+							"optional": false,
+							"type": "(password: string) => boolean",
+							"description": "Whether a password has it."
+						}
+					]
+				},
+				{
+					"name": "metLabel",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "What screen readers hear after a rule that is met, such as \"done\"."
+				}
+			],
+			"native": [
+				307, 324, 325, 1, 289, 326, 327, 16, 292, 298, 46, 40, 28, 24, 299, 15, 301, 19, 21, 23, 12, 328, 33, 6,
+				13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 300, 329, 0, 330, 331, 332, 333, 334, 302, 303, 304,
+				305, 306, 335, 336, 337, 338, 339, 340, 341, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36,
+				37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68,
+				69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94,
+				95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117,
+				118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 342, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138,
+				139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159,
+				160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180,
+				181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201,
+				202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222,
+				223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243,
+				244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264,
+				265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLInputElement"
+		},
+		{
+			"name": "PasswordRule",
+			"runtime": false,
+			"description": "One thing a new password needs.",
+			"type": "PasswordRule",
+			"properties": [
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": "What it needs, such as \"At least 12 characters\"."
+				},
+				{
+					"name": "test",
+					"optional": false,
+					"type": "(password: string) => boolean",
+					"description": "Whether a password has it."
+				}
+			],
+			"native": []
 		},
 		{
 			"name": "Period",
@@ -9338,6 +9720,142 @@
 				264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLInputElement"
+		},
+		{
+			"name": "RangeSlider",
+			"runtime": true,
+			"description": "Two native range inputs on one track. They never pass each other.",
+			"usage": {
+				"use": "A lowest and a highest value to filter by, such as a price or a size.",
+				"instead": [
+					{
+						"name": "Slider",
+						"when": "for one value."
+					},
+					{
+						"name": "PeriodPicker",
+						"when": "for a stretch of time."
+					}
+				],
+				"tips": [
+					"Put it into a FieldGroup, whose label names both knobs, and leave out aria-label.",
+					"Show with `distribution` where most things are, so nobody lands on an empty list."
+				],
+				"avoid": [
+					"A scale on which nearly everything sits in the first tenth. End it earlier and write \"or more\" on the last mark."
+				]
+			},
+			"signature": "({ className, defaultValue, distribution, formatRange, formatValue: text, hideValue, labels, marks, max, min, names, onValueChange, step, value, ...props }: RangeSliderProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "min",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Lowest value. Defaults to 0."
+				},
+				{
+					"name": "max",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Highest value. Defaults to 100."
+				},
+				{
+					"name": "step",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Distance between two values. Defaults to 1."
+				},
+				{
+					"name": "formatValue",
+					"optional": true,
+					"type": "((value: number) => string) | undefined",
+					"description": "Text of a value, such as \"€450\", above the track and for screen readers. Defaults to the bare number."
+				},
+				{
+					"name": "hideValue",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Leave out the value above the track, when the page shows it elsewhere."
+				},
+				{
+					"name": "marks",
+					"optional": true,
+					"type": "readonly SliderMark[] | undefined",
+					"description": "Values with a text below the track, such as the lowest and the highest one.",
+					"fields": [
+						{
+							"name": "value",
+							"optional": false,
+							"type": "number",
+							"description": ""
+						},
+						{
+							"name": "label",
+							"optional": false,
+							"type": "ReactNode",
+							"description": ""
+						}
+					]
+				},
+				{
+					"name": "labels",
+					"optional": false,
+					"type": "readonly [low: string, high: string]",
+					"description": "Accessible names of the two knobs, such as \"Lowest price\" and \"Highest price\"."
+				},
+				{
+					"name": "names",
+					"optional": true,
+					"type": "readonly [low: string, high: string] | undefined",
+					"description": "Form field names of the two values, such as \"price-from\" and \"price-to\"."
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "SliderRange | undefined",
+					"description": "Both values when you keep the state. Pair with onValueChange."
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "SliderRange | undefined",
+					"description": "The first values when the slider keeps its own state. Defaults to the whole range."
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((value: SliderRange) => void) | undefined",
+					"description": "Receives both values, the lower one first, while people move a knob."
+				},
+				{
+					"name": "formatRange",
+					"optional": true,
+					"type": "((low: string, high: string) => string) | undefined",
+					"description": "Text of both values. Defaults to the two with a dash between them."
+				},
+				{
+					"name": "distribution",
+					"optional": true,
+					"type": "readonly number[] | undefined",
+					"description": "How many things there are at each step of the scale, from the lowest to the highest, such as homes by price. Drawn as bars above the track."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 301, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18,
+				22, 300, 0, 2, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47,
+				48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77,
+				78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102,
+				103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124,
+				125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145,
+				146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166,
+				167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187,
+				188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208,
+				209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229,
+				230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250,
+				251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271,
+				272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLFieldSetElement"
 		},
 		{
 			"name": "Rating",
@@ -10298,6 +10816,142 @@
 			"element": "HTMLAnchorElement"
 		},
 		{
+			"name": "Slider",
+			"runtime": true,
+			"description": "A native range input with its value above the track. Props and ref reach the input, className and style the element\naround it.",
+			"usage": {
+				"use": "A number people try out, where near enough is good enough, such as a monthly goal, a budget or a volume.",
+				"instead": [
+					{
+						"name": "RangeSlider",
+						"when": "for a lowest and a highest value."
+					},
+					{
+						"name": "NumberField",
+						"when": "for an exact number or a small count."
+					},
+					{
+						"name": "Radio",
+						"when": "for a few steps with a name."
+					}
+				],
+				"tips": [
+					"Put it into a Field and give the ends a text with `marks`.",
+					"Show what the value leads to right beside it, such as the day a goal is reached."
+				],
+				"avoid": ["A number people know exactly, such as an age. Typing it is faster."]
+			},
+			"signature": "({ className, defaultValue, formatValue, hideValue, marks, max, min, onChange, onValueChange, ref, step, style, value, ...props }: SliderProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "min",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Lowest value. Defaults to 0."
+				},
+				{
+					"name": "max",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Highest value. Defaults to 100."
+				},
+				{
+					"name": "step",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "Distance between two values. Defaults to 1."
+				},
+				{
+					"name": "formatValue",
+					"optional": true,
+					"type": "((value: number) => string) | undefined",
+					"description": "Text of a value, such as \"€450\", above the track and for screen readers. Defaults to the bare number."
+				},
+				{
+					"name": "hideValue",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Leave out the value above the track, when the page shows it elsewhere."
+				},
+				{
+					"name": "marks",
+					"optional": true,
+					"type": "readonly SliderMark[] | undefined",
+					"description": "Values with a text below the track, such as the lowest and the highest one.",
+					"fields": [
+						{
+							"name": "value",
+							"optional": false,
+							"type": "number",
+							"description": ""
+						},
+						{
+							"name": "label",
+							"optional": false,
+							"type": "ReactNode",
+							"description": ""
+						}
+					]
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "The value when you keep the state. Pair with onValueChange."
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "The first value when the slider keeps its own state. Defaults to min."
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((value: number) => void) | undefined",
+					"description": "Receives each new value while people move the knob."
+				}
+			],
+			"native": [
+				307, 325, 1, 289, 327, 16, 292, 298, 46, 40, 28, 24, 15, 301, 19, 21, 23, 12, 328, 33, 6, 13, 52, 17,
+				49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 300, 329, 0, 330, 331, 332, 333, 334, 302, 303, 304, 305, 306,
+				335, 336, 337, 338, 339, 341, 2, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42,
+				43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73,
+				74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
+				100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121,
+				122, 123, 124, 125, 126, 127, 342, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142,
+				143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163,
+				164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184,
+				185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205,
+				206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226,
+				227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247,
+				248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268,
+				269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLInputElement"
+		},
+		{
+			"name": "SliderMark",
+			"runtime": false,
+			"description": "A value worth knowing on the way, with its text below the track.",
+			"type": "SliderMark",
+			"properties": [
+				{
+					"name": "value",
+					"optional": false,
+					"type": "number",
+					"description": ""
+				},
+				{
+					"name": "label",
+					"optional": false,
+					"type": "ReactNode",
+					"description": ""
+				}
+			],
+			"native": []
+		},
+		{
 			"name": "SortHeader",
 			"runtime": true,
 			"description": "Place in a DataTable header row. Use a visible column name. Keep sorting in the data source.",
@@ -11175,6 +11829,81 @@
 				307, 324, 325, 1, 289, 326, 327, 16, 292, 298, 46, 40, 28, 24, 299, 15, 301, 19, 21, 23, 12, 328, 33, 6,
 				13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 300, 329, 0, 330, 331, 332, 333, 334, 302, 303, 304,
 				305, 306, 336, 337, 338, 339, 340, 341, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37,
+				38, 39, 41, 42, 43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69,
+				70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,
+				96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117,
+				118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 342, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138,
+				139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159,
+				160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180,
+				181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201,
+				202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222,
+				223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243,
+				244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264,
+				265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLInputElement"
+		},
+		{
+			"name": "Swatch",
+			"runtime": true,
+			"description": "A native radio that shows a color or a material. Give the ones that belong together the same name.",
+			"usage": {
+				"use": "Choosing a color, a fabric or a wood by looking at it.",
+				"instead": [
+					{
+						"name": "Radio",
+						"when": "when the words matter more than the look."
+					},
+					{
+						"name": "ChipGroup",
+						"when": "for sizes and other short words."
+					}
+				],
+				"tips": [
+					"Put them into a Cluster in a FieldGroup, and show the chosen one on the picture of the product.",
+					"Keep a sold out one in the row with `disabled`, so people see that it exists."
+				],
+				"avoid": [
+					"`hideLabel` without the chosen name in words nearby. Many people cannot tell two greens apart."
+				]
+			},
+			"signature": "({ className, color, detail, hideLabel, label, src, style, ...props }: SwatchProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": "Name of the color or material, such as \"Smoked oak\". It stands below the sample."
+				},
+				{
+					"name": "color",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "The color, as any CSS color."
+				},
+				{
+					"name": "src",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "A picture of the material in place of a color."
+				},
+				{
+					"name": "detail",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "A short addition, such as \"+ €40\" or \"Sold out\". Screen readers hear it after the name."
+				},
+				{
+					"name": "hideLabel",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Leave out the text below the sample. Write the chosen name beside the question then. Screen readers still hear it."
+				}
+			],
+			"native": [
+				307, 324, 325, 1, 326, 327, 16, 292, 298, 46, 28, 24, 299, 15, 301, 19, 21, 23, 12, 328, 33, 6, 13, 52,
+				17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 300, 329, 0, 330, 331, 332, 333, 334, 302, 303, 304, 305,
+				306, 335, 336, 337, 338, 339, 340, 341, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37,
 				38, 39, 41, 42, 43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69,
 				70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,
 				96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117,

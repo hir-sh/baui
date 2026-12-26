@@ -1,0 +1,20 @@
+.baui-date-picker {
+	inline-size: 100%;
+
+	& .baui-popover {
+		--baui-popover-size: 24rem;
+	}
+
+	/* The button replaces the browser's own one, which stays where scripts do not run. */
+	@media not (scripting: none) {
+		& .baui-input::-webkit-calendar-picker-indicator {
+			display: none;
+		}
+	}
+
+	@media (scripting: none) {
+		& .baui-input-group > .baui-input-end {
+			display: none;
+		}
+	}
+}

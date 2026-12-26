@@ -1,0 +1,60 @@
+/* One field with a button over each end. */
+.baui-number-field {
+	position: relative;
+	display: inline-grid;
+	grid-template-columns: var(--baui-target) minmax(0, 1fr) var(--baui-target);
+	align-items: center;
+	inline-size: 10.5rem;
+	max-inline-size: 100%;
+
+	&[data-full-width] {
+		inline-size: 100%;
+	}
+
+	& > .baui-input {
+		grid-row: 1;
+		grid-column: 1 / -1;
+		padding-inline: var(--baui-target);
+		font-weight: var(--baui-weight-560);
+		font-variant-numeric: tabular-nums;
+		text-align: center;
+		appearance: textfield;
+
+		&::-webkit-inner-spin-button,
+		&::-webkit-outer-spin-button {
+			margin: 0;
+			appearance: none;
+		}
+	}
+
+	& > .baui-icon-button {
+		z-index: 1;
+		grid-row: 1;
+
+		&:first-child {
+			grid-column: 1;
+		}
+
+		&:last-child {
+			grid-column: 3;
+		}
+	}
+}
+
+/* Without scripts the buttons do nothing, so the browser's own arrows come back. */
+@media (scripting: none) {
+	.baui-number-field {
+		& > .baui-icon-button {
+			display: none;
+		}
+
+		& > .baui-input {
+			appearance: auto;
+
+			&::-webkit-inner-spin-button,
+			&::-webkit-outer-spin-button {
+				appearance: auto;
+			}
+		}
+	}
+}

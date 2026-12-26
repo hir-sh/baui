@@ -1,36 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useControlled } from "@/hooks/useControlled";
+import { useFormReset } from "@/hooks/useFormReset";
 
 import type { ComboboxOption } from "./entry";
 import { useNative } from "./native";
 
 const same = <T>(first: readonly T[], second: readonly T[]) =>
 	first.length === second.length && first.every((item, index) => item === second[index]);
-
-/** A form reset brings back the first picks once its event is over, unless a listener cancels it. */
-const useReset = (input: HTMLInputElement | undefined, restore: () => void) => {
-	const restoreRef = useRef(restore);
-	useEffect(() => {
-		restoreRef.current = restore;
-	});
-	useEffect(() => {
-		const form = input?.form;
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		const reset = (event: Event) => {
-			timer = setTimeout(() => {
-				if (!event.defaultPrevented) {
-					restoreRef.current();
-				}
-			});
-		};
-		form?.addEventListener("reset", reset);
-		return () => {
-			clearTimeout(timer);
-			form?.removeEventListener("reset", reset);
-		};
-	}, [input]);
-};
 
 export interface Picks {
 	defaults: string | readonly string[] | undefined;
@@ -68,7 +45,8 @@ export const usePicks = (
 	if (!same(known, seen)) {
 		setSeen(known);
 	}
-	useReset(input, () => {
+	// A form reset brings back the first picks.
+	useFormReset(input, () => {
 		if (!same(initial, values)) {
 			setValues(initial);
 		}

@@ -1,0 +1,83 @@
+/* The input lies over its cells with clear text. The cells take the look of the other fields. Codes run from left to
+   right in every language. */
+.baui-code-field {
+	position: relative;
+	display: inline-grid;
+	max-inline-size: 100%;
+	direction: ltr;
+
+	& > :where([aria-hidden]) {
+		display: grid;
+		grid-auto-columns: minmax(0, var(--baui-target));
+		grid-auto-flow: column;
+		gap: clamp(var(--baui-space-4), 2%, var(--baui-space-8));
+
+		& > span {
+			display: grid;
+			place-items: center;
+			block-size: calc(var(--baui-target) + var(--baui-space-8));
+			font-size: var(--baui-text-heading);
+			font-weight: var(--baui-weight-600);
+			font-variant-numeric: tabular-nums;
+			outline: var(--baui-space-2) none var(--baui-focus);
+			outline-offset: calc(-1 * var(--baui-space-2));
+			background: var(--baui-field-fill, var(--baui-soft));
+			border: 1px solid var(--baui-edge);
+			border-radius: calc(var(--baui-radius) - var(--baui-space-2));
+			corner-shape: var(--baui-card-shape);
+		}
+	}
+
+	/* The ring stands on the cell that takes the next character. */
+	&:focus-within [data-next] {
+		outline-style: solid;
+		background: var(--baui-focus-fill);
+	}
+
+	&:where(:has([aria-invalid="true"], :user-invalid:not(:focus))) > span > span {
+		outline-style: solid;
+		outline-color: var(--baui-red);
+	}
+
+	&:has(:disabled) {
+		cursor: not-allowed;
+		opacity: var(--baui-disabled);
+	}
+
+	@media (forced-colors: active) {
+		& > span > span {
+			outline-color: Highlight;
+			border-color: CanvasText;
+		}
+
+		&:where(:has([aria-invalid="true"])) > span > span {
+			outline-style: dashed;
+		}
+	}
+}
+
+@media not (scripting: none) {
+	.baui-code-field > .baui-input:is(*, :focus) {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		block-size: 100%;
+		color: transparent;
+		caret-color: transparent;
+		outline-color: transparent;
+		background: transparent;
+		border-color: transparent;
+
+		&::selection {
+			color: transparent;
+			background: transparent;
+		}
+	}
+}
+
+/* Nothing fills the cells without scripts, so the plain field shows. */
+@media (scripting: none) {
+	.baui-code-field > [aria-hidden] {
+		display: none;
+	}
+}
