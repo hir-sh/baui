@@ -51,3 +51,25 @@ test("the focus stays on the page when a control of an example goes away", async
 	await expect(page.getByRole("heading", { name: "Payment" })).toBeFocused();
 	await expect(result).toHaveText("Paid");
 });
+
+test("a dialog and a drawer give the focus back", async ({ colorScheme, page }) => {
+	await mountExamples(page, "overlays", colorScheme);
+	const refund = page.locator("#DialogExample button").first();
+	await refund.press("Enter");
+	await page.getByRole("button", { name: "Refund €49" }).press("Enter");
+	await expect(refund).toHaveText("Refunded");
+	await expect(refund).toBeFocused();
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+	const add = page.getByRole("button", { name: "Add a customer" });
+	await add.press("Enter");
+	await expect(page.getByRole("dialog", { name: "New customer" })).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(add).toBeFocused();
+	await mountExamples(page, "dates", colorScheme);
+	const appointment = page.locator("#EventCalendarExample .baui-event button").first();
+	await appointment.press("Enter");
+	await expect(page.getByRole("dialog")).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(appointment).toBeFocused();
+});
