@@ -94,19 +94,20 @@ const forward = ({ currentTarget }: FocusEvent<HTMLElement>) => {
 };
 
 // The focus moves between the text and its tools all the time. Only the way in and out concerns the app. A field that
-// closes takes the focus with it, and the text gets it a moment later. That is no way in.
-const useCrossing = ({ onBlur, onFocus }: Pick<RichTextProps, "onBlur" | "onFocus">) => {
-	const insideRef = useRef(false);
+// closes takes the focus with it, and the text gets it a moment later. That is no way in. An editor that starts anew
+// loses the focus without a word, so the focus counts for its own round only.
+const useCrossing = ({ onBlur, onFocus }: Pick<RichTextProps, "onBlur" | "onFocus">, round: number) => {
+	const insideRef = useRef<number>(undefined);
 	return {
 		onBlur: (event: FocusEvent<HTMLDivElement>) => {
 			if (!event.currentTarget.contains(event.relatedTarget)) {
-				insideRef.current = false;
+				insideRef.current = undefined;
 				onBlur?.(event);
 			}
 		},
 		onFocus: (event: FocusEvent<HTMLDivElement>) => {
-			if (!insideRef.current) {
-				insideRef.current = true;
+			if (insideRef.current !== round) {
+				insideRef.current = round;
 				onFocus?.(event);
 			}
 		},
@@ -196,8 +197,8 @@ const RichText = ({
 	...props
 }: RichTextProps): ReactElement => {
 	const scripted = useScripted();
-	const crossing = useCrossing({ onBlur, onFocus });
 	const text = useHtml({ defaultValue, onValueChange, value });
+	const crossing = useCrossing({ onBlur, onFocus }, text.round);
 	const [named, read] = useNames(ref);
 	const [, attach] = useField(read, text.reset);
 	return (
