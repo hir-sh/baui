@@ -48,7 +48,7 @@ type DatePickerProps = Omit<
 const plain = /^(?!0|9999)\d{4}-/u;
 
 // The middle one of the three. Dates in this form sort like text.
-const within = (day: string, min = "", max = "9999") => [min, day, max].toSorted().slice(1, 2).join("");
+const within = (day: string, min = "", max = "9999") => [min, day, max].toSorted().slice(1, 2).toString();
 
 type MonthProps = Pick<DatePickerProps, "isDateDisabled" | "labels" | "lang" | "max" | "min" | "weekStartsOn"> & {
 	date: string;

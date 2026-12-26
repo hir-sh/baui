@@ -110,7 +110,7 @@ it.each([
 	expect(screen.getAllByRole("columnheader", hidden)[0]).toHaveAccessibleName("Sunday");
 });
 
-it.each(["0027-01-14", "0999-12-31", "9999-06-15", "9999-12-31", "20277-01-14"])(
+it.each(["0027-01-14", "0999-12-31", "9999-06-15", "9999-12-31", "12027-01-14", "20277-01-14"])(
 	"opens this month for %s, a year without one",
 	(date) => {
 		render(<DatePicker {...props} value={date} />);

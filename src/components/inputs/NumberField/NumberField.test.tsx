@@ -118,11 +118,16 @@ it.each([
 });
 
 it("stays silent when the browser has no step left below the highest number", async () => {
-	const onChange = vi.fn();
-	render(<NumberField {...labels} aria-label="Pieces" defaultValue={4} max={5} step={2} onChange={onChange} />);
+	const heard = vi.fn();
+	render(<NumberField {...labels} aria-label="Pieces" defaultValue={2} max={5} step={2} />);
+	field().addEventListener("input", heard);
+	field().addEventListener("change", heard);
 	await userEvent.click(more());
 	expect(field()).toHaveValue(4);
-	expect(onChange).not.toHaveBeenCalled();
+	expect(heard).toHaveBeenCalledTimes(2);
+	await userEvent.click(more());
+	expect(field()).toHaveValue(4);
+	expect(heard).toHaveBeenCalledTimes(2);
 });
 
 it("follows a controlled number and an empty one", async () => {
