@@ -158,3 +158,26 @@ it("asks what a chosen picture shows", async () => {
 	expect(editor.getHTML()).not.toContain("lamp");
 	expect(editor.getHTML()).toContain("chair");
 });
+
+it("starts anew for the picture that takes the place of a removed one", () => {
+	const { editor } = show(
+		'<img src="/a.png" alt="First"><img src="/a.png" alt="First"><img src="/b.png" alt="Other">',
+	);
+	act(() => {
+		editor.commands.setNodeSelection(0);
+	});
+	const field = () => screen.getByRole("textbox", { name: "description" });
+	const remove = () => {
+		fireEvent.change(field(), { target: { value: "Half a sen" } });
+		fireEvent.click(screen.getByRole("button", { name: "remove" }));
+		act(() => {
+			editor.commands.setNodeSelection(0);
+		});
+	};
+	remove();
+	expect(field()).toHaveValue("First");
+	remove();
+	expect(field()).toHaveValue("Other");
+	fireEvent.click(screen.getByRole("button", { name: "save" }));
+	expect(editor.getHTML()).toContain('<img src="/b.png" alt="Other">');
+});

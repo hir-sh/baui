@@ -92,7 +92,12 @@ export const Playground = example(
 		onPicture: store,
 	},
 	(props) => <RichText {...props} />,
-	{ onPicture: choice("Keep the picture in the browser", store), onValueChange: choice("Log", fn()) },
+	{
+		onBlur: choice("Log", fn()),
+		onFocus: choice("Log", fn()),
+		onPicture: choice("Keep the picture in the browser", store),
+		onValueChange: choice("Log", fn()),
+	},
 );
 
 export const Translated = translated(Playground, {

@@ -20,10 +20,11 @@ interface EditorPromptProps {
 	onSave: (value: string) => void;
 }
 
-// Enter would send the form around the text, and Escape would close a dialog around it.
+// Enter would send the form around the text, and Escape would close a dialog around it. While people compose a word, as
+// in Japanese, both keys belong to that.
 const answer = (event: KeyboardEvent, keys: Partial<Record<string, () => void>>) => {
 	const act = keys[event.key];
-	if (act) {
+	if (act && !event.nativeEvent.isComposing) {
 		event.preventDefault();
 		act();
 	}

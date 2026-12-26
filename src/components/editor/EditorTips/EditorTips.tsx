@@ -1,5 +1,5 @@
 import { type Editor, isNodeSelection, useEditorState } from "@tiptap/react";
-import { type ComponentProps, type ReactElement, useEffect } from "react";
+import { type ComponentProps, type ReactElement, useEffect, useState } from "react";
 
 import Toolbar from "@/components/actions/Toolbar";
 import EditorPopup from "@/components/editor/EditorPopup";
@@ -36,7 +36,11 @@ const selection = ({ editor }: { editor: Editor }) => {
 	const { doc, selection: at } = editor.state;
 	const node = isNodeSelection(at) ? at.node : undefined;
 	return {
-		picture: node?.type.name === "image" ? at.from : undefined,
+		// The next picture may take the place of one that is gone, so the place alone does not tell them apart.
+		picture:
+			node?.type.name === "image"
+				? [at.from, attribute(node.attrs, "src"), attribute(node.attrs, "alt")].join(" ")
+				: undefined,
 		words: node === undefined && doc.textBetween(at.from, at.to).trim() !== "",
 	};
 };
@@ -74,7 +78,7 @@ const linkPrompt = ({ editor, labels, onLinked }: EditorTipsProps): Prompt => ({
 	},
 });
 
-const picturePrompt = ({ editor, labels }: EditorTipsProps): Prompt => ({
+const picturePrompt = ({ editor, labels }: EditorTipsProps, onRemoved: () => void): Prompt => ({
 	label: labels.description,
 	placeholder: labels.description,
 	start: attribute(editor.getAttributes("image"), "alt"),
@@ -83,6 +87,7 @@ const picturePrompt = ({ editor, labels }: EditorTipsProps): Prompt => ({
 	},
 	onRemove: () => {
 		editor.chain().focus().deleteSelection().run();
+		onRemoved();
 	},
 	onSave: (alt) => {
 		editor.chain().focus().updateAttributes("image", { alt }).run();
@@ -93,13 +98,17 @@ const picturePrompt = ({ editor, labels }: EditorTipsProps): Prompt => ({
 const EditorTips = (props: EditorTipsProps): ReactElement => {
 	const { active, editor, labels, linking, onLink } = props;
 	const { picture, words } = useEditorState({ editor, selector: selection });
+	const [removed, setRemoved] = useState(0);
+	const countRemoved = () => {
+		setRemoved(removed + 1);
+	};
 	useEffect(() => (linking && "highlights" in CSS ? mark(editor) : undefined), [editor, linking]);
 	if (linking || picture !== undefined) {
 		return (
 			<EditorPopup editor={editor} open={linking || active}>
 				<EditorPrompt
-					key={linking ? "link" : picture}
-					{...(linking ? linkPrompt(props) : picturePrompt(props))}
+					key={linking ? "link" : `${String(removed)} ${String(picture)}`}
+					{...(linking ? linkPrompt(props) : picturePrompt(props, countRemoved))}
 					focused={linking}
 					inputMode={linking ? "url" : undefined}
 					removeLabel={labels.remove}

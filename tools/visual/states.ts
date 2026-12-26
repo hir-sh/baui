@@ -4,7 +4,7 @@ import { park } from "./members.ts";
 
 // Links in a text that people edit take the caret and not the focus.
 const controls =
-	":is(a[href],button,input,textarea,select,summary,[tabindex],[contenteditable=true]):not(:disabled,[inert] *,[contenteditable=true] *,[tabindex='-1']):visible";
+	":is(a[href],button,input,textarea,select,summary,[tabindex],[contenteditable=true]):not(:disabled,[inert] *,[contenteditable=true] a,[tabindex='-1']):visible";
 
 // Keep the first example of each control and variant. Repeated rows share a style.
 const candidates = (nodes: Element[]) => {

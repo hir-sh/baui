@@ -66,8 +66,8 @@ const number = (root: Element, { once, selector }: { once: boolean; selector: st
 	};
 	const seen = new Set<string>();
 	const found = [...root.querySelectorAll(selector)].filter((node) => {
-		// An editor takes back at once what others write into its text. Prose shows the same links and pictures.
-		if (node.closest("[contenteditable=true]")) {
+		// An editor takes back at once what others write on its links and pictures. Prose shows the same ones.
+		if (node.matches("[contenteditable=true] :is(a, img)")) {
 			return false;
 		}
 		const key = kind(node);
