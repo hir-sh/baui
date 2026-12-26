@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, inline, textBounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
@@ -40,3 +40,17 @@ test("plain HTML reads as an article and components keep their look", async ({ c
 	await expect(page.getByRole("link", { name: "The money" })).toHaveCSS("text-decoration-line", "underline");
 	await expect(page.getByRole("link", { name: "Start" })).toHaveCSS("text-decoration-line", "none");
 });
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`the first column of a table starts at the edge of the text, ${dir}`, async ({ colorScheme, page }) => {
+		const row = h("tr", null, h("th", { scope: "row" }, "Card"), h("td", null, "3 days"));
+		await openUI(
+			page,
+			h(Prose, null, h("p", null, "Money"), h("table", null, h("tbody", null, row))),
+			colorScheme,
+			dir,
+		);
+		const start = async (name: string) => inline(await textBounds(page.getByText(name)), dir).start;
+		expect(await start("Card")).toBeCloseTo(await start("Money"), 0);
+	});
+}
