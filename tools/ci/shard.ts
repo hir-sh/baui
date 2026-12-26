@@ -13,6 +13,17 @@ const parse = (spec: string) => {
 
 const sizeOf = (path: string) => statSync(path).size;
 
+const byWeight = (patterns: string[], cwd: string, weigh: (path: string) => number) => {
+	const { exclude = [], include = [] } = Object.groupBy(patterns, (pattern) =>
+		pattern.startsWith("!") ? "exclude" : "include",
+	);
+	const negated = exclude.map((pattern) => pattern.slice(1));
+	return globSync(include, { cwd, exclude: negated })
+		.sort()
+		.map((file) => ({ file, weight: weigh(join(cwd, file)) }))
+		.sort((one, other) => other.weight - one.weight);
+};
+
 const deal = (files: { file: string; weight: number }[], count: number) => {
 	const shards = Array.from({ length: count }, () => ({ files: [] as string[], work: 0 }));
 	for (const { file, weight } of files) {
@@ -31,21 +42,13 @@ const deal = (files: { file: string; weight: number }[], count: number) => {
 export const shard = (
 	patterns: string[],
 	spec: string | undefined,
-	cwd = process.cwd(),
-	weigh: (path: string) => number = sizeOf,
+	{ cwd = process.cwd(), weigh = sizeOf }: { cwd?: string; weigh?: (path: string) => number } = {},
 ): string[] => {
 	if (spec === undefined || spec === "") {
 		return patterns;
 	}
 	const { count, index } = parse(spec);
-	const { exclude = [], include = [] } = Object.groupBy(patterns, (pattern) =>
-		pattern.startsWith("!") ? "exclude" : "include",
-	);
-	const negated = exclude.map((pattern) => pattern.slice(1));
-	const files = globSync(include, { cwd, exclude: negated })
-		.sort()
-		.map((file) => ({ file, weight: weigh(join(cwd, file)) }))
-		.sort((one, other) => other.weight - one.weight);
+	const files = byWeight(patterns, cwd, weigh);
 	const picked = deal(files, count)
 		.filter((_, position) => position === index - 1)
 		.flatMap((one) => one.files);
