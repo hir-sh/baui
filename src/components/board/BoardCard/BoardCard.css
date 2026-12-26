@@ -1,0 +1,110 @@
+.baui-board-card {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: var(--baui-space-12) var(--baui-space-8);
+	align-items: start;
+	min-inline-size: 0;
+	padding: var(--baui-space-16);
+	font-size: var(--baui-text-lg);
+	line-height: var(--baui-leading);
+	background: var(--baui-panel);
+	border-radius: var(--baui-radius);
+	corner-shape: var(--baui-card-shape);
+
+	&[draggable="true"] {
+		cursor: grab;
+	}
+
+	/* Its place stays visible while people carry it. */
+	&[data-lifted] {
+		color: var(--baui-mute);
+		outline: var(--baui-space-1) dashed var(--baui-edge);
+		background: transparent;
+	}
+
+	/* The line stands in the middle of the space between two cards. */
+	&[data-gap]::before {
+		position: absolute;
+		inset-block-start: calc(-1 * var(--baui-space-6));
+		inset-inline: 0;
+	}
+
+	/* The menu stands at the first line of the title and brings its room along. */
+	& > .baui-icon-button {
+		z-index: 1;
+		margin-block: calc(-1 * var(--baui-space-12));
+		margin-inline-end: calc(-1 * var(--baui-space-12));
+	}
+
+	@media (hover: hover) {
+		&:has(:is(a, button)[draggable], .baui-board-title > button):hover {
+			background: color-mix(in srgb, var(--baui-ink) 3%, var(--baui-panel));
+		}
+	}
+}
+
+.baui-board-media,
+.baui-board-foot {
+	grid-column: 1 / -1;
+}
+
+.baui-board-title {
+	display: grid;
+	gap: var(--baui-space-4);
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+
+	/* The whole card is the target of its title. */
+	& > :is(a, button) {
+		padding: 0;
+		font: inherit;
+		font-weight: var(--baui-weight-560);
+		color: inherit;
+		text-align: start;
+		text-decoration: none;
+		cursor: pointer;
+		outline-color: transparent;
+		background: none;
+		border: 0;
+
+		&::after {
+			position: absolute;
+			inset: 0;
+			content: "";
+			border-radius: inherit;
+		}
+
+		&:focus-visible::after {
+			outline: var(--baui-space-2) solid var(--baui-focus);
+			outline-offset: calc(-1 * var(--baui-space-2));
+			border-radius: var(--baui-radius);
+		}
+	}
+
+	& > span:first-child {
+		font-weight: var(--baui-weight-560);
+	}
+}
+
+.baui-board-text {
+	font-size: var(--baui-text-md);
+	color: var(--baui-mute);
+}
+
+.baui-board-foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--baui-space-8);
+	align-items: center;
+	justify-content: space-between;
+	font-size: var(--baui-text-md);
+	color: var(--baui-mute);
+}
+
+/* Moving needs scripts, reading and opening a card does not. */
+@media (scripting: none) {
+	.baui-board-card > .baui-icon-button {
+		display: none;
+	}
+}

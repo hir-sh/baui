@@ -620,6 +620,367 @@
 			"element": "HTMLDivElement"
 		},
 		{
+			"name": "Board",
+			"runtime": true,
+			"description": "Work in columns by its state. People drag cards, or move them with the menu on each card, which the keyboard and\ntouch reach as well. On a phone the columns stand side by side and people swipe.",
+			"usage": {
+				"use": "Work that passes through three to six states, such as tasks, orders or applicants, where people move it by hand.",
+				"instead": [
+					{
+						"name": "DataGrid",
+						"when": "to search, sort and compare many entries."
+					},
+					{
+						"name": "EventCalendar",
+						"when": "when the day matters more than the state."
+					}
+				],
+				"tips": [
+					"Keep the columns in your state and set them with `moveCard(columns, move)` in `onMove`.",
+					"Show what helps to choose the next card: who has it and when it is due. The rest belongs on its page.",
+					"Keep finished cards for a week or so, and move older ones to a list."
+				],
+				"avoid": ["More than about twenty cards in a column. Nobody scrolls that far."]
+			},
+			"signature": "({ className, columns, headingLevel, labels, onAdd, onMove, onSelect, tabIndex, ...props }: BoardProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "aria-label",
+					"optional": false,
+					"type": "string",
+					"description": "Names the board, such as \"Orders by state\"."
+				},
+				{
+					"name": "columns",
+					"optional": false,
+					"type": "readonly BoardColumn[]",
+					"description": "The columns from start to end, with their cards.",
+					"fields": [
+						{
+							"name": "id",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "title",
+							"optional": false,
+							"type": "string",
+							"description": "Its name, such as \"In progress\"."
+						},
+						{
+							"name": "tone",
+							"optional": true,
+							"type": "ToneName",
+							"description": "Color of the dot before the name."
+						},
+						{
+							"name": "items",
+							"optional": false,
+							"type": "readonly BoardItem[]",
+							"description": "The cards from top to bottom."
+						},
+						{
+							"name": "empty",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "What stands in it without cards, such as \"Nothing waits for review\"."
+						}
+					]
+				},
+				{
+					"name": "labels",
+					"optional": false,
+					"type": "BoardLabels & { add?: QuickAddLabels; }",
+					"description": "Translated names and texts. Give add together with onAdd.",
+					"fields": [
+						{
+							"name": "move",
+							"optional": false,
+							"type": "(title: string) => string",
+							"description": "Name of the menu on a card, such as \"Move Garden fair\"."
+						},
+						{
+							"name": "moveTo",
+							"optional": false,
+							"type": "(column: string) => string",
+							"description": "An action of that menu, such as \"Move to Done\"."
+						},
+						{
+							"name": "moveUp",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "moveDown",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "moved",
+							"optional": false,
+							"type": "(title: string, column: string, position: number, count: number) => string",
+							"description": "What screen readers hear afterwards, such as \"Garden fair is now 2 of 5 in Done\"."
+						},
+						{
+							"name": "add",
+							"optional": true,
+							"type": "QuickAddLabels",
+							"description": ""
+						}
+					]
+				},
+				{
+					"name": "headingLevel",
+					"optional": true,
+					"type": "2 | 3 | 4 | undefined",
+					"description": "Level of the names of the columns, one below the heading above the board. Default 2."
+				},
+				{
+					"name": "onMove",
+					"optional": true,
+					"type": "((move: BoardMove) => void) | undefined",
+					"description": "Runs when people drag a card or move it with its menu. Change columns in it. Without it the cards stay where they are."
+				},
+				{
+					"name": "onSelect",
+					"optional": true,
+					"type": "((id: string) => void) | undefined",
+					"description": "Runs when people press a card without an href, such as to open it in a Drawer."
+				},
+				{
+					"name": "onAdd",
+					"optional": true,
+					"type": "((column: string, title: string) => void) | undefined",
+					"description": "Runs with the title of a new card. It shows a button below each column."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 0,
+				2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50,
+				51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126,
+				127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
+				148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
+				169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+				190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+				211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 231, 232,
+				233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253,
+				254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274,
+				275, 276, 277, 278, 279
+			],
+			"element": "HTMLElement"
+		},
+		{
+			"name": "BoardColumn",
+			"runtime": false,
+			"description": "One column of a Board.",
+			"type": "BoardColumn",
+			"properties": [
+				{
+					"name": "id",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "title",
+					"optional": false,
+					"type": "string",
+					"description": "Its name, such as \"In progress\"."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "ToneName | undefined",
+					"description": "Color of the dot before the name."
+				},
+				{
+					"name": "items",
+					"optional": false,
+					"type": "readonly BoardItem[]",
+					"description": "The cards from top to bottom.",
+					"fields": [
+						{
+							"name": "id",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "title",
+							"optional": false,
+							"type": "string",
+							"description": "What it is about. It names the card, so keep it short."
+						},
+						{
+							"name": "href",
+							"optional": true,
+							"type": "string",
+							"description": "Page of the card. Without it a press calls onSelect of the board."
+						},
+						{
+							"name": "description",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "A line below the title, such as the customer."
+						},
+						{
+							"name": "media",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "Above the title: Badges, or a Picture."
+						},
+						{
+							"name": "meta",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "At the start of the last line: the day it is due, a count."
+						},
+						{
+							"name": "people",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "At the end of the last line, such as an AvatarGroup."
+						}
+					]
+				},
+				{
+					"name": "empty",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "What stands in it without cards, such as \"Nothing waits for review\"."
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "BoardItem",
+			"runtime": false,
+			"description": "One card of a Board.",
+			"type": "BoardItem",
+			"properties": [
+				{
+					"name": "id",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "title",
+					"optional": false,
+					"type": "string",
+					"description": "What it is about. It names the card, so keep it short."
+				},
+				{
+					"name": "href",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Page of the card. Without it a press calls onSelect of the board."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "A line below the title, such as the customer."
+				},
+				{
+					"name": "media",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Above the title: Badges, or a Picture."
+				},
+				{
+					"name": "meta",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "At the start of the last line: the day it is due, a count."
+				},
+				{
+					"name": "people",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "At the end of the last line, such as an AvatarGroup."
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "BoardLabels",
+			"runtime": false,
+			"description": "Every text a Board adds, in the language of the page.",
+			"type": "BoardLabels",
+			"properties": [
+				{
+					"name": "move",
+					"optional": false,
+					"type": "(title: string) => string",
+					"description": "Name of the menu on a card, such as \"Move Garden fair\"."
+				},
+				{
+					"name": "moveTo",
+					"optional": false,
+					"type": "(column: string) => string",
+					"description": "An action of that menu, such as \"Move to Done\"."
+				},
+				{
+					"name": "moveUp",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "moveDown",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "moved",
+					"optional": false,
+					"type": "(title: string, column: string, position: number, count: number) => string",
+					"description": "What screen readers hear afterwards, such as \"Garden fair is now 2 of 5 in Done\"."
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "BoardMove",
+			"runtime": false,
+			"description": "Where a card goes.",
+			"type": "BoardMove",
+			"properties": [
+				{
+					"name": "id",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "from",
+					"optional": false,
+					"type": "string",
+					"description": "The column it comes from."
+				},
+				{
+					"name": "to",
+					"optional": false,
+					"type": "string",
+					"description": "The column it goes to, which can be the same one."
+				},
+				{
+					"name": "index",
+					"optional": false,
+					"type": "number",
+					"description": "Its place among the other cards there, from 0."
+				}
+			],
+			"native": []
+		},
+		{
 			"name": "Breadcrumb",
 			"runtime": true,
 			"description": "Give the trail a name and place BreadcrumbItem children in root-to-page order.",
@@ -3989,6 +4350,234 @@
 				275, 276, 277, 278, 279, 344, 345, 346
 			],
 			"element": "HTMLDialogElement"
+		},
+		{
+			"name": "ComparedItem",
+			"runtime": false,
+			"description": "One of the things people choose between. It gets a column.",
+			"type": "ComparedItem",
+			"properties": [
+				{
+					"name": "id",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "title",
+					"optional": false,
+					"type": "string",
+					"description": "Its name, such as \"Studio\". Screen readers repeat it for each value."
+				},
+				{
+					"name": "description",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "The price or one line about it."
+				},
+				{
+					"name": "media",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "A Picture, IconTile or Avatar above the name."
+				},
+				{
+					"name": "badge",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "A Badge below the name, such as \"Most popular\"."
+				},
+				{
+					"name": "action",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "The step that chooses it, a Button or Link."
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "CompareRow",
+			"runtime": false,
+			"description": "One thing they differ in.",
+			"type": "CompareRow",
+			"properties": [
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": "What is compared, such as \"Invoices a month\"."
+				},
+				{
+					"name": "help",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "A few words that explain the label."
+				},
+				{
+					"name": "values",
+					"optional": false,
+					"type": "Readonly<Record<string, ReactNode>>",
+					"description": "The value of each item by its id. True shows a check, false a dash."
+				},
+				{
+					"name": "group",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "A title above this row, where a new topic begins."
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "CompareTable",
+			"runtime": true,
+			"description": "Two to four things side by side, with one line for each difference. In a narrow place the label stands above its\nvalues, so people still see two things at once, and the others follow with a swipe.",
+			"usage": {
+				"use": "A choice between two to four plans, products or offers with the same facts for each.",
+				"instead": [
+					{
+						"name": "DataTable",
+						"when": "for records in rows."
+					},
+					{
+						"name": "DescriptionList",
+						"when": "for the facts of a single thing."
+					}
+				],
+				"tips": [
+					"Order the rows by what decides the choice, and leave out what is the same for all.",
+					"Give each item its `action`, and only the recommended one the primary look."
+				],
+				"avoid": ["More than about twelve rows without a `group`. Nobody finds the difference in them."]
+			},
+			"signature": "({ className, highlighted, items, label, labels, rows, tabIndex, ...props }: CompareTableProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": "Names the table, such as \"Plans side by side\"."
+				},
+				{
+					"name": "items",
+					"optional": false,
+					"type": "readonly ComparedItem[]",
+					"description": "Two to four things to choose from.",
+					"fields": [
+						{
+							"name": "id",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "title",
+							"optional": false,
+							"type": "string",
+							"description": "Its name, such as \"Studio\". Screen readers repeat it for each value."
+						},
+						{
+							"name": "description",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "The price or one line about it."
+						},
+						{
+							"name": "media",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "A Picture, IconTile or Avatar above the name."
+						},
+						{
+							"name": "badge",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "A Badge below the name, such as \"Most popular\"."
+						},
+						{
+							"name": "action",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "The step that chooses it, a Button or Link."
+						}
+					]
+				},
+				{
+					"name": "rows",
+					"optional": false,
+					"type": "readonly CompareRow[]",
+					"description": "What people compare, the most important first.",
+					"fields": [
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": "What is compared, such as \"Invoices a month\"."
+						},
+						{
+							"name": "help",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "A few words that explain the label."
+						},
+						{
+							"name": "values",
+							"optional": false,
+							"type": "Readonly<Record<string, ReactNode>>",
+							"description": "The value of each item by its id. True shows a check, false a dash."
+						},
+						{
+							"name": "group",
+							"optional": true,
+							"type": "string",
+							"description": "A title above this row, where a new topic begins."
+						}
+					]
+				},
+				{
+					"name": "labels",
+					"optional": false,
+					"type": "{ yes: string; no: string; }",
+					"description": "Translated words that screen readers hear for a check and a dash.",
+					"fields": [
+						{
+							"name": "yes",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "no",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						}
+					]
+				},
+				{
+					"name": "highlighted",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "The id of the one you recommend. Its column has a fill."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 0,
+				2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50,
+				51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126,
+				127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
+				148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
+				169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+				190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+				211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231,
+				232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252,
+				253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+				274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLDivElement"
 		},
 		{
 			"name": "ContentsItem",
@@ -7573,6 +8162,111 @@
 			"element": "HTMLButtonElement"
 		},
 		{
+			"name": "IconLink",
+			"runtime": true,
+			"description": "A single icon that leads to another page. Give it a translated name for the place, with aria-label or\naria-labelledby.",
+			"usage": {
+				"use": "A place whose symbol everyone knows, such as back to the list, a profile on another site or the cart.",
+				"instead": [
+					{
+						"name": "IconButton",
+						"when": "when something happens on this page."
+					},
+					{
+						"name": "Link",
+						"when": "when the symbol needs a word."
+					}
+				],
+				"tips": ["Name the place: \"Back to all orders\", not \"Back\"."],
+				"avoid": ["A symbol that people have to guess. Then write the word."]
+			},
+			"signature": "({ className, variant, ...props }: IconLinkProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "variant",
+					"optional": true,
+					"type": "\"primary\" | \"secondary\" | \"quiet\" | \"danger\" | undefined",
+					"description": "Visual weight: primary for the main task, secondary for others, quiet for minor ones, danger for destructive ones."
+				},
+				{
+					"name": "href",
+					"optional": false,
+					"type": "string",
+					"description": "Where the link goes. A link always has a destination; use Button for actions."
+				},
+				{
+					"name": "aria-label",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Defines a string value that labels the current element.",
+					"variants": [
+						[
+							{
+								"name": "aria-label",
+								"optional": false,
+								"type": "string",
+								"description": "Defines a string value that labels the current element."
+							}
+						],
+						[
+							{
+								"name": "aria-labelledby",
+								"optional": false,
+								"type": "string",
+								"description": "Identifies the element (or elements) that labels the current element."
+							}
+						]
+					]
+				},
+				{
+					"name": "aria-labelledby",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Identifies the element (or elements) that labels the current element.",
+					"variants": [
+						[
+							{
+								"name": "aria-label",
+								"optional": false,
+								"type": "string",
+								"description": "Defines a string value that labels the current element."
+							}
+						],
+						[
+							{
+								"name": "aria-labelledby",
+								"optional": false,
+								"type": "string",
+								"description": "Identifies the element (or elements) that labels the current element."
+							}
+						]
+					]
+				},
+				{
+					"name": "tip",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "A few words that show on hover, on keyboard focus and while a finger rests on a button, such as the name of an icon or why a control has to wait. Not everyone finds it, and phones keep a long press on a link for their own menu, so say on the page what everyone needs to know. They also describe the control, unless they only repeat its aria-label."
+				}
+			],
+			"native": [
+				348, 1, 16, 347, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 591, 6, 13, 52, 17, 49, 9, 56, 31, 26, 110, 10,
+				14, 53, 18, 22, 0, 592, 593, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41,
+				42, 43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72,
+				73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100,
+				101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122,
+				123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
+				144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164,
+				165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185,
+				186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206,
+				207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227,
+				228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248,
+				249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269,
+				270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 594, 294
+			],
+			"element": "HTMLAnchorElement"
+		},
+		{
 			"name": "IconTile",
 			"runtime": true,
 			"description": "Tinted square around one line icon. Leads a list row or a card.",
@@ -7759,7 +8453,7 @@
 				}
 			],
 			"native": [
-				0, 1, 591, 592, 347, 593, 594, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+				0, 1, 592, 593, 347, 594, 591, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 				20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
 				46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
 				72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97,
@@ -7848,7 +8542,7 @@
 				}
 			],
 			"native": [
-				0, 1, 591, 592, 347, 593, 594, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+				0, 1, 592, 593, 347, 594, 591, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 				20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
 				46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
 				72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97,
@@ -7998,7 +8692,7 @@
 				}
 			],
 			"native": [
-				0, 1, 591, 592, 347, 593, 594, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+				0, 1, 592, 593, 347, 594, 591, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 				20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
 				46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
 				72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97,
@@ -8472,7 +9166,7 @@
 				}
 			],
 			"native": [
-				0, 1, 591, 592, 347, 593, 594, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+				0, 1, 592, 593, 347, 594, 591, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 				20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
 				46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
 				72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97,
@@ -8761,6 +9455,14 @@
 			"element": "HTMLElement"
 		},
 		{
+			"name": "moveCard",
+			"runtime": true,
+			"description": "The columns of a Board after a move. Call it in onMove, such as setColumns(moveCard(columns, move)), and save the move.",
+			"signature": "<Column extends Cards>(columns: readonly Column[], { id, index, to }: Move) => Column[]",
+			"properties": [],
+			"native": []
+		},
+		{
 			"name": "Navbar",
 			"runtime": true,
 			"description": "Label this landmark. Docked positions need 5.25rem plus the bottom safe gap in page and scroll padding.",
@@ -8896,7 +9598,7 @@
 				}
 			],
 			"native": [
-				0, 1, 591, 592, 347, 593, 594, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+				0, 1, 592, 593, 347, 594, 591, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 				20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
 				46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
 				72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97,
@@ -9194,7 +9896,7 @@
 				}
 			],
 			"native": [
-				0, 1, 591, 592, 347, 593, 594, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+				0, 1, 592, 593, 347, 594, 591, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 				20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
 				46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
 				72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97,
@@ -11258,7 +11960,7 @@
 				}
 			],
 			"native": [
-				0, 1, 591, 592, 347, 593, 594, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+				0, 1, 592, 593, 347, 594, 591, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 				20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
 				46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
 				72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97,
@@ -11344,7 +12046,7 @@
 				}
 			],
 			"native": [
-				0, 1, 591, 592, 347, 593, 594, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+				0, 1, 592, 593, 347, 594, 591, 348, 294, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 				20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
 				46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
 				72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97,
@@ -13286,7 +13988,7 @@
 				212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232,
 				233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253,
 				254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274,
-				275, 276, 277, 278, 279, 594, 591
+				275, 276, 277, 278, 279, 591, 592
 			],
 			"element": "HTMLElement"
 		},
@@ -19136,6 +19838,12 @@
 			"description": ""
 		},
 		{
+			"name": "target",
+			"optional": true,
+			"type": "HTMLAttributeAnchorTarget | undefined",
+			"description": ""
+		},
+		{
 			"name": "download",
 			"optional": true,
 			"type": "any",
@@ -19151,12 +19859,6 @@
 			"name": "ping",
 			"optional": true,
 			"type": "string | undefined",
-			"description": ""
-		},
-		{
-			"name": "target",
-			"optional": true,
-			"type": "HTMLAttributeAnchorTarget | undefined",
 			"description": ""
 		},
 		{

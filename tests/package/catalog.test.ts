@@ -162,3 +162,18 @@ it("leaves native props out of the combinations, and keeps those of the componen
 	]);
 	expect(Object.keys(variants?.[0]?.[0] ?? {})).toEqual(["name", "optional", "type", "description"]);
 });
+
+it("describes what a function takes in a list instead of the methods of the list", () => {
+	writeFileSync(
+		entry,
+		`
+			/** Sorts the rows. */
+			export declare const sortRows: (rows: readonly { place: number }[]) => void;
+			/** Turns any list around. */
+			export declare const turn: <Row extends { place: number }>(rows: readonly Row[]) => Row[];
+		`,
+	);
+	const [sortRows, turn] = inspectSample(entry).catalog.exports;
+	expect(sortRows?.properties.map(({ name }) => name)).toEqual(["place"]);
+	expect(turn?.properties).toEqual([]);
+});

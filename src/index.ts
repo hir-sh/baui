@@ -1,6 +1,7 @@
 export { default as Button } from "./components/actions/Button";
 export { default as CopyButton } from "./components/actions/CopyButton";
 export { default as IconButton } from "./components/actions/IconButton";
+export { default as IconLink } from "./components/actions/IconLink";
 export { default as Link } from "./components/actions/Link";
 export { default as Menu } from "./components/actions/Menu";
 export type { MenuOption } from "./components/actions/MenuGroup";
@@ -8,6 +9,7 @@ export { default as MenuGroup } from "./components/actions/MenuGroup";
 export { default as MenuItem } from "./components/actions/MenuItem";
 export { default as MenuLink } from "./components/actions/MenuLink";
 export { default as Toolbar } from "./components/actions/Toolbar";
+export { default as Board } from "./components/board/Board";
 export { default as EventCalendar } from "./components/calendar/EventCalendar";
 export type { PeriodChoice } from "./components/calendar/PeriodPicker";
 export { default as PeriodPicker } from "./components/calendar/PeriodPicker";
@@ -23,6 +25,8 @@ export type { StatusMark } from "./components/charts/StatusHistory";
 export { default as StatusHistory } from "./components/charts/StatusHistory";
 export { default as Badge } from "./components/data/Badge";
 export { default as Calendar } from "./components/data/Calendar";
+export type { ComparedItem, CompareRow } from "./components/data/CompareTable";
+export { default as CompareTable } from "./components/data/CompareTable";
 export { default as DataTable } from "./components/data/DataTable";
 export { default as DescriptionList } from "./components/data/DescriptionList";
 export { default as List } from "./components/data/List";
@@ -150,11 +154,13 @@ export { periodDates } from "./shared/calendar/periods";
 export type { ChartSeries } from "./shared/charts/series";
 export type { CsvColumn, CsvOptions } from "./shared/grid/csv";
 export { createCsv, csvHref } from "./shared/grid/csv";
+export { moveCard } from "./shared/moveCard";
 export type { OptionGroup } from "./shared/options";
 export type { ToastMessage, ToastOptions, Toasts } from "./shared/toasts";
 export { createToasts } from "./shared/toasts";
 export type { MessageTone, ToneName } from "./shared/tones";
 export { tokens } from "./tokens";
+export type { BoardColumn, BoardItem, BoardLabels, BoardMove } from "./types/board";
 export type {
 	CalendarCategory,
 	CalendarEvent,

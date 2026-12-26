@@ -38,9 +38,13 @@ type Api = ReturnType<typeof moduleApi>;
 const isText = (shape: ts.Type) =>
 	(shape.isUnion() ? shape.types : [shape]).some(({ flags }) => (flags & ts.TypeFlags.StringLike) !== 0);
 
+// What a list holds matters, not the methods every list has.
+const held = (shape: ts.Type | undefined, checker: ts.TypeChecker) =>
+	shape && checker.isArrayLikeType(shape) ? shape.getNumberIndexType() : shape;
+
 const publicShape = (item: Api[number], checker: ts.TypeChecker) => {
 	const first = item.value?.getCallSignatures()[0]?.parameters[0];
-	const shape = first ? checker.getTypeOfSymbol(first) : (item.type ?? item.value);
+	const shape = held(first ? checker.getTypeOfSymbol(first) : (item.type ?? item.value), checker);
 	if (!shape || !(shape.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection | ts.TypeFlags.Union))) {
 		return undefined;
 	}

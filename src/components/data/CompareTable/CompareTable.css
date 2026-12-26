@@ -1,0 +1,200 @@
+.baui-versus {
+	--baui-versus-count: 2;
+	--baui-versus-place: 0;
+	--baui-versus-side: var(--baui-space-20);
+	--baui-versus-fill: color-mix(in srgb, var(--baui-ink) 5%, var(--baui-panel));
+	--baui-control: var(--baui-ground);
+	min-inline-size: 0;
+	container: baui-versus / inline-size;
+
+	& > section {
+		padding: var(--baui-space-12);
+		background: var(--baui-panel);
+		border-radius: var(--baui-panel-radius);
+		corner-shape: var(--baui-card-shape);
+
+		&:focus-visible {
+			outline-offset: calc(-1 * var(--baui-space-3));
+		}
+	}
+
+	& table {
+		--baui-versus-column: calc(100% / (var(--baui-versus-count) + 1));
+		position: relative;
+		inline-size: 100%;
+		font-size: var(--baui-text-lg);
+		line-height: var(--baui-leading);
+		text-align: start;
+		table-layout: fixed;
+		border-spacing: 0;
+		border-collapse: separate;
+		isolation: isolate;
+	}
+
+	& :is(th, td) {
+		padding: var(--baui-space-16) var(--baui-versus-side);
+		font-weight: inherit;
+		vertical-align: top;
+		text-align: start;
+		overflow-wrap: anywhere;
+		border-block-end: 1px solid var(--baui-line);
+	}
+
+	& :is(tr > [scope="row"], [scope="colgroup"]) {
+		padding-inline-start: var(--baui-space-12);
+	}
+
+	& [scope="row"] {
+		font-weight: var(--baui-weight-500);
+	}
+
+	& [scope="colgroup"] {
+		padding-block: var(--baui-space-32) var(--baui-space-12);
+		font-size: var(--baui-text-body);
+		font-weight: var(--baui-weight-600);
+	}
+
+	& td {
+		font-variant-numeric: tabular-nums;
+	}
+
+	& td > .baui-icon {
+		--baui-icon-size: var(--baui-space-20);
+		display: block;
+		block-size: 1lh;
+
+		/* The drawing starts where a text would. */
+		margin-inline-start: calc(-1 * var(--baui-space-4));
+	}
+
+	& .baui-versus-no {
+		color: var(--baui-mute);
+	}
+
+	& tbody:last-child :where(tr:last-child > *) {
+		border-block-end: 0;
+	}
+
+	/* The names and the steps stay in view while people read down. */
+	& thead {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 1;
+		background: var(--baui-panel);
+	}
+
+	/* Below a bar that sticks to the top of the Shell, which covers as much as Shell.css allows for. */
+	:where(.baui-shell:has(.baui-navbar[data-position="sticky"]:not([hidden]))) & thead {
+		inset-block-start: calc(6rem + env(safe-area-inset-top));
+	}
+
+	& thead tr:not(:last-child) > th {
+		padding-block-end: 0;
+		border-block-end: 0;
+	}
+
+	& thead div {
+		display: flex;
+		flex-direction: column;
+		gap: var(--baui-space-12);
+		align-items: start;
+	}
+
+	& .baui-versus-title {
+		font-size: var(--baui-text-heading);
+		font-weight: var(--baui-weight-600);
+		line-height: var(--baui-tight);
+	}
+
+	/* One fill for the whole column, also behind the titles between the rows. */
+	& table[data-highlighted]::before {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: calc((var(--baui-versus-place) + var(--baui-versus-first, 1)) * var(--baui-versus-column));
+		z-index: -1;
+		inline-size: var(--baui-versus-column);
+		content: "";
+		background: var(--baui-versus-fill);
+		border-radius: var(--baui-radius);
+		corner-shape: var(--baui-card-shape);
+	}
+
+	& :where(thead tr:first-child) > [data-highlighted] {
+		border-start-start-radius: var(--baui-radius);
+		border-start-end-radius: var(--baui-radius);
+		corner-shape: var(--baui-card-shape);
+	}
+
+	& thead [data-highlighted] {
+		background: var(--baui-versus-fill);
+	}
+}
+
+.baui-versus-text {
+	display: block;
+	font-size: var(--baui-text-md);
+	font-weight: var(--baui-weight-450);
+	color: var(--baui-mute);
+}
+
+/* The label takes the line above its values, so two things fit beside each other. */
+@container baui-versus (width < 44rem) {
+	.baui-versus > section {
+		--baui-versus-side: var(--baui-space-12);
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scrollbar-color: var(--baui-edge) transparent;
+		scrollbar-width: thin;
+
+		& table {
+			--baui-versus-first: 0;
+			--baui-versus-column: calc(100% / var(--baui-versus-count));
+			display: grid;
+			grid-template-columns: repeat(var(--baui-versus-count), minmax(0, 1fr));
+			inline-size: max(100%, 9.5rem * var(--baui-versus-count));
+		}
+
+		& :is(thead, tbody, tr) {
+			display: grid;
+			grid-template-columns: subgrid;
+			grid-column: 1 / -1;
+		}
+
+		& tbody td {
+			padding-block-start: var(--baui-space-4);
+		}
+
+		/* No label, no space for one. Screen readers still count its column. */
+		& .baui-versus-corner {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			padding: 0;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		& thead {
+			position: static;
+		}
+
+		& :is([scope="row"], [scope="colgroup"]) {
+			grid-column: 1 / -1;
+			border-block-end: 0;
+
+			/* It stays while the values move below it. */
+			& > span {
+				position: sticky;
+				inset-inline-start: var(--baui-space-12);
+				display: inline-block;
+				max-inline-size: calc(100cqi - 3 * var(--baui-space-16));
+			}
+		}
+
+		& [scope="row"] {
+			padding-block-end: 0;
+			font-size: var(--baui-text-md);
+			color: var(--baui-mute);
+		}
+	}
+}

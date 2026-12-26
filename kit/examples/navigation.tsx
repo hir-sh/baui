@@ -2,8 +2,11 @@
 import {
 	Breadcrumb,
 	BreadcrumbItem,
+	Cluster,
 	DescriptionList,
+	Heading,
 	Icon,
+	IconLink,
 	Link,
 	Pagination,
 	PaginationLink,
@@ -18,7 +21,7 @@ import {
 	TimelineItem,
 	Tree,
 } from "baui";
-import { House, Package } from "lucide-react";
+import { ArrowLeft, House, Package } from "lucide-react";
 import { useState } from "react";
 
 export const BreadcrumbExample = () => (
@@ -50,6 +53,19 @@ export const PaginationExample = () => {
 		/>
 	);
 };
+
+export const IconLinkExample = () => (
+	<Cluster gap="sm">
+		<IconLink aria-label="Back to all orders" href="#orders">
+			<Icon>
+				<ArrowLeft />
+			</Icon>
+		</IconLink>
+		<Heading level={1} size={2}>
+			Order 2048
+		</Heading>
+	</Cluster>
+);
 
 export const PaginationLinkExample = () => (
 	<Pagination aria-label="Years">

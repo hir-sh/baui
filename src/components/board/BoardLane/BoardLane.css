@@ -1,0 +1,88 @@
+.baui-board-lane {
+	display: grid;
+	grid-template-rows: auto;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-space-12);
+	align-content: start;
+	min-inline-size: 0;
+	padding: var(--baui-space-16) var(--baui-space-12) var(--baui-space-12);
+	scroll-snap-align: start;
+	background: var(--baui-lane);
+	border-radius: var(--baui-panel-radius);
+	corner-shape: var(--baui-card-shape);
+
+	&[data-target] {
+		background: color-mix(in srgb, var(--baui-ink) 8%, var(--baui-ground));
+	}
+
+	& > :is(h2, h3, h4) {
+		display: flex;
+		gap: var(--baui-space-8);
+		align-items: center;
+		padding-inline: var(--baui-space-8);
+		margin: 0;
+		font-size: var(--baui-text-body);
+		font-weight: var(--baui-weight-600);
+		line-height: var(--baui-leading);
+
+		& > span {
+			font-weight: var(--baui-weight-500);
+			font-variant-numeric: tabular-nums;
+			color: var(--baui-mute);
+		}
+
+		&[data-tone]::before {
+			flex: none;
+			inline-size: var(--baui-space-8);
+			block-size: var(--baui-space-8);
+			forced-color-adjust: none;
+			content: "";
+			background: var(--baui-tone-solid);
+			border-radius: 50%;
+		}
+	}
+
+	& > p {
+		padding-inline: var(--baui-space-8);
+		margin: 0;
+		font-size: var(--baui-text-md);
+		line-height: var(--baui-leading);
+		color: var(--baui-mute);
+	}
+
+	& > ul {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--baui-space-12);
+		padding: 0;
+		margin: 0;
+		list-style: none;
+
+		&:empty {
+			display: none;
+		}
+	}
+}
+
+/* The line where a dragged card would land, between two cards or after the last one. */
+.baui-board-card[data-gap]::before,
+.baui-board-lane > [data-gap]::after {
+	block-size: var(--baui-space-2);
+	content: "";
+	background: var(--baui-ink);
+	border-radius: var(--baui-pill);
+}
+
+.baui-board-lane > [data-gap]::after {
+	margin-block-start: calc(-1 * var(--baui-space-6));
+}
+
+/* An outline takes no room, so a card is as large as without forced colors. */
+@media (forced-colors: active) {
+	.baui-board-card,
+	.baui-board-lane {
+		outline: var(--baui-space-1) solid CanvasText;
+		outline-offset: calc(-1 * var(--baui-space-1));
+	}
+}

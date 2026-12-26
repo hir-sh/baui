@@ -109,6 +109,12 @@
 
 /* Every element that sets a color scheme declares these again, like the colors in theme.css. */
 :where(:root, .baui, [data-theme]:is([class^="baui-"], [class*=" baui-"])) {
+	/* A column of a Board. In the dark it is deeper than the page, so its cards stand out. */
+	--baui-lane: light-dark(
+		color-mix(in srgb, var(--baui-ink) 4%, var(--baui-canvas)),
+		color-mix(in srgb, black 35%, var(--baui-canvas))
+	);
+
 	/* Menus, popovers, the command palette and the lists of fields. In the dark they are one step lighter than the panel below. */
 	--baui-overlay: color-mix(in srgb, var(--baui-panel) 40%, var(--baui-raised));
 
