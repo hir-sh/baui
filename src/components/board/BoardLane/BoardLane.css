@@ -85,4 +85,9 @@
 		outline: var(--baui-space-1) solid CanvasText;
 		outline-offset: calc(-1 * var(--baui-space-1));
 	}
+
+	.baui-board-card[data-gap]::before,
+	.baui-board-lane > [data-gap]::after {
+		background: CanvasText;
+	}
 }

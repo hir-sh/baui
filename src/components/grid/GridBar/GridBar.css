@@ -1,7 +1,7 @@
 /* A tile that floats at the end of the screen while the rows scroll below it. */
 .baui-grid-bar {
 	position: sticky;
-	inset-block-end: var(--baui-space-16);
+	inset-block-end: max(var(--baui-space-16), var(--baui-shell-bottom, 0px));
 	z-index: 3;
 	gap: var(--baui-space-8);
 
@@ -59,7 +59,7 @@
 
 /* What gets focus scrolls clear of the bar, and the page can scroll until its end stands above it. */
 .baui-data-grid:has(> .baui-grid-bar) {
-	--baui-grid-bar-room: 6.5rem;
+	--baui-grid-bar-room: calc(5.5rem + max(1rem, var(--baui-shell-bottom, 0px)));
 
 	& :where(a, button, input, select, textarea, [tabindex]) {
 		scroll-margin-block-end: var(--baui-grid-bar-room);

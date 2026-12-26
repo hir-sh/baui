@@ -126,3 +126,38 @@ test("a card stands out from its column in the light and in the dark", async ({ 
 		expect(distance(card, column), scheme).toBeGreaterThan(14);
 	}
 });
+
+for (const kind of ["link", "button"]) {
+	test(`people drag a card by any part of it when its title is a ${kind}`, async ({ colorScheme, page }) => {
+		await page.setViewportSize({ width: 1000, height: 700 });
+		await mountUI(
+			page,
+			`import { useState } from "react";
+			import Board from "./src/components/board/Board";
+			import { moveCard } from "./src/shared/moveCard";
+			const card = (id) => ({ id, title: id, description: "For the shop", href: ${JSON.stringify(kind)} === "link" ? "#" + id : undefined });
+			const labels = { move: String, moveTo: String, moveUp: "Up", moveDown: "Down", moved: String };
+			const App = () => {
+				const [columns, setColumns] = useState([["To do", ["Photos", "Linen"]], ["Doing", ["Window"]]].map(([title, items]) => ({ id: title, title, items: items.map(card) })));
+				return h(Board, { "aria-label": "Tasks", columns, labels, onMove: (move) => setColumns(moveCard(columns, move)), onSelect() {} });
+			};
+			render(h("div", null, h("h1", null, "Work"), h(App)));`,
+			colorScheme,
+		);
+		const cards = lane(page, "Doing").locator("[data-card]");
+		const drag = async (from: Locator, to: Locator) => {
+			const [start, end] = await Promise.all([bounds(from), bounds(to)]);
+			await page.mouse.move((start.left + start.right) / 2, (start.top + start.bottom) / 2);
+			await page.mouse.down();
+			await page.mouse.move((start.left + start.right) / 2 + 20, (start.top + start.bottom) / 2, { steps: 4 });
+			await expect(page.locator("[data-lifted]")).toHaveCount(1);
+			await page.mouse.move((end.left + end.right) / 2, end.bottom - 4, { steps: 8 });
+			await page.mouse.up();
+		};
+		await drag(page.getByText("Photos", { exact: true }), page.locator("[data-card=Window]"));
+		await expect(cards).toHaveCount(2);
+		await expect(cards.last()).toContainText("Photos");
+		await drag(page.locator("[data-card=Linen]"), page.locator("[data-card=Photos]"));
+		await expect(cards.last()).toContainText("Linen");
+	});
+}

@@ -201,3 +201,20 @@ for (const width of [390, 1200]) {
 		}
 	});
 }
+
+test("a sticky bar stands above a Navbar at the bottom of a wide screen", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 800, height: 640 });
+	const lines = Array.from({ length: 24 }, (_, index) => `Line ${String(index + 1)}`);
+	const bar = h(ActionBar, { sticky: true }, h("span", null, "2 changes not saved"), h(Button, null, "Save"));
+	const controls = lines.map((line) => h(Button, { key: line }, line));
+	const dock = h(Navbar, { "aria-label": "Pages", position: "bottom" }, h(NavbarLink, { href: "#home" }, "Home"));
+	await openUI(page, h(Shell, null, h(Stack, null, controls, bar), dock), colorScheme);
+	const sticky = page.locator(".baui-action-bar");
+	const above = await bounds(sticky);
+	expect(above.bottom).toBeLessThanOrEqual((await bounds(page.getByRole("navigation"))).top);
+	for (const name of lines.slice(3, 16)) {
+		const line = page.getByRole("button", { name, exact: true });
+		await line.focus();
+		expect((await bounds(line)).bottom, name).toBeLessThanOrEqual((await bounds(sticky)).top);
+	}
+});

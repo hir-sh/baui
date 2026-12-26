@@ -7,7 +7,7 @@ import { moveCard } from "@/shared/moveCard";
 
 import Board from "./Board";
 
-export default { title: "Boards/Board", component: Board };
+export default { title: "Board/Board", component: Board };
 
 const [logAdd, logMove] = [fn(), fn()];
 

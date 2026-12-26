@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Button from "@/components/actions/Button";
+import Board from "@/components/board/Board";
 import DataTable from "@/components/data/DataTable";
 import SortHeader from "@/components/data/SortHeader";
 import Toast from "@/components/feedback/Toast";
@@ -193,4 +194,19 @@ test("a conversation prints from its first to its last message", async ({ colorS
 		expect(message.bottom).toBeLessThanOrEqual(log.bottom);
 	}
 	await expect(page.locator(".baui-chat-log")).toHaveCSS("mask-image", "none");
+});
+
+test("a board prints all its columns", async ({ colorScheme, page }) => {
+	const names = ["New", "Packing", "Waiting", "Sent", "Returned", "Done"];
+	const columns = names.map((title) => ({ id: title, items: [{ id: title, title: `Order in ${title}` }], title }));
+	const labels = { move: String, moved: String, moveDown: "Down", moveTo: String, moveUp: "Up" };
+	await openUI(page, h(Board, { "aria-label": "Orders", columns, labels }), colorScheme);
+	await print(page);
+	for (const name of names) {
+		const card = await bounds(page.getByText(`Order in ${name}`));
+		expect(card.left, name).toBeGreaterThanOrEqual(0);
+		expect(card.right, name).toBeLessThanOrEqual(718);
+	}
+	await expect(page.getByRole("region", { name: "Orders" })).toHaveCSS("overflow-x", "visible");
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(718);
 });

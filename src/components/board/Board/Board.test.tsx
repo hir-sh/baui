@@ -87,6 +87,15 @@ it("moves a card with its menu, says where it is and keeps the focus on it", asy
 	expect(menuOf("Photos").textContent).toBe("Move to ReviewMove to DoneMove up");
 });
 
+it("offers each column in the menu, also when two have the same name", () => {
+	const warn = vi.spyOn(console, "error").mockImplementation(vi.fn());
+	const twins = ["one", "two"].map((id) => ({ id, items: [], title: "Later" }));
+	render(<Board aria-label="Tasks" columns={[...start, ...twins]} labels={labels} onMove={vi.fn()} />);
+	expect(within(menuOf("Prices")).getAllByText("Move to Later")).toHaveLength(2);
+	expect(warn).not.toHaveBeenCalled();
+	expect(screen.getByText("Prices").closest("li")).toHaveAttribute("draggable", "true");
+});
+
 it("leaves the focus alone when people went on, or when the app keeps the card", async () => {
 	Object.assign(HTMLElement.prototype, { hidePopover: vi.fn() });
 	const board = (columns: Props["columns"]) => (
@@ -97,6 +106,7 @@ it("leaves the focus alone when people went on, or when the app keeps the card",
 	);
 	const { rerender } = render(board(start));
 	await pick("Linen", "Move to Done");
+	expect(document.querySelector("[aria-live]"), "The card is still where it was").toBeEmptyDOMElement();
 	const search = screen.getByRole("textbox", { name: "Search" });
 	search.focus();
 	rerender(board([...start]));
@@ -106,6 +116,10 @@ it("leaves the focus alone when people went on, or when the app keeps the card",
 	});
 	rerender(board([...start]));
 	expect(document.body).toHaveFocus();
+	expect(document.querySelector("[aria-live]")).toBeEmptyDOMElement();
+	const [first, ...others] = start;
+	rerender(board([{ id: "todo", title: "To do", ...first, items: [] }, ...others]));
+	expect(document.querySelector("[aria-live]"), "A card that is gone has no place").toBeEmptyDOMElement();
 });
 
 // Cards stand 100 apart, each 80 high.
