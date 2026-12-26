@@ -124,13 +124,13 @@ it("allows JavaScript below its ceiling but rejects a bloated bundle", async () 
 it("allows an archive and CSS below their ceilings but rejects larger ones", async () => {
 	const archive = join(cwd, "large.tgz");
 	writeFileSync(join(dist, "index.js"), "export {};");
-	writeFileSync(archive, Buffer.alloc(384 * 1024));
+	writeFileSync(archive, Buffer.alloc(512 * 1024));
 	const result = await measure(cwd, name, archive);
-	expect(result.bytes.archive).toBe(384 * 1024);
+	expect(result.bytes.archive).toBe(512 * 1024);
 	expect(() => {
 		enforceSize(result);
 	}).not.toThrow();
-	writeFileSync(archive, Buffer.alloc(384 * 1024 + 1));
+	writeFileSync(archive, Buffer.alloc(512 * 1024 + 1));
 	const oversized = await measure(cwd, name, archive);
 	expect(() => {
 		enforceSize(oversized);
