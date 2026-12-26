@@ -1,6 +1,12 @@
-import { posix } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, posix } from "node:path";
 
 import ts from "typescript";
+
+/** What the package offers. */
+export const barrelPaths: readonly string[] = ["src/index.ts"];
+
+export const readBarrels = (cwd = ".") => barrelPaths.map((path) => readFileSync(join(cwd, path), "utf8")).join("\n");
 
 /** Components start with a capital letter. Other runtime exports, such as tokens, have no props or preview. */
 export const isComponent = (entry: { name: string; runtime: boolean }) => entry.runtime && /^[A-Z]/u.test(entry.name);
@@ -17,7 +23,7 @@ const componentExports = (statement: ts.Statement) => {
 	return folder.startsWith("components/") ? { folder, elements: exportClause.elements } : undefined;
 };
 
-// Read the live barrel so a new export is checked before the catalog is refreshed.
+// Read the live barrels so a new export is checked before the catalog is refreshed.
 export const storyPaths = (text: string) => {
 	const source = ts.createSourceFile("src/index.ts", text, ts.ScriptTarget.Latest);
 	const paths = new Map<string, string>();

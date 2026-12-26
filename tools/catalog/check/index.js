@@ -24,9 +24,10 @@ const walk = (path) => {
 
 const escape = (text) => text.replaceAll(".", "\\.");
 
-// The local names of what a file imports from the library, such as Action for `import { Button as Action }`.
+// The local names of what a file imports from the library and its other entries, such as Action for
+// `import { Button as Action }`.
 const componentsIn = (source, library) => {
-	const from = `from\\s+["']${escape(library)}["']`;
+	const from = `from\\s+["']${escape(library)}(?:/\\w+)?["']`;
 	const lists = [...source.matchAll(new RegExp(`import\\s+(?:type\\s+)?\\{([^}]*)\\}\\s*${from}`, "gu"))];
 	const names = lists.flatMap(([, list]) => [...list.matchAll(/(\w+)(?:\s+as\s+(\w+))?/gu)]);
 	const [, space] = new RegExp(`import\\s+\\*\\s+as\\s+(\\w+)\\s+${from}`, "u").exec(source) ?? [];

@@ -25,6 +25,7 @@ export const lookup = (catalog, query, property) => {
 	}
 	return {
 		name: item.name,
+		entry: item.entry,
 		description: item.description,
 		usage: item.usage,
 		element: item.element,

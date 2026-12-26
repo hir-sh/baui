@@ -4,9 +4,9 @@ import process from "node:process";
 
 import { format, resolveConfig } from "prettier";
 
-import { storyPaths } from "../storybookCoverage.ts";
+import { readBarrels, storyPaths } from "../storybookCoverage.ts";
 
-// The component list in README.md comes from the public barrel and the generated catalog, so it
+// The component list in README.md comes from the public barrels and the generated catalog, so it
 // never needs a hand edit. `pnpm run docs:overview` and `node tools/pack.ts --update-api` rewrite
 // it, and `pnpm run check` fails while it is stale.
 const start = "<!-- components:start -->";
@@ -90,7 +90,7 @@ export const syncReadme = async (mode: "check" | "write", cwd = process.cwd()) =
 	const file = join(cwd, "README.md");
 	const current = readFileSync(file, "utf8");
 	const entries = readCatalog(readFileSync(join(cwd, "api/catalog.json"), "utf8"));
-	const list = componentList(entries, readFileSync(join(cwd, "src/index.ts"), "utf8"));
+	const list = componentList(entries, readBarrels(cwd));
 	const options = await resolveConfig(file);
 	const expected = await format(withComponents(current, list), { ...options, filepath: file });
 	if (expected === current) {

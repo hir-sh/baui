@@ -68,6 +68,7 @@ export const catalog = {
 		},
 		{
 			name: "Widget",
+			entry: "parts",
 			runtime: true,
 			description: "Rare.",
 			usage: { use: "One part of a Gauge.", instead: [], tips: [] },
@@ -109,7 +110,13 @@ export const fixture = (layout: "checkout" | "package" | "bare") => {
 		layout === "package" ? ["skills/baui", "dist/components"] : ["kit/skills/baui", "src/components"];
 	write(
 		join(root, "package.json"),
-		JSON.stringify({ name: "@acme/baui", version: "9.9.9", exports: { "./catalog.json": "./api/catalog.json" } }),
+		JSON.stringify({
+			name: "@acme/baui",
+			version: "9.9.9",
+			exports: { "./catalog.json": "./api/catalog.json" },
+			peerDependenciesMeta:
+				layout === "bare" ? undefined : { "cog-one": { optional: true }, "cog-two": { optional: true } },
+		}),
 	);
 	write(join(root, "api/catalog.json"), JSON.stringify(catalog));
 	if (layout === "bare") {

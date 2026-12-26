@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { type Browser, chromium, type Page } from "@playwright/test";
@@ -7,7 +6,7 @@ import { preview } from "vite";
 import { checkTogether } from "./docs/together.ts";
 import { inspectApi } from "./package/api.ts";
 import { inLanes, workers } from "./parallel.ts";
-import { checkRows, isComponent, storyId, storyPaths } from "./storybookCoverage.ts";
+import { checkRows, isComponent, readBarrels, storyId, storyPaths } from "./storybookCoverage.ts";
 import { review } from "./visual/review.ts";
 
 type Catalog = ReturnType<typeof inspectApi>["catalog"];
@@ -44,7 +43,7 @@ const controls = async (browser: Browser, base: string, ids: Map<string, string>
 		return async (component) => {
 			const id = ids.get(component.name);
 			if (id === undefined) {
-				throw new Error(`Missing story path for ${component.name} in src/index.ts`);
+				throw new Error(`Missing story path for ${component.name} in the barrels`);
 			}
 			try {
 				return await check(page, `${base}?path=/story/${id}`, component, catalog);
@@ -60,7 +59,7 @@ const controls = async (browser: Browser, base: string, ids: Map<string, string>
 const run = async (base: string) => {
 	const response = await fetch(`${base}index.json`);
 	const index: unknown = await response.json();
-	const paths = storyPaths(readFileSync("src/index.ts", "utf8"));
+	const paths = storyPaths(readBarrels());
 	const browser = await chromium.launch();
 	try {
 		const stories = Array.from(paths, ([name, path]) => ({

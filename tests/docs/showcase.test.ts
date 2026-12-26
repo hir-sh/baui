@@ -47,7 +47,7 @@ describe("Component examples", () => {
 
 	it("fails without a component to check, as after a move of the barrel", () => {
 		expect(() => missingExamples('export { tokens } from "./tokens";', () => both)).toThrow(
-			"No components in src/index.ts",
+			"No components in the entries of the package",
 		);
 	});
 

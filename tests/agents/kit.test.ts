@@ -44,7 +44,7 @@ it("indexes runtime exports by category with one short line each, when to use it
 			"- Thing: Anything without a place.",
 			"",
 			"## Zeta",
-			"- Widget: One part of a Gauge.",
+			'- Widget (from "@acme/baui/parts"): One part of a Gauge.',
 			"",
 		].join("\n"),
 	);
@@ -88,6 +88,14 @@ it("reads recipes in a fixed order", () => {
 		"questions",
 	]);
 	expect(readRecipes(kit)).toEqual(Object.entries(recipes).map(([name, source]) => ({ name, source })));
+});
+
+it("says where a component of another entry comes from, and what that needs", () => {
+	expect(formatComponent(kit, "Widget", [])).toContain(
+		'Import it from "@acme/baui/parts". Install what it needs once: `npm install cog-one cog-two`.\n\n',
+	);
+	expect(formatComponent(kit, "Panel", [])).not.toContain("Import it from");
+	expect(loadKit(fixture("bare")).extras).toEqual([]);
 });
 
 it("shows one component with props, native props and the shortest recipe example", () => {

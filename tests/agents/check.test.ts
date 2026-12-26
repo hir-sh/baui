@@ -73,6 +73,19 @@ it.each(["Dialog", "Drawer", "EmptyState", "Menu", "Popover", "Tile"])(
 	},
 );
 
+it("knows components from the other entries of the library, and no other package", () => {
+	const names = (from: string) =>
+		check(
+			library,
+			project(`from-${from.replaceAll("/", "-")}`, {
+				"Page.tsx": `import { Alert } from "${from}";\nexport const a = <p><Alert /><Alert /><Alert /></p>;`,
+			}),
+		).found.map(({ name }) => name);
+	expect(names(`${library}/editor`)).toEqual(names(library));
+	expect(names(library)).toContain("many-alerts");
+	expect(names(`${library}-other`)).toEqual([]);
+});
+
 it.each(Object.entries(samples))("finds %s and leaves out what is fine", (name, { fine, wrong }) => {
 	expect(wrong.map(namesIn)).toEqual(wrong.map(() => [name]));
 	expect(fine.map(namesIn)).toEqual(fine.map(() => []));
