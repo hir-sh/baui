@@ -44,6 +44,9 @@ type DatePickerProps = Omit<
 	weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
 };
 
+// Years beyond 9999 have no month to show. People reach one by typing a digit too many.
+const plain = /^\d{4}-/u;
+
 // The middle one of the three. Dates in this form sort like text.
 const within = (day: string, min = "", max = "9999") => [min, day, max].toSorted().slice(1, 2).join("");
 
@@ -71,7 +74,7 @@ const useMonth = ({ date, id, input, labels, max, min, ...calendar }: MonthProps
 				if (next) {
 					const now = dayOf(deviceTime());
 					setToday(now);
-					setMonth(within(date || now, min, max).slice(0, 7));
+					setMonth(within(plain.test(date) ? date : now, min, max).slice(0, 7));
 				}
 			}}
 		>

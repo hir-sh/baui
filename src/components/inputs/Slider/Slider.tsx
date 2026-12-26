@@ -5,7 +5,7 @@ import { useControlled } from "@/hooks/useControlled";
 import { useField } from "@/hooks/useField";
 import { classes } from "@/shared/classes";
 import { chain } from "@/shared/events";
-import { shareOf } from "@/shared/reading";
+import { onStep, shareOf } from "@/shared/reading";
 
 type Native = Omit<ComponentPropsWithRef<"input">, "children" | "defaultValue" | "type" | "value" | keyof SliderScale>;
 
@@ -47,10 +47,11 @@ const Slider = ({
 	value,
 	...props
 }: SliderProps): ReactElement => {
-	const [current, setCurrent] = useControlled<number>(value, () => defaultValue ?? min, onValueChange);
+	const [chosen, setChosen] = useControlled<number>(value, () => defaultValue ?? min, onValueChange);
 	const [, attach] = useField(ref, () => {
-		setCurrent(defaultValue ?? min);
+		setChosen(defaultValue ?? min);
 	});
+	const current = onStep({ max, min, step, value: chosen });
 	const share = shareOf({ max, min, value: current });
 	const input = (
 		<input
@@ -63,7 +64,7 @@ const Slider = ({
 			type="range"
 			value={current}
 			onChange={chain((event) => {
-				setCurrent(event.currentTarget.valueAsNumber);
+				setChosen(event.currentTarget.valueAsNumber);
 			}, onChange)}
 		/>
 	);

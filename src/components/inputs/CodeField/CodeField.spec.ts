@@ -25,10 +25,21 @@ test("typing fills the cells from left to right and rings the next one", async (
 	await expect(cells.nth(2)).toHaveCSS("outline-style", "solid");
 	await expect(cells.nth(3)).toHaveCSS("outline-style", "none");
 	expect((await bounds(cells.nth(0))).left).toBeLessThan((await bounds(cells.nth(1))).left);
+	await page.keyboard.type("3913");
 	await field.press("ArrowLeft");
-	await page.keyboard.type("2913");
+	await field.press("ArrowLeft");
+	await field.press("ArrowLeft");
+	await field.press("ArrowLeft");
+	await expect(cells.nth(2)).toHaveCSS("outline-style", "solid");
+	await page.keyboard.type("2");
 	await expect(field).toHaveValue("482913");
-	expect(await page.evaluate(() => Reflect.get(window, "codes") as unknown)).toEqual(["482913"]);
+	expect(await page.evaluate(() => Reflect.get(window, "codes") as unknown)).toEqual(["483913", "482913"]);
+	const { bottom, left, top } = await bounds(cells.nth(4));
+	await page.mouse.click(left + 10, (top + bottom) / 2);
+	await expect(cells.nth(4)).toHaveCSS("outline-style", "solid");
+	await page.keyboard.type("7");
+	await expect(field).toHaveValue("482973");
+	await field.press("End");
 	await page.keyboard.press("Backspace");
 	await expect(cells.nth(5)).toHaveText("");
 });
@@ -40,6 +51,7 @@ test("six cells fit the smallest phone with large text", async ({ colorScheme, p
 		document.documentElement.style.fontSize = "200%";
 	});
 	await expect(page.locator("[aria-hidden] > span").last()).toBeInViewport({ ratio: 1 });
+	await expect(page.getByRole("textbox"), "Only the cells show the code").toHaveCSS("color", "rgba(0, 0, 0, 0)");
 });
 
 test("a plain field takes the code without scripts", async ({ colorScheme, noScripts, page }) => {

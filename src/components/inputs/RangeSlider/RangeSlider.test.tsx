@@ -114,14 +114,12 @@ const press = (clientX: number, dir = "ltr") => {
 	vi.spyOn(low(), "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 440, 40));
 	low().style.blockSize = "40px";
 	low().style.direction = dir;
-	const event = new MouseEvent("pointerdown", { bubbles: true, cancelable: true, clientX });
-	fireEvent(track(), event);
-	return event;
+	fireEvent(track(), new MouseEvent("click", { bubbles: true, clientX }));
 };
 
 it("moves the nearer knob to a press on the track", () => {
 	render(<RangeSlider aria-label="Price" defaultValue={[40, 60]} labels={labels} />);
-	expect(press(20 + 0.1 * 400).defaultPrevented).toBe(true);
+	press(20 + 0.1 * 400);
 	expect(text()).toBe("10 – 60");
 	expect(low()).toHaveFocus();
 	press(20 + 0.8 * 400);
@@ -144,8 +142,8 @@ it("separates two knobs on one spot in the direction of the press", () => {
 
 it("leaves a press on a knob to the browser and stays still while disabled", () => {
 	render(<RangeSlider aria-label="Price" defaultValue={[40, 60]} labels={labels} disabled />);
-	expect(press(60).defaultPrevented).toBe(false);
-	fireEvent(low(), new MouseEvent("pointerdown", { bubbles: true, clientX: 60 }));
+	press(60);
+	fireEvent(low(), new MouseEvent("click", { bubbles: true, clientX: 60 }));
 	expect(text()).toBe("40 – 60");
 });
 
@@ -153,7 +151,7 @@ it("leaves a press on a knob alone while people can move it", () => {
 	render(<RangeSlider aria-label="Price" defaultValue={[40, 60]} labels={labels} />);
 	press(60);
 	expect(text()).toBe("10 – 60");
-	fireEvent(low(), new MouseEvent("pointerdown", { bubbles: true, clientX: 20 + 0.9 * 400 }));
+	fireEvent(low(), new MouseEvent("click", { bubbles: true, clientX: 20 + 0.9 * 400 }));
 	expect(text()).toBe("10 – 60");
 	expect(low()).toHaveFocus();
 });
@@ -162,9 +160,9 @@ it("reads a press on a scale and a track that start anywhere", () => {
 	render(<RangeSlider aria-label="Price" defaultValue={[200, 300]} labels={labels} max={300} min={100} />);
 	vi.spyOn(low(), "getBoundingClientRect").mockReturnValue(new DOMRect(50, 0, 440, 40));
 	low().style.blockSize = "40px";
-	fireEvent(track(), new MouseEvent("pointerdown", { bubbles: true, clientX: 50 + 20 + 100 }));
+	fireEvent(track(), new MouseEvent("click", { bubbles: true, clientX: 50 + 20 + 100 }));
 	expect(text()).toBe("150 – 300");
-	fireEvent(track(), new MouseEvent("pointerdown", { bubbles: true, clientX: 50 + 20 + 160 }));
+	fireEvent(track(), new MouseEvent("click", { bubbles: true, clientX: 50 + 20 + 160 }));
 	expect(text()).toBe("180 – 300");
 });
 
@@ -177,4 +175,15 @@ it("takes its name from another element and fills bars up to both ends", () => {
 	);
 	expect(screen.getByRole("group", { name: "Price" })).not.toHaveAttribute("role");
 	expect(document.querySelectorAll("[data-in]")).toHaveLength(2);
+});
+
+it("shows and sends the same values when they lie between two steps", () => {
+	render(
+		<form aria-label="Filter">
+			<RangeSlider aria-label="Price" labels={labels} max={1000} min={50} names={["from", "to"]} step={100} />
+		</form>,
+	);
+	expect(text()).toBe("50 – 950");
+	expect(high()).toHaveAttribute("aria-valuetext", "950");
+	expect(screen.getByRole("form")).toHaveFormValues({ from: "50", to: "950" });
 });

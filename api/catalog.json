@@ -3049,7 +3049,7 @@
 				"tips": ["Check the code in `onComplete`, and offer to send a new one right below."],
 				"avoid": ["Emptying the field after a wrong code. People often have one digit to correct."]
 			},
-			"signature": "({ className, defaultValue, length, letters, onChange, onComplete, onSelect, onValueChange, ref, style, value, ...props }: CodeFieldProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ className, defaultValue, length, letters, onChange, onClick, onComplete, onSelect, onValueChange, ref, style, value, ...props }: CodeFieldProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "length",
