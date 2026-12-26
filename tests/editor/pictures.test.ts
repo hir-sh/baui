@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 
-import { insertPictures, picturesIn } from "@/shared/editor/pictures";
+import { hasWords, insertPictures, picturesIn } from "@/shared/editor/pictures";
 
 import { fakeBrowser, makeEditor, transfer } from "./editor";
 
@@ -25,6 +25,20 @@ it("finds the pictures among what comes in", () => {
 	];
 	expect(picturesIn(transfer(files)).map(({ name }) => name)).toEqual(["a.png", "c.webp"]);
 	expect(picturesIn(null)).toEqual([]);
+});
+
+it.each([
+	["", false],
+	["a.png", false],
+	["a.png\r\nb.pdf\n", false],
+	["Lamp 840", true],
+	["a.png\nLamp", true],
+])("tells words from the names of copied files: %j", (words, expected) => {
+	const data = Object.assign(transfer([file("a.png"), file("b.pdf", "application/pdf")]), {
+		getData: (type: string) => (type === "text/plain" ? words : "<b>x</b>"),
+	});
+	expect(hasWords(data)).toBe(expected);
+	expect(hasWords(null)).toBe(false);
 });
 
 it("puts pictures one below the other and chooses the last one", async () => {

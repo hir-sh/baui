@@ -57,6 +57,33 @@ it("tells the app when the focus enters and leaves, also through its label", () 
 	expect(onBlur).toHaveBeenCalledOnce();
 });
 
+it("counts the way back from a field that closes as no way in", async () => {
+	const onFocus = vi.fn();
+	const onBlur = vi.fn();
+	render(<RichText aria-label="Body" defaultValue="<p>One</p>" labels={labels} onBlur={onBlur} onFocus={onFocus} />);
+	const text = screen.getByRole("textbox", { name: "Body" });
+	act(() => {
+		text.focus();
+	});
+	fireEvent.keyDown(text, { ctrlKey: true, key: "k" });
+	fireEvent.change(screen.getByRole("textbox", { name: "address" }), { target: { value: "/one" } });
+	fireEvent.click(screen.getByRole("button", { name: "save" }));
+	await vi.waitFor(() => {
+		expect(text).toHaveFocus();
+	});
+	expect(onFocus).toHaveBeenCalledOnce();
+	expect(onBlur).not.toHaveBeenCalled();
+	for (const [listener, times] of [
+		[onBlur, 1],
+		[onFocus, 2],
+	] as const) {
+		act(() => {
+			text[listener === onBlur ? "blur" : "focus"]();
+		});
+		expect(listener).toHaveBeenCalledTimes(times);
+	}
+});
+
 it("opens the field for an address with Caps Lock too, but not with Shift or where no link fits", () => {
 	render(<RichText aria-label="Body" defaultValue="<pre><code>One</code></pre><p>Two</p>" labels={labels} />);
 	const text = screen.getByRole("textbox", { name: "Body" });
