@@ -152,3 +152,17 @@ it("starts closed, keeps the month open while people turn pages and closes it af
 	expect(togglePopover).toHaveBeenLastCalledWith(false);
 	Reflect.deleteProperty(HTMLElement.prototype, "togglePopover");
 });
+
+it("opens the current month for a year with a digit too many", () => {
+	render(<DatePicker {...props} value="20277-01-14" />);
+	toggle("open");
+	expect(day(/14 December 2026/u)).toBeInTheDocument();
+});
+
+it("stays on the month people went to while it closes", async () => {
+	render(<DatePicker {...props} />);
+	toggle("open");
+	await userEvent.click(day(/^Next month$/u));
+	toggle("closed");
+	expect(day(/14 January 2027/u)).toBeInTheDocument();
+});

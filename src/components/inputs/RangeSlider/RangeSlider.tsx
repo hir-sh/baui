@@ -1,4 +1,4 @@
-import { type ComponentPropsWithRef, type PointerEvent, type ReactElement, useState } from "react";
+import { type ComponentPropsWithRef, type MouseEvent, type ReactElement, useState } from "react";
 
 import SliderTrack, { type SliderKnob, type SliderScale } from "@/components/inputs/SliderTrack";
 import { useControlled } from "@/hooks/useControlled";
@@ -6,7 +6,7 @@ import { enter } from "@/hooks/useField";
 import { useFormReset } from "@/hooks/useFormReset";
 import { classes } from "@/shared/classes";
 import { groupRole } from "@/shared/content";
-import { shareOf } from "@/shared/reading";
+import { onStep, shareOf } from "@/shared/reading";
 
 // Not exported: the two numbers are all there is to know.
 type SliderRange = readonly [low: number, high: number];
@@ -44,9 +44,9 @@ const bars = (counts: readonly number[], [low, high]: SliderRange) => {
 	);
 };
 
-// Only the knobs take pointers, or the upper input would cover the lower one. A press beside them moves the nearer knob,
-// which then reports its new value like after any native change.
-const moveNearer = (event: PointerEvent<HTMLElement>, [low, high]: SliderRange) => {
+// Only the knobs take pointers, or the upper input would cover the lower one. A click beside them moves the nearer knob,
+// which then reports its new value like after any native change. It is a click, so a swipe over the track only scrolls.
+const moveNearer = (event: MouseEvent<HTMLElement>, [low, high]: SliderRange) => {
 	const [first, last] = event.currentTarget.querySelectorAll("input");
 	if (event.target !== event.currentTarget || !last || first?.matches(":enabled") !== true) {
 		return;
@@ -63,7 +63,6 @@ const moveNearer = (event: PointerEvent<HTMLElement>, [low, high]: SliderRange) 
 	enter(nearer, (input) => {
 		input.valueAsNumber = min + share * (max - min);
 	});
-	event.preventDefault();
 };
 
 const scaleOf = ({ max = 100, min = 0, step = 1 }: Partial<Record<"max" | "min" | "step", number | undefined>>) => ({
@@ -134,11 +133,12 @@ const RangeSlider = ({
 }: RangeSliderProps): ReactElement => {
 	const scale = scaleOf({ max, min, step });
 	const initial: SliderRange = defaultValue ?? [scale.min, scale.max];
-	const [range, setRange] = useControlled<SliderRange>(value, () => initial, onValueChange);
+	const [chosen, setRange] = useControlled<SliderRange>(value, () => initial, onValueChange);
 	const [input, setInput] = useState<HTMLInputElement | null>(null);
 	useFormReset(input, () => {
 		setRange(initial);
 	});
+	const range: SliderRange = [onStep({ ...scale, value: chosen[0] }), onStep({ ...scale, value: chosen[1] })];
 	const [low, high] = range;
 	const shares: SliderRange = [shareOf({ ...scale, value: low }), shareOf({ ...scale, value: high })];
 	return (
@@ -154,7 +154,7 @@ const RangeSlider = ({
 				knobs={thumbs({ ...scale, attach: setInput, labels, names, range, setRange, text }, shares)}
 				scene={distribution && bars(distribution, shares)}
 				text={formatRange(text(low), text(high))}
-				onPointerDown={(event) => {
+				onClick={(event) => {
 					moveNearer(event, shares);
 				}}
 			/>

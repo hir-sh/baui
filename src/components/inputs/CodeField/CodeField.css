@@ -65,6 +65,7 @@
 		color: transparent;
 		caret-color: transparent;
 		outline-color: transparent;
+		forced-color-adjust: none;
 		background: transparent;
 		border-color: transparent;
 

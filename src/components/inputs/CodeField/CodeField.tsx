@@ -1,10 +1,12 @@
-import { type ComponentPropsWithRef, type ReactElement, type SyntheticEvent } from "react";
+import { type ComponentPropsWithRef, type ReactElement, useState } from "react";
 
 import Input from "@/components/forms/Input";
 import { useControlled } from "@/hooks/useControlled";
 import { useField } from "@/hooks/useField";
 import { classes } from "@/shared/classes";
 import { chain } from "@/shared/events";
+
+import { selectCell, tidy } from "./code";
 
 type CodeFieldProps = Omit<
 	ComponentPropsWithRef<"input">,
@@ -24,17 +26,6 @@ type CodeFieldProps = Omit<
 	onComplete?: ((code: string) => void) | undefined;
 };
 
-const clean = (text: string, letters: boolean, length: number) =>
-	(letters ? text.toUpperCase().replace(/[^\p{L}\p{N}]/gu, "") : text.replace(/\D/gu, "")).slice(0, length);
-
-// The cells show no place between two characters, so typing always goes on after the last one.
-const toEnd = ({ currentTarget }: SyntheticEvent<HTMLInputElement>) => {
-	const { selectionEnd, selectionStart, value } = currentTarget;
-	if (selectionStart === selectionEnd && selectionEnd !== value.length) {
-		currentTarget.setSelectionRange(value.length, value.length);
-	}
-};
-
 /**
  * One native text input drawn as a row of cells, so pasting, autofill from a message and screen readers work as in any
  * field. Props and ref reach the input.
@@ -51,6 +42,7 @@ const CodeField = ({
 	length = 6,
 	letters = false,
 	onChange,
+	onClick,
 	onComplete,
 	onSelect,
 	onValueChange,
@@ -63,7 +55,9 @@ const CodeField = ({
 	const [, attach] = useField(ref, () => {
 		setCode(defaultValue);
 	});
-	const next = Math.min(code.length, length - 1);
+	// Where the next character goes. The caret itself is not to see.
+	const [caret, setCaret] = useState(code.length);
+	const next = Math.min(caret, code.length, length - 1);
 	return (
 		<span className={classes("baui-code-field", className)} style={style}>
 			<Input
@@ -77,13 +71,20 @@ const CodeField = ({
 				type="text"
 				value={code}
 				onChange={chain((event) => {
-					const typed = clean(event.currentTarget.value, letters, length);
+					// The input holds the clean code before anyone hears of it, so onComplete can send the form.
+					const { code: typed, place } = tidy(event.currentTarget, { length, letters });
 					setCode(typed);
+					setCaret(place);
 					if (typed.length === length && typed !== code) {
 						onComplete?.(typed);
 					}
 				}, onChange)}
-				onSelect={chain(toEnd, onSelect)}
+				onClick={chain((event) => {
+					setCaret(selectCell(event, length));
+				}, onClick)}
+				onSelect={chain(({ currentTarget }) => {
+					setCaret(Number(currentTarget.selectionStart));
+				}, onSelect)}
 			/>
 			<span aria-hidden="true">
 				{Array.from({ length }, (_, index) => (

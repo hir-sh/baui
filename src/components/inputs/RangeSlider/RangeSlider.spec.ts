@@ -31,6 +31,12 @@ for (const dir of ["ltr", "rtl"] as const) {
 		expect(Math.abs((pressed[0] ?? 0) - 10)).toBeLessThan(4);
 		expect(pressed[1]).toBe(60);
 		await expect(page.getByRole("slider", { name: "Lowest price" })).toBeFocused();
+		await page.mouse.click(at(0.3), y, { button: "right" });
+		await page.mouse.move(at(0.3), y);
+		await page.mouse.down();
+		await page.mouse.move(at(0.3), y + 200);
+		await page.mouse.up();
+		expect(await read(), "Only a click on the track counts").toEqual(pressed);
 		await page.mouse.move(at(0.6), y);
 		await page.mouse.down();
 		await page.mouse.move(at(0.8), y, { steps: 4 });

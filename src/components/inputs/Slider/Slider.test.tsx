@@ -54,6 +54,18 @@ it("runs from 0 to 100 in steps of 1 and starts at the lowest value", () => {
 	expect(slider()).toHaveAttribute("aria-valuetext", "20");
 });
 
+it.each([
+	[{ defaultValue: 275, max: 1000, step: 50 }, "300"],
+	[{ defaultValue: 2000, max: 1000, min: 50, step: 100 }, "950"],
+	[{ defaultValue: -5, min: 10 }, "10"],
+	[{ defaultValue: 0.3, max: 1, step: 0.1 }, "0.3"],
+	[{ defaultValue: 0.9, max: 0.9, step: 0.3 }, "0.9"],
+])("shows the value that the browser takes for %o", (props, shown) => {
+	render(<Slider aria-label="Goal" {...props} />);
+	expect(slider()).toHaveValue(shown);
+	expect(slider()).toHaveAttribute("aria-valuetext", shown);
+});
+
 it("keeps its own value and reports each new one", () => {
 	const onChange = vi.fn();
 	const onValueChange = vi.fn();
