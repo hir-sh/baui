@@ -23,7 +23,7 @@
 - **One design language.** Every component follows [Forma](ref/design-rules.md): soft panels, pastel metrics, generous spacing and one consistent type scale, from phone to wide desktop.
 - **Accessible by default.** Native buttons, links, form controls, `<dialog>`, popovers and `<details>` do the work, so keyboard, focus and screen reader support come from the browser. Native actions such as opening a dialog work even without JavaScript.
 - **Tested in real browsers.** Every component runs in seven browser profiles across Chromium, Firefox and WebKit, including forced colors, with an axe accessibility scan in every test.
-- **React 19 and TypeScript.** Components pass native props and refs through to the element and ship strict types. The package is ESM, renders on the server and has no runtime dependencies besides React. Only the [rich text editor](#rich-text) needs Tiptap, and it comes from an import of its own.
+- **React 19 and TypeScript.** Components pass native props and refs through to the element and ship strict types. The package is ESM, renders on the server and has no runtime dependencies besides React.
 - **Themes through tokens.** Colors, type, spacing and shapes are CSS custom properties in a `baui` cascade layer. Override a token or write plain CSS. Your styles win without specificity battles.
 - **Dark mode, RTL and any locale.** Switch the palette with one prop. Layouts use logical properties, and every visible text and accessible name comes from your app.
 - **Ready for AI agents.** [One command](#for-ai-agents) gives coding agents a guide to good pages, complete pages to start from, and for every component when to use it, what to avoid and an example.
@@ -88,29 +88,6 @@ export const StoreSettings = () => (
 ```
 
 `Field` links its label, help and error text to the control you render, so screen readers announce them together. Every component renders a real element and accepts that element's props, including `ref`.
-
-### Rich text
-
-`RichText` edits articles, product descriptions and emails as HTML. It stands on [Tiptap](https://tiptap.dev), so it comes from an import of its own, and only apps that use it install Tiptap:
-
-```sh
-pnpm add @tiptap/core @tiptap/react @tiptap/starter-kit
-```
-
-```tsx
-import { RichText, type RichTextTool } from "@hir-sh/baui/editor";
-
-const signature: RichTextTool = {
-	id: "signature",
-	label: "Signature",
-	icon: <PenLine aria-hidden="true" />,
-	onSelect: (editor) => editor.chain().focus().insertContent("<p>Your team at the shop</p>").run(),
-};
-
-<RichText aria-label="Article" labels={labels} name="body" tools={[signature]} />;
-```
-
-`labels` holds every word of the toolbar. `tools` adds buttons of your app, and `extensions` takes Tiptap extensions for blocks of your own. `onPicture` stores a picture and returns its address. Clean the HTML on your server before you show it to others, because a request can come from anywhere.
 
 ## Theming
 
