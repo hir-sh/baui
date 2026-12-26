@@ -1,0 +1,22 @@
+.baui-quick-add {
+	inline-size: 100%;
+
+	&:is(button) {
+		justify-content: start;
+		padding-inline: var(--baui-space-16);
+	}
+
+	&:is(form) {
+		display: grid;
+		gap: var(--baui-space-8);
+		padding: var(--baui-space-12);
+		margin: 0;
+		background: var(--baui-panel);
+		border-radius: var(--baui-radius);
+		corner-shape: var(--baui-card-shape);
+	}
+
+	@media (scripting: none) {
+		display: none;
+	}
+}

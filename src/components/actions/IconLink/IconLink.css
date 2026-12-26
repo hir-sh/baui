@@ -1,0 +1,10 @@
+/* A quiet link with words moves its padding outside. Here the icon stands in the middle of its square instead. */
+a.baui-icon-button[data-variant="quiet"]:where(.baui-action) {
+	margin-inline-end: 0;
+
+	& > .baui-icon {
+		inline-size: var(--baui-space-20);
+		block-size: var(--baui-space-20);
+		stroke-width: 1.8;
+	}
+}
