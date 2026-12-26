@@ -9592,7 +9592,7 @@
 		{
 			"name": "Picture",
 			"runtime": true,
-			"description": "A picture in a frame that keeps its place. Props and ref reach the native image, className and style the element around\nit. It loads once it comes near the view. Give the first picture of a page `loading=\"eager\"`.",
+			"description": "A picture in a frame that keeps its place. Props and ref reach the native image. It loads once it comes near the view.\nGive the first picture of a page `loading=\"eager\"`. To place or size the frame, style the element around it.",
 			"usage": {
 				"use": "A photo, a product or a screenshot, alone or in a tile.",
 				"instead": [

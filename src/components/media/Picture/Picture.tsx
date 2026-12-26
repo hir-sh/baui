@@ -18,8 +18,8 @@ type PictureProps = Omit<ComponentPropsWithRef<"img">, "children"> & {
 };
 
 /**
- * A picture in a frame that keeps its place. Props and ref reach the native image, className and style the element around
- * it. It loads once it comes near the view. Give the first picture of a page `loading="eager"`.
+ * A picture in a frame that keeps its place. Props and ref reach the native image. It loads once it comes near the view.
+ * Give the first picture of a page `loading="eager"`. To place or size the frame, style the element around it.
  *
  * @use A photo, a product or a screenshot, alone or in a tile.
  * @instead Gallery for several pictures of one thing.
@@ -47,7 +47,11 @@ const Picture = ({
 	const frame = (
 		<span className="baui-picture-frame" data-fit={fit} data-ratio={ratio} data-tone={tone}>
 			{missing ? (
-				<span aria-hidden={alt === "" || undefined} className="baui-picture-missing">
+				<span
+					aria-hidden={alt === "" || undefined}
+					className={classes("baui-picture-missing", className)}
+					style={style}
+				>
 					{alt}
 				</span>
 			) : (
@@ -56,7 +60,9 @@ const Picture = ({
 					loading="lazy"
 					{...props}
 					alt={alt}
+					className={className}
 					src={given(src)}
+					style={style}
 					onError={(event) => {
 						setFailed(image);
 						onError?.(event);
@@ -65,7 +71,7 @@ const Picture = ({
 			)}
 		</span>
 	);
-	const root = { className: classes("baui-picture", className), style };
+	const root = { className: "baui-picture", dir: props.dir, lang: props.lang };
 	return filled(caption) ? (
 		<figure {...root}>
 			{frame}

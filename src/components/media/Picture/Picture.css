@@ -21,6 +21,10 @@
 	border-radius: var(--baui-picture-radius);
 	corner-shape: var(--baui-card-shape);
 
+	@media (forced-colors: active) {
+		border: 1px solid CanvasText;
+	}
+
 	& > img {
 		display: block;
 		inline-size: 100%;

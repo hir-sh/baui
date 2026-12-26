@@ -6,7 +6,7 @@ import Picture from "./Picture";
 
 const image = () => screen.getByRole<HTMLImageElement>("img", { name: "Oak chair" });
 
-it("hands native props and the ref to the image and the look to the frame around it", () => {
+it("hands native props and the ref to the image and shapes the frame around it", () => {
 	const ref = createRef<HTMLImageElement>();
 	const { container } = render(
 		<Picture
@@ -27,8 +27,9 @@ it("hands native props and the ref to the image and the look to the frame around
 	expect(image()).toHaveAttribute("decoding", "async");
 	const root = container.firstElementChild;
 	expect(root?.tagName).toBe("SPAN");
-	expect(root).toHaveClass("baui-picture", "hero");
-	expect(root).toHaveStyle({ width: "90px" });
+	expect(root).toHaveClass("baui-picture", { exact: true });
+	expect(image()).toHaveClass("hero", { exact: true });
+	expect(image()).toHaveStyle({ width: "90px" });
 	expect(root?.firstElementChild).toHaveAttribute("data-fit", "contain");
 	expect(root?.firstElementChild).toHaveAttribute("data-ratio", "wide");
 	expect(root?.firstElementChild).toHaveAttribute("data-tone", "mint");
@@ -56,8 +57,11 @@ it("shows its words in place of a picture that does not load, until another one 
 		rerender(<Picture alt="Oak chair" src={src} />);
 		expect(screen.getByText("Oak chair")).toBeInTheDocument();
 	}
-	rerender(<Picture alt="" />);
-	expect(document.querySelector(".baui-picture-missing")).toHaveAttribute("aria-hidden", "true");
+	rerender(<Picture alt="" className="hero" style={{ width: 90 }} />);
+	const words = document.querySelector(".baui-picture-missing");
+	expect(words).toHaveAttribute("aria-hidden", "true");
+	expect(words).toHaveClass("hero");
+	expect(words).toHaveStyle({ width: "90px" });
 });
 
 it("takes a picture that only has a list of sizes, until it fails", () => {
