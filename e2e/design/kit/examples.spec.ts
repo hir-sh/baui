@@ -19,7 +19,8 @@ const mountExamples = async (
 		`import { Grid, Shell, Stack, Theme } from "./src";
 		import * as examples from "./kit/examples/${file}";
 		const mode = ${JSON.stringify(colorScheme === "dark" ? "dark" : "light")};
-		const all = Object.entries(examples);
+		// A file may also export the words that its example shares.
+		const all = Object.entries(examples).filter(([, value]) => typeof value === "function");
 		const host = document.createElement("div");
 		document.querySelector("main").replaceWith(host);
 		const place = ${place};
