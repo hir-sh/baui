@@ -1,0 +1,31 @@
+import type { RichTextLabels } from "@/types/editor";
+
+/** Every word is its own name, so a test finds a control by the label that it should have. */
+export const labels: RichTextLabels = {
+	toolbar: "toolbar",
+	selection: "selection",
+	style: "style",
+	text: "text",
+	heading: "heading",
+	subheading: "subheading",
+	codeBlock: "codeBlock",
+	bold: "bold",
+	italic: "italic",
+	strike: "strike",
+	link: "link",
+	bulletList: "bulletList",
+	numberedList: "numberedList",
+	quote: "quote",
+	insert: "insert",
+	picture: "picture",
+	divider: "divider",
+	undo: "undo",
+	redo: "redo",
+	html: "html",
+	htmlHint: "htmlHint",
+	address: "address",
+	addressHint: "addressHint",
+	description: "description",
+	save: "save",
+	remove: "remove",
+};

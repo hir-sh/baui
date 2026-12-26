@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactElement } from "react";
 
 import catalog from "../api/catalog.json" with { type: "json" };
-import type * as Ui from "../src";
+import type * as Main from "../src";
+import type * as Editor from "../src/editor";
 
 /** Control for a function prop: a choice between one sample and leaving the prop out. */
 export const choice = (label: string, value: unknown) => ({
@@ -10,8 +11,9 @@ export const choice = (label: string, value: unknown) => ({
 	mapping: { [label]: value, "Left out": undefined },
 });
 
-type Name = Extract<keyof typeof Ui, Capitalize<string>>;
-type Props<N extends Name> = ComponentProps<(typeof Ui)[N]>;
+type Ui = typeof Main & typeof Editor;
+type Name = Extract<keyof Ui, Capitalize<string>>;
+type Props<N extends Name> = ComponentProps<Ui[N]>;
 type Field = (typeof catalog.definitions)[number];
 
 export const translated = <P extends object>(

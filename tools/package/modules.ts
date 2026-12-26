@@ -3,8 +3,11 @@ import { join } from "node:path";
 
 import ts from "typescript";
 
-// The entries of the package. The main one has no name.
-const modules: readonly { entry?: string; file: string }[] = [{ file: "index.d.ts" }];
+// What apps import from the package, and what they import from an entry of its own.
+const modules = [
+	{ entry: undefined, file: "index.d.ts" },
+	{ entry: "editor", file: "editor.d.ts" },
+];
 
 const moduleApi = (program: ts.Program, file: string) => {
 	const checker = program.getTypeChecker();

@@ -1,0 +1,50 @@
+.baui-editor-source {
+	display: grid;
+	min-block-size: inherit;
+	padding: var(--baui-space-20);
+	margin: 0 var(--baui-space-12) var(--baui-space-12);
+	background: var(--baui-view-track);
+	border-radius: calc(var(--baui-editor-curve) * var(--baui-corner-scale));
+	corner-shape: var(--baui-card-shape);
+	direction: ltr;
+
+	&:focus-within {
+		outline: var(--baui-space-2) solid var(--baui-focus);
+	}
+
+	/* Both hold the same text in the same place, letter by letter. The field grows with the colored one. */
+	& > * {
+		grid-area: 1 / 1;
+		min-inline-size: 0;
+		padding: 0;
+		margin: 0;
+		font-family: var(--baui-mono-font);
+		font-size: var(--baui-text-md);
+		line-height: var(--baui-leading-read);
+		letter-spacing: 0;
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
+		border: 0;
+	}
+
+	& > textarea {
+		overflow: hidden;
+		color: transparent;
+		caret-color: var(--baui-ink);
+		resize: none;
+		outline-color: transparent;
+		background: none;
+	}
+
+	& [data-tone="tag"] {
+		color: var(--baui-info);
+	}
+
+	& [data-tone="name"] {
+		color: var(--baui-warning);
+	}
+
+	& [data-tone="value"] {
+		color: var(--baui-green);
+	}
+}

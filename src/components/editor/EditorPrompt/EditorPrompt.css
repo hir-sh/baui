@@ -1,0 +1,16 @@
+.baui-editor-prompt {
+	display: flex;
+	gap: var(--baui-space-8);
+	align-items: center;
+	inline-size: 26rem;
+	max-inline-size: 100%;
+
+	/* As high as the field beside them. */
+	& > .baui-action {
+		--baui-target: 3rem;
+	}
+
+	& > .baui-input {
+		flex: 1;
+	}
+}

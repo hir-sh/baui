@@ -1,4 +1,5 @@
 import * as Ui from "../src";
+import type { RichTextLabels } from "../src/editor";
 import { orderHours } from "./hours";
 import { bag, sales } from "./samples";
 
@@ -136,4 +137,33 @@ export const history = (
 export const composer = {
 	label: "الرد على رسالة العميل",
 	field: { name: "message", placeholder: "اكتب رسالة هنا", required: true },
+};
+
+export const editorWords: RichTextLabels = {
+	toolbar: "التنسيق",
+	selection: "النص المحدد",
+	style: "نمط النص",
+	text: "نص",
+	heading: "عنوان",
+	subheading: "عنوان فرعي",
+	codeBlock: "مقطع برمجي",
+	bold: "غامق",
+	italic: "مائل",
+	strike: "يتوسطه خط",
+	link: "رابط",
+	bulletList: "قائمة نقطية",
+	numberedList: "قائمة مرقمة",
+	quote: "اقتباس",
+	insert: "إدراج",
+	picture: "صورة",
+	divider: "خط فاصل",
+	undo: "تراجع",
+	redo: "إعادة",
+	html: "HTML",
+	htmlHint: "أنت تعدّل شيفرة HTML.",
+	address: "عنوان الرابط",
+	addressHint: "example.com/page",
+	description: "ماذا تُظهر الصورة",
+	save: "حفظ",
+	remove: "إزالة",
 };

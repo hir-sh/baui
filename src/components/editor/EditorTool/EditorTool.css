@@ -1,0 +1,7 @@
+/* Where the caret stands shows like the chosen view of a Segmented: a tile on the track. */
+.baui-editor-tool[aria-pressed="true"]:is(:enabled, :hover) {
+	color: var(--baui-view-ink);
+	text-decoration: none;
+	background: var(--baui-view-tile);
+	box-shadow: var(--baui-shadow);
+}

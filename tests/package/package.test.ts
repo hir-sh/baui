@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { cpSync, writeFileSync } from "node:fs";
+import { cpSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { expect, it } from "vitest";
@@ -146,4 +146,34 @@ it("allows an archive and CSS below their ceilings but rejects larger ones", asy
 	expect(() => {
 		enforceSize(bloated);
 	}).toThrow("cssGzip");
+});
+
+it("reads every entry of the package, and says which one a component comes from", () => {
+	writeFileSync(entry, "export declare function Button(props: { label: string }): void;");
+	writeFileSync(
+		join(dist, "editor.d.ts"),
+		`
+			/**
+			 * Edits a text.
+			 * @use An article.
+			 */
+			export declare function RichText(props: { label: string }): void;
+		`,
+	);
+	const previous = (files: Record<string, string>) => inspectSample(entry, JSON.stringify(files));
+	const button = "export declare function Button(props: { label: string }): void;";
+	const { catalog, changes } = previous({ "index.d.ts": button });
+	expect(catalog.exports.map((item) => [item.name, item.entry])).toEqual([
+		["Button", undefined],
+		["RichText", "editor"],
+	]);
+	// What an app imports from one entry must not move to another.
+	expect(changes).toEqual([]);
+	expect(previous({ "index.d.ts": `${button} export declare function RichText(): void;` }).changes).toEqual([
+		"RichText",
+	]);
+	expect(previous({ "editor.d.ts": "export declare function Gone(): void;", "index.d.ts": button }).changes).toEqual([
+		"Gone",
+	]);
+	rmSync(join(dist, "editor.d.ts"));
 });

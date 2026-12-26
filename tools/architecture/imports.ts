@@ -46,7 +46,7 @@ const wrongLayer = (file: string, target: string) => {
 	if (isHooks(file)) {
 		return !isPure(target) && !isHooks(target);
 	}
-	return layer(file) === "components" && layer(target) === "index";
+	return layer(file) === "components" && ["index", "editor"].includes(layer(target) ?? "");
 };
 
 const parentImport = (file: string, specifier: string) => !file.endsWith(".css") && specifier.split("/").includes("..");

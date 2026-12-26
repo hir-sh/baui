@@ -1,0 +1,3 @@
+.baui-editor-text::highlight(baui-editor-link) {
+	background: var(--baui-editor-picked);
+}

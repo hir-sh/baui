@@ -3,8 +3,8 @@ import { join, posix } from "node:path";
 
 import ts from "typescript";
 
-/** What the package offers. */
-export const barrelPaths: readonly string[] = ["src/index.ts"];
+/** What the package offers: everything, and apart from it what needs a package of its own. */
+export const barrelPaths = ["src/index.ts", "src/editor.ts"] as const;
 
 export const readBarrels = (cwd = ".") => barrelPaths.map((path) => readFileSync(join(cwd, path), "utf8")).join("\n");
 

@@ -28,9 +28,9 @@ const bundle = async (cwd: string, contents: string, ignoreAnnotations = false) 
 		ignoreAnnotations,
 		plugins: [
 			{
-				name: "react-peers",
+				name: "peers",
 				setup(builder) {
-					builder.onResolve({ filter: /^react(-dom)?(\/|$)/ }, ({ path }) => ({
+					builder.onResolve({ filter: /^(react(-dom)?|@tiptap\/[^/]+)(\/|$)/ }, ({ path }) => ({
 						path,
 						external: true,
 						sideEffects: false,
@@ -52,11 +52,11 @@ export const measure = async (cwd: string, name: string, archive: string) => {
 	const dist = join(cwd, "node_modules", name, "dist");
 	const styles = globSync("**/*.css", { cwd: dist }).sort();
 	const css = Buffer.concat(styles.map((path) => readFileSync(join(dist, path))));
-	const specifier = JSON.stringify(name);
+	const entries = `import * as ui from "${name}"; import * as editor from "${name}/editor";`;
 	// A sideEffects hint can hide real top-level work. Check the code without that hint.
 	const [full, unused] = await Promise.all([
-		bundle(cwd, `import * as ui from ${specifier}; export { ui };`),
-		bundle(cwd, `import * as ui from ${specifier};`, true),
+		bundle(cwd, `${entries} export { ui, editor };`),
+		bundle(cwd, entries, true),
 	]);
 	const bytes = {
 		archive: statSync(archive).size,

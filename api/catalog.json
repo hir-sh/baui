@@ -11177,6 +11177,505 @@
 			"element": "HTMLFieldSetElement"
 		},
 		{
+			"name": "RichText",
+			"entry": "editor",
+			"runtime": true,
+			"description": "A text with headings, lists, links and pictures that people format while they write. The bar with all tools stays in\nview, and the most common ones also appear at the selected words. It gives and takes plain HTML, and shows that HTML\nto those who want to edit it. Until scripts run it is a field with the HTML.\n\nIt comes from an entry of its own, and that entry needs Tiptap.",
+			"usage": {
+				"use": "A text that needs structure, such as an article, a product description or an email.",
+				"instead": [
+					{
+						"name": "Textarea",
+						"when": "for a note, a comment or anything without headings."
+					},
+					{
+						"name": "ChatComposer",
+						"when": "to answer in a conversation."
+					},
+					{
+						"name": "Prose",
+						"when": "to show the finished text."
+					}
+				],
+				"tips": [
+					"Give it a page or a wide panel, with the other facts in the `aside` of an AsideLayout.",
+					"Show the text in Prose, so it looks the same to its readers.",
+					"Clean the HTML on your server as well before you show it to others. A request can come from anywhere.",
+					"Add what your app knows as `tools` and `extensions`, such as a product card or a signature."
+				],
+				"avoid": ["A second toolbar. Your own tools belong into this one."]
+			},
+			"signature": "({ className, defaultValue, dir, extensions, labels, lang, onPicture, onValueChange, ref, style, tools, value, ...props }: RichTextProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "labels",
+					"optional": false,
+					"type": "RichTextLabels",
+					"description": "The words of the toolbar and its fields, in the language of the page.",
+					"fields": [
+						{
+							"name": "toolbar",
+							"optional": false,
+							"type": "string",
+							"description": "Names the bar with all tools, such as \"Formatting\"."
+						},
+						{
+							"name": "selection",
+							"optional": false,
+							"type": "string",
+							"description": "Names the few tools at the selected text, such as \"Selected text\"."
+						},
+						{
+							"name": "style",
+							"optional": false,
+							"type": "string",
+							"description": "Names the choice between text, headings and code, such as \"Text style\"."
+						},
+						{
+							"name": "text",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "heading",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "subheading",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "codeBlock",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "bold",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "italic",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "strike",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "link",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "bulletList",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "numberedList",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "quote",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "insert",
+							"optional": false,
+							"type": "string",
+							"description": "Names the menu behind the plus."
+						},
+						{
+							"name": "picture",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "divider",
+							"optional": false,
+							"type": "string",
+							"description": "The line between two parts of the text."
+						},
+						{
+							"name": "undo",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "redo",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "html",
+							"optional": false,
+							"type": "string",
+							"description": "The button that shows the HTML instead of the text, and back."
+						},
+						{
+							"name": "htmlHint",
+							"optional": false,
+							"type": "string",
+							"description": "Stands in place of the tools while the HTML shows, such as \"You are editing the HTML\"."
+						},
+						{
+							"name": "address",
+							"optional": false,
+							"type": "string",
+							"description": "Names the field for the address of a link."
+						},
+						{
+							"name": "addressHint",
+							"optional": false,
+							"type": "string",
+							"description": "An example in that field, such as \"example.com/page\"."
+						},
+						{
+							"name": "description",
+							"optional": false,
+							"type": "string",
+							"description": "Names the field that says what a selected picture shows, for people who do not see it."
+						},
+						{
+							"name": "save",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						},
+						{
+							"name": "remove",
+							"optional": false,
+							"type": "string",
+							"description": "Takes the link off, or the selected picture out."
+						}
+					]
+				},
+				{
+					"name": "defaultValue",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "The text as HTML when it keeps its own state. A form sends it under its name."
+				},
+				{
+					"name": "value",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "The text as HTML when you control it. Pair with onValueChange, and hand back what that gives you. Other HTML starts the editor anew."
+				},
+				{
+					"name": "onValueChange",
+					"optional": true,
+					"type": "((html: string) => void) | undefined",
+					"description": "Called with the HTML after each change. An empty text gives \"\"."
+				},
+				{
+					"name": "onPicture",
+					"optional": true,
+					"type": "((file: File) => Promise<string | undefined>) | undefined",
+					"description": "Stores a picture that people choose, paste or drop, and returns its address, or undefined if that failed. Say then on the page what went wrong. Without it people can't add pictures."
+				},
+				{
+					"name": "tools",
+					"optional": true,
+					"type": "readonly RichTextTool[] | undefined",
+					"description": "Tools of your app: buttons in the bar or entries behind the plus.",
+					"fields": [
+						{
+							"name": "id",
+							"optional": false,
+							"type": "string",
+							"description": "Tells the tools apart."
+						},
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": "What it does, in the language of the page."
+						},
+						{
+							"name": "icon",
+							"optional": false,
+							"type": "ReactNode",
+							"description": "An Icon."
+						},
+						{
+							"name": "place",
+							"optional": true,
+							"type": "\"bar\" | \"insert\" | undefined",
+							"description": "\"bar\", the default, gives it a button of its own. \"insert\" lists it in the menu behind the plus."
+						},
+						{
+							"name": "onSelect",
+							"optional": false,
+							"type": "(editor: Editor) => void",
+							"description": "Runs on a press, with Tiptap's editor, such as (editor) => editor.chain().focus().insertContent(\"…\").run()."
+						},
+						{
+							"name": "isActive",
+							"optional": true,
+							"type": "((editor: Editor) => boolean) | undefined",
+							"description": "Whether the caret stands in what the tool makes, which shows its button as pressed."
+						}
+					]
+				},
+				{
+					"name": "extensions",
+					"optional": true,
+					"type": "Extensions | undefined",
+					"description": "Tiptap extensions for blocks of your own, such as a product or a table. Without one the editor drops HTML that it does not know."
+				}
+			],
+			"native": [
+				307, 325, 1, 16, 46, 40, 28, 24, 15, 301, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14,
+				53, 18, 22, 0, 319, 338, 2, 4, 5, 7, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44,
+				45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75,
+				76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100,
+				101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122,
+				123, 124, 125, 126, 127, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144,
+				145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165,
+				166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186,
+				187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207,
+				208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228,
+				229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249,
+				250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270,
+				271, 272, 273, 274, 275, 276, 277, 278, 279, 602
+			],
+			"element": "HTMLTextAreaElement"
+		},
+		{
+			"name": "RichTextLabels",
+			"entry": "editor",
+			"runtime": false,
+			"description": "The words of a RichText, in the language of the page.",
+			"type": "RichTextLabels",
+			"properties": [
+				{
+					"name": "toolbar",
+					"optional": false,
+					"type": "string",
+					"description": "Names the bar with all tools, such as \"Formatting\"."
+				},
+				{
+					"name": "selection",
+					"optional": false,
+					"type": "string",
+					"description": "Names the few tools at the selected text, such as \"Selected text\"."
+				},
+				{
+					"name": "style",
+					"optional": false,
+					"type": "string",
+					"description": "Names the choice between text, headings and code, such as \"Text style\"."
+				},
+				{
+					"name": "text",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "heading",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "subheading",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "codeBlock",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "bold",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "italic",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "strike",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "link",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "bulletList",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "numberedList",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "quote",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "insert",
+					"optional": false,
+					"type": "string",
+					"description": "Names the menu behind the plus."
+				},
+				{
+					"name": "picture",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "divider",
+					"optional": false,
+					"type": "string",
+					"description": "The line between two parts of the text."
+				},
+				{
+					"name": "undo",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "redo",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "html",
+					"optional": false,
+					"type": "string",
+					"description": "The button that shows the HTML instead of the text, and back."
+				},
+				{
+					"name": "htmlHint",
+					"optional": false,
+					"type": "string",
+					"description": "Stands in place of the tools while the HTML shows, such as \"You are editing the HTML\"."
+				},
+				{
+					"name": "address",
+					"optional": false,
+					"type": "string",
+					"description": "Names the field for the address of a link."
+				},
+				{
+					"name": "addressHint",
+					"optional": false,
+					"type": "string",
+					"description": "An example in that field, such as \"example.com/page\"."
+				},
+				{
+					"name": "description",
+					"optional": false,
+					"type": "string",
+					"description": "Names the field that says what a selected picture shows, for people who do not see it."
+				},
+				{
+					"name": "save",
+					"optional": false,
+					"type": "string",
+					"description": ""
+				},
+				{
+					"name": "remove",
+					"optional": false,
+					"type": "string",
+					"description": "Takes the link off, or the selected picture out."
+				}
+			],
+			"native": []
+		},
+		{
+			"name": "RichTextTool",
+			"entry": "editor",
+			"runtime": false,
+			"description": "A tool of your app in the toolbar of a RichText.",
+			"type": "RichTextTool",
+			"properties": [
+				{
+					"name": "id",
+					"optional": false,
+					"type": "string",
+					"description": "Tells the tools apart."
+				},
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": "What it does, in the language of the page."
+				},
+				{
+					"name": "icon",
+					"optional": false,
+					"type": "ReactNode",
+					"description": "An Icon."
+				},
+				{
+					"name": "place",
+					"optional": true,
+					"type": "\"bar\" | \"insert\" | undefined",
+					"description": "\"bar\", the default, gives it a button of its own. \"insert\" lists it in the menu behind the plus."
+				},
+				{
+					"name": "onSelect",
+					"optional": false,
+					"type": "(editor: Editor) => void",
+					"description": "Runs on a press, with Tiptap's editor, such as (editor) => editor.chain().focus().insertContent(\"…\").run()."
+				},
+				{
+					"name": "isActive",
+					"optional": true,
+					"type": "((editor: Editor) => boolean) | undefined",
+					"description": "Whether the caret stands in what the tool makes, which shows its button as pressed."
+				}
+			],
+			"native": []
+		},
+		{
 			"name": "Segment",
 			"runtime": false,
 			"description": "One choice in a Segmented control.",
@@ -12297,8 +12796,8 @@
 				}
 			],
 			"native": [
-				1, 16, 46, 40, 28, 24, 15, 602, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 110, 10, 14, 53,
-				18, 22, 0, 603, 604, 605, 606, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41,
+				1, 16, 46, 40, 28, 24, 15, 603, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 110, 10, 14, 53,
+				18, 22, 0, 604, 605, 606, 607, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41,
 				42, 43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72,
 				73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98,
 				99, 100, 101, 102, 103, 104, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121,
@@ -12309,7 +12808,7 @@
 				206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226,
 				227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247,
 				248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268,
-				269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 607
+				269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 608
 			],
 			"element": "HTMLTableHeaderCellElement"
 		},
@@ -12685,7 +13184,7 @@
 				}
 			],
 			"native": [
-				0, 1, 301, 608, 307, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+				0, 1, 301, 609, 307, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
 				25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
 				51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
 				77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101,
@@ -13820,7 +14319,7 @@
 				}
 			],
 			"native": [
-				0, 1, 319, 609, 610, 300, 301, 336, 337, 307, 338, 339, 325, 611, 299, 612, 342, 2, 3, 4, 5, 6, 7, 8, 9,
+				0, 1, 319, 610, 602, 300, 301, 336, 337, 307, 338, 339, 325, 611, 299, 612, 342, 2, 3, 4, 5, 6, 7, 8, 9,
 				10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
 				36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61,
 				62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87,
@@ -14167,7 +14666,7 @@
 				}
 			],
 			"native": [
-				0, 1, 301, 608, 307, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+				0, 1, 301, 609, 307, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
 				25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
 				51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
 				77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101,
@@ -19904,6 +20403,12 @@
 			"description": ""
 		},
 		{
+			"name": "dirName",
+			"optional": true,
+			"type": "string | undefined",
+			"description": ""
+		},
+		{
 			"name": "abbr",
 			"optional": true,
 			"type": "string | undefined",
@@ -19949,12 +20454,6 @@
 			"name": "cols",
 			"optional": true,
 			"type": "number | undefined",
-			"description": ""
-		},
-		{
-			"name": "dirName",
-			"optional": true,
-			"type": "string | undefined",
 			"description": ""
 		},
 		{

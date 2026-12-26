@@ -1,0 +1,4 @@
+/* Its few short words need less room than other menus. */
+.baui-menu.baui-editor-insert {
+	min-inline-size: 11rem;
+}

@@ -1,0 +1,11 @@
+/* What the parts of a RichText share. They are no part of the public API either. */
+.baui-rich-text {
+	/* How high the text is at least. */
+	--baui-editor-room: 20rem;
+
+	/* The corners of the toolbar, and of what opens at the text. The buttons in them stand further inside. */
+	--baui-editor-curve: 1.25rem;
+
+	/* Selected words. */
+	--baui-editor-picked: color-mix(in srgb, var(--baui-focus) 22%, transparent);
+}

@@ -1,0 +1,72 @@
+/* A sheet of its own on the page. The bar stays in view inside it, so it cuts off without scrolling. */
+.baui-rich-text {
+	--baui-shape-inset: var(--baui-space-12);
+	--baui-shape-inner: var(--baui-editor-curve);
+	position: relative;
+	min-inline-size: 0;
+
+	/* Every editor on the page has a mark of its own at its selection. */
+	anchor-scope: --baui-editor-mark;
+	container: baui-editor / inline-size;
+	overflow: clip;
+	background: var(--baui-panel);
+	border-radius: var(--baui-surface-radius);
+	corner-shape: var(--baui-card-shape);
+
+	/* The field that holds the HTML. Until scripts run it is the editor. */
+	& > textarea {
+		box-sizing: border-box;
+		display: block;
+		inline-size: 100%;
+		min-block-size: var(--baui-editor-room);
+		padding: var(--baui-space-24);
+		font-family: var(--baui-mono-font);
+		font-size: var(--baui-text-md);
+		line-height: var(--baui-leading-read);
+		resize: vertical;
+		background: none;
+		border: 0;
+	}
+
+	/* Then it stands behind the start of the text, where the browser points if something is missing. */
+	& > textarea[aria-hidden="true"] {
+		position: absolute;
+		inset-block-start: 5rem;
+		inset-inline: var(--baui-space-24);
+		inline-size: auto;
+		block-size: 1px;
+		min-block-size: 0;
+		padding: 0;
+		overflow: hidden;
+		pointer-events: none;
+		resize: none;
+		opacity: 0;
+	}
+
+	@media (forced-colors: active) {
+		border: 1px solid CanvasText;
+	}
+}
+
+/* Inside a panel it is a field among others, with the same edge and calmer corners. */
+:where(.baui-panel, .baui-dialog) .baui-rich-text {
+	--baui-editor-curve: 0.875rem;
+	--baui-editor-room: 10rem;
+	border: 1px solid var(--baui-edge);
+}
+
+/* While people write, the sheet has the edge of a field, and in a panel the line of every field with the focus. */
+.baui-rich-text:where(:has([role="textbox"]:focus)) {
+	outline: 1px solid var(--baui-edge);
+	outline-offset: -1px;
+
+	&:where(.baui-panel *, .baui-dialog *) {
+		outline: var(--baui-space-2) solid var(--baui-focus);
+		outline-offset: calc(-1 * var(--baui-space-2));
+	}
+}
+
+.baui-rich-text:has([aria-invalid="true"]) {
+	outline: var(--baui-space-2) solid var(--baui-red);
+	outline-offset: calc(-1 * var(--baui-space-2));
+}
