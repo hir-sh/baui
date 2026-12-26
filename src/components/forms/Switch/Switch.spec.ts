@@ -77,8 +77,8 @@ for (const label of ["Remind customers", "Weekly newsletter by email"]) {
 for (const dir of ["ltr", "rtl"]) {
 	test(`the note stands below the text of a switch with a picture, ${dir}`, async ({ colorScheme, page }) => {
 		const media = h("span", { style: { blockSize: 40, inlineSize: 40 } });
-		const choice = h(Switch, { description: "Once a day", label: "Newsletter", media });
-		await openUI(page, h("div", { style: { inlineSize: 320 } }, choice), colorScheme, dir);
+		const choice = h(Switch, { description: "Once a day", label: "Email", media });
+		await openUI(page, h("div", { style: { maxInlineSize: 320 } }, choice), colorScheme, dir);
 		const [name, note] = await Promise.all([
 			textBounds(page.getByText("Email")),
 			textBounds(page.getByText("Once a day")),
