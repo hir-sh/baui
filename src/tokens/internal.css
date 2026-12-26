@@ -17,20 +17,8 @@
 }
 
 :root {
-	/* Text that leads grows with the place it stands in: a page more than a card. */
-	--baui-text-lead: clamp(1.0625rem, 0.95rem + 0.55cqi, 1.25rem);
-	--baui-text-display: clamp(min(2rem, 13cqi), 1.2rem + 3cqi, 3.25rem);
-	--baui-text-poster: clamp(min(2.5rem, 15cqi), 1.1rem + 6.6cqi, 5.25rem);
-	--baui-display: 1.06;
-	--baui-tracking-display: -0.042em;
-	--baui-poster: 1;
-	--baui-tracking-poster: -0.05em;
-
 	/* The knob of a Slider and a RangeSlider. */
 	--baui-slider-size: 1.75rem;
-
-	/* Code, in the font that the system has for it. */
-	--baui-mono-font: ui-monospace, "SFMono-Regular", menlo, consolas, "Liberation Mono", monospace;
 
 	/* The space between large groups, between the sections of a landing page, and around a display title in a panel. */
 	--baui-space-group: clamp(var(--baui-space-32), 4vw, 3.5rem);
@@ -130,6 +118,9 @@
 	/* What the page is painted with. Panels and overlays set the color that they are painted with. */
 	--baui-ground: var(--baui-canvas);
 
+	/* A picture on the page is a tile of its own. Inside a panel it has the corners of a field. */
+	--baui-picture-radius: var(--baui-panel-radius);
+
 	/* The grays of the page are lighter on a white panel, where less is enough to show them. */
 	--baui-soft-panel: light-dark(color-mix(in srgb, var(--baui-soft) 50%, var(--baui-panel)), var(--baui-soft));
 	--baui-hover-panel: light-dark(color-mix(in srgb, var(--baui-hover) 77%, var(--baui-panel)), var(--baui-hover));
@@ -208,6 +199,7 @@
 	&,
 	& :where(.baui, [data-theme]) {
 		--baui-ground: var(--baui-panel);
+		--baui-picture-radius: var(--baui-radius);
 		--baui-tile-fill: var(--baui-soft);
 		--baui-field-fill: initial;
 		--baui-invalid-focus-fill: initial;

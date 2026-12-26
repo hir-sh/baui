@@ -1,0 +1,60 @@
+.baui-steps {
+	--baui-steps-badge: 2.25rem;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	padding: 0;
+	margin: 0;
+	list-style: none;
+	counter-reset: baui-step;
+
+	& > li {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--baui-space-6);
+		align-content: start;
+		padding-block-end: var(--baui-space-32);
+		padding-inline-start: calc(var(--baui-steps-badge) + var(--baui-space-16));
+		line-height: var(--baui-leading);
+		counter-increment: baui-step;
+
+		&::before {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-start: 0;
+			display: grid;
+			place-items: center;
+			min-inline-size: var(--baui-steps-badge);
+			block-size: var(--baui-steps-badge);
+			font-size: var(--baui-text-lg);
+			font-weight: var(--baui-weight-600);
+			font-variant-numeric: tabular-nums;
+			content: counter(baui-step);
+			background: var(--baui-control, var(--baui-soft));
+			border-radius: var(--baui-pill);
+		}
+
+		/* A thin line leads to the next number. */
+		&:not(:last-child)::after {
+			position: absolute;
+			inset-block: calc(var(--baui-steps-badge) + var(--baui-space-6)) var(--baui-space-6);
+			inset-inline-start: calc(var(--baui-steps-badge) / 2);
+			inline-size: 1px;
+			content: "";
+			background: var(--baui-line);
+		}
+
+		&:last-child {
+			padding-block-end: 0;
+		}
+	}
+}
+
+/* The first line of a title stands on the middle of its number. */
+.baui-steps-title {
+	padding-block: calc((var(--baui-steps-badge) - 1lh) / 2);
+	margin: 0;
+	font-size: var(--baui-text-body);
+	font-weight: var(--baui-weight-600);
+	line-height: var(--baui-leading);
+}

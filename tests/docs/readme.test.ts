@@ -58,6 +58,7 @@ describe("README component list", () => {
 			["actions", "Actions"],
 			["forms", "Forms"],
 			["inputs", "Special fields"],
+			["reading", "Text to read"],
 			["navigation", "Navigation"],
 			["data", "Data display"],
 			["charts", "Charts"],
@@ -70,7 +71,7 @@ describe("README component list", () => {
 			.map(([group], index) => `export { default as C${String(90 - index)} } from "@/components/${group}/C";`)
 			.join("\n");
 		const lines = componentList([], reversed).split("\n");
-		expect(lines[0]).toMatch(/^11 components\./u);
+		expect(lines[0]).toMatch(/^12 components\./u);
 		expect(lines.slice(2).map((line) => /\*\*(?<label>.+):\*\*/u.exec(line)?.groups?.["label"])).toEqual(
 			labels.map(([, label]) => label),
 		);

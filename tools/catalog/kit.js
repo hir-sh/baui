@@ -69,6 +69,7 @@ const order = [
 	"feedback",
 	"foundations",
 	"media",
+	"reading",
 ];
 const rank = (group) => (order.includes(group) ? order.indexOf(group) : order.length);
 const title = (group) => group.charAt(0).toUpperCase() + group.slice(1);

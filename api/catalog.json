@@ -59,7 +59,10 @@
 						"when": "with `error` when one field is wrong."
 					}
 				],
-				"tips": ["Say what happened, then what to do about it, and offer that step as an action."],
+				"tips": [
+					"Say what happened, then what to do about it, and offer that step as an action.",
+					"Give a tip that belongs to a text `role=\"note\"`. Screen readers then read it in its place and announce nothing."
+				],
 				"avoid": [
 					"Good news, or a number of waiting things. Those are a Toast, a Metric or a `count`.",
 					"Several at the top of one page."
@@ -147,6 +150,57 @@
 				}
 			],
 			"native": []
+		},
+		{
+			"name": "AsideLayout",
+			"runtime": true,
+			"description": "A wide column and a narrow one that stays in view while people scroll. On a phone they stand one below the other.",
+			"usage": {
+				"use": "Something that belongs to the whole page beside it: the order while people check out, the price of a home, the contents of an article.",
+				"instead": [
+					{
+						"name": "SplitLayout",
+						"when": "for a list and its open item."
+					},
+					{
+						"name": "Bento",
+						"when": "for tiles of the same rank."
+					}
+				],
+				"tips": ["Keep the narrow column shorter than the window. A taller one scrolls on its own."],
+				"avoid": ["The only button of the page in it, unless a phone shows the button again with an ActionBar."]
+			},
+			"signature": "({ aside, children, className, narrow, ...props }: AsideLayoutProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "aside",
+					"optional": false,
+					"type": "ReactNode",
+					"description": "The narrow column, such as a summary of the order or the contents of an article."
+				},
+				{
+					"name": "narrow",
+					"optional": true,
+					"type": "\"after\" | \"before\" | undefined",
+					"description": "Where it stands on a phone, where both share one column. Defaults to \"after\" the main content."
+				}
+			],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLDivElement"
 		},
 		{
 			"name": "Audio",
@@ -3865,6 +3919,33 @@
 			"element": "HTMLDialogElement"
 		},
 		{
+			"name": "ContentsItem",
+			"runtime": false,
+			"description": "One line of a TableOfContents.",
+			"type": "ContentsItem",
+			"properties": [
+				{
+					"name": "href",
+					"optional": false,
+					"type": "`#${string}`",
+					"description": "Address of the part, such as \"#returns\"."
+				},
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": "Its heading, or a shorter one."
+				},
+				{
+					"name": "level",
+					"optional": true,
+					"type": "2 | 1 | undefined",
+					"description": "2 for a part of the part above it."
+				}
+			],
+			"native": []
+		},
+		{
 			"name": "CopyButton",
 			"runtime": true,
 			"description": "Copies a value, such as an API key or a link, with one press. Show the value beside it so people can also select\nit by hand. Copying needs scripts, so the button stays hidden until they run.",
@@ -6823,6 +6904,175 @@
 			"element": "HTMLFieldSetElement"
 		},
 		{
+			"name": "Gallery",
+			"runtime": true,
+			"description": "Several pictures of one thing: a large one to swipe, a row of small ones, and a full size on request. Pass a ref for\nthe outer element.",
+			"usage": {
+				"use": "Pictures of a product, a home or a place.",
+				"instead": [
+					{
+						"name": "Picture",
+						"when": "for a single one."
+					},
+					{
+						"name": "Carousel",
+						"when": "for cards with text and actions."
+					}
+				],
+				"tips": [
+					"In a card of a result list leave out the small pictures and the full size.",
+					"Use `fit=\"contain\"` for cutouts, so no edge of a product is lost."
+				],
+				"avoid": ["Text or prices only inside the pictures."]
+			},
+			"signature": "({ \"aria-label\": label, className, fit, hideThumbnails, labels, pictures, ratio, tone, ...props }: GalleryProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "aria-label",
+					"optional": false,
+					"type": "string",
+					"description": "Names the pictures, such as \"Pictures of the oak table\"."
+				},
+				{
+					"name": "ratio",
+					"optional": true,
+					"type": "\"square\" | \"landscape\" | \"portrait\" | \"wide\" | undefined",
+					"description": "Shape of all pictures: 1:1, 3:4, 4:3 or 16:9. Defaults to landscape."
+				},
+				{
+					"name": "fit",
+					"optional": true,
+					"type": "\"contain\" | \"cover\" | undefined",
+					"description": "\"cover\" fills the frame, \"contain\" shows all of a picture, such as a product without a background."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
+					"description": "Color behind the pictures."
+				},
+				{
+					"name": "pictures",
+					"optional": false,
+					"type": "readonly GalleryPicture[]",
+					"description": "The pictures, the best one first.",
+					"fields": [
+						{
+							"name": "src",
+							"optional": false,
+							"type": "string",
+							"description": "Address of the picture."
+						},
+						{
+							"name": "alt",
+							"optional": false,
+							"type": "string",
+							"description": "What it shows, for people who do not see it."
+						},
+						{
+							"name": "thumbnail",
+							"optional": true,
+							"type": "string",
+							"description": "Address of a small version for the row below. Defaults to src."
+						}
+					]
+				},
+				{
+					"name": "labels",
+					"optional": false,
+					"type": "GalleryLabels & { open?: string; close?: string; thumbnail?: (current: number) => string; }",
+					"description": "Translated names and texts. Give open and close too, and people can see the pictures in full size.",
+					"fields": [
+						{
+							"name": "previous",
+							"optional": false,
+							"type": "string",
+							"description": "Name of the button to the picture before, such as \"Previous picture\"."
+						},
+						{
+							"name": "next",
+							"optional": false,
+							"type": "string",
+							"description": "Name of the button to the picture after, such as \"Next picture\"."
+						},
+						{
+							"name": "position",
+							"optional": false,
+							"type": "(current: number, count: number) => string",
+							"description": "Where people are, such as \"2 of 5\"."
+						},
+						{
+							"name": "open",
+							"optional": true,
+							"type": "string",
+							"description": "Name of the button that shows the picture in full size, such as \"Enlarge\"."
+						},
+						{
+							"name": "close",
+							"optional": true,
+							"type": "string",
+							"description": "Name of the button that closes the full size, such as \"Close\"."
+						},
+						{
+							"name": "thumbnail",
+							"optional": true,
+							"type": "(current: number) => string",
+							"description": "Name of a small picture in the row below, such as \"Show picture 2\". Defaults to its alt text."
+						}
+					]
+				},
+				{
+					"name": "hideThumbnails",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Leave out the row of small pictures, as in a card of a result list."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 0,
+				2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50,
+				51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126,
+				127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
+				148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
+				169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+				190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+				211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231,
+				232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252,
+				253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+				274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLDivElement"
+		},
+		{
+			"name": "GalleryPicture",
+			"runtime": false,
+			"description": "One picture of a Gallery.",
+			"type": "GalleryPicture",
+			"properties": [
+				{
+					"name": "src",
+					"optional": false,
+					"type": "string",
+					"description": "Address of the picture."
+				},
+				{
+					"name": "alt",
+					"optional": false,
+					"type": "string",
+					"description": "What it shows, for people who do not see it."
+				},
+				{
+					"name": "thumbnail",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Address of a small version for the row below. Defaults to src."
+				}
+			],
+			"native": []
+		},
+		{
 			"name": "Grid",
 			"runtime": true,
 			"description": "Tiles and cards in equal columns. Leave columns unset to fit as many as the width allows.",
@@ -9340,6 +9590,82 @@
 			"native": []
 		},
 		{
+			"name": "Picture",
+			"runtime": true,
+			"description": "A picture in a frame that keeps its place. Props and ref reach the native image, className and style the element around\nit. It loads once it comes near the view. Give the first picture of a page `loading=\"eager\"`.",
+			"usage": {
+				"use": "A photo, a product or a screenshot, alone or in a tile.",
+				"instead": [
+					{
+						"name": "Gallery",
+						"when": "for several pictures of one thing."
+					},
+					{
+						"name": "Avatar",
+						"when": "for a person, IconTile for a symbol."
+					},
+					{
+						"name": "ListItem",
+						"when": "with `media` for a small picture in a row."
+					}
+				],
+				"tips": [
+					"Give pictures side by side the same `ratio`.",
+					"Show a cutout with `fit=\"contain\"` on a `tone`."
+				],
+				"avoid": ["Text inside the picture. It cannot be translated, read aloud or made larger."]
+			},
+			"signature": "({ alt, caption, className, fit, onError, ratio, src, style, tone, ...props }: PictureProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "alt",
+					"optional": false,
+					"type": "string",
+					"description": "What the picture shows, for people who do not see it. It also stands in place of a picture that does not load. Give an empty text when the words beside it say the same."
+				},
+				{
+					"name": "ratio",
+					"optional": true,
+					"type": "\"square\" | \"landscape\" | \"portrait\" | \"wide\" | undefined",
+					"description": "Shape of the frame, so the page keeps its place while the picture loads: 1:1, 3:4, 4:3 or 16:9. Without it the picture keeps its own."
+				},
+				{
+					"name": "fit",
+					"optional": true,
+					"type": "\"contain\" | \"cover\" | undefined",
+					"description": "\"cover\" fills the frame and cuts off what does not fit. \"contain\" shows all of it, such as a product without a background."
+				},
+				{
+					"name": "tone",
+					"optional": true,
+					"type": "\"blue\" | \"green\" | \"lavender\" | \"lime\" | \"pink\" | \"red\" | \"yellow\" | \"sky\" | \"mint\" | \"amber\" | \"peach\" | \"sand\" | undefined",
+					"description": "Color of the frame behind a cutout."
+				},
+				{
+					"name": "caption",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "A line below the picture, such as who took it or what to look at."
+				}
+			],
+			"native": [
+				1, 289, 16, 292, 298, 46, 40, 28, 24, 293, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10,
+				14, 53, 18, 22, 0, 283, 295, 296, 297, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38,
+				39, 41, 42, 43, 44, 45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70,
+				71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96,
+				97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118,
+				119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139,
+				140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160,
+				161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181,
+				182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202,
+				203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223,
+				224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244,
+				245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265,
+				266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 294, 290, 291
+			],
+			"element": "HTMLImageElement"
+		},
+		{
 			"name": "Popover",
 			"runtime": true,
 			"description": "Match id to the button's popoverTarget. Auto mode supports Escape and outside clicks, and closes after a followed\nlink.",
@@ -9652,6 +9978,118 @@
 				274, 275, 276, 277, 278, 279
 			],
 			"element": "HTMLProgressElement"
+		},
+		{
+			"name": "Prose",
+			"runtime": true,
+			"description": "Gives plain HTML the look of an article: line length, line height, bullets and room above headings. It styles\nheadings, paragraphs, lists, links, quotes, tables, code and pictures, so text from an editor or a Markdown file needs\nno classes. Components inside keep their own look.",
+			"usage": {
+				"use": "Text people read: a help article, a post, terms or a changelog.",
+				"instead": [
+					{
+						"name": "Text",
+						"when": "for the words of an app."
+					},
+					{
+						"name": "List",
+						"when": "for rows of things to open."
+					}
+				],
+				"tips": [
+					"Start with a sentence that gives the answer, and break the text with a heading every few paragraphs.",
+					"Put a TableOfContents beside it in an AsideLayout once it has more than three headings."
+				],
+				"avoid": ["Whole pages in it. It is only as wide as a line can be read."]
+			},
+			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+				126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+				147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
+				168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+				189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+				210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
+				231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251,
+				252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272,
+				273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLDivElement"
+		},
+		{
+			"name": "Quote",
+			"runtime": true,
+			"description": "Words somebody said, with their name. Browsers add the quotation marks of the page's language.",
+			"usage": {
+				"use": "A voice of a customer on a landing page, or a passage from somewhere else in an article.",
+				"instead": [
+					{
+						"name": "Alert",
+						"when": "with `role=\"note\"` for a note of your own."
+					}
+				],
+				"tips": ["One specific sentence with a number or a thing in it says more than praise."],
+				"avoid": ["Invented people. Leave it out until somebody said something."]
+			},
+			"signature": "({ by, children, cite, className, detail, media, size, ...props }: QuoteProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "children",
+					"optional": false,
+					"type": "ReactNode",
+					"description": "The words, without quotation marks."
+				},
+				{
+					"name": "by",
+					"optional": false,
+					"type": "ReactNode",
+					"description": "Who said it."
+				},
+				{
+					"name": "detail",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "What the person does, such as \"Runs a bakery in Ulm\"."
+				},
+				{
+					"name": "media",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "An Avatar with an empty alt."
+				},
+				{
+					"name": "size",
+					"optional": true,
+					"type": "\"md\" | \"lg\" | undefined",
+					"description": "\"lg\" for a voice that leads a part of a landing page."
+				},
+				{
+					"name": "cite",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Address of the source."
+				}
+			],
+			"native": [
+				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+				54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126,
+				127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
+				148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
+				169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+				190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+				211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231,
+				232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252,
+				253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+				274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLElement"
 		},
 		{
 			"name": "Radio",
@@ -11339,6 +11777,73 @@
 			"element": "HTMLDivElement"
 		},
 		{
+			"name": "Stars",
+			"runtime": true,
+			"description": "Shows a score that others gave. It takes the size of the text around it.",
+			"usage": {
+				"use": "The score of a product, a place or a person, with how many people gave it.",
+				"instead": [
+					{
+						"name": "Rating",
+						"when": "to ask for a score."
+					},
+					{
+						"name": "Meter",
+						"when": "for a level, such as free space."
+					}
+				],
+				"tips": [
+					"Write how many people voted right after the stars. A 5.0 from two people is not a 4.6 from two hundred."
+				],
+				"avoid": [
+					"Stars without the number in words nearby. The difference between 4.4 and 4.6 cannot be seen."
+				]
+			},
+			"signature": "({ children, className, label, max, value, ...props }: StarsProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "value",
+					"optional": false,
+					"type": "number",
+					"description": "The score, such as 4.5. Stars fill by its share, so halves and tenths show."
+				},
+				{
+					"name": "label",
+					"optional": false,
+					"type": "string",
+					"description": "What screen readers hear, such as \"4.5 out of 5 stars\"."
+				},
+				{
+					"name": "max",
+					"optional": true,
+					"type": "number | undefined",
+					"description": "How many stars there are. Defaults to 5."
+				},
+				{
+					"name": "children",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "What stands after the stars, such as \"4.5\" or a link to the 128 reviews."
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 0,
+				2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50,
+				51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
+				105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126,
+				127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
+				148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
+				169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+				190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+				211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231,
+				232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252,
+				253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273,
+				274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLSpanElement"
+		},
+		{
 			"name": "Status",
 			"runtime": true,
 			"description": "Mount an empty output first, then update children for polite announcements. Use Alert for a heading, actions or a\ndismiss button.",
@@ -11628,6 +12133,27 @@
 			"element": "HTMLLIElement"
 		},
 		{
+			"name": "StepItem",
+			"runtime": false,
+			"description": "One step of Steps.",
+			"type": "StepItem",
+			"properties": [
+				{
+					"name": "title",
+					"optional": false,
+					"type": "string",
+					"description": "What to do, such as \"Turn off the water\"."
+				},
+				{
+					"name": "content",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "How to do it: text, a Picture or anything else."
+				}
+			],
+			"native": []
+		},
+		{
 			"name": "Stepper",
 			"runtime": true,
 			"description": "List Step children in order. Set start for a flow that continues on another page.",
@@ -11661,6 +12187,71 @@
 				51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
 				77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101,
 				102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122,
+				123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
+				144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164,
+				165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185,
+				186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206,
+				207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227,
+				228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248,
+				249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269,
+				270, 271, 272, 273, 274, 275, 276, 277, 278, 279
+			],
+			"element": "HTMLOListElement"
+		},
+		{
+			"name": "Steps",
+			"runtime": true,
+			"description": "A numbered instruction. Browsers write the numbers in the digits of the page's language.",
+			"usage": {
+				"use": "How something is done, in an article or on a landing page: three to eight steps.",
+				"instead": [
+					{
+						"name": "Stepper",
+						"when": "to show how far somebody is in a form."
+					},
+					{
+						"name": "Timeline",
+						"when": "for what happened."
+					}
+				],
+				"tips": ["Start every title with a verb and give one thing to do in each step."],
+				"avoid": ["Steps in any order. That is a list."]
+			},
+			"signature": "({ className, headingLevel, steps, ...props }: StepsProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "steps",
+					"optional": false,
+					"type": "readonly StepItem[]",
+					"description": "The steps in their order.",
+					"fields": [
+						{
+							"name": "title",
+							"optional": false,
+							"type": "string",
+							"description": "What to do, such as \"Turn off the water\"."
+						},
+						{
+							"name": "content",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "How to do it: text, a Picture or anything else."
+						}
+					]
+				},
+				{
+					"name": "headingLevel",
+					"optional": true,
+					"type": "2 | 3 | 4 | undefined",
+					"description": "Level of the step titles, one below the heading above them. Defaults to 3."
+				}
+			],
+			"native": [
+				601, 1, 16, 600, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53,
+				18, 22, 0, 599, 2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44,
+				45, 47, 48, 50, 51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75,
+				76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100,
+				101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122,
 				123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
 				144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164,
 				165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185,
@@ -12014,6 +12605,119 @@
 				}
 			],
 			"native": []
+		},
+		{
+			"name": "TableOfContents",
+			"runtime": true,
+			"description": "Links to the parts of a page. The part people read is marked while they scroll.",
+			"usage": {
+				"use": "A long article, terms or settings on one page, with four parts or more.",
+				"instead": [
+					{
+						"name": "Tabs",
+						"when": "for parts of which people need only one."
+					},
+					{
+						"name": "Sidebar",
+						"when": "for the pages of an app."
+					}
+				],
+				"tips": ["Put it into the `aside` of an AsideLayout, which keeps it in view."],
+				"avoid": ["Every small heading. Two levels are enough."]
+			},
+			"signature": "({ className, items, ...props }: TableOfContentsProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "aria-label",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Defines a string value that labels the current element.",
+					"variants": [
+						[
+							{
+								"name": "aria-label",
+								"optional": false,
+								"type": "string",
+								"description": "Defines a string value that labels the current element."
+							}
+						],
+						[
+							{
+								"name": "aria-labelledby",
+								"optional": false,
+								"type": "string",
+								"description": "Identifies the element (or elements) that labels the current element."
+							}
+						]
+					]
+				},
+				{
+					"name": "aria-labelledby",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Identifies the element (or elements) that labels the current element.",
+					"variants": [
+						[
+							{
+								"name": "aria-label",
+								"optional": false,
+								"type": "string",
+								"description": "Defines a string value that labels the current element."
+							}
+						],
+						[
+							{
+								"name": "aria-labelledby",
+								"optional": false,
+								"type": "string",
+								"description": "Identifies the element (or elements) that labels the current element."
+							}
+						]
+					]
+				},
+				{
+					"name": "items",
+					"optional": false,
+					"type": "readonly ContentsItem[]",
+					"description": "The parts of the page from top to bottom.",
+					"fields": [
+						{
+							"name": "href",
+							"optional": false,
+							"type": "`#${string}`",
+							"description": "Address of the part, such as \"#returns\"."
+						},
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": "Its heading, or a shorter one."
+						},
+						{
+							"name": "level",
+							"optional": true,
+							"type": "2 | 1",
+							"description": "2 for a part of the part above it."
+						}
+					]
+				}
+			],
+			"native": [
+				1, 16, 46, 40, 28, 24, 15, 19, 21, 23, 12, 33, 6, 13, 52, 17, 49, 9, 56, 31, 26, 10, 14, 53, 18, 22, 0,
+				2, 3, 4, 5, 7, 8, 11, 20, 25, 27, 29, 30, 32, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 48, 50,
+				51, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+				80, 81, 82, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105,
+				106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127,
+				128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148,
+				149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169,
+				170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190,
+				191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211,
+				212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232,
+				233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253,
+				254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274,
+				275, 276, 277, 278, 279
+			],
+			"element": "HTMLElement"
 		},
 		{
 			"name": "Tabs",
