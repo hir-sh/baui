@@ -129,6 +129,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | Failing pairs: change foreground first, then surface                                             | Judgment   | Reviewer list                                                                               |
 | Focus color has its own token                                                                    | Rendered   | Focus visible on every control                                                              |
 | Text on a tone uses its ink, `--baui-ink` or `--baui-mute`, never surface, edge, solid or accent | Write time | stylelint `declaration-property-value-disallowed-list` on `color`                           |
+| `margin` and `padding` with four values are as wide on the left as on the right. Others mirror   | Write time | stylelint `declaration-property-value-disallowed-list` on `margin` and `padding`            |
 | `--baui-accent-ink` colors text, icons and choice controls, never other fills, borders or lines  | Write time | stylelint `declaration-property-value-disallowed-list` on backgrounds, borders and outlines |
 | Every tone ink reaches 4.5:1 on its surface and the panel; solids reach 3:1, both themes         | Write time | `tests/tokens.test.ts`                                                                      |
 | Never put text on a solid color                                                                  | Rendered   | Color: text on a solid tone                                                                 |

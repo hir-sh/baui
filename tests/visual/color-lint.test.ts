@@ -8,7 +8,7 @@ import chevrons from "../../tools/architecture/chevrons.ts";
 // cannot merge the two copies, so the test passes the rule itself.
 const config = { ...settings, plugins: [chevrons] };
 
-// Runs the repository's stylelint config on one declaration in a component file, for the color rules.
+// Runs the repository's stylelint config on one declaration in a component file, for the rules about values.
 const rejects = async (declaration: string) => {
 	const { results } = await stylelint.lint({
 		code: `.baui-card {\n\t${declaration};\n}\n`,
@@ -42,4 +42,16 @@ it.each([
 	"outline: 2px solid var(--baui-focus)",
 ])("allows the roles each color is made for: %s", async (declaration) => {
 	expect(await rejects(declaration)).toBe(false);
+});
+
+it.each([
+	["padding: 1px 2px 3px 4px", true],
+	["margin: 0 var(--baui-space-8) 0 calc(-1 * var(--baui-space-8))", true],
+	["scroll-padding: 0 max(1px, 2px) 0 0", true],
+	["padding: 1px 2px 3px 2px", false],
+	["padding: 1px max(1px, 2px) 3px max(1px, 2px)", false],
+	["padding: max(1px, 2px) 3px 4px", false],
+	["padding-inline: 1px 2px", false],
+])("wants a different start and end in the direction of the text: %s", async (declaration, rejected) => {
+	expect(await rejects(declaration)).toBe(rejected);
 });

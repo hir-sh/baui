@@ -33,6 +33,9 @@
 		"declaration-property-value-disallowed-list": {
 			"outline": ["/^none$/i", "/^0(?:px)?$/"],
 			"outline-width": ["/^0(?:px)?$/"],
+			"/^(?:scroll-)?(?:margin|padding)$/": [
+				"/^(?:(?:[^\\s()]|\\((?:[^()]|\\([^()]*\\))*\\))+\\s+)((?:[^\\s()]|\\((?:[^()]|\\([^()]*\\))*\\))+)\\s+(?:(?:[^\\s()]|\\((?:[^()]|\\([^()]*\\))*\\))+\\s+)(?!\\1$)\\S/"
+			],
 			"/^transition(-property)?$/": ["/\\ball\\b/"],
 			"/^(?:color|-webkit-text-fill-color)$/": [
 				"/--baui-tone-(?:surface|edge|solid)\\b/",
