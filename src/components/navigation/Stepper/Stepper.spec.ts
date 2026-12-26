@@ -1,4 +1,4 @@
-import { bounds, textBounds } from "@e2e/bounds";
+import { bounds, inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkFocus, checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
@@ -201,3 +201,23 @@ test("a compact stepper keeps the numbers of its steps", async ({ colorScheme, p
 		expect(shown).toEqual(await look(false, active));
 	}
 });
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`a short name stays out of sight in a compact stepper, ${dir}`, async ({ colorScheme, page }) => {
+		await page.setViewportSize({ width: 390, height: 700 });
+		const steps = [
+			h(Step, { href: "#to", key: "to", status: "complete" }, "To"),
+			h(Step, { key: "by", status: "complete" }, "By"),
+			h(Step, { active: true, key: "pay" }, "Payment"),
+			h(Step, { href: "#ok", key: "ok" }, "Ok"),
+		];
+		await openUI(page, h(Stepper, { "aria-label": "Order", compact: true }, steps), colorScheme, dir);
+		for (const text of ["To", "By", "Ok"]) {
+			const name = page.getByText(text, { exact: true });
+			const [box, words] = await Promise.all([bounds(name), textBounds(name)]);
+			expect(inline(words, dir).start, `${text} starts where its box is cut off`).toBeGreaterThanOrEqual(
+				inline(box, dir).end - 0.5,
+			);
+		}
+	});
+}
