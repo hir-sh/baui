@@ -109,6 +109,7 @@ const none: readonly AppliedFilter[] = [];
  * @use Search and filters above a list or a table.
  * @instead ChipGroup when one row of quick filters is enough.
  * @tip Show how many results are left, and pass the active filters so people can remove each one.
+ * @avoid A filter for every column. Two or three that people really use are enough.
  */
 const FilterBar = ({
 	children,

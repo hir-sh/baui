@@ -106,6 +106,7 @@ const problems = (data: readonly StatusMark[], detailsLabel: string | undefined)
  * @instead Timeline for a few events with their own text.
  * @instead Badge for the state right now.
  * @tip Say the result in `summary`, because nobody counts ninety marks.
+ * @avoid A tone on most days. Then the limit is too strict to say anything.
  */
 const StatusHistory = ({ className, data, detailsLabel, fineLabel, label, summary, ...props }: StatusHistoryProps) => {
 	const [first, last] = [data[0], data.at(-1)];

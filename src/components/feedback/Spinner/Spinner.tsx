@@ -21,6 +21,7 @@ type SpinnerProps = Omit<ComponentPropsWithRef<"progress">, "max" | "value"> & {
  * @instead Skeleton when you know what will appear.
  * @instead Progress when you know how much is done.
  * @instead Button with `loading` for an action people started.
+ * @avoid One over the whole page. Show what is there already.
  */
 const Spinner = ({ className, size, tone, ...props }: SpinnerProps): ReactElement => (
 	<progress {...props} className={classes("baui-spinner", className)} data-size={size} data-tone={tone} />

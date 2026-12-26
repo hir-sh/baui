@@ -97,7 +97,7 @@ const useHint = (
  * @instead Button with `tip` for words about a control, and the same on an IconButton or a Link.
  * @instead Popover for more than a sentence, or anything to press.
  * @instead Field with `help` for something everyone needs to know.
- * @tip Never put anything important there. It does not show on touch until pressed.
+ * @avoid Anything important. On touch it does not show until pressed.
  */
 const Tooltip = ({
 	"aria-describedby": description,

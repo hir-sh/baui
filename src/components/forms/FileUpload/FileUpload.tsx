@@ -172,6 +172,7 @@ const hintBox = (id: string, children: ReactNode) => (
  *
  * @use Pictures or documents people add, by choosing or by dropping them.
  * @instead Input for a link to a file that is online already.
+ * @avoid Naming the allowed types and sizes only after a file was refused.
  */
 const FileUpload = ({
 	children,

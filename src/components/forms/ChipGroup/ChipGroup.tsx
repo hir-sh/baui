@@ -15,6 +15,7 @@ type ChipGroupProps = ComponentPropsWithRef<"fieldset"> & {
  * @instead FieldGroup when the question needs a note or can have an error, with the ChipGroup in it and no legend here.
  * @instead Segmented for two to four views of which one is always on.
  * @instead Select when there are more than about eight.
+ * @avoid Two topics in one group, such as sizes and colors.
  */
 const ChipGroup = ({ children, className, legend, ...props }: ChipGroupProps) => (
 	<fieldset

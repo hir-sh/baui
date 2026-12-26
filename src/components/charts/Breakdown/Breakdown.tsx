@@ -144,8 +144,8 @@ const ranking = ({ children, formatValue, items }: PartsProps) => {
  * @instead Chart to see how something changes over time.
  * @instead Meter for one amount measured against a limit.
  * @instead ProductList for a ranking in which the pictures matter most.
- * @tip Use the ring for two to six parts, the bar where height is short, and `ranked` for five to ten things in
- * order.
+ * @tip Use the ring for two to six parts, the bar where height is short, and `ranked` for five to ten things in order.
+ * @avoid A ring with more than six parts. Put the small ones together as "Other".
  */
 const Breakdown = ({
 	className,

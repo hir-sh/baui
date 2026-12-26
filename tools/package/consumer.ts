@@ -104,6 +104,10 @@ const checkCommands = (cwd: string, installed: string, pkg: Package) => {
 	if (!lookup("Button", "onClick").includes("MouseEventHandler<HTMLButtonElement>")) {
 		throw new Error("Missing button event type in packed catalog");
 	}
+	// No recipe uses a Tag, so its example comes from the folder of examples in the package.
+	if (!execFileSync(process.execPath, [cli, "show", "Tag"], { cwd, encoding: "utf8" }).includes("TagExample")) {
+		throw new Error("Missing examples in the package");
+	}
 	for (const component of ["Audio", "Video"]) {
 		partialDeepStrictEqual(JSON.parse(lookup(component, "captions")), [
 			{ fields: [{ name: "srcLang", type: "string", optional: false }] },

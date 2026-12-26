@@ -67,7 +67,7 @@ const controls = ({ nextLabel, place, position, previousLabel }: Controls) =>
  * @use A few pictures or cards to browse, where seeing the first ones is enough.
  * @instead Grid when people need to compare or must not miss any.
  * @instead ProductList for ranked articles with prices.
- * @tip Never hide something people need in it. Most only see the first slide.
+ * @avoid Hiding something people need in it. Most only see the first slide.
  */
 const Carousel = ({
 	children,

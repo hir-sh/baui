@@ -73,6 +73,7 @@ const placeholderOption = (placeholder: string | undefined) =>
  * @instead Segmented for up to four short ones.
  * @instead Radio when the choices need explaining.
  * @instead Combobox when people have to search.
+ * @avoid Yes and No in a list. A Switch or a Checkbox answers with one press.
  */
 const Select = ({
 	children,

@@ -139,6 +139,7 @@ const clear = (update: (value: string) => void) =>
  * @use Search and quick commands for the whole app, opened from the navigation or with a shortcut.
  * @instead Suggestions to search one list on a page.
  * @instead Menu for a few actions on one thing.
+ * @avoid Making it the only way to a page. Many people never find it.
  */
 const CommandPalette = ({
 	className,

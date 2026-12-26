@@ -44,7 +44,7 @@ The app pages import `frame`, the sidebar and the phone dock around each of them
 
 ## Know which component fits
 
-Read [the index](references/components.md) once. It says in one line when to use each component. Then run `npx --no-install baui-catalog show Name Other` with the names of all you use. It prints when another fits better, how to use it well, its props and an example. Do not read the declarations or `catalog.json`.
+Read [the index](references/components.md) once. It says in one line when to use each component. Then run `npx --no-install baui-catalog show Name Other` with the names of all you use. It prints when another fits better, how to use it well, what to avoid, its props and an example with its data. Do not read the declarations or `catalog.json`.
 
 The choices that decide most about how a page feels:
 

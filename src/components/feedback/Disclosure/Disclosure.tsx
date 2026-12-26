@@ -40,7 +40,8 @@ const useOpenReport = (
  * @use Details that only some people need, such as answers to common questions or advanced settings.
  * @instead Tabs for parts of equal weight.
  * @instead Popover for a short extra next to a control.
- * @tip Write the summary so people know what is inside without opening it. Never hide errors or required fields.
+ * @tip Write the summary so people know what is inside without opening it.
+ * @avoid Errors or required fields in it.
  */
 const Disclosure = ({
 	children,

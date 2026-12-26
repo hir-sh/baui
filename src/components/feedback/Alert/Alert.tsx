@@ -48,6 +48,8 @@ const message = ({ actions, children, heading }: Pick<AlertProps, "actions" | "c
  * @instead Status for a short update right where something changed.
  * @instead Field with `error` when one field is wrong.
  * @tip Say what happened, then what to do about it, and offer that step as an action.
+ * @avoid Good news, or a number of waiting things. Those are a Toast, a Metric or a `count`.
+ * @avoid Several at the top of one page.
  */
 const Alert = ({
 	actions,

@@ -28,6 +28,7 @@ type ChipProps = Omit<ComponentPropsWithRef<"input">, "type" | "children"> & {
  * @instead Tag for a value that is chosen already and can be removed.
  * @instead Tabs for parts of one record.
  * @instead Checkbox in a form with explanations.
+ * @avoid Whole sentences. A chip holds one to three words.
  */
 const Chip = ({ children, count, icon, labelProps, tone, type = "checkbox", ...props }: ChipProps) => (
 	<label

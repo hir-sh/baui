@@ -25,8 +25,8 @@ type NavbarProps = Navigation & {
  * @instead Sidebar for an app with more places or for work all day.
  * @instead Tabs for parts of one record.
  * @tip Beside a Sidebar it is the bar of phones. Give it the four places of every day and `more` for the others.
- * @tip On a landing page, center three to five links and end with one action. On phones it becomes a bar at the
- * bottom.
+ * @tip On a landing page, center three to five links and end with one action. On phones it becomes a bar at the bottom.
+ * @avoid More than five places in view. A phone has no room for them.
  */
 const Navbar = ({ brand, children, className, footer, more, position = "auto", variant, ...props }: NavbarProps) => (
 	<nav {...props} className={classes("baui-navbar", className)} data-position={position} data-variant={variant}>

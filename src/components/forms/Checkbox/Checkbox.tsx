@@ -16,7 +16,8 @@ type CheckboxProps = ChoiceProps & {
  * @instead Radio when only one choice is possible.
  * @instead Chip for filters above a list.
  * @tip Put several that answer one question into a FieldGroup.
- * @tip Write what is true when it is checked. Avoid "Do not".
+ * @tip Write what is true when it is checked.
+ * @avoid A label that says no, such as "Do not send". A check then means the opposite.
  */
 const Checkbox = ({ indeterminate = false, onChange, ref, ...props }: CheckboxProps): ReactElement => {
 	// The mixed state exists only as a DOM property. Keep a setter for the attached input.

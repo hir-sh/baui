@@ -120,13 +120,14 @@ const variantLines = (properties) => {
 
 const section = (heading, lines) => (lines.length === 0 ? [] : [heading, ...lines.map((line) => `- ${line}`), ""]);
 
-const usageLines = ({ instead = [], tips = [], use } = {}) => [
+const usageLines = ({ avoid = [], instead = [], tips = [], use } = {}) => [
 	...(use === undefined ? [] : [`Use it for: ${use}`, ""]),
 	...section(
 		"Use something else:",
 		instead.map(({ name, when }) => `${name} ${when}`),
 	),
 	...section("Do it well:", tips),
+	...section("Avoid:", avoid),
 ];
 
 export const formatComponent = (kit, query, recipes) => {

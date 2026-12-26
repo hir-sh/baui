@@ -13,6 +13,8 @@ type StepperProps = ComponentPropsWithRef<"ol"> & {
  * @use Where people are in a task of three to six steps, such as a checkout.
  * @instead Tabs for parts in any order.
  * @instead Timeline for what happened already.
+ * @tip Keep what people entered when they go back, and check each step before the next one.
+ * @avoid Steps for a form that fits on one page.
  */
 const Stepper = ({ className, orientation = "horizontal", ...props }: StepperProps) => (
 	<div className="baui-stepper-room">

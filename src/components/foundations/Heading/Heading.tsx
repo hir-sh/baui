@@ -17,6 +17,7 @@ type HeadingProps = ComponentPropsWithRef<"h2"> & {
  * @use The title of the page or of a section.
  * @instead Text for everything that is not a title, however large.
  * @tip Say what people find there, in a few words and in sentence case. One level 1 per page.
+ * @avoid Choosing the `level` for its size. The level is the outline of the page, and `size` sets the look.
  */
 const Heading = ({ className, level = 2, size, ...props }: HeadingProps): ReactElement => {
 	const Tag = tags[level];

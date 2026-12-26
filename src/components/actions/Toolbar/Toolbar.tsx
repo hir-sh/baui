@@ -107,6 +107,7 @@ const useStops = (ref: Ref<HTMLDivElement> | undefined) =>
  * @use Tools that work on one thing, such as formatting a text or acting on selected rows.
  * @instead ActionBar for the main action of a page.
  * @instead Cluster for two or three separate buttons.
+ * @avoid Symbols without a name. Give each one a `tip`.
  */
 const Toolbar = ({
 	className,

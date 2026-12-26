@@ -16,6 +16,7 @@ type StatusProps = ComponentPropsWithRef<"output"> & {
  * @instead Text with `tone="muted"` for the number of rows or results.
  * @instead Toast when the place may be out of view.
  * @instead Alert for problems and longer messages.
+ * @avoid The error of a field. It stands in the Field.
  */
 const Status = ({ className, tone = "info", ...props }: StatusProps) => (
 	<output className={classes("baui-notice", className)} data-tone={tone} {...props} />

@@ -23,6 +23,7 @@ type ListProps = ComponentPropsWithRef<"ul"> & {
  * @instead DataTable when people compare columns.
  * @instead Inbox for conversations.
  * @instead ProductList for ranked articles with pictures and prices.
+ * @avoid The same button in every row when the row could simply open.
  */
 const List = ({
 	className,

@@ -162,6 +162,10 @@ const views = {
  * @instead Calendar to pick a date.
  * @instead WeekStrip to choose a day of this week.
  * @instead Timeline for what happened in the past.
+ * @tip For a team, make each person a category with a tone of their own. A press on a name hides or shows that person.
+ * @tip Start with the week when people plan by the hour. Open an appointment in a Drawer, so the calendar stays in
+ * view.
+ * @avoid A table of your own because several people work at the same time. Make each person a category instead.
  */
 const EventCalendar = ({
 	actions,

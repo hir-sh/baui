@@ -41,6 +41,7 @@ const checkedState = (segment: string, value: string | undefined, defaultValue: 
  * @instead Select for more or longer options.
  * @instead Switch for on and off.
  * @tip For a visible question, a note or an error, put it into a FieldGroup and leave out aria-label.
+ * @avoid Long labels. One or two words fit on a phone.
  */
 const Segmented = ({
 	"aria-invalid": invalid,

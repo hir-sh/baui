@@ -14,6 +14,7 @@ export type Captions = Omit<ComponentPropsWithRef<"track">, "kind"> & { src: str
  *
  * @use A recording to listen to, such as a voice message or a podcast episode.
  * @instead Video when there is a picture to see.
+ * @avoid Playing it before people ask for it.
  */
 const Audio = ({
 	captions,

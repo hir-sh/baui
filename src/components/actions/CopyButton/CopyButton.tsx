@@ -45,6 +45,7 @@ const report = (value: string, setResult: (result: Result) => void) => {
  *
  * @use A value people need elsewhere, such as a link, a tracking number or a code.
  * @instead Button for everything else that happens on a press.
+ * @avoid One beside every value of a page. Offer it where people really paste the value.
  */
 const CopyButton = ({
 	children,

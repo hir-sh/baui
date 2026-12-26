@@ -197,6 +197,7 @@ const picker = (
  * @use Moving through a long list page by page.
  * @instead DataGrid for records in a table. It brings its own pages.
  * @instead Carousel for a few pictures.
+ * @avoid Paging through less than one screen of rows.
  */
 const Pagination = ({
 	children,

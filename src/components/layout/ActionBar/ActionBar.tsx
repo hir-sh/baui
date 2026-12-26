@@ -12,6 +12,7 @@ import { classes } from "@/shared/classes";
  * @instead Cluster for buttons inside a panel or at the end of a form.
  * @instead Toolbar for tools that work on selected text or rows.
  * @tip Give it one primary Button. Move the rest into a Menu.
+ * @avoid Three or more buttons side by side. Nobody sees which one matters.
  */
 const ActionBar = ({ className, ...props }: ComponentPropsWithRef<"div">): ReactElement => (
 	<div {...props} className={classes("baui-action-bar", className)} />

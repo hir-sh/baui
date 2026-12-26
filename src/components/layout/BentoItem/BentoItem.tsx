@@ -20,6 +20,7 @@ type BentoItemProps = ComponentPropsWithRef<"div"> & {
  *
  * @use How many columns and rows a tile of a Bento takes.
  * @tip Pair small tiles on phones with `narrow="half"`.
+ * @avoid Rows that do not add up to 12 columns. They leave a hole.
  */
 const BentoItem = ({
 	className,

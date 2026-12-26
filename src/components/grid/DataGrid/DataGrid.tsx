@@ -201,11 +201,12 @@ const barOf = <Row,>(
  * @use Many records to sort, page and compare, such as all orders.
  * @instead DataTable for a few rows, or one you sort yourself.
  * @instead List when each row is one thing to open, not columns to compare.
- * @tip Put a search field and at most three filters above it. Order the columns by what people look for first, and
- * keep them under about seven. Hide the rest at first with defaultHiddenColumns.
+ * @tip Put a search field and at most three filters above it. Order the columns by what people look for first, and keep
+ * them under about seven. Hide the rest at first with defaultHiddenColumns.
  * @tip Turn on only the extras that people need every day. Most tables are better without any.
- * @tip To let people take the rows along, put a Link with download and an href from csvHref({ columns, rows })
- * above the grid.
+ * @tip To let people take the rows along, put a Link with download and an href from csvHref({ columns, rows }) above
+ * the grid.
+ * @avoid Several facts in one cell. Then nobody can sort by them, and phones have no room.
  */
 const DataGrid = <Row,>({ actions, detail, empty, error, rowName, sortName, ...props }: DataGridProps<Row>) => {
 	const { dir, hidden, labels, lang } = props;

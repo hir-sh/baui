@@ -62,6 +62,7 @@ const unread = (count: ReactNode, countLabel: string | undefined, unreadLabel: s
  *
  * @use One conversation in an Inbox.
  * @instead ListItem for any other kind of row.
+ * @avoid A subject that repeats the name. Say in two to four words what it is about.
  */
 const InboxThread = ({
 	avatar,

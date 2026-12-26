@@ -72,6 +72,7 @@ const bar = ({ gauge, limit, note, range }: BarProps) => {
  * @use How full something is or how close to a limit, such as storage or a budget.
  * @instead Progress for work that is going on.
  * @instead Breakdown for several parts of a total.
+ * @avoid A bar without words. Say "7 of 10 GB" beside it.
  */
 const Meter = ({ className, formatOptions, id, label, limit, limitLabel, tone, valueLabel, ...props }: MeterProps) => {
 	const generatedId = useId();

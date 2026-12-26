@@ -146,6 +146,7 @@ const chevron = () => <span aria-hidden="true" className="baui-chevron baui-tree
  * @use A hierarchy to choose from, such as folders or categories.
  * @instead SidebarGroup for the pages of an app.
  * @instead List for a single level.
+ * @avoid More than about four levels. People lose track of where they are.
  */
 const Tree = ({
 	className,

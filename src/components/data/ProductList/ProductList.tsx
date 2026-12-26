@@ -15,6 +15,7 @@ type ListProps = ComponentPropsWithRef<"ol"> & {
  * @use A short ranking of articles with picture, detail and price.
  * @instead Bento of Tiles for a shop window.
  * @instead DataGrid to manage a stock.
+ * @avoid More than about six articles. Show the first ones and link to all.
  */
 const ProductList = ({ bleed, className, expanded, ...props }: ListProps) => (
 	<ol

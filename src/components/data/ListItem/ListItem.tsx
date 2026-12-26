@@ -101,6 +101,7 @@ const row = (props: RowProps, body: ReactNode) => {
  * @use One row of a List.
  * @tip Lead with a picture, an Avatar or an IconTile, then the name, then one line of detail. Keep the end for one
  * amount or one state.
+ * @avoid Two or three lines of detail. One is enough to choose.
  */
 const ListItem = ({
 	actions,

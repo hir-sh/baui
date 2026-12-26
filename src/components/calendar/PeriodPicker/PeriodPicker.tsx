@@ -163,6 +163,7 @@ const daysOf = (form: HTMLFormElement, name: string) => {
  * @instead Select with variant="period" when people never need days of their own.
  * @instead Segmented for two to four periods that stay in view.
  * @tip Turn the choice into days with `periodDates`, on the server too. It gives undefined for anything it cannot read.
+ * @avoid Changing one chart while the other numbers keep their old period.
  */
 const PeriodPicker = ({
 	children,

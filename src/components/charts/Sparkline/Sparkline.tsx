@@ -34,6 +34,7 @@ const levelsOf = (values: SparklineProps["values"]) => {
  *
  * @use Which way a number goes, in a Metric, a row or a tile.
  * @instead Chart to read amounts or dates.
+ * @avoid Leaving out the current number beside it.
  */
 const Sparkline = ({ className, label, tone, values, ...props }: SparklineProps) => {
 	const width = 3 * Math.max(1, values.length - 1);

@@ -9,6 +9,8 @@ import { classes } from "@/shared/classes";
  * @instead Bento for tiles of several sizes.
  * @instead Grid for columns of the same width.
  * @instead SplitLayout for a list that opens items.
+ * @tip Put what people came for into the wide panel, and what helps them with it into the narrow one.
+ * @avoid The most important content in the narrow panel.
  */
 const Dashboard = ({ className, ...props }: ComponentPropsWithRef<"div">): ReactElement => (
 	<div {...props} className={classes("baui-dashboard", className)} />

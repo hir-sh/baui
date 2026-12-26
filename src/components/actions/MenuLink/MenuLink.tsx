@@ -22,6 +22,7 @@ const follow = (event: KeyboardEvent<HTMLAnchorElement>) => {
  * @use A page, a section or a file that a Menu leads to, such as "Settings" in an account menu.
  * @instead MenuItem when something happens on this page.
  * @instead Sidebar to move between the pages of an app.
+ * @avoid Leading to a page that nothing else leads to. Many people never open the menu.
  */
 const MenuLink = ({
 	children,
