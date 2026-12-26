@@ -1,0 +1,20 @@
+/* The type of headings, of long text and of code. Internal, like internal.css. */
+:root {
+	/* Text that leads grows with the place it stands in: a page more than a card. */
+	--baui-text-lead: clamp(1.0625rem, 0.95rem + 0.55cqi, 1.25rem);
+	--baui-text-display: clamp(min(2rem, 13cqi), 1.2rem + 3cqi, 3.25rem);
+	--baui-text-poster: clamp(min(2.5rem, 15cqi), 1.1rem + 6.6cqi, 5.25rem);
+	--baui-text-voice: clamp(1.375rem, 0.9rem + 2vw, 2rem);
+
+	/* Long text is larger and airier than the words of an app. */
+	--baui-text-read: 1.0625rem;
+	--baui-text-chapter: 1.5rem;
+	--baui-leading-read: 1.7;
+	--baui-display: 1.06;
+	--baui-tracking-display: -0.042em;
+	--baui-poster: 1;
+	--baui-tracking-poster: -0.05em;
+
+	/* Code, in the font that the system has for it. */
+	--baui-mono-font: ui-monospace, "SFMono-Regular", menlo, consolas, "Liberation Mono", monospace;
+}

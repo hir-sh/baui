@@ -1,0 +1,136 @@
+/* Native elements only: anything with a class is a component and keeps its own look. */
+.baui-prose {
+	max-inline-size: 42rem;
+	font-size: var(--baui-text-read);
+	line-height: var(--baui-leading-read);
+	overflow-wrap: break-word;
+
+	/* The room between the parts is the article's to give, also around components that bring none. */
+	&:not([hidden]) > :where(*) {
+		margin-block: 0;
+	}
+
+	&:not([hidden]) > :where(* + *) {
+		margin-block-start: var(--baui-space-20);
+	}
+
+	&:not([hidden]) > :where(* + h2) {
+		margin-block-start: calc(1.5 * var(--baui-space-32));
+	}
+
+	&:not([hidden]) > :where(* + h3, * + h4) {
+		margin-block-start: var(--baui-space-32);
+	}
+
+	&:not([hidden]) > :where(h2 + *, h3 + *, h4 + *) {
+		margin-block-start: var(--baui-space-12);
+	}
+
+	& :where(h1, h2, h3, h4):not([class]) {
+		font-weight: var(--baui-weight-600);
+		line-height: var(--baui-tight);
+		text-wrap: balance;
+		scroll-margin-block-start: var(--baui-space-32);
+	}
+
+	& :where(h1):not([class]) {
+		font-size: var(--baui-text-title);
+	}
+
+	& :where(h2):not([class]) {
+		font-size: var(--baui-text-chapter);
+	}
+
+	& :where(h3):not([class]) {
+		font-size: var(--baui-text-heading);
+	}
+
+	& :where(h4):not([class]) {
+		font-size: inherit;
+	}
+
+	& :where(ul, ol):not([class]) {
+		padding-inline-start: var(--baui-space-24);
+
+		& > li {
+			padding-inline-start: var(--baui-space-4);
+
+			&::marker {
+				color: var(--baui-mute);
+			}
+		}
+
+		& > li + li {
+			margin-block-start: var(--baui-space-8);
+		}
+	}
+
+	& :where(ul):not([class]) {
+		list-style: disc;
+	}
+
+	& :where(ol):not([class]) {
+		list-style: decimal;
+	}
+
+	& :where(a):not([class]) {
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-color: var(--baui-edge);
+		text-underline-offset: 0.2em;
+
+		@media (hover: hover) {
+			&:hover {
+				text-decoration-color: currentcolor;
+			}
+		}
+	}
+
+	& :where(strong, b, th):not([class]) {
+		font-weight: var(--baui-weight-600);
+	}
+
+	& :where(blockquote):not([class]) {
+		padding-inline-start: var(--baui-space-20);
+		margin-inline: 0;
+		border-inline-start: 3px solid var(--baui-line);
+	}
+
+	& :where(img):not([class]) {
+		max-inline-size: 100%;
+		block-size: auto;
+		border-radius: var(--baui-radius);
+	}
+
+	& :where(hr):not([class]) {
+		block-size: 1px;
+		margin-block: var(--baui-space-32);
+		background: var(--baui-line);
+		border: 0;
+	}
+
+	& :where(code):not([class], pre code) {
+		padding: var(--baui-space-2) var(--baui-space-6);
+		font-family: var(--baui-mono-font);
+		font-size: 92%;
+		background: color-mix(in srgb, currentcolor 7%, transparent);
+		border-radius: var(--baui-space-6);
+	}
+
+	& :where(table):not([class]) {
+		inline-size: 100%;
+		font-size: var(--baui-text-body);
+		border-collapse: collapse;
+
+		& :is(td, th) {
+			padding: var(--baui-space-12) var(--baui-space-16) var(--baui-space-12) 0;
+			vertical-align: top;
+			text-align: start;
+			border-block-end: 1px solid var(--baui-line);
+		}
+
+		& :where(:is(tbody, tfoot):last-child > tr:last-child > *) {
+			border-block-end: 0;
+		}
+	}
+}

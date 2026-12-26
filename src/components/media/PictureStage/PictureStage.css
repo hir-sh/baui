@@ -1,0 +1,99 @@
+.baui-stage {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	overflow: hidden;
+	border-radius: var(--baui-picture-radius);
+	corner-shape: var(--baui-card-shape);
+
+	& > ul {
+		position: relative;
+		display: grid;
+		grid-auto-columns: 100%;
+		grid-auto-flow: column;
+		padding: 0;
+		margin: 0;
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		list-style: none;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+
+		@media (prefers-reduced-motion: no-preference) {
+			scroll-behavior: smooth;
+		}
+
+		&:focus-visible {
+			outline: var(--baui-space-2) solid var(--baui-focus);
+			outline-offset: calc(-1 * var(--baui-space-4));
+		}
+	}
+
+	& li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		scroll-snap-align: start;
+		scroll-snap-stop: always;
+	}
+
+	& .baui-picture-frame {
+		border-radius: 0;
+	}
+
+	/* What lies over a photo brings its own ground, so it is readable on any picture. */
+	& .baui-icon-button {
+		--baui-control: var(--baui-panel);
+		--baui-control-hover: var(--baui-soft);
+		--baui-control-pressed: var(--baui-pressed);
+	}
+
+	& > .baui-icon-button {
+		position: absolute;
+		inset-block-start: var(--baui-space-12);
+		inset-inline-end: var(--baui-space-12);
+	}
+}
+
+.baui-stage-steps {
+	position: absolute;
+	inset-block-start: calc(50% - var(--baui-target) / 2);
+	inset-inline: var(--baui-space-12);
+	display: flex;
+	justify-content: space-between;
+	pointer-events: none;
+
+	& > * {
+		pointer-events: auto;
+	}
+
+	/* An arrow with nowhere to go would only cover the picture. */
+	& > [aria-disabled]:not(:focus-visible) {
+		visibility: hidden;
+	}
+}
+
+.baui-stage-position {
+	position: absolute;
+	inset-block-end: var(--baui-space-12);
+	inset-inline-end: var(--baui-space-12);
+	padding: var(--baui-space-4) var(--baui-space-12);
+	font-size: var(--baui-text-sm);
+	font-weight: var(--baui-weight-560);
+	font-variant-numeric: tabular-nums;
+	line-height: var(--baui-leading);
+	color: var(--baui-ink);
+	pointer-events: none;
+	background: var(--baui-panel);
+	border-radius: var(--baui-pill);
+}
+
+/* People swipe the row without scripts, which nothing else does. */
+@media (scripting: none) {
+	.baui-stage :is(.baui-icon-button, .baui-stage-position) {
+		display: none;
+	}
+
+	.baui-stage > ul {
+		scrollbar-width: auto;
+	}
+}

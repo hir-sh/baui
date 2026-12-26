@@ -70,7 +70,11 @@ const looks = () => {
 		{
 			name: "own-control",
 			say: ({ name }) => `A plain <${name}> has none of the look, states or names. Use ${plain[name]}.`,
-			find: (file) => file.elements.filter(({ name }) => Object.hasOwn(plain, name)).filter(visible),
+			find: (file) =>
+				file.elements
+					.filter(({ name }) => Object.hasOwn(plain, name))
+					// Prose gives plain headings and tables their look.
+					.filter((element) => visible(element) && !inside(element, "Prose")),
 		},
 		{
 			name: "drawn-icon",

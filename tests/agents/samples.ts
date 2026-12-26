@@ -37,7 +37,13 @@ export const samples: Record<string, { wrong: string[]; fine: string[] }> = {
 	},
 	"own-control": {
 		wrong: ["<button />", "<table />", '<input type="text" />', "<h1>Orders</h1>"],
-		fine: ['<input name="period" type="hidden" />', "<h3>Today</h3>", "<form />", "<p />"],
+		fine: [
+			'<input name="period" type="hidden" />',
+			"<h3>Today</h3>",
+			"<form />",
+			"<p />",
+			"<Prose><section><h2>Returns</h2></section><table /></Prose>",
+		],
 	},
 	"drawn-icon": { wrong: ["<svg><path d={d} /></svg>"], fine: ["<Icon><Package /></Icon>"] },
 	"not-modal": {

@@ -1,0 +1,43 @@
+.baui-aside {
+	min-inline-size: 0;
+	container: baui-aside / inline-size;
+
+	& > div {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--baui-gap);
+		align-items: start;
+	}
+}
+
+.baui-aside-main,
+.baui-aside-side {
+	min-inline-size: 0;
+}
+
+@container baui-aside (width >= 52rem) {
+	.baui-aside > div {
+		grid-template-columns: minmax(0, 1fr) clamp(17rem, 32cqi, 24rem);
+	}
+
+	.baui-aside-main {
+		grid-row: 1;
+		grid-column: 1;
+	}
+
+	/* The ring of a focused control in it may reach outside. */
+	.baui-aside-side {
+		position: sticky;
+		inset-block-start: var(--baui-gap);
+		grid-row: 1;
+		grid-column: 2;
+		max-block-size: calc(100dvh - 2 * var(--baui-gap));
+		overflow: visible auto;
+	}
+
+	/* A bar that sticks to the top of the Shell covers as much as Shell.css allows for. */
+	:where(.baui-shell:has(.baui-navbar[data-position="sticky"]:not([hidden]))) .baui-aside-side {
+		inset-block-start: calc(6rem + env(safe-area-inset-top));
+		max-block-size: calc(100dvh - 6rem - var(--baui-gap) - env(safe-area-inset-top));
+	}
+}

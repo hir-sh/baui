@@ -1,0 +1,36 @@
+.baui-stars {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0 var(--baui-space-8);
+	align-items: center;
+	font-variant-numeric: tabular-nums;
+}
+
+/* One star, repeated as a mask over a fill that ends where the score does. */
+.baui-stars-row {
+	--baui-stars-count: 5;
+	--baui-stars-share: 0;
+	--baui-stars-size: 1.2em;
+	--baui-stars-fill: var(--baui-ink);
+	--baui-stars-rest: var(--baui-track);
+	flex: none;
+	inline-size: calc(var(--baui-stars-count) * var(--baui-stars-size));
+	block-size: var(--baui-stars-size);
+	forced-color-adjust: none;
+	background: linear-gradient(
+		to right,
+		var(--baui-stars-fill) calc(var(--baui-stars-share) * 100%),
+		var(--baui-stars-rest) 0
+	);
+	mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='1 1 22 22'><path stroke='black' stroke-width='1.5' stroke-linejoin='round' d='m12 3.5 2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z'/></svg>")
+		0 0 / var(--baui-stars-size) 100% repeat-x;
+
+	&:dir(rtl) {
+		scale: -1 1;
+	}
+
+	@media (forced-colors: active) {
+		--baui-stars-fill: CanvasText;
+		--baui-stars-rest: GrayText;
+	}
+}

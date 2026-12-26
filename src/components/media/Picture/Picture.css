@@ -1,0 +1,70 @@
+.baui-picture {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--baui-space-12);
+	min-inline-size: 0;
+	margin: 0;
+
+	& > figcaption {
+		font-size: var(--baui-text-md);
+		line-height: var(--baui-leading);
+		color: var(--baui-mute);
+		text-wrap: pretty;
+	}
+}
+
+.baui-picture-frame {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	overflow: hidden;
+	background: var(--baui-tone-surface, var(--baui-soft));
+	border-radius: var(--baui-picture-radius);
+	corner-shape: var(--baui-card-shape);
+
+	& > img {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		min-block-size: 0;
+	}
+
+	&[data-ratio] > img {
+		block-size: 100%;
+		object-fit: cover;
+	}
+
+	&[data-fit="contain"] > img {
+		block-size: 100%;
+		padding: min(8%, var(--baui-space-32));
+		object-fit: contain;
+	}
+
+	&[data-ratio="square"] {
+		aspect-ratio: 1;
+	}
+
+	&[data-ratio="portrait"] {
+		aspect-ratio: 3 / 4;
+	}
+
+	&[data-ratio="landscape"] {
+		aspect-ratio: 4 / 3;
+	}
+
+	&[data-ratio="wide"] {
+		aspect-ratio: 16 / 9;
+	}
+}
+
+/* The words in place of a picture that did not load. */
+.baui-picture-missing {
+	display: grid;
+	place-content: center;
+	min-block-size: var(--baui-target);
+	padding: var(--baui-space-16);
+	overflow: hidden;
+	font-size: var(--baui-text-md);
+	line-height: var(--baui-leading);
+	color: var(--baui-tone-ink, var(--baui-mute));
+	text-align: center;
+}
