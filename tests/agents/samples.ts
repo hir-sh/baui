@@ -146,8 +146,11 @@ export const samples: Record<string, { wrong: string[]; fine: string[] }> = {
 		wrong: [
 			`<DataTable aria-label="A">${cells(4)}</DataTable>`,
 			`<DataTable aria-label="A" compact>${cells(4)}</DataTable>`,
+			`<DataTable aria-label="A" compact>${cells(4)}<tbody><Button variant="quiet" onClick={a} /></tbody></DataTable>`,
+			`<DataTable aria-label="A">${cells(4)}<tbody>{rows.map((row) => <Row {...row} />)}</tbody></DataTable>`,
 		],
 		fine: [
+			`<DataTable aria-label="A" compact>${cells(4)}<tbody>{rows.map((row) => <Row {...row} />)}</tbody></DataTable>`,
 			`<DataTable aria-label="A" compact>${cells(4, ' data-cell="field"')}</DataTable>`,
 			`<DataTable aria-label="A" stickyColumn="first">${cells(4)}</DataTable>`,
 			`<DataTable aria-label="A">${cells(3)}</DataTable>`,
@@ -179,10 +182,12 @@ export const samples: Record<string, { wrong: string[]; fine: string[] }> = {
 			"<Bento><BentoItem columns={8} /><BentoItem columns={3} /></Bento>",
 			"<Bento><BentoItem columns={8} /><BentoItem columns={6} /><BentoItem columns={6} /></Bento>",
 			"<Bento><BentoItem columns={4} /><BentoItem /></Bento>",
+			"<Bento>{/* The day */}<BentoItem columns={8} />{}</Bento>",
 		],
 		fine: [
 			"<Bento><BentoItem columns={8} /><BentoItem columns={4} /><BentoItem columns={12} /></Bento>",
 			"<Bento><BentoItem /><BentoItem /></Bento>",
+			"<Bento><BentoItem columns={8} />{side}</Bento>",
 			"<Bento><BentoItem columns={8} rows={2} /><BentoItem columns={4} /><BentoItem columns={4} /></Bento>",
 			"<Bento>{tiles.map((tile) => <BentoItem columns={5} />)}</Bento>",
 			"<Bento><BentoItem columns={wide ? 8 : 4} /></Bento>",

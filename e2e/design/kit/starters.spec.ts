@@ -214,6 +214,20 @@ test("a visit is booked step by step, and the answers stay when people go back",
 	);
 });
 
+test("a press on the day that is chosen already keeps the time", async ({ colorScheme, page }) => {
+	await openStarter(page, "BookVisit", colorScheme);
+	await page.getByRole("button", { name: "Choose a time" }).click();
+	await page.getByRole("radio", { name: "13:00" }).check();
+	const summary = page.getByRole("region", { name: "Your visit" });
+	await page.getByRole("button", { name: /15 December/u }).click();
+	await expect(summary).toContainText("13:00");
+	await page.getByRole("button", { name: /16 December/u }).click();
+	await expect(summary).toContainText("Not chosen yet");
+	await page.getByRole("radio", { name: "10:30" }).check();
+	await page.getByRole("button", { name: "Continue" }).click();
+	await expect(page.getByRole("heading", { name: "Where do we find you?" })).toBeVisible();
+});
+
 test("an address that skips a question leads back to it", async ({ colorScheme, page }) => {
 	await openStarter(page, "BookVisit", colorScheme);
 	await page.evaluate(() => {

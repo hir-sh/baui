@@ -28,6 +28,10 @@ const parts = () => [
 	},
 ];
 
+// A row that is a component of the app has its cells somewhere else.
+const isOwnRow = ({ component, name, parent }) =>
+	parent.name === "tbody" && component === undefined && /^[A-Z]/u.test(name);
+
 // What fills a page or a phone.
 const wholes = () => [
 	{
@@ -47,7 +51,9 @@ const wholes = () => [
 		find: (file) =>
 			own(file, "DataTable").filter((table) => {
 				const cells = file.elements.filter((element) => around(element).includes(table));
-				const ready = has(table, "compact") && cells.some(({ props }) => props.has("data-cell"));
+				const ready =
+					has(table, "compact") &&
+					cells.some((element) => element.props.has("data-cell") || isOwnRow(element));
 				return !ready && !has(table, "stickyColumn") && cells.filter(({ name }) => name === "th").length > 3;
 			}),
 	},

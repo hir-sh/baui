@@ -135,7 +135,10 @@ export const Time = ({ booking: { day, time }, onAnswer }: AnswerProps) => {
 					today={today}
 					onMonthChange={setMonth}
 					onSelectDate={(chosen) => {
-						onAnswer({ day: chosen, time: "" });
+						// The free times belong to the day. A press on the same day keeps the time.
+						if (chosen !== day) {
+							onAnswer({ day: chosen, time: "" });
+						}
 					}}
 				/>
 				<ChipGroup legend={`Free on ${long.format(new Date(day))}`}>

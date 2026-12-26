@@ -78,14 +78,16 @@ const Sales = ({ before, shown }: Spans) => {
 const Numbers = ({ before, shown }: Spans) => {
 	const [orders, ordersBefore] = [sum(shown, ordersOf), sum(before, ordersOf)];
 	const [average, averageBefore] = [sum(shown, salesOf) / orders, sum(before, salesOf) / ordersBefore];
-	// Weeks show a direction better than single days.
+	// Weeks show a direction better than single days. It takes two of them.
 	const weeks = Array.from({ length: Math.ceil(shown.length / 7) }, (_, week) => shown.slice(week * 7, week * 7 + 7));
 	const full = weeks.filter((week) => week.length === 7);
+	const byWeek = (label: string, read: (week: typeof shown) => number) =>
+		full.length > 1 ? <Sparkline label={label} values={full.map(read)} /> : null;
 	return (
 		<>
 			<BentoItem columns={4} narrow="half">
 				<Metric
-					chart={<Sparkline label="Orders by week" values={full.map((week) => sum(week, ordersOf))} />}
+					chart={byWeek("Orders by week", (week) => sum(week, ordersOf))}
 					label="Orders"
 					tone="mint"
 					trend={trendOf(orders, ordersBefore)}
@@ -94,12 +96,7 @@ const Numbers = ({ before, shown }: Spans) => {
 			</BentoItem>
 			<BentoItem columns={4} narrow="half">
 				<Metric
-					chart={
-						<Sparkline
-							label="Average order by week"
-							values={full.map((week) => sum(week, salesOf) / sum(week, ordersOf))}
-						/>
-					}
+					chart={byWeek("Average order by week", (week) => sum(week, salesOf) / sum(week, ordersOf))}
 					label="Average order"
 					tone="neutral"
 					trend={trendOf(average, averageBefore)}
