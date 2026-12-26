@@ -22,10 +22,10 @@ export const wordAt = (text: string, place: number) => {
 	return [start, end] as const;
 };
 
-/** Selects the word around the caret, unless words are selected or the caret stands in a link. */
+/** Selects the word around the caret, unless words are selected or the caret stands in a link or between two blocks. */
 export const pickWord = (editor: Editor) => {
 	const { $from, empty } = editor.state.selection;
-	if (!empty || editor.isActive("link")) {
+	if (!empty || !$from.parent.isTextblock || editor.isActive("link")) {
 		return;
 	}
 	// A line break within the text counts as one character, as it does in the text of the editor.

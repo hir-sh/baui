@@ -1,3 +1,4 @@
+import { GapCursor } from "@tiptap/pm/gapcursor";
 import { expect, it } from "vitest";
 
 import { linkAddress, pickWord, setLink, wordAt } from "@/shared/editor/links";
@@ -62,6 +63,14 @@ it("counts a line break within the text as a gap between words", () => {
 	editor.commands.setTextSelection(6);
 	pickWord(editor);
 	expect(range(editor)).toBe("two");
+});
+
+it("picks nothing where the caret stands between two blocks", () => {
+	const editor = makeEditor('<img src="/a.png"><p>One two</p>');
+	const { state, view } = editor;
+	view.dispatch(state.tr.setSelection(new GapCursor(state.doc.resolve(0))));
+	pickWord(editor);
+	expect(editor.state.selection).toBeInstanceOf(GapCursor);
 });
 
 it("links the chosen words, changes the whole link, and takes it off", () => {
