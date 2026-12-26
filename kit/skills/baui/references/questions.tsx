@@ -18,7 +18,13 @@ import {
 import { type ReactNode, useState } from "react";
 
 export const money = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-export const long = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
+/** A day without a time is midnight in UTC, so it is written in UTC too. Elsewhere it could be the day before. */
+export const long = new Intl.DateTimeFormat("en-GB", {
+	weekday: "long",
+	day: "numeric",
+	month: "long",
+	timeZone: "UTC",
+});
 
 const services = [
 	{

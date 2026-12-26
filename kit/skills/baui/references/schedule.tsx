@@ -128,8 +128,10 @@ export const Schedule = () => {
 	// The drawer keeps its visit while it closes, so the text in it does not vanish first.
 	const [visit, setVisit] = useState(empty);
 	const [open, setOpen] = useState(false);
+	const [turn, setTurn] = useState(0);
 	const show = (shown: Visit) => {
 		setVisit(shown);
+		setTurn(turn + 1);
 		setOpen(true);
 	};
 	return (
@@ -162,6 +164,7 @@ export const Schedule = () => {
 			</Stack>
 			<VisitDrawer
 				open={open}
+				turn={turn}
 				visit={visit}
 				visits={visits}
 				onCancel={cancel}

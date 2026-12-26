@@ -37,7 +37,7 @@ export const samples: Record<string, { wrong: string[]; fine: string[] }> = {
 	},
 	"own-control": {
 		wrong: ["<button />", "<table />", '<input type="text" />', "<h1>Orders</h1>"],
-		fine: ["<h3>Today</h3>", "<form />", "<p />"],
+		fine: ['<input name="period" type="hidden" />', "<h3>Today</h3>", "<form />", "<p />"],
 	},
 	"drawn-icon": { wrong: ["<svg><path d={d} /></svg>"], fine: ["<Icon><Package /></Icon>"] },
 	"idle-button": {
@@ -65,6 +65,8 @@ export const samples: Record<string, { wrong: string[]; fine: string[] }> = {
 			].join(""),
 			"<MenuItem aria-label={'Remove Mia'} onClick={a}>Delete</MenuItem>",
 			'<MenuLink aria-label={"All"} href="/all">Orders</MenuLink>',
+			'<Button aria-label="All orders" variant="quiet" onClick={a}>Show {n} orders</Button>',
+			'<Button aria-label="Orders to show" variant="quiet" onClick={a}>Show {n} orders</Button>',
 			'<Button aria-label="Log in" variant="quiet" onClick={a}>Login</Button>',
 		],
 		fine: [
@@ -73,6 +75,11 @@ export const samples: Record<string, { wrong: string[]; fine: string[] }> = {
 				"<Button aria-label={`Mark paid, $",
 				'{name}`} variant="quiet" onClick={a}>\n\tMark\n\tpaid\n</Button>',
 			].join(""),
+			[
+				"<Button aria-label={`Show $",
+				'{n} more orders`} variant="quiet" onClick={a}>Show {n} more</Button>',
+			].join(""),
+			'<Button aria-label="Show all orders" variant="quiet" onClick={a}>Show <b>all</b> orders</Button>',
 			'<Button aria-label="Close" variant="quiet" onClick={a}><Icon><X /></Icon></Button>',
 			'<Button aria-label="Pause the music" variant="quiet" onClick={a}>{here ? "Stop" : "Go"}</Button>',
 			'<Button aria-label={title} variant="quiet" onClick={a}>Open</Button>',
@@ -171,9 +178,11 @@ export const samples: Record<string, { wrong: string[]; fine: string[] }> = {
 		wrong: [
 			"<Bento><BentoItem columns={8} /><BentoItem columns={3} /></Bento>",
 			"<Bento><BentoItem columns={8} /><BentoItem columns={6} /><BentoItem columns={6} /></Bento>",
+			"<Bento><BentoItem columns={4} /><BentoItem /></Bento>",
 		],
 		fine: [
 			"<Bento><BentoItem columns={8} /><BentoItem columns={4} /><BentoItem columns={12} /></Bento>",
+			"<Bento><BentoItem /><BentoItem /></Bento>",
 			"<Bento><BentoItem columns={8} rows={2} /><BentoItem columns={4} /><BentoItem columns={4} /></Bento>",
 			"<Bento>{tiles.map((tile) => <BentoItem columns={5} />)}</Bento>",
 			"<Bento><BentoItem columns={wide ? 8 : 4} /></Bento>",

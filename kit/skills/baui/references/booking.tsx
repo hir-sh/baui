@@ -82,14 +82,15 @@ const Summary = ({ booking }: { booking: Booking }) => {
 
 /** A file that every calendar app opens. */
 const calendarFile = ({ day, time, ...booking }: Booking) => {
-	const start = `${day}T${time}:00`.replaceAll(/[-:]/gu, "");
+	const compact = (date: string) => date.replaceAll(/[-:]|\.\d+/gu, "");
+	const start = compact(`${day}T${time}:00`);
 	const lines = [
 		"BEGIN:VCALENDAR",
 		"VERSION:2.0",
 		"PRODID:-//Fernway//Visits//EN",
 		"BEGIN:VEVENT",
 		`UID:${start}@fernway.example`,
-		`DTSTAMP:${start}`,
+		`DTSTAMP:${compact(new Date().toISOString())}`,
 		`DTSTART:${start}`,
 		`DURATION:PT${String(serviceOf({ day, time, ...booking }).minutes)}M`,
 		"SUMMARY:Fernway comes to look after the plants",

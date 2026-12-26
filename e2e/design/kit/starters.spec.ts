@@ -148,6 +148,29 @@ test("a new visit stands in the plan until it is canceled", async ({ colorScheme
 	await expect(visit).toHaveCount(0);
 });
 
+test("a visit form begins anew each time it opens", async ({ colorScheme, page }) => {
+	await openStarter(page, "Schedule", colorScheme);
+	const add = page.getByRole("button", { name: "Add a visit", exact: true }).first();
+	const added = page.getByRole("dialog", { name: "New visit" });
+	await add.click();
+	await added.getByLabel("Customer").fill("Oda Lind");
+	await added.getByLabel("Day").fill("2026-12-17");
+	await added.getByRole("button", { name: "Add visit" }).click();
+	await expect(added).toBeHidden();
+	await add.click();
+	await expect(added.getByLabel("Customer")).toHaveValue("");
+	await expect(added.getByLabel("Day")).toHaveValue("2026-12-14");
+	await added.getByRole("button", { name: "Close" }).click();
+	const visit = page.getByRole("button", { name: /Clara Moreau/u });
+	await visit.click();
+	const drawer = page.getByRole("dialog", { name: "Clara Moreau" });
+	await drawer.getByLabel("Time").fill("12:00");
+	await drawer.getByRole("button", { name: "Close" }).click();
+	await expect(drawer).toBeHidden();
+	await visit.click();
+	await expect(drawer.getByLabel("Time")).toHaveValue("09:00");
+});
+
 test("one period changes every number of the report and the file", async ({ colorScheme, page }) => {
 	await openStarter(page, "Report", colorScheme);
 	const file = page.getByRole("link", { name: "Save as a file" });
@@ -187,7 +210,7 @@ test("a visit is booked step by step, and the answers stay when people go back",
 	await expect(page.getByRole("heading", { name: "See you on Tuesday 15 December at 13:00" })).toBeVisible();
 	await expect(page.getByRole("link", { name: "Add to your calendar" })).toHaveAttribute(
 		"href",
-		/DTSTART%3A20261215T130000/u,
+		/DTSTAMP%3A\d{8}T\d{6}Z%0D%0ADTSTART%3A20261215T130000%0D/u,
 	);
 });
 
@@ -199,4 +222,15 @@ test("an address that skips a question leads back to it", async ({ colorScheme, 
 	await expect(page.getByRole("heading", { name: "When does it suit you?" })).toBeVisible();
 	await page.getByRole("button", { name: "Continue" }).click();
 	await expect(page.getByRole("heading", { name: "When does it suit you?" })).toBeVisible();
+});
+
+test.describe("west of UTC", () => {
+	test.use({ timezoneId: "America/Los_Angeles" });
+
+	test("a booking names the day that was chosen", async ({ colorScheme, page }) => {
+		await openStarter(page, "BookVisit", colorScheme);
+		await page.getByRole("button", { name: "Choose a time" }).click();
+		await expect(page.getByRole("group", { name: "Free on Tuesday 15 December" })).toBeVisible();
+		await expect(page.getByRole("region", { name: "Your visit" })).toContainText("Tuesday 15 December");
+	});
 });

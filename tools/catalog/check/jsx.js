@@ -160,11 +160,13 @@ class Reader {
 		while (!this.done && !this.source.startsWith("</", this.at)) {
 			if (this.next === "<") {
 				this.element({ parent, literal: true });
+				parent.words.push("");
 			} else if (this.next === "{") {
 				this.at += 1;
 				this.code({ parent });
+				parent.words.push("");
 			} else {
-				parent.words += this.next;
+				parent.words[parent.words.length - 1] += this.next;
 				this.at += 1;
 			}
 		}
@@ -183,7 +185,7 @@ class Reader {
 		const start = this.at;
 		this.at += 1;
 		const name = this.take(this.tag) ?? "";
-		const element = { name, start, parent, prop, literal, spread: false, props: new Map(), words: "" };
+		const element = { name, start, parent, prop, literal, spread: false, props: new Map(), words: [""] };
 		this.elements.push(element);
 		if (this.next === "<") {
 			this.typeArguments();
@@ -203,8 +205,8 @@ class Reader {
 }
 
 // Every element in the order it opens: its name and place, its props, and the element around it. `prop` names the
-// prop of that element it stands in, and `literal` says that it is a direct child and not the result of code. `words` is
-// the text between its tags, without what stands in elements or comes from code.
+// prop of that element it stands in, and `literal` says that it is a direct child and not the result of code. `words`
+// holds the text between its tags, in pieces where an element or code stands between them.
 export const readElements = (source) => {
 	const reader = new Reader(source);
 	while (!reader.done) {
