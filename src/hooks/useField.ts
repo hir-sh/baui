@@ -21,9 +21,13 @@ export const useField = (ref: Ref<HTMLInputElement> | undefined, restore: () => 
 	return [input, attach] as const;
 };
 
-/** Sets a number or a date like a person would, so React, the form and every listener hear of it. */
+/** Sets a number or a date like a person would, so React, the form and every listener hear of it if it changed. */
 export const enter = (input: HTMLInputElement, change: (input: HTMLInputElement) => void) => {
+	const { value } = input;
 	change(input);
+	if (input.value === value) {
+		return;
+	}
 	input.dispatchEvent(new Event("input", { bubbles: true }));
 	input.dispatchEvent(new Event("change", { bubbles: true }));
 };

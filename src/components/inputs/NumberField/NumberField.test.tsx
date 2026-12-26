@@ -117,6 +117,14 @@ it.each([
 	expect(more()).not.toHaveAttribute("aria-disabled");
 });
 
+it("stays silent when the browser has no step left below the highest number", async () => {
+	const onChange = vi.fn();
+	render(<NumberField {...labels} aria-label="Pieces" defaultValue={4} max={5} step={2} onChange={onChange} />);
+	await userEvent.click(more());
+	expect(field()).toHaveValue(4);
+	expect(onChange).not.toHaveBeenCalled();
+});
+
 it("follows a controlled number and an empty one", async () => {
 	const { rerender } = render(<NumberField {...labels} aria-label="Pieces" value={5} />);
 	await userEvent.click(more());
