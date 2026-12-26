@@ -145,7 +145,7 @@ const incompatible = (program: ts.Program, earlier: string, directory: string) =
 	const checker = program.getTypeChecker();
 	const previous = packageApi(program, earlier);
 	const current = packageApi(program, directory);
-	const compatibleType = compareTypes(program, previous, current, join(directory, "index.d.ts"));
+	const compatibleType = compareTypes(program, previous, current);
 	return previous
 		.filter((old) => {
 			const next = current.find((item) => item.name === old.name && item.entry === old.entry);

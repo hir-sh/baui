@@ -97,18 +97,60 @@ it("reports a generic component that lost a prop and a column type that returns 
 	expect(inspect(grid("string | number", "; title?: string")).changes.sort()).toEqual(["Column", "Grid"]);
 });
 
+// The types of declaration files, as those of the named entry whose current declarations are in a file.
+const load = (sources: { entry: string | undefined; path: string; file: string }[]) => {
+	const roots = sources.map(({ path }) => path);
+	const program = ts.createProgram(roots, { lib: ["lib.es5.d.ts"], module: ts.ModuleKind.NodeNext, types: [] });
+	const checker = program.getTypeChecker();
+	const types = sources.map(({ entry: named, file, path }) => {
+		const source = program.getSourceFile(path);
+		const module = source && checker.getSymbolAtLocation(source);
+		return (module ? checker.getExportsOfModule(module) : []).map((target) => ({
+			entry: named,
+			file,
+			name: target.name,
+			target,
+			type: checker.getDeclaredTypeOfSymbol(target),
+		}));
+	});
+	return { program, types };
+};
+
 it("stops when the new types don't load, instead of accepting them", () => {
 	writeFileSync(entry, "export interface Column<Row> { value: Row }");
-	const program = ts.createProgram([entry], { lib: ["lib.es5.d.ts"], module: ts.ModuleKind.NodeNext, types: [] });
-	const checker = program.getTypeChecker();
-	const source = program.getSourceFile(entry);
-	const module = source && checker.getSymbolAtLocation(source);
-	const api = (module ? checker.getExportsOfModule(module) : []).map((target) => ({
-		name: target.name,
-		target,
-		type: checker.getDeclaredTypeOfSymbol(target),
-	}));
-	expect(() => compareTypes(program, api, api, join(dist, "missing.d.ts"))).toThrow("missing.js");
+	const { program, types } = load([{ entry: undefined, file: join(dist, "missing.d.ts"), path: entry }]);
+	expect(() => compareTypes(program, types[0] ?? [], types[0] ?? [])).toThrow("missing.js");
+});
+
+it("compares a generic type with the one of the same entry", () => {
+	const save = (name: string, text: string) => {
+		const path = join(dist, `${name}.d.ts`);
+		writeFileSync(path, text);
+		return path;
+	};
+	const main = save("main", "export interface Column<Row> { value: Row[] }");
+	const extra = save(
+		"extra",
+		"export interface Column<Row> { row: Row }\nexport interface Tool<Row> { row: Row; label?: string }",
+	);
+	const earlier = save(
+		"earlier",
+		"export interface Column<Row> { row: Row }\nexport interface Tool<Row> { row: Row }",
+	);
+	const { program, types } = load([
+		{ entry: undefined, file: main, path: main },
+		{ entry: "extra", file: extra, path: extra },
+		{ entry: "extra", file: earlier, path: earlier },
+		{ entry: undefined, file: earlier, path: earlier },
+	]);
+	const [first = [], second = [], old = [], moved = []] = types;
+	const current = [...first, ...second];
+	const fits = compareTypes(program, [...old, ...moved], current);
+	const compare = (item: (typeof old)[number] | undefined, next: (typeof old)[number] | undefined) =>
+		item && next && fits(item, next);
+	expect(compare(old[0], second[0])).toBe(true);
+	expect(compare(old[1], second[1])).toBe(true);
+	expect(compare(moved[0], first[0])).toBe(false);
 });
 
 it("lists no methods of the language for a type that can be text, and nothing for a function that takes one", () => {

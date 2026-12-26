@@ -96,6 +96,7 @@ it("says where a component of another entry comes from, and what that needs", ()
 	);
 	expect(formatComponent(kit, "Panel", [])).not.toContain("Import it from");
 	expect(loadKit(fixture("bare")).extras).toEqual([]);
+	expect(formatComponent({ ...kit, extras: [] }, "Widget", [])).toContain('Import it from "@acme/baui/parts".\n\n');
 });
 
 it("shows one component with props, native props and the shortest recipe example", () => {

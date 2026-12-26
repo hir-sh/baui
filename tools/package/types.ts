@@ -2,13 +2,19 @@ import ts from "typescript";
 
 interface Exported {
 	name: string;
+	/** The name of the entry that has it. The main one has none. */
+	entry: string | undefined;
+	/** The declarations of that entry. */
+	file: string;
 	target: ts.Symbol;
 	type: ts.Type | undefined;
 }
 
 interface Probe {
-	/** Public name of the type. */
-	name: string;
+	/** The type of the previous release. */
+	old: Exported;
+	/** The line that loads the current entry. */
+	load: string;
 	/** Declaration file of the old type. */
 	file: string;
 	/** Name and text of each type alias to add to that file. */
@@ -33,7 +39,12 @@ const isGeneric = (item: Exported) => declarationOf(item)?.typeParameters !== un
 // Every declaration owns its type parameters, so `Column<Row>` never matches the `Column<Row>` of another
 // release. An alias beside the old declaration repeats its parameters and applies both types to them. There is
 // one alias with all arguments, and one for each shorter list that defaults allow.
-const probe = (name: string, node: ts.InterfaceDeclaration | ts.TypeAliasDeclaration, index: number): Probe => {
+const probe = (
+	old: Exported,
+	next: Exported,
+	node: ts.InterfaceDeclaration | ts.TypeAliasDeclaration,
+	index: number,
+): Probe => {
 	const source = node.getSourceFile();
 	const { typeParameters } = node;
 	const declared = typeParameters ? `<${source.text.slice(typeParameters.pos, typeParameters.end)}>` : "";
@@ -43,16 +54,19 @@ const probe = (name: string, node: ts.InterfaceDeclaration | ts.TypeAliasDeclara
 		const alias = `$${String(index)}_${String(extra)}`;
 		const given = names.slice(0, required + extra).join(", ");
 		const list = given && `<${given}>`;
-		return { alias, text: `export type ${alias}${declared} = [${node.name.text}${list}, $next.${name}${list}];` };
+		return {
+			alias,
+			text: `export type ${alias}${declared} = [${node.name.text}${list}, $next${String(index)}.${old.name}${list}];`,
+		};
 	});
-	return { name, file: source.fileName, uses };
+	const current = JSON.stringify(next.file.replace(/\.d\.ts$/u, ".js"));
+	return { old, load: `import type * as $next${String(index)} from ${current};`, file: source.fileName, uses };
 };
 
-const addProbes = (program: ts.Program, probes: Probe[], entry: string) => {
-	const load = `import type * as $next from ${JSON.stringify(entry.replace(/\.d\.ts$/u, ".js"))};`;
+const addProbes = (program: ts.Program, probes: Probe[]) => {
 	const added = new Map<string, string[]>();
-	for (const { file, uses } of probes) {
-		added.set(file, [...(added.get(file) ?? ["", load]), ...uses.map(({ text }) => text)]);
+	for (const { file, load, uses } of probes) {
+		added.set(file, [...(added.get(file) ?? [""]), load, ...uses.map(({ text }) => text)]);
 	}
 	const options = program.getCompilerOptions();
 	return ts.createProgram({
@@ -94,31 +108,30 @@ const fittingAliases = (program: ts.Program, file: string) => {
 		.map((node) => node.name.text);
 };
 
-const compareGenerics = (program: ts.Program, probes: Probe[], entry: string) => {
-	const extended = addProbes(program, probes, entry);
+const compareGenerics = (program: ts.Program, probes: Probe[]) => {
+	const extended = addProbes(program, probes);
 	const files = new Set(probes.map(({ file }) => file));
 	const fitting = new Set([...files].flatMap((file) => fittingAliases(extended, file)));
-	return new Map(probes.map(({ name, uses }) => [name, uses.every(({ alias }) => fitting.has(alias))]));
+	return new Map(probes.map(({ old, uses }) => [old, uses.every(({ alias }) => fitting.has(alias))]));
 };
 
-/** Tells whether code written for a type of the previous release still fits the type of the same name. The entry is the index.d.ts of the current release. */
-export const compareTypes = (program: ts.Program, previous: Exported[], current: Exported[], entry: string) => {
+/** Tells whether code written for a type of the previous release still fits the type of the same name in the same entry. */
+export const compareTypes = (program: ts.Program, previous: Exported[], current: Exported[]) => {
 	const checker = program.getTypeChecker();
-	const known = new Map(current.map((item) => [item.name, item]));
 	const probes = previous.flatMap((old, index) => {
-		const next = known.get(old.name);
+		const next = current.find((item) => item.name === old.name && item.entry === old.entry);
 		const node = declarationOf(old);
 		// Both releases share the types of other packages, so those compare as they are.
 		if (!next || !node || program.isSourceFileFromExternalLibrary(node.getSourceFile())) {
 			return [];
 		}
-		return isGeneric(old) || isGeneric(next) ? [probe(old.name, node, index)] : [];
+		return isGeneric(old) || isGeneric(next) ? [probe(old, next, node, index)] : [];
 	});
-	const generics = probes.length > 0 ? compareGenerics(program, probes, entry) : undefined;
+	const generics = probes.length > 0 ? compareGenerics(program, probes) : undefined;
 	return (old: Exported, next: Exported) => {
 		if (!old.type || !next.type) {
 			return !old.type;
 		}
-		return generics?.get(old.name) ?? compatible(checker, old.type, next.type);
+		return generics?.get(old) ?? compatible(checker, old.type, next.type);
 	};
 };

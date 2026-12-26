@@ -62,6 +62,18 @@ it("puts a dropped picture where it fell, or at the end if the text is shorter b
 	expect(editor.getHTML()).toMatch(/Two<\/p><img src="\/b.png" alt="">/u);
 });
 
+it("keeps the order of pictures that fall together, also when people click elsewhere meanwhile", async () => {
+	const editor = makeEditor("<p>One</p><p>Two</p>");
+	const upload = vi.fn((picked: File) => {
+		editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+		return store(picked);
+	});
+	await insertPictures(editor, [file("a.png"), file("b.png"), file("c.png")], upload, 0);
+	const pictures = ["a", "b", "c"].map((name) => `<img src="/${name}.png" alt="">`).join("");
+	expect(editor.getHTML()).toBe(`${pictures}<p>One</p><p>Two</p>`);
+	expect(editor.getAttributes("image")).toMatchObject({ src: "/c.png" });
+});
+
 it("goes on with the next picture when one could not be stored", async () => {
 	const editor = makeEditor("<p>One</p>");
 	const upload = vi.fn(({ name }: File) => Promise.resolve(name === "a.png" ? undefined : `/${name}`));
@@ -73,8 +85,10 @@ it("goes on with the next picture when one could not be stored", async () => {
 it("leaves an editor alone that is gone by the time a picture is stored", async () => {
 	const editor = makeEditor("<p>One</p>");
 	const chain = vi.spyOn(editor, "chain");
-	const stored = insertPictures(editor, [file("a.png")], store);
+	const upload = vi.fn(store);
+	const stored = insertPictures(editor, [file("a.png"), file("b.png")], upload);
 	editor.destroy();
 	await stored;
 	expect(chain).not.toHaveBeenCalled();
+	expect(upload).toHaveBeenCalledOnce();
 });

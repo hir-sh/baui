@@ -1,4 +1,6 @@
-import type { Editor } from "@tiptap/react";
+import type { Editor } from "@tiptap/core";
+// Adds the types of the link commands.
+import type {} from "@tiptap/starter-kit";
 
 // Anything else is the name of a website, which people write without its https.
 const complete = /^(?:https?:|mailto:|tel:|sms:|[#/?.])/iu;
@@ -26,7 +28,7 @@ export const pickWord = (editor: Editor) => {
 	if (!empty || editor.isActive("link")) {
 		return;
 	}
-	// A picture within the line counts as one character, as it does in the text of the editor.
+	// A line break within the text counts as one character, as it does in the text of the editor.
 	const text = $from.parent.textBetween(0, $from.parent.content.size, undefined, " ");
 	const [from, to] = wordAt(text, $from.parentOffset);
 	editor.commands.setTextSelection({ from: $from.start() + from, to: $from.start() + to });
