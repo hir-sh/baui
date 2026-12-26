@@ -1,4 +1,11 @@
-import { type ComponentProps, type ComponentPropsWithRef, type ReactElement, useEffect, useState } from "react";
+import {
+	type ComponentProps,
+	type ComponentPropsWithRef,
+	type ReactElement,
+	type Ref,
+	useEffect,
+	useState,
+} from "react";
 
 import IconButton from "@/components/actions/IconButton";
 import Dialog from "@/components/feedback/Dialog";
@@ -11,6 +18,8 @@ import PictureStage, {
 } from "@/components/media/PictureStage";
 import { classes } from "@/shared/classes";
 import { cross } from "@/shared/glyphs";
+
+import { useFollow } from "./useFollow";
 
 type GalleryProps = Omit<ComponentPropsWithRef<"div">, "children"> &
 	GalleryLook & {
@@ -34,11 +43,12 @@ type GalleryProps = Omit<ComponentPropsWithRef<"div">, "children"> &
 type ThumbnailsProps = Pick<GalleryProps, "fit" | "pictures" | "tone"> & {
 	index: number;
 	name: ((current: number) => string) | undefined;
+	row: Ref<HTMLUListElement>;
 	show: (index: number) => void;
 };
 
-const thumbnails = ({ fit, index, name, pictures, show, tone }: ThumbnailsProps) => (
-	<ul className="baui-gallery-row">
+const thumbnails = ({ fit, index, name, pictures, row, show, tone }: ThumbnailsProps) => (
+	<ul ref={row} className="baui-gallery-row">
 		{pictures.map(({ alt, src, thumbnail = src }, place) => (
 			<li key={src}>
 				<button
@@ -126,6 +136,7 @@ const Gallery = ({
 }: GalleryProps): ReactElement => {
 	const [index, setIndex] = useState(0);
 	const [stage, setStage] = useState<Stage | null>(null);
+	const row = useFollow(index);
 	const shared = { index, label, labels, onIndexChange: setIndex, pictures };
 	const fullSize = useFullSize({
 		...shared,
@@ -143,6 +154,7 @@ const Gallery = ({
 					index,
 					name: labels.thumbnail,
 					pictures,
+					row,
 					show: (place) => {
 						stage?.show(place);
 					},

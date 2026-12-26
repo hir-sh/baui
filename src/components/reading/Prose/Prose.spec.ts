@@ -83,6 +83,41 @@ test("components inside keep their look, and long words and code fit a phone", a
 	await expect(page.locator("pre code")).toHaveCSS("padding-inline-start", "0px");
 });
 
+test("plain blocks inside sections, quotes, lists and around rules have room", async ({ colorScheme, page }) => {
+	const text = (name: string) => h("p", { key: name }, name);
+	const view = h(
+		Prose,
+		null,
+		h("section", null, h("h2", null, "Pay"), text("By card"), text("By bill")),
+		h("section", null, h("h2", null, "Send"), h("blockquote", null, text("It came"), text("On time"))),
+		h("hr"),
+		h(
+			"ul",
+			null,
+			h("li", null, text("Pack it"), text("Close it")),
+			h("li", null, text("Label it"), h("ul", null, h("li", null, "Print"), h("li", null, "Stick"))),
+		),
+		h(Quote, { by: "Mira", children: [text("Good"), text("Better")] }),
+	);
+	await openUI(page, view, colorScheme);
+	const gap = async (before: string, after: string) => {
+		const [first, second] = await Promise.all([bounds(page.locator(before)), bounds(page.locator(after))]);
+		return Math.round(second.top - first.bottom);
+	};
+	const named = (name: string) => `.baui-prose p:text-is("${name}")`;
+	expect(await gap('h2:text-is("Pay")', named("By card"))).toBe(12);
+	expect(await gap(named("By card"), named("By bill"))).toBe(20);
+	expect(await gap(named("By bill"), 'h2:text-is("Send")'), "A new chapter").toBe(48);
+	expect(await gap(named("It came"), named("On time"))).toBe(12);
+	expect(await gap("section:nth-of-type(2)", "hr")).toBe(32);
+	expect(await gap("hr", "hr + ul")).toBe(32);
+	expect(await gap(named("Pack it"), named("Close it"))).toBe(12);
+	expect(await gap(named("Close it"), named("Label it")), "Points stand further apart").toBe(20);
+	expect(await gap(named("Label it"), "li ul")).toBe(12);
+	expect(await gap('li:text-is("Print")', 'li:text-is("Stick")')).toBe(8);
+	expect(await gap(named("Good"), named("Better")), "A component keeps its own").toBeCloseTo(0, 0);
+});
+
 for (const dir of ["ltr", "rtl"]) {
 	test(`the first column of a table starts at the edge of the text, ${dir}`, async ({ colorScheme, page }) => {
 		const row = h("tr", null, h("th", { scope: "row" }, "Card"), h("td", null, "3 days"));
