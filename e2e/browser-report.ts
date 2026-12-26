@@ -41,7 +41,8 @@ const caseName = (test: TestCase) => test.titlePath().slice(2).join(" > ").split
 
 const missingCases = (config: FullConfig, tests: TestCase[]) => {
 	// Without a shard this is every spec file, and each file belongs to exactly one shard.
-	const part = (spec: string) => shard(["e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"], spec, config.rootDir);
+	const part = (spec: string) =>
+		shard(["e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"], spec, { cwd: config.rootDir });
 	const specs = part(process.env["BROWSER_SHARD"] ?? "1/1").map((path) => path.split(sep).join("/"));
 	const cases = new Set(tests.map(caseName));
 	// Another shard has the required cases only if their file exists.

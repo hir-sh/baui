@@ -79,7 +79,7 @@ jobs:
     timeout-minutes: 30
     env:
       HUSKY: "0"
-      # Each shard runs every third spec file and fails unless all of its files ran in all seven profiles.
+      # Each shard runs about a third of the spec files by size and fails unless all of its files ran in all seven profiles.
       BROWSER_REQUIRE_FULL: "1"
       BROWSER_SHARD: ${{ matrix.shard }}/3
     steps:
