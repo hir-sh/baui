@@ -1,6 +1,6 @@
 import { type Editor, EditorContent, type Extensions, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { type FocusEvent, type PointerEvent, type ReactElement, useRef, useState } from "react";
+import { type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactElement, useRef, useState } from "react";
 
 import EditorBar from "@/components/editor/EditorBar";
 import EditorSource from "@/components/editor/EditorSource";
@@ -8,6 +8,7 @@ import EditorTips from "@/components/editor/EditorTips";
 import { formatHtml } from "@/shared/editor/html";
 import { pickWord } from "@/shared/editor/links";
 import { insertPictures, picture, picturesIn, type Upload } from "@/shared/editor/pictures";
+import { canLink } from "@/shared/editor/tools";
 import type { RichTextLabels, RichTextTool } from "@/types/editor";
 
 interface RichEditorProps {
@@ -37,7 +38,13 @@ const kit = () => [
 // An editor keeps an empty line at the end, so people can go on after a picture. It is no part of the text.
 const htmlOf = (editor: Editor) => (editor.isEmpty ? "" : editor.getHTML().replace(/(?:<p><\/p>)+$/u, ""));
 
-const useText = ({ attributes, content, extensions, onChange, onPicture }: RichEditorProps) => {
+// Marks what people change in the HTML view, so the view tells it from everything else.
+const typed = "baui-typed";
+
+const useText = (
+	{ attributes, content, extensions, onChange, onPicture }: RichEditorProps,
+	onOther: (html: string) => void,
+) => {
 	const editorRef = useRef<Editor>(null);
 	const [all] = useState(() => [...kit(), ...extensions]);
 	const take = (data: DataTransfer | null, at?: number) => {
@@ -61,15 +68,21 @@ const useText = ({ attributes, content, extensions, onChange, onPicture }: RichE
 				role: "textbox",
 				"aria-multiline": "true",
 			},
-			handlePaste: (_view, event) => take(event.clipboardData),
+			// Cells of a spreadsheet come as text and as a picture of themselves. The text is what people mean.
+			handlePaste: (_view, event) =>
+				event.clipboardData?.getData("text/plain") === "" && take(event.clipboardData),
 			handleDrop: (view, event, _slice, moved) =>
 				!moved && take(event.dataTransfer, view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos),
 		},
 		onBeforeCreate: ({ editor }) => {
 			editorRef.current = editor;
 		},
-		onUpdate: ({ editor }) => {
-			onChange(htmlOf(editor));
+		onUpdate: ({ editor, transaction }) => {
+			const html = htmlOf(editor);
+			onChange(html);
+			if (transaction.getMeta(typed) !== true) {
+				onOther(html);
+			}
 		},
 	});
 };
@@ -88,8 +101,10 @@ const usePlace = (editor: Editor) => {
 		active: active && !pressed,
 		linking,
 		openLink: () => {
-			pickWord(editor);
-			setLinking(true);
+			if (canLink(editor)) {
+				pickWord(editor);
+				setLinking(true);
+			}
 		},
 		closeLink: () => {
 			setLinking(false);
@@ -124,11 +139,18 @@ const usePlace = (editor: Editor) => {
 	};
 };
 
+// Caps Lock makes it a "K". With Shift it belongs to the browser.
+const isLinkKey = ({ ctrlKey, key, metaKey, shiftKey }: KeyboardEvent) =>
+	(ctrlKey || metaKey) && !shiftKey && key.toLowerCase() === "k";
+
 /** The editor itself, once scripts run: the bar, the text or its HTML, and what opens at the selected words. */
 const RichEditor = (props: RichEditorProps): ReactElement => {
 	const { attributes, labels, onPicture, tools } = props;
-	const editor = useText(props);
 	const [source, setSource] = useState<string>();
+	const editor = useText(props, (html) => {
+		// A picture can arrive while the HTML is open.
+		setSource((open) => (open === undefined ? undefined : formatHtml(html)));
+	});
 	const { active, closeLink, events, linking, openLink } = usePlace(editor);
 	return (
 		<div
@@ -136,7 +158,7 @@ const RichEditor = (props: RichEditorProps): ReactElement => {
 			role="presentation"
 			{...events}
 			onKeyDown={(event) => {
-				if ((event.ctrlKey || event.metaKey) && event.key === "k" && source === undefined) {
+				if (source === undefined && isLinkKey(event)) {
 					event.preventDefault();
 					openLink();
 				}
@@ -171,7 +193,7 @@ const RichEditor = (props: RichEditorProps): ReactElement => {
 					onChange={(next) => {
 						setSource(next);
 						// The text takes what it knows, so nothing else gets into the page.
-						editor.commands.setContent(next);
+						editor.chain().setMeta(typed, true).setContent(next).run();
 					}}
 				/>
 			)}

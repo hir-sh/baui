@@ -2,7 +2,7 @@ import { type Editor, useEditorState } from "@tiptap/react";
 import type { ReactElement, ReactNode } from "react";
 
 import EditorTool from "@/components/editor/EditorTool";
-import { can, type IconCommand, linkKeys, linkPath, run } from "@/shared/editor/tools";
+import { can, canLink, type IconCommand, linkKeys, linkPath, run } from "@/shared/editor/tools";
 import type { RichTextLabels } from "@/types/editor";
 
 interface EditorToolsProps {
@@ -22,6 +22,7 @@ const EditorTools = ({ children, editor, labels, onLink, tools }: EditorToolsPro
 		selector: (now) => ({
 			active: tools.filter(({ isActive }) => isActive(now.editor)).map(({ id }) => id),
 			link: now.editor.isActive("link"),
+			linkable: canLink(now.editor),
 			possible: tools.filter((tool) => can(now.editor, tool)).map(({ id }) => id),
 		}),
 	});
@@ -41,7 +42,14 @@ const EditorTools = ({ children, editor, labels, onLink, tools }: EditorToolsPro
 				/>
 			))}
 			{onLink && (
-				<EditorTool icon={linkPath} keys={linkKeys} label={labels.link} pressed={state.link} onPress={onLink} />
+				<EditorTool
+					disabled={!state.linkable}
+					icon={linkPath}
+					keys={linkKeys}
+					label={labels.link}
+					pressed={state.link}
+					onPress={onLink}
+				/>
 			)}
 			{children}
 		</div>

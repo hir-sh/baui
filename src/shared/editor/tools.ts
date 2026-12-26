@@ -147,3 +147,6 @@ export const run = (editor: Editor, { command }: Pick<EditorCommand, "command">)
 
 /** Whether a command would change anything where the caret stands. */
 export const can = (editor: Editor, { command }: Pick<EditorCommand, "command">) => command(editor.can().chain()).run();
+
+/** Whether the text can hold a link where the caret stands. Code can't, and neither can a picture. */
+export const canLink = (editor: Editor) => can(editor, { command: (chain) => chain.setLink({ href: "/" }) });

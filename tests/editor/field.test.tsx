@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { createPortal } from "react-dom";
 import { expect, it, vi } from "vitest";
@@ -55,4 +55,25 @@ it("tells the app when the focus enters and leaves, also through its label", () 
 		tool.blur();
 	});
 	expect(onBlur).toHaveBeenCalledOnce();
+});
+
+it("opens the field for an address with Caps Lock too, but not with Shift or where no link fits", () => {
+	render(<RichText aria-label="Body" defaultValue="<pre><code>One</code></pre><p>Two</p>" labels={labels} />);
+	const text = screen.getByRole("textbox", { name: "Body" });
+	const field = () => screen.queryByRole("textbox", { name: "address" });
+	const press = (key: string, shiftKey = false) => fireEvent.keyDown(text, { ctrlKey: true, key, shiftKey });
+	press("k");
+	expect(field()).not.toBeInTheDocument();
+	fireEvent.click(screen.getByRole("button", { name: "html" }));
+	fireEvent.change(screen.getByRole("textbox", { name: "html" }), { target: { value: "<p>Two</p>" } });
+	fireEvent.click(screen.getByRole("button", { name: "html" }));
+	press("K", true);
+	expect(field()).not.toBeInTheDocument();
+	press("K");
+	expect(field()).toBeInTheDocument();
+});
+
+it("passes the choice about spelling on to the text", () => {
+	render(<RichText aria-label="Body" labels={labels} spellCheck={false} />);
+	expect(screen.getByRole("textbox", { name: "Body" })).toHaveAttribute("spellcheck", "false");
 });

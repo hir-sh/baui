@@ -1,6 +1,7 @@
 import type { Extensions } from "@tiptap/react";
 import {
 	type ComponentPropsWithRef,
+	type DOMAttributes,
 	type FocusEvent,
 	type ReactElement,
 	type Ref,
@@ -17,18 +18,16 @@ import { filled } from "@/shared/content";
 import { shareRef } from "@/shared/refs";
 import type { RichTextLabels, RichTextTool } from "@/types/editor";
 
+// What people do in the text never reaches the native field, so of its events only the browser's own check remains.
 type RichTextProps = Omit<
 	ComponentPropsWithRef<"textarea">,
+	| Exclude<keyof DOMAttributes<HTMLTextAreaElement>, "onInvalid">
 	| "autoFocus"
-	| "children"
 	| "cols"
 	| "defaultValue"
 	| "disabled"
 	| "maxLength"
 	| "minLength"
-	| "onBlur"
-	| "onChange"
-	| "onFocus"
 	| "readOnly"
 	| "rows"
 	| "value"
@@ -140,6 +139,7 @@ const describe = (props: ComponentPropsWithRef<"textarea">, named: string, empty
 		"aria-labelledby": props["aria-labelledby"] ?? (props["aria-label"] === undefined ? named : undefined),
 		"aria-placeholder": empty ? props.placeholder : undefined,
 		"aria-required": props.required,
+		spellcheck: props.spellCheck === undefined ? undefined : String(props.spellCheck),
 	};
 	return Object.fromEntries(
 		Object.entries(entries)
