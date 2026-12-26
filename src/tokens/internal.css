@@ -17,6 +17,10 @@
 }
 
 :root {
+	/* The column of the markers in a Timeline and the space beside it. Pictures make both larger. */
+	--baui-timeline-column: var(--baui-space-20);
+	--baui-timeline-gap: var(--baui-space-12);
+
 	/* The knob of a Slider and a RangeSlider. */
 	--baui-slider-size: 1.75rem;
 

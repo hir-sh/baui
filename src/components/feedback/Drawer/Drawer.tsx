@@ -6,6 +6,8 @@ import { classes } from "@/shared/classes";
 type DrawerProps = ComponentProps<typeof Dialog> & {
 	/** The inline edges follow the writing direction. Bottom opens a sheet, as every edge does on a phone. */
 	edge?: "start" | "end" | "bottom";
+	/** md, the default, fits one column. lg has room for two, such as a task beside its facts. A phone shows both as a sheet. */
+	size?: "md" | "lg" | undefined;
 };
 
 /**
@@ -17,8 +19,8 @@ type DrawerProps = ComponentProps<typeof Dialog> & {
  * @instead SplitLayout when people go through many items one after another.
  * @avoid A drawer for one or two fields, or one that opens another.
  */
-const Drawer = ({ className, edge = "end", ...props }: DrawerProps) => (
-	<Dialog {...props} className={classes("baui-drawer", className)} data-edge={edge} />
+const Drawer = ({ className, edge = "end", size, ...props }: DrawerProps) => (
+	<Dialog {...props} className={classes("baui-drawer", className)} data-edge={edge} data-size={size} />
 );
 
 export default Drawer;

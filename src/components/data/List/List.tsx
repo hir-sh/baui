@@ -10,10 +10,22 @@ type ListProps = ComponentPropsWithRef<"ul"> & {
 	footer?: ReactNode;
 	/** Names the rows. Several lists with headings form sections. */
 	heading?: ReactNode;
+	/** What the rows come to, at the end of the heading, such as "€84.20" for a day of payments. */
+	summary?: ReactNode;
 	/** Level of the heading in the page outline. */
 	headingLevel?: keyof typeof tags;
 	/** Rows of cards have padding of their own, for a list on the page. divided starts the text at the edge, for a list inside a Panel. checks are short lines with a check mark, for what a price or a plan includes. */
 	variant?: "cards" | "divided" | "checks";
+};
+
+const headOf = (heading: ReactNode, summary: ReactNode, id: string, level: keyof typeof tags) => {
+	const Heading = tags[level];
+	return (
+		<div className="baui-list-head">
+			<Heading id={id}>{heading}</Heading>
+			{filled(summary) && <span>{summary}</span>}
+		</div>
+	);
 };
 
 /**
@@ -30,11 +42,11 @@ const List = ({
 	footer,
 	heading,
 	headingLevel = 3,
+	summary,
 	variant = "cards",
 	...props
 }: ListProps): ReactElement => {
 	const headingId = useId();
-	const Heading = tags[headingLevel];
 	const list = (
 		<ul
 			aria-labelledby={filled(heading) ? headingId : undefined}
@@ -48,7 +60,7 @@ const List = ({
 	}
 	return (
 		<div className="baui-list-group">
-			{filled(heading) && <Heading id={headingId}>{heading}</Heading>}
+			{filled(heading) && headOf(heading, summary, headingId, headingLevel)}
 			{list}
 			{filled(footer) && <div className="baui-list-footer">{footer}</div>}
 		</div>

@@ -1,5 +1,5 @@
 import { activate } from "@e2e/activateChoice";
-import { bounds } from "@e2e/bounds";
+import { bounds, inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkTarget } from "@e2e/checks";
 import { contrast } from "@e2e/color";
@@ -70,5 +70,18 @@ for (const label of ["Remind customers", "Weekly newsletter by email"]) {
 		expect(await brokenWords(name)).toEqual([]);
 		const [words, control] = await Promise.all([bounds(name), bounds(page.getByRole("switch", { name: label }))]);
 		expect(control.top).toBeGreaterThanOrEqual(words.bottom);
+	});
+}
+
+for (const dir of ["ltr", "rtl"]) {
+	test(`the note stands below the text of a switch with a picture, ${dir}`, async ({ colorScheme, page }) => {
+		const media = h("span", { style: { blockSize: 40, inlineSize: 40 } });
+		const choice = h(Switch, { description: "Once a day", label: "Email", media });
+		await openUI(page, h("div", { style: { inlineSize: 320 } }, choice), colorScheme, dir);
+		const [name, note] = await Promise.all([
+			textBounds(page.getByText("Email")),
+			textBounds(page.getByText("Once a day")),
+		]);
+		expect(inline(note, dir).start).toBeCloseTo(inline(name, dir).start, 0);
 	});
 }

@@ -8,10 +8,13 @@ import { useFormReset } from "./useFormReset";
  * The native input of a control that keeps its own value, and the ref that hands it to the caller too. Restore runs
  * after a form reset.
  */
-export const useField = (ref: Ref<HTMLInputElement> | undefined, restore: () => void) => {
-	const [input, setInput] = useState<HTMLInputElement | null>(null);
+export const useField = <T extends HTMLInputElement | HTMLTextAreaElement = HTMLInputElement>(
+	ref: Ref<T> | undefined,
+	restore: () => void,
+) => {
+	const [input, setInput] = useState<T | null>(null);
 	const attach = useCallback(
-		(node: HTMLInputElement) => {
+		(node: T) => {
 			setInput(node);
 			return shareRef(ref, node);
 		},

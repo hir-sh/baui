@@ -5,6 +5,8 @@ import { classes } from "@/shared/classes";
 type ProductProps = Omit<ComponentPropsWithRef<"li">, "children"> & {
 	/** Supporting line, such as units sold or what is in stock. A tile shows it below the picture. */
 	detail: ReactNode;
+	/** Page of the article. A press anywhere on it opens the page. */
+	href?: string;
 	/** Image URL. The image stays decorative because the name identifies the product. */
 	image: string;
 	/** Product name, the row's main text. */
@@ -20,11 +22,11 @@ type ProductProps = Omit<ComponentPropsWithRef<"li">, "children"> & {
  *
  * @use One article in a ProductList.
  */
-const Product = ({ className, detail, image, name, price, tone, ...props }: ProductProps) => (
+const Product = ({ className, detail, href, image, name, price, tone, ...props }: ProductProps) => (
 	<li {...props} className={classes("baui-product", className)} data-tone={tone}>
 		<img alt="" src={image} />
 		<div>
-			<span>{name}</span>
+			<span>{href === undefined ? name : <a href={href}>{name}</a>}</span>
 			<small>{detail}</small>
 		</div>
 		<strong>{price}</strong>

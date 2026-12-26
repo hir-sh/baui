@@ -84,3 +84,13 @@ it("gives repeated controls their own message ids", () => {
 	expect(first?.getAttribute("aria-describedby")).not.toBe(second?.getAttribute("aria-describedby"));
 	expect(second).toHaveAccessibleDescription("Required");
 });
+
+it("shows a picture before its label, which stays the name", () => {
+	const { rerender } = render(<Choice label="Bill" media={<img alt="Paper" src="bill.webp" />} type="radio" />);
+	expect(screen.getByRole("radio", { name: "Bill" })).toBeInTheDocument();
+	const media = screen.getByAltText("Paper").parentElement;
+	expect(media).toHaveClass("baui-choice-media");
+	expect(media?.nextElementSibling).toHaveTextContent("Bill");
+	rerender(<Choice label="Bill" type="radio" />);
+	expect(document.querySelector(".baui-choice-media")).toBeNull();
+});

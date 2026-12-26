@@ -49,3 +49,13 @@ export const dots = (container: HTMLElement) =>
 export const rows = (container: HTMLElement) =>
 	Array.from(container.querySelectorAll(".baui-tooltip > span > span"), ({ textContent }) => textContent);
 export const zones = (container: HTMLElement) => Array.from(container.querySelectorAll(".baui-chart-scrub > span"));
+
+/** The texts of the scale and where they stand. */
+export const axis = (container: HTMLElement) =>
+	Array.from(container.querySelectorAll<HTMLElement>(".baui-chart-scale span"), ({ style, textContent }) => [
+		textContent,
+		style.insetBlockEnd,
+	]);
+
+export const samples = (...values: (number | null)[]) =>
+	values.map((value, index) => ({ label: String(index), value }));

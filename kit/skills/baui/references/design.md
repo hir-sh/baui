@@ -58,6 +58,8 @@ People look back: **how did it go, and is it better or worse than before?**
 
 - One `Panel` per topic, two to five fields in each. Short fields stand side by side in a `Grid`.
 - Fields that belong together are saved with one `primary` button at the end of their form. A `Switch` applies at once, so it needs no button, only a `Toast` that says so.
+- More fields than fit on the screen: one form for the page and a `sticky` `ActionBar` at its end, only while something is not saved. It says what waits, with one `Button` that drops the changes and one that saves them.
+- A page without a sidebar and with one column of fields is a `Shell width="narrow"`. So is an article.
 - What cannot be taken back, such as deleting the account, stands last, in a panel of its own.
 
 ## A landing page
@@ -80,7 +82,7 @@ People come once, on a phone, and want to be done: **what do you need from me, a
 
 - One question per step, three or four steps, and a `Stepper` that says how many are left. A step that is done is a link back. Up to six fields need no steps.
 - The answers stay when people go back, and the address names the step, so the back button of the browser works.
-- Put choices with their price and length into the open: `Radio` with a `description`, in a `FieldGroup`. No `Select` that hides them.
+- Put choices with their price and length into the open: `Radio` with a `description`, in a `FieldGroup`. No `Select` that hides them. Give each a small picture with `media` if people choose by the look.
 - For an appointment, a `Calendar` and the free times of that day beside it, as a `ChipGroup` of radios. Closed days cannot be chosen.
 - What they chose so far stands beside the form with the price, and says what happens if they change their mind.
 - The button names the next step or the result: "Choose a time", "Book the visit". The last page says what was booked, where the confirmation went and offers the date as a file for their calendar.
@@ -96,7 +98,7 @@ People come once, on a phone, and want to be done: **what do you need from me, a
 ## Numbers and charts
 
 - A number needs its period and what it is compared with: "Up 17% from the two weeks before". `Metric` prints the arrow and speaks the `label` of its `trend`.
-- A `Chart` has one main line and at most one comparison. Use `series` for up to five things people compare, and `variant="bar" stacked` when their sum matters. `null` is a day without a value, `limit` is a goal. Leave out `max`, `yTicks` and `tick`, because the chart works them out. Shorten its numbers with `formatTick`.
+- A `Chart` has one main line and at most one comparison. Use `series` for up to five things people compare, and `variant="bar" stacked` when their sum matters. `null` is a day without a value, `limit` is a goal, and `range` shades the values that are fine, such as a normal pulse. Leave out `max`, `yTicks` and `tick`, because the chart works them out. Shorten its numbers with `formatTick`.
 - `summary` says what the chart shows in one sentence, with the period, the total and the best day.
 - `Breakdown`: a bar by default, `ring` for two to six parts, `ranked` for five to ten things in order. Put small parts together as "Other" with `tone: "gray"`.
 - `Sparkline` shows a direction. Always print the current value beside it.

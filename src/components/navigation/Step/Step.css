@@ -148,3 +148,51 @@
 		border: var(--baui-space-2) dashed CanvasText;
 	}
 }
+
+/* In a compact Stepper without room for the names. The name of the current step stands below the row, the others cover
+   their marks without showing, so links among them keep their press and their focus. */
+@container baui-stepper (width < 30rem) {
+	:where([data-compact="true"][data-orientation="horizontal"]) {
+		& .baui-step {
+			align-items: center;
+		}
+
+		& [aria-current="step"] .baui-step {
+			position: static;
+		}
+
+		& .baui-step-text {
+			flex: 1 1 0;
+			padding: 0;
+
+			/* From this mark to the next one. */
+			&::after {
+				position: static;
+				inline-size: 100%;
+				block-size: var(--baui-space-2);
+			}
+
+			& > :first-child {
+				position: absolute;
+				inset-block: 0 auto;
+				inset-inline: 0 auto;
+				inline-size: var(--baui-space-32);
+				padding: 0;
+				margin: 0;
+				overflow: hidden;
+				text-indent: 100%;
+				white-space: nowrap;
+			}
+
+			& > small {
+				display: none;
+			}
+		}
+
+		& [aria-current="step"] .baui-step-text > :first-child {
+			inset-block: auto 0;
+			inline-size: 100%;
+			text-indent: 0;
+		}
+	}
+}

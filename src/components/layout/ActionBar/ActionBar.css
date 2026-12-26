@@ -4,6 +4,46 @@
 	gap: var(--baui-space-8);
 	align-items: center;
 
+	&[data-sticky="true"] {
+		& > :where(:first-child:not(.baui-action)) {
+			flex: 1 1 auto;
+		}
+
+		@media (width >= 39rem) {
+			--baui-control: var(--baui-ground);
+			--baui-shape-inset: var(--baui-space-12);
+			--baui-shape-inner: calc(var(--baui-target) / 2);
+			position: sticky;
+			inset-block-end: max(var(--baui-space-16), env(safe-area-inset-bottom));
+			z-index: 4;
+			gap: var(--baui-space-12);
+			padding-block: var(--baui-space-12);
+			padding-inline: var(--baui-space-24) var(--baui-space-12);
+			background: var(--baui-overlay);
+			border-radius: var(--baui-group-radius);
+			box-shadow: var(--baui-floating-shadow);
+
+			@media (forced-colors: active) {
+				border: 1px solid CanvasText;
+			}
+		}
+
+		/* The words take the line above the buttons. */
+		@media (width < 39rem) {
+			flex-wrap: wrap;
+			background: linear-gradient(transparent, var(--baui-canvas) var(--baui-space-20));
+
+			@media (forced-colors: active) {
+				background: Canvas;
+			}
+
+			& > :where(:first-child:not(.baui-action)) {
+				flex-basis: 100%;
+				text-align: center;
+			}
+		}
+	}
+
 	@media (width < 39rem) {
 		position: fixed;
 		inset-block-end: 0;
@@ -27,6 +67,17 @@
 		/* The main action fills the row that the others leave. */
 		& > .baui-action:not(.baui-icon-button) {
 			flex: 1 1 0;
+		}
+	}
+}
+
+/* What people reach with the keyboard stops above a bar that sticks. On a phone its words take a line of their own. */
+.baui-shell:has(.baui-action-bar[data-sticky="true"]) {
+	--baui-bar-room: 8.5rem;
+
+	@media (width >= 39rem) {
+		& :where(:focus, :target):not(:where(.baui-action-bar *)) {
+			scroll-margin-block-end: 7rem;
 		}
 	}
 }

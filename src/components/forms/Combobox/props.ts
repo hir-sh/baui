@@ -30,6 +30,8 @@ export type ComboboxProps = Native & {
 	listLabel?: string;
 	/** Filter entries by the typed text, ignoring case and accents. Turn it off when you fetch matching entries. */
 	filter?: boolean;
+	/** Lets people enter something that is not in the list. It names the last entry, such as (text) => `Add "${text}"`. The text itself becomes the value and the label. */
+	createLabel?: (text: string) => string;
 	/** Run with the text someone types, and with an empty string once it clears. Fetch matching entries here. */
 	onQueryChange?: (query: string) => void;
 } & (

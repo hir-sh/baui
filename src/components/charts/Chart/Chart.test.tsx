@@ -1,17 +1,10 @@
 import { render, screen } from "@testing-library/react";
-import { channels, labels, series, unscaled } from "@tests/chartData";
+import { axis, channels, labels, samples, series, unscaled } from "@tests/chartData";
 import { createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 
 import Chart from "./Chart";
-
-const axis = (container: HTMLElement) =>
-	Array.from(container.querySelectorAll<HTMLElement>(".baui-chart-scale span"), ({ style, textContent }) => [
-		textContent,
-		style.insetBlockEnd,
-	]);
-const samples = (...values: (number | null)[]) => values.map((value, index) => ({ label: String(index), value }));
 
 test.each([
 	[0, 0],

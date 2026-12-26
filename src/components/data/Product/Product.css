@@ -25,6 +25,23 @@
 		padding: var(--baui-space-20) min(var(--baui-space-20), var(--baui-side-max));
 	}
 
+	/* The name reaches over the whole article. */
+	&:has(> div > span a) {
+		position: relative;
+
+		& > div > span a {
+			color: inherit;
+			text-decoration: none;
+			outline-color: transparent;
+
+			&::after {
+				position: absolute;
+				inset: 0;
+				content: "";
+			}
+		}
+	}
+
 	/* Neighbors differ, unless the product names its own tone. */
 	&:nth-child(4n + 2) {
 		--baui-tone: var(--baui-blue);
@@ -36,6 +53,11 @@
 
 	&:nth-child(4n) {
 		--baui-tone: var(--baui-peach);
+	}
+
+	&:has(> div > span a:focus-visible) {
+		outline: var(--baui-space-3) solid var(--baui-focus);
+		outline-offset: calc(-1 * var(--baui-space-1));
 	}
 
 	&[data-tone="lavender"] {

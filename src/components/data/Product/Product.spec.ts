@@ -1,3 +1,4 @@
+import { bounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement } from "react";
@@ -46,4 +47,32 @@ test("an expanded product retains its link and full price in a narrow panel", as
 	const price = page.getByText("1.284,00 €");
 	await expect(price).toBeVisible();
 	await expect(price).toHaveCSS("font-variant-numeric", "tabular-nums");
+});
+
+test("a press anywhere on a product with an address opens it", async ({ colorScheme, page }) => {
+	const product = createElement(Product, {
+		detail: "12 sold",
+		href: "#falun",
+		image: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>",
+		name: "Falun chair",
+		price: "€420",
+	});
+	await openUI(page, createElement(ProductList, { "aria-label": "Best sellers" }, product), colorScheme);
+	const { bottom, left, right, top } = await bounds(page.locator("img"));
+	await page.mouse.click((left + right) / 2, (top + bottom) / 2);
+	await expect(page).toHaveURL(/#falun$/u);
+	await expect(page.getByText("Falun chair")).toHaveCSS("text-decoration-line", "none");
+});
+
+test("a link in the detail stays a link of its own", async ({ colorScheme, page }) => {
+	const product = createElement(Product, {
+		detail: createElement("a", { href: "#reviews" }, "12 reviews"),
+		image: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>",
+		name: "Oak chair",
+		price: "€12",
+	});
+	await openUI(page, createElement(ProductList, { "aria-label": "Stock" }, product), colorScheme);
+	const link = page.getByRole("link", { name: "12 reviews" });
+	await expect(link).not.toHaveCSS("text-decoration-line", "none");
+	expect(await link.evaluate((node) => getComputedStyle(node, "::after").content)).toBe("none");
 });

@@ -234,3 +234,14 @@ for (const overview of [false, true]) {
 		await expect(page.locator("details").first()).toBeHidden();
 	});
 }
+
+test("a range lies between its values behind the bars, in the color of its note", async ({ colorScheme, page }) => {
+	const range = { from: 80, label: "Normal, 80 to 100", to: 100 };
+	await openUI(page, createElement(Chart, { ...series, limit: 100, range, variant: "bar" }), colorScheme);
+	const part = (name: string) => bounds(page.locator(`.baui-chart-${name}`));
+	const [band, line, plot] = [await part("range"), await part("limit"), await part("plot")];
+	expect(band.top).toBeCloseTo((line.top + line.bottom) / 2, 0);
+	expect(band.left).toBe(plot.left);
+	expect(band.height).toBeGreaterThan(8);
+	await expect(page.getByText("Normal, 80 to 100")).toBeVisible();
+});

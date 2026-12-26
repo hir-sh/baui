@@ -17,11 +17,21 @@
 						"when": "for tools that work on selected text or rows."
 					}
 				],
-				"tips": ["Give it one primary Button. Move the rest into a Menu."],
+				"tips": [
+					"Give it one primary Button. Move the rest into a Menu.",
+					"For a page with many fields use `sticky` at its end, with a Text such as \"2 changes not saved\", one Button that drops them and one that saves. Show it only while something waits."
+				],
 				"avoid": ["Three or more buttons side by side. Nobody sees which one matters."]
 			},
-			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
-			"properties": [],
+			"signature": "({ className, sticky, ...props }: ActionBarProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "sticky",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Keeps the bar in view at the bottom of larger screens too, as a panel of its own. Its first text stands at the start, the buttons at the end."
+				}
+			],
 			"native": [
 				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
 				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
@@ -343,8 +353,8 @@
 				{
 					"name": "size",
 					"optional": true,
-					"type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | undefined",
-					"description": "sm is 24 px, md 32 px, lg 40 px and xl 48 px."
+					"type": "\"md\" | \"lg\" | \"sm\" | \"xl\" | \"2xl\" | undefined",
+					"description": "sm is 24 px, md 32 px, lg 40 px, xl 48 px and 2xl 96 px, for the top of a profile."
 				},
 				{
 					"name": "tone",
@@ -420,7 +430,7 @@
 				{
 					"name": "size",
 					"optional": true,
-					"type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | undefined",
+					"type": "\"md\" | \"lg\" | \"sm\" | \"xl\" | undefined",
 					"description": "sm is 24 px, md 32 px, lg 40 px and xl 48 px."
 				}
 			],
@@ -742,6 +752,18 @@
 							"description": "Decorative picture or icon beside a ranked part, e.g. <img alt=\"\" src={photo} />."
 						},
 						{
+							"name": "detail",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "A few words after the name, such as \"+12%\" or \"3 orders\"."
+						},
+						{
+							"name": "href",
+							"optional": true,
+							"type": "string",
+							"description": "Page with what the part is made of. It makes the name a link."
+						},
+						{
 							"name": "tone",
 							"optional": true,
 							"type": "SeriesTone | undefined",
@@ -814,6 +836,18 @@
 					"optional": true,
 					"type": "ReactNode",
 					"description": "Decorative picture or icon beside a ranked part, e.g. <img alt=\"\" src={photo} />."
+				},
+				{
+					"name": "detail",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "A few words after the name, such as \"+12%\" or \"3 orders\"."
+				},
+				{
+					"name": "href",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Page with what the part is made of. It makes the name a link."
 				},
 				{
 					"name": "tone",
@@ -1909,6 +1943,32 @@
 					"description": "Note above the plot that names the limit, e.g. \"Goal $4,000\". Defaults to the formatted limit."
 				},
 				{
+					"name": "range",
+					"optional": true,
+					"type": "{ from: number; to: number; label: string; } | undefined",
+					"description": "The values that are fine, such as 60 to 100 for a pulse at rest, drawn as a quiet band behind the data. Its label stands above the plot.",
+					"fields": [
+						{
+							"name": "from",
+							"optional": false,
+							"type": "number",
+							"description": ""
+						},
+						{
+							"name": "to",
+							"optional": false,
+							"type": "number",
+							"description": ""
+						},
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": ""
+						}
+					]
+				},
+				{
 					"name": "formatTick",
 					"optional": true,
 					"type": "((value: number) => string) | undefined",
@@ -2744,6 +2804,12 @@
 					"description": "Visible name beside the control. The whole row toggles it."
 				},
 				{
+					"name": "media",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Picture between the control and the label, such as an Avatar, an IconTile or the logo of a card. Screen readers skip it, so the label says the same."
+				},
+				{
 					"name": "description",
 					"optional": true,
 					"type": "ReactNode",
@@ -2951,7 +3017,7 @@
 				{
 					"name": "gap",
 					"optional": true,
-					"type": "\"none\" | \"section\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"xs\" | undefined",
+					"type": "\"none\" | \"section\" | \"md\" | \"lg\" | \"sm\" | \"xl\" | \"xs\" | undefined",
 					"description": "Space between items, from none to xl. section parts the sections of a landing page. Omit it for the layout's default gap."
 				},
 				{
@@ -3180,10 +3246,10 @@
 						"when": "to search the whole app."
 					}
 				],
-				"tips": [],
+				"tips": ["Let people add what is missing with `createLabel`, such as a new label for orders."],
 				"avoid": ["Five entries behind a search. A Select shows them with one press."]
 			},
-			"signature": "({ className, defaultValue, emptyLabel, errorLabel, filter, listLabel, loading, loadingLabel, multiple, name, onBlur, onClick, onKeyDown, onQueryChange, onValueChange, options, pickedLabel, ref, removeLabel, resultsLabel, value, ...props }: ComboboxProps) => Element",
+			"signature": "({ createLabel, defaultValue, emptyLabel, errorLabel, filter, listLabel, loading, loadingLabel, multiple, name, onBlur, onClick, onKeyDown, onQueryChange, onValueChange, options, pickedLabel, ref, removeLabel, resultsLabel, value, ...props }: ComboboxProps) => Element",
 			"properties": [
 				{
 					"name": "options",
@@ -3276,6 +3342,12 @@
 					"optional": true,
 					"type": "boolean | undefined",
 					"description": "Filter entries by the typed text, ignoring case and accents. Turn it off when you fetch matching entries."
+				},
+				{
+					"name": "createLabel",
+					"optional": true,
+					"type": "((text: string) => string) | undefined",
+					"description": "Lets people enter something that is not in the list. It names the last entry, such as (text) => `Add \"${text}\"`. The text itself becomes the value and the label."
 				},
 				{
 					"name": "onQueryChange",
@@ -5915,7 +5987,7 @@
 				"tips": [],
 				"avoid": ["A drawer for one or two fields, or one that opens another."]
 			},
-			"signature": "({ className, edge, ...props }: DrawerProps) => Element",
+			"signature": "({ className, edge, size, ...props }: DrawerProps) => Element",
 			"properties": [
 				{
 					"name": "heading",
@@ -5988,6 +6060,12 @@
 					"optional": true,
 					"type": "\"end\" | \"start\" | \"bottom\" | undefined",
 					"description": "The inline edges follow the writing direction. Bottom opens a sheet, as every edge does on a phone."
+				},
+				{
+					"name": "size",
+					"optional": true,
+					"type": "\"md\" | \"lg\" | undefined",
+					"description": "md, the default, fits one column. lg has room for two, such as a task beside its facts. A phone shows both as a sheet."
 				}
 			],
 			"native": [
@@ -7096,7 +7174,7 @@
 				{
 					"name": "gap",
 					"optional": true,
-					"type": "\"none\" | \"section\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"xs\" | undefined",
+					"type": "\"none\" | \"section\" | \"md\" | \"lg\" | \"sm\" | \"xl\" | \"xs\" | undefined",
 					"description": "Space between items, from none to xl. section parts the sections of a landing page. Omit it for the layout's default gap."
 				},
 				{
@@ -7108,7 +7186,7 @@
 				{
 					"name": "minColumnWidth",
 					"optional": true,
-					"type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | undefined",
+					"type": "\"md\" | \"lg\" | \"sm\" | \"xs\" | undefined",
 					"description": "Narrowest column (xs 8rem, sm 12rem, md 16rem, lg 20rem); the grid drops a column before going below it."
 				}
 			],
@@ -7524,7 +7602,7 @@
 				{
 					"name": "size",
 					"optional": true,
-					"type": "\"sm\" | \"md\" | \"lg\" | undefined",
+					"type": "\"md\" | \"lg\" | \"sm\" | undefined",
 					"description": "sm is 32 px, md 40 px and lg 48 px."
 				},
 				{
@@ -7959,7 +8037,7 @@
 				"tips": [],
 				"avoid": ["The same button in every row when the row could simply open."]
 			},
-			"signature": "({ className, footer, heading, headingLevel, variant, ...props }: ListProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ className, footer, heading, headingLevel, summary, variant, ...props }: ListProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "footer",
@@ -7972,6 +8050,12 @@
 					"optional": true,
 					"type": "ReactNode",
 					"description": "Names the rows. Several lists with headings form sections."
+				},
+				{
+					"name": "summary",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "What the rows come to, at the end of the heading, such as \"€84.20\" for a day of payments."
 				},
 				{
 					"name": "headingLevel",
@@ -9748,13 +9832,19 @@
 				"tips": [],
 				"avoid": []
 			},
-			"signature": "({ className, detail, image, name, price, tone, ...props }: ProductProps) => Element",
+			"signature": "({ className, detail, href, image, name, price, tone, ...props }: ProductProps) => Element",
 			"properties": [
 				{
 					"name": "detail",
 					"optional": false,
 					"type": "ReactNode",
 					"description": "Supporting line, such as units sold or what is in stock. A tile shows it below the picture."
+				},
+				{
+					"name": "href",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Page of the article. A press anywhere on it opens the page."
 				},
 				{
 					"name": "image",
@@ -10125,6 +10215,12 @@
 					"optional": false,
 					"type": "ReactNode",
 					"description": "Visible name beside the control. The whole row toggles it."
+				},
+				{
+					"name": "media",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Picture between the control and the label, such as an Avatar, an IconTile or the logo of a card. Screen readers skip it, so the label says the same."
 				},
 				{
 					"name": "description",
@@ -10930,8 +11026,15 @@
 				"tips": [],
 				"avoid": []
 			},
-			"signature": "({ className, ...props }: DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
-			"properties": [],
+			"signature": "({ className, width, ...props }: ShellProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "width",
+					"optional": true,
+					"type": "\"narrow\" | undefined",
+					"description": "narrow centers a page of one column, such as a form, settings or an article. The header keeps the full width."
+				}
+			],
 			"native": [
 				0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
 				28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
@@ -11747,7 +11850,7 @@
 				{
 					"name": "gap",
 					"optional": true,
-					"type": "\"none\" | \"section\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"xs\" | undefined",
+					"type": "\"none\" | \"section\" | \"md\" | \"lg\" | \"sm\" | \"xl\" | \"xs\" | undefined",
 					"description": "Space between items, from none to xl. section parts the sections of a landing page. Omit it for the layout's default gap."
 				},
 				{
@@ -11759,7 +11862,7 @@
 				{
 					"name": "rowAt",
 					"optional": true,
-					"type": "\"sm\" | \"md\" | \"lg\" | undefined",
+					"type": "\"md\" | \"lg\" | \"sm\" | undefined",
 					"description": "Put every visible item side by side once the stack is this wide: sm 24rem, md 36rem, lg 48rem."
 				}
 			],
@@ -12176,13 +12279,19 @@
 				"tips": ["Keep what people entered when they go back, and check each step before the next one."],
 				"avoid": ["Steps for a form that fits on one page."]
 			},
-			"signature": "({ className, orientation, ...props }: StepperProps) => Element",
+			"signature": "({ className, compact, orientation, ...props }: StepperProps) => Element",
 			"properties": [
 				{
 					"name": "orientation",
 					"optional": true,
 					"type": "\"horizontal\" | \"vertical\" | undefined",
 					"description": "Lay steps out in a row, or in a column for side panels and long step names. Defaults to \"horizontal\"."
+				},
+				{
+					"name": "compact",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Keep the marks in one row where the names have no room, and show only the name of the current step below them. Without it the steps stack there."
 				}
 			],
 			"native": [
@@ -12539,6 +12648,12 @@
 					"optional": false,
 					"type": "ReactNode",
 					"description": "Visible name beside the control. The whole row toggles it."
+				},
+				{
+					"name": "media",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "Picture between the control and the label, such as an Avatar, an IconTile or the logo of a card. Screen readers skip it, so the label says the same."
 				},
 				{
 					"name": "description",
@@ -12929,7 +13044,7 @@
 				{
 					"name": "size",
 					"optional": true,
-					"type": "\"body\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | undefined",
+					"type": "\"body\" | \"md\" | \"lg\" | \"sm\" | \"xl\" | undefined",
 					"description": "Font size: sm for helper text, md for lists and tables, body for reading, lg to lead a page or a section, xl for a price or a number that leads a card."
 				},
 				{
@@ -12990,11 +13105,18 @@
 						"when": "to answer in a conversation."
 					}
 				],
-				"tips": [],
+				"tips": ["With a `maxLength` show `countLabel`, so nobody wonders why the field takes no more."],
 				"avoid": ["Two lines for a long answer. The height says how much people should write."]
 			},
-			"signature": "({ className, ...props }: DetailedHTMLProps<TextareaHTMLAttributes<HTMLTextAreaElement>, HTMLTextAreaElement>) => ReactElement<unknown, string | JSXElementConstructor<any>>",
-			"properties": [],
+			"signature": "({ className, countLabel, onChange, ref, ...props }: TextareaProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"properties": [
+				{
+					"name": "countLabel",
+					"optional": true,
+					"type": "((length: number, max: number | undefined) => string) | undefined",
+					"description": "Shows below the field how much is written, such as (length, max) => `${length} of ${max}`. Max is the maxLength. Needs scripts to count along."
+				}
+			],
 			"native": [
 				0, 1, 319, 609, 610, 300, 301, 336, 337, 307, 338, 339, 325, 611, 299, 612, 342, 2, 3, 4, 5, 6, 7, 8, 9,
 				10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
@@ -13220,7 +13342,7 @@
 				"tips": [],
 				"avoid": []
 			},
-			"signature": "({ children, className, dateTime, time, tone, ...props }: TimelineItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ children, className, dateTime, media, time, tone, ...props }: TimelineItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "time",
@@ -13233,6 +13355,12 @@
 					"optional": false,
 					"type": "string",
 					"description": "The same moment as a valid date string, such as 2026-12-12T09:14. Required by the time element."
+				},
+				{
+					"name": "media",
+					"optional": true,
+					"type": "ReactNode",
+					"description": "An Avatar or IconTile in place of the marker. Screen readers skip it, so the text says who it was."
 				},
 				{
 					"name": "tone",

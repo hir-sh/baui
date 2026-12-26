@@ -104,3 +104,8 @@ it("keeps a data-size of the caller's own when size is unset", () => {
 	rerender(<Avatar alt="Sam Rivera" data-size="hero" />);
 	expect(screen.getByRole("img", { name: "Sam Rivera" })).toHaveAttribute("data-size", "hero");
 });
+
+it("grows for the head of a profile", () => {
+	render(<Avatar alt="Sam Rivera" size="2xl" />);
+	expect(screen.getByRole("img", { name: "Sam Rivera" })).toHaveAttribute("data-size", "2xl");
+});

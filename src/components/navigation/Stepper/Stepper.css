@@ -45,3 +45,23 @@
 		}
 	}
 }
+
+/* Without room for the names the marks share one row, each with its line to the next one. The current step keeps its
+   name on a line of its own. */
+@container baui-stepper (width < 30rem) {
+	.baui-stepper[data-compact="true"][data-orientation="horizontal"] {
+		position: relative;
+		display: flex;
+		flex-wrap: nowrap;
+		gap: var(--baui-space-8);
+		padding-block-end: calc(1lh + var(--baui-space-24));
+
+		& > li {
+			flex: none;
+		}
+
+		& > li:not(:where(:last-child)) {
+			flex: 1 1 0;
+		}
+	}
+}

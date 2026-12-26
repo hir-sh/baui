@@ -32,6 +32,10 @@
 		--baui-avatar-size: var(--baui-space-48);
 	}
 
+	&[data-size="2xl"] {
+		--baui-avatar-size: calc(2 * var(--baui-space-48));
+	}
+
 	&[data-tone] {
 		display: inline-grid;
 		place-items: center;

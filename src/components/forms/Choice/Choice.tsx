@@ -6,6 +6,8 @@ import { describedBy, filled, messages } from "@/shared/content";
 export type ChoiceProps = Omit<ComponentPropsWithRef<"input">, "type"> & {
 	/** Visible name beside the control. The whole row toggles it. */
 	label: ReactNode;
+	/** Picture between the control and the label, such as an Avatar, an IconTile or the logo of a card. Screen readers skip it, so the label says the same. */
+	media?: ReactNode;
 	/** Supporting text below the label. The control announces it as its description. */
 	description?: ReactNode;
 	/** Correction below the label. Marks the control invalid and announces the message. */
@@ -19,6 +21,7 @@ const Choice = ({
 	error,
 	label,
 	labelProps,
+	media,
 	type,
 	...props
 }: ChoiceProps & { type: "checkbox" | "radio" | "switch" }) => {
@@ -41,6 +44,11 @@ const Choice = ({
 					aria-describedby={describedBy(props["aria-describedby"], notes)}
 					aria-invalid={props["aria-invalid"] ?? (filled(error) || undefined)}
 				/>
+				{filled(media) && (
+					<span aria-hidden="true" className="baui-choice-media">
+						{media}
+					</span>
+				)}
 				<span>{label}</span>
 			</label>
 			{notes.map((note) => (

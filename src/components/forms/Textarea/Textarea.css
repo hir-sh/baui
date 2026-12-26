@@ -7,3 +7,16 @@
 		field-sizing: content;
 	}
 }
+
+.baui-textarea-count {
+	display: grid;
+	gap: var(--baui-space-6);
+	min-inline-size: 0;
+
+	& > span {
+		justify-self: end;
+		font-size: var(--baui-text-md);
+		font-variant-numeric: tabular-nums;
+		color: var(--baui-mute);
+	}
+}

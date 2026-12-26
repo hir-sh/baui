@@ -1,13 +1,14 @@
 /* The marker sits on the first line. A line joins it to the next marker. */
 .baui-timeline-item {
 	--baui-marker: var(--baui-mute);
+	--baui-timeline-middle: calc(var(--baui-timeline-column) / 2);
 	position: relative;
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--baui-space-2) var(--baui-space-16);
 	align-items: baseline;
 	justify-content: space-between;
-	padding-inline-start: var(--baui-space-32);
+	padding-inline-start: calc(var(--baui-timeline-column) + var(--baui-timeline-gap));
 	font-size: var(--baui-text-body);
 
 	&:not(:last-child) {
@@ -17,7 +18,7 @@
 	&::before {
 		position: absolute;
 		inset-block-start: calc(0.5lh - var(--baui-space-6));
-		inset-inline-start: var(--baui-space-4);
+		inset-inline-start: calc(var(--baui-timeline-middle) - var(--baui-space-6));
 		inline-size: var(--baui-space-12);
 		aspect-ratio: 1;
 		content: "";
@@ -30,10 +31,29 @@
 		position: absolute;
 
 		/* Leave the same small gap after this marker and before the next one. */
-		inset-block: calc(0.5lh + var(--baui-space-10)) calc(var(--baui-space-10) - 0.5lh);
-		inset-inline-start: calc(var(--baui-space-10) - var(--baui-space-2) / 2);
+		inset-block: var(--baui-timeline-from, calc(0.5lh + var(--baui-space-10)))
+			var(--baui-timeline-to, calc(var(--baui-space-10) - 0.5lh));
+		inset-inline-start: calc(var(--baui-timeline-middle) - var(--baui-space-1));
 		content: "";
 		border-inline-start: var(--baui-space-2) solid var(--baui-line);
+	}
+
+	/* A picture takes the place of the marker, and the first line stands at its middle. */
+	&:has(> .baui-timeline-media) {
+		--baui-timeline-from: var(--baui-space-44);
+		min-block-size: var(--baui-space-40);
+
+		&::before {
+			display: none;
+		}
+
+		& > :not(.baui-timeline-media) {
+			padding-block-start: calc(var(--baui-space-20) - 0.5lh);
+		}
+	}
+
+	&:has(+ * > .baui-timeline-media) {
+		--baui-timeline-to: var(--baui-space-4);
 	}
 
 	&[data-tone] {
@@ -79,4 +99,18 @@
 			background: CanvasText;
 		}
 	}
+}
+
+.baui-timeline-media > .baui-avatar:not([data-size]) {
+	--baui-avatar-size: var(--baui-space-40);
+}
+
+.baui-timeline-media {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	display: grid;
+	place-items: center;
+	inline-size: var(--baui-space-40);
+	block-size: var(--baui-space-40);
 }

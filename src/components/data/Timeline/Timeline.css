@@ -2,4 +2,10 @@
 	padding: 0;
 	margin: 0;
 	list-style: none;
+
+	/* With pictures the markers of the other events stand in the middle of the same column. */
+	&:has(.baui-timeline-media) {
+		--baui-timeline-column: var(--baui-space-40);
+		--baui-timeline-gap: var(--baui-space-14);
+	}
 }

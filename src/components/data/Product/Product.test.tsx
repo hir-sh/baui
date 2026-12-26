@@ -30,3 +30,12 @@ it("keeps the product link, price and position in the same ranked item", () => {
 	expect(item).toHaveTextContent("92 sold");
 	expect(screen.getByRole("strong")).toHaveTextContent("399,99 €");
 });
+
+const chair = { detail: "12 sold", image: "chair.webp", name: "Falun chair", price: "€420" };
+
+it("is a link as a whole with an address", () => {
+	const { rerender } = render(<Product {...chair} href="/falun" />);
+	expect(screen.getByRole("link", { name: "Falun chair" })).toHaveAttribute("href", "/falun");
+	rerender(<Product {...chair} />);
+	expect(screen.getByText("Falun chair").tagName).toBe("SPAN");
+});

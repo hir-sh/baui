@@ -1,5 +1,5 @@
-import { render } from "@testing-library/react";
-import { labels, series, unscaled } from "@tests/chartData";
+import { render, screen } from "@testing-library/react";
+import { axis, labels, samples, series, unscaled } from "@tests/chartData";
 import { expect, test } from "vitest";
 
 import Chart from "@/components/charts/Chart";
@@ -75,4 +75,23 @@ test("rows without a tick get evenly spaced labels, a few of them", () => {
 
 test("a row that asks for its label decides for all of them", () => {
 	expect(ticks(month, "major")).toEqual(["Dec 2"]);
+});
+
+const bandEdges = (container: HTMLElement) => {
+	const { insetBlockEnd, insetBlockStart } =
+		container.querySelector<HTMLElement>(".baui-chart-range")?.style ?? ({} as Partial<CSSStyleDeclaration>);
+	return [insetBlockEnd, insetBlockStart];
+};
+
+test("a range lies behind the values, makes room for itself and is part of the description", () => {
+	const range = { from: 40, label: "Normal, 40 to 80", to: 80 };
+	const { container, rerender } = render(<Chart {...unscaled} data={samples(10, 30)} range={range} />);
+	expect(axis(container).at(-1)).toEqual(["80", "100%"]);
+	expect(bandEdges(container)).toEqual(["50%", "0%"]);
+	expect(container.querySelector("figcaption")).toHaveTextContent(/^Normal, 40 to 80$/u);
+	expect(screen.getByRole("slider")).toHaveAccessibleDescription("Normal, 40 to 80");
+	rerender(<Chart {...unscaled} data={samples(10)} limit={90} limitLabel="Too high" max={100} range={range} />);
+	expect(screen.getByRole("slider")).toHaveAccessibleDescription("Too high Normal, 40 to 80");
+	rerender(<Chart {...unscaled} data={samples(10)} max={60} min={50} range={range} />);
+	expect(bandEdges(container), "It ends at the edges of a fixed scale").toEqual(["0%", "0%"]);
 });

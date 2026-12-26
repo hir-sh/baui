@@ -17,3 +17,10 @@ it("holds the actions of a page in their order", () => {
 	expect(ref.current).toContainElement(screen.getByRole("button", { name: "Mark as packed" }));
 	expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["More", "Mark as packed"]);
 });
+
+it("stays in sight on large screens too when asked", () => {
+	const { rerender } = render(<ActionBar>Save</ActionBar>);
+	expect(screen.getByText("Save")).not.toHaveAttribute("data-sticky");
+	rerender(<ActionBar sticky>Save</ActionBar>);
+	expect(screen.getByText("Save")).toHaveAttribute("data-sticky", "true");
+});

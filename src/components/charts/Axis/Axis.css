@@ -17,6 +17,31 @@
 	border-block-end: 1px solid color-mix(in srgb, var(--baui-ink) 9%, transparent);
 }
 
+/* The values that are fine lie behind the lines of the scale. */
+.baui-chart-range {
+	position: absolute;
+	inset-inline: 0 calc(-1 * var(--baui-chart-end));
+	print-color-adjust: exact;
+	background: color-mix(in srgb, var(--baui-green) 12%, transparent);
+	border-radius: var(--baui-space-4);
+
+	@media (forced-colors: active) {
+		border: var(--baui-space-1) dashed CanvasText;
+	}
+}
+
+/* Its sample in the note. */
+.baui-chart-note[data-range]::before {
+	block-size: var(--baui-space-12);
+	background: color-mix(in srgb, var(--baui-green) 24%, transparent);
+	border: 0;
+	border-radius: var(--baui-space-3);
+
+	@media (forced-colors: active) {
+		border: var(--baui-space-1) dashed CanvasText;
+	}
+}
+
 @media (forced-colors: active) {
 	/* The grid stays behind the lines and the guide. */
 	.baui-chart-axis div {

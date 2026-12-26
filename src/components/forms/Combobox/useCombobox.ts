@@ -2,28 +2,45 @@ import { type Ref, useState } from "react";
 
 import { useInput } from "@/hooks/useInput";
 import { stepFrom, useOpenList } from "@/hooks/useOpenList";
-import { enabled, finder, flat, narrow, titled } from "@/shared/options";
+import { supported } from "@/shared/language";
+import { enabled, finder, flat, fold, narrow, titled } from "@/shared/options";
 
 import type { ComboboxOption, Entries } from "./entry";
 import { type Picks, usePicks } from "./usePicks";
 
 interface Search {
+	createLabel: ((text: string) => string) | undefined;
 	filter: boolean | undefined;
 	loading: boolean | undefined;
 	onQueryChange: ((query: string) => void) | undefined;
 	options: Entries;
 }
 
+/** Whether the text is new: no entry and no pick has it as its name or its value. */
+const isNew = (text: string, entries: readonly ComboboxOption[], lang: string | undefined) => {
+	const locale = supported(lang);
+	const name = fold(text, locale);
+	return text !== "" && !entries.some(({ label, value }) => value === text || fold(label, locale) === name);
+};
+
 /** The text someone types and the entries it finds. Text is undefined while the field shows the picked entry. */
-const useSearch = ({ filter = true, loading, onQueryChange, options }: Search, lang: string | undefined) => {
+const useSearch = (
+	{ createLabel, filter = true, loading, onQueryChange, options }: Search,
+	picked: readonly ComboboxOption[],
+	lang: string | undefined,
+) => {
 	const [text, setText] = useState<string>();
 	const query = text ?? "";
 	const found = finder(query, lang);
-	const entries = narrow(options, ({ description, label }) => !filter || found(label, description));
+	const matches = narrow(options, ({ description, label }) => !filter || found(label, description));
+	const own = query.trim();
+	const fresh = isNew(own, [...flat(options), ...picked], lang);
+	const entries = createLabel && fresh ? [...matches, { label: createLabel(own), value: own }] : matches;
 	const choices = enabled(entries);
 	return {
 		choices,
-		count: flat(entries).length,
+		// The entry for a new name is no result.
+		count: flat(matches).length,
 		entries,
 		// Enter picks the first match without an arrow key. While results load, the old ones do not count.
 		first: loading === true || query.trim() === "" ? undefined : choices[0],
@@ -55,7 +72,7 @@ export const useCombobox = (props: Picks & Search & { ref: Ref<HTMLInputElement>
 	const field = useInput(ref);
 	const { activeIn, close, open, show } = useOpenList<ComboboxOption>();
 	const picks = usePicks(props, flat(options), field.input);
-	const found = useSearch(props, field.lang);
+	const found = useSearch(props, picks.picked, field.lang);
 	const { choices, first, query, search, text } = found;
 	const { fresh, hear } = useNews(picks.changes);
 	const active = activeIn(choices) ?? (open ? first : undefined);
