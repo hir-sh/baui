@@ -1,3 +1,4 @@
+import { activate } from "@e2e/activateChoice";
 import { bounds } from "@e2e/bounds";
 import { lineCount } from "@e2e/brokenWords";
 import { checkTarget } from "@e2e/checks";
@@ -5,7 +6,7 @@ import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { checkFill, press, seekStart, serve } from "@e2e/setups/media";
 import { openUI } from "@e2e/ui";
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { createElement as h } from "react";
 
 import Audio from "@/components/media/Audio";
@@ -13,11 +14,7 @@ import Audio from "@/components/media/Audio";
 const labels = { play: "Play", pause: "Pause", seek: "Seek", mute: "Mute" };
 const captions = { label: "English", srcLang: "en", src: "/chime.vtt" };
 
-test("Forma controls play, seek and mute the audio element by keyboard or touch", async ({
-	colorScheme,
-	hasTouch,
-	page,
-}) => {
+const open = async (page: Page, colorScheme: string | null | undefined) => {
 	await serve(page);
 	await mountUI(
 		page,
@@ -27,10 +24,22 @@ test("Forma controls play, seek and mute the audio element by keyboard or touch"
 		colorScheme,
 	);
 	const group = page.getByRole("group", { name: "Voice note" });
-	const audio = group.locator("audio");
-	const play = group.getByRole("button", { name: "Play" });
-	const slider = group.getByRole("slider", { name: "Seek" });
-	const mute = group.getByRole("button", { name: "Mute" });
+	return {
+		audio: group.locator("audio"),
+		group,
+		mute: group.getByRole("button", { name: "Mute" }),
+		pause: group.getByRole("button", { name: "Pause" }),
+		play: group.getByRole("button", { name: "Play" }),
+		slider: group.getByRole("slider", { name: "Seek" }),
+	};
+};
+
+test("Forma controls play, seek and mute the audio element by keyboard or touch", async ({
+	colorScheme,
+	hasTouch,
+	page,
+}) => {
+	const { audio, mute, pause, play, slider } = await open(page, colorScheme);
 	await expect(audio).toBeHidden();
 	await expect(audio).not.toHaveAttribute("controls");
 	await checkTarget(play, 44);
@@ -42,23 +51,33 @@ test("Forma controls play, seek and mute the audio element by keyboard or touch"
 		audio.evaluate((element: HTMLAudioElement, value) => {
 			element.loop = value;
 		}, on);
+	const time = async () => audio.evaluate((element: HTMLAudioElement) => element.currentTime);
 	await repeat(true);
 	await press(play, hasTouch, "Enter");
-	await expect(group.getByRole("button", { name: "Pause" })).toBeVisible();
-	await repeat(false);
-	// It ends by itself, and the button offers to play again.
-	await expect(play).toBeVisible();
-	await expect.poll(async () => audio.evaluate((element: HTMLAudioElement) => element.ended)).toBe(true);
-	await expect(slider).toHaveAttribute("aria-valuetext", "0:01 / 0:01");
+	await expect(pause).toBeVisible();
+	await expect.poll(time).toBeGreaterThan(0);
 
+	// For a jump from its end WebKit loads the recording again, and a slow machine can lose the jump. So it pauses first.
+	await activate(pause, hasTouch);
+	await expect(play).toBeVisible();
 	await seekStart(slider, hasTouch);
-	await expect.poll(async () => audio.evaluate((element: HTMLAudioElement) => element.currentTime)).toBe(0);
+	await expect.poll(time).toBe(0);
 	await expect(slider).toHaveAttribute("aria-valuetext", "0:00 / 0:01");
 
 	await press(mute, hasTouch, "Space");
 	await expect(mute).toHaveAttribute("aria-pressed", "true");
 	expect(await audio.evaluate((element: HTMLAudioElement) => element.muted)).toBe(true);
 
+	// It ends by itself, and the button offers to play again.
+	await repeat(false);
+	await activate(play, hasTouch);
+	await expect.poll(async () => audio.evaluate((element: HTMLAudioElement) => element.ended)).toBe(true);
+	await expect(play).toBeVisible();
+	await expect(slider).toHaveAttribute("aria-valuetext", "0:01 / 0:01");
+});
+
+test("the controls of a narrow player stand below each other in their order", async ({ colorScheme, page }) => {
+	const { group, mute, play, slider } = await open(page, colorScheme);
 	const rows = async (width: string) => {
 		await group.evaluate((panel, value) => {
 			panel.style.inlineSize = value;
