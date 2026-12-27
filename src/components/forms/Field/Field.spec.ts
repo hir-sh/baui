@@ -228,10 +228,10 @@ test("in a row an action stays beside the control when help or an error appears"
 	await page.setViewportSize({ width: 1280, height: 800 });
 	const help = rows(" help", { help: "Five digits" });
 	const error = rows(" error", { error: "Enter five digits" });
-	const groups = [rows(""), help, error].map((group, index) => h("div", { key: index }, group));
+	const groups = [rows(""), help, error].map((group) => h("div", null, group));
 	// Help in one row of a grid leaves the next row alone.
 	const grid = h(Grid, { columns: 2 }, ...pair("First", { help: "Five digits" }), ...pair("Second"));
-	await openUI(page, h("div", null, groups, grid), colorScheme);
+	await openUI(page, h("div", null, ...groups, grid), colorScheme);
 	const middle = async (name: string) => {
 		const { height, top } = await bounds(page.getByLabel(name, { exact: true }));
 		return top + height / 2;

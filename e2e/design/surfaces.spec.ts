@@ -234,7 +234,8 @@ test("a secondary button stands out from plain and selected rows, on the page an
 		return h("tr", { key: String(defaultChecked) }, h("td", null, pick), h("td", null, actions));
 	});
 	const lists = [
-		...[{}, { variant: "divided" as const }].map((props, key) => h(List, { ...props, key }, rows)),
+		h(List, { key: "plain" }, rows),
+		h(List, { key: "divided", variant: "divided" }, rows),
 		h(DataTable, { "aria-label": "Orders", key: "table" }, h("tbody", null, orders)),
 	];
 	for (const theme of ["light", "dark"] as const) {
