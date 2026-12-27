@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 
 import type { Page } from "@playwright/test";
 
@@ -15,7 +15,7 @@ export const captureShowcase = async (
 	{ base, ids }: { base: string; ids: string[] },
 	profiles: readonly Profile[],
 ) => {
-	rmSync("reports/visual/forma", { recursive: true, force: true });
+	// Pictures of earlier runs stay, since the comparisons of other components still show them.
 	mkdirSync("reports/visual/forma", { recursive: true });
 	const parts = [...new Set(ids.map(counterpart))];
 	const shots = parts.flatMap((part) => profiles.map((profile) => ({ part, profile })));
