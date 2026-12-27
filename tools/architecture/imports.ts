@@ -53,7 +53,7 @@ const parentImport = (file: string, specifier: string) => !file.endsWith(".css")
 
 const testDependency = (file: string, target: string) =>
 	!/\.(?:test\.tsx|spec\.ts)$/u.test(file) &&
-	(/^(?:@?tests|tools|@?e2e|ref)\//u.test(target) || /\.(?:test|spec)(?:\.|$)/u.test(target));
+	(/^(?:@?tests|tools|@?e2e)\//u.test(target) || /\.(?:test|spec)(?:\.|$)/u.test(target));
 
 const checkPath = (file: string, specifier: string, line: number, report: Report) => {
 	if (file.endsWith(".css") || !/^(?:\.|@(?:e2e|tests|stories)?|baui)\//u.test(specifier)) {
