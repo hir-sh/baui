@@ -49,6 +49,7 @@ const paths = [
 	"baselines/size.json",
 	"tests/new\nfile.ts",
 	"docs/github.md",
+	"docs/design.md",
 	"docs/AGENTS.md",
 	"docs/CLAUDE.md",
 ];

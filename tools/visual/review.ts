@@ -1,17 +1,18 @@
-import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { inLanes, workers } from "../parallel.ts";
 import { checkConsumer } from "./consumer.ts";
-import { compare, gallery } from "./gallery.ts";
 import { inspectSpacing } from "./gaps.ts";
 import { checkIcons } from "./icons.ts";
 import { inspectBehavior, reveal } from "./interact.ts";
-import { inspectFamilies, inspectQuiet, measureReferences } from "./members.ts";
+import { inspectFamilies, measureReferences } from "./members.ts";
+import { compare, gallery } from "./pages/gallery.ts";
+import { filename, open, type Profile } from "./pages/open.ts";
+import { captureShowcase } from "./pages/showcase.ts";
 import { inspectTints } from "./paint.ts";
-import { checkWidths } from "./references.ts";
 import { dropCornerShape, inspectCorners } from "./shapes.ts";
 import { captureStates } from "./states.ts";
 
@@ -34,42 +35,6 @@ const samples = [
 	{ width: 1024, height: 768, mode: "dark" },
 	{ width: 1440, height: 900, mode: "light" },
 ] as const satisfies readonly Profile[];
-
-interface Profile {
-	width: number;
-	height: number;
-	mode: "light" | "dark";
-	rtl?: boolean;
-	large?: boolean;
-}
-
-const open = async (page: Page, url: string, name: string, profile: Profile) => {
-	const { height, large, mode, rtl, width } = profile;
-	await page.setViewportSize({ width, height });
-	await page.mouse.move(0, 0);
-	const direction = rtl === true ? "rtl" : "ltr";
-	const args = name === "Theme" ? `;mode:${mode}` : "";
-	await page.goto(`${url}&globals=mode:${mode};direction:${direction}&args=className:story-probe${args}`);
-	await page.locator(`#storybook-root > .baui[data-theme="${mode}"][dir="${direction}"]`).waitFor();
-	await page.evaluate(async (zoom) => {
-		const font = new FontFace("DM Sans", 'url("/forma/dm-sans.woff2")', { weight: "100 1000" });
-		document.fonts.add(await font.load());
-		if (zoom === true) {
-			document.documentElement.style.fontSize = "200%";
-		}
-	}, large);
-	// Before reveal opens anything on purpose.
-	const quiet = await inspectQuiet(page.locator("#storybook-root"));
-	await reveal(page, name);
-	if (name !== "Tooltip") {
-		await page.mouse.move(0, 0);
-	}
-	await page.evaluate(async () => {
-		await document.fonts.ready;
-		await Promise.all(Array.from(document.images, (image) => image.decode()));
-	});
-	return quiet;
-};
 
 const inspect = async (page: Page, mode: Profile["mode"]) => {
 	// A CSS transform can break light-dark() even with the right theme attribute.
@@ -102,9 +67,6 @@ const inspect = async (page: Page, mode: Profile["mode"]) => {
 	issues.push(...(await inspectCorners(root)), ...(await inspectSpacing(root)), ...(await inspectTints(root)));
 	return { issues, manual };
 };
-
-const filename = ({ large, mode, rtl, width }: Profile) =>
-	`${String(width)}-${mode}${rtl === true ? "-rtl" : ""}${large === true ? "-200" : ""}.png`;
 
 const checkImages = (images: string[]) => {
 	for (const path of images) {
@@ -175,10 +137,7 @@ const capture = async (page: Page, target: Omit<Target, "folder">, profiles: rea
 	}
 	writeFileSync(`${folder}/review.json`, JSON.stringify(shots, null, 2));
 	gallery(folder, shots);
-	compare(
-		folder,
-		profiles.map((profile) => ({ ...profile, file: filename(profile) })),
-	);
+	compare(folder, target.story.id, profiles.map(filename));
 	const images = shots.flatMap(({ file, states }) => [`${folder}/${file}`, ...states.flatMap((row) => row.files)]);
 	checkImages(images);
 	return {
@@ -201,10 +160,6 @@ const publish = (evidence: Awaited<ReturnType<typeof capture>>[], output: string
 };
 
 export const review = async (newPage: () => Promise<Page>, base: string, stories: Story[], selected?: string[]) => {
-	const widths = checkWidths((path) => readFileSync(path));
-	if (widths.length > 0) {
-		throw new Error(widths.join("\n"));
-	}
 	const names = selected ?? stories.map((story) => story.name);
 	if (names.length === 0) {
 		throw new Error("Pass one or more exported component names, e.g. pnpm run visual Alert");
@@ -223,6 +178,7 @@ export const review = async (newPage: () => Promise<Page>, base: string, stories
 	}
 	const first = await newPage();
 	const known = await readReferences(first, base, profiles).finally(async () => first.context().close());
+	await captureShowcase(newPage, { base, ids: chosen.map((story) => story.id) }, profiles);
 	// A fresh context per story keeps each capture independent of the stories before it.
 	const evidence = await inLanes(workers(1, 0.25), chosen, () => async (story) => {
 		const page = await newPage();

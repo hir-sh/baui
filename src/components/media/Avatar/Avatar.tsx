@@ -15,7 +15,7 @@ type AvatarProps = ComponentPropsWithRef<"img"> & {
 	tone?: Tone;
 };
 
-// Category tones in the order the design rules recommend. Green, amber and red stay for status.
+// Category tones in the order the design guide recommends. Green, amber and red stay for status.
 const categories = ["blue", "pink", "peach", "lime", "lavender", "yellow", "sky", "mint"] as const;
 
 // The same category tone for the same name, in any letter case.

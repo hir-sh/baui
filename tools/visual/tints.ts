@@ -1,4 +1,4 @@
-// Color has a job (ref/design-rules.md, section 6). One accent fill per screen, every tint pairs
+// Color has a job (docs/design.md#color-and-contrast). One accent fill per screen, every tint pairs
 // with a word or an icon, text never sits on a solid tone, and tints keep a border in forced colors.
 export interface Painted {
 	label: string;

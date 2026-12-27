@@ -1,4 +1,4 @@
-// The parent owns the gap (ref/design-rules.md, section 3). Gaps come from the spacing tokens,
+// The parent owns the gap (docs/design.md#space-and-size). Gaps come from the spacing tokens,
 // resolved at the viewport, and headings, paragraphs and lists drop their default margins.
 export interface Measure {
 	label: string;

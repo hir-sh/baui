@@ -38,7 +38,7 @@ Several agents can work at once, each in its own worktree. These rules keep them
 - Use a component in the [Forma showcase](stories/shop) only where a shop's back office needs it, with English and Arabic copy. When a component keeps the showcase from looking or working its best, improve the component.
 - Import `test` and `expect` from [the browser fixture](e2e/fixture.ts). It runs axe and checks page overflow after each test. Test open and error states before closing them.
 - Cover keyboard and touch behavior, focus return, long translations and both directions. Set the actual theme in the example under test. Browser color preference alone does not switch a light-default theme.
-- Use the [Forma review list](ref/design-rules.md#11-review-a-screen) for visual, screen reader and fallback checks. For native options, see [Modern CSS](https://github.com/mikezupper/modern-css-skill) and [Modern CSS and HTML](https://github.com/kemiljk/modern-css-html).
+- Use the [review list of the design guide](docs/design.md#review-a-screen) for visual, screen reader and fallback checks. For native options, see [Modern CSS](https://github.com/mikezupper/modern-css-skill) and [Modern CSS and HTML](https://github.com/kemiljk/modern-css-html).
 
 ## Storybook
 

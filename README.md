@@ -20,7 +20,7 @@
 	<img align="right" width="230" alt="The same dashboard on a phone, with the navigation in a bar at the bottom." src="docs/images/phone-light.webp" />
 </picture>
 
-- **One design language.** Every component follows [Forma](ref/design-rules.md): soft panels, pastel metrics, generous spacing and one consistent type scale, from phone to wide desktop.
+- **One design language.** Every component follows [Forma](docs/design.md): white and tinted tiles on a calm page, generous spacing and one consistent type scale, from phone to wide desktop.
 - **Accessible by default.** Native buttons, links, form controls, `<dialog>`, popovers and `<details>` do the work, so keyboard, focus and screen reader support come from the browser. Native actions such as opening a dialog work even without JavaScript.
 - **Tested in real browsers.** Every component runs in seven browser profiles across Chromium, Firefox and WebKit, including forced colors, with an axe accessibility scan in every test.
 - **React 19 and TypeScript.** Components pass native props and refs through to the element and ship strict types. The package is ESM, renders on the server and has no runtime dependencies besides React. Only the [rich text editor](#rich-text) needs Tiptap, and it comes from an import of its own.
