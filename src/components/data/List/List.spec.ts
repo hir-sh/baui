@@ -225,11 +225,11 @@ test("checks start every line with a mark, beside the first line of a long one",
 test("a list in the record of a table takes the whole line below its name", async ({ colorScheme, page }) => {
 	const facts = h("div", null, h("dt", null, "Street"), h("dd", null, "Harbor Lane 12"));
 	const list = h(List, { "aria-label": "Mara", variant: "divided" }, rows);
-	const cells = [list, h(Stack, null, "3 visits", list), h(DescriptionList, null, facts)].map((content, key) =>
-		h("td", { "data-cell": "field", "data-label": "Mara", key }, content),
+	const cells = [list, h(Stack, null, "3 visits", list), h(DescriptionList, null, facts)].map((content) =>
+		h("td", { "data-cell": "field", "data-label": "Mara" }, content),
 	);
 	const week = { "aria-label": "Week", compact: true, scrollProps: { style: { maxWidth: "20rem" } } };
-	await openUI(page, h(DataTable, week, h("tbody", null, h("tr", null, cells))), colorScheme);
+	await openUI(page, h(DataTable, week, h("tbody", null, h("tr", null, ...cells))), colorScheme);
 	for (const cell of await page.locator("[data-cell=field]").all()) {
 		const [line, content] = [await bounds(cell), await bounds(cell.locator("> *"))];
 		expect(content.right - content.left).toBeCloseTo(line.right - line.left, 0);
