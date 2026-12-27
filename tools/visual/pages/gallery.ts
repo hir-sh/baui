@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { basename, relative } from "node:path";
 
-import { counterpart, type Reference } from "./references.ts";
+import { counterpart, picture } from "../references.ts";
 
 interface Row {
 	label: string;
@@ -45,21 +45,21 @@ export const gallery = (
 	);
 };
 
-// Puts each capture beside the nearest Forma screenshot. Both keep one image pixel per CSS pixel.
-export const compare = (folder: string, captures: (Pick<Reference, "mode" | "width"> & { file: string })[]) => {
+// Puts each capture beside the page of the showcase with the closest job. Both keep one image pixel per CSS pixel.
+export const compare = (folder: string, id: string, files: string[]) => {
 	const name = basename(folder);
-	const rows = captures.map((capture) => {
-		const own = encodeURIComponent(capture.file);
-		const { file } = counterpart(name, capture);
-		const forma = encodeURI(relative(folder, `ref/${file}`));
-		return `<tr><th colspan="2">${capture.file} beside ${file}</th></tr><tr><td><a href="${own}"><img src="${own}" alt="${name} at ${capture.file}"></a></td><td><a href="${forma}"><img src="${forma}" alt="Forma ${file}"></a></td></tr>`;
+	const page = counterpart(id);
+	const rows = files.map((file) => {
+		const own = encodeURIComponent(file);
+		const forma = encodeURI(relative(folder, `reports/visual/${picture(page, file)}`));
+		return `<tr><th colspan="2">${file} beside ${page}</th></tr><tr><td><a href="${own}"><img src="${own}" alt="${name} at ${file}"></a></td><td><a href="${forma}"><img src="${forma}" alt="Forma, ${page} at ${file}"></a></td></tr>`;
 	});
 	writeFileSync(
 		`${folder}/compare.html`,
 		`<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} beside Forma</title>
 <style>body{font:1rem/1.5 system-ui;margin:1rem;color-scheme:light dark;background:Canvas;color:CanvasText}div{overflow-x:auto}th{text-align:start;padding:1rem .5rem .5rem}td{vertical-align:top;padding-inline-end:1rem}img{display:block;max-width:none}</style>
-<h1>${name} beside Forma</h1><p>Each capture sits next to the nearest Forma screenshot at the same scale. Compare weight, spacing, corners, type and color by eye.</p>
+<h1>${name} beside Forma</h1><p>Each capture sits next to the page of the Forma showcase with the closest job, at the same size and scale. Compare weight, spacing, corners, type and color by eye.</p>
 <div><table>${rows.join("")}</table></div></html>`,
 	);
 };

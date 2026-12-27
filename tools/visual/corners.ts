@@ -1,4 +1,4 @@
-// Corner rules from ref/design-rules.md section 4, applied to the boxes readShapes reports.
+// Corner rules from docs/design.md#corners, applied to the boxes readShapes reports.
 import { px } from "./spacing.ts";
 
 type Quad<T> = readonly [T, T, T, T];

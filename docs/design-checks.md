@@ -1,8 +1,8 @@
 # Design checks
 
-Every Forma rule in [the design rules](../ref/design-rules.md) falls into one of three groups. **Write time** rules are rejected by `pnpm run lint:css` (stylelint) or `pnpm run architecture` before anything renders. **Rendered** rules are measured in the built Storybook by the visual review in `tools/visual/` or by browser specs in `e2e/`. Both run in `pnpm run verify`. **Judgment** rules have no reliable measurement, so the reviewer checks them with the list in [visual review](../.agents/skills/forma-design/references/visual-review.md). If a rule can be checked, it fails verify; the rest is on the reviewer list.
+Every rule in [the design guide](design.md) falls into one of three groups. **Write time** rules are rejected by `pnpm run lint:css` (stylelint) or `pnpm run architecture` before anything renders. **Rendered** rules are measured in the built Storybook by the visual review in `tools/visual/` or by browser specs in `e2e/`. Both run in `pnpm run verify`. **Judgment** rules have no reliable measurement, so the reviewer checks them with the list in [visual review](../.agents/skills/forma-design/references/visual-review.md). If a rule can be checked, it fails verify; the rest is on the reviewer list.
 
-The visual review runs `storybook:check` on every Playground at 390 light, 1440 dark, 320 dark RTL and 375 at 200% text. Browser specs run through `pnpm run test:browser`. Where a row names two groups, the first part is measured and the second is not. Each component folder also gets `compare.html`, which puts every capture beside the nearest Forma screenshot at the same scale for the judgment review.
+The visual review runs `storybook:check` on every Playground at 390 light, 1440 dark, 320 dark RTL and 375 at 200% text. Browser specs run through `pnpm run test:browser`. Where a row names two groups, the first part is measured and the second is not. Each component folder also gets `compare.html`, which puts every capture beside the closest page of the Forma showcase, taken in the same run at the same size, theme and direction, for the judgment review.
 
 ## Corners by construction
 
@@ -39,19 +39,15 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | Rule                                                                  | Group    | Check                                           |
 | --------------------------------------------------------------------- | -------- | ----------------------------------------------- |
 | Design the narrow layout first, then add columns                      | Judgment | Reviewer list                                   |
-| Columns and page layout follow the viewport table                     | Judgment | Reviewer list                                   |
-| Navigation position follows the viewport                              | Judgment | Reviewer list                                   |
+| Columns and page layout follow the table of window widths             | Judgment | Reviewer list                                   |
+| Navigation follows the same table                                     | Judgment | Reviewer list                                   |
 | Center the page within 96rem and let the background reach the edges   | Judgment | Reviewer list                                   |
 | Keep long content from widening grids; let headings and actions wrap  | Rendered | Page overflow at every size                     |
 | Panel contents respond to panel width with container queries          | Judgment | Reviewer list                                   |
 | Reduce top space and chart height on short phones                     | Judgment | Reviewer list                                   |
 | Scroll horizontally only inside a carousel or table; page fits at 320 | Rendered | Page overflow at 320; browser overflow check    |
-| Phone header holds only brand, theme, notifications and avatar        | Judgment | Reviewer list                                   |
-| Show one large metric with a hint of the next                         | Judgment | Reviewer list                                   |
 | Swipe areas use native scroll snap, no auto-advance                   | Judgment | Reviewer list                                   |
 | Swiped items are reachable without swiping and by keyboard            | Rendered | axe in browser specs. Judgment: tap alternative |
-| Phone chart is one line with a Details link                           | Judgment | Reviewer list                                   |
-| Show three recent orders and keep an active filter visible            | Judgment | Reviewer list                                   |
 
 ## Spacing
 
@@ -63,7 +59,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | The parent owns the gap; the panel owns its padding            | Rendered   | Spacing: gap scale. Judgment: who owns it        |
 | Reset default heading, paragraph and list margins              | Rendered   | Spacing: no default block margins                |
 | Use fluid spacing tokens for gutter, gap and padding           | Write time | architecture `unknown-token` and `theme-value`   |
-| Metric cards use their own padding values                      | Write time | architecture `theme-value`. Judgment: the values |
+| Metrics use their own padding values                           | Write time | architecture `theme-value`. Judgment: the values |
 | Measure visible edges, not boxes                               | Judgment   | Reviewer list                                    |
 | Count each gap once; no stacked margins                        | Judgment   | Reviewer list                                    |
 | Give a section one gap above its title and one below its tiles | Judgment   | Reviewer list                                    |
@@ -107,7 +103,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | Tabular numerals, end-aligned prices, steady decimals            | Judgment   | Reviewer list                                     |
 | Compact type for repeated labels; instructions stay easy to read | Judgment   | Reviewer list                                     |
 | Let labels wrap before shrinking text                            | Rendered   | Overflow at 375 and 200% text. Judgment: wrapping |
-| After a font change, recheck the long reference strings          | Judgment   | Reviewer list                                     |
+| After a font change, recheck the longest amount, title and link  | Judgment   | Reviewer list                                     |
 
 ## Color and contrast
 
@@ -141,23 +137,21 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 
 ## Shadows and glass
 
-| Rule                                                                  | Group      | Check                                       |
-| --------------------------------------------------------------------- | ---------- | ------------------------------------------- |
-| A shadow explains a layer; try fill and gap first                     | Judgment   | Reviewer list                               |
-| Flat items carry no shadow                                            | Judgment   | Reviewer list                               |
-| Resting, dock, overlay and callout shadows use their own tokens       | Write time | architecture `theme-value` (shadows)        |
-| Light from above, zero horizontal offset, layered faint shadows       | Write time | architecture `theme-value` (shadows)        |
-| Tint shadows to match the canvas                                      | Judgment   | Reviewer list                               |
-| Pastel metric tiles skip the box shadow; art gets `drop-shadow()`     | Judgment   | Reviewer list                               |
-| Never lift on hover or select; do not animate shadows                 | Write time | stylelint `transition: all`. Judgment: lift |
-| Dock size, padding and gaps follow the reference                      | Judgment   | Reviewer list                               |
-| Dock glass is a translucent background, text stays opaque             | Judgment   | Reviewer list                               |
-| Fade only the page bottom behind the dock                             | Judgment   | Reviewer list                               |
-| Dock labels stay readable over photos and dark buttons                | Judgment   | Reviewer list: manual contrast              |
-| Use a solid panel for reduced transparency or missing support         | Judgment   | Reviewer list                               |
-| Reserve room so the last action clears the dock                       | Judgment   | Reviewer list                               |
-| Sticky top reveals glass on scroll; reduced motion switches instantly | Rendered   | `checkReducedMotion`. Judgment: reveal      |
-| Sidebar, sticky bottom and layout picker follow their modes           | Judgment   | Reviewer list                               |
+| Rule                                                                 | Group      | Check                                       |
+| -------------------------------------------------------------------- | ---------- | ------------------------------------------- |
+| A shadow explains a layer; try fill and gap first                    | Judgment   | Reviewer list                               |
+| Flat items carry no shadow                                           | Judgment   | Reviewer list                               |
+| Resting, dock, overlay and callout shadows use their own tokens      | Write time | architecture `theme-value` (shadows)        |
+| Light from above, zero horizontal offset, layered faint shadows      | Write time | architecture `theme-value` (shadows)        |
+| Tint shadows to match the canvas                                     | Judgment   | Reviewer list                               |
+| Tiles skip the box shadow; objects get `drop-shadow()`               | Judgment   | Reviewer list                               |
+| Never lift on hover or select; do not animate shadows                | Write time | stylelint `transition: all`. Judgment: lift |
+| The bar at the bottom of a phone is a solid panel                    | Judgment   | Reviewer list                               |
+| Glass on the sticky bar is a translucent background with opaque text | Judgment   | Reviewer list                               |
+| Use a solid panel for reduced transparency or missing support        | Judgment   | Reviewer list                               |
+| Reserve room so the last action clears the dock                      | Judgment   | Reviewer list                               |
+| Labels on the sticky bar stay readable over photos and dark buttons  | Judgment   | Reviewer list: manual contrast              |
+| The sidebar is docked and shrinks beside a list of the page          | Judgment   | Reviewer list                               |
 
 ## Controls and feedback
 
@@ -168,7 +162,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | Actions are 48px tall                                                      | Rendered   | `checkTarget`; axe `target-size`                                      |
 | A field is as tall as an action                                            | Rendered   | Family (see below); `Field.spec.ts`                                   |
 | Leave space between neighbors so rings stay distinct                       | Rendered   | axe `target-size`. Judgment: ring overlap                             |
-| Button padding is 20px on desktop, 16px on phones                          | Write time | architecture `theme-value`. Judgment: amount                          |
+| Button padding is 20px, less in very narrow columns                        | Write time | architecture `theme-value`. Judgment: amount                          |
 | Hover softens the fill without moving the control                          | Judgment   | Reviewer list                                                         |
 | Keyboard focus is a visible outline, not hover                             | Rendered   | States: focus visible; `checkFocus`                                   |
 | Never remove the outline                                                   | Write time | stylelint `outline: none` and `outline: 0`                            |
@@ -189,7 +183,7 @@ A surface declares two tokens from `src/tokens/shape.css`. `--baui-shape-inset` 
 | Switch travel mirrors in right-to-left layouts                             | Judgment   | Reviewer list                                                         |
 | Switch keeps a usable look in forced colors                                | Judgment   | Reviewer list                                                         |
 | Each field has a visible label above it, not a placeholder alone           | Rendered   | axe label rules. Judgment: position and gap                           |
-| Place short fields side by side; Notes spans both                          | Judgment   | Reviewer list                                                         |
+| Place short fields side by side where they fit                             | Judgment   | Reviewer list                                                         |
 | Fields and actions stack at the narrow container widths                    | Judgment   | Reviewer list                                                         |
 | Select trigger fits the longest value without shifting the page            | Judgment   | Reviewer list                                                         |
 | Picker has soft selected row, checkmark and visible focus                  | Judgment   | Reviewer list                                                         |
@@ -215,23 +209,23 @@ A `Select` in a `Field` is compared with Input. Elsewhere it is compared with th
 
 ## Data and images
 
-| Rule                                                                               | Group    | Check                              |
-| ---------------------------------------------------------------------------------- | -------- | ---------------------------------- |
-| Chart strokes, dashes and fills follow the approved look                           | Judgment | Reviewer list                      |
-| Grid lines are faint and solid, quieter than the data                              | Judgment | Reviewer list                      |
-| Label few ticks; move the legend below 36rem                                       | Judgment | Reviewer list                      |
-| No point keeps a label; the readout shows one at a time                            | Judgment | Reviewer list                      |
-| Chart has a text summary and an exact-data table                                   | Judgment | Reviewer list                      |
-| Tooltips work from focus and touch                                                 | Judgment | Reviewer list                      |
-| Table rows are roomy and have no lines; `dense` ones keep lines                    | Judgment | Reviewer list                      |
-| Table columns drop and rows reflow at the stated widths                            | Judgment | Reviewer list                      |
-| Table headers stay available to assistive technology                               | Rendered | axe table rules in browser specs   |
-| Avatars are 40px circles in lists and tables; status is a dot plus a word          | Judgment | Reviewer list                      |
-| Product rows show image, name, units and price                                     | Judgment | Reviewer list                      |
-| Metric art is one simple object at the lower right                                 | Judgment | Reviewer list                      |
-| Images use `contain` or `cover`, reserve space, use empty alt when text names them | Rendered | axe `image-alt`. Judgment: fit     |
-| Icons are open line, `currentColor`, 20px with 1.75 stroke                         | Rendered | Icon stroke check. Judgment: style |
-| Icon-only controls have names; decorative SVGs are hidden                          | Rendered | axe name rules in browser specs    |
+| Rule                                                                                    | Group    | Check                              |
+| --------------------------------------------------------------------------------------- | -------- | ---------------------------------- |
+| Chart lines, dashes and fills are flat, as in the design guide                          | Judgment | Reviewer list                      |
+| Grid lines are faint and solid, quieter than the data                                   | Judgment | Reviewer list                      |
+| Label few ticks; drop the minor ones below 36rem                                        | Judgment | Reviewer list                      |
+| No point keeps a label; the readout shows one at a time                                 | Judgment | Reviewer list                      |
+| Chart has a text summary and an exact-data table                                        | Judgment | Reviewer list                      |
+| Tooltips work from focus and touch                                                      | Judgment | Reviewer list                      |
+| Table rows are roomy and have no lines; `dense` ones keep lines                         | Judgment | Reviewer list                      |
+| Table columns drop and rows reflow at the stated widths                                 | Judgment | Reviewer list                      |
+| Table headers stay available to assistive technology                                    | Rendered | axe table rules in browser specs   |
+| Avatars are 40px circles in lists and tables; status is a badge with a word and an icon | Judgment | Reviewer list                      |
+| Product rows show image, name, units and price                                          | Judgment | Reviewer list                      |
+| A tile holds at most one object, at the lower end corner                                | Judgment | Reviewer list                      |
+| Images use `contain` or `cover`, reserve space, use empty alt when text names them      | Rendered | axe `image-alt`. Judgment: fit     |
+| Icons are open line, `currentColor`, 20px with 1.75 stroke                              | Rendered | Icon stroke check. Judgment: style |
+| Icon-only controls have names; decorative SVGs are hidden                               | Rendered | axe name rules in browser specs    |
 
 ## New components
 

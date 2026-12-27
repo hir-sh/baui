@@ -1,5 +1,5 @@
 /*
- * Corners from the inside out (ref/design-rules.md, section 4). A surface sets
+ * Corners from the inside out (docs/design.md#corners). A surface sets
  * --baui-shape-inset, the padding and border up to its nearest inner shape, and
  * --baui-shape-inner, that shape's round radius or its own curve if it holds none.
  * border-radius: var(--baui-surface-radius) then adds them, caps the sum at 2rem and
