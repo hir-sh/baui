@@ -1,15 +1,7 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["unicorn", "oxc", "typescript", "jsx-a11y", "react"],
-	"ignorePatterns": [
-		"ref/",
-		"dist/",
-		"reports/",
-		"coverage/",
-		"test-results/",
-		"playwright-report/",
-		".stryker-tmp/"
-	],
+	"ignorePatterns": ["dist/", "reports/", "coverage/", "test-results/", "playwright-report/", ".stryker-tmp/"],
 	"rules": {
 		"jsx-a11y/anchor-ambiguous-text": "error",
 		"react/jsx-handler-names": "error",

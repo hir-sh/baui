@@ -6,7 +6,6 @@
 	"format": ["typescript", "tsx", "javascript", "css"],
 	"ignore": [
 		"**/node_modules/**",
-		"**/ref/**",
 		"**/coverage/**",
 		"**/dist/**",
 		"**/reports/**",

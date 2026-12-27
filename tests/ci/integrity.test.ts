@@ -44,7 +44,6 @@ const paths = [
 	"tools/sensors/verify.ts",
 	"vitest.config.ts",
 	"e2e/fixture.ts",
-	"ref/dashboard.html",
 	"api/public.json",
 	"baselines/size.json",
 	"tests/new\nfile.ts",

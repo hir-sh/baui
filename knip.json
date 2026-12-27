@@ -1,6 +1,6 @@
 {
 	"$schema": "./node_modules/knip/schema.json",
 	"entry": ["src/index.ts", "src/editor.ts", "e2e/**/*.spec.ts", "src/components/*/*/*.spec.ts"],
-	"project": ["**/*.{js,ts,tsx}", "!ref/**"],
+	"project": ["**/*.{js,ts,tsx}"],
 	"rules": { "cycles": "error" }
 }

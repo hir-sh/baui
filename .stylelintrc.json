@@ -2,7 +2,6 @@
 	"extends": ["stylelint-config-standard", "stylelint-config-recess-order"],
 	"plugins": ["./tools/architecture/chevrons.ts"],
 	"ignoreFiles": [
-		"ref/**",
 		"coverage/**",
 		"reports/**",
 		"dist/**",
