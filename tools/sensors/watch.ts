@@ -9,7 +9,7 @@ const watcher = watch(".", {
 	ignoreInitial: true,
 	followSymlinks: false,
 	ignored:
-		/(^|[/\\])(?:\.git|node_modules|dist|ref|coverage|reports|test-results|playwright-report|\.stryker-tmp|\.husky[/\\]_)(?:[/\\]|$)|\.(?:tgz|log|tsbuildinfo)$/u,
+		/(^|[/\\])(?:\.git|node_modules|dist|coverage|reports|test-results|playwright-report|\.stryker-tmp|\.husky[/\\]_)(?:[/\\]|$)|\.(?:tgz|log|tsbuildinfo)$/u,
 });
 const queue = new Set<string>();
 let pending: NodeJS.Timeout | undefined;
