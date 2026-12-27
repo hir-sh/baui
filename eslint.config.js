@@ -14,7 +14,6 @@ import { jsxChevrons } from "./tools/architecture/chevrons.ts";
 
 export default defineConfig(
 	globalIgnores([
-		"ref/",
 		"coverage/",
 		"dist/",
 		"reports/",

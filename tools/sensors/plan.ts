@@ -19,7 +19,7 @@ export const unit = (paths: string[]): Command => {
 const linters = (paths: string[], watching: boolean) => {
 	const checks: Command[] = [["node", "tools/check.ts"]];
 	const scripts = paths.filter((p) => existsSync(p) && /\.[jt]sx?$/u.test(p));
-	const styles = paths.filter((p) => existsSync(p) && !p.startsWith("ref/") && p.endsWith(".css"));
+	const styles = paths.filter((p) => existsSync(p) && p.endsWith(".css"));
 	if (scripts.length) {
 		checks.push(["oxlint", "--jsx-a11y-plugin", "--deny-warnings", "--", ...scripts]);
 	}

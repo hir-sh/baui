@@ -34,14 +34,5 @@
 		}
 	},
 	"include": ["**/*.ts", "**/*.tsx", ".storybook/*.ts", ".storybook/*.tsx"],
-	"exclude": [
-		"node_modules",
-		"ref",
-		"dist",
-		"reports",
-		"coverage",
-		"playwright-report",
-		"test-results",
-		".stryker-tmp"
-	]
+	"exclude": ["node_modules", "dist", "reports", "coverage", "playwright-report", "test-results", ".stryker-tmp"]
 }

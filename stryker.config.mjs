@@ -27,7 +27,7 @@ export default {
 		process.env.MUTATION_SHARD,
 		{ weigh: countChanges },
 	),
-	ignorePatterns: ["ref", "coverage", "dist", "reports", "test-results", "playwright-report"],
+	ignorePatterns: ["coverage", "dist", "reports", "test-results", "playwright-report"],
 	testRunner: "vitest",
 	coverageAnalysis: "perTest",
 	checkers: ["typescript"],
