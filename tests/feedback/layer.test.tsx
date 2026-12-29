@@ -50,6 +50,29 @@ it("shows its layer above the dialog and leaves with the Toast", async () => {
 	Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
 });
 
+it("waits with its one layer while the browser refuses to show it", async () => {
+	const refusal = new DOMException("Another popover is closing", "InvalidStateError");
+	const showPopover = vi.fn().mockThrowOnce(refusal).mockThrowOnce(refusal);
+	Object.assign(HTMLElement.prototype, { showPopover });
+	const { show } = open();
+	const [first, second] = [modal(), modal()];
+	show("Order archived");
+	const page = live().parentElement;
+	await first.show();
+	expect(first.dialog.querySelectorAll(".baui-toast-layer")).toHaveLength(1);
+	expect(live().parentElement).toBe(page);
+	// It closes before the browser is ready, so only the next dialog gets the message.
+	await first.close();
+	await second.show();
+	const layer = second.dialog.querySelector(".baui-toast-layer");
+	expect(layer).toBeEmptyDOMElement();
+	wait(0);
+	expect(showPopover.mock.contexts.slice(1)).toEqual([layer, layer]);
+	expect(layer).toHaveTextContent("Order archived");
+	expect(first.dialog).toBeEmptyDOMElement();
+	Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
+});
+
 it("returns to the page when the dialog closed while an Activity hid the Toast", async () => {
 	const { close, show } = modal();
 	const view = (mode: "hidden" | "visible") => (

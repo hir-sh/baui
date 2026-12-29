@@ -9,7 +9,8 @@ import Drawer from "@/components/feedback/Drawer";
 import { inspectBehavior } from "../../tools/visual/interact.ts";
 import { inspectFamilies, inspectQuiet, measure } from "../../tools/visual/members.ts";
 import { bounds, textBounds } from "../bounds.ts";
-import { expect, openFixture, test } from "../fixture.ts";
+import { checkState, expect, openFixture, test } from "../fixture.ts";
+import { mountUI } from "../mount.ts";
 import { openUI } from "../ui.ts";
 
 // Opens the examples. The good field and value are the references the others are compared with.
@@ -168,4 +169,39 @@ test("words in the last column start in one line when they ask for it", async ({
 		["Town", "Ulm", "Bad Reichenhall"].map(async (name) => (await textBounds(page.getByText(name))).left),
 	);
 	expect(Math.max(...starts) - Math.min(...starts)).toBeLessThanOrEqual(1);
+});
+
+test("a message shows in a dialog that a menu opens", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import { Button, createToasts, Dialog, Toast } from "./src";
+		// Stop calling through after a few tries, so that a loop fails the test instead of freezing the page.
+		const { showPopover } = HTMLElement.prototype;
+		let tries = 0;
+		HTMLElement.prototype.showPopover = function (options) {
+			tries += 1;
+			if (tries <= 5) showPopover.call(this, options);
+		};
+		const toasts = createToasts();
+		const archive = () => toasts.show("Order archived", { duration: Infinity });
+		render(h("div", null,
+			h(Button, { popoverTarget: "menu" }, "Menu"),
+			h("div", { id: "menu", popover: "auto" },
+				h(Button, { command: "show-modal", commandfor: "order" }, "Order")),
+			h(Dialog, { closeLabel: "Close", heading: "Order 1042", id: "order" },
+				h(Button, { onClick: archive }, "Archive")),
+			h(Toast, { dismissLabel: "Dismiss", toasts })));`,
+		colorScheme,
+	);
+	await page.getByRole("button", { name: "Menu" }).click();
+	await page.getByRole("button", { name: "Order" }).click();
+	const dialog = page.getByRole("dialog", { name: "Order 1042" });
+	await dialog.getByRole("button", { name: "Archive" }).click();
+	await expect(dialog.locator(".baui-toast-layer")).toHaveCount(1);
+	const toast = dialog.getByRole("status");
+	await expect(toast).toHaveText("Order archived");
+	await expect(toast).toBeInViewport({ ratio: 1 });
+	await checkState(page);
+	await toast.getByRole("button", { name: "Dismiss" }).click();
+	await expect(toast).toBeEmpty();
 });
