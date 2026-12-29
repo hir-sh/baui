@@ -3,19 +3,32 @@ import { useDeferredValue, useEffect, useState } from "react";
 const modals = () => Array.from(document.querySelectorAll("dialog[open]")).filter((dialog) => dialog.matches(":modal"));
 
 // A manual popover covers the dialog and stays out of its layout and scrolling. Being inside keeps it from being inert.
-const mount = (dialog: Element) => {
+const mount = (dialog: Element, change: (layer: Element) => void) => {
 	const layer = document.createElement("div");
 	const native: Partial<HTMLElement> = layer;
+	const show = () => {
+		native.showPopover?.();
+		change(layer);
+	};
 	layer.className = "baui-toast-layer";
 	dialog.append(layer);
 	if (native.showPopover) {
 		layer.setAttribute("popover", "manual");
-		native.showPopover();
+	}
+	try {
+		show();
+	} catch {
+		// A dialog opened from a menu closes it first, and until then the browser refuses to show another popover.
+		setTimeout(() => {
+			if (layer.isConnected) {
+				show();
+			}
+		});
 	}
 	return layer;
 };
 
-// Keep one layer inside the modal dialog on top and report each new one.
+// Keep one layer inside the modal dialog on top and report each one once it shows.
 const watch = (change: (layer: Element | undefined) => void) => {
 	let layer: Element | undefined;
 	// In the order they opened, which can differ from their order in the page.
@@ -28,8 +41,10 @@ const watch = (change: (layer: Element | undefined) => void) => {
 		observer.observe(document, { attributeFilter: ["open"], childList: top !== undefined, subtree: true });
 		if (layer?.parentElement !== top) {
 			layer?.remove();
-			layer = top && mount(top);
-			change(layer);
+			layer = top && mount(top, change);
+			if (!layer) {
+				change(undefined);
+			}
 		}
 	};
 	const observer = new MutationObserver(follow);
