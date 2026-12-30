@@ -70,7 +70,7 @@ const Filters = ({ id, initialFocus, returnFocus, ...props }: ComponentProps<typ
 						</Button>
 					</>
 				}
-				initialFocus={initialFocus && pendingRef}
+				initialFocus={initialFocus === "title" ? initialFocus : initialFocus && pendingRef}
 				returnFocus={returnFocus && panelRef}
 				{...props}
 				id={target}
@@ -90,7 +90,7 @@ export const Playground = example(
 	(props) => <Filters {...props} />,
 	{
 		onOpenChange: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } },
-		initialFocus: focusTarget("Close", "Pending payment"),
+		initialFocus: focusTarget("Close", "Pending payment", "title"),
 		returnFocus: focusTarget("Trigger", "Panel"),
 	},
 );

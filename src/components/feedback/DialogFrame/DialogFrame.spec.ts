@@ -66,27 +66,33 @@ test("a title that an app puts beside its own close button starts as high as a f
 	expect(line.height).toBeLessThan(lower.height);
 });
 
-test("a framed form starts at its first field, unless that is out of view", async ({ colorScheme, page }) => {
+test("a framed form starts at its first field, unless that is out of view or the app chose the title", async ({
+	colorScheme,
+	page,
+}) => {
 	const starts = [
-		["Rename", "0", "textbox", 600],
-		["Terms", "150vh", "button", 600],
+		["Rename", "0", "textbox", 600, "undefined"],
+		["Terms", "150vh", "button", 600, "undefined"],
 		// This low a window has no room for a body of its own, so the whole dialog scrolls.
-		["Low window", "150vh", "button", 300],
+		["Low window", "150vh", "button", 300, "undefined"],
+		["Choose a size", "0", "heading", 600, `"title"`],
 	] as const;
-	for (const [heading, height, role, high] of starts) {
+	for (const [heading, height, role, high, initialFocus] of starts) {
 		await page.setViewportSize({ width: 768, height: high });
 		await mountUI(
 			page,
 			`import { Button, Dialog, Input } from "./src";
 			render(h("div", null,
 				h(Button, { command: "show-modal", commandfor: "edit" }, "Open"),
-				h(Dialog, { closeLabel: "Close", heading: "${heading}", id: "edit" },
+				h(Dialog, { closeLabel: "Close", heading: "${heading}", id: "edit", initialFocus: ${initialFocus} },
 					h("form", null, h("div", { style: { height: "${height}" } }), h(Input, { "aria-label": "Name" })))));`,
 			colorScheme,
 		);
-		await page.getByRole("button", { name: "Open" }).click();
+		await page.getByRole("button", { name: "Open" }).press("Enter");
 		await expect(page.getByRole("dialog", { name: heading }).getByRole(role)).toBeFocused();
 	}
+	// Nothing happens on a title, so it has no ring.
+	await expect(page.getByRole("dialog").getByRole("heading")).toHaveCSS("outline-style", "none");
 });
 
 test("on a phone a row of photos runs to the dialog's edges while its slides line up with the title", async ({
