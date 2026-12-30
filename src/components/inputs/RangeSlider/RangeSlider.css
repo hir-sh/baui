@@ -1,4 +1,5 @@
-/* Only the knobs take pointers. Everything between them belongs to the track, which moves the nearer one. */
+/* Only the knobs take pointers. Everything between them belongs to the track: a press there moves the nearer one, and a
+   drag moves both. */
 @media not (scripting: none) {
 	.baui-range-slider .baui-slider-track > input {
 		pointer-events: none;
@@ -18,7 +19,7 @@
 	z-index: 2;
 }
 
-/* How much there is at each step. The bars stand just above the track. */
+/* How much there is at each step. The bars stand just above the track and take pointers like it. */
 .baui-slider-bars {
 	display: grid;
 	grid-auto-columns: minmax(0, 1fr);
@@ -28,6 +29,8 @@
 	block-size: calc(2 * var(--baui-space-32));
 	padding-inline: calc(var(--baui-slider-size) / 2);
 	margin-block: var(--baui-space-8) calc((var(--baui-space-8) - var(--baui-target)) / 2 + var(--baui-space-2));
+	touch-action: pan-y;
+	cursor: pointer;
 
 	& > span {
 		min-block-size: var(--baui-space-2);

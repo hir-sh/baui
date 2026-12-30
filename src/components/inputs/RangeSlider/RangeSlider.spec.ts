@@ -47,6 +47,28 @@ for (const dir of ["ltr", "rtl"] as const) {
 	});
 }
 
+for (const dir of ["ltr", "rtl"] as const) {
+	test(`the filled part and the bars above it drag both knobs, ${dir}`, async ({ colorScheme, page }) => {
+		await mount(page, [30, 60], colorScheme, dir);
+		const read = async () => (await value(page).textContent())?.split(" – ").map(Number) ?? [];
+		const drag = async (area: string, by: number) => {
+			const { bottom, left, right, top } = await bounds(page.locator(area));
+			const at = (share: number) => left + 14 + (right - left - 28) * Math.abs(Number(dir === "rtl") - share);
+			const from = ((await read())[0] ?? 0) / 100 + 0.1;
+			await page.mouse.move(at(from), (top + bottom) / 2);
+			await page.mouse.down();
+			await page.mouse.move(at(from + by), (top + bottom) / 2, { steps: 4 });
+			await page.mouse.up();
+			return read();
+		};
+		const [low = 0, high = 0] = await drag(".baui-slider-track", 0.2);
+		expect(Math.abs(low - 50)).toBeLessThan(4);
+		expect(high - low, "Both go the same way").toBe(30);
+		const [first = 0, last = 0] = await drag(".baui-slider-bars", -0.55);
+		expect([first, last]).toEqual([0, 30]);
+	});
+}
+
 test("two knobs on one spot near the end come apart again", async ({ colorScheme, page }) => {
 	await mount(page, [100, 100], colorScheme);
 	const { bottom, right, top } = await bounds(page.locator(".baui-slider-track"));

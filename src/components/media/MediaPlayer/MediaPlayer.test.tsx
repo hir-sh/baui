@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { captions, fire, handled, labels, model, shape } from "@tests/media";
+import { captions, fire, handled, labels, model, shape } from "@tests/controls/media";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 
