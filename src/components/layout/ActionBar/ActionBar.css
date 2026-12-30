@@ -68,12 +68,37 @@
 		& > .baui-action:not(.baui-icon-button) {
 			flex: 1 1 0;
 		}
+
+		/* In large text a button takes a row of its own before a word breaks. The rows are lower, so two of them fit into
+		   the room that the page keeps free. */
+		@container baui-shell (width < 15rem) {
+			flex-wrap: wrap;
+
+			& > .baui-action {
+				--baui-target: max(44px, var(--baui-space-32));
+				min-inline-size: auto;
+				overflow-wrap: break-word;
+			}
+
+			/* The label is as wide as its button, so a word wider than the whole bar breaks instead of leaving it. */
+			& > .baui-action:not(:has(> *)) {
+				flex-flow: column nowrap;
+				align-items: stretch;
+			}
+
+			/* Beside an icon a long word has even less room. */
+			& > .baui-action:has(> *):not(.baui-icon-button) {
+				flex-basis: 100%;
+				overflow-wrap: anywhere;
+			}
+		}
 	}
 }
 
 /* What people reach with the keyboard stops above a bar that sticks. On a phone its words take a line of their own. */
 .baui-shell:has(.baui-action-bar[data-sticky="true"]) {
-	--baui-bar-room: 8.5rem;
+	/* Large text needs a second line for the words and a second row for the buttons. */
+	--baui-bar-room: max(8.5rem, 13.5rem - 25vw);
 
 	@media (width >= 39rem) {
 		& :where(:focus, :target):not(:where(.baui-action-bar *)) {
@@ -96,7 +121,9 @@
 			)
 		)
 	) {
-		--baui-shell-bottom: calc(var(--baui-bar-room) + env(safe-area-inset-bottom));
+		/* The bar stands where the dock would, so it takes over the dock's room too. */
+		--baui-dock-space: calc(var(--baui-bar-room) + env(safe-area-inset-bottom));
+		--baui-shell-bottom: var(--baui-dock-space);
 		--baui-menu: initial;
 		--baui-menu-display: initial;
 

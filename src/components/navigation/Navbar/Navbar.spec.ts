@@ -1,4 +1,5 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, settle } from "@e2e/bounds";
+import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
@@ -213,4 +214,32 @@ test("the button at the end of the dock looks like a link and stays in view at 2
 	await page.getByRole("link", { name: "Products" }).focus();
 	const reached = await bounds(page.getByText("Products", { exact: true }));
 	expect(reached.right).toBeLessThanOrEqual((await bounds(button)).left + 1);
+});
+
+test("five links keep one row and whole words, and the current page comes into view", async ({ colorScheme, page }) => {
+	const links = ["Today", "Calendar", "Orders", "Stats", "Account"].map((name) =>
+		h(NavbarLink, { count: 4, href: `/${name}`, icon: dot, key: name }, name),
+	);
+	await openUI(page, h(Shell, null, h(Navbar, { "aria-label": "Shop" }, links)), colorScheme);
+	const bar = page.locator(".baui-navbar-links");
+	const [first, current] = [page.getByRole("link").first(), page.getByRole("link", { name: "Account" })];
+	for (const [width, size] of [
+		[320, "100%"],
+		[390, "130%"],
+		[320, "200%"],
+	] as const) {
+		await enlarge(page, width, size);
+		expect((await bounds(first)).top, size).toBe((await bounds(current)).top);
+		expect(await brokenWords(bar), size).toEqual([]);
+		await checkTarget(first);
+	}
+	// Where an app opens a page, its link becomes the current one.
+	await current.evaluate((link) => {
+		link.setAttribute("aria-current", "page");
+	});
+	await expect(current).toBeInViewport({ ratio: 1 });
+	// While the current link still comes into view, the row would snap back to it.
+	await settle(page);
+	await first.focus();
+	await expect(first).toBeInViewport({ ratio: 1 });
 });

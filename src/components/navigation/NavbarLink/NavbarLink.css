@@ -141,7 +141,7 @@ button.baui-navbar-link {
 	}
 
 	/* A label with a count may need more than half the dock. Two columns that fit their links still keep two rows. */
-	.baui-navbar .baui-navbar-links:has(.baui-navbar-count):where(:not(:has(> .baui-navbar-more))) {
+	.baui-navbar .baui-navbar-links:has(.baui-navbar-count):where(:not(:has(> .baui-navbar-more, > :nth-child(5)))) {
 		display: grid;
 		grid-template-columns: auto auto;
 	}
@@ -169,12 +169,13 @@ button.baui-navbar-link {
 	}
 }
 
-/* A button at the end is the way to every other page, so it stays in view. In large text the links beside it keep one row
-   and their whole labels, and scroll sideways under it. */
+/* A third row of links would be out of sight, and so would a button at the end that leads to every other page. So five
+   links, and links with that button, keep one row and their whole labels. In large text they scroll sideways, and the
+   current page comes into view like the selected day of a WeekStrip. */
 @container baui-dock (width >= 0) {
-	.baui-navbar-links:has(> .baui-navbar-more) {
+	.baui-navbar-links:has(> .baui-navbar-more, > :nth-child(5)) {
 		flex-wrap: nowrap;
-		scroll-padding-inline-end: var(--baui-dock-link);
+		scroll-snap-type: inline mandatory;
 
 		& > * {
 			flex: 1 0 var(--baui-target);
@@ -182,11 +183,20 @@ button.baui-navbar-link {
 		}
 	}
 
+	.baui-navbar-link[aria-current]:not([aria-current="false"]) {
+		animation: baui-dock-show var(--baui-fast);
+	}
+
+	/* The button stays in view, and the links scroll under it. */
+	.baui-navbar-links:has(> .baui-navbar-more) {
+		scroll-padding-inline-end: var(--baui-dock-link);
+	}
+
 	.baui-navbar-more {
 		position: sticky;
 		inset-inline-end: 0;
 		display: flex;
-		background: var(--baui-panel);
+		background: var(--baui-overlay);
 
 		/* The padding of the dock hides what scrolls past, too. */
 		&::after {
@@ -195,8 +205,14 @@ button.baui-navbar-link {
 			inset-inline-start: 100%;
 			inline-size: var(--baui-space-7);
 			content: "";
-			background: var(--baui-panel);
+			background: var(--baui-overlay);
 		}
+	}
+}
+
+@keyframes baui-dock-show {
+	from {
+		scroll-snap-align: center;
 	}
 }
 
