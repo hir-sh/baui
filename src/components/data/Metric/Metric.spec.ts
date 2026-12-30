@@ -2,11 +2,12 @@ import { bounds, inline, textBounds } from "@e2e/bounds";
 import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { distance } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
-import { painted, readable } from "@e2e/painted";
+import { painted, readable, readableEach } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import { createElement } from "react";
 
 import Sparkline from "@/components/charts/Sparkline";
+import Badge from "@/components/data/Badge";
 import MetricGrid from "@/components/data/MetricGrid";
 import Icon from "@/components/foundations/Icon";
 import Grid from "@/components/layout/Grid";
@@ -14,6 +15,8 @@ import Panel from "@/components/layout/Panel";
 import { tones } from "@/shared/tones";
 
 import Metric from "./Metric";
+
+const more = { direction: "up", label: "4% more", value: "4%" } as const;
 
 test("the illustration leaves room for a translated RTL title and a large amount", async ({ colorScheme, page }) => {
 	const value = "١٢٣٤٥٦٧٨٩٫٠٠";
@@ -143,12 +146,7 @@ test("a plain number on a panel starts at the panel's text edge, with its change
 	colorScheme,
 	page,
 }) => {
-	const metric = createElement(Metric, {
-		label: "Sales",
-		tone: "neutral",
-		trend: { direction: "up", label: "4% more than before", value: "4%" },
-		value: "$13,466",
-	});
+	const metric = createElement(Metric, { label: "Sales", tone: "neutral", trend: more, value: "$13,466" });
 	const text = createElement("p", null, "In two weeks");
 	await openUI(page, createElement(Panel, { "aria-label": "Shop" }, metric, text), colorScheme);
 	const label = await textBounds(page.getByText("Sales", { exact: true }));
@@ -163,8 +161,7 @@ test("a plain number on a panel starts at the panel's text edge, with its change
 
 test("on a panel a small chart keeps the full width below the number", async ({ colorScheme, page }) => {
 	const chart = createElement(Sparkline, { label: "Up all week", values: [2, 3, 5, 8] });
-	const trend = { direction: "up", label: "4% more", value: "4%" } as const;
-	const metric = createElement(Metric, { chart, label: "Sales", tone: "neutral", trend, value: "$13,466" });
+	const metric = createElement(Metric, { chart, label: "Sales", tone: "neutral", trend: more, value: "$13,466" });
 	await openUI(page, createElement(Panel, { "aria-label": "Shop" }, metric), colorScheme);
 	const [line, change, whole] = await Promise.all([
 		bounds(page.getByRole("img", { name: "Up all week" })),
@@ -176,9 +173,8 @@ test("on a panel a small chart keeps the full width below the number", async ({ 
 });
 
 test("on a panel a number with a picture keeps the height that the picture needs", async ({ colorScheme, page }) => {
-	const trend = { direction: "up", label: "4% more", value: "4%" } as const;
 	const image = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/>";
-	const metric = createElement(Metric, { image, label: "Sales", tone: "neutral", trend, value: "$13,466" });
+	const metric = createElement(Metric, { image, label: "Sales", tone: "neutral", trend: more, value: "$13,466" });
 	for (const inlineSize of ["24rem", "16rem"]) {
 		await openUI(page, createElement(Panel, { style: { inlineSize } }, metric), colorScheme);
 		const [picture, tile] = [
@@ -206,14 +202,15 @@ test("the change keeps readable text on every tinted panel and on a hero panel",
 	);
 	for (const scheme of ["light", "dark"]) {
 		await openUI(page, createElement(Grid, { columns: 4 }, panels), scheme);
-		for (const text of looks.flatMap(({ name }) => directions.map((direction) => `${name} ${direction}`))) {
-			const change = page.getByText(text, { exact: true });
-			expect(await readable(change), `${text} in ${scheme}`).toBeGreaterThanOrEqual(4.5);
+		const changes = await readableEach(page.getByText(/^\w+ (?:up|down)$/u));
+		expect(changes).toHaveLength(looks.length * directions.length);
+		for (const { contrast, text } of changes) {
+			expect(contrast, `${text} in ${scheme}`).toBeGreaterThanOrEqual(4.5);
 		}
 	}
 });
 
-test("in a plain panel the change keeps its fill, also when a tinted or a hero panel is around it", async ({
+test("in a plain panel the change has the fill of a Badge, and a tint of its text inside a hero panel", async ({
 	colorScheme,
 	page,
 }) => {
@@ -223,16 +220,19 @@ test("in a plain panel the change keeps its fill, also when a tinted or a hero p
 		Panel,
 		null,
 		createElement(Metric, { label: "Sales", tone: "neutral", trend, value: "7" }),
+		createElement(Badge, { tone: "success" }, "Paid"),
 	);
 	const change = page.getByText("8.2%", { exact: true });
 	for (const outer of [{}, { tone: "peach" }, { variant: "hero" }] as const) {
 		await openUI(page, createElement(Panel, outer, plain), colorScheme);
 		const name = JSON.stringify(outer);
 		expect(await readable(change), `The text in ${name}`).toBeGreaterThanOrEqual(4.5);
-		const { bottom, left, top } = await bounds(change);
+		const [{ bottom, left, top }, badge] = [await bounds(change), await bounds(page.getByText("Paid"))];
 		const middle = (top + bottom) / 2;
 		const [fill, around] = [await painted(page, left + 5, middle), await painted(page, left - 5, middle)];
 		expect(distance(fill, around), `The fill in ${name}`).toBeGreaterThan(15);
+		const same = fill === (await painted(page, badge.left + 5, (badge.top + badge.bottom) / 2));
+		expect(same, `The fill of a Badge in ${name}`).toBe(!("variant" in outer));
 	}
 });
 

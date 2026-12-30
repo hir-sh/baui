@@ -222,6 +222,16 @@ test("checks start every line with a mark, beside the first line of a long one",
 	expect(contrast(ink, await painted(page, first.left + 1, first.top + 1))).toBeGreaterThan(3);
 });
 
+test("texts start on one line when only some rows have a picture", async ({ colorScheme, page }) => {
+	const songs = { Cover: h("img", { alt: "", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" }), Mark: "3" };
+	const mixed = Object.entries(songs).map(([title, media]) => h(ListItem, { key: title, media, title }));
+	for (const variant of ["cards", "divided"] as const) {
+		await openUI(page, h(List, { "aria-label": "Songs", variant }, mixed), colorScheme);
+		const [cover, mark] = await Promise.all([bounds(page.getByText("Cover")), bounds(page.getByText("Mark"))]);
+		expect(mark.left).toBeCloseTo(cover.left, 0);
+	}
+});
+
 test("a list in the record of a table takes the whole line below its name", async ({ colorScheme, page }) => {
 	const facts = h("div", null, h("dt", null, "Street"), h("dd", null, "Harbor Lane 12"));
 	const list = h(List, { "aria-label": "Mara", variant: "divided" }, rows);

@@ -12,7 +12,7 @@ type TextProps = ComponentPropsWithRef<"span"> & {
 	/** Align digits in columns of prices, dates and counts. */
 	tabular?: boolean;
 	/** Cut the text after this many lines with an ellipsis; makes it a block. Offer the full text, e.g. in a details view. */
-	lines?: 1 | 2 | 3;
+	lines?: 1 | 2 | 3 | 4 | 5 | 6;
 };
 
 /**

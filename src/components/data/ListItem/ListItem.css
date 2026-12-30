@@ -1,5 +1,7 @@
 .baui-list-item {
 	--baui-list-side: var(--baui-space-18);
+	--baui-list-start: var(--baui-list-side);
+	--baui-list-mark: 0px;
 	position: relative;
 	min-inline-size: 0;
 	container-type: inline-size;
@@ -46,6 +48,13 @@
 	}
 }
 
+/* Among pictures a smaller mark takes their width and starts where they do, so the texts of the rows start on one line.
+   A row with a tone is the exception. Its fill keeps the wider space at the start. */
+.baui-list:where(:has(> * > * > .baui-list-media > img:not(.baui-avatar))) > .baui-list-item {
+	--baui-list-start: var(--baui-space-12);
+	--baui-list-mark: 3.75rem;
+}
+
 /* One fill for the whole item, behind the text and the actions. The press reaches as far. */
 .baui-list-row:where(a[href], button:enabled, [data-selected] > *) {
 	isolation: isolate;
@@ -90,10 +99,10 @@
 	/* The space around a picture is the same on three sides. */
 	&:where(:has(> .baui-list-media > img:not(.baui-avatar))) {
 		padding-block: var(--baui-space-12);
+	}
 
-		&:where(:not([data-tone] > *)) {
-			padding-inline-start: min(var(--baui-list-side), var(--baui-space-12));
-		}
+	&:where(:not([data-tone]) > :has(> .baui-list-media)) {
+		padding-inline-start: min(var(--baui-list-side), var(--baui-list-start));
 	}
 
 	&:disabled {
@@ -136,6 +145,8 @@
 .baui-list-media {
 	display: flex;
 	grid-area: media;
+	justify-content: center;
+	min-inline-size: var(--baui-list-mark);
 	margin-inline-end: var(--baui-space-16);
 
 	& > img:not(.baui-avatar) {
@@ -232,6 +243,7 @@
 
 	.baui-list-media {
 		justify-self: start;
+		min-inline-size: 0;
 		margin: 0 0 var(--baui-space-8);
 	}
 }

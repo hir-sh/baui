@@ -77,4 +77,16 @@
 	&[data-lines="3"] {
 		-webkit-line-clamp: 3;
 	}
+
+	&[data-lines="4"] {
+		-webkit-line-clamp: 4;
+	}
+
+	&[data-lines="5"] {
+		-webkit-line-clamp: 5;
+	}
+
+	&[data-lines="6"] {
+		-webkit-line-clamp: 6;
+	}
 }

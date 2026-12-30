@@ -50,6 +50,7 @@ it("is a link as a whole, named by all its text", async () => {
 			description="Retro sneakers"
 			href="/products"
 			image="./sneakers.webp"
+			imageFit="cover"
 			imagePosition="below"
 			title="Selling best"
 			onClick={follow}
@@ -60,6 +61,7 @@ it("is a link as a whole, named by all its text", async () => {
 	const link = screen.getByRole("link", { name: "Selling best Retro sneakers 76 sold" });
 	expect(link).toHaveAttribute("href", "/products");
 	expect(link).toHaveAttribute("data-image", "below");
+	expect(link.querySelector(".baui-tile-image")).toHaveAttribute("data-fit", "cover");
 	expect(link).not.toHaveAttribute("type");
 	expect(screen.getByRole("heading", { name: "Selling best" })).toBeInTheDocument();
 	await userEvent.click(link);

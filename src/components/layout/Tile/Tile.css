@@ -126,6 +126,25 @@
 		&:dir(rtl) > img {
 			object-position: calc(50% * (1 - var(--baui-tile-beside))) 100%;
 		}
+
+		/* A photo has the same space to every edge of the tile that it meets, and some to the text beside it. */
+		&[data-fit="cover"] {
+			margin-block-start: calc(
+				var(--baui-space-8) + var(--baui-tile-beside) * (3 - var(--baui-tile-top)) / 2 *
+					(var(--baui-tile-out) - var(--baui-space-8))
+			);
+			margin-inline: calc(
+					var(--baui-tile-out) + var(--baui-tile-beside) * (var(--baui-space-12) - var(--baui-tile-out))
+				)
+				var(--baui-tile-out);
+		}
+
+		&[data-fit="cover"] > img {
+			object-fit: cover;
+			object-position: center;
+			border-radius: var(--baui-picture-radius);
+			corner-shape: var(--baui-card-shape);
+		}
 	}
 
 	/* On a phone rows have no height of their own, so the picture of a tall tile brings one. */

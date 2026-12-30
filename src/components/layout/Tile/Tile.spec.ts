@@ -1,6 +1,7 @@
 import { bounds, inline, textBounds } from "@e2e/bounds";
 import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
+import type { Page } from "@playwright/test";
 import { createElement as h, type ReactNode } from "react";
 
 import Button from "@/components/actions/Button";
@@ -52,6 +53,38 @@ test("puts the picture below the text on request and in a narrow tile", async ({
 		expect(picture.height).toBeGreaterThan(100);
 		expect(picture.width).toBeCloseTo(title.width, 0);
 	}
+});
+
+const both = (page: Page) => Promise.all([bounds(page.getByRole("presentation")), bounds(page.locator(".baui-tile"))]);
+
+// In forced colors a tile has a border, so the space is one pixel larger there.
+const even = (spaces: number[]) => {
+	expect(Math.min(...spaces)).toBeGreaterThan(11.5);
+	expect(Math.max(...spaces)).toBeLessThan(13.5);
+	expect(Math.max(...spaces) - Math.min(...spaces)).toBeLessThan(0.5);
+};
+
+test("a photo has the same space on the sides where it meets the tile", async ({ colorScheme, page }) => {
+	const photo = { image, imageFit: "cover", title: "Extraordinarily colorful arrivals" } as const;
+	for (const dir of ["ltr", "rtl"]) {
+		await openUI(page, box("22rem", h(Tile, { ...photo, tone: "blue" })), colorScheme, dir);
+		const [picture, tile] = await both(page);
+		const [inner, outer] = [inline(picture, dir), inline(tile, dir)];
+		even([outer.end - inner.end, picture.top - tile.top, tile.bottom - picture.bottom]);
+		const title = inline(await bounds(page.locator(".baui-tile-title")), dir);
+		expect(inner.start - title.end).toBeGreaterThanOrEqual(11.5);
+		await expect(page.getByRole("presentation")).toHaveCSS("object-fit", "cover");
+	}
+	await openUI(page, box("22rem", h(Tile, { ...photo, imagePosition: "below" })), colorScheme);
+	const [picture, tile] = await both(page);
+	even([picture.left - tile.left, tile.right - picture.right, tile.bottom - picture.bottom]);
+});
+
+test("a photo starts below large words", async ({ colorScheme, page }) => {
+	const tile = h(Tile, { image, imageFit: "cover", title: "Arrivals", value: "76 sold" });
+	await openUI(page, box("22rem", tile), colorScheme);
+	const [picture] = await both(page);
+	expect(picture.top).toBeGreaterThanOrEqual((await bounds(page.getByText("76 sold"))).bottom);
 });
 
 test("works as a link and a toggle button from the keyboard over its whole area", async ({
