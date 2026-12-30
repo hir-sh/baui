@@ -6,6 +6,7 @@ import { createElement as h } from "react";
 import Button from "@/components/actions/Button";
 import Dialog from "@/components/feedback/Dialog";
 import Toast from "@/components/feedback/Toast";
+import Input from "@/components/forms/Input";
 import ActionBar from "@/components/layout/ActionBar";
 import Navbar from "@/components/navigation/Navbar";
 import NavbarLink from "@/components/navigation/NavbarLink";
@@ -129,6 +130,86 @@ test("beside a dock with a button for the drawer a header keeps the edges of the
 	const top = await bounds(page.getByText("Fernway", { exact: true }));
 	expect(top.left).toBeCloseTo(text.left, 0);
 	expect(top.right).toBeCloseTo(text.right, 0);
+});
+
+const note = h(Input, { "aria-label": "Note", key: "note" });
+const save = h(ActionBar, { "aria-label": "Order", key: "bar", role: "group" }, h(Button, null, "Save"));
+const pages = h(Navbar, { "aria-label": "Shop", key: "dock" }, h(NavbarLink, { href: "#home" }, "Home"));
+// The keyboard takes about 300 pixels off the window of a phone.
+const typing = { width: 390, height: 440 };
+
+test("the bars of a phone make room above an open keyboard and return after the press that left the field", async ({
+	colorScheme,
+	page,
+}) => {
+	for (const [role, end] of [
+		["group", save],
+		["navigation", pages],
+	] as const) {
+		await page.setViewportSize(typing);
+		await openUI(page, h(Shell, null, note, end), colorScheme);
+		const [bar, field] = [page.getByRole(role), page.getByRole("textbox")];
+		const room = () => page.locator(".baui-shell").evaluate((shell) => getComputedStyle(shell).paddingBlockEnd);
+		const before = await room();
+		await field.focus();
+		await expect(bar).not.toBeInViewport();
+		expect(parseFloat(await room())).toBeLessThan(parseFloat(before));
+		// The bar waits, so the press that leaves the field still reaches what it aims at.
+		const waiting = await field.evaluate((element) => {
+			element.blur();
+			return element.closest(".baui-shell")?.lastElementChild?.getBoundingClientRect().top;
+		});
+		expect(waiting).toBeGreaterThan(typing.height);
+		await expect(bar).toBeInViewport({ ratio: 1 });
+		expect(await room()).toBe(before);
+
+		// A high window has room for both.
+		await page.setViewportSize({ width: 390, height: 844 });
+		await field.focus();
+		await expect(bar).toBeInViewport({ ratio: 1 });
+	}
+});
+
+test("the keyboard goes on from a field to a bar that made room, and to nothing that the bar covers", async ({
+	colorScheme,
+	page,
+}) => {
+	const far = h("div", { key: "far", style: { marginBlockStart: "20rem" } }, h(Button, null, "Attach"));
+	await page.setViewportSize(typing);
+	await openUI(page, h(Shell, null, note, far, save), colorScheme);
+	const bar = page.getByRole("group", { name: "Order" });
+	await page.getByRole("textbox").focus();
+	await page.keyboard.press("Tab");
+	const attach = page.getByRole("button", { name: "Attach" });
+	await expect(attach).toBeFocused();
+	expect((await bounds(attach)).bottom).toBeLessThanOrEqual((await bounds(bar)).top);
+	await page.keyboard.press("Shift+Tab");
+	await expect(bar).not.toBeInViewport();
+	await attach.evaluate((element) => {
+		element.remove();
+	});
+	await page.keyboard.press("Tab");
+	await expect(page.getByRole("button", { name: "Save" })).toBeFocused();
+	await expect(bar).toBeInViewport({ ratio: 1 });
+});
+
+test("a bar stays while people type in it or in a dialog", async ({ colorScheme, page }) => {
+	const search = h(
+		ActionBar,
+		{ "aria-label": "Order", key: "bar", role: "group" },
+		h(Input, { "aria-label": "Find" }),
+	);
+	await page.setViewportSize(typing);
+	await openUI(page, h(Shell, null, note, search), colorScheme);
+	await page.getByRole("textbox", { name: "Find" }).focus();
+	await expect(page.getByRole("group", { name: "Order" })).toBeInViewport({ ratio: 1 });
+	const dialog = h(Dialog, { heading: "New note" }, note);
+	await openUI(page, h(Shell, null, dialog, save), colorScheme);
+	await page.locator("dialog").evaluate((element: HTMLDialogElement) => {
+		element.showModal();
+	});
+	await page.getByRole("textbox").focus();
+	await expect(page.getByRole("group", { includeHidden: true, name: "Order" })).toBeInViewport({ ratio: 1 });
 });
 
 test("a narrow page stands in the middle and fills a phone", async ({ colorScheme, page }) => {

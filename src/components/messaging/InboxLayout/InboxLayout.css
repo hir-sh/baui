@@ -4,9 +4,18 @@
 }
 
 .baui-inbox-layout {
-	--baui-inbox-height: max(32rem, 100dvh - var(--baui-shell-top) - max(var(--baui-gap), var(--baui-shell-bottom)));
+	--baui-inbox-height: max(
+		var(--baui-inbox-min),
+		100dvh - var(--baui-shell-top) - max(var(--baui-gap), var(--baui-shell-bottom))
+	);
+	--baui-inbox-min: 32rem;
 	min-inline-size: 0;
 	container: baui-inbox / inline-size;
+
+	/* Above an open keyboard the name, a few messages and the reply field still show together. */
+	@media (width < 39rem) {
+		--baui-inbox-min: 16rem;
+	}
 }
 
 .baui-inbox-parts {
