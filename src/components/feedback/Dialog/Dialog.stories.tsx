@@ -32,6 +32,8 @@ const copy = {
 	},
 };
 
+const textIn = (lang: string | undefined) => (lang === "ar" ? copy.ar : copy.en);
+
 // Controlled examples keep the state in React and focus the main action. The others open
 // with a native command.
 const Modal = ({
@@ -46,7 +48,7 @@ const Modal = ({
 	const panelRef = useRef<HTMLElement>(null);
 	const [open, setOpen] = useState(false);
 	const target = id ?? generatedId;
-	const text = props.lang === "ar" ? copy.ar : copy.en;
+	const text = textIn(props.lang);
 	const show = () => {
 		setOpen(true);
 	};
@@ -85,7 +87,7 @@ const Modal = ({
 					</>
 				}
 				id={target}
-				initialFocus={initialFocus && shipRef}
+				initialFocus={initialFocus === "title" ? initialFocus : initialFocus && shipRef}
 				returnFocus={returnFocus && panelRef}
 				{...props}
 				{...(controlled ? state : {})}
@@ -106,7 +108,7 @@ export const Playground = example(
 	(props) => <Modal {...props} />,
 	{
 		onOpenChange: { control: "select", options: ["Log", "None"], mapping: { Log: fn(), None: undefined } },
-		initialFocus: focusTarget("First", "Ship order"),
+		initialFocus: focusTarget("First", "Ship order", "title"),
 		returnFocus: focusTarget("Trigger", "Panel"),
 	},
 );

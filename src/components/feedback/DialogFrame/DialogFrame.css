@@ -29,9 +29,11 @@
 	gap: var(--baui-space-18) var(--baui-space-8);
 	min-block-size: var(--baui-line-size);
 
+	/* When the focus starts at the title, there is nothing to press, so it has no ring. */
 	& > .baui-heading {
 		flex: 1 1 10rem;
 		min-inline-size: 0;
+		outline-style: none;
 	}
 
 	/* Never in the row, so it can't wrap to a line of its own. */

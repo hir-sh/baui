@@ -16,6 +16,7 @@ import { chain, direct } from "@/shared/events";
 import type { CloseReason } from "@/types/overlay";
 
 import { useClosing } from "./closing";
+import { focusStart } from "./focus";
 
 type DialogProps = Omit<ComponentPropsWithRef<"dialog">, "open"> &
 	DialogFrameProps & {
@@ -27,35 +28,14 @@ type DialogProps = Omit<ComponentPropsWithRef<"dialog">, "open"> &
 		onOpenChange?: ((open: boolean, reason?: CloseReason) => void) | undefined;
 		/** Open and defaultOpen use showModal, which keeps focus inside and the page inert. Otherwise they render the native open attribute. */
 		modal?: boolean | undefined;
-		/** Focus this element on opening. Otherwise a framed dialog starts at the first field of its form instead of its close button, if that field is in view, and any other at its first focusable element. */
-		initialFocus?: RefObject<HTMLElement | null> | undefined;
+		/** Where the focus starts: an element, or "title" for the heading of a framed dialog. Use "title" when people read or choose before they type, so a phone keeps its keyboard closed. Otherwise, or without that heading, a framed dialog starts at the first field of its form instead of its close button, if that field is in view, and any other at its first focusable element. */
+		initialFocus?: RefObject<HTMLElement | null> | "title" | undefined;
 		/** Focus this element after closing instead of the element focused before opening. */
 		returnFocus?: RefObject<HTMLElement | null> | undefined;
 	};
 
 type StateProps = Pick<DialogProps, "initialFocus" | "onOpenChange" | "open"> &
 	Record<"defaultOpen" | "modal", boolean>;
-
-const fields =
-	"form :is(input:not([type=hidden], [type=submit], [type=button], [type=reset]), select, textarea):enabled";
-
-// The browser would start at the close button in the header. A field below the visible part would skip what stands
-// above it, such as terms to read. On a small screen the body is longer than the dialog, which scrolls as a whole.
-const firstField = (dialog: HTMLDialogElement) => {
-	const body = dialog.querySelector(".baui-dialog-body");
-	const field = body?.querySelector<HTMLElement>(fields);
-	const end = (element: Element) => element.getBoundingClientRect().bottom;
-	// What an app has focused in the body stays.
-	if (!body || !field || body.contains(document.activeElement)) {
-		return undefined;
-	}
-	// One pixel more, because the dialog may still grow into place and browsers round.
-	return end(field) <= Math.min(end(body), end(dialog)) + 1 ? field : undefined;
-};
-
-const focusStart = (dialog: HTMLDialogElement, initialFocus: DialogProps["initialFocus"]) => {
-	(initialFocus?.current ?? firstField(dialog))?.focus();
-};
 
 // Only showModal() makes a modal dialog, so a modal dialog follows its state here. Counting
 // native changes reapplies an open prop the parent kept. A non-modal dialog renders the open
