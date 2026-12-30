@@ -1,20 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { high, labels, low, text, track } from "@tests/controls/slider";
 import { createRef } from "react";
 import { expect, it, vi } from "vitest";
 
 import RangeSlider from "./RangeSlider";
-
-const labels = ["Lowest price", "Highest price"] as const;
-const low = () => screen.getByRole<HTMLInputElement>("slider", { name: "Lowest price" });
-const high = () => screen.getByRole<HTMLInputElement>("slider", { name: "Highest price" });
-const text = () => document.querySelector(".baui-slider-value")?.textContent;
-const track = () => {
-	const element = document.querySelector<HTMLElement>(".baui-slider-track");
-	if (!element) {
-		throw new Error("No track");
-	}
-	return element;
-};
 
 it("is a group of two native range inputs over the whole scale", () => {
 	const ref = createRef<HTMLFieldSetElement>();

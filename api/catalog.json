@@ -10964,7 +10964,7 @@
 		{
 			"name": "RangeSlider",
 			"runtime": true,
-			"description": "Two native range inputs on one track. They never pass each other.",
+			"description": "Two native range inputs on one track. They never pass each other. The filled part between them drags both.",
 			"usage": {
 				"use": "A lowest and a highest value to filter by, such as a price or a size.",
 				"instead": [
@@ -10974,18 +10974,19 @@
 					},
 					{
 						"name": "PeriodPicker",
-						"when": "for a stretch of time."
+						"when": "for a stretch of days."
 					}
 				],
 				"tips": [
 					"Put it into a FieldGroup, whose label names both knobs, and leave out aria-label.",
+					"Use `keepLength` to choose a part of a fixed length, such as the seconds of a song that play.",
 					"Show with `distribution` where most things are, so nobody lands on an empty list."
 				],
 				"avoid": [
 					"A scale on which nearly everything sits in the first tenth. End it earlier and write \"or more\" on the last mark."
 				]
 			},
-			"signature": "({ className, defaultValue, distribution, formatRange, formatValue: text, hideValue, labels, marks, max, min, names, onValueChange, step, value, ...props }: RangeSliderProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ className, defaultValue, distribution, formatRange, formatValue: text, hideValue, keepLength, labels, marks, max, min, names, onValueChange, step, value, ...props }: RangeSliderProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "min",
@@ -11065,7 +11066,13 @@
 					"name": "onValueChange",
 					"optional": true,
 					"type": "((value: SliderRange) => void) | undefined",
-					"description": "Receives both values, the lower one first, while people move a knob."
+					"description": "Receives both values, the lower one first, while people move a knob or the part between both."
+				},
+				{
+					"name": "keepLength",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Keeps the distance between the two values, so moving one knob carries the other along, such as for the part of a song that plays."
 				},
 				{
 					"name": "formatRange",

@@ -23,6 +23,7 @@ export const Playground = example(
 		step: 50,
 		distribution: [2, 5, 9, 14, 22, 31, 38, 33, 24, 19, 12, 8, 6, 3, 2, 1],
 		hideValue: false,
+		keepLength: false,
 		disabled: false,
 	},
 	({ lang = "en", ...props }) => {

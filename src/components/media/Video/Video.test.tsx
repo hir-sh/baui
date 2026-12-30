@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { captions, fire, handled, model, shape, videoLabels } from "@tests/media";
+import { captions, fire, handled, model, shape, videoLabels } from "@tests/controls/media";
 import { createRef } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
