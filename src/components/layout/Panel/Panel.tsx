@@ -22,6 +22,7 @@ type PanelProps = ComponentPropsWithRef<"section"> & {
  * @instead Tile for one thing with a picture.
  * @instead Metric for one number.
  * @instead Stack to group things inside a panel.
+ * @tip End the Stack in a card with its button, or with a Cluster of them. In a Grid or a Carousel the buttons of all cards then stand at the same height.
  * @tip Use `variant="hero"` once at most, for the part that should stand out from the whole page.
  * @avoid A panel in a panel. Use a Stack, or a List with `variant="divided"`.
  */

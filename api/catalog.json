@@ -9933,6 +9933,7 @@
 					}
 				],
 				"tips": [
+					"End the Stack in a card with its button, or with a Cluster of them. In a Grid or a Carousel the buttons of all cards then stand at the same height.",
 					"Use `variant=\"hero\"` once at most, for the part that should stand out from the whole page."
 				],
 				"avoid": ["A panel in a panel. Use a Stack, or a List with `variant=\"divided\"`."]
