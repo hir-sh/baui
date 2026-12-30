@@ -4,8 +4,13 @@ import { openUI } from "@e2e/ui";
 import { createElement as h, type ReactNode } from "react";
 
 import Button from "@/components/actions/Button";
+import IconButton from "@/components/actions/IconButton";
+import Menu from "@/components/actions/Menu";
+import MenuItem from "@/components/actions/MenuItem";
 import Badge from "@/components/data/Badge";
 import Input from "@/components/forms/Input";
+import Carousel from "@/components/layout/Carousel";
+import Cluster from "@/components/layout/Cluster";
 import Panel from "@/components/layout/Panel";
 import Stack from "@/components/layout/Stack";
 
@@ -101,6 +106,109 @@ test("the last button of every card in a row stands at the same height", async (
 	expect(solo.top).toBeCloseTo(team.top, 0);
 	const text = await bounds(page.getByText("Five invoices"));
 	expect(solo.top - text.bottom).toBeGreaterThan(40);
+});
+
+// The first card holds little text, the second a lot. Both end with the same buttons.
+const answers = (end: (name: string) => ReactNode) =>
+	["Ada", "Bo"].map((name, index) =>
+		h(
+			Panel,
+			{ dismiss: h(IconButton, { "aria-label": `Dismiss ${name}`, variant: "quiet" }, "×"), key: name },
+			h(Stack, null, h("p", null, "Shared clients. ".repeat(1 + 11 * index)), end(name)),
+		),
+	);
+
+test("two buttons under each card of a row stand at the same height, below a dismiss control and in a Carousel", async ({
+	colorScheme,
+	page,
+}) => {
+	const pair = (name: string) => [
+		h(Button, { key: "edit" }, `Edit ${name}`),
+		h(Button, { key: "send" }, `Send ${name}`),
+	];
+	const slides = answers((name) => h(Grid, { columns: 2 }, pair(name))).map((card) =>
+		h("li", { key: card.key }, card),
+	);
+	const button = (name: string) => bounds(page.getByRole("button", { name }));
+	await page.setViewportSize({ width: 900, height: 700 });
+	for (const row of [
+		h(
+			Grid,
+			{ columns: 2 },
+			answers((name) => h(Cluster, null, pair(name))),
+		),
+		h(Carousel, { "aria-label": "Answers" }, slides),
+	]) {
+		await openUI(page, row, colorScheme);
+		const [edit, send, other, close] = await Promise.all([
+			button("Edit Ada"),
+			button("Send Ada"),
+			button("Send Bo"),
+			button("Dismiss Ada"),
+		]);
+		expect(edit.top).toBeCloseTo(other.top, 0);
+		expect(send.top).toBeCloseTo(other.top, 0);
+		const text = await bounds(page.getByText("Shared clients. ", { exact: true }));
+		expect(edit.top - text.bottom).toBeGreaterThan(40);
+		// The text still starts in the first line, beside the dismiss control.
+		expect(text.top).toBeLessThan(close.bottom);
+	}
+});
+
+test("a card keeps its shape when its last row holds more than buttons, or a control takes a row of its own", async ({
+	colorScheme,
+	page,
+}) => {
+	const mixed = answers((name) => h(Cluster, null, h(Button, null, `Send ${name}`), h("span", null, "by 5 pm")));
+	await page.setViewportSize({ width: 900, height: 700 });
+	await openUI(page, h(Grid, { columns: 2 }, mixed), colorScheme);
+	const button = (name: string) => bounds(page.getByRole("button", { name }));
+	const near = await bounds(page.getByText("Shared clients. ", { exact: true }));
+	expect((await button("Send Ada")).top - near.bottom).toBeLessThan(40);
+	const cards = answers((name) => h(Button, null, `Send ${name}`));
+	await openUI(page, h("div", { style: { width: "22rem" } }, h(Grid, { columns: 2 }, cards)), colorScheme);
+	const [close, text, send, other] = await Promise.all([
+		button("Dismiss Ada"),
+		bounds(page.getByText("Shared clients. ", { exact: true })),
+		button("Send Ada"),
+		button("Send Bo"),
+	]);
+	// The free height of the card goes below the text, not between it and the control above it.
+	expect(text.top).toBeGreaterThan((close.top + close.bottom) / 2);
+	expect(text.top).toBeLessThan(close.bottom + 8);
+	expect(send.top).toBeCloseTo(other.top, 0);
+});
+
+test("a tip, a menu and a hidden loading label beside the buttons do not keep them from the end of a card", async ({
+	colorScheme,
+	page,
+}) => {
+	const send = (name: string) =>
+		h(Button, { key: "send", loadingLabel: "Sending", tip: "Goes out at once" }, `Send ${name}`);
+	const menu = (name: string) => h(Menu, { "aria-label": name, id: `more-${name}` }, h(MenuItem, null, "Later"));
+	await page.setViewportSize({ width: 900, height: 700 });
+	for (const end of [send, (name: string) => h(Cluster, null, send(name), menu(name))]) {
+		await openUI(page, h(Grid, { columns: 2 }, answers(end)), colorScheme);
+		const button = await bounds(page.getByRole("button", { name: "Send Ada" }));
+		expect(button.top).toBeCloseTo((await bounds(page.getByRole("button", { name: "Send Bo" }))).top, 0);
+		const text = await bounds(page.getByText("Shared clients. ", { exact: true }));
+		expect(button.top - text.bottom).toBeGreaterThan(40);
+	}
+});
+
+test("a card with a dismiss control keeps its rows as high as their content when text stands above the Stack", async ({
+	colorScheme,
+	page,
+}) => {
+	const card = h(
+		Panel,
+		{ dismiss: h(IconButton, { "aria-label": "Dismiss", variant: "quiet" }, "×") },
+		h("p", null, "Shared clients"),
+		h(Stack, null, h("p", null, "Ada"), h("p", null, "Bo"), h(Button, null, "Send")),
+	);
+	await openUI(page, h(Grid, { columns: 2 }, card), colorScheme);
+	const text = await bounds(page.getByText("Shared clients"));
+	expect((await bounds(page.getByText("Ada", { exact: true }))).top - text.bottom).toBeLessThan(32);
 });
 
 const drawing =

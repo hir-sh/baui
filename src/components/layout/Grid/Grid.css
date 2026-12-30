@@ -33,26 +33,6 @@
 		--baui-grid-most: 6;
 	}
 
-	/* Cards of one row are equally high, so the button at the end of each stands at the same height. */
-	& > :where(.baui-panel) > .baui-stack:where(:only-child:not([data-row]):has(> .baui-action:last-child)) {
-		display: flex;
-		flex-direction: column;
-		block-size: 100%;
-
-		& > :where(.baui-action:last-child) {
-			margin-block-start: auto;
-		}
-
-		/* A column stretches what a grid leaves at its own width: a badge and anything with a size of its own. */
-		&:where(:not([data-align="center"])) > :where(.baui-badge, img, svg, picture, video, canvas, iframe) {
-			align-self: start;
-		}
-
-		&:where([data-align="center"]) {
-			align-items: center;
-		}
-	}
-
 	/* A track wider than 1/(n + 1) of the row leaves room for at most n columns. */
 	&[data-min] {
 		--baui-minimum: max(min(100%, var(--baui-grid-column)), 100% / (var(--baui-grid-most) + 1) + 1px);
@@ -77,5 +57,41 @@
 
 	&[data-min="lg"] {
 		--baui-grid-column: 20rem;
+	}
+}
+
+/* Cards of one row are equally high, so the buttons at the end of each stand at the same height. */
+:is(.baui-grid, .baui-carousel-track > li) > :where(.baui-panel) {
+	/* The content of a card with a dismiss control reaches down to the end of the card. */
+	&:has(> .baui-stack:where(:first-child) + .baui-panel-dismiss:where(:last-child)) {
+		grid-template-rows: auto;
+		grid-auto-rows: 1fr;
+		align-content: stretch;
+	}
+
+	/* The end is one button, or a group of nothing but buttons. Tips, menus and hidden texts beside them take no room. */
+	&
+		> .baui-stack:where(:only-child, :first-child:has(+ .baui-panel-dismiss:last-child)):where(
+			:not([data-row]):has(
+				> .baui-action:nth-last-child(1 of :not([popover], .baui-sr)),
+				> :is(.baui-cluster, .baui-grid):last-child > .baui-action
+			)
+		):where(:not(:has(> :is(.baui-cluster, .baui-grid):last-child > :not(.baui-action, [popover], .baui-sr)))) {
+		display: flex;
+		flex-direction: column;
+		block-size: 100%;
+
+		& > :where(:nth-last-child(1 of :not([popover], .baui-sr))) {
+			margin-block-start: auto;
+		}
+
+		/* A column stretches what a grid leaves at its own width: a badge and anything with a size of its own. */
+		&:where(:not([data-align="center"])) > :where(.baui-badge, img, svg, picture, video, canvas, iframe) {
+			align-self: start;
+		}
+
+		&:where([data-align="center"]) {
+			align-items: center;
+		}
 	}
 }
