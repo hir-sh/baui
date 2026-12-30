@@ -43,7 +43,9 @@
 			overflow: auto;
 			overscroll-behavior: contain;
 			color: var(--baui-mute);
-			background: var(--baui-panel);
+
+			/* The page scrolls under it. In the dark it is a step lighter than the panels there. */
+			background: var(--baui-overlay);
 			border-radius: var(--baui-group-radius);
 			corner-shape: var(--baui-pill-shape);
 			box-shadow: var(--baui-floating-shadow);
