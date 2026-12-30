@@ -14273,7 +14273,7 @@
 				{
 					"name": "lines",
 					"optional": true,
-					"type": "2 | 1 | 3 | undefined",
+					"type": "2 | 1 | 3 | 4 | 5 | 6 | undefined",
 					"description": "Cut the text after this many lines with an ellipsis; makes it a block. Offer the full text, e.g. in a details view."
 				}
 			],
@@ -14409,7 +14409,7 @@
 					"A tone on every tile. Leave most of them white."
 				]
 			},
-			"signature": "({ children, className, description, headingLevel, href, image, imagePosition, onClick, pressed, title, tone, value, ...props }: TileProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ children, className, description, headingLevel, href, image, imageFit, imagePosition, onClick, pressed, title, tone, value, ...props }: TileProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "children",
@@ -14440,6 +14440,12 @@
 					"optional": true,
 					"type": "string | undefined",
 					"description": "Decorative picture URL. A cutout with a transparent background suits a tint."
+				},
+				{
+					"name": "imageFit",
+					"optional": true,
+					"type": "\"contain\" | \"cover\" | undefined",
+					"description": "How the picture takes its place: whole, such as a cutout, or filling it with rounded corners, such as a photo or a cover. Defaults to `contain`."
 				},
 				{
 					"name": "imagePosition",

@@ -182,9 +182,16 @@
 		color: var(--baui-tone-ink);
 	}
 
-	/* On a white tile the change sits on a tint of its own color, unless the nearest panel asks for another fill. */
+	/* On a white tile the change sits on a tint of its own color, and one with a tone on the fill of a Badge, unless the
+	   nearest panel asks for another fill. On a hero panel it has no color of its own, so it keeps the tint. */
 	&[data-tone="neutral"] [data-trend] > :where([aria-hidden="true"]) {
 		background: var(--baui-change-fill, color-mix(in srgb, currentcolor 12%, transparent));
+	}
+
+	&[data-tone="neutral"]
+		[data-trend]:where([data-tone]:not(.baui-panel[data-variant="hero"] *))
+		> :where([aria-hidden="true"]) {
+		background: var(--baui-change-fill, var(--baui-tone-surface));
 	}
 
 	/* The accent leaves no room for a color of the change. */

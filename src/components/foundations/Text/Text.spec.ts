@@ -19,14 +19,20 @@ test("separates by weight and cuts long text after the given lines", async ({ co
 		h(Text, { key: "name", weight: "strong" }, "Maya Chen"),
 		h(Text, { key: "label", size: "sm", weight: "medium" }, "Delivery note"),
 		h(Text, { key: "note", lines: 2, title: note }, note),
+		h(Text, { key: "long", lines: 5, size: "lg", title: "All" }, `${note} ${note}`),
 		h(Text, { hidden: true, key: "hidden", lines: 1 }, "Archived note"),
 	];
 	await openUI(page, h("div", { style: { display: "grid", maxWidth: "12rem" } }, texts), colorScheme);
 	await expect(page.getByText("Maya Chen")).toHaveCSS("font-weight", "620");
 	await expect(page.getByText("Delivery note")).toHaveCSS("font-weight", "560");
 	const clamped = page.getByTitle(note);
-	const lineHeight = Number.parseFloat(await clamped.evaluate((element) => getComputedStyle(element).lineHeight));
-	expect((await bounds(clamped)).height).toBeCloseTo(2 * lineHeight, 0);
+	for (const [text, lines] of [
+		[clamped, 2],
+		[page.getByTitle("All"), 5],
+	] as const) {
+		const lineHeight = Number.parseFloat(await text.evaluate((element) => getComputedStyle(element).lineHeight));
+		expect((await bounds(text)).height).toBeCloseTo(lines * lineHeight, 0);
+	}
 	expect(await clamped.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
 	await expect(clamped).toHaveText(note);
 	await expect(page.getByText("Archived note")).toBeHidden();

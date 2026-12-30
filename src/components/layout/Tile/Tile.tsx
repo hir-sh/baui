@@ -23,6 +23,8 @@ type TileProps = Omit<ComponentPropsWithRef<"section">, "title"> &
 		href?: string;
 		/** Decorative picture URL. A cutout with a transparent background suits a tint. */
 		image?: string;
+		/** How the picture takes its place: whole, such as a cutout, or filling it with rounded corners, such as a photo or a cover. Defaults to `contain`. */
+		imageFit?: "contain" | "cover";
 		/** Beside the text in the lower end corner, or below the text for a large picture in a tall tile. */
 		imagePosition?: "beside" | "below";
 		/** Level of the title in the page outline. It looks the same on every level. A button holds no heading, so there it does nothing. */
@@ -49,8 +51,8 @@ const tick = (pressed: boolean | undefined) =>
 		</span>
 	);
 
-const picture = (image: string) => (
-	<span className="baui-tile-image">
+const picture = (image: string, fit: TileProps["imageFit"]) => (
+	<span className="baui-tile-image" data-fit={fit}>
 		<img alt="" src={image} />
 	</span>
 );
@@ -77,15 +79,15 @@ const plainTitle = (title: ReactNode) => (
 	</span>
 );
 
-type Details = { [Key in "children" | "description" | "image" | "value"]: TileProps[Key] };
+type Details = { [Key in "children" | "description" | "image" | "imageFit" | "value"]: TileProps[Key] };
 
 // The spaces keep the parts of a link's or button's name apart. The grid drops them.
-const details = ({ children, description, image, value }: Details) => (
+const details = ({ children, description, image, imageFit, value }: Details) => (
 	<>
 		{" "}
 		{filled(value) && <span className="baui-tile-value">{value}</span>}{" "}
 		{filled(description) && <span className="baui-tile-description">{description}</span>}{" "}
-		{filled(image) && picture(image)}
+		{filled(image) && picture(image, imageFit)}
 		{filled(children) && <span className="baui-tile-end">{children}</span>}
 	</>
 );
@@ -109,6 +111,7 @@ const Tile = ({
 	headingLevel = 2,
 	href,
 	image,
+	imageFit,
 	imagePosition = "beside",
 	onClick,
 	pressed,
@@ -133,7 +136,7 @@ const Tile = ({
 		},
 		button ? plainTitle(title) : heading(title, headingLevel),
 		button && tick(pressed),
-		details({ children, description, image, value }),
+		details({ children, description, image, imageFit, value }),
 	);
 };
 

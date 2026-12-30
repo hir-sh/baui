@@ -18,6 +18,7 @@ export const Playground = example(
 		title: "Lune vase",
 		description: "4 left, gone by Friday",
 		image: picture("vase"),
+		imageFit: "contain",
 		imagePosition: "beside",
 		tone: "blue",
 		headingLevel: 2,
@@ -101,6 +102,30 @@ export const Below = {
 				pressed
 			/>
 			<Tile description="£80" image={picture("cushion")} imagePosition="below" title="Loft cushion" />
+		</Grid>
+	),
+};
+
+/** A photo fills its corner, or the space below the text. */
+export const Photo = {
+	render: () => (
+		<Grid minColumnWidth="sm">
+			<Tile
+				description="42 seconds"
+				href="#arrivals"
+				image="./arrivals.webp"
+				imageFit="cover"
+				title="New arrivals"
+				tone="blue"
+			/>
+			<Tile
+				description="42 seconds"
+				href="#arrivals"
+				image="./arrivals.webp"
+				imageFit="cover"
+				imagePosition="below"
+				title="New arrivals"
+			/>
 		</Grid>
 	),
 };
