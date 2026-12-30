@@ -12235,7 +12235,9 @@
 			"usage": {
 				"use": "The frame of every page, inside Theme.",
 				"instead": [],
-				"tips": [],
+				"tips": [
+					"Add interactive-widget=resizes-content to the viewport tag of an app where people type on a phone. The page then ends above the keyboard on Android, and the bars at the bottom make room for the text."
+				],
 				"avoid": []
 			},
 			"signature": "({ className, width, ...props }: ShellProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",

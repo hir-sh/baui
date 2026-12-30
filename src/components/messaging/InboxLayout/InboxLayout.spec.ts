@@ -205,7 +205,7 @@ test("the conversation stands on the page and its messages are the tiles", async
 	}
 });
 
-test("a Shell with an inbox is as high as the window, with a dock, a sidebar or neither", async ({
+test("a Shell with an inbox is as high as the window, with a dock, a sidebar, neither or an open keyboard", async ({
 	colorScheme,
 	page,
 }) => {
@@ -216,6 +216,7 @@ test("a Shell with an inbox is as high as the window, with a dock, a sidebar or 
 		h(SidebarLink, { href: "#inbox", icon: h("svg") }, "Inbox"),
 	);
 	const views = [
+		{ height: 440, width: 390, end: dock },
 		{ height: 700, width: 390, end: dock },
 		{ height: 844, width: 800, end: null },
 		{ height: 844, width: 1440, end: null },
@@ -229,11 +230,14 @@ test("a Shell with an inbox is as high as the window, with a dock, a sidebar or 
 			h(Shell, { "aria-label": "Desk", role: "group" }, support({ step: "chat" }), end),
 			colorScheme,
 		);
+		// While somebody types above an open keyboard, the dock makes room. Elsewhere this changes nothing.
+		await page.getByRole("textbox", { name: "Reply" }).fill("One more line\n".repeat(6));
 		const [shell, chat] = [
 			await bounds(page.getByRole("group", { name: "Desk" })),
 			await bounds(part(page, "chat")),
 		];
 		expect(shell.height, String(size.width)).toBeCloseTo(size.height, 0);
 		expect(chat.height, String(size.width)).toBeGreaterThan(0.8 * size.height);
+		expect((await bounds(page.getByRole("button", { name: "Send" }))).bottom).toBeLessThanOrEqual(chat.bottom);
 	}
 });

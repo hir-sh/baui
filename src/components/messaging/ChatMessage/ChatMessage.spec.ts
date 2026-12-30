@@ -164,6 +164,22 @@ test("frames a held draft with its note, text and actions in one dashed edge at 
 	expect(held.right).toBeGreaterThan(received.right);
 });
 
+test("the note of a draft taller than the log covers the text that scrolls under it", async ({ colorScheme, page }) => {
+	const text = Array.from({ length: 30 }, (_, index) => h("p", { key: index }, `Line ${String(index + 1)}`));
+	const draft = h(ChatMessage, { draft: "Suggested reply", outgoing: true }, text);
+	await openUI(page, h(ChatLog, { "aria-label": "Order", style: { maxHeight: "16rem" } }, draft), colorScheme);
+	const [log, note] = [page.getByRole("log"), page.getByText("Suggested reply")];
+	const start = await bounds(note);
+	expect(start.top).toBeGreaterThan((await bounds(page.locator(".baui-chat-content"))).top);
+	await log.evaluate((element) => {
+		element.scrollTop = 300;
+	});
+	const [area, held] = [await bounds(log), await bounds(note)];
+	expect(Math.abs(held.top - area.top)).toBeLessThanOrEqual(0.5);
+	expect(held.bottom - area.top).toBeGreaterThan(24);
+	await expect(note).toBeInViewport({ ratio: 1 });
+});
+
 test("a draft that could not be sent has an edge in the color of its error", async ({ colorScheme, page }) => {
 	const draft = h(ChatMessage, { draft: "Suggested reply", error: "Not sent", outgoing: true }, "On its way");
 	await openUI(page, h(ChatLog, { "aria-label": "Order" }, draft), colorScheme);

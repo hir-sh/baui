@@ -1,3 +1,10 @@
+/* The room at the bottom that a dock or an action bar covers. As a length it can wait before it changes. */
+@property --baui-shell-bottom {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0;
+}
+
 /* The Theme around a page fills the window. Any rule of the app wins over this one. */
 :where(.baui:has(> .baui-shell)) {
 	min-block-size: 100dvh;
@@ -108,6 +115,39 @@
 		/* Without that header the menu button stands alone, clear of the page below it. */
 		&:has(> .baui-sidebar) > .baui-sidebar:has(+ :not(header)) {
 			margin-block-end: calc(var(--baui-menu, 1) * var(--baui-gap));
+		}
+	}
+
+	/* An open keyboard leaves a phone only a short window, so while somebody types, the bars at its bottom move out of it.
+	   They return a moment after the field, or they would take the press that left it. */
+	@media (width < 39rem) and (height < 33rem) {
+		--baui-bar-return: 0s calc(3 * var(--baui-fast));
+		transition: --baui-shell-bottom var(--baui-bar-return);
+
+		& :where(.baui-navbar, .baui-action-bar) {
+			transition: translate var(--baui-bar-return);
+		}
+
+		&:has(:read-write:focus:not(:where(.baui-navbar *, .baui-action-bar *, dialog:modal *))) {
+			--baui-shell-bottom: 0px;
+			transition: none;
+
+			&
+				:where(
+					.baui-action-bar,
+					.baui-navbar:is([data-position="auto"], [data-position="auto-sidebar"], [data-position="bottom"])
+				) {
+				translate: 0 100dvh;
+				transition: none;
+			}
+		}
+
+		/* The keyboard moves on without a press, so they return at once and never cover what has focus next. */
+		&:has(:focus-visible:not(:read-write)) {
+			&,
+			& :where(.baui-navbar, .baui-action-bar) {
+				transition: none;
+			}
 		}
 	}
 

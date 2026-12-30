@@ -24,6 +24,10 @@ The components already look right: spacing, type, corners, colors, dark mode and
     );
     ```
     `mode="dark"` turns on dark mode, `dir="rtl"` mirrors the page.
+4. If people type on phones, add `interactive-widget=resizes-content` to the viewport tag, so the page ends above the keyboard:
+    ```html
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+    ```
 
 ## Start from a page, not from nothing
 

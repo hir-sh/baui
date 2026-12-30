@@ -195,10 +195,14 @@
 		flex-direction: column-reverse;
 	}
 
-	/* The note of a draft taller than the log stays in view above the text. */
+	/* The note of a draft taller than the log stays in view above the text. It reaches up over the padding of its frame,
+	   so no line shows above it or right below it. */
 	& .baui-chat-draft {
+		--baui-draft-reach: min(var(--baui-scroll-edge), var(--baui-space-16));
 		position: sticky;
-		inset-block-start: var(--baui-scroll-edge);
+		inset-block-start: calc(-1 * var(--baui-scroll-edge));
+		padding-block: var(--baui-draft-reach) var(--baui-space-6);
+		margin-block: calc(-1 * var(--baui-draft-reach)) 0;
 		background: var(--baui-tile-fill);
 	}
 }
