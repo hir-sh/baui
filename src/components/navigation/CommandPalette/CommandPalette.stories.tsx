@@ -91,8 +91,9 @@ export const Playground = example(
 		</div>
 	),
 	{
-		// Report picks in the Actions panel, or leave the palette without a listener.
+		// Report picks, searches and each opening in the Actions panel, or leave the palette without a listener.
 		onSelect: { control: "select", options: ["Action", "None"], mapping: { Action: fn(), None: undefined } },
+		onOpenChange: { control: "select", options: ["Action", "None"], mapping: { Action: fn(), None: undefined } },
 		onQueryChange: { control: "select", options: ["Action", "None"], mapping: { Action: fn(), None: undefined } },
 	},
 );

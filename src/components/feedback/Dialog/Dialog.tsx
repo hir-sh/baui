@@ -24,7 +24,7 @@ type DialogProps = Omit<ComponentPropsWithRef<"dialog">, "open"> &
 		open?: boolean | undefined;
 		/** Initial state when open is not set. */
 		defaultOpen?: boolean | undefined;
-		/** Runs when the dialog opens or closes. Closing adds a reason: "escape" for Escape, a back gesture or requestClose, "outside" for a press outside, "close" for a button, a dialog form or a script. */
+		/** Runs when the dialog opens or closes. Closing adds a reason: "escape" for Escape, a back gesture, a swipe down or requestClose, "outside" for a press outside, "close" for a button, a dialog form or a script. */
 		onOpenChange?: ((open: boolean, reason?: CloseReason) => void) | undefined;
 		/** Open and defaultOpen use showModal, which keeps focus inside and the page inert. Otherwise they render the native open attribute. */
 		modal?: boolean | undefined;
@@ -96,7 +96,8 @@ const useFrame = ({ children, id, ...parts }: FrameProps) => {
 /**
  * Give it a heading, a description, a closeLabel and a footer that stay in view while the body scrolls. Or name it
  * with aria-labelledby and include a close action. Open it with a show-modal command Button, or with modal and open
- * or defaultOpen. On a phone it comes up from the bottom.
+ * or defaultOpen. On a phone it comes up from the bottom, and people swipe it down by its header to close it. That asks
+ * onCancel first, as Escape does.
  *
  * @use A short task or a question that must be answered before going on, such as a refund or a deletion.
  * @instead Drawer for details or longer forms people read next to the page.

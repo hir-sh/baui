@@ -1,4 +1,5 @@
 import {
+	type ComponentProps,
 	type ComponentPropsWithRef,
 	type KeyboardEvent,
 	type MouseEvent,
@@ -42,6 +43,8 @@ type CommandPaletteProps = Omit<ComponentPropsWithRef<"dialog">, "children" | "o
 	shortcut?: string;
 	/** Runs when someone picks a result, after the palette closes. Call preventDefault to handle a link yourself. */
 	onSelect?: (id: string, event: MouseEvent<HTMLElement>) => void;
+	/** Runs when the palette opens or closes, for example to give the open search a step of its own in the browser history. */
+	onOpenChange?: ComponentProps<typeof Dialog>["onOpenChange"];
 	/** Runs as the search text changes, and with "" on close, for example to load results from a server. */
 	onQueryChange?: (query: string) => void;
 };

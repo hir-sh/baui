@@ -57,6 +57,53 @@
 	}
 }
 
+/*
+ * On a phone it is also the handle of the sheet, with the room above it. A short line shows that. Two fingers still zoom.
+ * It is none where the whole sheet scrolls and the header with it: on a screen this short, and below for large text.
+ */
+@media (width <= 30rem) and (height >= 20rem) and (pointer: coarse) {
+	.baui-dialog:where(:not([closedby="none"])) > .baui-dialog-header {
+		touch-action: pinch-zoom;
+
+		&::before {
+			position: absolute;
+			inset: calc(-1 * var(--baui-dialog-pad)) calc(-1 * var(--baui-dialog-pad)) 100%;
+			content: "";
+		}
+
+		&::after {
+			position: absolute;
+			inset-block-start: calc(var(--baui-space-8) - var(--baui-dialog-pad));
+			inset-inline: calc(50% - var(--baui-space-18));
+			block-size: var(--baui-space-4);
+			pointer-events: none;
+			content: "";
+			background: color-mix(in srgb, var(--baui-mute) 45%, transparent);
+			border-radius: var(--baui-pill);
+
+			@media (forced-colors: active) {
+				background: CanvasText;
+			}
+		}
+
+		/* Buttons beside the title reach into the room above it, and there they come first. */
+		& > .baui-dialog-actions {
+			position: relative;
+		}
+
+		@container (inline-size < 12rem) {
+			&:where(.baui-dialog:not([data-edge="end"], [data-edge="start"]) > *) {
+				touch-action: auto;
+
+				&::before,
+				&::after {
+					content: none;
+				}
+			}
+		}
+	}
+}
+
 .baui-dialog-description {
 	flex: 1 0 100%;
 	order: 1;

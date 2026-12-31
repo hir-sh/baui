@@ -3,6 +3,7 @@ import { brokenWords, enlarge } from "@e2e/brokenWords";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
+import type { Locator, Page } from "@playwright/test";
 import { createElement as h, type ReactElement } from "react";
 
 import Button from "@/components/actions/Button";
@@ -134,4 +135,65 @@ test("a long inbox lines up with the title of its dialog, and only the body scro
 			expect(await dialog.evaluate((element) => element.scrollHeight - element.clientHeight)).toBe(0);
 		}
 	}
+});
+
+const sheet = (closedby: string) => `import { Button, Dialog } from "./src";
+	const props = { closedby: "${closedby}", closeLabel: "Close", defaultOpen: true, heading: "Filters", modal: true };
+	render(h(Dialog, { ...props, actions: h(Button, null, "Save") }, "Sort by price"));`;
+
+const isTouched = (page: Page) => page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+
+// Playwright can only tap. The room above the title belongs to the header as well.
+const swipe = (dialog: Locator, way: number) =>
+	dialog.evaluate((panel, to) => {
+		const { top } = panel.getBoundingClientRect();
+		const target = document.elementFromPoint(100, top + 6);
+		const touch = (type: string, clientY: number) => {
+			const init = { bubbles: true, clientY, isPrimary: true, pointerType: "touch" };
+			target?.dispatchEvent(new PointerEvent(`pointer${type}`, init));
+		};
+		touch("down", 0);
+		touch("move", to);
+		const { translate } = getComputedStyle(panel);
+		touch("up", to);
+		return translate;
+	}, way);
+
+test("a swipe down by the header closes a sheet on a phone, unless only its buttons may", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	for (const [closedby, may] of [
+		["closerequest", true],
+		["none", false],
+	] as const) {
+		await mountUI(page, sheet(closedby), colorScheme);
+		const dialog = page.getByRole("dialog", { name: "Filters" });
+		await expect(dialog).toBeInViewport({ ratio: 1 });
+		const swiped = [may, await isTouched(page)].every(Boolean);
+		expect(await swipe(dialog, 28)).toBe(swiped ? "0px 20px" : "none");
+		await expect(dialog).toBeInViewport({ ratio: 1 });
+		await swipe(dialog, 208);
+		await expect(dialog).toBeVisible({ visible: !swiped });
+	}
+});
+
+test("the handle leaves the buttons beside the title free, and large text needs the header to scroll", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	await mountUI(page, sheet("closerequest"), colorScheme);
+	const dialog = page.getByRole("dialog", { name: "Filters" });
+	await expect(dialog).toBeInViewport({ ratio: 1 });
+	const pressed = await page.getByRole("button", { name: "Save" }).evaluate((button) => {
+		const { left, top, width } = button.getBoundingClientRect();
+		return document.elementFromPoint(left + width / 2, top + 3)?.closest("button")?.textContent;
+	});
+	expect(pressed).toBe("Save");
+	await enlarge(page, 390);
+	await expect(dialog.locator(".baui-dialog-header")).toHaveCSS("touch-action", "auto");
+	expect(await swipe(dialog, 400)).toBe("none");
+	await expect(dialog).toBeVisible();
 });

@@ -3357,7 +3357,7 @@
 		{
 			"name": "CloseReason",
 			"runtime": false,
-			"description": "What closed a dialog: Escape, a back gesture or requestClose, a press outside, or a button, a form or a script.",
+			"description": "What closed a dialog: Escape, a back gesture, a swipe down or requestClose, a press outside, or a button, a form or a script.",
 			"type": "\"close\" | \"outside\" | \"escape\"",
 			"properties": [],
 			"native": []
@@ -4338,6 +4338,12 @@
 					"optional": true,
 					"type": "((id: string, event: MouseEvent<HTMLElement, MouseEvent>) => void) | undefined",
 					"description": "Runs when someone picks a result, after the palette closes. Call preventDefault to handle a link yourself."
+				},
+				{
+					"name": "onOpenChange",
+					"optional": true,
+					"type": "((open: boolean, reason?: CloseReason | undefined) => void) | undefined",
+					"description": "Runs when the palette opens or closes, for example to give the open search a step of its own in the browser history."
 				},
 				{
 					"name": "onQueryChange",
@@ -6355,7 +6361,7 @@
 		{
 			"name": "Dialog",
 			"runtime": true,
-			"description": "Give it a heading, a description, a closeLabel and a footer that stay in view while the body scrolls. Or name it\nwith aria-labelledby and include a close action. Open it with a show-modal command Button, or with modal and open\nor defaultOpen. On a phone it comes up from the bottom.",
+			"description": "Give it a heading, a description, a closeLabel and a footer that stay in view while the body scrolls. Or name it\nwith aria-labelledby and include a close action. Open it with a show-modal command Button, or with modal and open\nor defaultOpen. On a phone it comes up from the bottom, and people swipe it down by its header to close it. That asks\nonCancel first, as Escape does.",
 			"usage": {
 				"use": "A short task or a question that must be answered before going on, such as a refund or a deletion.",
 				"instead": [
@@ -6428,7 +6434,7 @@
 					"name": "onOpenChange",
 					"optional": true,
 					"type": "((open: boolean, reason?: CloseReason | undefined) => void) | undefined",
-					"description": "Runs when the dialog opens or closes. Closing adds a reason: \"escape\" for Escape, a back gesture or requestClose, \"outside\" for a press outside, \"close\" for a button, a dialog form or a script."
+					"description": "Runs when the dialog opens or closes. Closing adds a reason: \"escape\" for Escape, a back gesture, a swipe down or requestClose, \"outside\" for a press outside, \"close\" for a button, a dialog form or a script."
 				},
 				{
 					"name": "modal",
@@ -6636,7 +6642,7 @@
 					"name": "onOpenChange",
 					"optional": true,
 					"type": "((open: boolean, reason?: CloseReason | undefined) => void) | undefined",
-					"description": "Runs when the dialog opens or closes. Closing adds a reason: \"escape\" for Escape, a back gesture or requestClose, \"outside\" for a press outside, \"close\" for a button, a dialog form or a script."
+					"description": "Runs when the dialog opens or closes. Closing adds a reason: \"escape\" for Escape, a back gesture, a swipe down or requestClose, \"outside\" for a press outside, \"close\" for a button, a dialog form or a script."
 				},
 				{
 					"name": "modal",
