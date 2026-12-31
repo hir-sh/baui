@@ -1,8 +1,11 @@
 import type { ComponentPropsWithRef, CSSProperties, ReactElement, ReactNode } from "react";
 
 import { classes } from "@/shared/classes";
+import { filled } from "@/shared/content";
 
 interface Trend {
+	/** Quiet text beside the change, such as "was 328", or below it where both do not fit. Screen readers skip it, so label says the same. */
+	detail?: ReactNode;
 	/** Arrow direction of the change. */
 	direction: "up" | "down" | "flat";
 	/** Spoken comparison with direction and period, such as "Up 8% from the week before". */
@@ -53,7 +56,7 @@ const fitted = (value: ReactNode): (CSSProperties & Record<"--baui-metric-length
  * @use One number people check often, with how it changed.
  * @instead DescriptionList for facts that do not change.
  * @instead Chart when the way there matters.
- * @tip Add a Sparkline as `chart` or a picture, and say what the change compares with.
+ * @tip Add a Sparkline as `chart` or a picture, and say what the change compares with. The number before fits into `trend.detail`.
  * @avoid A number nobody acts on, or more than four of them on a page.
  */
 const Metric = ({ chart, className, icon, image, label, tone, trend, value, ...props }: MetricProps) => (
@@ -74,7 +77,7 @@ const Metric = ({ chart, className, icon, image, label, tone, trend, value, ...p
 			{trend !== undefined && (
 				<dd data-tone={moods[trend.tone ?? expected[trend.direction]]} data-trend={trend.direction}>
 					<span className="baui-sr">{trend.label}</span>
-					<span aria-hidden="true">
+					<span aria-hidden="true" className="baui-metric-change">
 						<svg
 							fill="none"
 							stroke="currentColor"
@@ -87,6 +90,11 @@ const Metric = ({ chart, className, icon, image, label, tone, trend, value, ...p
 						</svg>
 						{trend.value}
 					</span>
+					{filled(trend.detail) && (
+						<span aria-hidden="true" className="baui-metric-detail">
+							{trend.detail}
+						</span>
+					)}
 				</dd>
 			)}
 			{chart && <dd className="baui-metric-chart">{chart}</dd>}

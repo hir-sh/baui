@@ -28,7 +28,7 @@ export const Playground = example("Metric", revenue, (props) => <Metric {...prop
 
 export const Translated = translated(Playground, { ...ar.metric });
 
-/** A white tile with an icon label and a change colored by its meaning. */
+/** A white tile with an icon label, a change colored by its meaning and the number before. */
 export const Neutral = {
 	render: () => (
 		<Metric
@@ -40,7 +40,7 @@ export const Neutral = {
 			}
 			label="Search visits"
 			tone="neutral"
-			trend={{ direction: "up", label: "Up 8% from last week", value: "8%" }}
+			trend={{ detail: "was 386", direction: "up", label: "Up 8% from last week, was 386", value: "8%" }}
 			value="417"
 		/>
 	),
