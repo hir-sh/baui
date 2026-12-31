@@ -35,6 +35,8 @@ type ListItemProps = Omit<ComponentPropsWithRef<"li">, "onClick" | "title"> & {
 	disabled?: boolean;
 	/** Makes the whole row a link. Keep trailing content free of controls and put them in actions. */
 	href?: string;
+	/** Keeps a short trailing part, such as one word or a number, beside the text on a phone too. Without it, that part goes under the text there, as it always does in rows under 15rem, such as on a phone with large text. */
+	keepTrailing?: boolean;
 	/** Leading IconTile, Avatar or thumbnail. Hide it from screen readers when the title says the same. */
 	media?: ReactNode;
 	/** Small line after the description, such as a date or a channel. */
@@ -112,6 +114,7 @@ const ListItem = ({
 	description,
 	disabled,
 	href,
+	keepTrailing,
 	media,
 	meta,
 	onClick,
@@ -140,6 +143,7 @@ const ListItem = ({
 			{...props}
 			className={classes("baui-list-item", className)}
 			data-disabled={flag(disabled)}
+			data-keep-trailing={flag(keepTrailing)}
 			data-selected={flag(selected)}
 			data-tone={attention}
 		>
