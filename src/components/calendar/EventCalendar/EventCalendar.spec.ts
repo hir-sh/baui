@@ -3,7 +3,7 @@ import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { openUI } from "@e2e/ui";
 import type { Locator, Page } from "@playwright/test";
-import { createElement as h } from "react";
+import { type ComponentProps, createElement as h } from "react";
 
 import EventCalendar from "./EventCalendar";
 
@@ -40,9 +40,10 @@ const texts = {
 
 const props = { categories, events, lang: "en-US", now: "2026-12-10T08:00" };
 
-const staticCalendar = () =>
+const staticCalendar = (rest: Partial<ComponentProps<typeof EventCalendar>> = {}) =>
 	h(EventCalendar, {
 		...props,
+		...rest,
 		labels: { ...texts, more: (count) => `+${String(count)} more`, events: (count) => `${String(count)} events` },
 		eventHref: (event) => `#${event.id}`,
 	});
@@ -96,6 +97,36 @@ test("a day opens its full list with a tap, click or Enter, without scripts too"
 	await checkState(page);
 	await page.keyboard.press("Escape");
 	await expect(page.getByRole("region", { name: "Thursday, December 10, 2026" })).toBeHidden();
+});
+
+test("among the dots of a phone an event that waits is a ring and a canceled one a dash, and both say so", async ({
+	colorScheme,
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 800 });
+	const items = [
+		at("latte", "Latte art", "2026-12-10T09:30"),
+		{ ...at("brew", "Cold brew", "2026-12-10T13:00"), waiting: "Needs your OK" },
+		{ ...at("tour", "Roastery tour", "2026-12-10T15:00"), canceled: "Canceled" },
+	];
+	await openUI(page, staticCalendar({ events: items }), colorScheme);
+	const dots = page.locator("td .baui-event > a");
+	const look = (dot: Locator) =>
+		dot.evaluate((node) => {
+			const [fill, edge] = [getComputedStyle(node, "::before"), getComputedStyle(node, "::after")];
+			return [fill.content, edge.content === "none" ? "none" : edge.borderTopStyle];
+		});
+	expect(await look(dots.first())).toEqual(['""', "none"]);
+	expect(await look(dots.nth(1))).toEqual(["none", "solid"]);
+	expect(await look(dots.last())).toEqual(['""', "none"]);
+	const height = (dot: Locator) => dot.evaluate((node) => parseFloat(getComputedStyle(node, "::before").height));
+	expect(await height(dots.last())).toBeLessThan((await height(dots.first())) / 2);
+	await expect(dots.nth(1)).toHaveAccessibleName(/^Cold brew.*Needs your OK$/u);
+	await expect(dots.last()).toHaveAccessibleName(/^Roastery tour.*Canceled$/u);
+	await openUI(page, staticCalendar({ defaultDate: "2026-12-10", defaultView: "day", events: items }), colorScheme);
+	const dot = page.locator(".baui-week-day:has(:checked) [data-tone]").first();
+	const same = await dot.evaluate((node) => getComputedStyle(node).backgroundColor === getComputedStyle(node).color);
+	expect(same, "On the filled day a dot has the color of its text").toBe(true);
 });
 
 test("Keyboard moves between days and opens a day in a live calendar", async ({ colorScheme, page }) => {

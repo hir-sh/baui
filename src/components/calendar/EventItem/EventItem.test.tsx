@@ -66,6 +66,61 @@ it("shows the category on a card and only the title when it is unknown", () => {
 	expect(text?.childElementCount).toBe(1);
 });
 
+it("says what an event still waits for beside its time, and marks a chip that has no room for words", () => {
+	const waiting = { ...event, waiting: "Needs your OK" };
+	const item = (time?: string) => (
+		<ul>
+			<EventItem category={category} event={waiting} label="Name" time={time} />
+		</ul>
+	);
+	const { rerender } = render(item("All day"));
+	const row = screen.getByRole("listitem");
+	expect(row).toHaveAttribute("data-waiting", "true");
+	expect(screen.getByText("Needs your OK").parentElement).toHaveTextContent(/^All dayPostNeeds your OK$/u);
+	rerender(item());
+	expect(row).toHaveAttribute("data-waiting", "true");
+	expect(screen.queryByText("Needs your OK")).not.toBeInTheDocument();
+	rerender(
+		<ul>
+			<EventItem category={undefined} event={waiting} label="Name" card />
+		</ul>,
+	);
+	expect(row.querySelector(".baui-event-text")).toHaveTextContent(/Needs your OK$/u);
+	for (const nothing of [undefined, ""]) {
+		rerender(
+			<ul>
+				<EventItem category={category} event={{ ...event, waiting: nothing }} label="Name" time="All day" />
+			</ul>,
+		);
+		expect(row).not.toHaveAttribute("data-waiting");
+		expect(row.querySelector("strong")).toBeNull();
+	}
+});
+
+it("says that an event does not take place, whatever it waited for, and keeps a chip to its title", () => {
+	const canceled = { ...event, canceled: "Skipped", waiting: "Needs your OK" };
+	const item = (time?: string) => (
+		<ul>
+			<EventItem category={category} event={canceled} label="Name" time={time} />
+		</ul>
+	);
+	const { rerender } = render(item("All day"));
+	const row = screen.getByRole("listitem");
+	expect(row).toHaveAttribute("data-canceled", "true");
+	expect(row).not.toHaveAttribute("data-waiting");
+	expect(screen.getByText("Skipped").parentElement).toHaveTextContent(/^All dayPostSkipped$/u);
+	rerender(item());
+	expect(row).toHaveAttribute("data-canceled", "true");
+	expect(screen.queryByText("Skipped")).not.toBeInTheDocument();
+	rerender(
+		<ul>
+			<EventItem category={category} event={{ ...event, canceled: "" }} label="Name" time="All day" />
+		</ul>,
+	);
+	expect(row).not.toHaveAttribute("data-canceled");
+	expect(row.querySelector("strong")).toBeNull();
+});
+
 it("hands a custom element the event, its name and its focus order", () => {
 	render(
 		<ul>

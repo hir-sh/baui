@@ -16,6 +16,7 @@ const data = {
 		at("Photos", "2026-12-10T10:00", "2026-12-10T12:30"),
 		at("Behind the counter", "2026-12-10T14:00", "2026-12-10T14:30"),
 		at("Stocktake", "2026-12-11T17:00", "2026-12-11T18:00"),
+		{ ...at("Tasting", "2026-12-12T09:00", "2026-12-12T12:00"), waiting: "Draft" },
 	],
 	lang: "en-GB",
 	now: "2026-12-10T13:15",
@@ -50,6 +51,15 @@ test("a short event keeps its title inside its box, in forced colors too", async
 	const title = short.locator(".baui-event-text");
 	expect(await title.evaluate((node) => node.clientHeight)).toBeGreaterThan(10);
 	await checkTarget(short, 24);
+});
+
+test("what an event waits for keeps a gap to the time beside it", async ({ page }) => {
+	await page.setViewportSize(wide);
+	await live(page);
+	const words = page.getByRole("button", { name: /^Tasting/u }).locator("strong");
+	const [time, state] = [await bounds(words.locator("xpath=preceding-sibling::*[last()]")), await bounds(words)];
+	expect(state.top).toBeLessThan(time.bottom);
+	expect(state.left - time.right).toBeGreaterThan(4);
 });
 
 // Browsers disagree about the comma after a British weekday.

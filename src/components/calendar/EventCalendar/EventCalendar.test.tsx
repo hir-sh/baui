@@ -28,7 +28,7 @@ const labels: Props["labels"] = {
 const events: Props["events"] = [
 	{ id: "reel", title: "Latte art", start: "2026-12-10T15:00", end: "2026-12-10T15:30", category: "reel" },
 	{ id: "launch", title: "Launch", start: "2026-12-10T09:30", end: "2026-12-10T10:00", category: "post" },
-	{ id: "week", title: "Gift week", start: "2026-12-07", end: "2026-12-11", category: "post" },
+	{ id: "week", title: "Gift week", start: "2026-12-07", end: "2026-12-11", category: "post", waiting: "Your OK" },
 	{ id: "note", title: "Shipping note", start: "2026-12-10T12:00", end: "2026-12-10T12:00", category: "post" },
 	{ id: "eve", title: "Christmas Eve", start: "2026-12-24", end: "2026-12-24", category: "post" },
 	{ id: "short", title: "Quick story", start: "2026-12-18T22:00", end: "2026-12-18T22:15", category: "reel" },
@@ -98,7 +98,7 @@ it("shows a full day's first events with an overflow control and lists them all 
 	expect(list.getByRole("heading", { hidden: true, level: 3 })).toHaveTextContent("Thursday, December 10, 2026");
 	const rows = list.getAllByRole("listitem", { hidden: true });
 	expect(rows.map(seen)).toEqual([
-		"Gift weekDec 7 – 10Post",
+		"Gift weekDec 7 – 10PostYour OK",
 		"Launch9:30 – 10:00 AMPost",
 		"Shipping note12:00 PMPost",
 		"Latte art3:00 – 3:30 PMReel",
@@ -149,9 +149,8 @@ it("renders events as links, buttons or plain text", async () => {
 	expect(screen.queryAllByRole("link")).toHaveLength(0);
 	expect(screen.queryAllByRole("button", { name: /Launch/u })).toHaveLength(0);
 	expect(screen.getAllByText("Launch", { selector: "span" })[0]?.closest("[aria-hidden]")).toBeInTheDocument();
-	const hidden = screen.getAllByText((_, node) => plain(node?.textContent ?? "") === "Gift week, Dec 7 – 10, Post", {
-		selector: ".baui-sr",
-	});
+	const week = named("Gift week, Dec 7 – 10, Post, Your OK");
+	const hidden = screen.getAllByText((_, node) => week(node?.textContent ?? ""), { selector: ".baui-sr" });
 	expect(hidden).toHaveLength(8);
 });
 

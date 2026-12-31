@@ -191,6 +191,27 @@
 				}
 			}
 		}
+
+		/* A dot is too small for dashes. An event that still waits is a ring. */
+		& .baui-event[data-waiting] {
+			--baui-event-line: solid;
+
+			& > *::before {
+				content: none;
+			}
+		}
+
+		/* One that does not take place is a dash. */
+		& .baui-event[data-canceled] > * {
+			&::before {
+				inset-block: calc(50% - 1px);
+				border-radius: 0;
+			}
+
+			&::after {
+				content: none;
+			}
+		}
 	}
 
 	/* Chips turn into dots, so the whole cell becomes the day's target. */

@@ -10,6 +10,14 @@
 		margin: 0;
 		font-variant-numeric: tabular-nums;
 	}
+
+	/* The title of a week is longer than that of a day. On a phone it has a line of its own, so the switch stays under
+	   the finger when the view changes. */
+	@media (width < 39rem) {
+		&:has(> .baui-segmented) > .baui-heading {
+			flex-basis: 100%;
+		}
+	}
 }
 
 /* The arrows wrap as a pair below the today button. */

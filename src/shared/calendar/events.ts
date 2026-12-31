@@ -48,6 +48,10 @@ export const eventTime = <E extends Timed>(item: Placed<E>, lang: string, allDay
 	return item.end - item.start > 1 ? time.formatRange(item.start, item.end) : time.format(item.start);
 };
 
+/** The words for what became of an event. One that does not take place waits for nobody. */
+export const stateOf = ({ canceled, waiting }: { canceled?: string | undefined; waiting?: string | undefined }) =>
+	[canceled, waiting].find(Boolean);
+
 /** Accessible name parts joined with the locale's list punctuation. */
 export const joinLabel = (lang: string, parts: readonly string[]) =>
 	new Intl.ListFormat(lang, { type: "unit", style: "short" }).format(parts.filter(Boolean));

@@ -59,11 +59,11 @@
 	border-radius: var(--baui-day-radius);
 	corner-shape: var(--baui-card-shape);
 
-	/* The radio covers its day, so taps, clicks and hover reach it directly. */
+	/* The radio covers its day and half of the smallest gap on both sides, so taps, clicks and hover reach it directly. */
 	& input {
 		position: absolute;
-		inset: 0;
-		inline-size: 100%;
+		inset: 0 calc(-1 * var(--baui-space-2));
+		inline-size: calc(100% + 2 * var(--baui-space-2));
 		block-size: 100%;
 		margin: 0;
 		appearance: none;
@@ -103,7 +103,7 @@
 
 		& > :last-child > span {
 			inline-size: var(--baui-week-dot);
-			background: currentcolor;
+			background: var(--baui-tone-solid, currentcolor);
 			border-radius: 50%;
 		}
 	}
@@ -141,6 +141,10 @@
 
 		& > span > :first-child {
 			color: inherit;
+		}
+
+		& > span > :where(:last-child) > span {
+			background: currentcolor;
 		}
 
 		@media (hover: hover) {

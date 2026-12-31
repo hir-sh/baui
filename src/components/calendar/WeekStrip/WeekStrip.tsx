@@ -7,7 +7,7 @@ import { addDays, dateFormat, dayOf, deviceTime, startOfWeek, wallClock } from "
 import { eventsOn, joinLabel, placeEvents } from "@/shared/calendar/events";
 import { classes } from "@/shared/classes";
 import { forgetMove } from "@/shared/rove";
-import type { CalendarEvent, EventCalendarLabels } from "@/types/calendar";
+import type { CalendarCategory, CalendarEvent, EventCalendarLabels } from "@/types/calendar";
 
 import { useWeekKeys } from "./useWeekKeys";
 
@@ -23,6 +23,8 @@ type WeekStripProps = Omit<ComponentPropsWithRef<"fieldset">, "children" | "defa
 	};
 	/** Events that mark their days with up to three dots. Malformed dates throw a RangeError. */
 	events?: readonly CalendarEvent[];
+	/** Kinds of the events. With them each dot has the color of its event. */
+	categories?: readonly CalendarCategory[];
 	/** Selected ISO date, such as 2026-12-10. The strip shows its week. */
 	date?: string;
 	/** Initial date when date is not controlled. Defaults to today. */
@@ -35,7 +37,9 @@ type WeekStripProps = Omit<ComponentPropsWithRef<"fieldset">, "children" | "defa
 	weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
 };
 
-const none: readonly CalendarEvent[] = [];
+const none = [] as const;
+
+type Tone = CalendarCategory["tone"] | undefined;
 
 const names = (lang: string) => ({
 	full: dateFormat(lang, { dateStyle: "full" }),
@@ -45,7 +49,8 @@ const names = (lang: string) => ({
 
 interface DayProps {
 	day: string;
-	count: number;
+	/** One tone for each of its events. */
+	dots: readonly Tone[];
 	format: ReturnType<typeof names>;
 	group: string;
 	/** Place in the week. Inputs keep it across weeks, so focus survives a week change. */
@@ -59,7 +64,7 @@ interface DayProps {
 	onSelect: (day: string) => void;
 }
 
-const weekDay = ({ count, day, format, group, index, label, onKey, onSelect, ref, selected, today }: DayProps) => {
+const weekDay = ({ day, dots, format, group, index, label, onKey, onSelect, ref, selected, today }: DayProps) => {
 	const time = wallClock(day);
 	return (
 		<label key={index} className="baui-week-day">
@@ -83,8 +88,8 @@ const weekDay = ({ count, day, format, group, index, label, onKey, onSelect, ref
 				<span>{format.weekday.format(time)}</span>
 				<span>{format.day.format(time)}</span>
 				<span>
-					{Array.from({ length: Math.min(count, 3) }, (_, dot) => (
-						<span key={dot} />
+					{Array.from({ length: Math.min(dots.length, 3) }, (_, dot) => (
+						<span key={dot} data-tone={dots[dot]} />
 					))}
 				</span>
 			</span>
@@ -131,9 +136,11 @@ const weekButtons = ({ labels: { nextWeek, previousWeek }, onStep, reached }: St
  * @use The days of one week to choose from, above a day's appointments.
  * @instead EventCalendar for a month.
  * @instead Calendar for any date.
+ * @tip Pass `categories` where people see what the colors mean, such as above a list that names the kinds.
  * @avoid Choosing a day months ahead with it. People would go through every week.
  */
 const WeekStrip = ({
+	categories = none,
 	className,
 	date,
 	defaultDate,
@@ -153,6 +160,7 @@ const WeekStrip = ({
 	const [reached, setReached] = useState<string>();
 	const { dayRef, onKey } = useWeekKeys({ select, selected, weekStartsOn });
 	const placed = placeEvents(events);
+	const tones = new Map(categories.map(({ id, tone }) => [id, tone]));
 	const format = names(lang);
 	const first = startOfWeek(selected, weekStartsOn);
 	return (
@@ -160,14 +168,14 @@ const WeekStrip = ({
 			<div className="baui-week-days">
 				{Array.from({ length: 7 }, (_, index) => {
 					const day = addDays(first, index);
-					const count = eventsOn(placed, day).length;
+					const dots = eventsOn(placed, day).map(({ event }) => tones.get(event.category));
 					return weekDay({
-						count,
 						day,
+						dots,
 						format,
 						group: groupId,
 						index,
-						label: joinLabel(lang, [format.full.format(wallClock(day)), labels.events(count)]),
+						label: joinLabel(lang, [format.full.format(wallClock(day)), labels.events(dots.length)]),
 						onKey,
 						onSelect: select,
 						ref: day === selected ? dayRef : undefined,

@@ -1,4 +1,6 @@
 .baui-event {
+	--baui-event-line: dashed;
+	--baui-event-edge: var(--baui-space-2) var(--baui-event-line) var(--baui-tone-solid, var(--baui-mute));
 	min-inline-size: 0;
 
 	& > * {
@@ -72,6 +74,29 @@
 		border-radius: var(--baui-surface-radius);
 	}
 
+	/* What does not take place is still there to read, without the fill of its kind. */
+	&[data-canceled] {
+		--baui-event-edge: 1px solid var(--baui-line);
+		--baui-tone-surface: transparent;
+
+		& [dir="auto"] {
+			color: var(--baui-mute);
+			text-decoration: line-through;
+		}
+	}
+
+	/* An event that still waits has the edge of a draft in a Chat. It is drawn over the event, which stays as large as those
+	   beside it. */
+	&:is([data-waiting], [data-canceled]):where(:not([data-variant="row"])) > *::after {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		content: "";
+		border: var(--baui-event-edge);
+		border-radius: inherit;
+		corner-shape: inherit;
+	}
+
 	@media (hover: hover) {
 		&:is([data-variant="chip"], [data-variant="card"]) > :is(a, button):hover {
 			background: color-mix(in srgb, var(--baui-tone-surface, var(--baui-soft)), var(--baui-ink) 9%);
@@ -93,6 +118,11 @@
 	background: var(--baui-tone-surface, var(--baui-soft));
 	border-radius: var(--baui-event-radius);
 	corner-shape: var(--baui-card-shape);
+
+	/* A row has no edge of its own, so there the mark has it. */
+	:where([data-variant="row"]:is([data-waiting], [data-canceled])) & {
+		border: var(--baui-event-edge);
+	}
 
 	& .baui-icon {
 		inline-size: var(--baui-space-16);
@@ -124,6 +154,11 @@
 		font-weight: var(--baui-weight-450);
 		font-variant-numeric: tabular-nums;
 		color: var(--baui-mute);
+
+		& > strong {
+			font-weight: var(--baui-weight-620);
+			color: var(--baui-ink);
+		}
 
 		& > * + *::before {
 			display: inline-block;

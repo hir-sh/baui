@@ -30,6 +30,10 @@ export interface CalendarEvent {
 	allDay?: boolean;
 	/** id of one of the calendar's categories. Unknown ids show without tone or icon and cannot be hidden. */
 	category: string;
+	/** What an event still waits for, such as "Needs your OK". It gets a dashed edge, and its accessible name says the words. They also stand beside its time, except in the chips of a month, and in a week on short events and events of the whole day. */
+	waiting?: string | undefined;
+	/** Why an event does not take place, such as "Skipped" or "Canceled". Its title is struck through and it loses its fill, and the words stand where those of `waiting` would. */
+	canceled?: string | undefined;
 }
 
 /** Period the calendar shows: a month grid, a week by the hour, or one day as a timeline under a week strip. */
