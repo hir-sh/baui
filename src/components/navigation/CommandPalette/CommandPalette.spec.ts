@@ -205,3 +205,23 @@ test("a dialog that closes inside the palette keeps the palette open and its sea
 	await page.keyboard.press("ControlOrMeta+k");
 	await expect(field).toHaveValue("");
 });
+
+test("the app hears when the palette opens and what closes it", async ({ colorScheme, page }) => {
+	await mountUI(
+		page,
+		`import { CommandPalette } from "./src";
+		const onOpenChange = (...change) => { document.title = change.join(" "); };
+		render(h(CommandPalette, { ...${JSON.stringify(palette)}, onOpenChange, shortcut: "k" }));`,
+		colorScheme,
+	);
+	for (const [name, reason] of [
+		["Close", "close"],
+		["Search", "escape"],
+	] as const) {
+		await page.keyboard.press("ControlOrMeta+k");
+		await expect(page).toHaveTitle("true");
+		await page.getByRole("dialog").getByLabel(name, { exact: true }).last().focus();
+		await page.keyboard.press(reason === "close" ? "Enter" : "Escape");
+		await expect(page).toHaveTitle(`false ${reason}`);
+	}
+});
