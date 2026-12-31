@@ -9344,7 +9344,9 @@
 						"when": "when the way there matters."
 					}
 				],
-				"tips": ["Add a Sparkline as `chart` or a picture, and say what the change compares with."],
+				"tips": [
+					"Add a Sparkline as `chart` or a picture, and say what the change compares with. The number before fits into `trend.detail`."
+				],
 				"avoid": ["A number nobody acts on, or more than four of them on a page."]
 			},
 			"signature": "({ chart, className, icon, image, label, tone, trend, value, ...props }: MetricProps) => Element",
@@ -9385,6 +9387,12 @@
 					"type": "Trend | undefined",
 					"description": "Change against an earlier period.",
 					"fields": [
+						{
+							"name": "detail",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "Quiet text beside the change, such as \"was 328\", or below it where both do not fit. Screen readers skip it, so label says the same."
+						},
 						{
 							"name": "direction",
 							"optional": false,

@@ -1,6 +1,7 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, inline, textBounds } from "@e2e/bounds";
 import { checkTarget } from "@e2e/checks";
 import { checkState, expect, test } from "@e2e/fixture";
+import { readable } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
@@ -109,4 +110,25 @@ test("in a narrow column of a large screen the next tile follows at the distance
 	expect(second.left - first.right).toBeCloseTo(24, 0);
 	const list = await bounds(page.locator(".baui-metrics"));
 	expect(list.right - second.left, "The next tile peeks in").toBeCloseTo(18, 0);
+});
+
+test("the number before stands beside the change, below it in a narrow tile, and stays readable", async ({
+	colorScheme,
+	page,
+}) => {
+	const trend = { detail: "was 1,716", direction: "down", label: "Down 10%, was 1,716", value: "10%" } as const;
+	const tile = (tone: "mint" | "neutral", inlineSize: string) =>
+		h(Metric, { key: tone + inlineSize, label: "Clicks", style: { inlineSize }, tone, trend, value: "1,542" });
+	const tiles = ["17rem", "11rem"].flatMap((size) => [tile("mint", size), tile("neutral", size)]);
+	const [changes, details] = [page.getByText("10%", { exact: true }), page.getByText("was 1,716", { exact: true })];
+	for (const dir of ["ltr", "rtl"]) {
+		await openUI(page, h("div", { dir }, tiles), colorScheme);
+		for (const [index, wide] of [true, true, false, false].entries()) {
+			const [change, detail] = [await bounds(changes.nth(index)), await textBounds(details.nth(index))];
+			expect(detail.top < change.bottom, `Beside the change in tile ${String(index)}, ${dir}`).toBe(wide);
+			const [from, to] = [inline(change, dir), inline(detail, dir)];
+			expect(to.start, dir).toBeGreaterThanOrEqual(wide ? from.end : from.start);
+			expect(await readable(details.nth(index))).toBeGreaterThanOrEqual(4.5);
+		}
+	}
 });

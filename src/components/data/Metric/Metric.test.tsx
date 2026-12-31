@@ -31,6 +31,24 @@ it("pairs a formatted value with its term and a single spoken comparison", () =>
 	expect(screen.getByRole("presentation")).toHaveAttribute("src", "rate.webp");
 });
 
+const reactions = (detail: string | undefined) => {
+	const trend = { detail, direction: "down", label: "Down 24%, was 328", value: "24%" } as const;
+	return render(<Metric label="Reactions" trend={trend} value="248" />);
+};
+
+it("shows the number before beside the change and leaves it out of what is read aloud", () => {
+	reactions("was 328");
+	expect(screen.getByText("was 328")).toHaveAttribute("aria-hidden", "true");
+	expect(screen.getByText("24%")).toHaveAttribute("aria-hidden", "true");
+	expect(screen.getByText("Down 24%, was 328")).toHaveClass("baui-sr");
+});
+
+it.each([undefined, ""])("shows the change alone when the detail is %j", (detail) => {
+	const { container } = reactions(detail);
+	expect(screen.getByText("24%")).toBeVisible();
+	expect(container.querySelector(".baui-metric-detail")).toBeNull();
+});
+
 it("displays a zero without inventing a trend or loading an illustration", () => {
 	render(<Metric label="Returns" value={0} />);
 	expect(screen.getByRole("definition")).toHaveTextContent("0");

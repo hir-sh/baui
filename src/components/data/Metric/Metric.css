@@ -159,7 +159,26 @@
 		margin-inline-end: var(--baui-art-size);
 	}
 
-	& [data-trend] > [aria-hidden="true"] {
+	/* The comparison stands beside the change, and below it in a narrow tile, so tiles side by side look alike however long
+	   their numbers are. It is quiet, but almost ink, as on a tinted panel. */
+	& [data-trend]:has(> .baui-metric-detail) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--baui-space-4) var(--baui-space-8);
+		align-content: start;
+		align-items: center;
+	}
+
+	& .baui-metric-detail {
+		font-weight: var(--baui-weight-450);
+		color: color-mix(in srgb, var(--baui-mute-plain) 45%, var(--baui-ink));
+
+		@container (width < 10rem) {
+			flex-basis: 100%;
+		}
+	}
+
+	& .baui-metric-change {
 		display: flex;
 		gap: var(--baui-metric-delta-gap);
 		align-items: center;
@@ -184,13 +203,13 @@
 
 	/* On a white tile the change sits on a tint of its own color, and one with a tone on the fill of a Badge, unless the
 	   nearest panel asks for another fill. On a hero panel it has no color of its own, so it keeps the tint. */
-	&[data-tone="neutral"] [data-trend] > :where([aria-hidden="true"]) {
+	&[data-tone="neutral"] [data-trend] > :where(.baui-metric-change) {
 		background: var(--baui-change-fill, color-mix(in srgb, currentcolor 12%, transparent));
 	}
 
 	&[data-tone="neutral"]
 		[data-trend]:where([data-tone]:not(.baui-panel[data-variant="hero"] *))
-		> :where([aria-hidden="true"]) {
+		> :where(.baui-metric-change) {
 		background: var(--baui-change-fill, var(--baui-tone-surface));
 	}
 
