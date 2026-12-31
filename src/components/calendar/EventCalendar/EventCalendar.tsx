@@ -9,7 +9,7 @@ import WeekGrid from "@/components/calendar/WeekGrid";
 import WeekStrip from "@/components/calendar/WeekStrip";
 import Panel from "@/components/layout/Panel";
 import { addDays, addMonths, dateFormat, startOfWeek } from "@/shared/calendar/dates";
-import { eventsOn, eventTime, joinLabel, type Placed } from "@/shared/calendar/events";
+import { eventsOn, eventTime, joinLabel, type Placed, stateOf } from "@/shared/calendar/events";
 import { classes } from "@/shared/classes";
 import type { CalendarEvent, CalendarView, EventActions } from "@/types/calendar";
 
@@ -32,7 +32,7 @@ const renderer = ({ categories, labels, lang, ...actions }: Renderer) => {
 				card={variant === "card" || variant === "hour"}
 				category={category}
 				event={entry.event}
-				label={joinLabel(lang, [entry.event.title, time, category?.label ?? ""])}
+				label={joinLabel(lang, [entry.event.title, time, category?.label ?? "", stateOf(entry.event) ?? ""])}
 				style={style}
 				tabIndex={variant === "chip" ? -1 : undefined}
 				time={variant === "row" || variant === "hour" ? time : undefined}
@@ -42,19 +42,32 @@ const renderer = ({ categories, labels, lang, ...actions }: Renderer) => {
 };
 
 type Shown = ReturnType<typeof useCalendar> &
-	Pick<EventCalendarProps, "labels" | "lang"> & {
+	Pick<EventCalendarProps, "categories" | "labels" | "lang"> & {
 		item: ReturnType<typeof renderer>;
 		/** Heading level of a day. */
 		level: 2 | 3 | 4;
 		titleId: string;
 	};
 
-const dayView = ({ current, grid, item, labels, lang, placed, select, selected, titleId, today, visible }: Shown) => (
+const dayView = ({
+	categories,
+	current,
+	grid,
+	item,
+	labels,
+	lang,
+	placed,
+	select,
+	selected,
+	today,
+	...props
+}: Shown) => (
 	<>
 		<WeekStrip
-			aria-labelledby={titleId}
+			aria-labelledby={props.titleId}
+			categories={categories}
 			date={selected}
-			events={visible}
+			events={props.visible}
 			labels={labels}
 			lang={lang}
 			now={current}
@@ -197,7 +210,7 @@ const EventCalendar = ({
 				{actions}
 			</CalendarToolbar>
 			<CategoryFilter categories={categories} hidden={hidden} label={labels.categories} onChange={hide} />
-			{view.show({ ...calendar, item, labels, lang, level: levels[headingLevel], titleId })}
+			{view.show({ ...calendar, categories, item, labels, lang, level: levels[headingLevel], titleId })}
 		</Panel>
 	);
 };

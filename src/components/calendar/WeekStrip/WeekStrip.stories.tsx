@@ -1,4 +1,4 @@
-import { arabicLabels, calendarLabels, events, logged } from "@stories/calendar";
+import { arabicLabels, calendarLabels, categories, events, logged } from "@stories/calendar";
 import { example, translated } from "@stories/example";
 import { fn } from "storybook/test";
 
@@ -17,6 +17,7 @@ export default { title: "Calendar/WeekStrip", component: WeekStrip };
 export const Playground = example(
 	"WeekStrip",
 	{
+		categories,
 		events,
 		labels,
 		lang: "en-GB",

@@ -166,12 +166,12 @@
 
 		& .baui-event-text,
 		& .baui-event-text > * {
-			gap: 0;
+			gap: 0 var(--baui-space-6);
 			font-size: inherit;
 		}
 
 		& .baui-event-mark,
-		& .baui-event-text > * > * + * {
+		& .baui-event-text > * > * + :not(strong) {
 			display: none;
 		}
 

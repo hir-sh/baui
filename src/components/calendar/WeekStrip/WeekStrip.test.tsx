@@ -64,6 +64,28 @@ it("names each day with its date and number of events and marks today and the se
 	expect(new Set(radios.map((radio) => radio.getAttribute("name"))).size).toBe(1);
 });
 
+it("gives each dot the tone of its event once it knows the categories", () => {
+	const categories = [
+		{ id: "campaign", label: "Campaign", tone: "yellow" },
+		{ id: "reel", label: "Reel", tone: "lavender" },
+	] as const;
+	render(
+		<WeekStrip
+			aria-label="Week"
+			categories={categories}
+			date="2026-12-09"
+			events={events}
+			labels={labels}
+			lang="en-GB"
+		/>,
+	);
+	const marks = day("Thursday, 10 December 2026").parentElement?.querySelectorAll(
+		"[aria-hidden] > :last-child > span",
+	);
+	const tones = Array.from(marks ?? [], (mark) => mark.getAttribute("data-tone"));
+	expect(tones).toEqual(["yellow", "lavender", null]);
+});
+
 it("selects a tapped day and follows the controlled date", async () => {
 	const user = userEvent.setup();
 	const change = vi.fn();

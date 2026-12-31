@@ -1549,6 +1549,18 @@
 					"optional": false,
 					"type": "string",
 					"description": "id of one of the calendar's categories. Unknown ids show without tone or icon and cannot be hidden."
+				},
+				{
+					"name": "waiting",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "What an event still waits for, such as \"Needs your OK\". It gets a dashed edge, and its accessible name says the words. They also stand beside its time, except in the chips of a month, and in a week on short events and events of the whole day."
+				},
+				{
+					"name": "canceled",
+					"optional": true,
+					"type": "string | undefined",
+					"description": "Why an event does not take place, such as \"Skipped\" or \"Canceled\". Its title is struck through and it loses its fill, and the words stand where those of `waiting` would."
 				}
 			],
 			"native": []
@@ -6809,6 +6821,18 @@
 							"optional": false,
 							"type": "string",
 							"description": "id of one of the calendar's categories. Unknown ids show without tone or icon and cannot be hidden."
+						},
+						{
+							"name": "waiting",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "What an event still waits for, such as \"Needs your OK\". It gets a dashed edge, and its accessible name says the words. They also stand beside its time, except in the chips of a month, and in a week on short events and events of the whole day."
+						},
+						{
+							"name": "canceled",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "Why an event does not take place, such as \"Skipped\" or \"Canceled\". Its title is struck through and it loses its fill, and the words stand where those of `waiting` would."
 						}
 					]
 				},
@@ -16679,10 +16703,12 @@
 						"when": "for any date."
 					}
 				],
-				"tips": [],
+				"tips": [
+					"Pass `categories` where people see what the colors mean, such as above a list that names the kinds."
+				],
 				"avoid": ["Choosing a day months ahead with it. People would go through every week."]
 			},
-			"signature": "({ className, date, defaultDate, events, labels, lang, now, onDateChange, weekStartsOn, ...props }: WeekStripProps) => Element",
+			"signature": "({ categories, className, date, defaultDate, events, labels, lang, now, onDateChange, weekStartsOn, ...props }: WeekStripProps) => Element",
 			"properties": [
 				{
 					"name": "lang",
@@ -16757,6 +16783,50 @@
 							"optional": false,
 							"type": "string",
 							"description": "id of one of the calendar's categories. Unknown ids show without tone or icon and cannot be hidden."
+						},
+						{
+							"name": "waiting",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "What an event still waits for, such as \"Needs your OK\". It gets a dashed edge, and its accessible name says the words. They also stand beside its time, except in the chips of a month, and in a week on short events and events of the whole day."
+						},
+						{
+							"name": "canceled",
+							"optional": true,
+							"type": "string | undefined",
+							"description": "Why an event does not take place, such as \"Skipped\" or \"Canceled\". Its title is struck through and it loses its fill, and the words stand where those of `waiting` would."
+						}
+					]
+				},
+				{
+					"name": "categories",
+					"optional": true,
+					"type": "readonly CalendarCategory[] | undefined",
+					"description": "Kinds of the events. With them each dot has the color of its event.",
+					"fields": [
+						{
+							"name": "id",
+							"optional": false,
+							"type": "string",
+							"description": "Stable key that events reference in their category field."
+						},
+						{
+							"name": "label",
+							"optional": false,
+							"type": "string",
+							"description": "Visible legend text, also part of each event's accessible name."
+						},
+						{
+							"name": "tone",
+							"optional": false,
+							"type": "CalendarTone",
+							"description": "Fill that marks the category's events. The label and icon carry the same meaning."
+						},
+						{
+							"name": "icon",
+							"optional": true,
+							"type": "ReactNode",
+							"description": "Decorative line icon at 16 px, shown in the legend and lists."
 						}
 					]
 				},

@@ -58,6 +58,12 @@ test("days fit phones, mark today and the selection and select natively", async 
 		for (const name of [/^Monday/u, /^Thursday/u, /^Sunday/u]) {
 			await checkTarget(day(name), 36);
 		}
+		// Half of the gap on both sides belongs to the day as well, counted from inside the border that forced colors draw.
+		const friday = target.getByRole("radio", { name: /^Fri/u });
+		const [radio, box] = await Promise.all([bounds(friday), bounds(day(/^Fri/u))]);
+		const edge = await day(/^Fri/u).evaluate((node) => node.clientLeft);
+		expect(radio.left).toBeCloseTo(box.left + edge - 2, 1);
+		expect(radio.right).toBeCloseTo(box.right - edge + 2, 1);
 		// At normal text size a week fits on one row, even at 320 px.
 		expect(await target.locator(".baui-week-days").evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
 		await expect(day(/^Thursday/u).locator("[aria-hidden] > :last-child > span")).toHaveCount(3);

@@ -60,8 +60,8 @@ export const events = [
 	{ id: "latte", title: "Latte art in 30 seconds", ...at(9, "12:00"), category: "reel" },
 	{ id: "farmers", title: "Meet the farmers of Huila", ...at(10, "09:30"), category: "post" },
 	{ id: "report", title: "Weekly report", ...at(10, "13:00", 1), category: "agent" },
-	{ id: "wrap", title: "Gift wrapping station", ...at(10, "15:00"), category: "story" },
-	{ id: "sweater", title: "Ugly sweater giveaway", ...at(10, "17:00"), category: "reel" },
+	{ id: "wrap", title: "Gift wrapping station", ...at(10, "15:00"), category: "story", canceled: "Canceled" },
+	{ id: "sweater", title: "Ugly sweater giveaway", ...at(10, "17:00"), category: "reel", waiting: "Needs your OK" },
 	{ id: "advent", title: "Advent calendar, day 12", ...at(12, "11:30"), category: "post" },
 	{ id: "gifts", title: "Last-minute gifts week", start: "2026-12-14", end: "2026-12-21", category: "campaign" },
 	{ id: "sync", title: "Inventory sync", ...at(15, "08:00", 1), category: "agent" },
@@ -132,7 +132,12 @@ const arabicTitles: Record<string, string> = {
 	brewing: "الدليل الكامل لتحضير قهوة أفضل في المنزل هذا الشتاء من درجة الطحن إلى الماء",
 };
 
-export const arabicEvents = events.map((event) => ({ ...event, title: arabicTitles[event.id] ?? event.title }));
+export const arabicEvents = events.map((event) => ({
+	...event,
+	title: arabicTitles[event.id] ?? event.title,
+	...("waiting" in event && { waiting: "بانتظار موافقتك" }),
+	...("canceled" in event && { canceled: "ملغى" }),
+}));
 
 export const arabicLabels = {
 	previous: "الشهر السابق",
