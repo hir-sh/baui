@@ -17,6 +17,11 @@
 		margin-inline-end: calc(-1 * var(--baui-space-8));
 	}
 
+	/* Before another control it is not the end of the row, and its target must not reach into the next one. */
+	&[data-to="details"]:not(:last-child) {
+		margin-inline-end: 0;
+	}
+
 	& > .baui-chevron {
 		rotate: 90deg;
 

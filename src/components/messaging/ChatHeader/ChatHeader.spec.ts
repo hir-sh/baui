@@ -3,6 +3,7 @@ import { expect, test } from "@e2e/fixture";
 import { openUI } from "@e2e/ui";
 import { createElement as h } from "react";
 
+import IconButton from "@/components/actions/IconButton";
 import Badge from "@/components/data/Badge";
 import Avatar from "@/components/media/Avatar";
 import Chat from "@/components/messaging/Chat";
@@ -89,5 +90,32 @@ test("the way back, the name and a link to the details share one row on a phone"
 			expect(link.top).toBeLessThan(name.bottom);
 			expect(link.bottom).toBeGreaterThan(name.top);
 		}
+	}
+});
+
+test("a link to the details keeps clear of the button after it", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	const details = { href: "#details", to: "details" } as const;
+	const header = (dir: "ltr" | "rtl") =>
+		h(
+			Chat,
+			{ "aria-labelledby": dir, dir },
+			h(
+				ChatHeader,
+				{ name: `Ada ${dir}`, nameId: dir },
+				h(InboxStepLink, { ...details, "aria-label": `About Ada ${dir}` }, "i"),
+				h(InboxStepLink, details, `Orders ${dir}`),
+				h(IconButton, { "aria-label": `Done ${dir}`, variant: "secondary" }, "x"),
+			),
+		);
+	await openUI(page, h("div", null, header("ltr"), header("rtl")), colorScheme);
+	for (const dir of ["ltr", "rtl"]) {
+		const [about, orders, done] = await Promise.all([
+			bounds(page.getByRole("link", { name: `About Ada ${dir}` })),
+			bounds(page.getByRole("link", { name: `Orders ${dir}` })),
+			bounds(page.getByRole("button", { name: `Done ${dir}` })),
+		]);
+		expect(inline(orders, dir).start - inline(about, dir).end).toBeGreaterThanOrEqual(6);
+		expect(inline(done, dir).start - inline(orders, dir).end).toBeGreaterThanOrEqual(6);
 	}
 });
