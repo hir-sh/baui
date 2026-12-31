@@ -1,4 +1,4 @@
-import { bounds } from "@e2e/bounds";
+import { bounds, settle } from "@e2e/bounds";
 import { checkTarget } from "@e2e/checks";
 import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
@@ -6,9 +6,12 @@ import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
 import { createElement as h } from "react";
 
+import Button from "@/components/actions/Button";
+import Panel from "@/components/layout/Panel";
 import ChatComposer from "@/components/messaging/ChatComposer";
 import ChatLog from "@/components/messaging/ChatLog";
 import ChatMessage from "@/components/messaging/ChatMessage";
+import InboxLayout from "@/components/messaging/InboxLayout";
 
 import Chat from "./Chat";
 
@@ -66,6 +69,24 @@ test("received and sent messages stand out from the page and from the panel of a
 	await expect(page.getByRole("article")).toHaveCount(4);
 	await checkFills(page, "On the page", "body");
 	await checkFills(page, "In a chat", ".baui-chat");
+});
+
+test("a secondary button has a fill of its own on a draft wherever it stands", async ({ colorScheme, page }) => {
+	const change = h(Button, { variant: "secondary" }, "Change");
+	const draft = h(ChatMessage, { actions: change, draft: "Waiting for your OK", outgoing: true }, "On its way");
+	const log = h(ChatLog, { "aria-label": "Order" }, draft);
+	const inbox = h(InboxLayout, { list: null, step: "chat" }, h(Chat, { "aria-label": "Order" }, log));
+	for (const place of [log, h(Panel, null, log), h(Panel, { tone: "blue" }, log), inbox]) {
+		await openUI(page, place, colorScheme);
+		const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+		const parts = page.locator(".baui-chat-content, .baui-chat-actions > button");
+		const fills = () =>
+			parts.evaluateAll((all) => new Set(all.map((one) => getComputedStyle(one).backgroundColor)).size);
+		expect(await fills()).toBeGreaterThanOrEqual(forced ? 1 : 2);
+		await page.getByRole("button", { name: "Change" }).hover();
+		await settle(page);
+		expect(await fills()).toBeGreaterThanOrEqual(forced ? 1 : 2);
+	}
 });
 
 test("a draft taller than the log opens at its start, and its note stays in view", async ({ colorScheme, page }) => {
