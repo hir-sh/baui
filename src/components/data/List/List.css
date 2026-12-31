@@ -1,6 +1,20 @@
+/* Among pictures a smaller mark takes their width and starts where they do, so the texts of the rows start on one line.
+   A row with a tone is the exception. Its fill keeps the wider space at the start. */
+.baui-list:where(:has(> * > * > .baui-list-media > img:not(.baui-avatar))) > .baui-list-item {
+	--baui-list-start: var(--baui-space-12);
+	--baui-list-mark: 3.75rem;
+
+	/* An icon tile is as large as a picture there, so it gets the same space above and below. */
+	&:where(:has(> * > .baui-list-media > .baui-icon-tile)) {
+		--baui-list-edge: var(--baui-space-12);
+	}
+}
+
+/* In a tile that is taller than its rows, such as beside a longer list, the rows stay together at the top. */
 .baui-list {
 	display: grid;
 	gap: var(--baui-space-4);
+	align-content: start;
 	min-inline-size: 0;
 	padding: 0;
 	margin: 0;
@@ -20,6 +34,19 @@
 				calc(-1 * var(--baui-space-16)) 0 var(--baui-list-fill),
 				var(--baui-space-16) 0 var(--baui-list-fill);
 		}
+	}
+}
+
+/* Rows without a card bring space of their own above and below. Where they meet the edge of a Panel, that space is part of
+   the panel's, so the first picture is as far from the top as from the side. Each row knows how much it brings. */
+.baui-list:where([data-variant="divided"]) {
+	&:where(.baui-panel > :first-child) > :where(:nth-child(1 of :not([hidden]))) {
+		margin-block-start: calc(-1 * var(--baui-list-edge));
+	}
+
+	&:where(.baui-panel > :last-child, .baui-panel > .baui-list-group:last-child > :last-child)
+		> :where(:nth-last-child(1 of :not([hidden]))) {
+		margin-block-end: calc(-1 * var(--baui-list-edge));
 	}
 }
 
@@ -67,9 +94,17 @@
 	--baui-avatar-size: var(--baui-space-40);
 }
 
+/* Among pictures an icon tile is one of them, with their size and corners. */
+.baui-list:where(:has(> * > * > .baui-list-media > img:not(.baui-avatar))) .baui-list-media > .baui-icon-tile {
+	--baui-tile-size: var(--baui-list-mark);
+	--baui-tile-icon: var(--baui-space-24);
+	border-radius: var(--baui-row-radius);
+}
+
 .baui-list-group {
 	display: grid;
 	gap: var(--baui-space-10);
+	align-content: start;
 	min-inline-size: 0;
 
 	& > .baui-list-head {

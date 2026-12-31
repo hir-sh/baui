@@ -136,6 +136,15 @@ it("passes rowProps to the link and keeps other props on the item", () => {
 	expect(screen.getByRole("listitem")).toHaveAttribute("id", "report");
 });
 
+it.each([true, false, undefined])("marks a row that keeps its trailing part beside the text: %s", (keepTrailing) => {
+	render(
+		<ul>
+			<ListItem {...(keepTrailing !== undefined && { keepTrailing })} title="Face ID" trailing="On" />
+		</ul>,
+	);
+	expect(screen.getByRole("listitem").hasAttribute("data-keep-trailing")).toBe(keepTrailing === true);
+});
+
 it("becomes a button for rowProps alone", () => {
 	render(
 		<ul>

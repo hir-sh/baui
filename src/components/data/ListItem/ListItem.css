@@ -1,4 +1,5 @@
 .baui-list-item {
+	--baui-list-edge: var(--baui-space-8);
 	--baui-list-side: var(--baui-space-18);
 	--baui-list-start: var(--baui-list-side);
 	--baui-list-mark: 0px;
@@ -7,6 +8,11 @@
 	container-type: inline-size;
 	border-radius: var(--baui-row-radius);
 	corner-shape: var(--baui-card-shape);
+
+	/* The space around a picture is the same on three sides. */
+	&:where(:has(> * > .baui-list-media > img:not(.baui-avatar))) {
+		--baui-list-edge: var(--baui-space-12);
+	}
 
 	/* The row and its actions share a line while the text keeps a readable width. */
 	&:has(> .baui-list-actions) {
@@ -48,13 +54,6 @@
 	}
 }
 
-/* Among pictures a smaller mark takes their width and starts where they do, so the texts of the rows start on one line.
-   A row with a tone is the exception. Its fill keeps the wider space at the start. */
-.baui-list:where(:has(> * > * > .baui-list-media > img:not(.baui-avatar))) > .baui-list-item {
-	--baui-list-start: var(--baui-space-12);
-	--baui-list-mark: 3.75rem;
-}
-
 /* One fill for the whole item, behind the text and the actions. The press reaches as far. */
 .baui-list-row:where(a[href], button:enabled, [data-selected] > *) {
 	isolation: isolate;
@@ -80,7 +79,7 @@
 	inline-size: 100%;
 	min-inline-size: 0;
 	min-block-size: var(--baui-row);
-	padding: var(--baui-space-8) var(--baui-list-side);
+	padding: var(--baui-list-edge) var(--baui-list-side);
 	margin: 0;
 	font: inherit;
 	color: inherit;
@@ -94,11 +93,6 @@
 	/* Room for the media and the padding, so the text beside the actions stays readable. */
 	&:where(:has(> .baui-list-media)) {
 		flex-basis: calc(12rem + 3 * var(--baui-list-side));
-	}
-
-	/* The space around a picture is the same on three sides. */
-	&:where(:has(> .baui-list-media > img:not(.baui-avatar))) {
-		padding-block: var(--baui-space-12);
 	}
 
 	&:where(:not([data-tone]) > :has(> .baui-list-media)) {
@@ -212,20 +206,21 @@
 	}
 }
 
-/* Narrow rows all put the trailing part under the text, so the text keeps its width. A text alone stays in the middle. */
+/* Narrow rows put a trailing part that may be long under the text, so the text keeps its width. A text alone stays in
+   the middle. */
 @container (width < 24rem) {
-	.baui-list-row {
+	:where(:not([data-keep-trailing])) > .baui-list-row {
 		grid-template: "media text chevron" 1fr "media trailing chevron" / auto minmax(0, 1fr) auto;
 	}
 
-	.baui-list-trailing {
+	:where(:not([data-keep-trailing]) > *) > .baui-list-trailing {
 		justify-self: start;
 		margin: var(--baui-space-6) 0 0;
 	}
 }
 
 @container (width < 34rem) {
-	.baui-list-row:where(:has(+ .baui-list-actions)) {
+	.baui-list-row:where(:not([data-keep-trailing]) > :has(+ .baui-list-actions)) {
 		grid-template: "media text chevron" 1fr "media trailing chevron" / auto minmax(0, 1fr) auto;
 
 		& > .baui-list-trailing {
@@ -239,6 +234,11 @@
 @container (width < 15rem) {
 	.baui-list-row {
 		grid-template: "media chevron" "text chevron" "trailing chevron" / minmax(0, 1fr) auto;
+	}
+
+	.baui-list-trailing {
+		justify-self: start;
+		margin: var(--baui-space-6) 0 0;
 	}
 
 	.baui-list-media {

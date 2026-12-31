@@ -53,31 +53,29 @@ test("a long linked row wraps its text, keeps its badge whole and flips the chev
 
 test("a narrow row puts its badge under the text and keeps the chevron at the end", async ({ colorScheme, page }) => {
 	const market = "Saturday market stall in 30 seconds";
-	const list = h(
-		List,
-		{ "aria-label": "Coming up", style: { maxWidth: "20rem" } },
-		h(ListItem, {
-			chevron: true,
-			href: "#market",
-			media: h("span", { style: { blockSize: "2.5rem", inlineSize: "2.5rem" } }),
-			meta: "Mon 14 Dec, 18:00",
-			title: market,
-			trailing: h(Badge, { tone: "warning" }, "Waiting for your OK"),
-		}),
-	);
-	await openUI(page, list, colorScheme);
-	const link = page.getByRole("link", { name: market });
-	await checkTarget(link);
-	const [name, badge, chevron] = await Promise.all([
-		bounds(link.getByText(market)),
-		bounds(link.getByText("Waiting for your OK")),
-		bounds(link.locator(".baui-list-chevron")),
-	]);
-	expect(name.width).toBeGreaterThanOrEqual(144);
-	expect(badge.top).toBeGreaterThan(name.bottom);
-	expect(badge.height).toBeLessThan(32);
-	expect(badge.left).toBeCloseTo(name.left, 0);
-	expect(chevron.left).toBeGreaterThan(badge.right);
+	const media = h("span", { style: { blockSize: "2.5rem", inlineSize: "2.5rem" } });
+	const item = { chevron: true, href: "#market", media, meta: "Mon 14 Dec, 18:00", title: market };
+	// With keepTrailing a short badge stays beside the text, also above the actions of the row.
+	for (const [place, state, least, actions] of [
+		["under", "Waiting for your OK", 144, undefined],
+		["beside", "New", 88, h(Button, { variant: "secondary" }, "Move")],
+	] as const) {
+		const keepTrailing = place === "beside";
+		const row = h(ListItem, { ...item, actions, keepTrailing, trailing: h(Badge, { tone: "warning" }, state) });
+		await openUI(page, h(List, { "aria-label": "Next", style: { maxWidth: "20rem" } }, row), colorScheme);
+		const link = page.getByRole("link", { name: market });
+		await checkTarget(link);
+		const [name, badge, chevron] = await Promise.all([
+			bounds(link.getByText(market)),
+			bounds(link.getByText(state)),
+			bounds(link.locator(".baui-list-chevron")),
+		]);
+		expect(name.width).toBeGreaterThanOrEqual(least);
+		expect(badge.top > name.bottom).toBe(!keepTrailing);
+		expect(badge.height).toBeLessThan(32);
+		expect(badge.left).toBeCloseTo({ beside: name.right + 16, under: name.left }[place], 0);
+		expect(chevron.left).toBeGreaterThan(badge.right);
+	}
 });
 
 test("the narrowest rows put the media above, so words and badges keep their width at 200% text", async ({

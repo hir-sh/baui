@@ -8823,7 +8823,7 @@
 				],
 				"avoid": ["Two or three lines of detail. One is enough to choose."]
 			},
-			"signature": "({ actions, attention, chevron, children, className, description, disabled, href, media, meta, onClick, rowProps, selected, title, trailing, ...props }: ListItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
+			"signature": "({ actions, attention, chevron, children, className, description, disabled, href, keepTrailing, media, meta, onClick, rowProps, selected, title, trailing, ...props }: ListItemProps) => ReactElement<unknown, string | JSXElementConstructor<any>>",
 			"properties": [
 				{
 					"name": "actions",
@@ -8860,6 +8860,12 @@
 					"optional": true,
 					"type": "string | undefined",
 					"description": "Makes the whole row a link. Keep trailing content free of controls and put them in actions."
+				},
+				{
+					"name": "keepTrailing",
+					"optional": true,
+					"type": "boolean | undefined",
+					"description": "Keeps a short trailing part, such as one word or a number, beside the text on a phone too. Without it, that part goes under the text there, as it always does in rows under 15rem, such as on a phone with large text."
 				},
 				{
 					"name": "media",
