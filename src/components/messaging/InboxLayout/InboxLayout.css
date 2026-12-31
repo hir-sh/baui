@@ -54,6 +54,7 @@
 		block-size: var(--baui-inbox-height);
 
 		& > :where(.baui-chat) {
+			--baui-ground: var(--baui-canvas);
 			--baui-tile-fill: var(--baui-panel);
 			--baui-chat-edge: transparent;
 			--baui-control: var(--baui-raised);

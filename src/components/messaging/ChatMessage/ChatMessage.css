@@ -63,6 +63,10 @@
 
 	/* A reply that waits for approval: one dashed frame holds the note, the text and its actions. */
 	[data-draft="true"] > & {
+		/* Buttons on the draft take the color below it. */
+		--baui-control: var(--baui-ground);
+		--baui-control-hover: initial;
+		--baui-control-pressed: initial;
 		justify-items: start;
 		padding: var(--baui-space-16) var(--baui-space-20);
 		background: var(--baui-tile-fill);
