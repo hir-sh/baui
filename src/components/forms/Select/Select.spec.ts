@@ -187,6 +187,27 @@ test("a plain select centers its label like a compact select", async ({ colorSch
 	expect(Math.abs(plain - compact)).toBeLessThanOrEqual(1);
 });
 
+test("on a touch screen the text has the size of a field's, so an iPhone does not zoom into it", async ({
+	colorScheme,
+	page,
+}) => {
+	await openUI(page, h(Panel, null, orders), colorScheme);
+	const touch = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+	for (const name of ["Status", "Filter"]) {
+		await expect(page.getByRole("combobox", { name })).toHaveCSS("font-size", touch ? "16px" : "15px");
+	}
+	const weeks = h("option", null, "Last 4 weeks");
+	const period = h(Select, { "aria-label": "Period", icon: h(Icon), variant: "period" }, weeks);
+	await openUI(page, period, colorScheme);
+	await page.setViewportSize({ width: 768, height: 700 });
+	await expect(page.getByRole("combobox")).toHaveCSS("font-size", touch ? "16px" : "15px");
+	await page.setViewportSize({ width: 390, height: 700 });
+	await expect(page.getByRole("combobox"), "The header of a phone has no room for more").toHaveCSS(
+		"font-size",
+		"14px",
+	);
+});
+
 // Browsers without base-select keep their own menu.
 test("the name of a group is smaller than its options and starts where they start", async ({ colorScheme, page }) => {
 	const options = [{ label: "Coastal", options: [{ label: "Harbor", value: "harbor" }] }];

@@ -109,6 +109,7 @@ DM Sans Variable for body and titles, with `--baui-body-font` and `--baui-displa
 | Second line                           | `--baui-text-md`, 14px                      | 450 to 500 |
 | Chart and help                        | `--baui-text-sm`, 13px                      | 450 to 500 |
 
+- `Input`, `Textarea` and a `Select` in a `Field` have 16px, and any other `Select` has it on touch screens, because an iPhone zooms into a field with smaller text. The period in the header of a phone and the HTML fields of the rich text editor keep smaller text, so it still zooms into those.
 - Size leads, weight separates, muted color supports. The heaviest weight stays with titles.
 - Only titles and large numbers have tight letter spacing. Small text has none.
 - Write titles in sentence case and use `text-wrap: balance` on short ones.

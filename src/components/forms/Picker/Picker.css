@@ -36,6 +36,11 @@
 		display: none;
 	}
 
+	/* Large enough that an iPhone does not zoom into it. A period in the narrow header of a phone stays smaller, below. */
+	@media (pointer: coarse) {
+		font-size: var(--baui-text-body);
+	}
+
 	& > [aria-hidden] {
 		position: absolute;
 		pointer-events: none;
