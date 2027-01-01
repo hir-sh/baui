@@ -93,6 +93,24 @@ test("a row wraps before a word breaks and keeps the fields a field's gap apart"
 	}
 });
 
+test("the names of the groups in a form look the same above fields and above described choices", async ({
+	colorScheme,
+	page,
+}) => {
+	const boxes = ["Assembly", "Pick up the old one"].map((label) => h(Checkbox, { key: label, label }));
+	const groups = [
+		h(FieldGroup, { children: ways(), key: "way", label: "Delivery" }),
+		h(FieldGroup, { children: ["Postcode", "City"].map(field), key: "place", label: "Address" }),
+		h(FieldGroup, { children: boxes, key: "extras", label: "Extras" }),
+	];
+	await openUI(page, h(Panel, null, h(Stack, null, groups)), colorScheme);
+	const weight = (text: string) =>
+		page.getByText(text, { exact: true }).evaluate((element) => Number(getComputedStyle(element).fontWeight));
+	expect(await weight("Delivery")).toBe(await weight("Address"));
+	expect(await weight("Delivery")).toBeGreaterThan(await weight("Postcode"));
+	expect(await weight("Extras")).toBe(await weight("Postcode"));
+});
+
 test("an error colors the stars and the segments of its group, and forced colors draw dashes", async ({
 	forcedColors,
 	page,
