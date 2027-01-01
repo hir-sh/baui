@@ -34,7 +34,8 @@
 		margin-block-start: var(--baui-field-gap);
 	}
 
-	&:has(.baui-field) > legend {
+	/* Fields and described choices bring text of their own, so the name above them is a step stronger. */
+	&:has(.baui-field, .baui-choice-field > small) > legend {
 		font-weight: var(--baui-weight-620);
 	}
 }
