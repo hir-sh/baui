@@ -1,7 +1,7 @@
 import { bounds } from "@e2e/bounds";
 import { contrast } from "@e2e/color";
 import { expect, test } from "@e2e/fixture";
-import { painted } from "@e2e/painted";
+import { painted, readable } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import type { Locator } from "@playwright/test";
 import { createElement as h } from "react";
@@ -126,4 +126,22 @@ test("an event that does not take place loses its fill and has a line through it
 	}
 	await expect(links.last().locator(".baui-event-mark")).toHaveCSS("border-top-style", "solid");
 	await expect(links.last().getByText("Skipped")).toBeInViewport({ ratio: 1 });
+});
+
+test("the small text of a card stays readable under the pointer", async ({ colorScheme, page }) => {
+	// These two tints leave it the least contrast, one in light and one in dark mode.
+	const tones = ["lavender", "mint"] as const;
+	const card = (tone: (typeof tones)[number]) =>
+		h(EventItem, {
+			card: true,
+			category: { id: "post", label: tone, tone },
+			event: latte,
+			eventHref: () => "#a",
+			label: tone,
+		});
+	await openUI(page, h("ul", { style: { maxWidth: "20rem" } }, ...tones.map(card)), colorScheme);
+	for (const tone of tones) {
+		await page.getByRole("link", { name: tone }).hover();
+		expect(await readable(page.locator(".baui-event-text").getByText(tone))).toBeGreaterThanOrEqual(4.5);
+	}
 });

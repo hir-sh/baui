@@ -100,6 +100,9 @@
 	@media (hover: hover) {
 		&:is([data-variant="chip"], [data-variant="card"]) > :is(a, button):hover {
 			background: color-mix(in srgb, var(--baui-tone-surface, var(--baui-soft)), var(--baui-ink) 9%);
+
+			/* Its small text turns darker as well, or it would no longer stand out enough. */
+			--baui-mute: color-mix(in srgb, var(--baui-mute-plain) 45%, var(--baui-ink));
 		}
 
 		&[data-variant="row"] > :is(a, button):hover {

@@ -69,17 +69,31 @@ for (const [dir, today] of [
 	});
 }
 
-test("on a phone the view switch keeps its place, however long the title is", async ({ colorScheme, page }) => {
-	await page.setViewportSize({ width: 390, height: 800 });
-	const places: number[] = [];
-	for (const title of ["Tue, Dec 29", "Dec 28, 2026 – Jan 3, 2027"]) {
-		await openUI(page, h(Panel, null, toolbar("ltr", title, "Today", true)), colorScheme);
-		const [heading, today] = [
-			page.getByRole("heading", { name: title }),
-			page.getByRole("button", { name: "Today" }),
-		];
-		expect((await bounds(today)).top, title).toBeGreaterThan((await bounds(heading)).bottom);
-		places.push((await bounds(page.getByRole("group", { name: "View" }))).top);
+test("on a phone two lines hold the toolbar, and the view switch keeps its place, however long the title is", async ({
+	colorScheme,
+	page,
+}) => {
+	for (const width of [360, 390, 430]) {
+		await page.setViewportSize({ width, height: 800 });
+		const places: number[] = [];
+		for (const title of ["Tue, Dec 29", "Dec 28, 2026 – Jan 3, 2027"]) {
+			await openUI(page, h(Panel, null, toolbar("ltr", title, "Today", true)), colorScheme);
+			const line = `${title} at ${String(width)}px`;
+			const today = page.getByRole("button", { name: "Today" });
+			const [name, button] = [await bounds(page.getByRole("heading", { name: title })), await bounds(today)];
+			expect(button.left, line).toBeGreaterThanOrEqual(name.right);
+			expect(button.top, line).toBeLessThan(name.bottom);
+			const view = await bounds(page.getByRole("group", { name: "View" }));
+			const day = await bounds(page.getByRole("radio", { name: "Day" }));
+			expect(await bounds(page.getByRole("radio", { name: "Month" })), line).toMatchObject({ top: day.top });
+			const whole = await bounds(page.locator(".baui-calendar-toolbar"));
+			expect(whole.bottom, line).toBe(view.bottom);
+			expect(whole.bottom - whole.top, line).toBeLessThan(120);
+			places.push(view.top);
+			for (const radio of await page.getByRole("radio").all()) {
+				await checkTarget(radio, 44);
+			}
+		}
+		expect(places[0]).toBe(places[1]);
 	}
-	expect(places[0]).toBe(places[1]);
 });

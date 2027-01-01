@@ -3,13 +3,14 @@ import { expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
 import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
-import { createElement as h } from "react";
+import { type ComponentProps, createElement as h } from "react";
 
+import EventItem from "@/components/calendar/EventItem";
 import Panel from "@/components/layout/Panel";
 
 import MonthGrid from "./MonthGrid";
 
-const grid = h(MonthGrid, {
+const month: ComponentProps<typeof MonthGrid> = {
 	date: "2026-12-16",
 	events: () => [],
 	labelledBy: "month",
@@ -28,7 +29,8 @@ const grid = h(MonthGrid, {
 	today: "2026-12-10",
 	weekStartsOn: 1,
 	onDateChange: () => undefined,
-});
+};
+const grid = h(MonthGrid, month);
 
 test("dates keep their own line in every column at 200% text and mark today and the selection", async ({
 	colorScheme,
@@ -61,6 +63,26 @@ test("dates keep their own line in every column at 200% text and mark today and 
 	expect(await painted(page, text.left + 1, text.top + 1)).toEqual(
 		await painted(page, (circle.left + circle.right) / 2, circle.top + 4),
 	);
+});
+
+const full = Array.from({ length: 6 }, (_, index) => {
+	const id = `event-${String(index)}`;
+	const event = { id, title: id, start: "2026-12-16", end: "2026-12-16", category: "post" };
+	return h(EventItem, { key: id, category: { id: "post", label: "Post", tone: "blue" }, event, label: id });
+});
+const events = (day: string) => (day === month.date ? full : []);
+
+test("the dots of a full day stay inside it on a phone", async ({ colorScheme, page }) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	const busy = h(MonthGrid, { ...month, events, max: 6 });
+	await openUI(page, h(Panel, null, h("h2", { id: "month" }, "December 2026"), busy), colorScheme);
+	const cell = page.locator("td[data-selected=true]");
+	const day = await bounds(cell);
+	const dots = cell.locator(".baui-event:visible");
+	await expect(dots).toHaveCount(4);
+	const [first, last] = [await bounds(dots.first()), await bounds(dots.last())];
+	expect(first.left).toBeGreaterThan(day.left);
+	expect(last.right).toBeLessThan(day.right);
 });
 
 test("focus follows the keys inside a shadow root, also into another month", async ({ colorScheme, page }) => {

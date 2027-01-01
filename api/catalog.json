@@ -16822,7 +16822,7 @@
 					"name": "categories",
 					"optional": true,
 					"type": "readonly CalendarCategory[] | undefined",
-					"description": "Kinds of the events. With them each dot has the color of its event.",
+					"description": "Kinds of the events. With them each dot has the color of its event, and a day shows its different kinds first.",
 					"fields": [
 						{
 							"name": "id",

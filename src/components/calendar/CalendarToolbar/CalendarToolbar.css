@@ -11,11 +11,37 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* The title of a week is longer than that of a day. On a phone it has a line of its own, so the switch stays under
-	   the finger when the view changes. */
+	/* The title of a week is longer than that of a day. In a narrow window it has a line of its own, so the switch stays
+	   under the finger when the view changes. */
 	@media (width < 39rem) {
 		&:has(> .baui-segmented) > .baui-heading {
 			flex-basis: 100%;
+		}
+	}
+
+	/* On a phone two lines hold it all. The title shares the first with the today button, where a long one breaks into two
+	   lines beside it. The arrows start the second, where the first arrow itself lines up with the title, and the switch
+	   fills it. Large text gives each part a line of its own. */
+	@media (width < 30rem) {
+		&:has(> .baui-segmented) > .baui-heading {
+			flex-basis: max(8rem, 100% - 9rem);
+		}
+
+		&:has(> .baui-segmented) > .baui-calendar-nav {
+			display: contents;
+
+			& > div {
+				margin-inline-start: calc(-1 * var(--baui-space-20));
+			}
+		}
+
+		& > .baui-segmented {
+			flex: auto;
+
+			& .baui-choice {
+				min-inline-size: var(--baui-target);
+				padding-inline: var(--baui-space-8);
+			}
 		}
 	}
 }

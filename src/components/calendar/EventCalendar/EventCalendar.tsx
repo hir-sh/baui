@@ -152,10 +152,12 @@ const views = {
 		show: weekView,
 		title: (lang: string, day: string, weekStartsOn: number) => {
 			const first = startOfWeek(day, weekStartsOn);
-			return dateFormat(lang, { day: "numeric", month: "short", year: "numeric" }).formatRange(
+			const range = dateFormat(lang, { day: "numeric", month: "short", year: "numeric" }).formatRange(
 				Date.parse(first),
 				Date.parse(addDays(first, 6)),
 			);
+			// In a narrow toolbar the title breaks after the dash, not before it.
+			return range.replace(/\s–/u, "\u00a0–");
 		},
 		move: (day: string, count: number) => addDays(day, 7 * count),
 	},

@@ -221,6 +221,11 @@ it("shows a week in the calendar, moves by weeks and opens one of its days", asy
 	expect(screen.getByRole("radio", { name: "Day" })).toHaveFocus();
 });
 
+it("keeps the dash of a week with its first day, so a long title breaks behind it", () => {
+	render(calendar({ defaultDate: "2026-12-31", view: "week" }));
+	expect(screen.getByRole("heading", { level: 2 }).textContent).toMatch(/^28 Dec 2026\u00a0–\s3 Jan 2027$/u);
+});
+
 it("names a week across two years and keeps its dates plain without a view switch", () => {
 	render(calendar({ defaultDate: "2026-12-31", view: "week", hours: [9, 12] }));
 	expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(/^28 Dec 2026\s?–\s?3 Jan 2027$/u);
