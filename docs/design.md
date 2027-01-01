@@ -195,7 +195,7 @@ Ask what lies above what. A change of fill and a gap often say it without a shad
 
 ## Data and images
 
-- **Charts** have flat colors without patterns, faint solid grid lines and a thin dashed goal. The time before is a gray dotted line. No label stays on a point. More contrast, forced colors and print add a texture or dash to each series.
+- **Charts** have flat colors without patterns, faint solid grid lines and a thin dashed goal. The time before is a gray dotted line, and its bars have a pale fill with an edge in the full color. No label stays on a point. More contrast, forced colors and print add a texture or dash to each series.
 - Label only as many ticks as people need to read the scale. Below `36rem` of width a chart leaves out the minor ones. The legend stands in a row of its own.
 - Every chart has a summary in words and a table with the exact numbers. Its readout works with pointer, focus and touch.
 - **Tables** have roomy rows. Compact ones leave out the date below `57rem` of width. Below `44rem` each row becomes a short record: name and amount first, then details and status. The headers stay available to screen readers.

@@ -98,8 +98,9 @@
 		min-inline-size: 0;
 	}
 
-	/* A link is a full target without more room for its row. */
+	/* A link is a full target without more room for its row, also when a long name takes two lines. */
 	& .baui-breakdown-line a {
+		padding-block: calc((var(--baui-target) - 1lh) / 2);
 		margin-block: calc((1lh - var(--baui-target)) / 2);
 	}
 

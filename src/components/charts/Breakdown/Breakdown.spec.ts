@@ -168,3 +168,50 @@ test("the way to a part is a target of its own beside a short note", async ({ co
 	expect(note.left).toBeGreaterThan(name.left);
 	expect(Math.abs(note.bottom - name.bottom)).toBeLessThan(6);
 });
+
+for (const size of [100, 200]) {
+	test(`a linked name on two lines stays clear of its note at ${String(size)}% text`, async ({
+		colorScheme,
+		page,
+	}) => {
+		const ranking = createElement(Breakdown, {
+			items: [
+				{ detail: "+64", href: "/search", label: "All the other search engines", value: 265 },
+				{ detail: "-4", href: "/unknown", label: "No known source", value: 760 },
+			],
+			style: { inlineSize: "220px" },
+			variant: "ranked",
+		});
+		const text = createElement("style", null, `html { font-size: ${String(size)}% }`);
+		await openUI(page, createElement("div", null, text, ranking), colorScheme);
+		await checkTarget(page.getByRole("link").first());
+		for (const row of await page.getByRole("listitem").all()) {
+			const [name = [], note = []] = await row.evaluate((node) =>
+				[...node.querySelectorAll("a, small")].map((words) => {
+					const range = document.createRange();
+					range.selectNodeContents(words);
+					return [...range.getClientRects()].map(({ bottom, left, right, top }) => ({
+						bottom,
+						left,
+						right,
+						top,
+					}));
+				}),
+			);
+			const over = name.flatMap((line) =>
+				note.filter(
+					(word) =>
+						word.left < line.right - 1 &&
+						word.right > line.left + 1 &&
+						word.top < line.bottom - 4 &&
+						word.bottom > line.top + 4,
+				),
+			);
+			expect(over, "No word covers another").toEqual([]);
+			const bar = await bounds(row.locator(".baui-chart-fill"));
+			for (const { bottom } of [...name, ...note]) {
+				expect(bottom, "The words stand above the bar").toBeLessThanOrEqual(bar.top + 2);
+			}
+		}
+	});
+}

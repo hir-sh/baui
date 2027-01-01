@@ -43,10 +43,24 @@
 	background: var(--baui-chart-mark);
 }
 
+/*
+ * What was before steps back behind what is now. The edge keeps the contrast that a mark needs, and no grid line shows
+ * through the fill. It is a shadow, because Firefox draws an outline even for a bar without height. On the dark label of
+ * the readout a sample keeps its full color.
+ */
+.baui-chart-fill:where([data-comparison="true"]:not(.baui-tooltip *)) {
+	background-color: color-mix(in srgb, var(--baui-chart-mark) 28%, var(--baui-panel));
+	box-shadow: inset 0 0 0 var(--baui-space-2) var(--baui-chart-mark);
+}
+
 /* Where color may not be enough, each tone has a texture for bars and a dash for lines. */
 @media (prefers-contrast: more), (forced-colors: active), print {
 	.baui-chart-fill {
 		--baui-chart-grain: color-mix(in srgb, var(--baui-panel) 38%, transparent);
+
+		&[data-comparison="true"] {
+			background-color: var(--baui-chart-mark);
+		}
 
 		&[data-tone] {
 			background-position: center;
