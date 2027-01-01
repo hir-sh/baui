@@ -34,7 +34,9 @@
 
 	& > span {
 		min-block-size: var(--baui-space-2);
-		background: var(--baui-track);
+
+		/* Darker than the track, because these bars say where most things are, also outside the chosen part. */
+		background: color-mix(in srgb, currentcolor 50%, transparent);
 		border-radius: var(--baui-space-2);
 
 		&[data-in] {

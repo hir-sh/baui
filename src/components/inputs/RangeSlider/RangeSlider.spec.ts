@@ -1,7 +1,9 @@
 import { bounds } from "@e2e/bounds";
 import { checkTarget } from "@e2e/checks";
+import { contrast } from "@e2e/color";
 import { checkState, expect, test } from "@e2e/fixture";
 import { mountUI } from "@e2e/mount";
+import { painted } from "@e2e/painted";
 import { openUI } from "@e2e/ui";
 import type { Page } from "@playwright/test";
 import { createElement } from "react";
@@ -68,6 +70,16 @@ for (const dir of ["ltr", "rtl"] as const) {
 		expect([first, last]).toEqual([0, 30]);
 	});
 }
+
+test("the bars outside the chosen part stay easy to see", async ({ colorScheme, page }) => {
+	await mount(page, [30, 60], colorScheme);
+	const bar = page.locator(".baui-slider-bars > :last-child");
+	await expect(bar).not.toHaveAttribute("data-in");
+	const { left, right, top } = await bounds(bar);
+	const middle = (left + right) / 2;
+	const [fill, ground] = [await painted(page, middle, top + 4), await painted(page, middle, top - 4)];
+	expect(contrast(fill, ground)).toBeGreaterThanOrEqual(3);
+});
 
 test("two knobs on one spot near the end come apart again", async ({ colorScheme, page }) => {
 	await mount(page, [100, 100], colorScheme);
