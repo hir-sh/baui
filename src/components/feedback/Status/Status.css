@@ -2,6 +2,11 @@
 	display: block;
 }
 
+/* Without a message it stays a live region, but the gap of the Stack around it doesn't count twice. */
+.baui-notice:empty {
+	position: absolute;
+}
+
 /* Status, Alert and Toast share one symbol per tone. Alert.css adds the one for errors. */
 :is(.baui-notice, .baui-toast)[data-tone="info"] {
 	--baui-notice-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><path d='M12 7.5h0M12 11v5.5'/></svg>");
