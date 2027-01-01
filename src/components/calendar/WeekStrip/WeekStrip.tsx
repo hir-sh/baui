@@ -23,7 +23,7 @@ type WeekStripProps = Omit<ComponentPropsWithRef<"fieldset">, "children" | "defa
 	};
 	/** Events that mark their days with up to three dots. Malformed dates throw a RangeError. */
 	events?: readonly CalendarEvent[];
-	/** Kinds of the events. With them each dot has the color of its event. */
+	/** Kinds of the events. With them each dot has the color of its event, and a day shows its different kinds first. */
 	categories?: readonly CalendarCategory[];
 	/** Selected ISO date, such as 2026-12-10. The strip shows its week. */
 	date?: string;
@@ -41,6 +41,13 @@ const none = [] as const;
 
 type Tone = CalendarCategory["tone"] | undefined;
 
+/** Up to three. Different tones come first, so two events of one kind never hide another kind. */
+const dotsOf = (tones: readonly Tone[]) => {
+	const isFirst = (tone: Tone, index: number) => tones.indexOf(tone) === index;
+	const repeats = tones.filter((tone, index) => !isFirst(tone, index));
+	return [...tones.filter(isFirst), ...repeats].slice(0, 3);
+};
+
 const names = (lang: string) => ({
 	full: dateFormat(lang, { dateStyle: "full" }),
 	weekday: dateFormat(lang, { weekday: "short" }),
@@ -49,7 +56,7 @@ const names = (lang: string) => ({
 
 interface DayProps {
 	day: string;
-	/** One tone for each of its events. */
+	/** One tone for each of its dots. */
 	dots: readonly Tone[];
 	format: ReturnType<typeof names>;
 	group: string;
@@ -88,7 +95,7 @@ const weekDay = ({ day, dots, format, group, index, label, onKey, onSelect, ref,
 				<span>{format.weekday.format(time)}</span>
 				<span>{format.day.format(time)}</span>
 				<span>
-					{Array.from({ length: Math.min(dots.length, 3) }, (_, dot) => (
+					{Array.from({ length: dots.length }, (_, dot) => (
 						<span key={dot} data-tone={dots[dot]} />
 					))}
 				</span>
@@ -168,14 +175,14 @@ const WeekStrip = ({
 			<div className="baui-week-days">
 				{Array.from({ length: 7 }, (_, index) => {
 					const day = addDays(first, index);
-					const dots = eventsOn(placed, day).map(({ event }) => tones.get(event.category));
+					const kinds = eventsOn(placed, day).map(({ event }) => tones.get(event.category));
 					return weekDay({
 						day,
-						dots,
+						dots: dotsOf(kinds),
 						format,
 						group: groupId,
 						index,
-						label: joinLabel(lang, [format.full.format(wallClock(day)), labels.events(dots.length)]),
+						label: joinLabel(lang, [format.full.format(wallClock(day)), labels.events(kinds.length)]),
 						onKey,
 						onSelect: select,
 						ref: day === selected ? dayRef : undefined,

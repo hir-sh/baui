@@ -86,6 +86,31 @@ it("gives each dot the tone of its event once it knows the categories", () => {
 	expect(tones).toEqual(["yellow", "lavender", null]);
 });
 
+it("shows every kind of a day before a second dot of the same kind", () => {
+	const at = (id: string, category: string) => ({
+		id,
+		category,
+		title: id,
+		start: `2026-12-08T0${id}:00`,
+		end: `2026-12-08T0${id}:30`,
+	});
+	render(
+		<WeekStrip
+			aria-label="Week"
+			categories={[
+				{ id: "shift", label: "Shift", tone: "mint" },
+				{ id: "visit", label: "Visit", tone: "blue" },
+			]}
+			date="2026-12-09"
+			events={[at("1", "shift"), at("2", "shift"), at("3", "shift"), at("4", "visit")]}
+			labels={labels}
+			lang="en-GB"
+		/>,
+	);
+	const marks = day("Tuesday, 8 December 2026").parentElement?.querySelectorAll("[aria-hidden] > :last-child > span");
+	expect(Array.from(marks ?? [], (mark) => mark.getAttribute("data-tone"))).toEqual(["mint", "blue", "mint"]);
+});
+
 it("selects a tapped day and follows the controlled date", async () => {
 	const user = userEvent.setup();
 	const change = vi.fn();

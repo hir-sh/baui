@@ -169,6 +169,11 @@
 			display: flex;
 			gap: var(--baui-space-2);
 			justify-content: center;
+
+			/* More dots than these would run past the day. Its list names every event. */
+			& > :nth-child(n + 5) {
+				display: none;
+			}
 		}
 
 		/* The dot is drawn, so the chip's hidden words never sit on the solid tone. */
